@@ -84,9 +84,16 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
             # Who should be trading this cycle
             runtimes = registry.sync(db)
 
-            # Pick up anyone who sent their link code to the Telegram bot
+            # Pick up anyone who sent their link code to the Telegram bot, or
+            # asked it a question (/today, /open, /status).
             if notifier:
                 notifier.poll_link_requests(db)
+                # Yesterday's card, once, after the UTC day rolls over. The
+                # last-sent date lives in the database, so neither a restart
+                # nor an engine that was down at midnight can double-send.
+                notifier.maybe_send_daily_reports(
+                    db, balances={rt.user_id: rt.wallet_balance
+                                  for rt in runtimes if not rt.paper})
 
             # ---------- 1. Market data: fetched ONCE, shared by everyone ----------
             market = {}          # pair -> {'df':..., 'htf':..., 'price':.., 'atr':..}
@@ -259,7 +266,7 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
                                f"uPnL ${orphan['unrealized']:+.2f} — no bot-managed stop.")
                         logger.critical(msg)
                         if notifier and untracked_alerted.get(key) != cycle_day:
-                            notifier.send_message(f"⚠️ <b>{msg}</b>")
+                            notifier.notify_alert(msg, 'critical')
                             untracked_alerted[key] = cycle_day
 
                     # Managing is done; opening new positions needs permission
@@ -341,7 +348,8 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
                             logger.info(f"[user {uid}][{pair}] ✅ {signal} opened: {trade['id']}")
                             if notifier:
                                 notifier.notify_trade_open(
-                                    trade, "DRY RUN" if rt.exchange.dry_run else "LIVE", db=db)
+                                    trade, "DRY RUN" if rt.exchange.dry_run else "LIVE",
+                                    db=db, balance=rt.wallet_balance)
                         except Exception as e:
                             logger.error(f"[user {uid}][{pair}] execution error: {e}")
                             continue
@@ -377,7 +385,7 @@ def main():
     exchange = ExchangeHandler(config)
     strategy = Strategy(config)  # Pass full config here!
     risk_manager = RiskManager(config['risk'])
-    notifier = TelegramNotifier()
+    notifier = TelegramNotifier(config, exchange=exchange)
 
     # The dashboard normally runs as its own gunicorn service (see wsgi.py and
     # signaldeck-web.service). Set SERVE_DASHBOARD=1 to run it in-process for

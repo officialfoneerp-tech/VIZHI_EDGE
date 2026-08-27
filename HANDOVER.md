@@ -113,6 +113,38 @@ a restart must find its stop and target on disk.
 shape so far: a green "running" state the bot could not act on, and a page
 saying "press Start" while Start demanded an API key.
 
+**A customer's figures go only to that customer.** Telegram cards are sent to
+the chat linked to the owning account, plus the owner channel. The owner copy
+is the only one that carries an account number. The shared `ExchangeHandler`
+held by the notifier is for PRICES ONLY — it is authenticated with the owner's
+keys, and reading a balance or a position from it for a customer is the leak
+that once put the owner's wallet on every subscriber's dashboard.
+
+---
+
+## 5b. Alerts
+
+`core/alerts.py` composes every Telegram message; `core/notifier.py` decides
+who gets it and when. Nothing else should build a message body — six inline
+f-strings is what this replaced.
+
+- Cards are a `<pre>` block, labels padded to 10, body lines ≤ ~30 chars so
+  they do not wrap on a phone.
+- Every close card carries R, held-time and the day's record, because money
+  alone is not comparable across pairs or account sizes.
+- `fmt_money` is 2dp above a dollar, 4dp below it — PnL here is cents.
+- **Drawdown needs a known starting equity**, so paper tracks get one and
+  funded accounts do not (deposits and withdrawals are not in the trades
+  table). Measured against running PnL instead of equity it produced −2985%.
+- The daily push fires once after the UTC day rolls over; the last-sent date
+  lives in `bot_state.tg_last_daily_report`, stamped *before* the send so a
+  crash cannot re-send the roster. Idle accounts are skipped.
+- Inbound commands (`/today`, `/report`, `/open`, `/status`, `/help`) are
+  answered from `db.user_by_telegram_chat(chat_id)` — never from any other
+  account.
+- A running PnL shown for an open position is **clamped to its bracket**: a
+  candle-based strategy cannot realise a price its candle has not closed at.
+
 ---
 
 ## 6. The bar for real money
@@ -155,7 +187,14 @@ every sweep after it is free.
   through** — continuation lines carry no timestamp and sort above any date.
   Filter on `^2026-…` lines only.
 - **When ADX blocks every pair the loop logs nothing**, so a healthy bot looks
-  dead for hours. Check `bot_state.last_cycle`, never the log tail.
+  dead for hours. `bot_state.last_cycle` used to be the answer — **it is not
+  any more.** It is written at the end of a cycle (`main.py:354`) and the loop
+  has not reached that line in weeks, so the value is frozen and the
+  dashboard's "last scan" is permanently stale. See §9.
+  To tell a live engine from a dead one today, sample its CPU time:
+  `awk '{print $14+$15}' /proc/<pid>/stat` twice, a minute apart. Advancing
+  ticks mean the loop is executing. `strace -c -p <pid>` for 15s is the
+  follow-up: a working engine shows a steady trickle of `sendto`/`recvfrom`.
 - **Stops are ALGO orders and never appear in `fetch_open_orders` or
   `fapiPrivateGetOpenOrders`.** They live under `fapiPrivateGetAlgoOrder`,
   which is what `fetch_order_status(order_id, symbol)` queries. Checking the
@@ -193,3 +232,21 @@ every sweep after it is free.
   localhost-bound, but the app itself has no TLS.
 - Momentum's live path is built but has never filled an order (it needs ≥$10
   and the only real account holds $8).
+- **The cycle does not run at the 60-second cadence the config claims.**
+  Measured 2026-08-27: `bot_state.last_cycle` last moved on 2026-08-15, and
+  the `Cycle took …s (>60s)` warning — which fires at the end of every cycle
+  longer than a minute — has not appeared in two days. Both sit after the
+  per-user loop, so **no cycle has finished in that time**, across several
+  restarts. The engine is not hung: it burns ~2s of CPU per 75s and issues a
+  steady ~2.7 HTTP requests/second. It simply never gets to the bottom of the
+  loop. Trades still open, because execution happens *inside* the user loop —
+  which is why this went unnoticed.
+  Not yet diagnosed. The obvious suspect is request volume: market data is
+  fetched once for ~70 pairs, but each momentum user then scans its own
+  candidate universe every cycle, and that cost multiplies by user. Worth
+  timing each phase before changing anything.
+  Consequence for mean reversion: a 5-minute strategy whose scan takes hours
+  is not the strategy that was backtested. Momentum (24h hold) barely cares.
+- **Leaked sockets.** Six connections sat in `CLOSE-WAIT` with unread bytes —
+  the far end hung up and the fd was never closed. Slow, but it accumulates in
+  a long-lived process.

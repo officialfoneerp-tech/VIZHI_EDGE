@@ -357,7 +357,10 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             d = 1.0 if t.side == 'LONG' else -1.0
             gross = (exit_px - t.entry_price) * t.amount * d
             fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
-            db.close_trade(t.id, exit_px, gross - fees, reason)
+            closed_row = db.close_trade(t.id, exit_px, gross - fees, reason)
+            if notifier and closed_row:
+                notifier.notify_trade_close(closed_row, gross - fees, reason,
+                                            'LIVE', db=db, balance=equity)
             # Whichever half of the bracket did not fire is still resting and
             # would trigger against the NEXT position on this symbol.
             for oid in (t.stop_order_id, t.tp_order_id):
@@ -389,6 +392,12 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 logger.info(f"[user {user_id}][SD LIVE] {t.pair} FILLED "
                             f"{amt} @ {avg or t.entry_price}")
                 bracket(row)
+                # The fill is the moment a position exists — the resting order
+                # that preceded it was only an intention, so this is the card
+                # that matters, and it goes out after `bracket` so it can carry
+                # the stop and target the position is actually protected by.
+                if notifier:
+                    notifier.notify_trade_open(row, 'LIVE', db=db, balance=equity)
         elif status == 'gone':
             db.cancel_pending(t.id, 'Order no longer on the exchange')
             dropped.append(t.pair)
@@ -482,11 +491,11 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
 
     if errors:
         logger.warning(f"[user {user_id}][SD LIVE] problems: {errors}")
-    if notifier and (placed or filled_now):
-        notifier.send_message(
-            f"📐 <b>Supply/Demand (LIVE)</b>\n"
-            f"orders resting: {', '.join(placed) or '—'}\n"
-            f"filled: {', '.join(filled_now) or '—'}")
+    # Fills send their own trade card above, so this one covers only the
+    # orders now waiting at a zone — a resting order is not a position, and
+    # reporting it twice would make the book look busier than it is.
+    if notifier and placed:
+        notifier.notify_sd_cycle(db, user_id, placed=placed, paper=False)
     return {'placed': placed, 'filled': filled_now, 'bracketed': bracketed,
             'dropped': dropped, 'reconciled': reconciled, 'errors': errors}
 
@@ -558,11 +567,16 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600):
         direction = 1.0 if t.side == 'LONG' else -1.0
         gross = (exit_p - t.entry_price) * t.amount * direction
         fees = (t.entry_price + exit_p) * t.amount * TAKER_FEE
-        db.close_trade(t.id, exit_p, gross - fees, reason)
+        row = db.close_trade(t.id, exit_p, gross - fees, reason)
         sd.start_cooldown(user_id, t.pair, df)
         closed.append((t.pair, reason, gross - fees))
         logger.info(f"[user {user_id}][SD PAPER] {t.pair} closed {reason} "
                     f"@ {exit_p:.6g}, PnL ${gross - fees:+.4f}")
+        # One card per closed trade, the same shape a real close sends. A
+        # simulated result is only useful if it is read as carefully as a real
+        # one, and a batched "closed X, Y" line is not read at all.
+        if notifier and row:
+            notifier.notify_trade_close(row, gross - fees, reason, 'PAPER', db=db)
     return closed
 
 
@@ -632,22 +646,22 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             direction = 1.0 if sig['side'] == 'LONG' else -1.0
             gross = (sig['stop_loss'] - sig['entry_price']) * amount * direction
             fees = (sig['entry_price'] + sig['stop_loss']) * amount * TAKER_FEE
-            db.close_trade(trade['id'], sig['stop_loss'], gross - fees,
-                           'Stop Loss')
+            row = db.close_trade(trade['id'], sig['stop_loss'], gross - fees,
+                                 'Stop Loss')
             sd.start_cooldown(user_id, pair, market[pair]['df'])
             logger.info(f"[user {user_id}][SD PAPER] {pair} stopped on the "
                         f"fill bar, PnL ${gross - fees:+.4f}")
+            # Opened and stopped in the same bar is one event, not two: an
+            # "opened" card for a position that no longer exists would send
+            # somebody to a dashboard showing nothing.
+            if notifier and row:
+                notifier.notify_trade_close(row, gross - fees, 'Stop Loss',
+                                            'PAPER', db=db)
             # It is closed again already, so it must not hold a slot that
             # another valid setup could have used this cycle.
         else:
             live += 1
-
-    if notifier and (opened or closed):
-        lines = [f"📐 <b>Supply/Demand (PAPER)</b>"]
-        for p in opened:
-            lines.append(f"opened {p}")
-        for p, why, pnl in closed:
-            lines.append(f"closed {p} — {why} ${pnl:+.4f}")
-        notifier.send_message('\n'.join(lines))
+            if notifier:
+                notifier.notify_trade_open(trade, 'PAPER', db=db)
 
     return {'opened': opened, 'closed': closed}

@@ -654,6 +654,29 @@ class DBHandler:
         finally:
             self.Session.remove()
 
+    def user_by_telegram_chat(self, chat_id):
+        """Who is messaging the bot — the reverse of `telegram_target`.
+
+        Needed for on-demand commands: a chat can only be answered with the
+        account it is linked to, and answering it with anyone else's figures
+        would leak another customer's trading data.
+        """
+        session = self.get_session()
+        try:
+            u = session.query(User).filter_by(telegram_chat_id=str(chat_id)).first()
+            if not u:
+                u = session.query(User).filter_by(telegram_chat_id=chat_id).first()
+            if not u:
+                return None
+            return {'id': u.id, 'email': u.email,
+                    'name': u.name or u.email.split('@')[0],
+                    'status': u.status}
+        except Exception as e:
+            logger.warning(f"user_by_telegram_chat failed: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
     def set_meta(self, key: str, value: str):
         """Generic key/value store on bot_state (heartbeat, etc.)."""
         session = self.get_session()
@@ -688,7 +711,8 @@ class DBHandler:
             session.add(trade)
             session.commit()
             return {
-                'id': trade.id, 'pair': trade.pair, 'side': trade.side, 'amount': trade.amount,
+                'id': trade.id, 'user_id': trade.user_id,
+                'pair': trade.pair, 'side': trade.side, 'amount': trade.amount,
                 'entry_price': trade.entry_price, 'stop_loss': trade.stop_loss, 'take_profit': trade.take_profit,
                 'stop_order_id': trade.stop_order_id, 'status': trade.status,
                 'strategy': trade.strategy, 'is_paper': bool(trade.is_paper),
@@ -725,11 +749,20 @@ class DBHandler:
                 stats.daily_pnl += pnl
                 session.commit()
 
+            # The alert card needs the original stop (for R), both timestamps
+            # (for how long it was held) and the track flags (real vs paper,
+            # which strategy) — a close notification without them can only
+            # state the money, which is the least comparable figure there is.
             return {
                 'id': trade.id, 'user_id': trade.user_id,
                 'pair': trade.pair, 'side': trade.side, 'amount': trade.amount,
                 'entry_price': trade.entry_price, 'exit_price': trade.exit_price,
-                'pnl': trade.pnl, 'status': trade.status
+                'stop_loss': trade.stop_loss, 'take_profit': trade.take_profit,
+                'pnl': trade.pnl, 'status': trade.status,
+                'exit_reason': trade.exit_reason,
+                'strategy': trade.strategy, 'is_paper': bool(trade.is_paper),
+                'entry_time': trade.entry_time.isoformat() if trade.entry_time else None,
+                'exit_time': trade.exit_time.isoformat() if trade.exit_time else None,
             }
         except Exception as e: session.rollback(); logger.error(f"Error closing trade: {e}"); return None
         finally: self.Session.remove()
@@ -959,6 +992,151 @@ class DBHandler:
                 "AND substr(exit_time,1,10) = :d"), {'uid': user_id, 'd': today}).fetchone()
             return float(row[0] or 0.0)
         finally: self.Session.remove()
+
+    def track_day(self, user_id: int, strategy: str, paper: bool, day: str = None):
+        """One track's realised record for one UTC day.
+
+        Scoped by strategy AND paper flag for the same reason `strategy_trades`
+        is: an account can hold a simulated book and a real one, and a report
+        that mixes them is worse than no report. `day` is bound as a parameter
+        rather than interpolated — comparing against CAST(CURRENT_DATE AS CHAR)
+        raises a collation error on utf8mb4 columns.
+        """
+        session = self.get_session()
+        day = day or datetime.now(timezone.utc).strftime('%Y-%m-%d')
+        try:
+            rows = session.execute(text("""
+                SELECT pair, amount, entry_price, exit_price, stop_loss, pnl
+                FROM trades
+                WHERE user_id = :uid AND status = 'CLOSED' AND pnl IS NOT NULL
+                  AND COALESCE(strategy, 'mean_reversion') = :st
+                  AND COALESCE(is_paper, 0) = :paper
+                  AND substr(exit_time, 1, 10) = :d
+            """), {'uid': user_id, 'st': strategy, 'paper': 1 if paper else 0,
+                   'd': day}).fetchall()
+
+            out = {'day': day, 'strategy': strategy, 'paper': bool(paper),
+                   'user_id': user_id, 'trades': len(rows), 'wins': 0,
+                   'losses': 0, 'pnl': 0.0, 'best': None, 'worst': None,
+                   'avg_r': None}
+            rs = []
+            for pair, amount, entry, exit_price, stop, pnl in rows:
+                pnl = float(pnl)
+                out['pnl'] += pnl
+                if pnl > 0:
+                    out['wins'] += 1
+                elif pnl < 0:
+                    out['losses'] += 1
+                if out['best'] is None or pnl > out['best'][1]:
+                    out['best'] = (pair, pnl)
+                if out['worst'] is None or pnl < out['worst'][1]:
+                    out['worst'] = (pair, pnl)
+                if stop and amount and entry:
+                    risk = abs(float(entry) - float(stop)) * float(amount)
+                    # A trailed stop is written back over stop_loss, so the row
+                    # no longer records the risk originally taken; an implied
+                    # R outside a sane band is dropped rather than reported.
+                    if risk > 0 and abs(pnl / risk) < 10:
+                        rs.append(pnl / risk)
+            if rs:
+                out['avg_r'] = sum(rs) / len(rs)
+            # With one trade, "best" and "worst" are both just that trade
+            # restated — and a lone loss listed as the day's best reads as a
+            # bug. The net PnL line already says it.
+            if out['trades'] < 2:
+                out['best'] = out['worst'] = None
+            return out
+        except Exception as e:
+            logger.error(f"track_day failed for {user_id}/{strategy}: {e}")
+            return {'day': day, 'strategy': strategy, 'paper': bool(paper),
+                    'user_id': user_id, 'trades': 0, 'wins': 0, 'losses': 0,
+                    'pnl': 0.0, 'best': None, 'worst': None, 'avg_r': None}
+        finally:
+            self.Session.remove()
+
+    def track_summary(self, user_id: int, strategy: str, paper: bool,
+                      start_equity: float = None):
+        """All-time realised figures for one track, plus the equity-curve
+        numbers that decide whether a person could actually have sat through
+        it — a total return hides both the depth of the hole and the length
+        of the losing run.
+
+        Drawdown needs `start_equity`, and is None without it. Measured
+        against the running PnL alone it is meaningless: a track whose first
+        trade wins $1.87 and whose second gives back $1.80 shows a 96%
+        "drawdown" on a $100 stake that barely moved. A real-money account
+        has no start we can trust either — deposits and withdrawals are not
+        in the trades table — so it gets no drawdown figure rather than a
+        wrong one.
+        """
+        session = self.get_session()
+        try:
+            rows = session.execute(text("""
+                SELECT pnl FROM trades
+                WHERE user_id = :uid AND status = 'CLOSED' AND pnl IS NOT NULL
+                  AND COALESCE(strategy, 'mean_reversion') = :st
+                  AND COALESCE(is_paper, 0) = :paper
+                ORDER BY exit_time ASC, id ASC
+            """), {'uid': user_id, 'st': strategy,
+                   'paper': 1 if paper else 0}).fetchall()
+
+            pnls = [float(r[0]) for r in rows]
+            out = {'trades': len(pnls), 'wins': sum(1 for p in pnls if p > 0),
+                   'losses': sum(1 for p in pnls if p < 0),
+                   'pnl': sum(pnls),
+                   'max_drawdown': 0.0 if start_equity else None,
+                   'worst_streak': 0, 'best_streak': 0}
+
+            equity = peak = float(start_equity) if start_equity else 0.0
+            streak = best = worst = 0
+            for p in pnls:
+                equity += p
+                peak = max(peak, equity)
+                if start_equity and peak > 0:
+                    out['max_drawdown'] = max(out['max_drawdown'],
+                                              (peak - equity) / peak * 100.0)
+                if p < 0:
+                    streak = streak - 1 if streak < 0 else -1
+                    worst = min(worst, streak)
+                elif p > 0:
+                    streak = streak + 1 if streak > 0 else 1
+                    best = max(best, streak)
+            out['worst_streak'] = abs(worst)
+            out['best_streak'] = best
+            return out
+        except Exception as e:
+            logger.error(f"track_summary failed for {user_id}/{strategy}: {e}")
+            return {'trades': 0, 'wins': 0, 'losses': 0, 'pnl': 0.0,
+                    'max_drawdown': None, 'worst_streak': 0, 'best_streak': 0}
+        finally:
+            self.Session.remove()
+
+    def open_positions_for(self, user_id: int, strategy: str, paper: bool):
+        """Open rows for one track — what a status or open-book alert needs."""
+        session = self.get_session()
+        try:
+            rows = session.execute(text("""
+                SELECT id, pair, side, amount, entry_price, stop_loss,
+                       take_profit, entry_time
+                FROM trades
+                WHERE user_id = :uid AND status = 'OPEN'
+                  AND COALESCE(strategy, 'mean_reversion') = :st
+                  AND COALESCE(is_paper, 0) = :paper
+                ORDER BY id ASC
+            """), {'uid': user_id, 'st': strategy,
+                   'paper': 1 if paper else 0}).fetchall()
+            return [{'id': r[0], 'pair': r[1], 'side': r[2],
+                     'amount': float(r[3]) if r[3] else None,
+                     'entry_price': float(r[4]) if r[4] else None,
+                     'stop_loss': float(r[5]) if r[5] else None,
+                     'take_profit': float(r[6]) if r[6] else None,
+                     'entry_time': r[7].isoformat() if r[7] else None}
+                    for r in rows]
+        except Exception as e:
+            logger.error(f"open_positions_for failed for {user_id}/{strategy}: {e}")
+            return []
+        finally:
+            self.Session.remove()
 
     def update_stop_loss(self, trade_id: int, new_stop_loss: float, new_stop_order_id: str = None):
         session = self.get_session()

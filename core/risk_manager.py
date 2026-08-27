@@ -53,6 +53,20 @@ class RiskManager:
             except Exception as e:
                 logger.debug(f"[{trade.pair}] resting order {oid} already gone ({e})")
 
+    @staticmethod
+    def _balance(exchange):
+        """Wallet balance for a close alert's footer, or None.
+
+        Cosmetic only — an alert must still go out if the exchange cannot be
+        reached, so every failure here is swallowed rather than raised.
+        """
+        try:
+            if getattr(exchange, 'dry_run', False) or getattr(exchange, 'public_only', False):
+                return None
+            return exchange.get_wallet_balance()
+        except Exception:
+            return None
+
     def calc_pnl(self, trade, exit_price):
         """Net PnL including estimated taker fees on both legs.
         Without this, tiny 'wins' of $0.02-0.06 are actually net losses."""
@@ -100,7 +114,7 @@ class RiskManager:
                             # is now orphaned and must not outlive it.
                             self.cancel_resting_orders(exchange, trade, skip=trade.stop_order_id)
                             closed = db.close_trade(trade.id, actual_price, pnl, reason="Stop Loss")
-                            if notifier and closed: notifier.notify_trade_close(closed, pnl, "Stop Loss (exchange fill)", "LIVE", db=db)
+                            if notifier and closed: notifier.notify_trade_close(closed, pnl, "Stop Loss (exchange fill)", "LIVE", db=db, balance=self._balance(exchange))
                             logger.info(f"[{trade.pair}] Detected exchange-side stop fill. Closed in DB. PnL: ${pnl:.2f}")
                             continue  # done with this trade for this cycle
                         elif order_status == 'stale':
@@ -272,7 +286,7 @@ class RiskManager:
                     logger.warning(f"[{trade.pair}] reconciled orphaned trade #{trade.id}: "
                                    f"exit ${exit_price:.6f}, PnL ${pnl:+.4f}")
                     if notifier:
-                        notifier.notify_trade_close(closed, pnl, reason, "LIVE", db=db)
+                        notifier.notify_trade_close(closed, pnl, reason, "LIVE", db=db, balance=self._balance(exchange))
                 self.cancel_resting_orders(exchange, trade)
             except Exception as e:
                 logger.error(f"[{trade.pair}] reconcile failed for #{trade.id}: {e}")
@@ -370,7 +384,7 @@ class RiskManager:
             pnl = self.calc_pnl(trade, actual_price)
             closed = db.close_trade(trade.id, actual_price, pnl, reason=reason)
 
-            if notifier and closed: notifier.notify_trade_close(closed, pnl, reason, "LIVE", db=db)
+            if notifier and closed: notifier.notify_trade_close(closed, pnl, reason, "LIVE", db=db, balance=self._balance(exchange))
             emoji = "🟢" if pnl >= 0 else "🔴"
             logger.info(f"{emoji} Closed live {trade.pair} {trade.side}. PnL: ${pnl:.2f} ({reason})")
             return bool(closed)

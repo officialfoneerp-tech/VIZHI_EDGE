@@ -183,6 +183,9 @@ def rebalance(portfolio, user_id, db, market, equity, paper=True,
             and bool(getattr(t, 'is_paper', False)) == bool(paper)]
 
     closed, opened, errors = [], [], []
+    # Per-leg results, so the rebalance alert can say what each name actually
+    # made rather than only which names changed.
+    closed_pnl = {}
 
     # Every leg is closed and the whole basket re-entered at equal weight,
     # including names that are staying. That is what the backtest measured —
@@ -205,6 +208,7 @@ def rebalance(portfolio, user_id, db, market, equity, paper=True,
             fees = (t.entry_price + px) * t.amount * TAKER_FEE
             db.close_trade(t.id, px, gross - fees, 'Rebalance')
             closed.append(t.pair)
+            closed_pnl[t.pair] = gross - fees
         except Exception as e:
             errors.append(f'{t.pair}: {e}')
 
@@ -265,11 +269,9 @@ def rebalance(portfolio, user_id, db, market, equity, paper=True,
         logger.warning(f"[user {user_id}][momentum] rebalance problems: {errors}")
 
     if notifier and (closed or opened):
-        notifier.send_message(
-            f"🔁 <b>Momentum rebalance ({tag})</b>\n"
-            f"holding: {', '.join(target)}\n"
-            f"closed: {', '.join(closed) or '—'}\n"
-            f"opened: {', '.join(opened) or '—'}")
+        notifier.notify_momentum(db, user_id, target, closed, opened,
+                                 per_leg=per_leg, paper=paper, equity=equity,
+                                 closed_pnl=closed_pnl)
 
     return {'target': target, 'closed': closed, 'opened': opened,
-            'errors': errors, 'per_leg': per_leg}
+            'errors': errors, 'per_leg': per_leg, 'closed_pnl': closed_pnl}

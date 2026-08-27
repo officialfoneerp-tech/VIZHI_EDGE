@@ -34,7 +34,7 @@ def _build():
     # emergency close path; per-user clients are built on demand per request.
     exchange = ExchangeHandler(config)
     risk_manager = RiskManager(config['risk'])
-    notifier = TelegramNotifier()
+    notifier = TelegramNotifier(config, exchange=exchange)
 
     return wire(db=db,
                 password=config.get('system', {}).get('dashboard_password', 'admin'),
