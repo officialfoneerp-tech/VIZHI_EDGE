@@ -156,6 +156,13 @@ every sweep after it is free.
   Filter on `^2026-…` lines only.
 - **When ADX blocks every pair the loop logs nothing**, so a healthy bot looks
   dead for hours. Check `bot_state.last_cycle`, never the log tail.
+- **Stops are ALGO orders and never appear in `fetch_open_orders` or
+  `fapiPrivateGetOpenOrders`.** They live under `fapiPrivateGetAlgoOrder`,
+  which is what `fetch_order_status(order_id, symbol)` queries. Checking the
+  regular endpoint shows an empty list and looks exactly like an unprotected
+  position. This trap has now been walked into twice — **never conclude a stop
+  is missing from anything but `fetch_order_status` on the stored id.** Note
+  the argument order: `(order_id, symbol)`, not the other way round.
 - **Minimum notional is not the only size floor.** Each market has an amount
   step, and on an expensive coin one step can exceed the whole position —
   BTC's is 0.001 ≈ $79.
