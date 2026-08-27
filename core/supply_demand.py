@@ -283,6 +283,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
       4. place new orders, DB row first, order second
     """
     placed, filled_now, bracketed, dropped, errors = [], [], [], [], []
+    reconciled = []
 
     def bracket(trade_row):
         """Attach stop and target to a position that has none."""
@@ -315,6 +316,62 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                             f"OPEN WITHOUT A STOP — bracket failed: {e}")
             errors.append(f"{trade_row['pair']}: bracket failed — {e}")
             return False
+
+    # ---- 0. positions that closed on the exchange ----
+    # The bracket lives on Binance, so a stop or target fills without the bot
+    # doing anything — and nothing else reconciles these. `reconcile_open_trades`
+    # runs through _ScopedDB, which yields mean-reversion rows only, so a
+    # supply/demand row would otherwise sit OPEN for ever: blocking new trades
+    # on that pair and counting against max_open. Seen live on the first real
+    # trade (PAXG stopped out, row still OPEN an hour later).
+    try:
+        live_syms = {p.get('symbol', '').split(':')[0]
+                     for p in (exchange.fetch_positions_cached(max_age_s=0) or [])
+                     if abs(float(p.get('contracts') or 0)) > 0}
+    except Exception as e:
+        live_syms = None
+        errors.append(f'position read failed — skipping reconcile: {e}')
+
+    if live_syms is not None:
+        for t in [x for x in db.get_open_trades(user_id=user_id)
+                  if getattr(x, 'strategy', None) == 'supply_demand'
+                  and not getattr(x, 'is_paper', False)]:
+            if t.pair in live_syms:
+                continue
+            # Gone from the exchange: work out where it actually left, rather
+            # than assuming the stop price — a market stop can slip.
+            exit_px, reason = t.stop_loss, 'Stop Loss'
+            try:
+                fills = exchange.exchange.fetch_my_trades(t.pair, limit=20) or []
+                closing = 'sell' if t.side == 'LONG' else 'buy'
+                outs = [f for f in fills if f.get('side') == closing]
+                if outs:
+                    exit_px = float(outs[-1]['price'])
+            except Exception as e:
+                errors.append(f'{t.pair}: could not read the closing fill — {e}')
+            if t.take_profit and t.stop_loss:
+                # Name it by which level it landed nearer.
+                reason = ('Take Profit'
+                          if abs(exit_px - t.take_profit) < abs(exit_px - t.stop_loss)
+                          else 'Stop Loss')
+            d = 1.0 if t.side == 'LONG' else -1.0
+            gross = (exit_px - t.entry_price) * t.amount * d
+            fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
+            db.close_trade(t.id, exit_px, gross - fees, reason)
+            # Whichever half of the bracket did not fire is still resting and
+            # would trigger against the NEXT position on this symbol.
+            for oid in (t.stop_order_id, t.tp_order_id):
+                if oid:
+                    try:
+                        exchange.cancel_order(oid, t.pair)
+                    except Exception:
+                        pass
+            sd.start_cooldown(user_id, t.pair,
+                              (market.get(t.pair) or {}).get('df'))
+            reconciled.append(t.pair)
+            logger.info(f"[user {user_id}][SD LIVE] {t.pair} closed on the "
+                        f"exchange — {reason} @ {exit_px:.6g}, "
+                        f"PnL ${gross - fees:+.4f}")
 
     # ---- 1. settle resting orders ----
     pending = db.get_pending_trades(user_id=user_id, strategy='supply_demand')
@@ -361,7 +418,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     # ---- 3/4. new orders ----
     if not can_enter:
         return {'placed': [], 'filled': filled_now, 'bracketed': bracketed,
-                'dropped': dropped, 'errors': errors}
+                'dropped': dropped, 'reconciled': reconciled, 'errors': errors}
 
     still_pending = [t for t in
                      db.get_pending_trades(user_id=user_id, strategy='supply_demand')]
@@ -431,7 +488,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             f"orders resting: {', '.join(placed) or '—'}\n"
             f"filled: {', '.join(filled_now) or '—'}")
     return {'placed': placed, 'filled': filled_now, 'bracketed': bracketed,
-            'dropped': dropped, 'errors': errors}
+            'dropped': dropped, 'reconciled': reconciled, 'errors': errors}
 
 
 def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600):
