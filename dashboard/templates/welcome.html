@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome — {{ branding.site_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .wel-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:26px 16px; }
+    .wel{ width:100%; max-width:520px; }
+    .wel-head{ text-align:center; margin-bottom:26px; }
+    .wel-tick{ width:54px; height:54px; margin:0 auto 16px; border-radius:50%;
+      background:var(--profit-dim); border:1px solid rgba(47,217,137,.4);
+      display:flex; align-items:center; justify-content:center; font-size:25px; }
+    .wel-head h1{ font-family:var(--font-display); font-size:26px; font-weight:600; margin-bottom:7px; }
+    .wel-head p{ color:var(--text-muted); font-size:14.5px; }
+    .cred{ background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; padding:20px 22px; margin-bottom:16px; }
+    .cred-row{ display:flex; justify-content:space-between; align-items:center;
+      gap:14px; padding:11px 0; border-bottom:1px solid var(--border-soft); }
+    .cred-row:last-child{ border-bottom:none; }
+    .cred-row .l{ font-size:13px; color:var(--text-muted); flex-shrink:0; }
+    .cred-row .v{ font-family:var(--font-mono); font-size:14px; text-align:right;
+      overflow-wrap:anywhere; }
+    .copy{ font-size:11px; padding:4px 9px; border-radius:6px; cursor:pointer;
+      background:var(--surface-raised); border:1px solid var(--border);
+      color:var(--text-muted); font-family:var(--font-body); font-weight:600; flex-shrink:0; }
+    .copy:hover{ color:var(--text-primary); }
+    .next{ background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; padding:20px 22px; margin-bottom:18px; }
+    .next h3{ font-size:14px; font-family:var(--font-display); font-weight:600; margin-bottom:14px; }
+    .nstep{ display:flex; gap:13px; padding:9px 0; align-items:flex-start; }
+    .nstep .n{ width:23px; height:23px; border-radius:50%; flex-shrink:0;
+      background:var(--brand-dim); color:var(--brand); display:flex;
+      align-items:center; justify-content:center; font-family:var(--font-mono);
+      font-size:11.5px; font-weight:700; }
+    .nstep .t{ font-size:13.5px; color:var(--text-muted); }
+    .nstep .t b{ color:var(--text-primary); font-weight:600; }
+    .go{ width:100%; justify-content:center; padding:14px; font-size:15px;
+      background:var(--brand-dim); border-color:rgba(91,140,255,.4); color:var(--brand); }
+    .go:hover{ background:rgba(91,140,255,.22); }
+    .trial{ text-align:center; font-size:12.5px; color:var(--text-faint); margin-top:14px; }
+    .warn-note{ background:var(--amber-dim); border:1px solid rgba(245,185,66,.3);
+      color:var(--text-muted); border-radius:10px; padding:12px 15px;
+      font-size:12.5px; margin-bottom:16px; line-height:1.55; }
+  </style>
+</head>
+<body>
+  <div class="wel-wrap">
+    <div class="wel">
+      <div class="wel-head">
+        <div class="wel-tick">✓</div>
+        <h1>Your account is ready</h1>
+        <p>Save these details — you will use them to sign in from now on.</p>
+      </div>
+
+      <div class="cred">
+        <div class="cred-row">
+          <span class="l">Sign-in page</span>
+          <span class="v" id="cUrl">bot.blackmonster.xyz/login</span>
+        </div>
+        <div class="cred-row">
+          <span class="l">Username</span>
+          {# email_off stops Cloudflare rewriting the address into an obfuscated
+             link, which would otherwise break both display and the copy button #}
+          <!--email_off--><span class="v" id="cEmail" data-email="{{ user.email }}">{{ user.email }}</span><!--/email_off-->
+          <button class="copy" onclick="copyIt('cEmail', this)">Copy</button>
+        </div>
+        <div class="cred-row">
+          <span class="l">Password</span>
+          <span class="v">the one you just chose</span>
+        </div>
+      </div>
+
+      <div class="warn-note">
+        We never store your password in readable form, so we cannot show it back to you or
+        recover it later. If you lose it, email support and we will reset it.
+      </div>
+
+      <div class="next">
+        <h3>Three steps to start trading</h3>
+        <div class="nstep">
+          <span class="n">1</span>
+          <span class="t"><b>Connect your Binance API key</b> — create one with Futures enabled and
+            withdrawals disabled, then paste it into Settings.</span>
+        </div>
+        <div class="nstep">
+          <span class="n">2</span>
+          <span class="t"><b>Check your balance loads</b> — funds must be in your USDT-M Futures
+            wallet, not Spot.</span>
+        </div>
+        <div class="nstep">
+          <span class="n">3</span>
+          <span class="t"><b>Set your risk limits and start the bot</b> — you can pause or close
+            everything at any time.</span>
+        </div>
+      </div>
+
+      <a href="{{ url_for('index') }}" class="btn go">Open my dashboard →</a>
+
+      {% if subscription %}
+      <p class="trial">
+        {{ subscription.plan|capitalize }} access active · {{ subscription.days_left }} days remaining
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    function copyIt(id, btn) {
+      var el = document.getElementById(id);
+      // Prefer the raw value — the visible text can be rewritten by proxies
+      var val = el.dataset.email || el.textContent.trim();
+      navigator.clipboard.writeText(val).then(function () {
+        var old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>

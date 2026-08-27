@@ -1,0 +1,172 @@
+exchange: binance
+market_type: futures
+timeframe: 1h
+htf_timeframe: 4h
+dry_run: false
+use_testnet: false
+trading_pairs:
+- 1000BONK/USDT
+- 1000PEPE/USDT
+- 1000RATS/USDT
+- AAVE/USDT
+- ACE/USDT
+- ADA/USDT
+- AKE/USDT
+- ALGO/USDT
+- ALPINE/USDT
+- APR/USDT
+- APT/USDT
+- ARB/USDT
+- ATOM/USDT
+- AVAX/USDT
+- BEAT/USDT
+- BNB/USDT
+- BTC/USDT
+- BTW/USDT
+- CLO/USDT
+- CRV/USDT
+- CYS/USDT
+- DOGE/USDT
+- DOT/USDT
+- DYDX/USDT
+- EDEN/USDT
+- ENA/USDT
+- ENS/USDT
+- ETC/USDT
+- ETH/USDT
+- FET/USDT
+- FIL/USDT
+- GALA/USDT
+- GPS/USDT
+- GRT/USDT
+- HBAR/USDT
+- HEMI/USDT
+- HYPE/USDT
+- IMX/USDT
+- INJ/USDT
+- JUP/USDT
+- LINK/USDT
+- LTC/USDT
+- MANA/USDT
+- NEAR/USDT
+- OP/USDT
+- ORDI/USDT
+- PAXG/USDT
+- POL/USDT
+- PUMP/USDT
+- RED/USDT
+- RENDER/USDT
+- RUNE/USDT
+- SAND/USDT
+- SEI/USDT
+- SNX/USDT
+- SOL/USDT
+- STX/USDT
+- SUI/USDT
+- TIA/USDT
+- TRIA/USDT
+- TRX/USDT
+- TUT/USDT
+- UNI/USDT
+- VELVET/USDT
+- VET/USDT
+- VVV/USDT
+- WIF/USDT
+- WLD/USDT
+- XRP/USDT
+- ZEC/USDT
+strategy:
+  strategy_mode: mean_reversion
+  ema_short_period: 9
+  ema_long_period: 21
+  ema_trend_period: 200
+  rsi_period: 14
+  rsi_long_min: 40
+  rsi_long_max: 70
+  rsi_short_min: 30
+  rsi_short_max: 60
+  volume_ma_period: 20
+  volume_multiplier: 1.2
+  adx_period: 14
+  adx_threshold: 20
+  max_extension_atr: 1.0
+  use_htf_filter: true
+  htf_ema_period: 50
+  require_confirmation_candle: true
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  atr_period: 14
+  cooldown_candles: 3
+  max_atr_percent: 3.0
+risk:
+  risk_per_trade_percent: 3.0
+  max_open_trades: 5
+  daily_loss_limit_percent: 10.0
+  stop_loss_atr_multiplier: 1.5
+  take_profit_atr_multiplier: 3.0
+  use_trailing_stop: false
+  trailing_stop_activation_atr: 2.0
+  trailing_stop_distance_atr: 1.0
+  breakeven_activation_atr: 1.0
+  breakeven_buffer_atr: 0.1
+  taker_fee_percent: 0.05
+  min_trade_value: 5.0
+  max_margin_usage_percent: 20.0
+  leverage:
+    default: 10
+    high_volatility: 10
+    medium_volatility: 10
+    low_volatility: 20
+    high_volatility_threshold: 1.8
+    medium_volatility_threshold: 0.9
+  margin_mode: isolated
+payment:
+  method: binance
+  amount_usd: 20
+  binance_pay_id: '422468771'
+  binance_name: KARIS_SK
+  binance_email: ''
+  network: USDT
+  wallet_address: ''
+  support_contact: support@blackmonster.xyz
+server_ip: 43.134.185.193
+api_guide_url: https://home.blackmonster.xyz/api-guide.html
+system:
+  log_level: INFO
+  dashboard_port: 5000
+  dashboard_host: 0.0.0.0
+  dashboard_password: CHANGE_ME_ON_FIRST_RUN
+
+# Cross-sectional momentum (portfolio strategy — see core/momentum.py).
+# These are the parameters lab.py validated on BOTH the in-sample and the
+# out-of-sample window; changing them puts you back on untested ground.
+momentum:
+  lookback_hours: 72      # rank coins by their trailing 72h return
+  hold_hours: 24          # rebalance once a day
+  basket_size: 2          # hold the 2 strongest; top1 lost money when compounded
+  min_candidates: 30      # refuse to rank a thin universe
+  paper_start_equity: 100.0   # notional stake a PAPER momentum run starts from
+
+# The user's own Supply & Demand strategy (core/supply_demand.py).
+# PAPER ONLY — it has never been backtest-positive once limit fills had to
+# trade past the order instead of grazing it. Running forward to find out.
+supply_demand:
+  swing_len: 15             # pivot lookback each side, as in the Pine script
+  min_zone_distance: 44     # bars between zones of the same type
+  zone_height_atr: 1.0      # every zone is one ATR20 tall
+  entry_at: mid             # 'mid' beat 'near' in every backtest variant
+  stop_buffer_atr: 1.0      # 1.0 ATR beyond the zone: the stop-width sweep is a
+                            # smooth gradient, not a cliff — wider stops stop
+                            # getting knocked out by noise (win rate 21%->46%)
+  tp_atr_mult: 2.0          # target, in ATR(14)
+  zone_ttl_bars: 200        # a zone stops accepting orders after this
+  risk_percent: 2.0         # of the paper stake, per trade
+  paper_start_equity: 100.0
+  max_fills_per_zone: 1        # as in the validated backtest — one trade per zone
+  cooldown_bars_after_exit: 3  # keeps the bar that stopped us out from re-arming it
+  trend_filter: true        # only buy demand in a 4h uptrend, sell supply in a
+                            # downtrend. Control test: against-trend -0.173 OOS
+                            # vs with-trend +0.068, so it selects rather than
+                            # merely trading less.
+  trend_ema: 50             # on config htf_timeframe (4h)

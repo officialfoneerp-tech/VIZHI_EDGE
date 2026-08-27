@@ -1,0 +1,188 @@
+# Signal Deck — handover
+
+Everything another session needs to pick this up cold. Written 2026-08-27.
+
+---
+
+## 1. The one thing to read first
+
+**No strategy here is proven to make money.** One is proven to lose. Treat
+every claim below as measured, not hoped for, and do not put real money behind
+anything that has not cleared the bar in §6.
+
+| Strategy | Backtest (in-sample / out-of-sample) | Status |
+|---|---|---|
+| Mean reversion | −0.000 / **−0.164** avg R over 969 trades | **No edge.** Real-money only (no paper path). Not recommended. |
+| Momentum | $100 → $574 / $100 → $219 over 120d | The only one positive on both windows. Needs ≥$10 to trade. |
+| Supply & Demand | +0.028 / +0.068 avg R **if fills are good**, −0.031 / −0.003 if not | Whole result hinges on fill quality, which only live trading settles. |
+
+Mean reversion's live record matches its backtest: 11 trades, 1 win, −$1.97.
+
+---
+
+## 2. What runs where
+
+Two systemd services on the VPS (`ssh my-vps`, source at `/home/ubuntu/trading-bot`):
+
+- **`tradingbot`** — the engine (`main.py`), one 60-second loop
+- **`signaldeck-web`** — the dashboard under gunicorn (`wsgi.py`), localhost:5000
+  behind nginx → Cloudflare → `bot.blackmonster.xyz`
+
+Marketing site: `home.blackmonster.xyz`, source in `site/`, built with
+`bash site/build.sh` (it stamps a cache-buster — deploying without it serves
+stale CSS).
+
+Database: MariaDB `signaldeck` on 127.0.0.1:3306, URL in `.env`.
+
+**Restart both after changing shared code.** They are separate processes and
+each holds its own copy of everything.
+
+---
+
+## 3. Deploying
+
+There is no CI. Deploy is `scp` then restart:
+
+```bash
+scp core/momentum.py my-vps:~/trading-bot/core/
+scp main.py my-vps:~/trading-bot/
+ssh my-vps 'sudo systemctl restart tradingbot signaldeck-web'
+```
+
+**`config.yaml` is the one file where the VPS is the source of truth.**
+`expand_pairs.py --apply` rewrites it in place on the server, so a local copy
+goes stale silently. Pull before you push:
+
+```bash
+scp my-vps:~/trading-bot/config.yaml config.yaml
+```
+
+Pushing a stale one has already cost a live 70-pair list and two risk settings.
+After any config deploy, diff the non-pair keys.
+
+---
+
+## 4. Architecture, in the order a request or a cycle moves
+
+**Engine (`main.py`)** — per cycle:
+1. Fetch candles + indicators **once**, shared by every user
+2. Per user, inside try/except so one account cannot stop the others:
+   - `manage_open_positions` / `reconcile_open_trades` — **always, before any
+     permission check**
+   - then branch by `user_settings.strategy_mode`
+
+**`_ScopedDB`** wraps the DB per user and yields **only that user's real
+mean-reversion rows**. This is a safety boundary, not a convenience:
+`RiskManager` calls `get_open_trades()` with no arguments, and unscoped that
+would hand one account's positions to another's exchange connection.
+
+**`core/user_runtime.py`** — one `UserRuntime` per trading user, rebuilt when
+`settings_fingerprint` changes. A cached runtime bakes in credentials and risk
+limits, so anything they depend on must be in that fingerprint or a change is
+ignored until restart.
+
+**Strategies**
+- `core/strategy.py` — mean reversion (real orders only)
+- `core/momentum.py` — portfolio rebalance, paper + live
+- `core/supply_demand.py` — zones on resting limit orders, paper + live
+
+---
+
+## 5. Invariants — break these and something silently goes wrong
+
+**Paper and real money never share a field.** A real-money endpoint returns
+real money or nothing. `REAL_ONLY` in `db_handler.py` keeps simulated rows out
+of every aggregate; `/api/my_paper` is the only place simulated figures live,
+and `#paperView` / `#realView` are mutually exclusive. Putting paper numbers
+into a real widget means one figure means two things depending on a flag.
+
+**A paper runtime gets NO credentials.** `ExchangeHandler(..., allow_env_fallback=False)`.
+Passing empty strings is not enough — the constructor reads them as "no
+per-user key" and loads the platform's `.env`, producing a client
+authenticated as the owner.
+
+**Exits run before permission checks.** Anything that closes a position must
+happen before `can_enter` is consulted, or stopping a bot strands an open
+position with no stop and no exit ever recorded.
+
+**Intent is written before the order.** `supply_demand` writes a `PENDING`
+trade row, then places the limit order, then saves the order id. A fill during
+a restart must find its stop and target on disk.
+
+**Whatever the UI says is possible, the action must allow.** Two bugs of this
+shape so far: a green "running" state the bot could not act on, and a page
+saying "press Start" while Start demanded an API key.
+
+---
+
+## 6. The bar for real money
+
+A strategy earns real money only when **both** hold:
+
+1. It is positive on **both** backtest windows — `lab.py oos`, never a
+   single-window sweep, and
+2. Its paper run has **20–30 closed trades** whose numbers sit near what the
+   backtest predicted — `compare_paper.py`
+
+Both halves. Positive in-sample and negative out-of-sample is the exact shape
+of a fitted number: the ADX-ceiling result looked like a clean monotonic
+gradient and inverted completely out-of-sample.
+
+---
+
+## 7. Tools
+
+| Command | What it answers |
+|---|---|
+| `./venv/bin/python lab.py oos` | does a filter survive an unseen window |
+| `lab.py sdtrend` / `sdtrendstress` | the zone strategy with a trend filter, and whether it holds up |
+| `lab.py momexit` | should momentum take profit (answer: no) |
+| `lab.py tiers` / `filters` / `tf` | universe, filter and timeframe sweeps |
+| `compare_paper.py` | live paper record vs the backtest expectation |
+| `compare_live.py [date] [uid]` | live real record vs a replay of the same rules |
+| `status.py` | are the exchange-side stops actually there |
+
+`lab.py` caches candles in `scratch/lab_cache` — the first `fetch` is slow,
+every sweep after it is free.
+
+---
+
+## 8. Traps that have already cost time
+
+- **Log timestamps are VPS-local (UTC+8); the DB and ccxt are UTC.** An
+  eight-hour offset has sent me to the wrong window more than once.
+- **Filtering bot.log by date with `awk '$0 >= "..."'` lets every traceback
+  through** — continuation lines carry no timestamp and sort above any date.
+  Filter on `^2026-…` lines only.
+- **When ADX blocks every pair the loop logs nothing**, so a healthy bot looks
+  dead for hours. Check `bot_state.last_cycle`, never the log tail.
+- **Minimum notional is not the only size floor.** Each market has an amount
+  step, and on an expensive coin one step can exceed the whole position —
+  BTC's is 0.001 ≈ $79.
+- **`SESSION_COOKIE_SECURE=1`** means an HTTP client can never hold a session.
+  Test the dashboard with `app.test_client()` + `session_transaction()`.
+- **DBHandler methods call `Session.remove()` in `finally`** — a session
+  captured before the call reads a stale snapshot afterwards.
+- **CSS here uses `td .pos` (descendant).** A class on the `<td>` itself
+  matches nothing.
+- **If an edit "did not apply", check for a duplicate before re-applying.**
+  Two methods ended up defined twice; Python silently takes the second.
+
+---
+
+## 9. Open items
+
+- **The VPS password has never been rotated.** It was pasted into a chat
+  transcript more than once and is one character away from an old dashboard
+  password. Rotate it. (Key-based `ssh my-vps` works regardless, so the
+  password itself is rarely needed day to day.)
+- Passwords for user 4 (`earnsk@gmail.com`) and user 17 (`logesh13307@gmail.com`)
+  were overwritten by a test script and need resetting — admin panel 🔑 Reset,
+  or the users change them on `/mybot`. The values are deliberately not
+  written down here; this file is committed.
+- `.env` secrets are still present in git history from an earlier repo —
+  rotation pending.
+- The dashboard is served over plain HTTP on :5000 behind nginx; it is
+  localhost-bound, but the app itself has no TLS.
+- Momentum's live path is built but has never filled an order (it needs ≥$10
+  and the only real account holds $8).

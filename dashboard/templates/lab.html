@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strategy Lab — Signal Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .lab-note{background:var(--surface);border:1px solid var(--border);
+      border-left:3px solid #d98a4e;border-radius:10px;padding:14px 16px;
+      margin-bottom:20px;font-size:13px;line-height:1.6;color:var(--text-muted)}
+    .track-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+      gap:18px;margin-bottom:26px}
+    .track{background:var(--surface);border:1px solid var(--border);
+      border-radius:14px;padding:18px}
+    .track h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;
+      gap:8px;flex-wrap:wrap}
+    .track .who{font-size:12px;color:var(--text-muted);margin-bottom:14px;
+      word-break:break-all}
+    .tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+      padding:2px 8px;border-radius:20px;font-weight:600}
+    .tag.paper{background:rgba(90,140,255,.16);color:#7ea6ff}
+    .tag.real{background:rgba(255,90,90,.16);color:#ff8080}
+    .tag.off{background:rgba(160,160,160,.16);color:#a0a0a0}
+    .kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;
+      font-size:13px;margin-bottom:14px}
+    .kv .k{color:var(--text-muted)}
+    .kv .v{font-family:'JetBrains Mono',monospace;font-weight:600;text-align:right}
+    .pos,.neg{font-family:'JetBrains Mono',monospace}
+    .pos{color:#3ddc84}.neg{color:#ff6b6b}
+    .mini{width:100%;border-collapse:collapse;font-size:12px}
+    .mini th{text-align:left;color:var(--text-muted);font-weight:500;
+      padding:5px 6px;border-bottom:1px solid var(--border);font-size:11px}
+    .mini td{padding:5px 6px;border-bottom:1px solid var(--border);
+      font-family:'JetBrains Mono',monospace}
+    .sub{font-size:11px;color:var(--text-muted);margin:14px 0 6px;
+      text-transform:uppercase;letter-spacing:.06em}
+    .bt-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);
+      border-radius:14px;padding:18px}
+    table.bt{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+    table.bt th{text-align:left;color:var(--text-muted);font-weight:500;
+      padding:9px 10px;border-bottom:1px solid var(--border);font-size:11px;
+      text-transform:uppercase;letter-spacing:.05em}
+    table.bt td{padding:11px 10px;border-bottom:1px solid var(--border);
+      vertical-align:top}
+    table.bt td.num{font-family:'JetBrains Mono',monospace;text-align:right;
+      white-space:nowrap}
+    .sname{font-weight:600;margin-bottom:3px}
+    .snote{font-size:11px;color:var(--text-muted);line-height:1.5;max-width:420px}
+    .verdict{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;
+      white-space:nowrap}
+    .v-pass{background:rgba(61,220,132,.15);color:#3ddc84}
+    .v-fail{background:rgba(255,107,107,.15);color:#ff6b6b}
+    .v-flat{background:rgba(160,160,160,.15);color:#a0a0a0}
+    .empty{color:var(--text-muted);font-size:13px;padding:14px 0}
+    @media(max-width:620px){.track-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+{% with active='lab', controls=False %}{% include '_nav.html' %}{% endwith %}
+
+<div class="container">
+  <h2 style="margin-bottom:6px">Strategy Lab</h2>
+  <div class="lab-note">
+    <b>Paper tracks trade simulated money.</b> They exist to test a strategy
+    forward on live prices without risking anything, and their equity is a
+    notional $100 stake — not a balance you can withdraw. Only the row marked
+    <span class="tag real">real</span> is actual money.
+    <br><br>
+    Backtest figures below are <b>avg R per trade</b>, fee-net, measured over two
+    separate 120-day windows. A strategy is only worth trading if
+    <b>both</b> columns are positive: a good in-sample number on its own is
+    usually the result of fitting the recent past.
+  </div>
+
+  <div id="tracks" class="track-grid"><div class="empty">Loading…</div></div>
+
+  <h3 style="margin:26px 0 12px">Backtest results</h3>
+  <div id="bt" class="bt-wrap"><div class="empty">Loading…</div></div>
+</div>
+
+<script>
+const fmt = (n, d = 2) => (n === null || n === undefined) ? '—' : Number(n).toFixed(d);
+const sign = (n, d = 3) => {
+  if (n === null || n === undefined) return '<span class="k">—</span>';
+  const v = Number(n);
+  return `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${v.toFixed(d)}</span>`;
+};
+
+function trackCard(t) {
+  const tag = !t.bot_enabled ? '<span class="tag off">stopped</span>'
+            : t.paper ? '<span class="tag paper">paper</span>'
+                      : '<span class="tag real">real money</span>';
+  const name = {mean_reversion: 'Mean reversion',
+                momentum: 'Cross-sectional momentum',
+                supply_demand: 'Supply &amp; Demand'}[t.strategy] || t.strategy;
+
+  const eq = t.paper
+    ? `<div class="k">Paper equity</div><div class="v">$${fmt(t.equity)}
+       <span class="${t.equity >= t.start_equity ? 'pos' : 'neg'}">
+       (${t.equity >= t.start_equity ? '+' : ''}${fmt(t.equity - t.start_equity)})</span></div>`
+    : `<div class="k">Realised P&amp;L</div><div class="v">${sign(t.pnl, 4)}</div>`;
+
+  const open = t.open.length ? `
+    <div class="sub">Open now (${t.open.length})</div>
+    <table class="mini"><tr><th>Pair</th><th>Side</th><th>Entry</th><th>Size</th></tr>
+    ${t.open.map(o => `<tr><td>${o.pair}</td><td>${o.side}</td>
+      <td>${o.entry}</td><td>$${fmt(o.notional)}</td></tr>`).join('')}
+    </table>` : '<div class="sub">No open positions</div>';
+
+  const recent = t.recent.length ? `
+    <div class="sub">Last closed</div>
+    <table class="mini"><tr><th>Pair</th><th>P&amp;L</th><th>R</th><th>Exit</th></tr>
+    ${t.recent.slice(0, 6).map(r => `<tr><td>${r.pair}</td>
+      <td>${sign(r.pnl, 4)}</td><td>${r.r_multiple === null ? '—' : sign(r.r_multiple, 2)}</td>
+      <td>${r.exit_reason || '—'}</td></tr>`).join('')}
+    </table>` : '';
+
+  return `<div class="track">
+    <h3>${name} ${tag}</h3>
+    <div class="who">user ${t.user_id} · ${t.email}${t.has_key ? '' : ' · no API key'}</div>
+    <div class="kv">
+      ${eq}
+      <div class="k">Closed trades</div><div class="v">${t.closed}</div>
+      <div class="k">Win rate</div><div class="v">${t.win_rate === null ? '—' : fmt(t.win_rate, 1) + '%'}</div>
+    </div>
+    ${open}${recent}
+  </div>`;
+}
+
+function verdict(row) {
+  const i = row.in_sample, o = row.out_of_sample;
+  if (row.equity_from_100 !== undefined ||
+      (i.equity_from_100 !== undefined && i.equity_from_100 !== null)) {
+    const good = i.equity_from_100 > 100 && o.equity_from_100 > 100;
+    return good ? '<span class="verdict v-pass">both windows up</span>'
+                : '<span class="verdict v-fail">fails a window</span>';
+  }
+  if (i.avg_r === null || o.avg_r === null) return '';
+  if (row.status === 'not tradeable')
+    return '<span class="verdict v-fail">not tradeable</span>';
+  if (i.avg_r > 0.02 && o.avg_r > 0.02)
+    return '<span class="verdict v-pass">passes both</span>';
+  if (i.avg_r > -0.02 && o.avg_r > -0.02)
+    return '<span class="verdict v-flat">flat</span>';
+  return '<span class="verdict v-fail">loses</span>';
+}
+
+function cell(w) {
+  if (w.equity_from_100 !== undefined && w.equity_from_100 !== null) {
+    const up = w.equity_from_100 >= 100;
+    return `<td class="num"><span class="${up ? 'pos' : 'neg'}">$${fmt(w.equity_from_100)}</span></td>
+            <td class="num">${w.trades}</td>
+            <td class="num neg">-${fmt(w.max_drawdown, 1)}%</td>`;
+  }
+  return `<td class="num">${sign(w.avg_r, 3)}</td>
+          <td class="num">${w.trades}</td>
+          <td class="num">${w.win === null ? '—' : fmt(w.win, 1) + '%'}</td>`;
+}
+
+fetch('/api/lab').then(r => r.json()).then(d => {
+  document.getElementById('tracks').innerHTML =
+    d.tracks.length ? d.tracks.map(trackCard).join('')
+                    : '<div class="empty">No strategy tracks running.</div>';
+
+  const b = d.backtest;
+  if (!b) {
+    document.getElementById('bt').innerHTML =
+      '<div class="empty">No backtest stored yet. Run <code>lab.py report</code> on the server.</div>';
+    return;
+  }
+  document.getElementById('bt').innerHTML = `
+    <table class="bt">
+      <tr><th>Strategy</th>
+          <th colspan="3" style="text-align:right">In-sample (last ${b.days_per_window}d)</th>
+          <th colspan="3" style="text-align:right">Out-of-sample (${b.days_per_window}d before)</th>
+          <th></th></tr>
+      ${b.rows.map(r => `<tr>
+        <td><div class="sname">${r.name}</div><div class="snote">${r.note || ''}</div></td>
+        ${cell(r.in_sample)}${cell(r.out_of_sample)}
+        <td>${verdict(r)}</td></tr>`).join('')}
+    </table>
+    <div class="snote" style="margin-top:14px;max-width:none">
+      ${b.pairs} pairs · ${b.timeframe} candles · ${fmt(b.fee_per_leg_pct, 3)}% fee per leg ·
+      generated ${new Date(b.generated).toLocaleString()}<br>
+      Momentum is a portfolio strategy, so its columns show compounded equity from
+      $100, the number of rebalances, and the worst drawdown — not R per trade.
+    </div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Updates — Signal Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=236ebed2">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="/" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+    <nav class="nav-menu" id="navMenu">
+      <a href="/#how">How it works</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/updates.html">Updates</a>
+      <a href="/api-guide.html">Setup guide</a>
+      <a href="/support.html">Support</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="https://bot.blackmonster.xyz/login" class="btn">Sign in</a>
+      <a href="/#signup" class="btn btn-primary">Get started</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<!--title:Updates-->
+<section>
+  <div class="wrap" style="max-width:840px;">
+    <div class="sec-head">
+      <span class="eyebrow">Product updates</span>
+      <h2>What's changed</h2>
+      <p class="lead">Strategy and platform changes, newest first. We publish the ones that failed too — knowing what didn't work is part of the picture.</p>
+    </div>
+
+    <div class="log">
+      <div class="log-item">
+        <div class="log-date">15 Aug 2026</div>
+        <div class="log-body"><span class="tag">Platform</span>
+          <h3>Accounts, subscriptions and a new dashboard</h3>
+          <p>Signal Deck became a multi-user product: email login, per-user dashboards, subscription management, and a rebuilt mobile interface with a proper navigation menu. Database moved to MariaDB for reliability under concurrent use.</p></div>
+      </div>
+      <div class="log-item">
+        <div class="log-date">13 Aug 2026</div>
+        <div class="log-body"><span class="tag">Strategy</span>
+          <h3>v4.0 — mean-reversion replaces the crossover strategy</h3>
+          <p>The original EMA-crossover strategy was backtested over 120 days and lost money in every configuration tested, so it was retired. It was replaced by a mean-reversion strategy that fades RSI extremes in non-trending conditions, which stayed profitable net of fees both in-sample and on pairs it was never tuned on. The timeframe moved from 5-minute to 1-hour candles, because on 5-minute moves the exchange fees consumed too much of each trade.</p></div>
+      </div>
+      <div class="log-item">
+        <div class="log-date">13 Aug 2026</div>
+        <div class="log-body"><span class="tag">Method</span>
+          <h3>Backtesting harness added</h3>
+          <p>Every strategy change is now tested against real historical data across multiple time windows and pair sets before it can go live, with trading fees subtracted. Several ideas that looked good on recent data were rejected after failing on earlier periods.</p></div>
+      </div>
+      <div class="log-item">
+        <div class="log-date">30 Jul 2026</div>
+        <div class="log-body"><span class="tag">Risk</span>
+          <h3>Position sizing and trend filtering</h3>
+          <p>Risk per trade is now calculated from settled account equity rather than available margin, so an open position's floating profit can no longer distort the size of the next trade. Added a higher-timeframe trend filter so short-term signals are only taken when the longer trend agrees.</p></div>
+      </div>
+      <div class="log-item">
+        <div class="log-date">29 Jul 2026</div>
+        <div class="log-body"><span class="tag">Risk</span>
+          <h3>Break-even stops and fee-accurate reporting</h3>
+          <p>Once a trade moves a full unit of volatility in profit, its stop moves to break-even, so a winner can no longer turn into a loser. Reported profit and loss now subtracts exchange fees, which made several previously "winning" trades correctly show as small losses.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col foot-about">
+        <a href="/" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+        <p>Automated crypto trading software that runs on your own exchange account.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/updates.html">Updates</a>
+        <a href="https://bot.blackmonster.xyz/login">Sign in</a>
+      </div>
+      <div class="foot-col">
+        <h4>Support</h4>
+        <a href="/support.html">Help &amp; contact</a>
+        <a href="/api-guide.html">Connect your API key</a>
+        <a href="/support.html#billing">Billing</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="/legal/terms.html">Terms of Service</a>
+        <a href="/legal/privacy.html">Privacy Policy</a>
+        <a href="/legal/risk.html">Risk Disclosure</a>
+        <a href="/legal/refund.html">Refund Policy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Signal Deck. All rights reserved.</span>
+      <span>Trading involves risk of loss. Not financial advice.</span>
+    </div>
+  </div>
+</footer>
+<script>
+  document.getElementById('burger').addEventListener('click',function(){document.getElementById('navMenu').classList.toggle('open');});
+</script>
+</body>
+</html>

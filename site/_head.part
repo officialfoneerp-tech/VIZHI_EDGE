@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITLE__ — Signal Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="__ROOT__style.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="__ROOT__" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+    <nav class="nav-menu" id="navMenu">
+      <a href="__ROOT__#how">How it works</a>
+      <a href="__ROOT__#pricing">Pricing</a>
+      <a href="__ROOT__updates.html">Updates</a>
+      <a href="__ROOT__api-guide.html">Setup guide</a>
+      <a href="__ROOT__support.html">Support</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="https://bot.blackmonster.xyz/login" class="btn">Sign in</a>
+      <a href="__ROOT__#signup" class="btn btn-primary">Get started</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>

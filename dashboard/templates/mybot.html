@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bot — {{ branding.site_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .stage{ display:grid; gap:14px; }
+    .panel{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+    .panel.done{ border-color:rgba(47,217,137,.32); }
+    .panel-head{ display:flex; align-items:flex-start; gap:13px; margin-bottom:16px; }
+    .pnum{ width:27px; height:27px; border-radius:50%; flex-shrink:0; display:flex;
+      align-items:center; justify-content:center; font-family:var(--font-mono);
+      font-size:12.5px; font-weight:700; background:var(--brand-dim); color:var(--brand); }
+    .pnum.ok{ background:var(--profit-dim); color:var(--profit); }
+    .panel-head h2{ font-family:var(--font-display); font-size:16.5px; font-weight:600; }
+    .panel-head p{ font-size:13px; color:var(--text-muted); margin-top:3px; }
+    .field{ margin-bottom:14px; }
+    .field label{ display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
+    .field input{ width:100%; padding:11px 13px; background:var(--void); color:var(--text-primary);
+      border:1px solid var(--border); border-radius:9px; font-family:var(--font-mono); font-size:14px; }
+    .field input:focus{ outline:none; border-color:var(--brand); }
+    .field small{ display:block; font-size:11.5px; color:var(--text-faint); margin-top:5px; line-height:1.5; }
+    .row2{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+    .msg{ padding:11px 14px; border-radius:9px; font-size:13px; margin-bottom:14px; display:none; line-height:1.5; }
+    .msg.ok{ background:var(--profit-dim); border:1px solid rgba(47,217,137,.35); color:var(--profit); display:block; }
+    .msg.err{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35); color:var(--loss); display:block; }
+    .balrow{ display:flex; flex-wrap:wrap; gap:26px; padding:16px 0 4px; }
+    .balrow .b .k{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.09em;
+      text-transform:uppercase; color:var(--text-muted); }
+    .balrow .b .v{ font-family:var(--font-mono); font-size:23px; font-weight:600; margin-top:4px; }
+    .run-state{ display:flex; align-items:center; gap:11px; padding:15px 17px; border-radius:11px;
+      background:var(--surface-raised); border:1px solid var(--border); margin-bottom:15px; }
+    .run-state .dot{ width:9px; height:9px; border-radius:50%; background:var(--text-faint); flex-shrink:0; }
+    .run-state.on .dot{ background:var(--profit); box-shadow:0 0 0 4px rgba(47,217,137,.16); }
+    .run-state .t{ font-size:14px; font-weight:600; }
+    .run-state .s{ font-size:12.5px; color:var(--text-muted); margin-top:1px; }
+    .btn-row{ display:flex; gap:9px; flex-wrap:wrap; }
+    .btn-go{ background:var(--profit-dim); border-color:rgba(47,217,137,.4); color:var(--profit); }
+    .btn-go:hover{ background:rgba(47,217,137,.2); }
+    .guide{ background:var(--void); border:1px solid var(--border-soft); border-radius:10px;
+      padding:14px 16px; margin-bottom:16px; font-size:12.5px; color:var(--text-muted); line-height:1.7; }
+    .guide b{ color:var(--text-primary); }
+    .guide .on{ color:var(--profit); font-weight:600; }
+    .guide .off{ color:var(--loss); font-weight:600; }
+    .locked{ opacity:.5; pointer-events:none; }
+    .ipnote{ background:var(--brand-dim); border:1px solid rgba(91,140,255,.3);
+      border-radius:11px; padding:14px 16px; margin-bottom:16px; }
+    .ipnote-l{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em;
+      text-transform:uppercase; color:var(--brand); font-weight:700; margin-bottom:9px; }
+    .ipnote-r{ display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+    .ipnote-r code{ font-family:var(--font-mono); font-size:19px; font-weight:600;
+      color:var(--text-primary); letter-spacing:.02em; }
+    .copy-ip{ font-size:11px; padding:5px 11px; border-radius:6px; cursor:pointer;
+      background:var(--surface-raised); border:1px solid var(--border);
+      color:var(--text-muted); font-family:var(--font-body); font-weight:600; }
+    .copy-ip:hover{ color:var(--text-primary); }
+    .ipnote p{ font-size:12.5px; color:var(--text-muted); margin-top:10px; line-height:1.55; }
+    .blockers{ background:var(--amber-dim); border:1px solid rgba(245,185,66,.32);
+      border-radius:11px; padding:14px 17px; margin-bottom:15px; }
+    .bl-head{ font-size:11px; font-family:var(--font-mono); letter-spacing:.1em;
+      text-transform:uppercase; color:var(--amber); font-weight:700; margin-bottom:9px; }
+    .blockers ul{ margin:0; padding-left:1.1em; display:grid; gap:7px; }
+    .blockers li{ font-size:13.5px; color:var(--text-muted); line-height:1.55; }
+    .blockers li::marker{ color:var(--amber); }
+    .run-state.on.blocked .dot{ background:var(--amber); box-shadow:0 0 0 4px rgba(245,185,66,.16); }
+    @media (max-width:620px){ .row2{ grid-template-columns:1fr; } }
+  </style>
+  <style>
+    .mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:14px;margin-top:4px}
+    .mode-card{border:1px solid var(--border);border-radius:12px;padding:16px;
+      cursor:pointer;transition:border-color .15s,background .15s;
+      background:var(--surface)}
+    .mode-card:hover{border-color:#7ea6ff}
+    .mode-card:focus-visible{outline:2px solid #7ea6ff;outline-offset:2px}
+    .mode-card.active{border-color:#7ea6ff;background:rgba(90,140,255,.07)}
+    .mode-card.active.real{border-color:#ff8080;background:rgba(255,90,90,.07)}
+    .mode-card h3{margin:10px 0 6px;font-size:15px}
+    .mode-card p{margin:0;font-size:13px;line-height:1.6;color:var(--text-muted)}
+    .mode-top{display:flex;align-items:center;justify-content:space-between}
+    .mode-tag{font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+      padding:3px 10px;border-radius:20px;font-weight:700}
+    .mode-tag.paper{background:rgba(90,140,255,.16);color:#7ea6ff}
+    .mode-tag.real{background:rgba(255,90,90,.16);color:#ff8080}
+    .mode-check{color:#7ea6ff;font-weight:700;visibility:hidden}
+    .mode-card.active .mode-check{visibility:visible}
+    .mode-card.active.real .mode-check{color:#ff8080}
+    .mode-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;
+      color:var(--text-muted)}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    {% with active='mybot', controls=False %}{% include '_nav.html' %}{% endwith %}
+
+    <div class="stage">
+
+      <!-- 0. Strategy -->
+      <div class="panel" id="panelStrategy">
+        <div class="panel-head">
+          <span class="pnum">1</span>
+          <div>
+            <h2>Choose your strategy</h2>
+            <p>What the bot looks for. You can change it whenever you have no
+               open positions.</p>
+          </div>
+        </div>
+        <div class="msg" id="stratMsg"></div>
+        <div class="mode-grid" id="stratGrid"></div>
+      </div>
+
+      <!-- 1. Mode -->
+      <div class="panel" id="panelMode">
+        <div class="panel-head">
+          <span class="pnum">2</span>
+          <div>
+            <h2>Choose how you want to trade</h2>
+            <p>Start on paper. Move to real money only when you have seen enough.</p>
+          </div>
+        </div>
+
+        <div class="msg" id="modeMsg"></div>
+
+        <div class="mode-grid">
+          <div class="mode-card" id="modePaper" onclick="setMode('paper')" tabindex="0">
+            <div class="mode-top">
+              <span class="mode-tag paper">Paper</span>
+              <span class="mode-check" id="checkPaper">✓</span>
+            </div>
+            <h3>Practice with $100</h3>
+            <p>The bot runs the real strategy on live prices with a simulated
+               $100 balance. No API key, no orders, no risk — the results are
+               real, the money is not.</p>
+          </div>
+
+          <div class="mode-card" id="modeReal" onclick="setMode('real')" tabindex="0">
+            <div class="mode-top">
+              <span class="mode-tag real">Real money</span>
+              <span class="mode-check" id="checkReal">✓</span>
+            </div>
+            <h3>Trade your own account</h3>
+            <p>Connect your Binance API key and the bot trades your real
+               balance. Your funds stay in your own account at all times.</p>
+          </div>
+        </div>
+        <p class="mode-note" id="modeNote"></p>
+      </div>
+
+      <!-- 1. Exchange -->
+      <div class="panel" id="panelApi">
+        <div class="panel-head">
+          <span class="pnum" id="numApi">3</span>
+          <div>
+            <h2>Connect your Binance account</h2>
+            <p>The bot trades on your account. Your funds never leave it.</p>
+          </div>
+        </div>
+
+        <div class="msg" id="apiMsg"></div>
+
+        <div id="apiForm">
+          <div class="guide">
+            In Binance go to <b>API Management</b> → <b>Create API</b>, then set permissions:<br>
+            <span class="on">ON</span> — Enable Reading, Enable Futures &nbsp;·&nbsp;
+            <span class="off">OFF</span> — Enable Withdrawals<br>
+            Never give withdrawal permission to any bot, including this one.
+            {% if api_guide_url %}
+            <a href="{{ api_guide_url }}" target="_blank" rel="noopener"
+               style="color:var(--brand);font-weight:600;">Full step-by-step guide →</a>
+            {% endif %}
+          </div>
+
+          {% if server_ip %}
+          <div class="ipnote">
+            <div class="ipnote-l">Whitelist this IP on your key</div>
+            <div class="ipnote-r">
+              <code id="srvIp">{{ server_ip }}</code>
+              <button class="copy-ip" onclick="copyIp(this)">Copy</button>
+            </div>
+            <p>Binance asks for an IP whitelist before it will enable Futures. Choose
+               <b>Restrict access to trusted IPs only</b> and paste this address.</p>
+          </div>
+          {% endif %}
+          <div class="field">
+            <label for="apiKey">API Key</label>
+            <input type="text" id="apiKey" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="apiSecret">API Secret</label>
+            <input type="password" id="apiSecret" placeholder="Paste your API secret" autocomplete="off" spellcheck="false">
+            <small>Binance shows the secret only once, when you create the key. Both values are encrypted before we store them.</small>
+          </div>
+          <button class="btn" id="btnConnect" onclick="connect()">Connect &amp; verify</button>
+        </div>
+
+        <div id="apiLinked" style="display:none;">
+          <div class="balrow">
+            <div class="b"><div class="k">Futures wallet</div><div class="v" id="balWallet">—</div></div>
+            <div class="b"><div class="k">Available</div><div class="v" id="balAvail">—</div></div>
+            <div class="b"><div class="k">Open positions</div><div class="v" id="openCount">—</div></div>
+          </div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn" onclick="refresh()">Refresh balance</button>
+            <button class="btn btn-danger" onclick="disconnect()">Disconnect key</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Risk -->
+      <!-- 3. Run -->
+      <div class="panel" id="panelRun">
+        <div class="panel-head">
+          <span class="pnum">4</span>
+          <div>
+            <h2>Start the bot</h2>
+            <p>It scans 50 pairs and places trades on your account when its conditions are met.</p>
+          </div>
+        </div>
+        <div class="msg" id="runMsg"></div>
+        <div class="run-state" id="runState">
+          <span class="dot"></span>
+          <div>
+            <div class="t" id="runTitle">Bot is stopped</div>
+            <div class="s" id="runSub">Connect your exchange to get started.</div>
+          </div>
+        </div>
+        <div class="blockers" id="blockers" style="display:none;">
+          <div class="bl-head">Before it can place a trade</div>
+          <ul id="blockerList"></ul>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-go" id="btnStart" onclick="setBot('start')">▶ Start my bot</button>
+          <button class="btn" id="btnStop" onclick="setBot('stop')" style="display:none;">⏸ Stop my bot</button>
+          <button class="btn btn-danger" onclick="closeAll()">⏻ Close all my positions</button>
+        </div>
+      </div>
+
+
+    </div>
+    <footer>{{ branding.site_name }} · My bot</footer>
+  </div>
+
+<script>
+function copyIp(btn) {
+  navigator.clipboard.writeText(document.getElementById('srvIp').textContent.trim()).then(function () {
+    var old = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(function () { btn.textContent = old; }, 1600);
+  });
+}
+
+function show(id, text, ok) {
+  var el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  if (ok) setTimeout(function(){ el.className = 'msg'; }, 5000);
+}
+async function api(url, body) {
+  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {};
+  const r = await fetch(url, opt);
+  return { ok: r.ok, data: await r.json().catch(function(){ return {}; }) };
+}
+
+async function setMode(mode) {
+  const { data } = await api('/api/set_mode', { mode: mode });
+  show('modeMsg', data.error || data.message, !data.error);
+  refresh();
+}
+
+async function setStrategy(key) {
+  const { data } = await api('/api/set_strategy', { strategy: key });
+  show('stratMsg', data.error || data.message, !data.error);
+  refresh();
+}
+
+function renderStrategies(list, current) {
+  const grid = document.getElementById('stratGrid');
+  if (!grid || !list) return;
+  grid.innerHTML = '';
+  list.forEach(function (s) {
+    const el = document.createElement('div');
+    el.className = 'mode-card' + (s.key === current ? ' active' : '');
+    el.tabIndex = 0;
+    el.onclick = function () { setStrategy(s.key); };
+    // paper_only is enforced server-side as well; this tag is a courtesy to
+    // the reader, never the guard.
+    const tag = s.paper_only
+      ? '<span class="mode-tag paper">Paper only</span>'
+      : '<span class="mode-tag" style="background:rgba(255,255,255,.07);'
+        + 'color:var(--text-muted)">Paper or real</span>';
+    el.innerHTML =
+      '<div class="mode-top">' + tag + '<span class="mode-check">✓</span></div>'
+      + '<h3>' + s.label + '</h3>'
+      + '<p>' + s.blurb + '</p>';
+    grid.appendChild(el);
+  });
+}
+
+async function refresh() {
+  const { data } = await api('/api/my_bot');
+  const linked = data.connected;
+  const paper  = !!data.paper_mode;
+
+  renderStrategies(data.strategies, data.strategy_mode);
+
+  // --- mode cards -------------------------------------------------------
+  const pc = document.getElementById('modePaper');
+  const rc = document.getElementById('modeReal');
+  pc.className = 'mode-card' + (paper ? ' active' : '');
+  rc.className = 'mode-card real' + (paper ? '' : ' active');
+  document.getElementById('modeNote').textContent = paper
+    ? 'You are on paper. Nothing is sent to any exchange — switch to real '
+      + 'money only when the results have convinced you.'
+    : 'You are on real money. Every position below is placed on your own '
+      + 'Binance account.';
+
+  // A paper account needs no exchange key, so the whole connect step is
+  // irrelevant to it — leaving it on screen invites a user to hand over API
+  // credentials that nothing will use.
+  document.getElementById('panelApi').style.display = paper ? 'none' : '';
+
+  document.getElementById('apiForm').style.display   = linked ? 'none' : '';
+  document.getElementById('apiLinked').style.display = linked ? '' : 'none';
+  document.getElementById('numApi').textContent = linked ? '✓' : '2';
+  document.getElementById('numApi').className = 'pnum' + (linked ? ' ok' : '');
+  if (!paper) {
+    document.getElementById('panelApi').className = 'panel' + (linked ? ' done' : '');
+  }
+
+  // In paper mode the exchange panel is hidden entirely, so nothing here
+  // writes into it: the "Futures wallet" field means REAL money, and putting
+  // a simulated stake in it would be the same figure meaning two things.
+  if (!paper && linked) {
+    document.getElementById('balWallet').textContent =
+      data.balance !== null ? '$' + data.balance.toFixed(2) : '—';
+    document.getElementById('balAvail').textContent =
+      data.available !== undefined && data.available !== null ? '$' + data.available.toFixed(2) : '—';
+    document.getElementById('openCount').textContent = data.open_positions;
+    if (data.balance_error) show('apiMsg', 'Could not read your balance: ' + data.balance_error, false);
+  }
+
+
+  const on = data.bot_enabled;
+  const blockers = data.blockers || [];
+  // A bot that is "on" but cannot trade must not look like it is working
+  const blocked = on && blockers.length > 0;
+
+  document.getElementById('runState').className =
+    'run-state' + (on ? ' on' : '') + (blocked ? ' blocked' : '');
+  // Say which kind of money is at stake in the state line itself, so this
+  // panel can never be read as "running on real funds" while it is not.
+  document.getElementById('runTitle').textContent = on
+    ? (blocked ? 'Bot is on, but not trading yet'
+               : (paper ? 'Bot is running — paper mode' : 'Bot is running — real money'))
+    : 'Bot is stopped';
+  document.getElementById('runSub').textContent = on
+    ? (blocked ? 'It will start placing trades as soon as the item below is sorted.'
+               : (paper ? 'Simulating trades on live prices. Nothing is sent to any exchange.'
+                        : 'Scanning the market. Trades are placed on your Binance account.'))
+    : (paper ? 'Press start to begin the simulation.'
+             : (linked ? 'Press start when you are ready.'
+                       : 'Connect your exchange to get started.'));
+
+  const blEl = document.getElementById('blockers');
+  const blList = document.getElementById('blockerList');
+  if (blockers.length) {
+    blList.innerHTML = blockers.map(function (b) {
+      return '<li>' + b.replace(/[<>]/g, '') + '</li>';
+    }).join('');
+    blEl.style.display = '';
+  } else {
+    blEl.style.display = 'none';
+  }
+
+  document.getElementById('btnStart').style.display = on ? 'none' : '';
+  document.getElementById('btnStop').style.display  = on ? '' : 'none';
+  document.getElementById('panelRun').className = 'panel' + (on && !blocked ? ' done' : '');
+}
+
+async function connect() {
+  const key = document.getElementById('apiKey').value.trim();
+  const sec = document.getElementById('apiSecret').value.trim();
+  if (!key || !sec) { show('apiMsg', 'Enter both the API key and the secret.', false); return; }
+  const btn = document.getElementById('btnConnect');
+  btn.disabled = true; btn.textContent = 'Verifying with Binance…';
+  const { data } = await api('/api/connect_exchange', {api_key:key, api_secret:sec});
+  btn.disabled = false; btn.textContent = 'Connect & verify';
+  if (data.success) {
+    document.getElementById('apiKey').value = '';
+    document.getElementById('apiSecret').value = '';
+    show('apiMsg', 'Connected. Futures wallet balance: $' + data.balance.toFixed(2), true);
+    refresh();
+  } else {
+    show('apiMsg', data.error || 'Could not connect.', false);
+  }
+}
+
+async function disconnect() {
+  if (!confirm('Disconnect your API key? Your bot will stop.')) return;
+  const { data } = await api('/api/disconnect_exchange', {});
+  if (data.success) { show('apiMsg', 'API key removed.', true); refresh(); }
+}
+
+async function setBot(action) {
+  const { data } = await api('/api/my_bot', {action: action});
+  if (data.success) {
+    show('runMsg', action === 'start' ? 'Bot started.' : 'Bot stopped.', true);
+    refresh();
+  } else {
+    show('runMsg', data.error || 'Could not change the bot state.', false);
+  }
+}
+
+async function closeAll() {
+  if (!confirm('Close every open position on your account right now?')) return;
+  const { data } = await api('/api/my_close_all', {});
+  if (data.success) {
+    const failed = data.failed_count || 0;
+    show('runMsg', 'Closed ' + (data.closed_count || 0) + ' position(s)' +
+         (failed ? ', ' + failed + ' failed — check your exchange.' : '.'), !failed);
+  } else {
+    show('runMsg', data.error || 'Could not close positions.', false);
+  }
+  refresh();
+}
+
+refresh();
+setInterval(refresh, 20000);
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+"""Cross-sectional momentum — a portfolio strategy, not a signal strategy.
+
+Every `hold_hours`, rank the whole universe by its trailing `lookback_hours`
+return, hold the strongest `basket_size` coins long, and drop everything else.
+It never asks whether a coin is cheap or extended, only how it ranks against
+its peers, which is why it kept working in the backtest through both a rising
+and a falling market where mean reversion did not.
+
+Validated (lab.py, 120-day in-sample + 120-day out-of-sample, both windows,
+70-pair and 202-pair universes, with and without newly-listed coins):
+top2 long-only compounded $9.93 -> $57.47 in-sample and $9.93 -> $21.88
+out-of-sample, worst drawdown -74.5% / -29.4%.
+
+Two things that were NOT settled by any backtest, and are the reason this
+runs in paper mode first:
+  * delisting bias — coins that died are absent from today's market list, so
+    a backtest can never buy one on its way to zero;
+  * the drawdown above is survivable on paper and quite different to sit
+    through with real money.
+
+The backtested rule holds for a fixed clock with no stop-loss. Adding a stop
+would be a different strategy to the one that was tested, so this does not
+add one — which also means position size, not a stop, is the only risk
+control here.
+"""
+import logging
+from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
+
+TAKER_FEE = 0.0005      # per leg, matches the fee assumption in lab.py
+
+
+class MomentumPortfolio:
+    def __init__(self, config):
+        m = (config or {}).get('momentum', {}) or {}
+        self.lookback_hours = int(m.get('lookback_hours', 72))
+        self.hold_hours = int(m.get('hold_hours', 24))
+        self.basket_size = int(m.get('basket_size', 2))
+        # Ranking a handful of coins is not a cross-sectional bet. If the
+        # market fetch degraded this cycle, skip the rebalance rather than
+        # rank whatever happened to arrive.
+        self.min_candidates = int(m.get('min_candidates', 30))
+        # A paper run is not limited by a real wallet, and sizing it off one
+        # that holds $0.47 would produce 23-cent positions that say nothing
+        # about how the strategy behaves. This is the notional stake a paper
+        # account starts from; realised paper PnL then compounds on top, so
+        # the growth and the drawdown are both visible.
+        self.paper_start_equity = float(m.get('paper_start_equity', 100.0))
+
+    # ------------------------------------------------------------- ranking
+
+    def scores(self, market):
+        """pair -> trailing return over the lookback window."""
+        out = {}
+        for pair, m in market.items():
+            df = m.get('df')
+            if df is None or len(df) < self.lookback_hours + 1:
+                continue
+            try:
+                then = float(df['close'].iloc[-1 - self.lookback_hours])
+                now = float(df['close'].iloc[-1])
+            except (IndexError, ValueError, TypeError):
+                continue
+            if then > 0 and now > 0:
+                out[pair] = now / then - 1.0
+        return out
+
+    def target_basket(self, market):
+        """The pairs that should be held after this rebalance, or None if the
+        universe is too thin to rank honestly."""
+        s = self.scores(market)
+        if len(s) < self.min_candidates:
+            logger.warning(
+                f"[momentum] only {len(s)} rankable pairs "
+                f"(need {self.min_candidates}) — skipping this rebalance")
+            return None
+        ranked = sorted(s.items(), key=lambda kv: kv[1])
+        return [p for p, _ in ranked[-self.basket_size:]]
+
+    # -------------------------------------------------------------- clock
+
+    def due(self, last_iso, now=None):
+        """Is a rebalance due? First run (no recorded rebalance) is due."""
+        now = now or datetime.now(timezone.utc)
+        if not last_iso:
+            return True
+        try:
+            last = datetime.fromisoformat(last_iso)
+        except (TypeError, ValueError):
+            return True
+        if last.tzinfo is None:
+            last = last.replace(tzinfo=timezone.utc)
+        return (now - last).total_seconds() >= self.hold_hours * 3600
+
+
+def _min_step_usd(exchange, pair, price):
+    """Dollar value of the smallest tradeable increment, or None if unknown.
+
+    Separate from the minimum notional and easy to miss: an expensive coin's
+    step can dwarf a small position. Proved live on 2026-08-27 — a $6 BTC
+    order was refused because 0.001 BTC is about $79.
+    """
+    try:
+        m = exchange.exchange.market(f"{pair}:USDT")
+    except Exception:
+        try:
+            m = exchange.exchange.market(pair)
+        except Exception:
+            return None
+    try:
+        step = float(((m.get('limits') or {}).get('amount') or {}).get('min') or 0)
+    except (TypeError, ValueError):
+        return None
+    return step * price if step > 0 else None
+
+
+def _price(market, pair, exchange=None):
+    """Best available price for `pair`.
+
+    market[pair]['price'] is the last CLOSED candle, which on 1h data is up to
+    an hour stale — enough to misprice a paper fill badly on a fast mover. Ask
+    the exchange for a live ticker first and fall back to the candle only if
+    that fails. This is read-only even in paper mode; it never places an order.
+    """
+    if exchange is not None:
+        try:
+            t = exchange.fetch_ticker(pair) or {}
+            px = t.get('last') or t.get('close')
+            if px and float(px) > 0:
+                return float(px)
+        except Exception as e:
+            logger.debug(f"[momentum] live ticker for {pair} failed ({e}); "
+                         f"falling back to the candle close")
+    m = market.get(pair)
+    try:
+        return float(m['price']) if m and m.get('price') else None
+    except (TypeError, ValueError):
+        return None
+
+
+def rebalance(portfolio, user_id, db, market, equity, paper=True,
+              exchange=None, notifier=None, close_only=False,
+              min_notional=5.0):
+    """Move the book to the target basket. Returns a summary dict.
+
+    `paper=True` simulates fills at the current candle close and records them
+    with is_paper set; nothing is sent to the exchange. `paper=False` requires
+    `exchange` and places real market orders.
+    """
+    if not paper:
+        # Phase 1 is paper only. ExchangeHandler has no market-buy or
+        # close-position entry point yet, so a live rebalance would die
+        # halfway through with an AttributeError — after closing legs and
+        # before opening any. Refuse up front instead of leaving the book
+        # in a state nobody chose.
+        missing = [m for m in ('execute_market_buy', 'close_position')
+                   if not hasattr(exchange, m)]
+        if missing:
+            logger.error(
+                f"[user {user_id}][momentum] LIVE rebalance refused — "
+                f"ExchangeHandler is missing {missing}. Staying in paper mode.")
+            return {'skipped': f'live path not built ({", ".join(missing)})'}
+
+    if close_only:
+        # Used when the account may no longer open positions — a stopped bot,
+        # a lapsed subscription, a paused platform. The book still has to be
+        # wound down: leaving it open would mean positions nobody rebalances
+        # and DB rows that never record an exit.
+        target = []
+    else:
+        target = portfolio.target_basket(market)
+        if target is None:
+            return {'skipped': 'not enough rankable pairs'}
+
+    # Only this run's own book: a paper run must never see, price or close a
+    # real position, and vice versa.
+    # include_paper is required here: get_open_trades hides simulated rows by
+    # default, because every other caller is deciding something about a real
+    # exchange position. This is the one place that owns them.
+    held = [t for t in db.get_open_trades(user_id=user_id, include_paper=True)
+            if getattr(t, 'strategy', None) == 'momentum'
+            and bool(getattr(t, 'is_paper', False)) == bool(paper)]
+
+    closed, opened, errors = [], [], []
+
+    # Every leg is closed and the whole basket re-entered at equal weight,
+    # including names that are staying. That is what the backtest measured —
+    # it charged a full round trip on the basket every period and re-weighted
+    # from the current equity each time. Holding a winner across rebalances
+    # without resizing would quietly drift the book away from the strategy
+    # that was actually validated.
+    for t in held:
+        px = _price(market, t.pair, exchange)
+        if px is None:
+            errors.append(f'{t.pair}: no price, left open')
+            continue
+        try:
+            if not paper:
+                if not exchange.close_position(t.pair, t.side, t.amount):
+                    errors.append(f'{t.pair}: close failed, left open')
+                    continue
+            direction = 1.0 if (t.side or 'LONG').upper() == 'LONG' else -1.0
+            gross = (px - t.entry_price) * t.amount * direction
+            fees = (t.entry_price + px) * t.amount * TAKER_FEE
+            db.close_trade(t.id, px, gross - fees, 'Rebalance')
+            closed.append(t.pair)
+        except Exception as e:
+            errors.append(f'{t.pair}: {e}')
+
+    # Sized off the equity passed in, not off what happens to be left after
+    # the closes, so every leg gets the same weight.
+    per_leg = equity / portfolio.basket_size if portfolio.basket_size else 0.0
+
+    for pair in target:
+        px = _price(market, pair, exchange)
+        if px is None or px <= 0 or per_leg <= 0:
+            errors.append(f'{pair}: no price or no equity')
+            continue
+        amount = per_leg / px
+        try:
+            if not paper:
+                # Binance rejects anything under its minimum notional. Say so
+                # plainly here rather than letting every leg come back as an
+                # opaque exchange error — at a small balance split across the
+                # basket this is the FIRST thing that goes wrong.
+                if per_leg < min_notional:
+                    errors.append(
+                        f'{pair}: ${per_leg:.2f} per position is below the '
+                        f'${min_notional:.2f} exchange minimum — a ${equity:.2f} '
+                        f'balance cannot be split {portfolio.basket_size} ways')
+                    continue
+                # Minimum notional is not the only floor. Each market also has
+                # a step size, and on an expensive coin one step can be worth
+                # far more than the leg: BTC's is 0.001, which is ~$79. The
+                # order would simply be refused, so say which limit was hit.
+                step_usd = _min_step_usd(exchange, pair, px)
+                if step_usd and per_leg < step_usd:
+                    errors.append(
+                        f'{pair}: the smallest tradeable size is ${step_usd:.2f} '
+                        f'(step {step_usd / px:.6g}), more than the ${per_leg:.2f} '
+                        f'allocated to each position')
+                    continue
+                order = exchange.execute_market_buy(pair, amount)
+                if not order:
+                    errors.append(f'{pair}: entry rejected')
+                    continue
+                amount = float(order.get('filled') or amount)
+                px = float(order.get('average') or px)
+            trade = db.log_trade({
+                'user_id': user_id, 'pair': pair, 'side': 'LONG',
+                'amount': amount, 'entry_price': px,
+                'strategy': 'momentum', 'is_paper': paper,
+            })
+            if trade:
+                opened.append(pair)
+        except Exception as e:
+            errors.append(f'{pair}: {e}')
+
+    tag = 'PAPER' if paper else 'LIVE'
+    logger.info(
+        f"[user {user_id}][momentum {tag}] rebalanced -> {target} "
+        f"(closed {closed or 'none'}, opened {opened or 'none'})")
+    if errors:
+        logger.warning(f"[user {user_id}][momentum] rebalance problems: {errors}")
+
+    if notifier and (closed or opened):
+        notifier.send_message(
+            f"🔁 <b>Momentum rebalance ({tag})</b>\n"
+            f"holding: {', '.join(target)}\n"
+            f"closed: {', '.join(closed) or '—'}\n"
+            f"opened: {', '.join(opened) or '—'}")
+
+    return {'target': target, 'closed': closed, 'opened': opened,
+            'errors': errors, 'per_leg': per_leg}

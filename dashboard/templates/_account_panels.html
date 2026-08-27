@@ -1,0 +1,262 @@
+{# Per-user account settings: risk limits, Telegram alerts, password.
+   Lives here rather than on /mybot so that page stays a single job —
+   pick a mode, connect a key if you need one, start the bot. Shared as an
+   include so the markup and its script can never drift between pages. #}
+
+{# These classes originate in mybot.html's inline style block. Carrying them
+   here means the include renders correctly on any page, not just the one it
+   was cut from. Identical values, so a duplicate definition is harmless. #}
+<style>
+  .panel{ background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:22px; }
+  .panel.done{ border-color:rgba(47,217,137,.32); }
+  .panel-head{ display:flex; align-items:flex-start; gap:13px; margin-bottom:16px; }
+  .pnum{ width:27px; height:27px; border-radius:50%; flex-shrink:0; display:flex;
+    align-items:center; justify-content:center; font-family:var(--font-mono);
+    font-size:12.5px; font-weight:700; background:var(--brand-dim); color:var(--brand); }
+  .pnum.ok{ background:var(--profit-dim); color:var(--profit); }
+  .panel-head h2{ font-family:var(--font-display); font-size:16.5px; font-weight:600; }
+  .panel-head p{ font-size:13px; color:var(--text-muted); margin-top:3px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12.5px; color:var(--text-muted);
+    margin-bottom:6px; font-weight:500; }
+  .field input{ width:100%; padding:11px 13px; background:var(--void);
+    color:var(--text-primary); border:1px solid var(--border); border-radius:9px;
+    font-family:var(--font-mono); font-size:14px; }
+  .field input:focus{ outline:none; border-color:var(--brand); }
+  .field small{ display:block; font-size:11.5px; color:var(--text-faint);
+    margin-top:5px; line-height:1.5; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .msg{ padding:11px 14px; border-radius:9px; font-size:13px; margin-bottom:14px;
+    display:none; line-height:1.5; }
+  .msg.ok{ background:var(--profit-dim); border:1px solid rgba(47,217,137,.35);
+    color:var(--profit); display:block; }
+  .msg.err{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35);
+    color:var(--loss); display:block; }
+  .run-state{ display:flex; align-items:center; gap:11px; padding:15px 17px;
+    border-radius:11px; background:var(--surface-raised);
+    border:1px solid var(--border); margin-bottom:15px; }
+  .run-state .dot{ width:9px; height:9px; border-radius:50%;
+    background:var(--text-faint); flex-shrink:0; }
+  .run-state.on .dot{ background:var(--profit); box-shadow:0 0 0 4px rgba(47,217,137,.16); }
+  .run-state .t{ font-size:14px; font-weight:600; }
+  .run-state .s{ font-size:12.5px; color:var(--text-muted); margin-top:1px; }
+  .ipnote{ background:var(--brand-dim); border:1px solid rgba(91,140,255,.3);
+    border-radius:11px; padding:14px 16px; margin-bottom:16px; }
+  .ipnote-l{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--brand); font-weight:700; margin-bottom:9px; }
+  .ipnote-r{ display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+  .ipnote-r code{ font-family:var(--font-mono); font-size:19px; font-weight:600;
+    color:var(--text-primary); }
+  .copy-ip{ font-size:11px; padding:5px 11px; border-radius:6px; cursor:pointer;
+    background:var(--surface-raised); border:1px solid var(--border);
+    color:var(--text-muted); font-family:var(--font-body); font-weight:600; }
+  .copy-ip:hover{ color:var(--text-primary); }
+  .ipnote p{ font-size:12.5px; color:var(--text-muted); margin-top:10px; line-height:1.55; }
+  @media (max-width:620px){ .row2{ grid-template-columns:1fr; } }
+</style>
+
+<div class="panel" id="panelRisk">
+  <div class="panel-head">
+    <span class="pnum">⚖️</span>
+    <div>
+      <h2>Your risk limits</h2>
+      <p>These apply to your account only. You can change them any time.</p>
+    </div>
+  </div>
+  <div class="msg" id="riskMsg"></div>
+  <div class="row2">
+    <div class="field">
+      <label for="rRisk">Risk per trade (%)</label>
+      <input type="number" id="rRisk" step="0.1" min="0.1" max="5" value="2">
+      <small>Of your balance. Max 5%.</small>
+    </div>
+    <div class="field">
+      <label for="rMax">Max open trades</label>
+      <input type="number" id="rMax" step="1" min="1" max="10" value="3">
+      <small>Positions at once.</small>
+    </div>
+    <div class="field">
+      <label for="rDll">Daily loss limit (%)</label>
+      <input type="number" id="rDll" step="1" min="1" max="50" value="10">
+      <small>Bot pauses when hit.</small>
+    </div>
+  </div>
+  <button class="btn" onclick="saveRisk()">Save limits</button>
+</div>
+
+<div class="panel" id="panelTg">
+  <div class="panel-head">
+    <span class="pnum" id="tgNum">📲</span>
+    <div>
+      <h2>Trade alerts on Telegram</h2>
+      <p>Get a message the moment one of your trades opens or closes.</p>
+    </div>
+  </div>
+  <div class="msg" id="tgMsg"></div>
+
+  <div id="tgUnlinked">
+    <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;line-height:1.6;">
+      Press the button, then send the code it gives you to
+      <b id="tgBot">@keetech_bot</b> on Telegram. Only your own trades are sent —
+      never anyone else's.
+    </p>
+    <div id="tgCodeBox" style="display:none;" class="ipnote">
+      <div class="ipnote-l">Send this to the bot</div>
+      <div class="ipnote-r">
+        <code id="tgCode">—</code>
+        <button class="copy-ip" onclick="copyCode(this)">Copy</button>
+      </div>
+      <p>Open Telegram → search <b id="tgBot2">@keetech_bot</b> → send the code.
+         It works once and expires when used.</p>
+    </div>
+    <button class="btn" id="tgBtn" onclick="getCode()">Get my link code</button>
+  </div>
+
+  <div id="tgLinked" style="display:none;">
+    <div class="run-state on">
+      <span class="dot"></span>
+      <div>
+        <div class="t">Telegram connected</div>
+        <div class="s" id="tgWho">Alerts are being sent to your chat.</div>
+      </div>
+    </div>
+    <button class="btn btn-danger" onclick="unlinkTg()">Disconnect Telegram</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <span class="pnum">🔒</span>
+    <div>
+      <h2>Change your password</h2>
+      <p>Signed in as {{ user.email }}</p>
+    </div>
+  </div>
+  <div class="msg" id="pwMsg"></div>
+  <div class="row2" style="grid-template-columns:1fr 1fr;">
+    <div class="field">
+      <label for="pwCur">Current password</label>
+      <input type="password" id="pwCur" autocomplete="current-password">
+    </div>
+    <div class="field">
+      <label for="pwNew">New password</label>
+      <input type="password" id="pwNew" autocomplete="new-password" placeholder="At least 8 characters">
+    </div>
+  </div>
+  <button class="btn" onclick="changePw()">Update password</button>
+</div>
+
+<script>
+// Self-contained: this include is dropped into pages that may have no other
+// script of their own, so it defines its own helpers rather than assuming any.
+(function () {
+  function msg(id, text, ok) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.style.display = '';
+  }
+  async function post(url, body) {
+    var r = await fetch(url, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body), credentials: 'same-origin'
+    });
+    return await r.json().catch(function () { return {}; });
+  }
+
+  window.saveRisk = async function () {
+    var d = await post('/api/my_bot', {
+      action: 'save_risk',
+      risk_per_trade_percent: document.getElementById('rRisk').value,
+      max_open_trades: document.getElementById('rMax').value,
+      daily_loss_limit_percent: document.getElementById('rDll').value
+    });
+    msg('riskMsg', d.success ? 'Limits saved.' : (d.error || 'Could not save.'),
+        !!d.success);
+  };
+
+  window.refreshTg = async function () {
+    var r = await fetch('/api/telegram', {credentials: 'same-origin'});
+    var d = await r.json().catch(function () { return {}; });
+    var linked = document.getElementById('tgLinked');
+    if (!linked) return;
+    linked.style.display = d.linked ? '' : 'none';
+    document.getElementById('tgUnlinked').style.display = d.linked ? 'none' : '';
+    document.getElementById('tgNum').className = 'pnum' + (d.linked ? ' ok' : '');
+    document.getElementById('panelTg').className = 'panel' + (d.linked ? ' done' : '');
+    if (d.bot) {
+      ['tgBot', 'tgBot2'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = '@' + d.bot;
+      });
+    }
+    if (d.linked && d.username) {
+      document.getElementById('tgWho').textContent = 'Sending alerts to @' + d.username;
+    }
+  };
+
+  window.getCode = async function () {
+    var btn = document.getElementById('tgBtn');
+    btn.disabled = true; btn.textContent = 'Creating…';
+    var d = await post('/api/telegram', {action: 'code'});
+    btn.disabled = false; btn.textContent = 'Get a new code';
+    if (d.success) {
+      document.getElementById('tgCode').textContent = d.code;
+      document.getElementById('tgCodeBox').style.display = '';
+      msg('tgMsg', 'Send that code to @' + d.bot +
+          ' on Telegram. This page updates once it links.', true);
+      // The engine only reads link requests on its next cycle
+      [20000, 45000, 70000].forEach(function (ms) { setTimeout(refreshTg, ms); });
+    } else {
+      msg('tgMsg', d.error || 'Could not create a code.', false);
+    }
+  };
+
+  window.copyCode = function (btn) {
+    navigator.clipboard.writeText(
+      document.getElementById('tgCode').textContent.trim()).then(function () {
+        var old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      });
+  };
+
+  window.unlinkTg = async function () {
+    if (!confirm('Stop sending trade alerts to your Telegram?')) return;
+    await post('/api/telegram', {action: 'unlink'});
+    msg('tgMsg', 'Telegram disconnected.', true);
+    refreshTg();
+  };
+
+  window.changePw = async function () {
+    var cur = document.getElementById('pwCur').value;
+    var nw = document.getElementById('pwNew').value;
+    if (!cur || !nw) { msg('pwMsg', 'Fill in both fields.', false); return; }
+    var d = await post('/api/change_password',
+                       {current_password: cur, new_password: nw});
+    if (d.success) {
+      document.getElementById('pwCur').value = '';
+      document.getElementById('pwNew').value = '';
+      msg('pwMsg', 'Password updated. Use the new one next time you sign in.', true);
+    } else {
+      msg('pwMsg', d.error || 'Could not update the password.', false);
+    }
+  };
+
+  // Prefill the risk fields from the account's own saved values.
+  fetch('/api/my_bot', {credentials: 'same-origin'})
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.risk_per_trade_percent != null)
+        document.getElementById('rRisk').value = d.risk_per_trade_percent;
+      if (d.max_open_trades != null)
+        document.getElementById('rMax').value = d.max_open_trades;
+      if (d.daily_loss_limit_percent != null)
+        document.getElementById('rDll').value = d.daily_loss_limit_percent;
+    })
+    .catch(function () {});
+  refreshTg();
+})();
+</script>

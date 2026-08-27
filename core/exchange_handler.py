@@ -1,0 +1,713 @@
+import os
+import time
+import ccxt
+import pandas as pd
+import logging
+
+logger = logging.getLogger(__name__)
+
+class ExchangeHandler:
+    def __init__(self, config, api_key=None, api_secret=None, user_id=None,
+                 allow_env_fallback=True):
+        """`api_key`/`api_secret` are already-decrypted credentials for a
+        specific user. When omitted the handler falls back to the platform
+        credentials in .env (single-user / owner mode).
+
+        Pass `allow_env_fallback=False` when the caller must NEVER act as the
+        platform owner — a paper runtime for a user who has no key of their
+        own. Without it, handing in empty credentials silently produces a
+        client authenticated as the OWNER, which is the exact opposite of what
+        such a caller is asking for.
+        """
+        self.config = config
+        self.user_id = user_id
+        self.exchange_id = config.get('exchange', 'binance')
+        self.dry_run = config.get('dry_run', True)
+        self.market_type = config.get('market_type', 'spot')
+        self.leverage_config = config.get('risk', {}).get('leverage', {'default': 10})
+        self.margin_mode = config.get('risk', {}).get('margin_mode', 'isolated')
+        self._leverage_cache = {}  # Tracks leverage set per symbol
+        self._ohlcv_cache = {}     # (symbol, timeframe) -> (fetched_at, df)
+        self._positions_cache = None   # (fetched_at, [positions])
+        self.public_only = False       # set below when credentials are refused
+
+        exchange_class = getattr(ccxt, self.exchange_id)
+
+        if api_key and api_secret:
+            api_key, secret = api_key, api_secret
+        elif allow_env_fallback:
+            raw_api_key = os.getenv(f"{self.exchange_id.upper()}_API_KEY")
+            raw_secret = os.getenv(f"{self.exchange_id.upper()}_API_SECRET")
+            from core.config_writer import ConfigWriter
+            cw = ConfigWriter()
+            api_key = cw.decrypt_secret(raw_api_key) if raw_api_key else None
+            secret = cw.decrypt_secret(raw_secret) if raw_secret else None
+        else:
+            api_key = secret = None
+            self.public_only = True
+            logger.info(f"[user {user_id}] exchange client is PUBLIC DATA ONLY "
+                        f"— no credentials, cannot place or read orders")
+
+        # CCXT uses 'future' (not 'futures') for Binance USDT-M Futures
+        ccxt_market_type = 'future' if self.market_type == 'futures' else self.market_type
+
+        self.exchange = exchange_class({
+            'apiKey': api_key,
+            'secret': secret,
+            'enableRateLimit': True,
+            'options': {'defaultType': ccxt_market_type}
+        })
+
+        if config.get('use_testnet', False):
+            self.exchange.set_sandbox_mode(True)
+            logger.info("Enabled Binance Sandbox / Testnet mode.")
+
+        # Force One-way position mode to prevent Hedge Mode API errors (-4061)
+        if self.market_type == 'futures' and not self.dry_run:
+            try:
+                self.exchange.set_position_mode(False)  # False = One-way mode
+                logger.info("Position mode set to One-way (non-hedge).")
+            except Exception as e:
+                logger.warning(f"Could not set position mode (may already be correct): {e}")
+
+        if not self.dry_run and not self.public_only:
+            try:
+                self.exchange.check_required_credentials()
+                mode_label = "TESTNET" if config.get('use_testnet', False) else "LIVE"
+                who = f" [user {user_id}]" if user_id else ""
+                logger.info(f"Connected to {self.exchange_id} ({mode_label} MODE - {self.market_type.upper()}){who}")
+            except Exception as e:
+                logger.error(f"Failed to authenticate: {e}. Bot will stay idle until valid keys are set via Dashboard.")
+
+        else:
+            logger.info(f"Initialized {self.exchange_id} in DRY RUN mode ({self.market_type.upper()}).")
+
+    # ──────────────────────────────────────────────
+    # Futures-Specific Setup
+    # ──────────────────────────────────────────────
+    def setup_futures_symbol(self, symbol, atr_pct=None):
+        """Set leverage and margin mode for a futures symbol.
+        Re-evaluates leverage if ATR regime has shifted.
+        Returns True if leverage is confirmed, False if setup failed."""
+        if self.market_type != 'futures' or self.dry_run:
+            return True
+
+        leverage = self._calculate_dynamic_leverage(atr_pct)
+
+        # Skip API call if leverage is already set to this exact value
+        if self._leverage_cache.get(symbol) == leverage:
+            return True
+
+        try:
+            # Set margin mode (isolated/cross) — may fail if already set, that's OK
+            try:
+                self.exchange.set_margin_mode(self.margin_mode, symbol)
+            except Exception:
+                pass  # Already set or symbol doesn't support changing
+
+            self.exchange.set_leverage(leverage, symbol)
+            self._leverage_cache[symbol] = leverage
+            logger.info(f"[{symbol}] Futures: {leverage}x leverage, {self.margin_mode} margin"
+                         + (f", ATR%={atr_pct:.2f}%" if atr_pct else ""))
+            return True
+        except Exception as e:
+            logger.error(f"[{symbol}] Failed to setup futures params: {e}")
+            # Don't fake-succeed — remove from cache so we retry next cycle
+            self._leverage_cache.pop(symbol, None)
+            return False
+
+    def _calculate_dynamic_leverage(self, atr_pct):
+        """Auto-select leverage based on coin volatility."""
+        if isinstance(self.leverage_config, (int, float)):
+            return int(self.leverage_config)
+
+        default = self.leverage_config.get('default', 10)
+        if atr_pct is None:
+            return default
+
+        # Thresholds configurable — must match the timeframe's ATR scale
+        high_thr = self.leverage_config.get('high_volatility_threshold', 1.8)
+        med_thr = self.leverage_config.get('medium_volatility_threshold', 0.9)
+        if atr_pct > high_thr:
+            return self.leverage_config.get('high_volatility', 5)
+        elif atr_pct > med_thr:
+            return self.leverage_config.get('medium_volatility', 10)
+        else:
+            return self.leverage_config.get('low_volatility', 20)
+
+    def get_leverage(self, symbol):
+        """Return current leverage for symbol (cached)."""
+        if isinstance(self.leverage_config, (int, float)):
+            return int(self.leverage_config)
+        if symbol in self._leverage_cache:
+            return self._leverage_cache[symbol]
+        # For dry-run, compute dynamic leverage instead of just defaulting, so margin math is accurate
+        return self._calculate_dynamic_leverage(None)
+
+    # ──────────────────────────────────────────────
+    # Market Data
+    # ──────────────────────────────────────────────
+    def fetch_ohlcv(self, symbol, timeframe, limit=250):
+        try:
+            ohlcv = self.exchange.fetch_ohlcv(symbol, timeframe, limit=limit + 1)
+            if not ohlcv:
+                return None
+            df = pd.DataFrame(ohlcv, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
+            tf_seconds = self.exchange.parse_timeframe(timeframe)
+            now_ms = self.exchange.milliseconds()
+            if ohlcv[-1][0] + (tf_seconds * 1000) > now_ms:
+                df = df.iloc[:-1]
+            df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
+            for col in ['open', 'high', 'low', 'close', 'volume']:
+                df[col] = pd.to_numeric(df[col], errors='coerce')
+            return df
+        except Exception as e:
+            logger.error(f"Error fetching OHLCV for {symbol}: {e}")
+            return None
+
+    def fetch_ohlcv_cached(self, symbol, timeframe, limit=200, max_age_s=900):
+        """Higher-timeframe candles change slowly — cache them so the 1h trend
+        filter doesn't cost 50 extra API calls every 60s cycle."""
+        key = (symbol, timeframe)
+        now = time.time()
+        cached = self._ohlcv_cache.get(key)
+        if cached and (now - cached[0]) < max_age_s:
+            return cached[1]
+        df = self.fetch_ohlcv(symbol, timeframe, limit=limit)
+        if df is not None:
+            self._ohlcv_cache[key] = (now, df)
+        elif cached:
+            return cached[1]   # stale beats nothing
+        return df
+
+    def fetch_positions_cached(self, max_age_s=30):
+        """Open positions, cached briefly. Several checks per cycle need this
+        same list (reconciliation, untracked-position alerts), and it is a
+        weight-heavy authenticated call."""
+        now = time.time()
+        if self._positions_cache and (now - self._positions_cache[0]) < max_age_s:
+            return self._positions_cache[1]
+        live = [p for p in self.exchange.fetch_positions()
+                if float(p['info'].get('positionAmt', 0) or 0) != 0]
+        self._positions_cache = (now, live)
+        return live
+
+    def get_untracked_positions(self, tracked_pairs):
+        """Exchange positions the bot has no DB record of. These distort
+        available balance and carry no bot-managed stop."""
+        if self.dry_run or self.market_type != 'futures':
+            return []
+        try:
+            tracked = {p.replace('/', '').replace(':USDT', '') for p in tracked_pairs}
+            out = []
+            for p in self.fetch_positions_cached():
+                amt = float(p['info'].get('positionAmt', 0) or 0)
+                sym = p['symbol'].replace('/', '').replace(':USDT', '')
+                if sym not in tracked:
+                    out.append({
+                        'symbol': p['symbol'],
+                        'amount': amt,
+                        'notional': abs(amt) * float(p['info'].get('markPrice', 0) or 0),
+                        'unrealized': float(p['info'].get('unRealizedProfit', 0) or 0),
+                        'margin': float(p['info'].get('initialMargin', 0) or 0),
+                    })
+            return out
+        except Exception as e:
+            logger.error(f"Could not check for untracked positions: {e}")
+            return []
+
+    def fetch_ticker(self, symbol):
+        try:
+            return self.exchange.fetch_ticker(symbol)
+        except Exception as e:
+            logger.error(f"Error fetching ticker for {symbol}: {e}")
+            return None
+
+    @staticmethod
+    def _num(value):
+        """Binance returns '' (and ccxt None) for every balance field on a
+        futures wallet that has never been funded. That is an empty account,
+        not a failure — parse it as zero instead of raising, or the log fills
+        with errors that hide the real ones."""
+        if value is None or value == '':
+            return 0.0
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return 0.0
+
+    def get_balance(self, currency='USDT'):
+        """Available (free) balance — used for MARGIN capacity checks."""
+        if self.dry_run:
+            return 10000.0
+        try:
+            balance = self.exchange.fetch_balance()
+            free = balance.get('free', {}).get(currency)
+            if free is None:
+                free = balance.get('info', {}).get('availableBalance')
+            return self._num(free)
+        except Exception as e:
+            logger.error(f"Error fetching balance: {e}")
+            return 0.0
+
+    def get_wallet_balance(self, currency='USDT'):
+        """Realized wallet equity — used for RISK sizing.
+
+        Deliberately NOT the free/available balance: that figure moves with the
+        floating PnL of every open position (including ones this bot did not
+        open), which made risk-per-trade swing wildly between cycles."""
+        if self.dry_run:
+            return 10000.0
+        try:
+            balance = self.exchange.fetch_balance()
+            wallet = balance.get('info', {}).get('totalWalletBalance')
+            if wallet not in (None, ''):
+                return self._num(wallet)
+            total = balance.get('total', {}).get(currency)
+            if total not in (None, ''):
+                return self._num(total)
+            return 0.0     # unfunded futures wallet — a real state, not an error
+        except Exception as e:
+            logger.error(f"Error fetching wallet balance: {e}")
+            return 0.0
+
+    # ──────────────────────────────────────────────
+    # Position Sizing (works for $1 to $500+ balance)
+    # ──────────────────────────────────────────────
+    def calculate_position_size(self, symbol, balance, risk_pct, entry_price, stop_loss,
+                                wallet_balance=None):
+        """`balance` = available margin (caps exposure).
+        `wallet_balance` = realized equity (sets risk). Falls back to `balance`."""
+        if stop_loss is None or entry_price == stop_loss:
+            logger.error(f"[{symbol}] Mandatory stop-loss missing/invalid. Refusing to size.")
+            return 0.0
+
+        risk_base = wallet_balance if wallet_balance and wallet_balance > 0 else balance
+        risk_dollars = risk_base * (risk_pct / 100.0)
+        sl_distance = abs(entry_price - stop_loss)
+        if sl_distance <= 0:
+            return 0.0
+
+        amount = risk_dollars / sl_distance
+        leverage = self.get_leverage(symbol)
+        notional = amount * entry_price
+
+        # ── NEW: Cap notional so required margin never exceeds safe % of balance ──
+        max_margin_usage_pct = self.config.get('risk', {}).get('max_margin_usage_percent', 20.0)
+        max_notional = balance * leverage * (max_margin_usage_pct / 100.0)
+        if notional > max_notional:
+            logger.warning(f"[{symbol}] Position CAPPED: ${notional:.2f} -> ${max_notional:.2f} "
+                           f"(margin safety: {max_margin_usage_pct}% of ${balance:.2f})")
+            amount = max_notional / entry_price
+            notional = max_notional
+
+        # Minimum notional check (Binance Futures requires ~$5 per order)
+        min_trade_value = self.config.get('risk', {}).get('min_trade_value', 5.0)
+
+        if notional < min_trade_value:
+            # Bump up to minimum notional — but NEVER past the same margin cap
+            min_amount = min_trade_value / entry_price
+            min_notional = min_amount * entry_price
+            if min_notional > max_notional:
+                logger.warning(f"[{symbol}] Min trade value ${min_trade_value} exceeds margin-safety cap "
+                               f"${max_notional:.2f}. Skipping trade.")
+                return 0.0
+            margin_needed = min_notional / leverage
+            if margin_needed <= balance * (max_margin_usage_pct / 100.0):
+                amount = min_amount
+                logger.info(f"[{symbol}] Size bumped to min notional: ${min_trade_value:.0f}")
+            else:
+                logger.warning(f"[{symbol}] Balance ${balance:.2f} too low for min notional ${min_trade_value:.0f}.")
+                return 0.0
+
+        if not self.dry_run:
+            try:
+                amount = float(self.exchange.amount_to_precision(symbol, amount))
+            except Exception:
+                pass
+
+        return amount
+
+    # ──────────────────────────────────────────────
+    # Trade Execution
+    # ──────────────────────────────────────────────
+    def place_take_profit_order(self, symbol, trade_side, amount, tp_price):
+        """Resting reduceOnly take-profit, so the target still works if this
+        process is not running. Without it, a bot outage means positions keep
+        their stop but silently ride through their target."""
+        if self.dry_run or self.market_type != 'futures':
+            return None
+        try:
+            close_side = 'sell' if trade_side == 'LONG' else 'buy'
+            tp_r = float(self.exchange.price_to_precision(symbol, tp_price))
+            order = self.exchange.create_order(
+                symbol, 'market', close_side, amount, None,
+                {'takeProfitPrice': tp_r, 'reduceOnly': True}
+            )
+            if order is None:
+                return None
+            logger.info(f"[{symbol}] Resting take-profit placed: {order['id']} @ {tp_r}")
+            return str(order['id'])
+        except Exception as e:
+            # Not fatal: the bot still watches take-profit itself each cycle.
+            logger.warning(f"[{symbol}] Could not place resting take-profit: {e}")
+            return None
+
+    def execute_market_buy(self, symbol, amount, side='LONG'):
+        """Open a position at market, sized in base units by the caller.
+
+        Used by the portfolio strategies, which decide size from a weight
+        rather than from a stop distance, so none of `execute_trade`'s
+        bracket machinery applies. Returns the ccxt order (with `filled` and
+        `average` populated where the exchange gives them) or None.
+        """
+        if self.public_only:
+            logger.error(f"[{symbol}] refusing a market order: this client has "
+                         f"no credentials")
+            return None
+        try:
+            amount = float(self.exchange.amount_to_precision(symbol, amount))
+        except Exception as e:
+            logger.error(f"[{symbol}] could not round the order size: {e}")
+            return None
+        if amount <= 0:
+            logger.warning(f"[{symbol}] size rounds to zero — skipping")
+            return None
+
+        if self.dry_run:
+            logger.info(f"[DRY RUN] market {side} {amount} {symbol}")
+            return {'id': 'dryrun', 'filled': amount, 'average': None}
+
+        try:
+            order = self.exchange.create_order(
+                symbol, 'market', 'buy' if side == 'LONG' else 'sell', amount)
+            filled = float(order.get('filled') or 0)
+            if filled <= 0:
+                # An order that reports nothing filled must NOT be treated as a
+                # position: the caller would record size the account does not
+                # hold and later try to close it.
+                logger.error(f"[{symbol}] market {side} reported 0 filled — "
+                             f"treating as a failure")
+                return None
+            logger.info(f"[{symbol}] market {side} filled {filled} @ "
+                        f"{order.get('average')}")
+            return order
+        except Exception as e:
+            logger.error(f"[{symbol}] market {side} failed: {e}")
+            return None
+
+    def place_limit_entry(self, symbol, side, amount, price):
+        """A resting limit ENTRY order (not reduceOnly — this opens a position).
+
+        The zone strategy is defined by waiting at a price rather than chasing
+        one, so this order carries its whole edge. It sits on the book until
+        price comes back to it, or until it is cancelled.
+        """
+        if self.public_only:
+            logger.error(f"[{symbol}] refusing a limit order: no credentials")
+            return None
+        try:
+            amount = float(self.exchange.amount_to_precision(symbol, amount))
+            price = float(self.exchange.price_to_precision(symbol, price))
+        except Exception as e:
+            logger.error(f"[{symbol}] could not round the limit order: {e}")
+            return None
+        if amount <= 0 or price <= 0:
+            return None
+        if self.dry_run:
+            logger.info(f"[DRY RUN] limit {side} {amount} {symbol} @ {price}")
+            return {'id': 'dryrun', 'status': 'open'}
+        try:
+            order = self.exchange.create_order(
+                symbol, 'limit', 'buy' if side == 'LONG' else 'sell',
+                amount, price)
+            logger.info(f"[{symbol}] limit {side} {amount} @ {price} resting "
+                        f"(id {order.get('id')})")
+            return order
+        except Exception as e:
+            logger.error(f"[{symbol}] limit {side} failed: {e}")
+            return None
+
+    def fetch_entry_order(self, symbol, order_id):
+        """State of a resting entry order: (status, filled, avg_price).
+
+        status is one of 'open' | 'closed' | 'gone'. 'gone' means the exchange
+        no longer knows the id at all — treated as cancelled rather than
+        assumed filled, because assuming a fill would invent a position.
+        """
+        if self.dry_run or self.public_only:
+            return ('gone', 0.0, None)
+        try:
+            o = self.exchange.fetch_order(order_id, symbol)
+        except Exception as e:
+            logger.warning(f"[{symbol}] could not read order {order_id}: {e}")
+            return ('gone', 0.0, None)
+        st = (o.get('status') or '').lower()
+        filled = float(o.get('filled') or 0)
+        avg = o.get('average') or o.get('price')
+        if st in ('closed', 'filled'):
+            return ('closed', filled, float(avg) if avg else None)
+        if st in ('canceled', 'cancelled', 'expired', 'rejected'):
+            # A cancel can still have left a partial fill behind.
+            return ('closed' if filled > 0 else 'gone', filled,
+                    float(avg) if avg else None)
+        return ('open', filled, float(avg) if avg else None)
+
+    def cancel_entry_order(self, symbol, order_id):
+        if self.dry_run or self.public_only:
+            return True
+        try:
+            self.exchange.cancel_order(order_id, symbol)
+            logger.info(f"[{symbol}] cancelled resting entry {order_id}")
+            return True
+        except Exception as e:
+            logger.warning(f"[{symbol}] cancel of {order_id} failed: {e}")
+            return False
+
+    def close_position(self, symbol, side, amount):
+        """Flatten a position with a reduceOnly market order. Returns bool.
+
+        reduceOnly is what makes this safe: without it, a rounding difference
+        between our recorded size and the exchange's could OPEN a position on
+        the other side instead of closing this one.
+        """
+        if self.public_only:
+            logger.error(f"[{symbol}] refusing to close: this client has no "
+                         f"credentials")
+            return False
+        if self.dry_run:
+            logger.info(f"[DRY RUN] close {side} {amount} {symbol}")
+            return True
+        try:
+            amount = float(self.exchange.amount_to_precision(symbol, amount))
+        except Exception:
+            pass
+        if amount <= 0:
+            return False
+        try:
+            self.exchange.create_order(
+                symbol, 'market', 'sell' if side == 'LONG' else 'buy', amount,
+                params={'reduceOnly': True})
+            self._positions_cache = None
+            logger.info(f"[{symbol}] closed {side} {amount}")
+            return True
+        except Exception as e:
+            logger.error(f"[{symbol}] close failed: {e}")
+            return False
+
+    def execute_trade(self, side, symbol, risk_config, latest_candle,
+                      stop_loss=None, take_profit=None, cached_balance=None,
+                      wallet_balance=None, bracket_fn=None):
+        """`bracket_fn(entry_price) -> (stop_loss, take_profit)` recomputes the
+        bracket from the price actually filled. The candle close used for
+        sizing can be a whole timeframe old, and a stop derived from it can
+        land on the wrong side of the fill."""
+        price = float(latest_candle['close'])
+        # Size against a live price where possible; the candle close is stale
+        # by design (the unclosed candle is dropped).
+        if not self.dry_run:
+            try:
+                tick = self.exchange.fetch_ticker(symbol)
+                if tick and tick.get('last'):
+                    price = float(tick['last'])
+            except Exception:
+                pass
+        balance = cached_balance if cached_balance is not None else self.get_balance()
+        risk_pct = risk_config.get('risk_per_trade_percent', 2.0)
+
+        amount = self.calculate_position_size(symbol, balance, risk_pct, price, stop_loss,
+                                              wallet_balance=wallet_balance)
+        if amount <= 0:
+            logger.warning(f"[{symbol}] Position size 0. Aborting trade.")
+            return None
+
+        ccxt_side = 'buy' if side == 'LONG' else 'sell'
+        leverage = self.get_leverage(symbol)
+        notional = amount * price
+        margin = notional / leverage
+        logger.info(f"[{symbol}] {side} | qty: {amount:.6f} @ ${price:.2f} | "
+                     f"{leverage}x lev | margin: ${margin:.2f} | notional: ${notional:.2f}")
+
+        entry_atr = float(latest_candle.get('atr', 0) or 0)
+        entry_atr = entry_atr if entry_atr > 0 else None  # also filters NaN
+
+        if self.dry_run:
+            return {
+                'id': f"mock_{pd.Timestamp.now().timestamp()}",
+                'pair': symbol, 'side': side, 'amount': amount,
+                'entry_price': price, 'stop_loss': stop_loss,
+                'take_profit': take_profit, 'stop_order_id': None,
+                'entry_atr': entry_atr
+            }
+
+        try:
+            order = self.exchange.create_order(symbol, 'market', ccxt_side, amount)
+            # 'filled' is what actually executed; 'amount' is only what we asked
+            # for. On a partial fill they differ, and recording the requested
+            # size would inflate every PnL figure for this trade.
+            filled_amount = float(order.get('filled') or order.get('amount') or amount)
+            entry_price = float(order.get('average') or price)
+
+            # Rebuild the bracket around the price we actually got. Using the
+            # pre-trade estimate here is how a stop ends up on the wrong side
+            # of the entry after a fast move.
+            if bracket_fn:
+                try:
+                    new_sl, new_tp = bracket_fn(entry_price)
+                    if new_sl and new_tp:
+                        stop_loss, take_profit = new_sl, new_tp
+                except Exception as e:
+                    logger.error(f"[{symbol}] bracket recompute failed ({e}); keeping estimate")
+
+            # Last-resort sanity check: a stop on the wrong side would be
+            # rejected by the exchange and trigger the fail-safe close.
+            if stop_loss and (
+                (side == 'LONG' and stop_loss >= entry_price) or
+                (side == 'SHORT' and stop_loss <= entry_price)):
+                logger.error(f"[{symbol}] Stop {stop_loss} is on the wrong side of entry "
+                             f"{entry_price} for {side}. Aborting and closing.")
+                try:
+                    self.exchange.create_order(
+                        symbol, 'market', 'sell' if side == 'LONG' else 'buy',
+                        filled_amount, params={'reduceOnly': True})
+                except Exception as e:
+                    logger.critical(f"[{symbol}] could not unwind after bad stop: {e}")
+                return None
+
+            # Place exchange-side stop with retry + fail-safe
+            stop_order_id = None
+            if stop_loss:
+                for attempt in range(3):
+                    stop_order_id = self.place_stop_loss_order(symbol, side, filled_amount, stop_loss)
+                    if stop_order_id:
+                        break
+                    logger.warning(f"[{symbol}] Stop-loss attempt {attempt+1}/3 failed. Retrying...")
+                    time.sleep(1)
+
+                if not stop_order_id:
+                    # FAIL-SAFE: Close the position immediately — no naked leveraged positions!
+                    logger.critical(f"[{symbol}] CRITICAL: Could not place stop-loss after 3 attempts. "
+                                    f"Emergency closing position (fail-safe).")
+                    close_side = 'sell' if side == 'LONG' else 'buy'
+                    close_params = {'reduceOnly': True} if self.market_type == 'futures' else {}
+                    try:
+                        self.exchange.create_order(
+                            symbol, 'market', close_side, filled_amount,
+                            params=close_params
+                        )
+                        logger.info(f"[{symbol}] Fail-safe emergency close executed successfully.")
+                    except Exception as fs_err:
+                        logger.critical(f"[{symbol}] FAIL-SAFE CLOSE ALSO FAILED — "
+                                        f"MANUAL INTERVENTION NEEDED: {fs_err}")
+                    return None  # Don't log this as a successful trade
+
+            tp_order_id = None
+            if take_profit:
+                tp_order_id = self.place_take_profit_order(symbol, side, filled_amount, take_profit)
+
+            return {
+                'id': str(order['id']), 'pair': symbol, 'side': side,
+                'amount': filled_amount, 'entry_price': entry_price,
+                'stop_loss': stop_loss, 'take_profit': take_profit,
+                'stop_order_id': stop_order_id, 'tp_order_id': tp_order_id,
+                'entry_atr': entry_atr
+            }
+        except Exception as e:
+            logger.error(f"Live order failed on {symbol}: {e}")
+            return None
+
+    # ──────────────────────────────────────────────
+    # Exchange-Side Stop Orders
+    # ──────────────────────────────────────────────
+    def place_stop_loss_order(self, symbol, trade_side, amount, stop_price):
+        """Futures: use ccxt's unified stopLossPrice param, which routes
+        to Binance's /fapi/v1/algoOrder endpoint automatically."""
+        if self.dry_run: return None
+        try:
+            close_side = 'sell' if trade_side == 'LONG' else 'buy'
+            stop_price_r = float(self.exchange.price_to_precision(symbol, stop_price))
+            
+            if self.market_type == 'futures':
+                order = self.exchange.create_order(
+                    symbol, 'market', close_side, amount, None,
+                    {'stopLossPrice': stop_price_r, 'reduceOnly': True}
+                )
+            else:
+                if trade_side != 'LONG': return None
+                limit_price = float(self.exchange.price_to_precision(symbol, stop_price * 0.998))
+                order = self.exchange.create_order(
+                    symbol, 'STOP_LOSS_LIMIT', 'sell', amount, limit_price,
+                    {'stopPrice': stop_price_r}
+                )
+
+            if order is None: return None
+            logger.info(f"[{symbol}] Resting exchange stop placed: {order['id']} @ stop {stop_price_r}")
+            return str(order['id'])
+        except Exception as e:
+            logger.error(f"[{symbol}] Failed to place exchange-side stop: {e}")
+            return None
+
+    def cancel_order(self, order_id, symbol):
+        if self.dry_run or not order_id or order_id == 'local_stop':
+            return True
+        try:
+            self.exchange.cancel_order(order_id, symbol)
+            return True
+        except Exception:
+            # Algo orders use a different cancel endpoint
+            try:
+                market = self.exchange.market(symbol)
+                self.exchange.fapiPrivateDeleteAlgoOrder({
+                    'algoId': order_id, 'symbol': market['id']
+                })
+                logger.info(f"[{symbol}] Cancelled algo order {order_id}")
+                return True
+            except Exception as e2:
+                logger.warning(f"[{symbol}] Could not cancel order {order_id}: {e2}")
+                return False
+
+    def fetch_order_status(self, order_id, symbol):
+        if self.dry_run or not order_id or order_id == 'local_stop':
+            return None
+        try:
+            return self.exchange.fetch_order(order_id, symbol)
+        except Exception:
+            # Algo orders (placed via stopLossPrice) live under Binance's
+            # /fapi/v1/algoOrder endpoint — unified fetch_order won't find them.
+            # Use single-order query by algoId.
+            try:
+                market = self.exchange.market(symbol)
+                result = self.exchange.fapiPrivateGetAlgoOrder({
+                    'algoId': order_id, 'symbol': market['id']
+                })
+                algo_status = (result.get('algoStatus') or '').upper()
+                logger.debug(f"[{symbol}] Algo order {order_id} status: {algo_status}")
+                
+                # Binance spells it CANCELED (one L). Matching only the
+                # two-L spelling meant a cancelled stop fell through to
+                # 'open', so the bot believed a protective order was still
+                # live and never replaced it.
+                if algo_status in ('FILLED', 'FINISHED'):
+                    mapped_status = 'closed'
+                elif algo_status in ('CANCELED', 'CANCELLED', 'EXPIRED',
+                                     'REJECTED', 'FAILED'):
+                    mapped_status = 'stale'
+                elif algo_status in ('NEW', 'WORKING', 'PENDING', ''):
+                    mapped_status = 'open'
+                else:
+                    # Unknown state: treat as stale rather than assume we are
+                    # protected. A needless replacement stop is cheap; a
+                    # position that only looks protected is not.
+                    logger.warning(f"[{symbol}] unrecognised algo status "
+                                   f"{algo_status!r} on {order_id} — treating as stale")
+                    mapped_status = 'stale'
+                
+                return {
+                    'status': mapped_status,
+                    'average': result.get('avgFillPrice'),
+                    'price': result.get('triggerPrice'),
+                    'algo_status': algo_status,  # preserve original for caller inspection
+                }
+            except Exception as e2:
+                logger.error(f"[{symbol}] Failed to fetch algo order {order_id}: {e2}")
+                return None

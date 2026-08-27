@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ branding.site_name }} — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; font-family: 'Inter', sans-serif; }
+    .form-group input:focus { border-color: var(--accent); outline: none; }
+    .form-group small { font-size: 11px; color: rgba(255,255,255,0.4); display: block; margin-top: 4px; }
+    .btn-primary { background: var(--accent); color: #000; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-primary:hover { background: #00e67a; }
+    .btn-test { background: rgba(255,255,255,0.1); color: #fff; }
+    .banner { padding: 15px; border-radius: 6px; margin-bottom: 20px; font-weight: 600; text-align: center; }
+    .banner.warning { background: rgba(255, 193, 7, 0.1); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.2); }
+    .banner.danger { background: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.2); }
+    .banner.info { background: rgba(13, 110, 253, 0.1); color: #0d6efd; border: 1px solid rgba(13, 110, 253, 0.2); }
+    .modal-overlay { display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+    .modal { background: #111; padding: 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); max-width: 400px; width: 100%; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="shell">
+    {% with active='settings', controls=False %}{% include '_nav.html' %}{% endwith %}
+
+    <div class="banner warning" id="saveBanner" style="display: none;">
+      Settings saved! <button class="btn btn-primary" onclick="restartBot()" style="margin-left: 10px; padding: 5px 10px;">Restart Bot Now</button>
+    </div>
+
+    {# Your own account: risk limits, alerts, password. Moved off /mybot so
+       that page has a single job — pick a mode, connect a key, start. #}
+    <div class="stage" style="display:grid;gap:14px;margin-top:20px;">
+      {% include '_account_panels.html' %}
+    </div>
+
+    <!-- Live Futures Wallet Balance -->
+    <div class="card" style="margin-top: 20px;">
+      <div class="card-label">Live Wallet Balance (Futures)</div>
+      <div class="value-row" style="margin-bottom: 0;">
+        <div class="hero-value" id="walletBalance">Loading...</div>
+      </div>
+    </div>
+
+    <form id="settingsForm" onsubmit="saveSettings(event)">
+      <div class="settings-grid">
+        
+        <!-- API Credentials -->
+        <div class="card">
+          <div class="card-label">Exchange API Credentials</div>
+          <div class="form-group">
+            <label>Exchange</label>
+            <select id="exchange">
+              <option value="binance" {% if config.exchange == 'binance' %}selected{% endif %}>Binance USDT-M Futures</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>API Key</label>
+            <input type="password" id="apiKey" placeholder="Leave blank to keep existing key">
+            <small>Stored encrypted. We will test these keys before saving.</small>
+          </div>
+          <div class="form-group">
+            <label>API Secret</label>
+            <input type="password" id="apiSecret" placeholder="Leave blank to keep existing secret">
+          </div>
+        </div>
+
+        <!-- Trading Mode -->
+        <div class="card">
+          <div class="card-label">Trading Mode</div>
+          {# The platform-wide `dry_run` and `use_testnet` switches used to
+             live here. They are deliberately gone: each account now chooses
+             Paper or Real for itself on /mybot, and a global switch on top of
+             that is both redundant and dangerous — flipping dry_run would
+             silently stop every REAL user placing orders while their
+             dashboard still read "running", and testnet would invalidate
+             every connected user's live API key at once. Both remain in
+             config.yaml as a developer escape hatch; they are not something
+             to change from a web form. #}
+          <p style="font-size:13px;line-height:1.7;color:var(--text-muted);margin:0;">
+            Each account picks its own mode — <b>Paper</b> or <b>Real money</b> —
+            on the <a href="/mybot" style="color:var(--brand);">My Bot</a> page.
+            There is no platform-wide simulation switch: one existed, and it
+            could have stopped every real user trading without their dashboard
+            showing anything was wrong.
+          </p>
+        </div>
+
+        <!-- Risk Settings -->
+        <div class="card">
+          <div class="card-label">Risk Management</div>
+          <div class="form-group">
+            <label>Risk Per Trade (%)</label>
+            <input type="number" id="riskPerTrade" step="0.1" max="5.0" value="{{ config.risk.risk_per_trade_percent }}" required>
+            <small>Max 5.0%</small>
+          </div>
+          <div class="form-group">
+            <label>Max Open Trades</label>
+            <input type="number" id="maxOpenTrades" min="1" max="20" value="{{ config.risk.max_open_trades }}" required>
+          </div>
+          <div class="form-group">
+            <label>Daily Loss Limit (%)</label>
+            <input type="number" id="dailyLossLimit" step="0.5" value="{{ config.risk.daily_loss_limit_percent }}" required>
+          </div>
+          <div class="form-group">
+            <label>Max Margin Usage per Trade (%)</label>
+            <input type="number" id="maxMarginUsage" step="1.0" max="50.0" value="{{ config.risk.max_margin_usage_percent }}" required>
+            <small>Prevents overallocation on tight stop-losses.</small>
+          </div>
+        </div>
+
+        <!-- Strategy Settings -->
+        <div class="card">
+          <div class="card-label">Strategy Parameters</div>
+          <div class="form-group">
+            <label>Timeframe</label>
+            <select id="timeframe">
+              <option value="1m" {% if config.timeframe == '1m' %}selected{% endif %}>1m</option>
+              <option value="5m" {% if config.timeframe == '5m' %}selected{% endif %}>5m</option>
+              <option value="15m" {% if config.timeframe == '15m' %}selected{% endif %}>15m</option>
+              <option value="1h" {% if config.timeframe == '1h' %}selected{% endif %}>1h</option>
+              <option value="4h" {% if config.timeframe == '4h' %}selected{% endif %}>4h</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Trading Pairs (Comma-separated)</label>
+            <input type="text" id="tradingPairs" value="{{ ', '.join(config.trading_pairs) }}">
+          </div>
+          <div class="form-group">
+            <label>Stop Loss ATR Multiplier</label>
+            <input type="number" id="slAtr" step="0.1" value="{{ config.risk.stop_loss_atr_multiplier }}" required>
+          </div>
+          <div class="form-group">
+            <label>Take Profit ATR Multiplier</label>
+            <input type="number" id="tpAtr" step="0.1" value="{{ config.risk.take_profit_atr_multiplier }}" required>
+          </div>
+        </div>
+
+        <!-- Branding & Sanity Check -->
+        <div class="card">
+          <div class="card-label">Branding</div>
+          <div class="form-group">
+            <label>Site Name</label>
+            <input type="text" id="siteName" value="{{ branding.site_name }}">
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-label">Price Sanity Check</div>
+          <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="text" id="checkPair" placeholder="e.g. BTC/USDT" style="flex:1;">
+            <button type="button" class="btn btn-test" onclick="checkPrice()">Check Live Price</button>
+          </div>
+          <div id="priceResult" style="margin-top: 10px; font-family: 'JetBrains Mono', monospace;"></div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; text-align: right;">
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save Settings</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Live Confirmation Modal -->
+  <div class="modal-overlay" id="liveModal">
+    <div class="modal">
+      <h2 style="color: #dc3545; margin-bottom: 10px;">⚠️ DANGER ⚠️</h2>
+      <p style="margin-bottom: 20px;">You are disabling Dry Run. The bot will place <b>REAL ORDERS</b>.<br><br>Type <b>LIVE</b> below to confirm.</p>
+      <input type="text" id="liveConfirmInput" style="width: 100%; padding: 10px; background: #000; border: 1px solid #dc3545; color:#fff; text-align:center; margin-bottom: 20px;">
+      <div style="display:flex; gap:10px; justify-content: center;">
+        <button type="button" class="btn btn-ghost" onclick="cancelLive()">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmLive()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let confirmLiveToken = null;
+
+    // checkDryRun / the live-confirmation modal went with the platform-wide
+    // dry_run switch. Mode is per account now and confirmed on /mybot.
+    function cancelLive() {
+      document.getElementById('liveModal').style.display = 'none';
+      confirmLiveToken = null;
+    }
+
+    function confirmLive() {
+      if (document.getElementById('liveConfirmInput').value === 'LIVE') {
+        confirmLiveToken = 'LIVE';
+        document.getElementById('liveModal').style.display = 'none';
+      } else {
+        alert("You must type LIVE exactly.");
+      }
+    }
+
+    async function checkPrice() {
+      const pair = document.getElementById('checkPair').value;
+      const res = await fetch('/api/price_check?pair=' + encodeURIComponent(pair));
+      const data = await res.json();
+      if(data.success) {
+        document.getElementById('priceResult').innerText = pair + " : $" + data.price;
+        document.getElementById('priceResult').style.color = '#00ff88';
+      } else {
+        document.getElementById('priceResult').innerText = "Error: " + data.error;
+        document.getElementById('priceResult').style.color = '#dc3545';
+      }
+    }
+
+    async function fetchBalance() {
+      try {
+        const res = await fetch('/api/wallet_balance');
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('walletBalance').innerText = "$" + parseFloat(data.balance).toFixed(2);
+        } else if (data.connected === false) {
+          document.getElementById('walletBalance').innerText = "No exchange connected";
+        } else {
+          document.getElementById('walletBalance').innerText = "Unavailable";
+        }
+      } catch (err) {
+        document.getElementById('walletBalance').innerText = "Error fetching balance";
+      }
+    }
+
+    setInterval(fetchBalance, 10000);
+    fetchBalance();
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      
+      const payload = {
+        exchange: document.getElementById('exchange').value,
+        // dry_run / use_testnet are intentionally NOT sent: the form no longer
+        // offers them, and omitting them leaves whatever config.yaml holds
+        // rather than silently writing a default over it.
+        timeframe: document.getElementById('timeframe').value,
+        trading_pairs: document.getElementById('tradingPairs').value.split(',').map(s => s.trim()).filter(s => s),
+        risk: {
+          risk_per_trade_percent: parseFloat(document.getElementById('riskPerTrade').value),
+          max_open_trades: parseInt(document.getElementById('maxOpenTrades').value),
+          daily_loss_limit_percent: parseFloat(document.getElementById('dailyLossLimit').value),
+          max_margin_usage_percent: parseFloat(document.getElementById('maxMarginUsage').value),
+          stop_loss_atr_multiplier: parseFloat(document.getElementById('slAtr').value),
+          take_profit_atr_multiplier: parseFloat(document.getElementById('tpAtr').value),
+        },
+        branding: {
+          site_name: document.getElementById('siteName').value
+        }
+      };
+
+      if (!payload.dry_run) {
+        if (confirmLiveToken !== 'LIVE') {
+          alert("LIVE confirmation token missing. Please toggle Dry Run again.");
+          return;
+        }
+        payload.confirm_live = 'LIVE';
+      }
+
+      const apiKey = document.getElementById('apiKey').value;
+      const apiSecret = document.getElementById('apiSecret').value;
+      if (apiKey && apiSecret) {
+        payload.api_key = apiKey;
+        payload.api_secret = apiSecret;
+      } else if (apiKey || apiSecret) {
+        alert("Provide BOTH API Key and Secret, or leave both blank to keep existing.");
+        return;
+      }
+
+      document.getElementById('saveBtn').innerText = "Testing & Saving...";
+      document.getElementById('saveBtn').disabled = true;
+
+      const res = await fetch('/api/save_settings', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      document.getElementById('saveBtn').innerText = "Save Settings";
+      document.getElementById('saveBtn').disabled = false;
+
+      if(data.success) {
+        document.getElementById('saveBanner').style.display = 'block';
+        window.scrollTo(0,0);
+        document.getElementById('apiKey').value = '';
+        document.getElementById('apiSecret').value = '';
+      } else {
+        alert("Error: " + data.error);
+      }
+    }
+
+    async function restartBot() {
+      if(!confirm("Are you sure? The bot will restart immediately.")) return;
+      
+      const res = await fetch('/api/restart_bot', {method: 'POST'});
+      const data = await res.json();
+      if(data.success) {
+        alert("Restart signal sent. The dashboard will reload shortly.");
+        setTimeout(() => window.location.reload(), 5000);
+      } else {
+        alert("Restart failed: " + data.error);
+      }
+    }
+  </script>
+</body>
+</html>

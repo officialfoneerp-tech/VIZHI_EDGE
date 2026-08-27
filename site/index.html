@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Deck — Automated crypto trading on your own exchange account</title>
+<meta name="description" content="A backtest-validated trading bot that runs on your own Binance Futures account. You keep custody of your funds. $20/month.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=236ebed2">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="/" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+    <nav class="nav-menu" id="navMenu">
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/updates.html">Updates</a>
+      <a href="/api-guide.html">Setup guide</a>
+      <a href="/support.html">Support</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="https://bot.blackmonster.xyz/login" class="btn">Sign in</a>
+      <a href="#signup" class="btn btn-primary">Get started</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Binance USDT-M Futures · Fully automated</span>
+    <h1>A trading bot that had to <span>prove itself</span> before it went live.</h1>
+    <p class="lead">
+      Signal Deck runs an automated strategy on <strong style="color:var(--text)">your own</strong>
+      Binance account. You connect a read-and-trade API key, set your risk, and the bot handles
+      entries, stop-losses and exits. Your funds never leave your exchange.
+    </p>
+    <div class="hero-actions">
+      <a href="#signup" class="btn btn-primary btn-lg">Create account</a>
+      <a href="#how" class="btn btn-lg">See how it works</a>
+    </div>
+    <p class="hero-note">$20/month · Connect your own exchange account · Cancel anytime</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="k">Strategy validation</div>
+        <div class="v">120 days</div>
+        <div class="sub">Backtested before deployment</div>
+      </div>
+      <div class="stat">
+        <div class="k">Pairs monitored</div>
+        <div class="v">50</div>
+        <div class="sub">Scanned every 60 seconds</div>
+      </div>
+      <div class="stat">
+        <div class="k">Stop-loss</div>
+        <div class="v up">Always on</div>
+        <div class="sub">Placed on the exchange</div>
+      </div>
+      <div class="stat">
+        <div class="k">Fund custody</div>
+        <div class="v up">Yours</div>
+        <div class="sub">No withdrawal permission</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" style="background:var(--ground-2);border-block:1px solid var(--line-soft);">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Four steps, then it runs on its own.</h2>
+      <p class="lead">You stay in control of the account the whole time. The bot only places trades.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div>
+          <h3>Create your account</h3>
+          <p>Sign up with an email and password. You will land on your own dashboard at
+             bot.blackmonster.xyz.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div>
+          <h3>Connect your Binance API key</h3>
+          <p>Create an API key in Binance with <strong style="color:var(--text)">Futures trading enabled and
+             withdrawals disabled</strong>, then paste it into your settings. It is encrypted before it is
+             stored. One exchange account per user.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div>
+          <h3>Set your risk limits</h3>
+          <p>Choose how much of your balance a single trade may risk, how many positions can be open at
+             once, and the daily loss limit that pauses trading automatically.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div>
+          <h3>Start the bot</h3>
+          <p>Your balance loads, you press start, and the bot begins scanning. Every trade, stop and exit
+             shows up on your dashboard in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What you get</span>
+      <h2>Built around risk control, not promises.</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="ico">🛡️</div>
+        <h3>Stop-loss on the exchange</h3>
+        <p>Every position gets a stop order placed at Binance itself — so it protects you even if the
+           bot, the server or your internet goes down.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📉</div>
+        <h3>Daily loss limit</h3>
+        <p>Set a maximum you are willing to lose in a day. Hit it and the bot pauses itself until the
+           next day. No revenge trading.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🔐</div>
+        <h3>You keep your funds</h3>
+        <p>The bot connects with a trade-only API key. It cannot withdraw. Your money stays in your own
+           Binance account at all times.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📊</div>
+        <h3>Honest reporting</h3>
+        <p>Profit and loss is shown net of exchange fees, with the exit reason for every trade. No
+           inflated numbers.</p>
+      </div>
+      <div class="card">
+        <div class="ico">⚙️</div>
+        <h3>Your risk settings</h3>
+        <p>Risk per trade, maximum open positions and the pairs you want traded are yours to set and
+           change at any time.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📱</div>
+        <h3>Works on your phone</h3>
+        <p>The dashboard is built for mobile. Check open positions, today's result and history from
+           anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" style="background:var(--ground-2);border-block:1px solid var(--line-soft);">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Results &amp; method</span>
+      <h2>How the strategy was chosen.</h2>
+      <p class="lead">
+        Nine strategy variants were tested across 120 days of real market data, on 30 trading pairs,
+        over multiple separate time windows — with exchange fees subtracted from every result.
+      </p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:26px;">
+      <div class="card">
+        <div class="ico">🧪</div>
+        <h3>Tested, then re-tested</h3>
+        <p>A strategy only ships if it stays profitable on pairs and time periods it was never tuned
+           on. Several promising variants were rejected for failing exactly that test.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🧾</div>
+        <h3>Fees counted from the start</h3>
+        <p>Trading fees are subtracted in every backtest. A strategy that only works before costs is
+           not a strategy.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🔁</div>
+        <h3>Still being improved</h3>
+        <p>The strategy is reviewed against live results and updated when the data justifies it. See
+           the <a href="/updates.html" style="color:var(--copper)">updates log</a>.</p>
+      </div>
+    </div>
+
+    <div class="notice warn">
+      <b>What we do not claim.</b> We do not promise profits, a monthly return, or a win rate.
+      Automated trading can and does lose money, and past backtest performance does not predict
+      future results. Only trade with money you can afford to lose. Read the full
+      <a href="/legal/risk.html" style="color:var(--copper)">risk disclosure</a> before you start.
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head" style="text-align:center;margin-inline:auto;">
+      <span class="eyebrow">Pricing</span>
+      <h2>One plan. No performance fee.</h2>
+      <p class="lead" style="margin-inline:auto;">
+        You pay for the software. Whatever the bot makes or loses on your account is entirely yours.
+      </p>
+    </div>
+
+    <div class="price-card">
+      <span class="eyebrow">Monthly</span>
+      <div class="price-amt">$20</div>
+      <div class="price-per">per month · cancel anytime</div>
+      <ul class="price-list">
+        <li><span class="tick">✓</span><span>Automated trading on your own Binance account</span></li>
+        <li><span class="tick">✓</span><span>All 50 monitored pairs</span></li>
+        <li><span class="tick">✓</span><span>Live dashboard, reports and full trade history</span></li>
+        <li><span class="tick">✓</span><span>Exchange-side stop-loss and daily loss limits</span></li>
+        <li><span class="tick">✓</span><span>Strategy updates included</span></li>
+        <li><span class="tick">✓</span><span>Email support</span></li>
+      </ul>
+      <a href="#signup" class="btn btn-primary form-full btn-lg">Get started</a>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNUP -->
+<section id="signup" style="background:var(--ground-2);border-block:1px solid var(--line-soft);">
+  <div class="wrap signup-layout">
+    <div class="sec-head" style="margin-bottom:0;">
+      <span class="eyebrow">Create account</span>
+      <h2>Start with a 7-day free trial.</h2>
+      <p class="lead">
+        No card required. Create your login here — you will be taken straight to your dashboard, where
+        you connect your exchange key and start the bot.
+      </p>
+      <p style="font-size:13.5px;color:var(--text-3);">
+        Already registered? <a href="https://bot.blackmonster.xyz/login" style="color:var(--copper)">Sign in to your dashboard</a>
+      </p>
+    </div>
+
+    <div class="signup-card">
+      <form method="POST" action="https://bot.blackmonster.xyz/register">
+        <div class="field">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email">Email — this is your username</label>
+          <input type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="8"
+                 placeholder="At least 8 characters" autocomplete="new-password">
+          <small>Choose something you don't use anywhere else.</small>
+        </div>
+        <button type="submit" class="btn btn-primary form-full btn-lg">Create account &amp; open dashboard</button>
+      </form>
+      <p style="font-size:11.5px;color:var(--text-3);margin-top:14px;line-height:1.55;">
+        By creating an account you agree to our
+        <a href="/legal/terms.html" style="color:var(--text-2)">Terms</a>,
+        <a href="/legal/privacy.html" style="color:var(--text-2)">Privacy Policy</a> and
+        <a href="/legal/risk.html" style="color:var(--text-2)">Risk Disclosure</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="wrap" style="max-width:800px;">
+    <div class="sec-head">
+      <span class="eyebrow">Questions</span>
+      <h2>Before you sign up.</h2>
+    </div>
+
+    <details>
+      <summary>Do you hold my money?</summary>
+      <p>No. Your funds stay in your own Binance account. You connect an API key with trading enabled
+         and withdrawals disabled, so the bot can place orders but cannot move money out.</p>
+    </details>
+    <details>
+      <summary>How much do I need to start?</summary>
+      <p>Binance requires a minimum order size of about $5, and our risk limits cap a single position
+         to a fraction of your balance. Practically you need at least $100–200 for position sizing and
+         fees to work sensibly. Below that, trading costs eat too much of each trade.</p>
+    </details>
+    <details>
+      <summary>Will I definitely make money?</summary>
+      <p>No, and anyone telling you otherwise is not being straight with you. Trading futures carries
+         a real risk of loss, including losing your whole balance. What we can tell you is exactly how
+         the strategy was tested and exactly what it is doing, and give you hard risk limits.</p>
+    </details>
+    <details>
+      <summary>Can I use more than one exchange account?</summary>
+      <p>One exchange account per subscription. If you need a second, you will need a second
+         subscription.</p>
+    </details>
+    <details>
+      <summary>Can I stop the bot whenever I want?</summary>
+      <p>Yes. There is a stop button and an emergency "close all positions" button on your dashboard.
+         You can also revoke the API key inside Binance at any time, which cuts access instantly.</p>
+    </details>
+    <details>
+      <summary>How do I cancel?</summary>
+      <p>Email support and your subscription stops at the end of the paid month. Your trade history
+         stays available to you.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col foot-about">
+        <a href="/" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+        <p>Automated crypto trading software that runs on your own exchange account.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="/updates.html">Updates</a>
+        <a href="https://bot.blackmonster.xyz/login">Sign in</a>
+      </div>
+      <div class="foot-col">
+        <h4>Support</h4>
+        <a href="/support.html">Help &amp; contact</a>
+        <a href="/api-guide.html">Connect your API key</a>
+        <a href="/support.html#billing">Billing</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="/legal/terms.html">Terms of Service</a>
+        <a href="/legal/privacy.html">Privacy Policy</a>
+        <a href="/legal/risk.html">Risk Disclosure</a>
+        <a href="/legal/refund.html">Refund Policy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Signal Deck. All rights reserved.</span>
+      <span>Trading involves risk of loss. Not financial advice.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('burger').addEventListener('click', function () {
+    document.getElementById('navMenu').classList.toggle('open');
+  });
+  document.querySelectorAll('.nav-menu a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      document.getElementById('navMenu').classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>

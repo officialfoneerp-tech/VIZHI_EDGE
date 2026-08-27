@@ -1,0 +1,148 @@
+from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text
+from sqlalchemy.orm import declarative_base
+from datetime import datetime, timezone
+
+Base = declarative_base()
+
+
+def _utcnow():
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = 'users'
+    id = Column(Integer, primary_key=True)
+    email = Column(String(255), nullable=False, unique=True, index=True)
+    password_hash = Column(String(255), nullable=False)
+    name = Column(String(120), nullable=True)
+    role = Column(String(16), default='user')          # 'user' | 'admin'
+    status = Column(String(16), default='active')      # 'active' | 'suspended'
+    created_at = Column(DateTime, default=_utcnow)
+    last_login = Column(DateTime, nullable=True)
+    telegram_chat_id = Column(String(32), nullable=True)   # set once they link
+    telegram_code = Column(String(16), nullable=True)      # one-time linking code
+    telegram_username = Column(String(64), nullable=True)
+
+
+class Subscription(Base):
+    __tablename__ = 'subscriptions'
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    plan = Column(String(32), default='monthly')       # 'trial' | 'monthly' | 'yearly'
+    status = Column(String(16), default='active')      # 'active' | 'expired' | 'cancelled'
+    started_at = Column(DateTime, default=_utcnow)
+    expires_at = Column(DateTime, nullable=False)
+    amount = Column(Float, default=0.0)
+    currency = Column(String(8), default='INR')
+    notes = Column(String(255), nullable=True)
+    created_at = Column(DateTime, default=_utcnow)
+
+
+class UserSettings(Base):
+    """Per-user bot configuration. API credentials are Fernet-encrypted at rest."""
+    __tablename__ = 'user_settings'
+    user_id = Column(Integer, primary_key=True)
+    api_key_enc = Column(Text, nullable=True)
+    api_secret_enc = Column(Text, nullable=True)
+    api_verified = Column(Boolean, default=False)
+    bot_enabled = Column(Boolean, default=False)
+    risk_per_trade_percent = Column(Float, default=2.0)
+    max_open_trades = Column(Integer, default=3)
+    daily_loss_limit_percent = Column(Float, default=10.0)
+    pairs_json = Column(Text, nullable=True)       # null = use the platform default list
+    # 'mean_reversion' (per-pair signals) or 'momentum' (portfolio rebalance).
+    strategy_mode = Column(String(32), default='mean_reversion')
+    # Simulate fills instead of sending orders. An unproven strategy runs here
+    # first; nothing reaches Binance while this is on.
+    paper_mode = Column(Boolean, default=False)
+    updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
+
+
+class Trade(Base):
+    __tablename__ = 'trades'
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=True, index=True)   # null = legacy single-user rows
+    pair = Column(String(32), nullable=False, index=True)
+    side = Column(String(8), nullable=False)
+    amount = Column(Float, nullable=False)
+    entry_price = Column(Float, nullable=False)
+    exit_price = Column(Float, nullable=True)
+    stop_loss = Column(Float, nullable=True)
+    take_profit = Column(Float, nullable=True)
+    stop_order_id = Column(String(64), nullable=True)   # exchange-side resting stop order id
+    tp_order_id = Column(String(64), nullable=True)     # exchange-side resting take-profit order id
+    # Resting ENTRY order, for strategies that wait at a price instead of
+    # taking one. The row is written with status='PENDING' BEFORE the order is
+    # placed, so if the bot dies between placing and filling, the intended
+    # stop and target are still on disk — otherwise a fill during a restart
+    # leaves a real position with no stop and nothing that knows what it
+    # should have been.
+    entry_order_id = Column(String(64), nullable=True)
+    entry_atr = Column(Float, nullable=True)        # ATR at entry time — trailing/breakeven use this fixed scale
+    exit_reason = Column(String(64), nullable=True)     # Stop Loss / Take Profit / Trailing / Manual etc.
+    # Which strategy opened this row. Momentum positions are held to a
+    # rebalance clock and carry no stop, so the mean-reversion stop/target
+    # manager has to leave them alone.
+    strategy = Column(String(32), default='mean_reversion', index=True)
+    # Paper rows are simulated fills — recorded so the strategy can be
+    # measured, never sent to the exchange. Anything that reconciles against
+    # real positions, or reports real money, must exclude them.
+    is_paper = Column(Boolean, default=False, index=True)
+    pnl = Column(Float, nullable=True)
+    status = Column(String(16), default='OPEN', index=True)
+    entry_time = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    exit_time = Column(DateTime, nullable=True)
+
+class BotState(Base):
+    __tablename__ = 'bot_state'
+    key = Column(String(64), primary_key=True)
+    value = Column(String(255), nullable=False)
+
+
+class Coupon(Base):
+    """Redeemable code. `kind` is what it grants:
+       free_days   — value = number of subscription days
+       percent_off — value = % discount (stored for when payments are wired up)
+    """
+    __tablename__ = 'coupons'
+    id = Column(Integer, primary_key=True)
+    code = Column(String(32), nullable=False, unique=True, index=True)
+    kind = Column(String(16), default='free_days')
+    value = Column(Float, nullable=False)
+    plan = Column(String(32), default='monthly')
+    max_uses = Column(Integer, default=1)          # 0 = unlimited
+    used_count = Column(Integer, default=0)
+    per_user_limit = Column(Integer, default=1)
+    expires_at = Column(DateTime, nullable=True)   # null = never
+    active = Column(Boolean, default=True)
+    notes = Column(String(255), nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=_utcnow)
+
+
+class CouponRedemption(Base):
+    __tablename__ = 'coupon_redemptions'
+    id = Column(Integer, primary_key=True)
+    coupon_id = Column(Integer, nullable=False, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    granted_days = Column(Integer, default=0)
+    redeemed_at = Column(DateTime, default=_utcnow)
+
+
+class AuditLog(Base):
+    """Who did what — needed the moment more than one person can log in."""
+    __tablename__ = 'audit_log'
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=True, index=True)
+    action = Column(String(64), nullable=False)
+    detail = Column(String(500), nullable=True)
+    ip = Column(String(45), nullable=True)
+    created_at = Column(DateTime, default=_utcnow)
+
+class DailyStats(Base):
+    __tablename__ = 'daily_stats'
+    date = Column(String(10), primary_key=True)
+    total_trades = Column(Integer, default=0)
+    winning_trades = Column(Integer, default=0)
+    losing_trades = Column(Integer, default=0)
+    daily_pnl = Column(Float, default=0.0)

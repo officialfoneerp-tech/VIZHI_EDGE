@@ -1,0 +1,459 @@
+let currentState = 'paused';
+let chartInstance = null;
+
+// Server stores UTC timestamps without a timezone suffix — force UTC parse
+function parseUTC(s) {
+  if (!s) return null;
+  if (!s.endsWith('Z') && !s.includes('+')) s += 'Z';
+  return new Date(s);
+}
+
+function fmtDuration(ms) {
+  if (ms == null || isNaN(ms) || ms < 0) return '—';
+  const m = Math.floor(ms / 60000);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h}h ${m % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
+}
+
+function showToast(msg, kind) {
+  let holder = document.getElementById('toastHolder');
+  if (!holder) {
+    holder = document.createElement('div');
+    holder.id = 'toastHolder';
+    document.body.appendChild(holder);
+  }
+  const t = document.createElement('div');
+  t.className = `toast ${kind || ''}`;
+  t.textContent = msg;
+  holder.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 20);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 4200);
+}
+
+// LIVE ticker — real prices from Binance Futures public API (was hardcoded demo data)
+const TICKER_PAIRS = ['BTC/USDT','ETH/USDT','SOL/USDT','BNB/USDT','XRP/USDT','ADA/USDT','DOGE/USDT','AVAX/USDT'];
+
+async function initTickerTape() {
+  const tickerContainer = document.getElementById('tickerTape');
+  if (!tickerContainer) return;
+  try {
+    const results = await Promise.all(TICKER_PAIRS.map(async (pair) => {
+      const symbol = pair.replace('/', '');
+      const res = await fetch(`https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=${symbol}`);
+      const d = await res.json();
+      const price = parseFloat(d.lastPrice);
+      const pct = parseFloat(d.priceChangePercent);
+      return {
+        s: pair,
+        p: price >= 100 ? price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})
+                        : price.toPrecision(4),
+        d: (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%',
+        up: pct >= 0
+      };
+    }));
+    const tapeHTML = results.map(t =>
+      `<span class="tick ${t.up?'up':'down'}"><b>${t.s}</b>$${t.p} ${t.d}</span>`
+    ).join('');
+    tickerContainer.innerHTML = tapeHTML + tapeHTML;
+  } catch (e) {
+    console.error('Ticker fetch failed', e);
+    tickerContainer.innerHTML = '';
+  }
+}
+
+async function fetchStatus() {
+  try {
+    const response = await fetch('/api/status');
+    const data = await response.json();
+
+    currentState = data.status || 'paused';
+    // Live risk-config values (were hardcoded demo text in the HTML)
+    window.maxOpenTrades = data.max_open_trades || window.maxOpenTrades || 5;
+    const rrEl = document.getElementById('riskRewardVal');
+    if (rrEl && data.risk_reward) rrEl.textContent = `1 : ${data.risk_reward}`;
+    const ddEl = document.getElementById('drawdownLimitVal');
+    if (ddEl && data.daily_loss_limit_percent) {
+      ddEl.innerHTML = `${Number(data.daily_loss_limit_percent).toFixed(1)}% <span style="color:var(--text-muted)">max</span>`;
+    }
+    const trailEl = document.getElementById('trailingDesc');
+    if (trailEl) {
+      trailEl.textContent = data.use_trailing_stop
+        ? `Enabled · trails ${data.trailing_stop_distance_atr}× ATR behind price`
+        : 'Disabled';
+    }
+    window.slAtrMult = data.stop_loss_atr_multiplier || 1.5;
+
+    // Heartbeat: how long since the bot finished a scan cycle
+    const hbEls = [document.getElementById('hbDot'), document.getElementById('hbDotM')];
+    const scanEls = [document.getElementById('lastScanText'), document.getElementById('lastScanTextM')];
+    const lc = parseUTC(data.last_cycle);
+    let scanLabel = 'Scan —', hbClass = 'hb-dot';
+    if (lc) {
+      const ageS = Math.max(0, Math.round((Date.now() - lc.getTime()) / 1000));
+      scanLabel = ageS < 60 ? `Scan ${ageS}s ago` : `Scan ${Math.floor(ageS/60)}m ago`;
+      if (ageS > 180) { hbClass = 'hb-dot stale'; scanLabel += ' ⚠'; }
+    }
+    hbEls.forEach(el => { if (el) el.className = hbClass; });
+    scanEls.forEach(el => { if (el) el.textContent = scanLabel; });
+    const pulseDot = document.getElementById('pulseDot');
+    const statusText = document.getElementById('statusText');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    // Mirrors: desktop topbar + mobile status strip + drawer button
+    const pulseDotM = document.getElementById('pulseDotM');
+    const statusTextM = document.getElementById('statusTextM');
+    const pauseBtnM = document.getElementById('pauseBtnM');
+    const running = currentState === 'running';
+    const dotClass = running ? 'pulse-dot running' : 'pulse-dot paused';
+    const label = running ? 'Bot running' : 'Bot paused';
+
+    if (pulseDot) pulseDot.className = dotClass;
+    if (pulseDotM) pulseDotM.className = dotClass;
+    if (statusText) statusText.textContent = label;
+    if (statusTextM) statusTextM.textContent = label;
+    if (pauseBtn) {
+      pauseBtn.textContent = running ? '⏸ Pause' : '▶ Resume';
+      pauseBtn.className = 'btn btn-ghost';
+    }
+    if (pauseBtnM) pauseBtnM.innerHTML = running ? '<span>⏸</span> Pause bot' : '<span>▶</span> Resume bot';
+
+    const pnlEl = document.getElementById('dailyPnl');
+    const pnlDelta = document.getElementById('pnlDelta');
+    const pnl = data.daily_pnl || 0;
+    
+    if (pnlEl) {
+      const formattedPnl = (pnl >= 0 ? '+' : '-') + '$' + Math.abs(pnl).toFixed(2);
+      pnlEl.textContent = formattedPnl;
+      pnlEl.className = `hero-value ${pnl >= 0 ? 'pos' : 'neg'}`;
+    }
+    
+    try {
+      const balRes = await fetch('/api/wallet_balance');
+      const balData = await balRes.json();
+      const balanceSub = document.getElementById('balanceSub');
+      if (!balData.success) {
+        if (balanceSub) {
+          balanceSub.textContent = balData.connected === false
+            ? 'No exchange connected — set it up in My Bot'
+            : 'Balance unavailable — check your API key in My Bot';
+        }
+      } else {
+        const bal = parseFloat(balData.balance);
+        if (balanceSub) {
+          balanceSub.textContent = `Balance $${bal.toFixed(2)} · Auto-updating`;
+        }
+        // PnL % against the REAL wallet balance (was hardcoded $10,000 demo)
+        const startOfDay = bal - pnl;
+        if (pnlDelta && startOfDay > 0) {
+          const deltaPct = (pnl / startOfDay * 100).toFixed(1);
+          pnlDelta.textContent = (pnl >= 0 ? '▲ ' : '▼ ') + Math.abs(deltaPct) + '%';
+          pnlDelta.className = `hero-delta ${pnl >= 0 ? 'pos' : 'neg'}`;
+        }
+      }
+    } catch(err) {
+      console.error("Failed to fetch balance", err);
+    }
+
+  } catch (e) {
+    console.error("Failed to fetch status", e);
+  }
+}
+
+async function fetchTrades() {
+  try {
+    const response = await fetch('/api/trades');
+    const trades = await response.json();
+
+    const tbody = document.getElementById('tradeRows');
+
+    let pnlData = [0];
+    let labels = ['Start'];
+    let cumulativePnl = 0;
+    let realizedPnl = 0;
+    let unrealizedPnl = 0;
+    let winCount = 0;
+    let closedCount = 0;
+    let openCount = 0;
+
+    const chartTrades = [...trades].reverse();
+
+    chartTrades.forEach((t) => {
+      if (t.status === 'CLOSED') {
+        closedCount++;
+        const pnl = t.pnl || 0;
+        if (pnl > 0) winCount++;
+        realizedPnl += pnl;
+        cumulativePnl += pnl;
+        pnlData.push(cumulativePnl);
+        labels.push(`#${t.id}`);
+      } else if (t.status === 'OPEN') {
+        openCount++;
+        unrealizedPnl += (t.pnl || 0);
+      }
+    });
+
+    const totalTrades = trades.length;
+    const winRate = closedCount > 0 ? ((winCount / closedCount) * 100).toFixed(1) : '0.0';
+
+    const winRateVal = document.getElementById('winRateVal');
+    const winRateBar = document.getElementById('winRateBar');
+    const totalTradesVal = document.getElementById('totalTradesVal');
+    const openTradesRatio = document.getElementById('openTradesRatio');
+    const realizedPnlEl = document.getElementById('realizedPnl');
+    const unrealizedPnlEl = document.getElementById('unrealizedPnl');
+
+    if (winRateVal) winRateVal.textContent = `${winRate}%`;
+    if (winRateBar) winRateBar.style.width = `${Math.min(winRate, 100)}%`;
+    if (totalTradesVal) totalTradesVal.textContent = totalTrades;
+    if (openTradesRatio) openTradesRatio.textContent = `${openCount} / ${window.maxOpenTrades || 5}`;
+
+    if (realizedPnlEl) {
+      realizedPnlEl.textContent = (realizedPnl >= 0 ? '+' : '-') + '$' + Math.abs(realizedPnl).toFixed(2);
+      realizedPnlEl.className = `v ${realizedPnl >= 0 ? 'pos' : 'neg'}`;
+    }
+
+    if (unrealizedPnlEl) {
+      unrealizedPnlEl.textContent = (unrealizedPnl >= 0 ? '+' : '-') + '$' + Math.abs(unrealizedPnl).toFixed(2);
+      unrealizedPnlEl.className = `v ${unrealizedPnl >= 0 ? 'pos' : 'neg'}`;
+    }
+
+    renderOpenPositions(trades.filter(t => t.status === 'OPEN'));
+
+    if (tbody) {
+      tbody.innerHTML = '';
+      trades.filter(t => t.status === 'CLOSED').forEach(t => {
+        const tr = document.createElement('tr');
+        const pnlVal = t.pnl !== null && t.pnl !== undefined ? t.pnl : 0;
+        const pnlStr = t.pnl !== null && t.pnl !== undefined
+          ? (pnlVal >= 0 ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2)
+          : '—';
+        const pnlClass = t.pnl !== null && t.pnl !== undefined ? (pnlVal >= 0 ? 'pos' : 'neg') : '';
+        const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '—';
+        const sideLower = (t.side || 'LONG').toLowerCase();
+
+        // R multiple: PnL vs the dollar risk taken at entry (entry_atr × SL mult × size)
+        let rStr = '—';
+        if (t.entry_atr && t.amount) {
+          const riskDollars = t.entry_atr * (window.slAtrMult || 1.5) * t.amount;
+          if (riskDollars > 0) {
+            const r = pnlVal / riskDollars;
+            rStr = `<span class="${r >= 0 ? 'pos' : 'neg'}">${r >= 0 ? '+' : ''}${r.toFixed(2)}R</span>`;
+          }
+        }
+
+        const et = parseUTC(t.entry_time), xt = parseUTC(t.exit_time);
+        const durStr = (et && xt) ? fmtDuration(xt - et) : '—';
+        const reason = t.exit_reason || '—';
+        const reasonClass = /profit|trailing/i.test(reason) ? 'win' : (/stop/i.test(reason) ? 'lose' : '');
+
+        tr.innerHTML = `
+          <td class="pair-cell"><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></td>
+          <td data-label="P&L" class="pnl-cell ${pnlClass}">${pnlStr}</td>
+          <td data-label="R multiple">${rStr}</td>
+          <td data-label="Entry">${fmtP(t.entry_price)}</td>
+          <td data-label="Exit">${fmtP(t.exit_price)}</td>
+          <td data-label="Duration">${durStr}</td>
+          <td data-label="Exit reason"><span class="reason-badge ${reasonClass}">${reason}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    updateChart(labels, pnlData, cumulativePnl);
+
+  } catch (e) {
+    console.error("Failed to fetch trades", e);
+  }
+}
+
+function renderOpenPositions(openTrades) {
+  const card = document.getElementById('openPositionsCard');
+  const tbody = document.getElementById('openPositionRows');
+  if (!card || !tbody) return;
+  if (!openTrades.length) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  tbody.innerHTML = '';
+  openTrades.forEach(t => {
+    const tr = document.createElement('tr');
+    const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '—';
+    const pnlVal = t.pnl || 0;
+    const pnlStr = (pnlVal >= 0 ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2);
+    const sideLower = (t.side || 'LONG').toLowerCase();
+    const age = fmtDuration(Date.now() - (parseUTC(t.entry_time)?.getTime() || Date.now()));
+
+    // Where is price between SL and TP? (0% = at stop, 100% = at target)
+    let progHTML = '—';
+    if (t.stop_loss && t.take_profit && t.current_price) {
+      const sl = t.stop_loss, tp = t.take_profit, now = t.current_price, entry = t.entry_price;
+      const span = t.side === 'LONG' ? (tp - sl) : (sl - tp);
+      const pos = t.side === 'LONG' ? (now - sl) : (sl - now);
+      const entryPos = t.side === 'LONG' ? (entry - sl) : (sl - entry);
+      if (span > 0) {
+        const pct = Math.max(0, Math.min(100, pos / span * 100));
+        const ePct = Math.max(0, Math.min(100, entryPos / span * 100));
+        progHTML = `<div class="sl-tp-bar" title="SL ${fmtP(sl)} → TP ${fmtP(tp)}">
+          <div class="sl-tp-fill ${pnlVal >= 0 ? '' : 'neg'}" style="width:${pct.toFixed(1)}%"></div>
+          <div class="sl-tp-entry" style="left:${ePct.toFixed(1)}%"></div>
+        </div>`;
+      }
+    }
+
+    tr.innerHTML = `
+      <td class="pair-cell"><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></td>
+      <td data-label="Unrealized P&L" class="pnl-cell ${pnlVal >= 0 ? 'pos' : 'neg'}">${pnlStr}</td>
+      <td data-label="Entry">${fmtP(t.entry_price)}</td>
+      <td data-label="Now">${fmtP(t.current_price)}</td>
+      <td data-label="SL → TP" style="min-width:140px;">${progHTML}</td>
+      <td data-label="Age">${age}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function fetchWeekStrip() {
+  try {
+    const res = await fetch('/api/daily_report');
+    const days = await res.json();
+    const strip = document.getElementById('weekStrip');
+    if (!strip) return;
+    const last7 = days.slice(0, 7).reverse();
+    if (!last7.length) { strip.innerHTML = '<span class="ws-empty">No closed trades yet</span>'; return; }
+    const maxAbs = Math.max(...last7.map(d => Math.abs(d.daily_pnl)), 0.01);
+    strip.innerHTML = last7.map(d => {
+      const h = Math.max(8, Math.abs(d.daily_pnl) / maxAbs * 46);
+      const up = d.daily_pnl >= 0;
+      const dt = new Date(d.date + 'T00:00:00Z');
+      const label = dt.toLocaleDateString(undefined, {weekday: 'short', timeZone: 'UTC'});
+      return `<div class="ws-day" title="${d.date}: ${up ? '+' : ''}$${d.daily_pnl} · ${d.wins}W/${d.losses}L (${d.win_rate}%)">
+        <div class="ws-val ${up ? 'pos' : 'neg'}">${up ? '+' : '−'}$${Math.abs(d.daily_pnl).toFixed(2)}</div>
+        <div class="ws-bar ${up ? 'up' : 'down'}" style="height:${h.toFixed(0)}px"></div>
+        <div class="ws-label">${label}</div>
+      </div>`;
+    }).join('');
+  } catch (e) { console.error('Week strip failed', e); }
+}
+
+async function fetchPairBreakdown() {
+  try {
+    const res = await fetch('/api/pair_breakdown');
+    const pairs = await res.json();
+    const best = document.getElementById('bestPairs');
+    const worst = document.getElementById('worstPairs');
+    if (!best || !worst || !pairs.length) return;
+    const row = (p) => `<div class="stat-row"><span class="l">${p.pair} <span style="color:var(--text-faint)">×${p.trades}</span></span>
+      <span class="v ${p.total_pnl >= 0 ? 'pos' : 'neg'}">${p.total_pnl >= 0 ? '+' : '-'}$${Math.abs(p.total_pnl).toFixed(2)}</span></div>`;
+    best.innerHTML = pairs.filter(p => p.total_pnl > 0).slice(0, 4).map(row).join('') || '<div class="stat-row"><span class="l">No winners yet</span></div>';
+    worst.innerHTML = pairs.filter(p => p.total_pnl < 0).slice(-4).reverse().map(row).join('') || '<div class="stat-row"><span class="l">No losers 🎉</span></div>';
+  } catch (e) { console.error('Pair breakdown failed', e); }
+}
+
+function updateChart(labels, data, finalPnl) {
+  const ctx = document.getElementById('equityChart').getContext('2d');
+  const isProfitable = finalPnl >= 0;
+  const strokeColor = isProfitable ? '#2FD989' : '#FF5C6E';
+  
+  const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+  if (isProfitable) {
+    gradient.addColorStop(0, 'rgba(47,217,137,0.28)');
+    gradient.addColorStop(1, 'rgba(47,217,137,0)');
+  } else {
+    gradient.addColorStop(0, 'rgba(255,92,110,0.28)');
+    gradient.addColorStop(1, 'rgba(255,92,110,0)');
+  }
+
+  if (chartInstance) {
+    chartInstance.data.labels = labels;
+    chartInstance.data.datasets[0].data = data;
+    chartInstance.data.datasets[0].borderColor = strokeColor;
+    chartInstance.data.datasets[0].backgroundColor = gradient;
+    chartInstance.update('none');
+    return;
+  }
+
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        borderColor: strokeColor,
+        backgroundColor: gradient,
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.35,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#161C29',
+          borderColor: '#232B3A',
+          borderWidth: 1,
+          titleFont: { family: 'JetBrains Mono', size: 11 },
+          bodyFont: { family: 'JetBrains Mono', size: 11.5 },
+          padding: 10,
+          displayColors: false,
+          callbacks: {
+            label: (c) => '$' + c.parsed.y.toFixed(2)
+          }
+        }
+      },
+      scales: {
+        x: { display: false },
+        y: { display: false }
+      }
+    }
+  });
+}
+
+async function toggleBot() {
+  const newState = currentState === 'running' ? 'paused' : 'running';
+  try {
+    await fetch('/api/control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: newState })
+    });
+    fetchStatus();
+  } catch (e) {
+    console.error("Failed to toggle bot", e);
+  }
+}
+
+async function closeAllPositions() {
+  if (confirm("🚨 EMERGENCY: Are you sure you want to close ALL open positions on Binance and PAUSE the bot?")) {
+    try {
+      const res = await fetch('/api/close_all', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`🚨 Closed ${data.closed_count} position(s). Bot PAUSED.`, 'warn');
+        fetchStatus();
+        fetchTrades();
+      } else {
+        showToast("Emergency close failed: " + (data.message || "Unknown error"), 'error');
+      }
+    } catch(e) {
+      showToast("Emergency close request error: " + e, 'error');
+    }
+  }
+}
+
+initTickerTape();
+fetchStatus();
+fetchTrades();
+fetchWeekStrip();
+fetchPairBreakdown();
+
+setInterval(() => {
+  fetchStatus();
+  fetchTrades();
+}, 10000);
+
+setInterval(initTickerTape, 30000);  // refresh live ticker prices every 30s
+setInterval(() => { fetchWeekStrip(); fetchPairBreakdown(); }, 60000);

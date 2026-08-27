@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ 'Create account' if mode_page == 'register' else 'Sign in' }} — {{ branding.site_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .auth-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+    .auth-card{ width:100%; max-width:404px; background:var(--surface); border:1px solid var(--border);
+      border-radius:16px; padding:clamp(24px,5vw,34px); }
+    .auth-brand{ display:flex; align-items:center; gap:11px; margin-bottom:26px; }
+    .auth-brand h1{ font-family:var(--font-display); font-size:19px; font-weight:600; }
+    .auth-brand .sub{ font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .auth-card h2{ font-family:var(--font-display); font-size:22px; font-weight:600; margin-bottom:6px; }
+    .auth-card .lede{ font-size:13.5px; color:var(--text-muted); margin-bottom:22px; }
+    .field{ margin-bottom:15px; }
+    .field label{ display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
+    .field input{ width:100%; padding:11px 13px; background:var(--void); color:var(--text-primary);
+      border:1px solid var(--border); border-radius:9px; font-family:var(--font-body); font-size:15px; }
+    .field input:focus{ outline:none; border-color:var(--brand); }
+    .btn-full{ width:100%; justify-content:center; padding:12px; font-size:14.5px; margin-top:6px;
+      background:var(--brand-dim); border-color:rgba(91,140,255,.4); color:var(--brand); }
+    .btn-full:hover{ background:rgba(91,140,255,.22); }
+    .auth-error{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35); color:var(--loss);
+      padding:11px 13px; border-radius:9px; font-size:13.5px; margin-bottom:18px; }
+    .auth-alt{ margin-top:20px; padding-top:18px; border-top:1px solid var(--border-soft);
+      font-size:13.5px; color:var(--text-muted); text-align:center; }
+    .auth-alt a{ color:var(--brand); font-weight:600; text-decoration:none; }
+    .auth-note{ margin-top:16px; font-size:11.5px; color:var(--text-faint); line-height:1.55; }
+  </style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">{{ branding.site_name[:2] }}</div>
+        <div>
+          <h1>{{ branding.site_name }}</h1>
+          <div class="sub">Automated crypto trading</div>
+        </div>
+      </div>
+
+      {% if mode_page == 'register' %}
+        <h2>Create your account</h2>
+        <p class="lede">Starts with a 7-day free trial. No card required.</p>
+      {% else %}
+        <h2>Sign in</h2>
+        <p class="lede">Welcome back.</p>
+      {% endif %}
+
+      {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+      <form method="POST" autocomplete="on">
+        <input type="hidden" name="next" value="{{ next or '' }}">
+        {% if mode_page == 'register' %}
+        <div class="field">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" placeholder="Your name">
+        </div>
+        {% endif %}
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required
+                 autocomplete="{{ 'new-password' if mode_page == 'register' else 'current-password' }}"
+                 placeholder="{{ 'At least 8 characters' if mode_page == 'register' else '••••••••' }}">
+        </div>
+        <button type="submit" class="btn btn-full">
+          {{ 'Create account' if mode_page == 'register' else 'Sign in' }}
+        </button>
+      </form>
+
+      <div class="auth-alt">
+        {% if mode_page == 'register' %}
+          Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+        {% else %}
+          New here? <a href="{{ url_for('register') }}">Create an account</a>
+          <div style="margin-top:10px; font-size:12.5px;">
+            Forgotten your password? Email
+            <!--email_off--><a href="mailto:support@blackmonster.xyz">support@blackmonster.xyz</a><!--/email_off-->
+            from your account address and we will send you a new one.
+          </div>
+        {% endif %}
+      </div>
+
+      {% if mode_page == 'register' %}
+      <p class="auth-note">
+        Trading futures carries risk of loss. You connect your own exchange account and
+        remain in control of your funds at all times.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
