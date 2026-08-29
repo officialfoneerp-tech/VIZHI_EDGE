@@ -36,13 +36,20 @@ EXPECTATION = {
         'per_day': 2.0,            # one rebalance a day, 2 legs
     },
     'supply_demand': {
-        'label': 'Supply & Demand zones (mid-zone limit, 0.5 ATR stop buffer)',
-        'win_rate': 40.0,          # in-sample 42.9%, out-of-sample 41.9%
-        'avg_r': -0.09,            # in-sample -0.006, OOS -0.017 at the near
-                                   # edge; mid-zone with a fill margin: -0.10
-        'note': ('backtest was NEGATIVE once fills had to trade past the order '
-                 '(-0.106 in-sample / -0.101 out-of-sample). Running forward to '
-                 'test exactly that assumption.'),
+        # Updated 2026-08-29. The deployed config gained a 4h trend filter and
+        # a 1.0 ATR stop buffer on 2026-08-27, which is a different strategy
+        # from the one the previous figures described (mid-zone limit, 0.5 ATR,
+        # no trend filter: -0.106 / -0.101). Measuring a live run against the
+        # expectation of a configuration it is no longer running defeats the
+        # whole point of writing the expectation down in advance.
+        'label': 'Supply & Demand zones (mid-zone limit, 1.0 ATR stop, 4h trend filter)',
+        'win_rate': 46.0,          # the stop-width sweep lifted 21% -> 46%
+        'avg_r': +0.05,            # +0.028 in-sample / +0.068 out-of-sample
+        'note': ('backtest +0.028 in-sample / +0.068 out-of-sample WITH good '
+                 'fills, but -0.031 / -0.003 at a 0.25 ATR fill margin — the '
+                 'forward run exists to settle which of those it gets. Trades '
+                 'entered before 2026-08-27 ran the older config (-0.106 / '
+                 '-0.101) and are not comparable to this line.'),
         'per_day': 3.0,
     },
     'mean_reversion': {
