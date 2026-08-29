@@ -142,6 +142,36 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
                     rt.risk_manager.reconcile_open_trades(rt.exchange, scoped, notifier,
                                                           strategy=rt.strategy)
 
+                    # The roster was read at the top of a cycle that takes about
+                    # a minute to come round. If the account holder changed
+                    # strategy or mode in that minute, this runtime is stale and
+                    # the strategy it is about to run is the one they just left —
+                    # which would open positions the new strategy never manages.
+                    # It happened: a switch at 11:50:36 saw supply/demand open
+                    # three fresh positions at 11:50:38, on an account that was
+                    # already on momentum.
+                    #
+                    # Re-read is one cheap query, and only ENTRY is skipped:
+                    # everything above this line still runs, because a stale
+                    # runtime must never stop a position being managed.
+                    live_st = db.get_user_settings(uid) or {}
+                    if (live_st.get('strategy_mode') != rt.settings.get('strategy_mode')
+                            or bool(live_st.get('paper_mode'))
+                            != bool(rt.settings.get('paper_mode'))):
+                        logger.info(
+                            f"[user {uid}] settings changed mid-cycle "
+                            f"({rt.settings.get('strategy_mode')} -> "
+                            f"{live_st.get('strategy_mode')}) — winding down "
+                            f"only, no new positions until the runtime rebuilds")
+                        # can_enter, NOT continue. The branches below run their
+                        # management before consulting it, so the old strategy
+                        # still winds its own book down — which is exactly what
+                        # should happen to positions the new strategy will never
+                        # know about. Skipping the branch outright would strand
+                        # them open for good, which is the trap the ordering in
+                        # those branches exists to avoid.
+                        rt.can_enter = False
+
                     # ---- supply & demand (the user's own strategy) ----
                     # Paper only. It has never come out positive in a backtest
                     # once fills had to trade past the order, so it is here to
