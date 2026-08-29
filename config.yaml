@@ -147,6 +147,20 @@ momentum:
   basket_size: 2          # hold the 2 strongest; top1 lost money when compounded
   min_candidates: 30      # refuse to rank a thin universe
   paper_start_equity: 100.0   # notional stake a PAPER momentum run starts from
+  # Leg sizing. Inverse volatility beat equal weight in ALL SEVEN
+  # out-of-sample stress tests (lab.py momup / momcombo, 2026-08-29): both
+  # universe halves, both window halves, and at 2x and 4x fees. It also has a
+  # mechanism rather than only a number — at equal weight one wild coin
+  # decides a two-name book, which is exactly what happened on day two of the
+  # paper run when TUT fell 42.3% and halved it.
+  # Set to 'equal' to return to the weighting the original backtest used.
+  weighting: inverse_volatility
+  vol_lookback_hours: 72
+  # basket_size stays 2 deliberately. top4 cut the in-sample drawdown from
+  # -74.5% to -26.3%, but its RETURN advantage did not survive splitting the
+  # universe in half (146 vs 356 out-of-sample), and four legs need a $20
+  # balance against the $5 exchange minimum. Revisit when an account is
+  # funded for it.
 
 # The user's own Supply & Demand strategy (core/supply_demand.py).
 # PAPER ONLY — it has never been backtest-positive once limit fills had to

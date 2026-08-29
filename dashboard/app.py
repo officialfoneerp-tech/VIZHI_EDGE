@@ -1317,8 +1317,19 @@ def my_bot_status():
         # leverage formula below does not apply at all: it would quote $2.50
         # for an account that cannot open anything under about $10, which is
         # the UI promising something the engine then refuses.
-        basket = int((cfg.get('momentum', {}) or {}).get('basket_size', 2)) or 1
-        min_balance = round(min_trade * basket, 2)
+        mom_cfg = cfg.get('momentum', {}) or {}
+        basket = int(mom_cfg.get('basket_size', 2)) or 1
+        min_balance = min_trade * basket
+        if str(mom_cfg.get('weighting', 'equal')) == 'inverse_volatility':
+            # The legs are NOT equal under this weighting: the most volatile
+            # name takes the smallest share, and the engine refuses the whole
+            # basket if any single leg falls under the exchange minimum. A
+            # 1:3 split is ordinary, so the honest floor is roughly double
+            # the equal-weight one. Quoting the equal-weight number here
+            # would put an account in exactly the state this check exists to
+            # prevent: funded on paper, refused every rebalance in practice.
+            min_balance *= 2
+        min_balance = round(min_balance, 2)
     else:
         lev_cfg = risk_cfg.get('leverage', {}) or {}
         # Quote the balance needed on the WORST case. Leverage is assigned per
@@ -1346,10 +1357,11 @@ def my_bot_status():
             basket = int((cfg.get('momentum', {}) or {}).get('basket_size', 2)) or 1
             blockers.append(
                 f'Balance too small for this strategy. Momentum splits your '
-                f'balance across {basket} positions with no leverage, and '
-                f'Binance will not accept an order under ${min_trade:g} — so '
-                f'you need at least ${min_balance} (more in practice, because '
-                f'expensive coins have a larger minimum step).')
+                f'balance across {basket} positions with no leverage, sizes '
+                f'the calmer coin larger, and Binance will not accept an order '
+                f'under ${min_trade:g} — so you need at least ${min_balance}. '
+                f'Expensive coins have a larger minimum step again, so treat '
+                f'that as the floor, not the target.')
         else:
             blockers.append(
                 f'Balance is below the minimum order size. You need at least '

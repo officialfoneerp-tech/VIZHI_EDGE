@@ -47,6 +47,15 @@ class MomentumPortfolio:
         # account starts from; realised paper PnL then compounds on top, so
         # the growth and the drawdown are both visible.
         self.paper_start_equity = float(m.get('paper_start_equity', 100.0))
+        # Weighting. Equal weight is what the original backtest used; inverse
+        # volatility beat it in ALL SEVEN out-of-sample stress tests
+        # (universe halves, window halves, fee x2 and x4) — see `lab.py
+        # momup`. It also has a mechanism rather than just a number: with two
+        # names at equal weight one wild coin decides the book, which is
+        # exactly what happened on day two of the paper run when TUT fell
+        # 42.3% and halved it.
+        self.weighting = str(m.get('weighting', 'inverse_volatility'))
+        self.vol_lookback = int(m.get('vol_lookback_hours', 72))
 
     # ------------------------------------------------------------- ranking
 
@@ -77,6 +86,40 @@ class MomentumPortfolio:
             return None
         ranked = sorted(s.items(), key=lambda kv: kv[1])
         return [p for p, _ in ranked[-self.basket_size:]]
+
+    def weights(self, target, market):
+        """How much of the equity each leg gets. Sums to 1.
+
+        Inverse volatility: a leg's share is proportional to 1/σ of its own
+        recent hourly returns, so a coin that moves twice as much gets half
+        the money and both legs contribute roughly equally to the risk.
+        Falls back to equal weight the moment any leg's volatility cannot be
+        measured — a half-weighted basket is not the strategy that was
+        validated, and guessing at the missing one would be worse than
+        weighting them all the same.
+        """
+        equal = {p: 1.0 / len(target) for p in target} if target else {}
+        if self.weighting != 'inverse_volatility' or not target:
+            return equal
+
+        inv = {}
+        for pair in target:
+            df = (market.get(pair) or {}).get('df')
+            if df is None or len(df) < self.vol_lookback + 2:
+                return equal
+            try:
+                rets = df['close'].astype(float).pct_change().tail(self.vol_lookback)
+                sd = float(rets.std())
+            except (ValueError, TypeError, KeyError):
+                return equal
+            if not sd or sd <= 0 or sd != sd:      # zero, None or NaN
+                return equal
+            inv[pair] = 1.0 / sd
+
+        total = sum(inv.values())
+        if total <= 0:
+            return equal
+        return {p: v / total for p, v in inv.items()}
 
     # -------------------------------------------------------------- clock
 
@@ -272,37 +315,79 @@ def rebalance(portfolio, user_id, db, market, equity, paper=True,
             errors.append(f'{t.pair}: {e}')
 
     # Sized off the equity passed in, not off what happens to be left after
-    # the closes, so every leg gets the same weight.
+    # the closes, so the weights mean what they say.
+    weights = portfolio.weights(target, market)
+    if weights and len(set(round(w, 6) for w in weights.values())) > 1:
+        logger.info(f"[user {user_id}][momentum] weights " + ", ".join(
+            f"{p.replace('/USDT', '')} {w:.0%}" for p, w in weights.items()))
+    # Still reported for the alert and the minimum-size messages: with equal
+    # weight it is the per-leg budget, and with inverse volatility it is the
+    # average one.
     per_leg = equity / portfolio.basket_size if portfolio.basket_size else 0.0
+
+    # All of the basket, or none of it. Under equal weight every leg cleared
+    # or failed the exchange minimum together, so a partial basket could not
+    # happen. Inverse volatility breaks that: the most volatile name gets the
+    # smallest share and can fall under the floor on its own, which would
+    # leave a ONE-leg book — and top1 is not a smaller version of this
+    # strategy, it is a different and much worse one (it compounds to a loss
+    # out-of-sample with a -97.6% in-sample drawdown). Better to sit out a
+    # rebalance and say why.
+    if not paper and target:
+        blocked = []
+        for pair in target:
+            px = _price(market, pair, exchange)
+            budget = equity * weights.get(pair, 0.0)
+            if px is None or px <= 0:
+                continue
+            if budget < min_notional:
+                blocked.append(f'{pair} ${budget:.2f} < ${min_notional:.2f} minimum')
+                continue
+            step_usd = _min_step_usd(exchange, pair, px)
+            if step_usd and budget < step_usd:
+                blocked.append(f'{pair} ${budget:.2f} < ${step_usd:.2f} smallest step')
+        if blocked:
+            msg = (f'basket not opened — {len(blocked)} of {len(target)} legs are '
+                   f'below an exchange floor on a ${equity:.2f} balance '
+                   f'({"; ".join(blocked)}). Opening only the affordable legs '
+                   f'would be a different strategy, so none were opened.')
+            errors.append(msg)
+            logger.warning(f"[user {user_id}][momentum] {msg}")
+            target = []
 
     for pair in target:
         px = _price(market, pair, exchange)
-        if px is None or px <= 0 or per_leg <= 0:
+        leg_budget = equity * weights.get(pair, 0.0)
+        if px is None or px <= 0 or leg_budget <= 0:
             errors.append(f'{pair}: no price or no equity')
             continue
-        amount = per_leg / px
+        amount = leg_budget / px
         try:
             if not paper:
                 # Binance rejects anything under its minimum notional. Say so
                 # plainly here rather than letting every leg come back as an
                 # opaque exchange error — at a small balance split across the
-                # basket this is the FIRST thing that goes wrong.
-                if per_leg < min_notional:
+                # basket this is the FIRST thing that goes wrong. Checked
+                # against THIS leg's budget, which under inverse-volatility
+                # weighting is not the same for every leg: the most volatile
+                # name gets the smallest share and hits the floor first.
+                if leg_budget < min_notional:
                     errors.append(
-                        f'{pair}: ${per_leg:.2f} per position is below the '
-                        f'${min_notional:.2f} exchange minimum — a ${equity:.2f} '
-                        f'balance cannot be split {portfolio.basket_size} ways')
+                        f'{pair}: ${leg_budget:.2f} allocated to this position is '
+                        f'below the ${min_notional:.2f} exchange minimum — a '
+                        f'${equity:.2f} balance cannot be split '
+                        f'{portfolio.basket_size} ways')
                     continue
                 # Minimum notional is not the only floor. Each market also has
                 # a step size, and on an expensive coin one step can be worth
                 # far more than the leg: BTC's is 0.001, which is ~$79. The
                 # order would simply be refused, so say which limit was hit.
                 step_usd = _min_step_usd(exchange, pair, px)
-                if step_usd and per_leg < step_usd:
+                if step_usd and leg_budget < step_usd:
                     errors.append(
                         f'{pair}: the smallest tradeable size is ${step_usd:.2f} '
-                        f'(step {step_usd / px:.6g}), more than the ${per_leg:.2f} '
-                        f'allocated to each position')
+                        f'(step {step_usd / px:.6g}), more than the ${leg_budget:.2f} '
+                        f'allocated to this position')
                     continue
                 order = exchange.execute_market_buy(pair, amount)
                 if not order:

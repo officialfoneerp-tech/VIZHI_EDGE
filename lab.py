@@ -2022,6 +2022,355 @@ def exp_report(scfg, live_pairs):
               f"out {str(o.get('avg_r')):>7}")
 
 
+def _close_panel(live_pairs, tag):
+    """One wide frame of closes, hour by hour, for every pair."""
+    cols = {}
+    for pair in live_pairs:
+        df = cached(pair, TF, tag)
+        if df is None or len(df) < 300:
+            continue
+        cols[pair] = df.set_index('timestamp')['close']
+    return pd.DataFrame(cols).sort_index().ffill()
+
+
+def _compound(period_returns, start=100.0):
+    """Equity and peak-to-trough drawdown.
+
+    Summed simple returns lie: a top1 basket once showed +393% summed while
+    compounding it went $9.93 -> $9.43. Nothing here reports a return that
+    has not been compounded, or one without its drawdown beside it.
+    """
+    eq = peak = start
+    worst_dd = 0.0
+    for r in period_returns:
+        eq *= (1.0 + r)
+        peak = max(peak, eq)
+        if peak > 0:
+            worst_dd = min(worst_dd, (eq - peak) / peak * 100.0)
+    return eq, worst_dd
+
+
+def _mom_periods(px, lookback, hold, basket, weight='equal', vol=None,
+                 breadth=None, breadth_min=None, short_leg=False):
+    """Returns of one momentum configuration, period by period.
+
+    `weight='invvol'` sizes each leg by the inverse of its recent volatility,
+    so one wild name cannot dominate a two-coin basket — the failure the live
+    paper run showed on its second day, when a -42% leg halved the book.
+
+    `breadth` is the share of the universe above its own trailing average.
+    Gating on it is the one lever aimed at momentum's actual problem: it is
+    long-only, so its -74% backtested drawdown comes from holding longs
+    through a falling market.
+    """
+    past = px.pct_change(lookback)
+    fwd = px.shift(-hold) / px - 1.0
+    out = []
+    fired = skipped = 0
+    for t in range(lookback, len(px) - hold, hold):
+        if breadth_min is not None and breadth is not None:
+            b = breadth.iloc[t]
+            if pd.isna(b) or b < breadth_min:
+                skipped += 1
+                out.append(0.0)      # in cash — a real period, not a gap
+                continue
+        row = past.iloc[t].dropna()
+        fut = fwd.iloc[t].dropna()
+        common = row.index.intersection(fut.index)
+        if len(common) < basket * (2 if short_leg else 1) + 2:
+            continue
+        row = row[common].sort_values()
+        longs = row.index[-basket:]
+
+        if weight == 'invvol' and vol is not None:
+            v = vol.iloc[t][longs].dropna()
+            v = v[v > 0]
+            if len(v) == len(longs):
+                w = (1.0 / v) / (1.0 / v).sum()
+                long_ret = float((fut[longs] * w).sum())
+            else:
+                long_ret = float(fut[longs].mean())
+        else:
+            long_ret = float(fut[longs].mean())
+
+        if short_leg:
+            shorts = row.index[:basket]
+            ret = (long_ret - float(fut[shorts].mean())) / 2 - 2 * FEE * 2
+        else:
+            ret = long_ret - 2 * FEE
+        out.append(ret)
+        fired += 1
+    return out, fired, skipped
+
+
+def exp_mom_upgrade(scfg, live_pairs):
+    """Can momentum be improved without changing what it is?
+
+    Exits were already swept and rejected — holding the clock beat almost
+    every take-profit, because the return lives in a few big runners and a
+    target caps exactly those. So this sweeps what was NOT tested: how many
+    names it holds, how far back it ranks, how long it holds, how the legs
+    are weighted, and whether standing aside in a falling market helps.
+    """
+    print('\n=== MOMENTUM UPGRADES: basket, lookback, hold, weighting, regime ===')
+    print(f'    {len(live_pairs)} pairs, {DAYS}-day windows, long-only as')
+    print('    deployed, fee-net, compounded from $100\n')
+    print(f'  {"":<34} {"IN-SAMPLE":>24}   {"OUT-OF-SAMPLE":>24}')
+    print(f'  {"":<34} {"periods":>7} {"$100->":>8} {"maxDD":>7}   '
+          f'{"periods":>7} {"$100->":>8} {"maxDD":>7}')
+    print('  ' + '-' * 88)
+
+    panels, vols, breadths = {}, {}, {}
+    for tag in ('', 'oos'):
+        px = _close_panel(live_pairs, tag)
+        panels[tag] = px
+        vols[tag] = px.pct_change().rolling(72).std()
+        breadths[tag] = ((px > px.rolling(72).mean()).sum(axis=1) /
+                         px.notna().sum(axis=1).replace(0, pd.NA))
+
+    def row(label, **kw):
+        cells, aside = [], []
+        for tag in ('', 'oos'):
+            px = panels[tag]
+            if px.empty:
+                cells.append(f'{0:>7} {"-":>8} {"-":>7}')
+                aside.append(0)
+                continue
+            rets, fired, skipped = _mom_periods(
+                px, vol=vols[tag], breadth=breadths[tag], **kw)
+            aside.append(skipped)
+            if not rets:
+                cells.append(f'{0:>7} {"-":>8} {"-":>7}')
+                continue
+            eq, dd = _compound(rets)
+            cells.append(f'{len(rets):>7} {eq:>8.2f} {dd:>6.1f}%')
+        note = f'   in cash {aside[0]}/{aside[1]}' if any(aside) else ''
+        print(f'  {label:<34} {cells[0]}   {cells[1]}{note}', flush=True)
+
+    base = dict(lookback=72, hold=24)
+    print('  -- basket size (top2 is live) --')
+    for b in (1, 2, 3, 4, 5):
+        row(f'top{b}', basket=b, **base)
+
+    print('  -- ranking lookback, top2 --')
+    for lb in (24, 48, 72, 96, 168):
+        row(f'{lb}h rank', basket=2, lookback=lb, hold=24)
+
+    print('  -- hold length, top2 / 72h rank --')
+    for h in (12, 24, 48, 72):
+        row(f'{h}h hold', basket=2, lookback=72, hold=h)
+
+    print('  -- leg weighting --')
+    row('equal weight (live)', basket=2, weight='equal', **base)
+    row('inverse volatility', basket=2, weight='invvol', **base)
+    row('top3, inverse volatility', basket=3, weight='invvol', **base)
+
+    print('  -- stand aside when the market is falling --')
+    for bm in (0.3, 0.4, 0.5, 0.6):
+        row(f'only when breadth >= {bm:.0%}', basket=2, breadth_min=bm, **base)
+
+    print('  -- long AND short (market neutral) --')
+    row('top2 long / bottom2 short', basket=2, short_leg=True, **base)
+
+    print('\n  A row only counts if BOTH windows end above $100 AND its')
+    print('  drawdown is one a person could sit through. "in cash" is how many')
+    print('  periods the regime filter sat out — if that is most of them, the')
+    print('  filter is avoiding the market rather than timing it.')
+
+
+def exp_mom_combo(scfg, live_pairs):
+    """Combine the changes that won their own sweep — then try to break it.
+
+    Picking the best row from each of three separate sweeps and stacking them
+    is exactly how a curve fit is built, so the combination is not believed
+    until it survives:
+      * both windows, as always;
+      * a doubled and quadrupled fee, since a shorter lookback trades more;
+      * each half of the pair universe on its own, which catches a result
+        that rests on a handful of coins;
+      * each half of each window, which catches one lucky fortnight.
+    """
+    print('\n=== MOMENTUM: the combination, and four ways to break it ===')
+    print(f'    {len(live_pairs)} pairs, {DAYS}-day windows, compounded from $100\n')
+
+    half = len(live_pairs) // 2
+    universes = {
+        'all pairs': live_pairs,
+        'first half': live_pairs[:half],
+        'second half': live_pairs[half:],
+    }
+
+    configs = [
+        ('live today: top2, 72h, equal', dict(basket=2, lookback=72, weight='equal')),
+        ('+ inverse volatility', dict(basket=2, lookback=72, weight='invvol')),
+        ('+ top4', dict(basket=4, lookback=72, weight='invvol')),
+        ('+ 48h rank  (combination)', dict(basket=4, lookback=48, weight='invvol')),
+        ('  same, top3', dict(basket=3, lookback=48, weight='invvol')),
+        ('  same, equal weight', dict(basket=4, lookback=48, weight='equal')),
+    ]
+
+    def measure(cfg_kw, pairs, tag, fee_mult=1.0, part=None):
+        global FEE
+        old, FEE = FEE, FEE * fee_mult
+        try:
+            px = _close_panel(pairs, tag)
+            if px.empty:
+                return None
+            if part == 'first':
+                px = px.iloc[:len(px) // 2]
+            elif part == 'second':
+                px = px.iloc[len(px) // 2:]
+            vol = px.pct_change().rolling(72).std()
+            rets, _, _ = _mom_periods(px, hold=24, vol=vol, **cfg_kw)
+            if not rets:
+                return None
+            return _compound(rets)
+        finally:
+            FEE = old
+
+    print(f'  {"":<30} {"IN-SAMPLE":>17}   {"OUT-OF-SAMPLE":>17}')
+    print(f'  {"":<30} {"$100->":>8} {"maxDD":>8}   {"$100->":>8} {"maxDD":>8}')
+    print('  ' + '-' * 72)
+    for label, kw in configs:
+        cells = []
+        for tag in ('', 'oos'):
+            r = measure(kw, live_pairs, tag)
+            cells.append(f'{r[0]:>8.2f} {r[1]:>7.1f}%' if r else f'{"-":>8} {"-":>8}')
+        print(f'  {label:<30} {cells[0]}   {cells[1]}', flush=True)
+
+    # NOT the 48h row: it won its own sweep and then got worse once stacked on
+    # the other two changes, which is the whole reason this section exists.
+    combo = dict(basket=4, lookback=72, weight='invvol')
+    live = dict(basket=2, lookback=72, weight='equal')
+
+    print('\n  -- the candidate under stress (out-of-sample column only) --')
+    print('     candidate = top4, 72h rank, inverse volatility')
+    print(f'  {"":<30} {"candidate":>14}   {"live today":>14}')
+    print('  ' + '-' * 62)
+
+    def stress(label, pairs=None, **kw):
+        # Both sides must be measured on the SAME universe and slice or the
+        # comparison is not a comparison. An earlier version popped `pairs`
+        # before the second call, so every split row quietly measured the live
+        # setting on the full universe and it always looked unaffected.
+        use = pairs or live_pairs
+        a = measure(combo, use, 'oos', **kw)
+        b = measure(live, use, 'oos', **kw)
+        fa = f'{a[0]:>8.2f} {a[1]:>5.0f}%' if a else f'{"-":>14}'
+        fb = f'{b[0]:>8.2f} {b[1]:>5.0f}%' if b else f'{"-":>14}'
+        flag = '  <-- worse' if (a and b and a[0] < b[0]) else ''
+        print(f'  {label:<30} {fa}   {fb}{flag}', flush=True)
+
+    stress('as measured')
+    stress('fee x2', fee_mult=2.0)
+    stress('fee x4', fee_mult=4.0)
+    for name, pairs in universes.items():
+        if name != 'all pairs':
+            stress(f'{name} of the universe', pairs=pairs)
+    stress('first half of the window', part='first')
+    stress('second half of the window', part='second')
+
+    print('\n  The combination has to beat the live setting in MOST of these,')
+    print('  not just on the headline row. One stress it fails is a reason to')
+    print('  look harder, not a reason to average it away.')
+
+
+def _rank_map(px, pair, lookback=72, top_frac=0.3):
+    """Where ONE pair stands in the cross-section, hour by hour.
+
+    'UP' when it is among the strongest `top_frac` of the universe over the
+    last `lookback` hours, 'DOWN' when among the weakest, 'FLAT' between.
+    Deliberately shaped like `trend_map` so it drops into the zone replay's
+    existing filter — the question being asked is whether momentum's ranking
+    can pick WHICH zones are worth trading.
+    """
+    if pair not in px.columns:
+        return None
+    ranks = px.pct_change(lookback).rank(axis=1, pct=True)
+    if pair not in ranks:
+        return None
+    s = ranks[pair]
+    out = pd.Series('FLAT', index=s.index)
+    out[s >= 1.0 - top_frac] = 'UP'
+    out[s <= top_frac] = 'DOWN'
+    # One bar of lag: an hourly bar may only act on a ranking that was already
+    # complete when it opened.
+    out = out.shift(1)
+    out = out[~out.index.duplicated(keep='last')].sort_index()
+    return out.to_dict()
+
+
+def exp_sd_rank(scfg, live_pairs):
+    """A fourth strategy: zones, but only on coins momentum already likes.
+
+    The two surviving strategies fail in opposite ways. Supply/demand knows
+    WHERE to enter but has no opinion on which coin is worth entering.
+    Momentum knows WHICH coin but enters wherever the clock lands, with no
+    stop at all. Pairing them is the one combination available that is not
+    another parameter sweep: take a demand zone only in a coin ranked
+    strongest in the cross-section, a supply zone only in one ranked weakest.
+
+    The against-rank row is the control. If it is not clearly worse, the
+    filter is only cutting trade count and the result means nothing.
+    """
+    print('\n=== 4th STRATEGY: supply/demand zones filtered by momentum rank ===')
+    print('    mid-zone limit, 1.0 ATR stop, 0.10 ATR fill margin — the honest')
+    print(f'    settings. {len(live_pairs)} pairs, {DAYS}-day windows, fee-net.\n')
+    print(f'  {"":<38} {"IN-SAMPLE":>23}   {"OUT-OF-SAMPLE":>23}')
+    print(f'  {"":<38} {"trades":>7} {"win%":>6} {"avgR":>7}   '
+          f'{"trades":>7} {"win%":>6} {"avgR":>7}')
+    print('  ' + '-' * 88)
+
+    # The deployed configuration is what any upgrade has to beat. Entry is a
+    # resting limit order (maker), only the exits are market.
+    base = dict(entry_at='mid', fill_margin=0.10, stop_buf=1.0,
+                entry_fee=0.0002, exit_fee=FEE)
+
+    panels = {tag: _close_panel(live_pairs, tag) for tag in ('', 'oos')}
+
+    variants = [
+        ('deployed: 4h trend filter only', 'trend', dict(htf_mode='with')),
+        ('rank 72h, top/bottom 30%', ('rank', 72, 0.30), dict(htf_mode='with')),
+        ('rank 72h, top/bottom 20%', ('rank', 72, 0.20), dict(htf_mode='with')),
+        ('rank 72h, top/bottom 10%', ('rank', 72, 0.10), dict(htf_mode='with')),
+        ('rank 168h, top/bottom 30%', ('rank', 168, 0.30), dict(htf_mode='with')),
+        ('rank 24h, top/bottom 30%', ('rank', 24, 0.30), dict(htf_mode='with')),
+        ('rank 72h 30% + TP 3.5 ATR', ('rank', 72, 0.30),
+         dict(htf_mode='with', tp_mult=3.5)),
+        ('rank 72h 30%, AGAINST rank (control)', ('rank', 72, 0.30),
+         dict(htf_mode='against')),
+    ]
+
+    for label, spec, extra in variants:
+        kw = dict(base, **extra)
+        cells = []
+        for tag in ('', 'oos'):
+            trades = []
+            for pair in live_pairs:
+                df = prepared(pair, scfg, tag)
+                if df is None:
+                    continue
+                if spec == 'trend':
+                    hm = trend_map(pair, tag, '4h', 50, 'ema')
+                else:
+                    hm = _rank_map(panels[tag], pair, spec[1], spec[2])
+                if hm is None:
+                    continue
+                trades += replay_sd_limit(df, hmap=hm, **kw)
+            n = len(trades)
+            if n:
+                rs = [t[2] for t in trades]
+                w = sum(1 for r in rs if r > 0) / n * 100
+                cells.append(f'{n:>7} {w:>5.1f}% {sum(rs) / n:>+7.3f}')
+            else:
+                cells.append(f'{0:>7} {"-":>6} {"-":>7}')
+        print(f'  {label:<38} {cells[0]}   {cells[1]}', flush=True)
+
+    print('\n  The control must be clearly worse for the filter to mean')
+    print('  anything. And a row with very few trades has not been tested,')
+    print('  however good its average looks.')
+
+
 def main():
     global FEE
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'tiers'
@@ -2084,6 +2433,12 @@ def main():
         exp_xmom_stress(scfg, live_pairs)
     elif cmd == 'xmom':
         exp_xmom(scfg, live_pairs)
+    elif cmd == 'momup':
+        exp_mom_upgrade(scfg, live_pairs)
+    elif cmd == 'momcombo':
+        exp_mom_combo(scfg, live_pairs)
+    elif cmd == 'sdrank':
+        exp_sd_rank(scfg, live_pairs)
     else:
         print(__doc__)
 
