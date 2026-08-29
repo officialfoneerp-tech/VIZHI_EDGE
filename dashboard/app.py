@@ -1504,11 +1504,63 @@ def my_bot_control():
     return jsonify({'success': False, 'error': 'Unknown action.'}), 400
 
 
+def _close_all_paper(uid):
+    """Close a simulated book.
+
+    A paper account has no exchange and no credentials, so the real path
+    could not serve it — and until this existed a paper account that held a
+    position could never change strategy or mode again: the switch refuses
+    while positions from the strategy being left are open, and nothing in the
+    interface could close them. That is the same trap as a page offering a
+    Start button the action then rejects.
+
+    Prices come from the PLATFORM client, which is public market data. A
+    price is identical for everyone; a balance is not, and none is read here.
+    """
+    closed = failed = 0
+    try:
+        for trade in db_instance.get_open_trades(user_id=uid, include_paper=True):
+            if not getattr(trade, 'is_paper', False):
+                # A real row on a paper account should not exist, and a
+                # database write is not how a real position gets closed.
+                failed += 1
+                logger.warning(f"[user {uid}] refusing to close REAL trade "
+                               f"#{trade.id} through the paper path")
+                continue
+            try:
+                price = trade.entry_price
+                if exchange_instance:
+                    t = exchange_instance.fetch_ticker(trade.pair) or {}
+                    price = float(t.get('last') or t.get('close') or price)
+                direction = 1.0 if (trade.side or 'LONG').upper() == 'LONG' else -1.0
+                gross = (price - trade.entry_price) * trade.amount * direction
+                fees = (trade.entry_price + price) * trade.amount * 0.0005
+                if db_instance.close_trade(trade.id, price, gross - fees,
+                                           'Closed by the account holder'):
+                    closed += 1
+                else:
+                    failed += 1
+            except Exception as e:
+                failed += 1
+                logger.error(f"[user {uid}] paper close failed on #{trade.id}: {e}")
+        db_instance.update_user_settings(uid, bot_enabled=False)
+        db_instance.log_action(uid, 'my_close_all',
+                               f'paper closed={closed} failed={failed}', _client_ip())
+        return jsonify({'success': True, 'closed_count': closed,
+                        'failed_count': failed, 'paper': True})
+    except Exception as e:
+        logger.error(f"[user {uid}] paper close-all failed: {e}")
+        return jsonify({'success': False, 'error': str(e)[:200]}), 500
+
+
 @app.route('/api/my_close_all', methods=['POST'])
 @subscription_required(_db)
 def my_close_all():
     """Emergency: close this user's open positions and stop their bot."""
     uid = g.user['id']
+    st = db_instance.get_user_settings(uid) or {}
+    if st.get('paper_mode'):
+        return _close_all_paper(uid)
     try:
         ex = _user_exchange(uid)
         if not ex:
