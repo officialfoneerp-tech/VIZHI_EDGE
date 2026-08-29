@@ -1309,16 +1309,29 @@ def my_bot_status():
         pass
     risk_cfg = cfg.get('risk', {}) or {}
     min_trade = float(risk_cfg.get('min_trade_value', 5))
-    lev_cfg = risk_cfg.get('leverage', {}) or {}
-    # Quote the balance needed on the WORST case. Leverage is assigned per pair
-    # by volatility, so using the default here would tell a user they are funded
-    # while trades on high-volatility pairs are still being skipped silently.
-    leverage = float(min(v for v in (
-        lev_cfg.get('default', 10), lev_cfg.get('high_volatility', 5),
-        lev_cfg.get('medium_volatility', 10), lev_cfg.get('low_volatility', 20),
-    ) if isinstance(v, (int, float)) and v > 0))
-    margin_pct = float(risk_cfg.get('max_margin_usage_percent', 20)) / 100.0
-    min_balance = round(min_trade / (leverage * margin_pct), 2) if leverage and margin_pct else min_trade
+
+    if strategy == 'momentum':
+        # Momentum is UNLEVERAGED by design — notional equals equity, as it was
+        # backtested — and it splits that equity across `basket_size` legs. So
+        # the floor is the exchange minimum times the number of legs, and the
+        # leverage formula below does not apply at all: it would quote $2.50
+        # for an account that cannot open anything under about $10, which is
+        # the UI promising something the engine then refuses.
+        basket = int((cfg.get('momentum', {}) or {}).get('basket_size', 2)) or 1
+        min_balance = round(min_trade * basket, 2)
+    else:
+        lev_cfg = risk_cfg.get('leverage', {}) or {}
+        # Quote the balance needed on the WORST case. Leverage is assigned per
+        # pair by volatility, so using the default here would tell a user they
+        # are funded while trades on high-volatility pairs are still being
+        # skipped silently.
+        leverage = float(min(v for v in (
+            lev_cfg.get('default', 10), lev_cfg.get('high_volatility', 5),
+            lev_cfg.get('medium_volatility', 10), lev_cfg.get('low_volatility', 20),
+        ) if isinstance(v, (int, float)) and v > 0))
+        margin_pct = float(risk_cfg.get('max_margin_usage_percent', 20)) / 100.0
+        min_balance = (round(min_trade / (leverage * margin_pct), 2)
+                       if leverage and margin_pct else min_trade)
 
     blockers = []
     if not connected:
@@ -1329,8 +1342,18 @@ def my_bot_status():
         blockers.append('Your futures wallet is empty. Deposit USDT into your '
                         'USDT-M Futures wallet to start trading.')
     elif (out['available'] or 0) < min_balance:
-        blockers.append(f'Balance is below the minimum order size. You need at least '
-                        f'${min_balance} available (Binance minimum order is ${min_trade:g}).')
+        if strategy == 'momentum':
+            basket = int((cfg.get('momentum', {}) or {}).get('basket_size', 2)) or 1
+            blockers.append(
+                f'Balance too small for this strategy. Momentum splits your '
+                f'balance across {basket} positions with no leverage, and '
+                f'Binance will not accept an order under ${min_trade:g} — so '
+                f'you need at least ${min_balance} (more in practice, because '
+                f'expensive coins have a larger minimum step).')
+        else:
+            blockers.append(
+                f'Balance is below the minimum order size. You need at least '
+                f'${min_balance} available (Binance minimum order is ${min_trade:g}).')
     if connected and not out['bot_enabled']:
         blockers.append('Your bot is stopped — press Start.')
     if db_instance.get_bot_state() == 'paused':

@@ -106,7 +106,10 @@ async function fetchStatus() {
     const pauseBtnM = document.getElementById('pauseBtnM');
     const running = currentState === 'running';
     const dotClass = running ? 'pulse-dot running' : 'pulse-dot paused';
-    const label = running ? 'Bot running' : 'Bot paused';
+    // "Stopped", not "paused": this reflects the user's OWN switch, and
+    // /mybot already calls that state stopped. "Paused" reads as though the
+    // platform did it, which is a different flag (platform_status).
+    const label = running ? 'Bot running' : 'Bot stopped';
 
     if (pulseDot) pulseDot.className = dotClass;
     if (pulseDotM) pulseDotM.className = dotClass;

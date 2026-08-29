@@ -94,6 +94,24 @@ class MomentumPortfolio:
         return (now - last).total_seconds() >= self.hold_hours * 3600
 
 
+def _exit_fill_price(exchange, trade):
+    """Where a leg that left the exchange without us actually closed.
+
+    Reads the most recent fill on the closing side. Returns None when it
+    cannot be established, so the caller falls back to a current price rather
+    than recording a number invented here.
+    """
+    try:
+        closing = 'sell' if (trade.side or 'LONG').upper() == 'LONG' else 'buy'
+        fills = exchange.exchange.fetch_my_trades(trade.pair, limit=20) or []
+        outs = [f for f in fills if f.get('side') == closing and f.get('price')]
+        if outs:
+            return float(outs[-1]['price'])
+    except Exception as e:
+        logger.debug(f"[{trade.pair}] could not read the closing fill: {e}")
+    return None
+
+
 def _min_step_usd(exchange, pair, price):
     """Dollar value of the smallest tradeable increment, or None if unknown.
 
@@ -187,6 +205,29 @@ def rebalance(portfolio, user_id, db, market, equity, paper=True,
     # made rather than only which names changed.
     closed_pnl = {}
 
+    # What the exchange actually holds. A leg can leave without the bot doing
+    # it — closed by hand in the Binance app, or liquidated — and then
+    # `close_position` is rejected with -2022 ReduceOnly, the row is left OPEN
+    # and NOTHING ever settles it: the next rebalance fails the same way, the
+    # row keeps a max_open slot for ever, and the dashboard goes on quoting a
+    # live price against a position that does not exist. (Mean reversion has
+    # `reconcile_open_trades` and supply/demand reconciles at the top of
+    # `run_live`; momentum had no equivalent.)
+    #
+    # `None` means the position list could not be read. That is NOT the same
+    # as "no positions" — reconciling on an unreadable exchange would close
+    # every row on a network blip — so nothing is settled in that case.
+    live_positions = None
+    if not paper:
+        try:
+            live_positions = {}
+            for p in exchange.fetch_positions_cached(30) or []:
+                if float(p.get('contracts') or 0):
+                    live_positions[str(p.get('symbol', '')).split(':')[0]] = p
+        except Exception as e:
+            live_positions = None
+            errors.append(f'could not read positions, skipped reconcile: {e}')
+
     # Every leg is closed and the whole basket re-entered at equal weight,
     # including names that are staying. That is what the backtest measured —
     # it charged a full round trip on the basket every period and re-weighted
@@ -200,6 +241,24 @@ def rebalance(portfolio, user_id, db, market, equity, paper=True,
             continue
         try:
             if not paper:
+                if live_positions is not None and t.pair not in live_positions:
+                    # Already gone from the exchange. Settle the row at the
+                    # price it actually left at — a manual close or a
+                    # liquidation happens wherever it happens, not at the
+                    # current mark — and never send an order for it.
+                    exit_px = _exit_fill_price(exchange, t) or px
+                    d = 1.0 if (t.side or 'LONG').upper() == 'LONG' else -1.0
+                    gross = (exit_px - t.entry_price) * t.amount * d
+                    fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
+                    db.close_trade(t.id, exit_px, gross - fees,
+                                   'Closed outside the bot')
+                    closed.append(t.pair)
+                    closed_pnl[t.pair] = gross - fees
+                    logger.warning(
+                        f"[user {user_id}][momentum] {t.pair} had already left "
+                        f"the exchange — reconciled at {exit_px:.6g}, "
+                        f"PnL ${gross - fees:+.4f}")
+                    continue
                 if not exchange.close_position(t.pair, t.side, t.amount):
                     errors.append(f'{t.pair}: close failed, left open')
                     continue
