@@ -1182,6 +1182,7 @@ def admin_gemini_key():
     key = data.get('key', '').strip()
     if not key:
         return jsonify({'success': False, 'error': 'API key is required.'}), 400
+    cw = ConfigWriter()
     enc_key = cw.encrypt_secret(key)
     db_instance.set_meta('gemini_api_key', enc_key)
     db_instance.log_action(g.user['id'], 'set_gemini_key', ip=_client_ip())

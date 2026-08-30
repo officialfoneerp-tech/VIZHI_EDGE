@@ -46,7 +46,8 @@ def generate_insights(db):
         logger.info("Gemini API key not configured. Skipping AI analysis.")
         return None
         
-    api_key = cw.decrypt_secret(enc_key)
+    cw_inst = cw.ConfigWriter()
+    api_key = cw_inst.decrypt_secret(enc_key)
     if not api_key:
         return None
         
