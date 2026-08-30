@@ -26,7 +26,10 @@ def main():
 
     beat = db.get_meta('last_cycle')
     if beat:
-        age = (datetime.now(timezone.utc) - datetime.fromisoformat(beat)).total_seconds()
+        parsed = datetime.fromisoformat(beat)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - parsed).total_seconds()
         state = 'ok' if age < 180 else 'STALE'
         print(f'engine last cycle: {int(age)}s ago  [{state}]')
     print(f'platform state   : {db.get_bot_state()}\n')

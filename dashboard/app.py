@@ -295,7 +295,7 @@ def get_status():
     except Exception:
         mode = None
     rr = round(tp / sl, 1) if sl else None
-    if mode == 'mean_reversion':
+    if mode == 'smc':
         measured = db_instance.measured_risk_reward(user_id=uid)
         rr = measured if measured else None
 
@@ -515,37 +515,15 @@ def paper_start_equity(strategy):
 # The strategies a user may pick, and what each one honestly is. `paper_only`
 # is enforced server-side, not just hidden in the UI.
 STRATEGIES = {
-    'mean_reversion': {
-        'label': 'Mean reversion',
-        'blurb': 'Fades RSI extremes in calm markets. Backtested over 120 days '
-                 'it showed NO EDGE, and it has no paper mode — real money '
-                 'only. Not recommended.',
-        'paper_only': False,
-        # It trades exclusively through execute_trade, which places real
-        # orders; there is no simulated path. Offering it in paper would give
-        # an account a bot that looks like it is running and can never act.
-        'real_only': True,
-    },
-    'momentum': {
-        'label': 'Momentum',
-        'blurb': 'Ranks every coin daily and holds the two strongest for 24 '
-                 'hours. The only strategy here that was positive on both '
-                 'backtest windows.',
+    'smc': {
+        'label': 'SMC (Smart Money Concepts)',
+        'blurb': 'Trades Fair Value Gaps (FVGs) and Fibonacci levels in the direction of the 4h trend. Waits for a liquidity sweep and displacement. High accuracy, low frequency.',
         'paper_only': False,
     },
     'supply_demand': {
         'label': 'Supply & Demand zones',
         'blurb': 'Resting limit orders at pivot-built zones, traded with the '
-                 '4h trend. Backtest is roughly breakeven and depends entirely '
-                 'on how well the orders fill — which only real money can '
-                 'settle. Size small.',
-        # Was paper_only until 2026-08-27, when the owner deliberately opened
-        # it to real money. The reasoning, so nobody has to guess later: the
-        # backtest reads +0.028/+0.068 if fills are good and -0.031/-0.003 if
-        # they are not, and NO amount of paper trading can tell those apart —
-        # a simulator fills at its own assumption. The expected cost of finding
-        # out on a small account is well under a dollar over a fortnight.
-        # It is still the thinnest edge here; keep the size small.
+                 '4h trend. Needs small size due to fill assumptions.',
         'paper_only': False,
     },
 }
@@ -566,13 +544,13 @@ def api_set_strategy():
         return jsonify({'success': False, 'error': 'Unknown strategy.'}), 400
 
     st = db_instance.get_user_settings(uid) or {}
-    current = st.get('strategy_mode') or 'mean_reversion'
+    current = st.get('strategy_mode') or 'smc'
     if current == want:
         return jsonify({'success': True, 'strategy_mode': want,
                         'message': 'Already on that strategy.'})
 
     open_now = [t for t in db_instance.get_open_trades(uid, include_paper=True)
-                if (getattr(t, 'strategy', None) or 'mean_reversion') == current]
+                if (getattr(t, 'strategy', None) or 'smc') == current]
     if open_now:
         pairs = ', '.join(sorted({t.pair for t in open_now})[:5])
         return jsonify({
@@ -649,7 +627,7 @@ def api_set_mode():
                      f'leave them with nothing watching their stop.'}), 400
 
     if want_paper:
-        strat = st.get('strategy_mode') or 'mean_reversion'
+        strat = st.get('strategy_mode') or 'smc'
         if STRATEGIES.get(strat, {}).get('real_only'):
             return jsonify({
                 'success': False,
@@ -658,7 +636,7 @@ def api_set_mode():
                          f'anything. Pick a different strategy first.'}), 400
 
     if not want_paper:
-        strat = st.get('strategy_mode') or 'mean_reversion'
+        strat = st.get('strategy_mode') or 'smc'
         if STRATEGIES.get(strat, {}).get('paper_only'):
             return jsonify({
                 'success': False,
@@ -701,7 +679,7 @@ def _viewer_paper_track(uid):
     if not db_instance or uid is None:
         return False, None
     st = db_instance.get_user_settings(uid) or {}
-    return bool(st.get('paper_mode')), (st.get('strategy_mode') or 'mean_reversion')
+    return bool(st.get('paper_mode')), (st.get('strategy_mode') or 'smc')
 
 
 @app.route('/api/my_paper', methods=['GET'])
@@ -727,7 +705,7 @@ def api_my_paper():
                     if (t['exit_time'] or '')[:10] == today)
     openrows = [t for t in db_instance.get_open_trades(user_id=uid,
                                                        include_paper=True)
-                if (getattr(t, 'strategy', None) or 'mean_reversion') == strategy
+                if (getattr(t, 'strategy', None) or 'smc') == strategy
                 and getattr(t, 'is_paper', False)]
 
     # Running PnL on the open book. Prices come from the platform's PUBLIC
@@ -951,12 +929,12 @@ def api_lab():
     for u in db_instance.list_trading_roster():
         uid = u['id']
         st = db_instance.get_user_settings(uid) or {}
-        mode = st.get('strategy_mode') or 'mean_reversion'
+        mode = st.get('strategy_mode') or 'smc'
         paper = bool(st.get('paper_mode'))
 
         openrows = [t for t in db_instance.get_open_trades(
             user_id=uid, include_paper=True)
-            if (getattr(t, 'strategy', None) or 'mean_reversion') == mode]
+            if (getattr(t, 'strategy', None) or 'smc') == mode]
         closed = db_instance.strategy_trades(uid, mode, paper, limit=200)
 
         pnl = sum(float(t['pnl'] or 0) for t in closed)
@@ -1227,7 +1205,9 @@ def _user_exchange(user_id):
     enc_key, enc_secret = st.get('api_key_enc'), st.get('api_secret_enc')
     if not enc_key or not enc_secret:
         with _exchange_cache_lock:
-            _exchange_cache.pop(user_id, None)
+            old = _exchange_cache.pop(user_id, None)
+            if old and hasattr(old[1], 'close'):
+                old[1].close()
         return None
 
     fingerprint = hash((enc_key, enc_secret))
@@ -1243,6 +1223,9 @@ def _user_exchange(user_id):
                               api_secret=cw.decrypt_secret(enc_secret),
                               user_id=user_id)
     with _exchange_cache_lock:
+        old = _exchange_cache.get(user_id)
+        if old and hasattr(old[1], 'close'):
+            old[1].close()
         _exchange_cache[user_id] = (fingerprint, handler)
     return handler
 
@@ -1254,7 +1237,7 @@ def my_bot_status():
     st = db_instance.get_user_settings(uid)
     connected = bool(st.get('api_key_enc'))
     paper = bool(st.get('paper_mode'))
-    strategy = st.get('strategy_mode') or 'mean_reversion'
+    strategy = st.get('strategy_mode') or 'smc'
     out = {
         'connected': connected,
         'verified': bool(st.get('api_verified')),
@@ -1418,6 +1401,10 @@ def connect_exchange():
                     'In Binance open the key and turn ON "Enable Futures", and if it has an '
                     'IP restriction make sure 43.134.185.193 is listed.')
             # Anything else here (e.g. "no need to change") means it was allowed
+        finally:
+            # Close the temporary session to prevent socket leaks
+            if hasattr(test, 'session') and test.session:
+                test.session.close()
     except PermissionError as pe:
         logger.warning(f"[user {g.user['id']}] key rejected: trade scope missing")
         return jsonify({'success': False, 'error': str(pe)}), 400

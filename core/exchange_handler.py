@@ -3,6 +3,7 @@ import time
 import ccxt
 import pandas as pd
 import logging
+import threading
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ class ExchangeHandler:
         self.margin_mode = config.get('risk', {}).get('margin_mode', 'isolated')
         self._leverage_cache = {}  # Tracks leverage set per symbol
         self._ohlcv_cache = {}     # (symbol, timeframe) -> (fetched_at, df)
+        self._ohlcv_lock = threading.Lock()   # thread-safe cache access
         self._positions_cache = None   # (fetched_at, [positions])
         self.public_only = False       # set below when credentials are refused
 
@@ -81,6 +83,16 @@ class ExchangeHandler:
 
         else:
             logger.info(f"Initialized {self.exchange_id} in DRY RUN mode ({self.market_type.upper()}).")
+
+    def close(self):
+        """Close the underlying HTTP session to prevent CLOSE-WAIT socket leaks."""
+        if hasattr(self, 'exchange'):
+            try:
+                # ccxt sync version uses requests.Session
+                if hasattr(self.exchange, 'session') and self.exchange.session:
+                    self.exchange.session.close()
+            except Exception as e:
+                logger.debug(f"Error closing exchange session: {e}")
 
     # ──────────────────────────────────────────────
     # Futures-Specific Setup
@@ -170,14 +182,16 @@ class ExchangeHandler:
         filter doesn't cost 50 extra API calls every 60s cycle."""
         key = (symbol, timeframe)
         now = time.time()
-        cached = self._ohlcv_cache.get(key)
-        if cached and (now - cached[0]) < max_age_s:
-            return cached[1]
+        with self._ohlcv_lock:
+            cached = self._ohlcv_cache.get(key)
+            if cached and (now - cached[0]) < max_age_s:
+                return cached[1]
         df = self.fetch_ohlcv(symbol, timeframe, limit=limit)
-        if df is not None:
-            self._ohlcv_cache[key] = (now, df)
-        elif cached:
-            return cached[1]   # stale beats nothing
+        with self._ohlcv_lock:
+            if df is not None:
+                self._ohlcv_cache[key] = (now, df)
+            elif cached:
+                return cached[1]   # stale beats nothing
         return df
 
     def fetch_positions_cached(self, max_age_s=30):
@@ -198,13 +212,17 @@ class ExchangeHandler:
         if self.dry_run or self.market_type != 'futures':
             return []
         try:
-            tracked = {p.replace('/', '').replace(':USDT', '') for p in tracked_pairs}
             out = []
             for p in self.fetch_positions_cached():
                 amt = float(p['info'].get('positionAmt', 0) or 0)
-                sym = p['symbol'].replace('/', '').replace(':USDT', '')
-                if sym not in tracked:
-                    out.append({
+                symbol = self.normalize_symbol(p.get('symbol', ''))
+
+                # The dashboard and strategy logic use the normalized pair (e.g. BTC/USDT)
+                # tracked_pairs is expected to contain normalized symbols.
+                if not symbol or symbol in tracked_pairs:
+                    continue
+
+                out.append({
                         'symbol': p['symbol'],
                         'amount': amt,
                         'notional': abs(amt) * float(p['info'].get('markPrice', 0) or 0),
@@ -225,16 +243,21 @@ class ExchangeHandler:
 
     @staticmethod
     def _num(value):
-        """Binance returns '' (and ccxt None) for every balance field on a
-        futures wallet that has never been funded. That is an empty account,
-        not a failure — parse it as zero instead of raising, or the log fills
-        with errors that hide the real ones."""
-        if value is None or value == '':
-            return 0.0
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return 0.0
+        if value is None: return 0.0
+        try: return float(value)
+        except (ValueError, TypeError): return 0.0
+
+    @staticmethod
+    def normalize_symbol(symbol: str) -> str:
+        """Central symbol normalization. Maps BTC/USDT:USDT and BTCUSDT to BTC/USDT."""
+        if not symbol:
+            return ""
+        # Strip trailing :USDT for ccxt futures format
+        s = symbol.split(':')[0].upper()
+        # Ensure slash exists if missing (e.g. BTCUSDT -> BTC/USDT)
+        if '/' not in s and s.endswith('USDT') and len(s) > 4:
+            s = s[:-4] + '/USDT'
+        return s
 
     def get_balance(self, currency='USDT'):
         """Available (free) balance — used for MARGIN capacity checks."""
@@ -485,12 +508,12 @@ class ExchangeHandler:
         if amount <= 0:
             return False
         try:
-            self.exchange.create_order(
+            order = self.exchange.create_order(
                 symbol, 'market', 'sell' if side == 'LONG' else 'buy', amount,
                 params={'reduceOnly': True})
             self._positions_cache = None
             logger.info(f"[{symbol}] closed {side} {amount}")
-            return True
+            return order
         except Exception as e:
             logger.error(f"[{symbol}] close failed: {e}")
             return False
@@ -537,7 +560,7 @@ class ExchangeHandler:
                 'pair': symbol, 'side': side, 'amount': amount,
                 'entry_price': price, 'stop_loss': stop_loss,
                 'take_profit': take_profit, 'stop_order_id': None,
-                'entry_atr': entry_atr
+                'entry_atr': entry_atr, 'is_paper': True
             }
 
         try:

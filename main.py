@@ -13,51 +13,18 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[logging.FileHandler("logs/bot.log"), logging.StreamHandler()]
 )
+logging.Formatter.converter = time.gmtime   # UTC timestamps in logs
 logger = logging.getLogger(__name__)
 
 from dashboard.app import start_dashboard
 from core.exchange_handler import ExchangeHandler
-from core.strategy import Strategy
-from core.risk_manager import RiskManager
 from database.db_handler import DBHandler
 from core.notifier import TelegramNotifier
 
 def load_config():
     with open("config.yaml", "r") as f: return yaml.safe_load(f)
 
-class _ScopedDB:
-    """Passes a DBHandler through to the risk manager with every trade lookup
-    pinned to one user, and to that user's real mean-reversion positions only.
-
-    This is a safety boundary, not a convenience. RiskManager calls
-    db.get_open_trades() with no arguments, and an unscoped call would hand
-    user A's positions to user B's exchange connection — which would try to
-    close positions that do not exist on that account.
-
-    The strategy filter matters just as much. Momentum positions carry no
-    stop and are held to a rebalance clock, and paper positions do not exist
-    on Binance at all; letting the mean-reversion manager see either would
-    have it place stops against them, or "reconcile" them closed the instant
-    it found no matching position on the exchange.
-    """
-
-    def __init__(self, db, user_id):
-        self._db = db
-        self._uid = user_id
-
-    def get_open_trades(self, user_id=None):
-        return [t for t in self._db.get_open_trades(user_id=self._uid)
-                if (getattr(t, 'strategy', None) or 'mean_reversion') == 'mean_reversion'
-                and not getattr(t, 'is_paper', False)]
-
-    def get_daily_loss(self):
-        return self._db.get_daily_loss(user_id=self._uid)
-
-    def __getattr__(self, name):
-        return getattr(self._db, name)
-
-
-def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
+def trading_loop(config, db, exchange, notifier):
     logger.info("Starting multi-user trading loop...")
     trading_pairs = config.get('trading_pairs', [config.get('trading_pair', 'BTC/USDT')])
     timeframe = config['timeframe']
@@ -70,15 +37,17 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
     from core.momentum import MomentumPortfolio
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
+    from core.smc import SMCStrategy
     from datetime import datetime, timezone as tz
     registry = RuntimeRegistry(config)
     portfolio = MomentumPortfolio(config)
     sd = SupplyDemand(config)
+    smc_strat = SMCStrategy(config)
 
     while True:
         try:
             cycle_start = time.time()
-            cycle_day = time.strftime('%Y-%m-%d')
+            cycle_day = datetime.now(tz.utc).strftime('%Y-%m-%d')
             bot_state = db.get_bot_state()          # global kill switch (admin)
 
             # Who should be trading this cycle
@@ -93,29 +62,41 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
                 # nor an engine that was down at midnight can double-send.
                 notifier.maybe_send_daily_reports(
                     db, balances={rt.user_id: rt.wallet_balance
-                                  for rt in runtimes if not rt.paper})
+                                  for rt in runtimes if not rt.settings.get('paper_mode', True)})
 
             # ---------- 1. Market data: fetched ONCE, shared by everyone ----------
             market = {}          # pair -> {'df':..., 'htf':..., 'price':.., 'atr':..}
-            for pair in trading_pairs:
+            
+            def fetch_market_data(pair):
                 try:
                     df = exchange.fetch_ohlcv(pair, timeframe, limit=250)
                     if df is None or len(df) < 200:
-                        continue
+                        return pair, None
                     df = Indicators.add_all_indicators(df, config['strategy'])
                     htf_df = exchange.fetch_ohlcv_cached(pair, htf_timeframe, limit=200)
                     last = df.iloc[-1]
                     price = float(last['close'])
                     atr = float(last['atr'])
-                    market[pair] = {
+                    return pair, {
                         'df': df, 'htf': htf_df, 'last': last,
                         'price': price, 'atr': atr,
                         'atr_pct': (atr / price * 100) if price > 0 else 0,
                     }
                 except Exception as e:
                     logger.error(f"[{pair}] market data error: {e}")
-                    continue
+                    return pair, None
 
+            import concurrent.futures
+            with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+                futures = {executor.submit(fetch_market_data, p): p for p in trading_pairs}
+                for future in concurrent.futures.as_completed(futures):
+                    pair, result = future.result()
+                    if result:
+                        market[pair] = result
+
+            market_fetch_time = time.time() - cycle_start
+            logger.info(f"Market data fetched in {market_fetch_time:.1f}s")
+            
             latest_candles = {p: m['last'] for p, m in market.items()}
 
             # ---------- 2. Per-user management and execution ----------
@@ -176,213 +157,62 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
                     # Paper only. It has never come out positive in a backtest
                     # once fills had to trade past the order, so it is here to
                     # let forward data settle that — not because it is proven.
-                    if (rt.settings.get('strategy_mode') or '') == 'supply_demand':
+                    strat_mode = rt.settings.get('strategy_mode') or ''
+                    
+                    # 1. First, find all strategies this user has open positions for
+                    user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)
+                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if t.strategy in ('supply_demand', 'smc')}
+                    
+                    # 2. Add the active strategy to the list of strategies to run this cycle
+                    strats_to_run = set(open_strats)
+                    if strat_mode in ('supply_demand', 'smc'):
+                        strats_to_run.add(strat_mode)
+                        
+                    for s_name in strats_to_run:
+                        is_active = (s_name == strat_mode)
                         tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
-                                '1h': 3600, '4h': 14400, '1d': 86400}.get(
-                                    timeframe, 3600)
+                                '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
+                        
+                        s_inst = smc_strat if s_name == 'smc' else sd
+                        
+                        # If it's an old strategy, force can_enter=False so it only manages/closes
+                        # existing trades and never opens new ones.
+                        run_can_enter = is_active and bot_state != 'paused' and rt.can_enter
 
                         if not rt.settings.get('paper_mode', True):
-                            # Real money. Settling resting orders and
-                            # bracketing anything already open runs FIRST and
-                            # unconditionally — a filled order with no stop
-                            # must never wait on a permission check.
                             sd_mod.run_live(
-                                sd, uid, db, market, rt.exchange,
+                                s_inst, uid, db, market, rt.exchange,
                                 rt.wallet_balance, notifier=notifier,
-                                max_open=int(rt.config['risk'].get(
-                                    'max_open_trades', 3)),
-                                min_notional=float(rt.config['risk'].get(
-                                    'min_trade_value', 5.0)),
-                                can_enter=(bot_state != 'paused' and rt.can_enter))
+                                max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                                can_enter=run_can_enter,
+                                strategy_name=s_name)
                             continue
-                        # Exits ALWAYS run, before any permission check. Gating
-                        # this behind can_enter would strand an open book with
-                        # no stop, no target and no exit ever recorded the
-                        # moment a user stops their bot or a subscription
-                        # lapses — the same trap the mean-reversion path above
-                        # is deliberately ordered to avoid.
+                            
                         sd_closed = sd_mod.manage_paper(
-                            sd, uid, db, market, notifier, timeframe_s=tf_s)
-                        if bot_state == 'paused' or not rt.can_enter:
+                            s_inst, uid, db, market, notifier, timeframe_s=tf_s, strategy_name=s_name)
+                            
+                        if not run_can_enter:
                             continue
+                            
                         equity = db.paper_momentum_equity(
-                            uid, sd.paper_start_equity, strategy='supply_demand')
+                            uid, s_inst.paper_start_equity, strategy=s_name)
                         if equity <= 0:
-                            logger.warning(f"[user {uid}][SD] paper account busted")
+                            logger.warning(f"[user {uid}][{s_name}] paper account busted")
                             continue
+                            
                         sd_mod.run_paper(
-                            sd, uid, db, market, equity, notifier=notifier,
+                            s_inst, uid, db, market, equity, notifier=notifier,
                             timeframe_s=tf_s, closed=sd_closed,
-                            max_open=int(rt.config['risk'].get('max_open_trades', 3)))
+                            max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                            min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                            max_margin_usage_percent=float(rt.config['risk'].get('max_margin_usage_percent', 10.0)),
+                            strategy_name=s_name)
+                        continue
+                        
+                    if strat_mode in ('supply_demand', 'smc'):
                         continue
 
-                    # ---- momentum users take a different path from here ----
-                    # It is a portfolio decision across every pair at once on a
-                    # fixed clock, so none of the per-pair signal machinery
-                    # below applies to them.
-                    if (rt.settings.get('strategy_mode') or 'mean_reversion') == 'momentum':
-                        paper = bool(rt.settings.get('paper_mode', True))
-                        key = f'momentum_last_rebalance_{uid}'
-                        # An account that may no longer open positions still
-                        # has to have its book wound down on the next
-                        # rebalance. Skipping outright would leave momentum
-                        # positions with nobody to close them and DB rows that
-                        # never record an exit.
-                        winding_down = bot_state == 'paused' or not rt.can_enter
-                        if winding_down and not db.get_open_trades(
-                                user_id=uid, include_paper=True):
-                            continue
-                        if not portfolio.due(db.get_meta(key)):
-                            continue
-                        if paper:
-                            # Not limited by the real wallet — a paper account
-                            # sized off $0.47 would tell us nothing. Compounds
-                            # on realised paper PnL so drawdown shows up.
-                            equity = db.paper_momentum_equity(
-                                uid, portfolio.paper_start_equity)
-                        else:
-                            equity = rt.wallet_balance or rt.available_balance
-                        # Equity only sizes NEW legs. A wind-down closes and
-                        # opens nothing, so a zero balance must not stop it —
-                        # that would be the very case (busted account, revoked
-                        # key) where the book most needs closing.
-                        if equity <= 0 and not winding_down:
-                            logger.warning(
-                                f"[user {uid}][momentum] no equity to size a "
-                                f"rebalance from (${equity:.2f})"
-                                + (" — the paper account has busted" if paper else ""))
-                            continue
-                        # Stamp the clock BEFORE rebalancing. If a rebalance
-                        # throws half way through, the per-user try/except
-                        # catches it and the next 60s cycle would otherwise
-                        # find the clock still due and re-enter on top of legs
-                        # it had already opened.
-                        db.set_meta(key, datetime.now(tz.utc).isoformat())
-                        momentum.rebalance(
-                            portfolio, uid, db, market, equity,
-                            paper=paper, exchange=rt.exchange, notifier=notifier,
-                            close_only=winding_down,
-                            min_notional=float(rt.config['risk'].get(
-                                'min_trade_value', 5.0)))
-                        continue
-
-                    # Mean reversion places real orders through execute_trade
-                    # and has no simulated path. A paper account reaching here
-                    # would log exchange errors every cycle while appearing to
-                    # run — the same trap as a green state the bot cannot act
-                    # on. Say so once a cycle instead.
-                    if rt.settings.get('paper_mode'):
-                        logger.warning(
-                            f"[user {uid}] mean reversion has no paper mode — "
-                            f"this account is set to paper, so nothing will "
-                            f"trade. Choose Momentum or Supply & Demand for "
-                            f"paper, or switch this account to real money.")
-                        continue
-
-                    open_pairs = [t.pair for t in db.get_open_trades(user_id=uid)]
-                    # Symbols the bot must keep its hands off this cycle.
-                    # Binance one-way mode nets everything per symbol, so an
-                    # entry order on a symbol the user already holds manually
-                    # would REDUCE or CLOSE their position instead of opening
-                    # an independent one.
-                    hands_off = set()
-                    for orphan in rt.exchange.get_untracked_positions(open_pairs):
-                        sym = orphan['symbol'].replace(':USDT', '')
-                        hands_off.add(sym)
-                        hands_off.add(sym.replace('/', ''))
-                        key = (uid, orphan['symbol'])
-                        msg = (f"[user {uid}] UNTRACKED POSITION {orphan['symbol']}: "
-                               f"notional ${orphan['notional']:.2f}, "
-                               f"uPnL ${orphan['unrealized']:+.2f} — no bot-managed stop.")
-                        logger.critical(msg)
-                        if notifier and untracked_alerted.get(key) != cycle_day:
-                            notifier.notify_alert(msg, 'critical')
-                            untracked_alerted[key] = cycle_day
-
-                    # Managing is done; opening new positions needs permission
-                    if bot_state == 'paused' or not rt.can_enter:
-                        continue
-
-                    committed_margin = 0.0
-                    for pair, m in market.items():
-                        try:
-                            if pair in hands_off or pair.replace('/', '') in hands_off:
-                                logger.warning(f"[user {uid}][{pair}] skipped — an untracked "
-                                               f"position exists on this symbol; entering would "
-                                               f"modify it rather than open a new trade")
-                                continue
-
-                            signal = rt.strategy.generate_signal(m['df'], pair, htf_df=m['htf'])
-                            if signal not in ('LONG', 'SHORT'):
-                                continue
-
-                            # These used to be silent. A signal that fires and
-                            # then produces no trade, with nothing in the log,
-                            # is indistinguishable from the bot being broken.
-                            available = rt.available_balance - committed_margin
-                            if available <= 0:
-                                logger.warning(
-                                    f"[user {uid}][{pair}] {signal} signal skipped — no free "
-                                    f"margin (${rt.available_balance:.2f} available, "
-                                    f"${committed_margin:.2f} committed this cycle). "
-                                    f"Other positions are using it.")
-                                continue
-
-                            if not rt.risk_manager.can_open_new_trade(
-                                    _ScopedDB(db, uid), signal, pair, available,
-                                    equity=rt.wallet_balance):
-                                # scoped, not raw: the limit this message is
-                                # explaining counts real mean-reversion
-                                # positions, so the number must match.
-                                open_n = len(scoped.get_open_trades())
-                                logger.warning(
-                                    f"[user {uid}][{pair}] {signal} signal skipped by risk "
-                                    f"rules — {open_n}/{rt.config['risk'].get('max_open_trades')} "
-                                    f"bot positions open, ${available:.2f} available, "
-                                    f"today's PnL ${db.get_daily_loss(user_id=uid):+.2f}")
-                                continue
-
-                            if not rt.exchange.setup_futures_symbol(pair, m['atr_pct']):
-                                logger.warning(f"[user {uid}][{pair}] leverage setup failed — skipping")
-                                continue
-
-                            # The bracket is a function of the entry price, so
-                            # hand it over and let execute_trade rebuild it
-                            # from the price actually filled.
-                            is_mr = config['strategy'].get('strategy_mode') == 'mean_reversion'
-                            ema_long = float(m['last']['ema_long'])
-                            atr = m['atr']
-
-                            def bracket(entry, _s=signal, _mr=is_mr, _atr=atr, _ema=ema_long):
-                                if _mr:
-                                    return rt.risk_manager.calculate_sl_tp_mr(_s, entry, _atr, _ema)
-                                return rt.risk_manager.calculate_sl_tp(_s, entry, _atr)
-
-                            sl, tp = bracket(m['price'])
-
-                            trade = rt.exchange.execute_trade(
-                                signal, pair, rt.config['risk'], m['last'],
-                                stop_loss=sl, take_profit=tp,
-                                cached_balance=available,
-                                wallet_balance=rt.wallet_balance,
-                                bracket_fn=bracket)
-                            if not trade:
-                                logger.warning(f"[user {uid}][{pair}] {signal} signal did not "
-                                               f"become a trade — see the reason above")
-                                continue
-
-                            trade['user_id'] = uid
-                            leverage = rt.exchange.get_leverage(pair)
-                            committed_margin += (trade['amount'] * trade['entry_price']) / leverage
-                            db.log_trade(trade)
-                            logger.info(f"[user {uid}][{pair}] ✅ {signal} opened: {trade['id']}")
-                            if notifier:
-                                notifier.notify_trade_open(
-                                    trade, "DRY RUN" if rt.exchange.dry_run else "LIVE",
-                                    db=db, balance=rt.wallet_balance)
-                        except Exception as e:
-                            logger.error(f"[user {uid}][{pair}] execution error: {e}")
-                            continue
                 except Exception as e:
                     # One user's failure must never stop the others trading
                     logger.error(f"[user {uid}] cycle failed: {e}")
@@ -399,6 +229,8 @@ def trading_loop(config, db, exchange, strategy, risk_manager, notifier):
             sleep_time = max(0, 60 - elapsed)
             if elapsed > 60:
                 logger.warning(f"Cycle took {elapsed:.1f}s (>60s). No sleep, starting next cycle immediately.")
+            else:
+                logger.info(f"Cycle finished in {elapsed:.1f}s. Sleeping for {sleep_time:.1f}s.")
             time.sleep(sleep_time)
 
         except Exception as e:
@@ -413,8 +245,6 @@ def main():
 
     db = DBHandler(os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db'))
     exchange = ExchangeHandler(config)
-    strategy = Strategy(config)  # Pass full config here!
-    risk_manager = RiskManager(config['risk'])
     notifier = TelegramNotifier(config, exchange=exchange)
 
     # The dashboard normally runs as its own gunicorn service (see wsgi.py and
@@ -424,12 +254,12 @@ def main():
         threading.Thread(
             target=start_dashboard,
             args=(config['system']['dashboard_port'], db, config['system'].get('dashboard_password', 'admin')),
-            kwargs={'exchange': exchange, 'risk_manager': risk_manager, 'notifier': notifier},
+            kwargs={'exchange': exchange, 'notifier': notifier},
             daemon=True
         ).start()
         logger.info("Dashboard served in-process (development mode).")
 
-    trading_loop(config, db, exchange, strategy, risk_manager, notifier)
+    trading_loop(config, db, exchange, notifier)
 
 if __name__ == "__main__":
     main()

@@ -78,6 +78,7 @@ class Trade(Base):
     # leaves a real position with no stop and nothing that knows what it
     # should have been.
     entry_order_id = Column(String(64), nullable=True)
+    zone_key = Column(String(255), nullable=True)  # Links back to the zone that spawned this trade
     entry_atr = Column(Float, nullable=True)        # ATR at entry time — trailing/breakeven use this fixed scale
     exit_reason = Column(String(64), nullable=True)     # Stop Loss / Take Profit / Trailing / Manual etc.
     # Which strategy opened this row. Momentum positions are held to a

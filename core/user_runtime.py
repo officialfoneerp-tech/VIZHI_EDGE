@@ -135,7 +135,9 @@ class RuntimeRegistry:
         for uid in list(self._runtimes):
             if uid not in wanted:
                 logger.info(f"[user {uid}] stopped trading — removing runtime")
-                self._runtimes.pop(uid, None)
+                old_rt = self._runtimes.pop(uid, None)
+                if old_rt and hasattr(old_rt.exchange, 'close'):
+                    old_rt.exchange.close()
 
         for uid, u in wanted.items():
             try:
@@ -161,7 +163,9 @@ class RuntimeRegistry:
                 # had just stopped out.
                 carried = (dict(existing.strategy.last_loss_time),
                            dict(existing.strategy.last_signal_candle))
-                self._runtimes.pop(uid, None)
+                old_rt = self._runtimes.pop(uid, None)
+                if old_rt and hasattr(old_rt.exchange, 'close'):
+                    old_rt.exchange.close()
             else:
                 carried = None
 
@@ -190,4 +194,6 @@ class RuntimeRegistry:
         return list(self._runtimes.values())
 
     def drop(self, user_id):
-        self._runtimes.pop(user_id, None)
+        old_rt = self._runtimes.pop(user_id, None)
+        if old_rt and hasattr(old_rt.exchange, 'close'):
+            old_rt.exchange.close()

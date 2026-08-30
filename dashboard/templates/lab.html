@@ -93,8 +93,8 @@ function trackCard(t) {
   const tag = !t.bot_enabled ? '<span class="tag off">stopped</span>'
             : t.paper ? '<span class="tag paper">paper</span>'
                       : '<span class="tag real">real money</span>';
-  const name = {mean_reversion: 'Mean reversion',
-                momentum: 'Cross-sectional momentum',
+  const name = {smc: 'SMC (Smart Money Concepts)',
+                
                 supply_demand: 'Supply &amp; Demand'}[t.strategy] || t.strategy;
 
   const eq = t.paper

@@ -20,7 +20,8 @@ class DBHandler:
     def __init__(self, db_path='sqlite:///database/tradingbot.db'):
         if db_path.startswith('sqlite'):
             # WAL keeps the web app readable while the engine writes
-            self.engine = create_engine(db_path, connect_args={'check_same_thread': False})
+            self.engine = create_engine(db_path, connect_args={
+                'check_same_thread': False, 'timeout': 30})
             with self.engine.connect() as c:
                 c.execute(text('PRAGMA journal_mode=WAL'))
         else:
@@ -350,7 +351,8 @@ class DBHandler:
                 st = session.query(UserSettings).filter_by(user_id=u.id).first()
                 agg = session.execute(text(
                     "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
-                    "WHERE user_id = :uid AND status='CLOSED'"), {'uid': u.id}).fetchone()
+                    "WHERE user_id = :uid AND status='CLOSED' "
+                    "AND (is_paper = 0 OR is_paper IS NULL)"), {'uid': u.id}).fetchone()
                 out.append({
                     'id': u.id, 'email': u.email, 'name': u.name, 'role': u.role,
                     'status': u.status, 'created_at': u.created_at, 'last_login': u.last_login,
@@ -565,7 +567,8 @@ class DBHandler:
                     elif s.plan == 'yearly': mrr += (s.amount or 0) / 12.0
             running = session.query(UserSettings).filter_by(bot_enabled=True).count()
             agg = session.execute(text(
-                "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades WHERE status='CLOSED'")).fetchone()
+                "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
+                "WHERE status='CLOSED' AND (is_paper = 0 OR is_paper IS NULL)")).fetchone()
             return {'users': total, 'active_subs': active_subs, 'mrr': round(mrr, 2),
                     'bots_running': running, 'trades': agg[0] or 0,
                     'platform_pnl': round(agg[1] or 0.0, 2)}
@@ -704,7 +707,9 @@ class DBHandler:
                 entry_price=trade_data['entry_price'], stop_loss=trade_data.get('stop_loss'),
                 take_profit=trade_data.get('take_profit'), stop_order_id=trade_data.get('stop_order_id'),
                 tp_order_id=trade_data.get('tp_order_id'),
-                entry_atr=trade_data.get('entry_atr'), status='OPEN',
+                entry_atr=trade_data.get('entry_atr'), 
+                zone_key=trade_data.get('zone_key'),
+                status='OPEN',
                 strategy=trade_data.get('strategy', 'mean_reversion'),
                 is_paper=bool(trade_data.get('is_paper', False))
             )
@@ -831,13 +836,17 @@ class DBHandler:
                       stop_loss=data.get('stop_loss'),
                       take_profit=data.get('take_profit'),
                       entry_atr=data.get('entry_atr'),
+                      zone_key=data.get('zone_key'),
                       strategy=data.get('strategy', 'mean_reversion'),
                       is_paper=bool(data.get('is_paper', False)),
                       status='PENDING')
             session.add(t)
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
-                    'amount': t.amount, 'entry_price': t.entry_price}
+                    'amount': t.amount, 'entry_price': t.entry_price,
+                    'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
+                    'user_id': t.user_id, 'strategy': t.strategy,
+                    'is_paper': t.is_paper, 'zone_key': t.zone_key}
         except Exception as e:
             session.rollback(); logger.error(f"create_pending failed: {e}")
             return None
@@ -907,7 +916,9 @@ class DBHandler:
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
                     'amount': t.amount, 'entry_price': t.entry_price,
-                    'stop_loss': t.stop_loss, 'take_profit': t.take_profit}
+                    'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
+                    'user_id': t.user_id, 'strategy': t.strategy,
+                    'is_paper': t.is_paper, 'zone_key': t.zone_key}
         except Exception as e:
             session.rollback(); logger.error(f"promote_pending failed: {e}")
             return None
@@ -956,8 +967,10 @@ class DBHandler:
     def get_todays_trades(self, user_id=None):
         session = self.get_session()
         try:
-            # Filter trades from today (UTC)
-            start_of_today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+            # Filter trades from today (UTC). Strip tzinfo because SQLAlchemy
+            # retrieves DateTime columns as naive (but UTC-valued) objects.
+            start_of_today = datetime.now(timezone.utc).replace(
+                hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
             q = session.query(Trade).filter(Trade.entry_time >= start_of_today)
             oq = session.query(Trade).filter_by(status='OPEN')
             if user_id is not None:
@@ -970,7 +983,7 @@ class DBHandler:
             
             # Merge and deduplicate
             all_trades = list({t.id: t for t in (trades + open_trades)}.values())
-            all_trades.sort(key=lambda x: x.entry_time, reverse=True)
+            all_trades.sort(key=lambda x: x.entry_time or datetime.min, reverse=True)
             
             session.expunge_all(); return all_trades
         finally: self.Session.remove()

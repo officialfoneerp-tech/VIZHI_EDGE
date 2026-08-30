@@ -127,7 +127,7 @@ class TelegramNotifier:
                     px, r['pending'] = target, 'Take Profit'
                 direction = 1.0 if long else -1.0
                 r['price'] = px
-                r['pnl_pct'] = (px - entry) / entry * 100.0 * direction
+                r['pnl_pct'] = (px - entry) / entry * 100.0 * direction if entry > 0 else 0.0
                 if r.get('amount'):
                     r['pnl'] = (px - entry) * r['amount'] * direction
             out.append(r)
