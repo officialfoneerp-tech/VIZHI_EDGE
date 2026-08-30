@@ -975,11 +975,13 @@ def api_lab():
 @app.route('/admin')
 @admin_required(_db)
 def admin():
+    ai_key = db_instance.get_meta('gemini_api_key')
     return render_template('admin.html', branding=get_branding(), mode=get_current_mode(),
                            user=g.user, stats=db_instance.platform_stats(),
                            users=db_instance.list_users(), plans=PLANS,
                            coupons=db_instance.list_coupons(),
-                           redemptions=db_instance.coupon_redemptions(limit=15))
+                           redemptions=db_instance.coupon_redemptions(limit=15),
+                           ai_key_set=bool(ai_key))
 
 
 @app.route('/admin/api/grant', methods=['POST'])
@@ -1171,6 +1173,30 @@ def change_password():
         return jsonify({'success': False, 'error': 'Could not update the password.'}), 500
     db_instance.log_action(g.user['id'], 'change_password', ip=_client_ip())
     return jsonify({'success': True})
+
+
+@app.route('/admin/api/gemini_key', methods=['POST'])
+@admin_required(_db)
+def admin_gemini_key():
+    data = request.json or {}
+    key = data.get('key', '').strip()
+    if not key:
+        return jsonify({'success': False, 'error': 'API key is required.'}), 400
+    enc_key = cw.encrypt_secret(key)
+    db_instance.set_meta('gemini_api_key', enc_key)
+    db_instance.log_action(g.user['id'], 'set_gemini_key', ip=_client_ip())
+    return jsonify({'success': True})
+
+
+@app.route('/admin/api/gemini_report', methods=['POST'])
+@admin_required(_db)
+def admin_gemini_report():
+    from core import ai_analyst
+    report = ai_analyst.generate_insights(db_instance)
+    if not report:
+        return jsonify({'success': False, 'error': 'Could not generate report. Is the API key valid?'}), 500
+    
+    return jsonify({'success': True, 'report': report})
 
 
 @app.route('/admin/api/users', methods=['GET'])

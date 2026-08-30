@@ -286,6 +286,14 @@ class TelegramNotifier:
             label = datetime.strptime(yesterday, '%Y-%m-%d').strftime('%d %b %Y')
             sent = self._send_reports_for(db, yesterday, label, balances)
             logger.info(f"Telegram daily reports sent for {yesterday} ({sent} users)")
+            
+            # Also trigger Gemini AI Analysis for the admin
+            try:
+                from core.ai_analyst import trigger_ai_report_background
+                trigger_ai_report_background(db, self)
+            except Exception as ai_e:
+                logger.error(f"Failed to trigger AI report: {ai_e}")
+                
             return True
         except Exception as e:
             logger.warning(f"daily report scheduling failed: {e}")

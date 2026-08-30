@@ -201,6 +201,28 @@
     </div>
     {% endif %}
 
+    <!-- Gemini AI -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-label">Gemini AI Analyst</div>
+      <div class="msg" id="aiMsg"></div>
+      <div class="cgrid">
+        <div class="cfield" style="grid-column: 1 / -1;">
+          <label for="aiKey">Gemini API Key</label>
+          <input type="password" id="aiKey" placeholder="{{ '**************** (Key configured)' if ai_key_set else 'AI API key (starts with AIza...)' }}">
+        </div>
+        <div class="cfield">
+          <button class="btn" style="width:100%;justify-content:center;" onclick="saveAiKey()">Save API Key</button>
+        </div>
+        <div class="cfield">
+          <button class="act" style="width:100%;justify-content:center;" onclick="generateAiReport()">Run AI Analyst Now</button>
+        </div>
+      </div>
+      <div style="margin-top:16px; display:none;" id="aiReportContainer">
+        <div style="font-weight:600; margin-bottom:8px;">AI Report:</div>
+        <pre id="aiReportBox" style="background:var(--void); border:1px solid var(--border); border-radius:8px; padding:16px; font-family:var(--font-mono); font-size:12px; color:var(--text-primary); white-space:pre-wrap; overflow-x:auto;"></pre>
+      </div>
+    </div>
+
     <footer>{{ branding.site_name }} · Admin</footer>
   </div>
 
@@ -273,6 +295,33 @@
     const delCoupon = (id, code) =>
       confirm('Delete coupon ' + code + '? Its redemption history goes too.') &&
       post('/admin/api/coupon/delete', {id});
+
+    async function saveAiKey() {
+      const key = document.getElementById('aiKey').value;
+      const r = await fetch('/admin/api/gemini_key', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key})
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d.success) { alert('Gemini API key saved.'); location.reload(); }
+      else { alert(d.error || 'Failed to save key.'); }
+    }
+
+    async function generateAiReport() {
+      const btn = event.target;
+      btn.innerText = 'Generating...';
+      btn.disabled = true;
+      const r = await fetch('/admin/api/gemini_report', { method: 'POST' });
+      const d = await r.json().catch(() => ({}));
+      btn.innerText = 'Run AI Analyst Now';
+      btn.disabled = false;
+      if (d.success) {
+        document.getElementById('aiReportContainer').style.display = 'block';
+        document.getElementById('aiReportBox').innerText = d.report || 'No report generated.';
+      } else {
+        alert(d.error || 'Failed to generate report.');
+      }
+    }
   </script>
 </body>
 </html>
