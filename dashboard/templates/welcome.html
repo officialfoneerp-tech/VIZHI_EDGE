@@ -1,14 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Welcome — {{ branding.site_name }}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% extends "base.html" %}
+
+{% block title %}Welcome — {{ branding.site_name }}{% endblock %}
+
+{% block extra_head %}
   <style>
-    .wel-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:26px 16px; }
+    .wel-wrap{ display:flex; align-items:center; justify-content:center; padding:26px 16px; margin: 40px 0; }
     .wel{ width:100%; max-width:520px; }
     .wel-head{ text-align:center; margin-bottom:26px; }
     .wel-tick{ width:54px; height:54px; margin:0 auto 16px; border-radius:50%;
@@ -46,8 +42,9 @@
       color:var(--text-muted); border-radius:10px; padding:12px 15px;
       font-size:12.5px; margin-bottom:16px; line-height:1.55; }
   </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
   <div class="wel-wrap">
     <div class="wel">
       <div class="wel-head">
@@ -120,5 +117,4 @@
       });
     }
   </script>
-</body>
-</html>
+{% endblock %}

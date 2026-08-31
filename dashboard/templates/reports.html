@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Historical Reports — Signal Deck</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% extends "base.html" %}
+
+{% set active_page = "reports" %}
+{% set show_controls = False %}
+
+{% block title %}Reports — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block extra_head %}
   <style>
     .reports-grid {
       display: grid;
@@ -55,11 +53,9 @@
     }
     .report-stat:last-child { border-bottom: none; }
   </style>
-</head>
-<body>
+{% endblock %}
 
-  <div class="shell">
-    {% with active='reports', controls=False %}{% include '_nav.html' %}{% endwith %}
+{% block content %}
 
     <!-- Charts -->
     <div class="reports-grid">
@@ -72,7 +68,7 @@
         <canvas id="winRateChart"></canvas>
       </div>
     </div>
-    
+
     <div class="reports-grid">
       <div class="chart-container" style="grid-column: 1 / -1;">
         <h3>Net Profit by Pair</h3>
@@ -104,9 +100,6 @@
       </div>
     </div>
 
-    <footer>Signal Deck v2.0 · Historical Reporting</footer>
-  </div>
-
   <!-- Full Report Modal -->
   <div class="report-modal" id="fullReportModal">
     <div class="report-modal-content">
@@ -125,11 +118,11 @@
       try {
         const dailyRes = await fetch('/api/daily_report');
         const dailyData = await dailyRes.json();
-        
+
         // Render Table
         const tbody = document.getElementById('dailyTableBody');
         tbody.innerHTML = '';
-        
+
         const dates = [];
         const cumulativePnls = [];
         const winRates = [];
@@ -194,7 +187,7 @@
         // Load Pair Breakdown
         const pairRes = await fetch('/api/pair_breakdown');
         const pairData = await pairRes.json();
-        
+
         const pairs = pairData.map(p => p.pair);
         const pairPnls = pairData.map(p => p.total_pnl);
         const pairColors = pairPnls.map(p => p >= 0 ? '#00ff88' : '#ff4444');
@@ -226,7 +219,7 @@
       try {
         const res = await fetch('/api/full_report');
         const data = await res.json();
-        
+
         content.innerHTML = `
           <div class="report-stat"><span>Total Trades</span> <strong>${data.total_trades}</strong></div>
           <div class="report-stat"><span>Overall Win Rate</span> <strong>${data.win_rate}%</strong></div>
@@ -245,5 +238,4 @@
 
     window.onload = loadReports;
   </script>
-</body>
-</html>
+{% endblock %}

@@ -1,12 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Bot — {{ branding.site_name }}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% extends "base.html" %}
+
+{% set active_page = "mybot" %}
+{% set show_controls = False %}
+
+{% block title %}My Bot — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block extra_head %}
   <style>
     .stage{ display:grid; gap:14px; }
     .panel{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
@@ -92,10 +91,9 @@
     .mode-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;
       color:var(--text-muted)}
   </style>
-</head>
-<body>
-  <div class="shell">
-    {% with active='mybot', controls=False %}{% include '_nav.html' %}{% endwith %}
+{% endblock %}
+
+{% block content %}
 
     <div class="stage">
 
@@ -239,10 +237,7 @@
         </div>
       </div>
 
-
     </div>
-    <footer>{{ branding.site_name }} · My bot</footer>
-  </div>
 
 <script>
 function copyIp(btn) {
@@ -343,7 +338,6 @@ async function refresh() {
     if (data.balance_error) show('apiMsg', 'Could not read your balance: ' + data.balance_error, false);
   }
 
-
   const on = data.bot_enabled;
   const blockers = data.blockers || [];
   // A bot that is "on" but cannot trade must not look like it is working
@@ -431,5 +425,4 @@ async function closeAll() {
 refresh();
 setInterval(refresh, 20000);
 </script>
-</body>
-</html>
+{% endblock %}

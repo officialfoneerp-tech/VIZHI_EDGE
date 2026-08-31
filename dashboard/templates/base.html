@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SignalDeck{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+    }
+    .page-shell {
+        flex: 1;
+    }
+    .global-footer {
+        margin-top: auto;
+        border-top: 1px solid var(--border);
+        padding: 30px 0;
+        text-align: center;
+        background: var(--surface);
+    }
+    .global-footer p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 13px;
+        font-family: var(--font-body);
+    }
+    .global-footer .sf-meta {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-faint);
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% block before_shell %}{% endblock %}
+
+    {% set active_page = active_page | default('dashboard') %}
+    {% set show_controls = show_controls | default(False) %}
+    {% with active=active_page, controls=show_controls %}
+      {% include '_nav.html' %}
+    {% endwith %}
+
+    <main class="page-shell {% block page_class %}{% endblock %}">
+        <div class="page-container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="global-footer">
+        <p>&copy; 2024 {{ branding.site_name | default('SignalDeck') }}. All rights reserved.</p>
+        <p class="sf-meta">Version 2.4.0 &bull; Institutional Grade</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
