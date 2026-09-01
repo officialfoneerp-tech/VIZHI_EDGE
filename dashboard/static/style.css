@@ -6,39 +6,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - Glacier Theme */
-  --void: #0a0e1a;
-  --surface: #101624;
-  --surface-raised: #161e30;
-  --surface-hover: #1a2438;
-  --border: rgba(125, 211, 252, 0.15);
-  --border-soft: rgba(125, 211, 252, 0.08);
+  /* Foundation - Cool Blue & Green */
+  --void: #060b14;
+  --surface: #0b1325;
+  --surface-raised: #111a30;
+  --surface-hover: #172440;
+  --border: rgba(61, 139, 255, 0.15);
+  --border-soft: rgba(61, 139, 255, 0.08);
 
   /* Typography */
-  --text-primary: #e0f2fe;
-  --text-secondary: #bae6fd;
-  --text-muted: #88b4cc;
-  --text-faint: #38bdf8;
+  --text-primary: #e6f0ff;
+  --text-secondary: #99c2ff;
+  --text-muted: #6699ff;
+  --text-faint: #3377ff;
 
   /* Semantic - profit/loss */
-  --profit: #2FD989;
-  --profit-dim: rgba(47, 217, 137, 0.12);
-  --profit-glow: rgba(47, 217, 137, 0.25);
-  --loss: #FF6B7A;
-  --loss-dim: rgba(255, 107, 122, 0.12);
-  --loss-glow: rgba(255, 107, 122, 0.25);
+  --profit: #00e676;
+  --profit-dim: rgba(0, 230, 118, 0.12);
+  --profit-glow: rgba(0, 230, 118, 0.25);
+  --loss: #ff4d6d;
+  --loss-dim: rgba(255, 77, 109, 0.12);
+  --loss-glow: rgba(255, 77, 109, 0.25);
 
-  /* Brand - accent (Glacier uses Ice-Blue and Lavender) */
-  --accent: #7dd3fc;
-  --accent-hover: #bae6fd;
-  --accent-dim: rgba(125, 211, 252, 0.15);
-  --accent-glow: rgba(125, 211, 252, 0.25);
+  /* Brand - accent (Pure Blue) */
+  --accent: #3d8bff;
+  --accent-hover: #66a3ff;
+  --accent-dim: rgba(61, 139, 255, 0.12);
+  --accent-glow: rgba(61, 139, 255, 0.25);
 
   /* Utility */
-  --amber: #E9B44C;
-  --amber-dim: rgba(233, 180, 76, 0.12);
-  --blue: #c8a0f0; /* Lavender */
-  --blue-dim: rgba(200, 160, 240, 0.12);
+  --amber: #f9c74f;
+  --amber-dim: rgba(249, 199, 79, 0.12);
+  --blue: #00f5d4;
+  --blue-dim: rgba(0, 245, 212, 0.12);
 
   /* Typography */
   --font-display: 'Inter', -apple-system, sans-serif;
@@ -49,7 +49,7 @@
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 30px rgba(125, 211, 252, 0.15);
+  --shadow-glow: 0 0 30px rgba(61, 139, 255, 0.15);
 }
 
 /* ===== Reset & Base ===== */
@@ -2224,4 +2224,13 @@ footer.global-footer {
     font-size: 10px;
   }
 }
+
+
+
+/* Sticky Layout */
+body, html { height: 100vh; margin: 0; overflow: hidden; }
+.shell { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { position: sticky; top: 0; z-index: 1000; background: var(--surface); border-bottom: 1px solid var(--border-soft); }
+main { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+.global-footer { position: sticky; bottom: 0; z-index: 1000; background: var(--surface); border-top: 1px solid var(--border-soft); padding: 12px 0; }
 
