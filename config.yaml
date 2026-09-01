@@ -129,7 +129,7 @@ payment:
   binance_email: ''
   network: USDT
   wallet_address: ''
-  support_contact: support@blackmonster.xyz
+  support_contact: sk@vizhi.me
 server_ip: 43.134.185.193
 api_guide_url: https://home.blackmonster.xyz/api-guide.html
 system:

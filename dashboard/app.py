@@ -90,7 +90,7 @@ def bootstrap_admin():
         users = db_instance.list_users()
         if users:
             return
-        email = os.environ.get('ADMIN_EMAIL', 'admin@signaldeck.local')
+        email = os.environ.get('ADMIN_EMAIL', 'sk@vizhi.me')
         res = db_instance.create_user(email, dashboard_password or 'changeme123',
                                       name='Owner', role='admin', trial_days=0)
         if not res['ok']:

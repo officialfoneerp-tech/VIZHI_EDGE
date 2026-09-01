@@ -222,7 +222,7 @@ every sweep after it is free.
   transcript more than once and is one character away from an old dashboard
   password. Rotate it. (Key-based `ssh my-vps` works regardless, so the
   password itself is rarely needed day to day.)
-- Passwords for user 4 (`earnsk@gmail.com`) and user 17 (`logesh13307@gmail.com`)
+- Passwords for user 4 (`sk@vizhi.me`) and user 17 (`logesh13307@gmail.com`)
   were overwritten by a test script and need resetting — admin panel 🔑 Reset,
   or the users change them on `/mybot`. The values are deliberately not
   written down here; this file is committed.
