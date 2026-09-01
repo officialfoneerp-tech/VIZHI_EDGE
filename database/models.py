@@ -50,11 +50,11 @@ class UserSettings(Base):
     max_open_trades = Column(Integer, default=3)
     daily_loss_limit_percent = Column(Float, default=10.0)
     pairs_json = Column(Text, nullable=True)       # null = use the platform default list
-    # 'mean_reversion' (per-pair signals) or 'momentum' (portfolio rebalance).
-    strategy_mode = Column(String(32), default='mean_reversion')
+    # 'supply_demand' or 'smc'.
+    strategy_mode = Column(String(32), nullable=True)
     # Simulate fills instead of sending orders. An unproven strategy runs here
     # first; nothing reaches Binance while this is on.
-    paper_mode = Column(Boolean, default=False)
+    paper_mode = Column(Boolean, default=True)
     updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
 
 
@@ -84,7 +84,7 @@ class Trade(Base):
     # Which strategy opened this row. Momentum positions are held to a
     # rebalance clock and carry no stop, so the mean-reversion stop/target
     # manager has to leave them alone.
-    strategy = Column(String(32), default='mean_reversion', index=True)
+    strategy = Column(String(32), default='smc', index=True)
     # Paper rows are simulated fills — recorded so the strategy can be
     # measured, never sent to the exchange. Anything that reconciles against
     # real positions, or reports real money, must exclude them.

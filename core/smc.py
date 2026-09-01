@@ -76,6 +76,7 @@ class SMCStrategy:
             if not sweep_found: continue
                 
             fvg_found = False
+            fvg_j = p + 1
             for j in range(p + 1, min(p + 4, n)):
                 if j < 2: continue
                 # Displacement is on the middle candle (j-1)
@@ -85,15 +86,17 @@ class SMCStrategy:
                 if kind == 'Supply':
                     if low[j-2] > high[j]:
                         fvg_found = True
+                        fvg_j = j
                         break
                 else:
                     if high[j-2] < low[j]:
                         fvg_found = True
+                        fvg_j = j
                         break
                         
             if not fvg_found: continue
                 
-            displacement_end = min(p + sl, n - 1)
+            displacement_end = min(fvg_j, n - 1)
             
             if kind == 'Supply':
                 disp_low = low[p:displacement_end+1].min()
@@ -137,13 +140,13 @@ class SMCStrategy:
             close = htf_df['close'].to_numpy(dtype=float)
             if len(close) < self.trend_ema + 2: return None
             ema = htf_df['close'].ewm(span=self.trend_ema, adjust=False).mean().to_numpy()
-            last_close, ema_now, ema_prev = close[-1], ema[-1], ema[-2]
+            last_close, ema_now, ema_prev = close[-1], ema[-1], ema[-3]
             if last_close > ema_now and ema_now >= ema_prev: return 'UP'
             if last_close < ema_now and ema_now <= ema_prev: return 'DOWN'
             return 'FLAT'
         except Exception: return None
 
-    def check_entry(self, user_id, pair, df, htf_df=None):
+    def check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
         if len(df) < self.swing_len * 2: return None
         zones = self.zones_for(df)
         if not zones: return None
@@ -162,7 +165,6 @@ class SMCStrategy:
         if self.trend_filter and trend not in ('UP', 'DOWN'): return None
         
         latest = df.iloc[-1]
-        px = float(latest['close'])
         hi = float(latest['high'])
         lo = float(latest['low'])
         atr = float(latest['atr'])
@@ -173,8 +175,11 @@ class SMCStrategy:
         for z in zones:
             if z['born'] >= i: continue
             
-            zkey = f"{user_id}_{pair}_SMC_{z['type']}_{z['born_ts']}"
+            zkey_raw = f"{user_id}_{pair}_SMC_{z['type']}_{z['born_ts']}"
+            zkey = zkey_raw + ('_PAPER' if is_paper else '_LIVE')
             if self._zone_fills.get(zkey, 0) >= self.max_fills:
+                import logging
+                logging.getLogger('SMC').info(f"[user {user_id}][{pair}] zone {zkey} at max fills, skipping")
                 continue
                 
             if z['type'] == 'Demand':

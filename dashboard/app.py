@@ -984,6 +984,13 @@ def admin():
                            ai_key_set=bool(ai_key))
 
 
+@app.route('/admin/terminal')
+@admin_required(_db)
+def admin_terminal():
+    open_trades = db_instance.get_open_trades() or []
+    return render_template('admin_terminal.html', stats=db_instance.platform_stats(), open_trades=open_trades)
+
+
 @app.route('/admin/api/grant', methods=['POST'])
 @admin_required(_db)
 def admin_grant():

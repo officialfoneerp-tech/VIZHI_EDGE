@@ -14,8 +14,10 @@
         flex-direction: column;
         margin: 0;
     }
-    .page-shell {
+    .shell {
         flex: 1;
+        display: flex;
+        flex-direction: column;
     }
     .global-footer {
         margin-top: auto;
@@ -42,22 +44,22 @@
 <body>
     {% block before_shell %}{% endblock %}
 
-    {% set active_page = active_page | default('dashboard') %}
-    {% set show_controls = show_controls | default(False) %}
-    {% with active=active_page, controls=show_controls %}
-      {% include '_nav.html' %}
-    {% endwith %}
+    <div class="shell">
+        {% set active_page = active_page | default('dashboard') %}
+        {% set show_controls = show_controls | default(False) %}
+        {% with active=active_page, controls=show_controls %}
+          {% include '_nav.html' %}
+        {% endwith %}
 
-    <main class="page-shell {% block page_class %}{% endblock %}">
-        <div class="page-container">
+        <main class="{% block page_class %}{% endblock %}">
             {% block content %}{% endblock %}
-        </div>
-    </main>
+        </main>
 
-    <footer class="global-footer">
+        <footer class="global-footer">
         <p>&copy; 2024 {{ branding.site_name | default('SignalDeck') }}. All rights reserved.</p>
         <p class="sf-meta">Version 2.4.0 &bull; Institutional Grade</p>
     </footer>
+    </div>
 
     {% block scripts %}{% endblock %}
 </body>

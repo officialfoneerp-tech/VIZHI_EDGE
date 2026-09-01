@@ -70,7 +70,9 @@ class ExchangeHandler:
                 self.exchange.set_position_mode(False)  # False = One-way mode
                 logger.info("Position mode set to One-way (non-hedge).")
             except Exception as e:
-                logger.warning(f"Could not set position mode (may already be correct): {e}")
+                err_msg = str(e)
+                if "-4059" not in err_msg and "No need to change" not in err_msg:
+                    logger.warning(f"Could not set position mode (may already be correct): {e}")
 
         if not self.dry_run and not self.public_only:
             try:

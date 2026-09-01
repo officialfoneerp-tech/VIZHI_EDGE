@@ -275,8 +275,8 @@ class DBHandler:
                     'max_open_trades': s.max_open_trades,
                     'daily_loss_limit_percent': s.daily_loss_limit_percent,
                     'pairs_json': s.pairs_json,
-                    'strategy_mode': s.strategy_mode or 'mean_reversion',
-                    'paper_mode': bool(s.paper_mode)}
+                    'strategy_mode': s.strategy_mode or '',
+                    'paper_mode': bool(s.paper_mode if s.paper_mode is not None else True)}
         finally:
             self.Session.remove()
 
@@ -324,15 +324,15 @@ class DBHandler:
                             WHERE s.user_id = u.id AND s.status = 'active'
                               AND s.expires_at > :now
                        ) THEN 1 ELSE 0 END                                AS sub_active,
-                       COALESCE(us.paper_mode, 0)                         AS paper_mode,
-                       COALESCE(us.strategy_mode, 'mean_reversion')       AS strategy_mode
+                       COALESCE(us.paper_mode, 1)                         AS paper_mode,
+                       us.strategy_mode                                   AS strategy_mode
                 FROM users u
                 LEFT JOIN user_settings us ON us.user_id = u.id
             """), {'now': datetime.now(timezone.utc)}).fetchall()
             return [{'id': r[0], 'email': r[1], 'role': r[2], 'status': r[3],
                      'bot_enabled': bool(r[4]), 'api_connected': bool(r[5]),
                      'sub_active': bool(r[6]), 'paper_mode': bool(r[7]),
-                     'strategy_mode': r[8] or 'mean_reversion'} for r in rows]
+                     'strategy_mode': r[8] or ''} for r in rows]
         finally:
             self.Session.remove()
 
@@ -349,10 +349,18 @@ class DBHandler:
                 if exp and exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
                 live = bool(exp and exp > now)
                 st = session.query(UserSettings).filter_by(user_id=u.id).first()
-                agg = session.execute(text(
+                paper_mode = bool(st.paper_mode) if st else False
+
+                agg_live = session.execute(text(
                     "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
                     "WHERE user_id = :uid AND status='CLOSED' "
                     "AND (is_paper = 0 OR is_paper IS NULL)"), {'uid': u.id}).fetchone()
+
+                agg_paper = session.execute(text(
+                    "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
+                    "WHERE user_id = :uid AND status='CLOSED' "
+                    "AND is_paper = 1"), {'uid': u.id}).fetchone()
+
                 out.append({
                     'id': u.id, 'email': u.email, 'name': u.name, 'role': u.role,
                     'status': u.status, 'created_at': u.created_at, 'last_login': u.last_login,
@@ -361,7 +369,10 @@ class DBHandler:
                     'days_left': max(0, (exp - now).days) if live else 0,
                     'bot_enabled': bool(st.bot_enabled) if st else False,
                     'api_connected': bool(st and st.api_key_enc),
-                    'trades': agg[0] or 0, 'pnl': round(agg[1] or 0.0, 2),
+                    'paper_mode': paper_mode,
+                    'trades_live': agg_live[0] or 0, 'pnl_live': round(agg_live[1] or 0.0, 2),
+                    'trades_paper': agg_paper[0] or 0, 'pnl_paper': round(agg_paper[1] or 0.0, 2),
+                    'trades': agg_live[0] or 0, 'pnl': round(agg_live[1] or 0.0, 2),
                 })
             return out
         finally:

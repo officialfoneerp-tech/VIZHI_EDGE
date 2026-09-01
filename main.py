@@ -33,16 +33,37 @@ def trading_loop(config, db, exchange, notifier):
 
     from core.indicators import Indicators
     from core.user_runtime import RuntimeRegistry
-    from core import momentum
-    from core.momentum import MomentumPortfolio
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
     from core.smc import SMCStrategy
     from datetime import datetime, timezone as tz
     registry = RuntimeRegistry(config)
-    portfolio = MomentumPortfolio(config)
     sd = SupplyDemand(config)
     smc_strat = SMCStrategy(config)
+
+    logger.info("Hydrating zone fills from DB...")
+    session = db.get_session()
+    try:
+        from sqlalchemy import text
+        q = text("""
+            SELECT is_paper, zone_key, COUNT(*) 
+            FROM trades 
+            WHERE zone_key IS NOT NULL 
+              AND status IN ('OPEN', 'CLOSED') 
+            GROUP BY is_paper, zone_key
+        """)
+        rows = session.execute(q).fetchall()
+        for is_paper, zkey_raw, count in rows:
+            suffix = '_PAPER' if is_paper else '_LIVE'
+            zkey = zkey_raw if zkey_raw.endswith(suffix) else zkey_raw + suffix
+            if '_SD_' in zkey:
+                sd._zone_fills[zkey] = count
+            elif '_SMC_' in zkey:
+                smc_strat._zone_fills[zkey] = count
+    except Exception as e:
+        logger.error(f"Failed to hydrate zone fills: {e}")
+    finally:
+        session.close()
 
     while True:
         try:
@@ -104,24 +125,7 @@ def trading_loop(config, db, exchange, notifier):
                 uid = rt.user_id
                 try:
                     rt.refresh_balances()
-                    scoped = _ScopedDB(db, uid)
 
-                    # Positions this user's bot opened are always managed, even
-                    # when their bot is stopped or the platform is paused —
-                    # the registry keeps a runtime alive for anyone holding one.
-                    #
-                    # This runs for momentum users too, and must stay ahead of
-                    # the momentum branch below. `scoped` only ever yields real
-                    # mean-reversion rows, so for a momentum user it manages
-                    # exactly the positions their old strategy left behind.
-                    # Skipping it would abandon those: no stop management, no
-                    # exit ever recorded, the row stuck OPEN for good.
-                    rt.risk_manager.manage_open_positions(
-                        rt.exchange, scoped, latest_candles, rt.strategy, notifier)
-
-                    # Close DB rows whose position has left the exchange
-                    rt.risk_manager.reconcile_open_trades(rt.exchange, scoped, notifier,
-                                                          strategy=rt.strategy)
 
                     # The roster was read at the top of a cycle that takes about
                     # a minute to come round. If the account holder changed
@@ -169,46 +173,44 @@ def trading_loop(config, db, exchange, notifier):
                         strats_to_run.add(strat_mode)
                         
                     for s_name in strats_to_run:
-                        is_active = (s_name == strat_mode)
-                        tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
-                                '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
-                        
-                        s_inst = smc_strat if s_name == 'smc' else sd
-                        
-                        # If it's an old strategy, force can_enter=False so it only manages/closes
-                        # existing trades and never opens new ones.
-                        run_can_enter = is_active and bot_state != 'paused' and rt.can_enter
-
-                        if not rt.settings.get('paper_mode', True):
-                            sd_mod.run_live(
-                                s_inst, uid, db, market, rt.exchange,
-                                rt.wallet_balance, notifier=notifier,
-                                max_open=int(rt.config['risk'].get('max_open_trades', 3)),
-                                min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
-                                can_enter=run_can_enter,
-                                strategy_name=s_name)
-                            continue
+                        try:
+                            is_active = (s_name == strat_mode)
+                            tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
+                                    '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
                             
-                        sd_closed = sd_mod.manage_paper(
-                            s_inst, uid, db, market, notifier, timeframe_s=tf_s, strategy_name=s_name)
+                            s_inst = smc_strat if s_name == 'smc' else sd
                             
-                        if not run_can_enter:
-                            continue
-                            
-                        equity = db.paper_momentum_equity(
-                            uid, s_inst.paper_start_equity, strategy=s_name)
-                        if equity <= 0:
-                            logger.warning(f"[user {uid}][{s_name}] paper account busted")
-                            continue
-                            
-                        sd_mod.run_paper(
-                            s_inst, uid, db, market, equity, notifier=notifier,
-                            timeframe_s=tf_s, closed=sd_closed,
-                            max_open=int(rt.config['risk'].get('max_open_trades', 3)),
-                            min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
-                            max_margin_usage_percent=float(rt.config['risk'].get('max_margin_usage_percent', 10.0)),
-                            strategy_name=s_name)
-                        continue
+                            # If it's an old strategy, force can_enter=False so it only manages/closes
+                            # existing trades and never opens new ones.
+                            run_can_enter = is_active and bot_state != 'paused' and rt.can_enter
+    
+                            if not rt.settings.get('paper_mode', True):
+                                sd_mod.run_live(
+                                    s_inst, uid, db, market, rt.exchange,
+                                    rt.wallet_balance, notifier=notifier,
+                                    max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                    min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                                    can_enter=run_can_enter,
+                                    strategy_name=s_name)
+                            else:
+                                sd_closed = sd_mod.manage_paper(
+                                    s_inst, uid, db, market, notifier, timeframe_s=tf_s, strategy_name=s_name)
+                                    
+                                if run_can_enter:
+                                    equity = db.paper_momentum_equity(
+                                        uid, s_inst.paper_start_equity, strategy=s_name)
+                                    if equity <= 0:
+                                        logger.warning(f"[user {uid}][{s_name}] paper account busted")
+                                    else:
+                                        sd_mod.run_paper(
+                                            s_inst, uid, db, market, equity, notifier=notifier,
+                                            timeframe_s=tf_s, closed=sd_closed,
+                                            max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                            min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                                            max_margin_usage_percent=float(rt.config['risk'].get('max_margin_usage_percent', 10.0)),
+                                            strategy_name=s_name)
+                        except Exception as e:
+                            logger.error(f"[user {uid}][{s_name}] cycle failed: {e}")
                         
                     if strat_mode in ('supply_demand', 'smc'):
                         continue

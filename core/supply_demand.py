@@ -164,7 +164,7 @@ class SupplyDemand:
 
     # ------------------------------------------------------- entry check
 
-    def check_entry(self, user_id, pair, df, htf_df=None):
+    def check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
         """Would a resting order at one of this pair's zones have filled on the
         last CLOSED bar? Returns a trade dict or None.
 
@@ -214,8 +214,11 @@ class SupplyDemand:
                 if (z['type'] == 'Demand') != (trend == 'UP'):
                     continue
             # One trade per zone, as in the backtest this was validated against.
-            zkey = f"{user_id}_{pair}_SD_{z['type']}_{z['born_ts']}"
+            zkey_raw = f"{user_id}_{pair}_SD_{z['type']}_{z['born_ts']}"
+            zkey = zkey_raw + ('_PAPER' if is_paper else '_LIVE')
             if self._zone_fills.get(zkey, 0) >= self.max_fills:
+                import logging
+                logging.getLogger('SD').info(f"[user {user_id}][{pair}] zone {zkey} at max fills, skipping")
                 continue
             zmid = (z['top'] + z['bottom']) / 2.0
             if z['type'] == 'Supply':
@@ -626,7 +629,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
         if pair in held_pairs:
             continue
         try:
-            sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'))
+            sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'), is_paper=True)
         except Exception as e:
             logger.error(f"[user {user_id}][SD] {pair} entry check failed: {e}")
             continue
