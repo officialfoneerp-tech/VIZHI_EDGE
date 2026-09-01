@@ -6,39 +6,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - Charcoal Green Palette */
-  --void: #222629;
-  --surface: #2c3135;
-  --surface-raised: #373d42;
-  --surface-hover: #474B4F;
-  --border: #474B4F;
-  --border-soft: #373d42;
+  /* Foundation - Ultimate Cooling Tone */
+  --void: #050a14;
+  --surface: #0a1326;
+  --surface-raised: #0f1d38;
+  --surface-hover: #16284a;
+  --border: #16284a;
+  --border-soft: #0f1d38;
 
   /* Typography */
-  --text-primary: #ffffff;
-  --text-secondary: #e2e8f0;
-  --text-muted: #6B6E70;
-  --text-faint: #474B4F;
+  --text-primary: #e0f2fe;
+  --text-secondary: #bae6fd;
+  --text-muted: #7dd3fc;
+  --text-faint: #38bdf8;
 
   /* Semantic - profit/loss */
-  --profit: #86C232;
-  --profit-dim: rgba(134, 194, 50, 0.15);
-  --profit-glow: rgba(134, 194, 50, 0.30);
-  --loss: #fb7185;
-  --loss-dim: rgba(251, 113, 133, 0.15);
-  --loss-glow: rgba(251, 113, 133, 0.30);
+  --profit: #00fa9a;
+  --profit-dim: rgba(0, 250, 154, 0.15);
+  --profit-glow: rgba(0, 250, 154, 0.30);
+  --loss: #ff477e;
+  --loss-dim: rgba(255, 71, 126, 0.15);
+  --loss-glow: rgba(255, 71, 126, 0.30);
 
-  /* Brand - accent (Lime Green) */
-  --accent: #86C232;
-  --accent-hover: #61892F;
-  --accent-dim: rgba(134, 194, 50, 0.15);
-  --accent-glow: rgba(134, 194, 50, 0.30);
+  /* Brand - accent (Ice Cyan) */
+  --accent: #00e5ff;
+  --accent-hover: #80f2ff;
+  --accent-dim: rgba(0, 229, 255, 0.15);
+  --accent-glow: rgba(0, 229, 255, 0.30);
 
   /* Utility */
-  --amber: #fbbf24;
-  --amber-dim: rgba(251, 191, 36, 0.12);
-  --blue: #38bdf8;
-  --blue-dim: rgba(56, 189, 248, 0.12);
+  --amber: #f9c74f;
+  --amber-dim: rgba(249, 199, 79, 0.12);
+  --blue: #00b4d8;
+  --blue-dim: rgba(0, 180, 216, 0.12);
 
   /* Typography */
   --font-display: 'Inter', -apple-system, sans-serif;
@@ -49,7 +49,7 @@
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 30px rgba(134, 194, 50, 0.15);
+  --shadow-glow: 0 0 30px rgba(0, 229, 255, 0.15);
 }
 
 /* ===== Reset & Base ===== */
@@ -2225,6 +2225,7 @@ footer.global-footer {
     font-size: 10px;
   }
 }
+
 
 
 
