@@ -185,3 +185,14 @@ supply_demand:
                             # vs with-trend +0.068, so it selects rather than
                             # merely trading less.
   trend_ema: 50             # on config htf_timeframe (4h)
+
+# Added to relax SMC V7 strict production guards so it takes more trades
+smc:
+  min_confluence_score: 50
+  adaptive_min_score: false
+  require_fvg: false
+  adx_filter: false
+  momentum_filter: false
+  premium_discount_filter: false
+  min_displacement_atr: 1.0
+
