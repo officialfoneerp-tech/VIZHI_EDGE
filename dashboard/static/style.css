@@ -6,39 +6,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - Obsidian Trade Terminal */
-  --void: #0f0e0d;
-  --surface: #141312;
-  --surface-raised: #1d1b1a;
-  --surface-hover: #2b2a28;
-  --border: #363433;
-  --border-soft: #2b2a28;
+  /* Foundation - Glacier Theme */
+  --void: #0a0e1a;
+  --surface: #101624;
+  --surface-raised: #161e30;
+  --surface-hover: #1a2438;
+  --border: rgba(125, 211, 252, 0.15);
+  --border-soft: rgba(125, 211, 252, 0.08);
 
   /* Typography */
-  --text-primary: #e6e1df;
-  --text-secondary: #dbc1ba;
-  --text-muted: #a38b86;
-  --text-faint: #55423e;
+  --text-primary: #e0f2fe;
+  --text-secondary: #bae6fd;
+  --text-muted: #88b4cc;
+  --text-faint: #38bdf8;
 
   /* Semantic - profit/loss */
-  --profit: #3fe492;
-  --profit-dim: rgba(63, 228, 146, 0.12);
-  --profit-glow: rgba(63, 228, 146, 0.25);
-  --loss: #ffb4ab;
-  --loss-dim: rgba(255, 180, 171, 0.12);
-  --loss-glow: rgba(255, 180, 171, 0.25);
+  --profit: #2FD989;
+  --profit-dim: rgba(47, 217, 137, 0.12);
+  --profit-glow: rgba(47, 217, 137, 0.25);
+  --loss: #FF6B7A;
+  --loss-dim: rgba(255, 107, 122, 0.12);
+  --loss-glow: rgba(255, 107, 122, 0.25);
 
-  /* Brand - accent */
-  --accent: #e07a5f;
-  --accent-hover: #ffb4a1;
-  --accent-dim: rgba(224, 122, 95, 0.12);
-  --accent-glow: rgba(224, 122, 95, 0.18);
+  /* Brand - accent (Glacier uses Ice-Blue and Lavender) */
+  --accent: #7dd3fc;
+  --accent-hover: #bae6fd;
+  --accent-dim: rgba(125, 211, 252, 0.15);
+  --accent-glow: rgba(125, 211, 252, 0.25);
 
   /* Utility */
   --amber: #E9B44C;
   --amber-dim: rgba(233, 180, 76, 0.12);
-  --blue: #5B8CFF;
-  --blue-dim: rgba(91, 140, 255, 0.12);
+  --blue: #c8a0f0; /* Lavender */
+  --blue-dim: rgba(200, 160, 240, 0.12);
 
   /* Typography */
   --font-display: 'Inter', -apple-system, sans-serif;
@@ -46,10 +46,10 @@
   --font-mono: 'JetBrains Mono', 'Consolas', monospace;
 
   /* Shadows (Glassmorphism & Depth) */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.8);
-  --shadow-glow: 0 0 32px rgba(224, 122, 95, 0.15);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 30px rgba(125, 211, 252, 0.15);
 }
 
 /* ===== Reset & Base ===== */
@@ -2224,3 +2224,4 @@ footer.global-footer {
     font-size: 10px;
   }
 }
+
