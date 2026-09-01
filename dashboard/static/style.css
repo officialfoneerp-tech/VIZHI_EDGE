@@ -6,33 +6,33 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - warm dark palette */
-  --void: #0F0E0D;
-  --surface: #1A1816;
-  --surface-raised: #221F1D;
-  --surface-hover: #2A2724;
-  --border: #3A3531;
-  --border-soft: #2C2825;
+  /* Foundation - Obsidian Trade Terminal */
+  --void: #0f0e0d;
+  --surface: #141312;
+  --surface-raised: #1d1b1a;
+  --surface-hover: #2b2a28;
+  --border: #363433;
+  --border-soft: #2b2a28;
 
   /* Typography */
-  --text-primary: #F7F4EF;
-  --text-secondary: #C4BCAD;
-  --text-muted: #8B8376;
-  --text-faint: #5C5951;
+  --text-primary: #e6e1df;
+  --text-secondary: #dbc1ba;
+  --text-muted: #a38b86;
+  --text-faint: #55423e;
 
   /* Semantic - profit/loss */
-  --profit: #2FD989;
-  --profit-dim: rgba(47, 217, 137, 0.12);
-  --profit-glow: rgba(47, 217, 137, 0.25);
-  --loss: #FF6B7A;
-  --loss-dim: rgba(255, 107, 122, 0.12);
-  --loss-glow: rgba(255, 107, 122, 0.25);
+  --profit: #3fe492;
+  --profit-dim: rgba(63, 228, 146, 0.12);
+  --profit-glow: rgba(63, 228, 146, 0.25);
+  --loss: #ffb4ab;
+  --loss-dim: rgba(255, 180, 171, 0.12);
+  --loss-glow: rgba(255, 180, 171, 0.25);
 
-  /* Brand - terracotta accent */
-  --accent: #C4612F;
-  --accent-hover: #A94E22;
-  --accent-dim: #F2E3D6;
-  --accent-glow: rgba(196, 97, 47, 0.18);
+  /* Brand - accent */
+  --accent: #e07a5f;
+  --accent-hover: #ffb4a1;
+  --accent-dim: rgba(224, 122, 95, 0.12);
+  --accent-glow: rgba(224, 122, 95, 0.18);
 
   /* Utility */
   --amber: #E9B44C;
@@ -41,15 +41,15 @@
   --blue-dim: rgba(91, 140, 255, 0.12);
 
   /* Typography */
-  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-display: 'Inter', -apple-system, sans-serif;
   --font-body: 'Inter', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Consolas', monospace;
 
-  /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.42);
-  --shadow-glow: 0 0 32px rgba(196, 97, 47, 0.15);
+  /* Shadows (Glassmorphism & Depth) */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.8);
+  --shadow-glow: 0 0 32px rgba(224, 122, 95, 0.15);
 }
 
 /* ===== Reset & Base ===== */
