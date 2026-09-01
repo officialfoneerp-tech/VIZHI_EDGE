@@ -6,33 +6,33 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - Soothing Cool Tone */
-  --void: #0b0f16;
-  --surface: #121822;
-  --surface-raised: #18202d;
-  --surface-hover: #1e293b;
-  --border: #2c3b52;
-  --border-soft: #1e293b;
+  /* Foundation - Charcoal Green Palette */
+  --void: #222629;
+  --surface: #2c3135;
+  --surface-raised: #373d42;
+  --surface-hover: #474B4F;
+  --border: #474B4F;
+  --border-soft: #373d42;
 
   /* Typography */
-  --text-primary: #e2e8f0;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-faint: #475569;
+  --text-primary: #ffffff;
+  --text-secondary: #e2e8f0;
+  --text-muted: #6B6E70;
+  --text-faint: #474B4F;
 
   /* Semantic - profit/loss */
-  --profit: #34d399; /* Soft Mint Green */
-  --profit-dim: rgba(52, 211, 153, 0.12);
-  --profit-glow: rgba(52, 211, 153, 0.20);
-  --loss: #fb7185; /* Soft Rose Red */
-  --loss-dim: rgba(251, 113, 133, 0.12);
-  --loss-glow: rgba(251, 113, 133, 0.20);
+  --profit: #86C232;
+  --profit-dim: rgba(134, 194, 50, 0.15);
+  --profit-glow: rgba(134, 194, 50, 0.30);
+  --loss: #fb7185;
+  --loss-dim: rgba(251, 113, 133, 0.15);
+  --loss-glow: rgba(251, 113, 133, 0.30);
 
-  /* Brand - accent (Soft Sky Blue) */
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-dim: rgba(96, 165, 250, 0.12);
-  --accent-glow: rgba(96, 165, 250, 0.20);
+  /* Brand - accent (Lime Green) */
+  --accent: #86C232;
+  --accent-hover: #61892F;
+  --accent-dim: rgba(134, 194, 50, 0.15);
+  --accent-glow: rgba(134, 194, 50, 0.30);
 
   /* Utility */
   --amber: #fbbf24;
@@ -49,7 +49,7 @@
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 30px rgba(96, 165, 250, 0.12);
+  --shadow-glow: 0 0 30px rgba(134, 194, 50, 0.15);
 }
 
 /* ===== Reset & Base ===== */
@@ -2225,6 +2225,7 @@ footer.global-footer {
     font-size: 10px;
   }
 }
+
 
 
 
