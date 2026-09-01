@@ -138,20 +138,21 @@ a:hover {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 700;
-  display: flex;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  margin: 0 -4px 32px;
-  padding: 16px 4px;
-  background: linear-gradient(180deg,
-    rgba(15, 14, 13, 0.96),
-    rgba(15, 14, 13, 0.88));
-  backdrop-filter: blur(20px) saturate(1.1);
-  border-bottom: 1px solid rgba(58, 53, 49, 0.4);
+  padding: 12px 24px;
+  margin: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-soft);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  width: 100%;
+  box-sizing: border-box;
 }
+.topbar .brand { justify-self: start; }
+.topbar .nav-links { justify-self: center; display: flex; gap: 4px; }
+.topbar .status-cluster { justify-self: end; display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
 
 /* ===== Brand ===== */
 .brand {
@@ -2228,6 +2229,5 @@ footer.global-footer {
 
 
 
-/* Sticky Header Only */
-.topbar { position: sticky; top: 0; z-index: 1000; background: var(--surface); border-bottom: 1px solid var(--border-soft); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+
 
