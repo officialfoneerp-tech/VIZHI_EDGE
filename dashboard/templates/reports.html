@@ -3,7 +3,9 @@
 {% set active_page = "reports" %}
 {% set show_controls = False %}
 
-{% block title %}Reports — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Reports -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block page_class %}page-reports{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -56,6 +58,13 @@
 {% endblock %}
 
 {% block content %}
+
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Performance</div>
+        <h2>Reports</h2>
+      </div>
+    </div>
 
     <!-- Charts -->
     <div class="reports-grid">

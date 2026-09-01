@@ -3,7 +3,9 @@
 {% set active_page = "settings" %}
 {% set show_controls = False %}
 
-{% block title %}Settings — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Settings -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block page_class %}page-settings{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -27,12 +29,19 @@
 
 {% block content %}
 
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Account controls</div>
+        <h2>Settings</h2>
+      </div>
+    </div>
+
     <div class="banner warning" id="saveBanner" style="display: none;">
       Settings saved! <button class="btn btn-primary" onclick="restartBot()" style="margin-left: 10px; padding: 5px 10px;">Restart Bot Now</button>
     </div>
 
     {# Your own account: risk limits, alerts, password. Moved off /mybot so
-       that page has a single job — pick a mode, connect a key, start. #}
+       that page has a single job -- pick a mode, connect a key, start. #}
     <div class="stage" style="display:grid;gap:14px;margin-top:20px;">
       {% include '_account_panels.html' %}
     </div>
@@ -74,14 +83,14 @@
           {# The platform-wide `dry_run` and `use_testnet` switches used to
              live here. They are deliberately gone: each account now chooses
              Paper or Real for itself on /mybot, and a global switch on top of
-             that is both redundant and dangerous — flipping dry_run would
+             that is both redundant and dangerous -- flipping dry_run would
              silently stop every REAL user placing orders while their
              dashboard still read "running", and testnet would invalidate
              every connected user's live API key at once. Both remain in
              config.yaml as a developer escape hatch; they are not something
              to change from a web form. #}
           <p style="font-size:13px;line-height:1.7;color:var(--text-muted);margin:0;">
-            Each account picks its own mode — <b>Paper</b> or <b>Real money</b> —
+            Each account picks its own mode -- <b>Paper</b> or <b>Real money</b> --
             on the <a href="/mybot" style="color:var(--brand);">My Bot</a> page.
             There is no platform-wide simulation switch: one existed, and it
             could have stopped every real user trading without their dashboard
@@ -167,7 +176,7 @@
   <!-- Live Confirmation Modal -->
   <div class="modal-overlay" id="liveModal">
     <div class="modal">
-      <h2 style="color: #dc3545; margin-bottom: 10px;">⚠️ DANGER ⚠️</h2>
+      <h2 style="color: var(--loss); margin-bottom: 10px;">Live trading warning</h2>
       <p style="margin-bottom: 20px;">You are disabling Dry Run. The bot will place <b>REAL ORDERS</b>.<br><br>Type <b>LIVE</b> below to confirm.</p>
       <input type="text" id="liveConfirmInput" style="width: 100%; padding: 10px; background: #000; border: 1px solid #dc3545; color:#fff; text-align:center; margin-bottom: 20px;">
       <div style="display:flex; gap:10px; justify-content: center;">

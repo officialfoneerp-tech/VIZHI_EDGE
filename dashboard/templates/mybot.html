@@ -3,7 +3,9 @@
 {% set active_page = "mybot" %}
 {% set show_controls = False %}
 
-{% block title %}My Bot — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}My Bot -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block page_class %}page-mybot{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -95,6 +97,13 @@
 
 {% block content %}
 
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Bot setup</div>
+        <h2>My Bot</h2>
+      </div>
+    </div>
+
     <div class="stage">
 
       <!-- 0. Strategy -->
@@ -127,18 +136,18 @@
           <div class="mode-card" id="modePaper" onclick="setMode('paper')" tabindex="0">
             <div class="mode-top">
               <span class="mode-tag paper">Paper</span>
-              <span class="mode-check" id="checkPaper">✓</span>
+              <span class="mode-check" id="checkPaper">OK</span>
             </div>
             <h3>Practice with $100</h3>
             <p>The bot runs the real strategy on live prices with a simulated
-               $100 balance. No API key, no orders, no risk — the results are
+               $100 balance. No API key, no orders, no risk -- the results are
                real, the money is not.</p>
           </div>
 
           <div class="mode-card" id="modeReal" onclick="setMode('real')" tabindex="0">
             <div class="mode-top">
               <span class="mode-tag real">Real money</span>
-              <span class="mode-check" id="checkReal">✓</span>
+              <span class="mode-check" id="checkReal">OK</span>
             </div>
             <h3>Trade your own account</h3>
             <p>Connect your Binance API key and the bot trades your real
@@ -162,13 +171,13 @@
 
         <div id="apiForm">
           <div class="guide">
-            In Binance go to <b>API Management</b> → <b>Create API</b>, then set permissions:<br>
-            <span class="on">ON</span> — Enable Reading, Enable Futures &nbsp;·&nbsp;
-            <span class="off">OFF</span> — Enable Withdrawals<br>
+            In Binance go to <b>API Management</b> -> <b>Create API</b>, then set permissions:<br>
+            <span class="on">ON</span> -- Enable Reading, Enable Futures &nbsp;-&nbsp;
+            <span class="off">OFF</span> -- Enable Withdrawals<br>
             Never give withdrawal permission to any bot, including this one.
             {% if api_guide_url %}
             <a href="{{ api_guide_url }}" target="_blank" rel="noopener"
-               style="color:var(--brand);font-weight:600;">Full step-by-step guide →</a>
+               style="color:var(--brand);font-weight:600;">Full step-by-step guide -></a>
             {% endif %}
           </div>
 
@@ -197,9 +206,9 @@
 
         <div id="apiLinked" style="display:none;">
           <div class="balrow">
-            <div class="b"><div class="k">Futures wallet</div><div class="v" id="balWallet">—</div></div>
-            <div class="b"><div class="k">Available</div><div class="v" id="balAvail">—</div></div>
-            <div class="b"><div class="k">Open positions</div><div class="v" id="openCount">—</div></div>
+            <div class="b"><div class="k">Futures wallet</div><div class="v" id="balWallet">--</div></div>
+            <div class="b"><div class="k">Available</div><div class="v" id="balAvail">--</div></div>
+            <div class="b"><div class="k">Open positions</div><div class="v" id="openCount">--</div></div>
           </div>
           <div class="btn-row" style="margin-top:14px;">
             <button class="btn" onclick="refresh()">Refresh balance</button>
@@ -231,9 +240,9 @@
           <ul id="blockerList"></ul>
         </div>
         <div class="btn-row">
-          <button class="btn btn-go" id="btnStart" onclick="setBot('start')">▶ Start my bot</button>
-          <button class="btn" id="btnStop" onclick="setBot('stop')" style="display:none;">⏸ Stop my bot</button>
-          <button class="btn btn-danger" onclick="closeAll()">⏻ Close all my positions</button>
+          <button class="btn btn-go" id="btnStart" onclick="setBot('start')">Start my bot</button>
+          <button class="btn" id="btnStop" onclick="setBot('stop')" style="display:none;">Stop my bot</button>
+          <button class="btn btn-danger" onclick="closeAll()">Close all my positions</button>
         </div>
       </div>
 
@@ -288,7 +297,7 @@ function renderStrategies(list, current) {
       : '<span class="mode-tag" style="background:rgba(255,255,255,.07);'
         + 'color:var(--text-muted)">Paper or real</span>';
     el.innerHTML =
-      '<div class="mode-top">' + tag + '<span class="mode-check">✓</span></div>'
+      '<div class="mode-top">' + tag + '<span class="mode-check">OK</span></div>'
       + '<h3>' + s.label + '</h3>'
       + '<p>' + s.blurb + '</p>';
     grid.appendChild(el);
@@ -308,19 +317,19 @@ async function refresh() {
   pc.className = 'mode-card' + (paper ? ' active' : '');
   rc.className = 'mode-card real' + (paper ? '' : ' active');
   document.getElementById('modeNote').textContent = paper
-    ? 'You are on paper. Nothing is sent to any exchange — switch to real '
+    ? 'You are on paper. Nothing is sent to any exchange -- switch to real '
       + 'money only when the results have convinced you.'
     : 'You are on real money. Every position below is placed on your own '
       + 'Binance account.';
 
   // A paper account needs no exchange key, so the whole connect step is
-  // irrelevant to it — leaving it on screen invites a user to hand over API
+  // irrelevant to it -- leaving it on screen invites a user to hand over API
   // credentials that nothing will use.
   document.getElementById('panelApi').style.display = paper ? 'none' : '';
 
   document.getElementById('apiForm').style.display   = linked ? 'none' : '';
   document.getElementById('apiLinked').style.display = linked ? '' : 'none';
-  document.getElementById('numApi').textContent = linked ? '✓' : '2';
+  document.getElementById('numApi').textContent = linked ? 'OK' : '2';
   document.getElementById('numApi').className = 'pnum' + (linked ? ' ok' : '');
   if (!paper) {
     document.getElementById('panelApi').className = 'panel' + (linked ? ' done' : '');
@@ -331,9 +340,9 @@ async function refresh() {
   // a simulated stake in it would be the same figure meaning two things.
   if (!paper && linked) {
     document.getElementById('balWallet').textContent =
-      data.balance !== null ? '$' + data.balance.toFixed(2) : '—';
+      data.balance !== null ? '$' + data.balance.toFixed(2) : '--';
     document.getElementById('balAvail').textContent =
-      data.available !== undefined && data.available !== null ? '$' + data.available.toFixed(2) : '—';
+      data.available !== undefined && data.available !== null ? '$' + data.available.toFixed(2) : '--';
     document.getElementById('openCount').textContent = data.open_positions;
     if (data.balance_error) show('apiMsg', 'Could not read your balance: ' + data.balance_error, false);
   }
@@ -349,7 +358,7 @@ async function refresh() {
   // panel can never be read as "running on real funds" while it is not.
   document.getElementById('runTitle').textContent = on
     ? (blocked ? 'Bot is on, but not trading yet'
-               : (paper ? 'Bot is running — paper mode' : 'Bot is running — real money'))
+               : (paper ? 'Bot is running -- paper mode' : 'Bot is running -- real money'))
     : 'Bot is stopped';
   document.getElementById('runSub').textContent = on
     ? (blocked ? 'It will start placing trades as soon as the item below is sorted.'
@@ -380,7 +389,7 @@ async function connect() {
   const sec = document.getElementById('apiSecret').value.trim();
   if (!key || !sec) { show('apiMsg', 'Enter both the API key and the secret.', false); return; }
   const btn = document.getElementById('btnConnect');
-  btn.disabled = true; btn.textContent = 'Verifying with Binance…';
+  btn.disabled = true; btn.textContent = 'Verifying with Binance...';
   const { data } = await api('/api/connect_exchange', {api_key:key, api_secret:sec});
   btn.disabled = false; btn.textContent = 'Connect & verify';
   if (data.success) {
@@ -415,7 +424,7 @@ async function closeAll() {
   if (data.success) {
     const failed = data.failed_count || 0;
     show('runMsg', 'Closed ' + (data.closed_count || 0) + ' position(s)' +
-         (failed ? ', ' + failed + ' failed — check your exchange.' : '.'), !failed);
+         (failed ? ', ' + failed + ' failed -- check your exchange.' : '.'), !failed);
   } else {
     show('runMsg', data.error || 'Could not close positions.', false);
   }

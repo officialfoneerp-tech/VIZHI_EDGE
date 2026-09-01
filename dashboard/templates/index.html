@@ -3,7 +3,7 @@
 {% set active_page = "dashboard" %}
 {% set show_controls = True %}
 
-{% block title %}Dashboard — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Dashboard -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
 
 {% block extra_head %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -21,7 +21,7 @@
 {% block content %}
 
     <style>
-      /* Stop → entry → target, drawn to scale. The marker sits where price
+      /* Stop -> entry -> target, drawn to scale. The marker sits where price
          actually is, so how close a position is to either outcome is legible
          at a glance instead of having to compare three numbers. */
       .pbar{position:relative;height:26px;min-width:170px;border-radius:6px;
@@ -61,24 +61,24 @@
           <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;
                        padding:3px 10px;border-radius:20px;font-weight:700;
                        background:rgba(90,140,255,.16);color:#7ea6ff;">Paper mode</span>
-          <strong id="paperStrategy" style="font-size:15px;">—</strong>
+          <strong id="paperStrategy" style="font-size:15px;">--</strong>
         </div>
         <p style="margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--text-muted);">
           Simulated trading on live market prices. No order reaches any exchange
           and no real money is involved. Nothing on this page is your Binance
-          balance — switch to real money in
+          balance -- switch to real money in
           <a href="/mybot" style="color:#7ea6ff;">My Bot</a> when you are ready.
         </p>
       </div>
 
       <div class="grid">
         <div class="card hero-pnl">
-          <div class="card-label">Simulated P&amp;L · Today</div>
+          <div class="card-label">Simulated P&amp;L - Today</div>
           <div class="value-row">
             <div class="hero-value" id="paperToday">+$0.00</div>
-            <div class="hero-delta" id="paperTotalPct">▲ 0.0%</div>
+            <div class="hero-delta" id="paperTotalPct">Up 0.0%</div>
           </div>
-          <div class="hero-sub" id="paperEquitySub">Simulated balance — · Loading</div>
+          <div class="hero-sub" id="paperEquitySub">Simulated balance -- - Loading</div>
           <div class="split-row">
             <div class="split-item"><span class="l">Realized</span>
               <span class="v" id="paperPnl">+$0.00</span></div>
@@ -95,7 +95,7 @@
         <div class="card">
           <div class="card-label">Simulated performance</div>
           <div class="stat-row"><span class="l">Win rate</span>
-            <span class="v" id="paperWin">—</span></div>
+            <span class="v" id="paperWin">--</span></div>
           <div class="bar"><div class="bar-fill" id="paperWinBar" style="width:0%"></div></div>
           <div class="stat-row"><span class="l">Closed trades</span>
             <span class="v" id="paperClosed">0</span></div>
@@ -103,11 +103,11 @@
             <span class="v" id="paperWins">0</span></div>
           <div class="stat-row" title="The deepest fall from a high-water mark. This is what you would have had to sit through.">
             <span class="l">Worst drawdown</span>
-            <span class="v neg" id="paperMaxDd">—</span></div>
+            <span class="v neg" id="paperMaxDd">--</span></div>
           <div class="stat-row"><span class="l">Below peak now</span>
-            <span class="v" id="paperCurDd">—</span></div>
+            <span class="v" id="paperCurDd">--</span></div>
           <div class="stat-row"><span class="l">Longest losing run</span>
-            <span class="v" id="paperStreak">—</span></div>
+            <span class="v" id="paperStreak">--</span></div>
         </div>
       </div>
 
@@ -154,12 +154,12 @@
     <div class="grid">
       <!-- Hero PnL Card -->
       <div class="card hero-pnl">
-        <div class="card-label">Total P&amp;L · Today</div>
+        <div class="card-label">Total P&amp;L - Today</div>
         <div class="value-row">
           <div class="hero-value" id="dailyPnl">+$0.00</div>
-          <div class="hero-delta" id="pnlDelta">▲ 0.0%</div>
+          <div class="hero-delta" id="pnlDelta">Up 0.0%</div>
         </div>
-        <div class="hero-sub" id="balanceSub">Balance — · Loading</div>
+        <div class="hero-sub" id="balanceSub">Balance -- - Loading</div>
         <div class="split-row">
           <div class="split-item">
             <span class="l">Realized</span>
@@ -184,20 +184,20 @@
             <div class="stat-row"><span class="l">Win rate</span><span class="v" id="winRateVal">0.0%</span></div>
             <div class="bar"><div class="bar-fill" id="winRateBar" style="width:0%"></div></div>
           </div>
-          <div class="stat-row"><span class="l">Avg risk : reward</span><span class="v" id="riskRewardVal">—</span></div>
+          <div class="stat-row"><span class="l">Avg risk : reward</span><span class="v" id="riskRewardVal">--</span></div>
           <div class="stat-row"><span class="l">Total trades</span><span class="v" id="totalTradesVal">0</span></div>
-          <div class="stat-row"><span class="l">Daily drawdown limit</span><span class="v" id="drawdownLimitVal">— <span style="color:var(--text-muted)">max</span></span></div>
+          <div class="stat-row"><span class="l">Daily drawdown limit</span><span class="v" id="drawdownLimitVal">-- <span style="color:var(--text-muted)">max</span></span></div>
         </div>
       </div>
     </div>
 
     <!-- Open Positions (visible only when positions exist) -->
     <div class="card table-card" id="openPositionsCard" style="display:none;">
-      <div class="card-label">Open positions · Live</div>
+      <div class="card-label">Open positions - Live</div>
       <div class="table-container">
         <table>
           <thead>
-            <tr><th>Pair</th><th>uP&amp;L</th><th>Entry</th><th>Now</th><th>SL → TP progress</th><th>Age</th></tr>
+            <tr><th>Pair</th><th>uP&amp;L</th><th>Entry</th><th>Now</th><th>SL -> TP progress</th><th>Age</th></tr>
           </thead>
           <tbody id="openPositionRows"></tbody>
         </table>
@@ -223,7 +223,7 @@
 
     <!-- Recent Trades Table Card -->
     <div class="card table-card">
-      <div class="card-label">Recent trades · Today</div>
+      <div class="card-label">Recent trades - Today</div>
       <div class="table-container">
         <table>
           <thead>
@@ -237,11 +237,11 @@
     <!-- Pair Breakdown -->
     <div class="grid" style="margin-bottom:16px;">
       <div class="card">
-        <div class="card-label">Best pairs · All time</div>
+        <div class="card-label">Best pairs - All time</div>
         <div class="stat-list" id="bestPairs"><div class="stat-row"><span class="l">No data yet</span></div></div>
       </div>
       <div class="card">
-        <div class="card-label">Worst pairs · All time</div>
+        <div class="card-label">Worst pairs - All time</div>
         <div class="stat-list" id="worstPairs"><div class="stat-row"><span class="l">No data yet</span></div></div>
       </div>
     </div>
@@ -252,7 +252,7 @@
         <div class="toggle" id="trailingToggle" role="switch" aria-checked="true" tabindex="0"></div>
         <div class="controls-copy">
           <div class="t">Trailing stop-loss</div>
-          <div class="d" id="trailingDesc">—</div>
+          <div class="d" id="trailingDesc">--</div>
         </div>
       </div>
       <div style="display:flex; gap:10px;">
@@ -274,34 +274,34 @@
       return (v === null || v === undefined || isNaN(v)) ? null
              : Number(v).toFixed(d === undefined ? 2 : d);
     };
-    var money = function (v) { var n = num(v); return n === null ? '—' : '$' + n; };
+    var money = function (v) { var n = num(v); return n === null ? '--' : '$' + n; };
     var signed = function (v) {
-      var n = num(v); if (n === null) return '—';
+      var n = num(v); if (n === null) return '--';
       return (Number(v) >= 0 ? '+$' : '-$') + Math.abs(Number(v)).toFixed(2);
     };
     var when = function (s) {
       // DB timestamps are naive UTC; without the Z they read as local time.
-      return s ? new Date(s + 'Z').toLocaleString() : '—';
+      return s ? new Date(s + 'Z').toLocaleString() : '--';
     };
     var empty = function (cols, msg) {
       return '<tr><td colspan="' + cols + '" style="color:var(--text-muted)">' +
              msg + '</td></tr>';
     };
 
-    // Stop → entry → target as one bar, with a marker at the live price.
+    // Stop -> entry -> target as one bar, with a marker at the live price.
     // Drawn in PRICE space and always with the loss side on the left, so a
     // LONG and a SHORT read the same way round: left is losing, right is
     // winning, regardless of which direction price has to move.
     // Momentum holds to a rebalance clock and sets no stop or target, so
     // there is no range to sit inside. Draw PnL against a fixed ±10% scale
-    // instead, zero in the middle — the same left-is-losing reading.
+    // instead, zero in the middle -- the same left-is-losing reading.
     function pnlBar(t) {
-      if (t.pnl_pct === null || t.pnl_pct === undefined) return '—';
+      if (t.pnl_pct === null || t.pnl_pct === undefined) return '--';
       var SCALE = 10;
       var v = Math.max(-SCALE, Math.min(SCALE, Number(t.pnl_pct)));
       var pos = (v + SCALE) / (2 * SCALE);          // 0..1, 0.5 = breakeven
       var win = v >= 0;
-      return '<div class="pbar" title="' + t.pnl_pct + '% · scale ±' + SCALE + '%">' +
+      return '<div class="pbar" title="' + t.pnl_pct + '% - scale ±' + SCALE + '%">' +
                '<div class="pbar-loss" style="width:50%"></div>' +
                '<div class="pbar-gain" style="left:50%;right:0"></div>' +
                '<div class="pbar-entry" style="left:50%"></div>' +
@@ -316,12 +316,12 @@
       // No bracket: this is a clock-based strategy, so show PnL instead of
       // progress toward a target that does not exist.
       if (!t.stop || !t.target) return pnlBar(t);
-      if (!t.price) return '—';
+      if (!t.price) return '--';
       var stop = Number(t.stop), tgt = Number(t.target),
           entry = Number(t.entry), now = Number(t.price);
       var span = Math.abs(tgt - stop);
-      if (!span) return '—';
-      // distance from the stop, as a fraction of the whole stop→target range
+      if (!span) return '--';
+      // distance from the stop, as a fraction of the whole stop->target range
       var pos = Math.abs(now - stop) / span;
       var ent = Math.abs(entry - stop) / span;
       // price beyond either end just pins to that end
@@ -329,8 +329,8 @@
       ent = Math.max(0, Math.min(1, ent));
       var winning = (t.pnl || 0) >= 0;
       return '<div class="pbar" title="stop ' + stop.toPrecision(6) +
-             ' · entry ' + entry.toPrecision(6) +
-             ' · target ' + tgt.toPrecision(6) + '">' +
+             ' - entry ' + entry.toPrecision(6) +
+             ' - target ' + tgt.toPrecision(6) + '">' +
                '<div class="pbar-loss" style="width:' + (ent * 100) + '%"></div>' +
                '<div class="pbar-gain" style="left:' + (ent * 100) +
                  '%;right:0"></div>' +
@@ -424,13 +424,13 @@
           todayEl.className = 'hero-value ' + (p.today_pnl >= 0 ? 'pos' : 'neg');
 
           var pctEl = document.getElementById('paperTotalPct');
-          pctEl.textContent = (p.pnl_pct >= 0 ? '▲ ' : '▼ ') +
+          pctEl.textContent = (p.pnl_pct >= 0 ? 'Up ' : 'Down ') +
                               Math.abs(p.pnl_pct).toFixed(2) + '%';
           pctEl.className = 'hero-delta ' + (p.pnl_pct >= 0 ? 'pos' : 'neg');
 
           document.getElementById('paperEquitySub').textContent =
             'Simulated balance ' + money(p.equity_live !== undefined ? p.equity_live : p.equity) +
-            ' · not real funds';
+            ' - not real funds';
           var pnlEl = document.getElementById('paperPnl');
           pnlEl.textContent = signed(p.pnl);
           pnlEl.className = 'v ' + (p.pnl >= 0 ? 'pos' : 'neg');
@@ -442,34 +442,34 @@
             p.open.length + ' / ' + (p.max_open || 3);
 
           document.getElementById('paperWin').textContent =
-            p.win_rate === null ? '—' : p.win_rate.toFixed(1) + '%';
+            p.win_rate === null ? '--' : p.win_rate.toFixed(1) + '%';
           document.getElementById('paperWinBar').style.width =
             (p.win_rate || 0) + '%';
           document.getElementById('paperClosed').textContent = p.closed;
           document.getElementById('paperWins').textContent = p.wins;
 
           document.getElementById('paperMaxDd').textContent =
-            p.closed ? '-' + (p.max_drawdown || 0).toFixed(2) + '%' : '—';
+            p.closed ? '-' + (p.max_drawdown || 0).toFixed(2) + '%' : '--';
           var cd = document.getElementById('paperCurDd');
           cd.textContent = p.closed
             ? ((p.current_drawdown || 0) === 0 ? 'at peak'
-               : '-' + p.current_drawdown.toFixed(2) + '%') : '—';
+               : '-' + p.current_drawdown.toFixed(2) + '%') : '--';
           cd.className = 'v ' + ((p.current_drawdown || 0) === 0 ? 'pos' : 'neg');
           document.getElementById('paperStreak').textContent =
-            p.closed ? (p.worst_losing_streak || 0) + ' in a row' : '—';
+            p.closed ? (p.worst_losing_streak || 0) + ' in a row' : '--';
 
           drawCurve(p);
 
           var ob = document.getElementById('paperOpenRows');
           ob.innerHTML = p.open.length ? '' :
-            empty(6, 'No open positions — waiting for price to reach a zone.');
+            empty(6, 'No open positions -- waiting for price to reach a zone.');
           p.open.forEach(function (t) {
             var tr = document.createElement('tr');
             var has = t.pnl !== null && t.pnl !== undefined;
             var run = has
               ? '<span class="' + (t.pnl >= 0 ? 'pos' : 'neg') + '">' + signed(t.pnl) +
                 ' (' + (t.pnl_pct >= 0 ? '+' : '') + t.pnl_pct + '%)</span>'
-              : '—';
+              : '--';
             // Price is already through the bracket: the exit is decided, it
             // is only waiting for the candle to close. Say so, rather than
             // letting the figure drift with a price this trade cannot reach.
@@ -479,7 +479,7 @@
             }
             ob.appendChild(tr);
             // data-label drives the stacked mobile layout in style.css
-            // The colour classes are defined as `td .pos` — a DESCENDANT rule —
+            // The colour classes are defined as `td .pos` -- a DESCENDANT rule --
             // so they must sit on an element inside the cell. Putting them on
             // the <td> itself matches nothing and the value renders plain.
             tr.innerHTML =
@@ -489,7 +489,7 @@
               '<td data-label="Progress">' + bar(t) + '</td>' +
               '<td data-label="Running P&L">' + run + '</td>' +
               '<td data-label="Now">' +
-                (t.price ? Number(t.price).toPrecision(6) : '—') + '</td>' +
+                (t.price ? Number(t.price).toPrecision(6) : '--') + '</td>' +
               '<td data-label="Opened">' + when(t.entry_time) + '</td>';
           });
 
@@ -502,7 +502,7 @@
             var cls = win ? 'pos' : 'neg';
             tr.className = win ? 'win' : 'loss';
             var hasR = t.r_multiple !== null && t.r_multiple !== undefined;
-            // Reason carries the outcome too — a stop and a target should be
+            // Reason carries the outcome too -- a stop and a target should be
             // readable without stopping to parse the number next to them.
             var reasonCls = /stop/i.test(t.exit_reason || '') ? 'neg'
                           : /profit|target/i.test(t.exit_reason || '') ? 'pos' : '';
@@ -512,14 +512,14 @@
                 (t.side === 'LONG' ? 'pos' : 'neg') + '">' + t.side + '</span></td>' +
               '<td data-label="Entry">' + Number(t.entry_price).toPrecision(6) + '</td>' +
               '<td data-label="Exit">' +
-                (t.exit_price ? Number(t.exit_price).toPrecision(6) : '—') + '</td>' +
+                (t.exit_price ? Number(t.exit_price).toPrecision(6) : '--') + '</td>' +
               '<td data-label="Result"><span class="' + cls + '" ' +
                 'style="font-weight:600">' + signed(t.pnl) + '</span></td>' +
               '<td data-label="R"><span class="' + (hasR ? cls : '') + '">' +
-                (hasR ? (t.r_multiple > 0 ? '+' : '') + t.r_multiple : '—') +
+                (hasR ? (t.r_multiple > 0 ? '+' : '') + t.r_multiple : '--') +
                 '</span></td>' +
               '<td data-label="Reason"><span class="' + reasonCls + '">' +
-                (t.exit_reason || '—') + '</span></td>' +
+                (t.exit_reason || '--') + '</span></td>' +
               '<td data-label="Closed">' + when(t.exit_time) + '</td>';
             hb.appendChild(tr);
           });

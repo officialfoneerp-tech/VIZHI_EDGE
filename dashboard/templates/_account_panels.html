@@ -1,5 +1,5 @@
 {# Per-user account settings: risk limits, Telegram alerts, password.
-   Lives here rather than on /mybot so that page stays a single job —
+   Lives here rather than on /mybot so that page stays a single job --
    pick a mode, connect a key if you need one, start the bot. Shared as an
    include so the markup and its script can never drift between pages. #}
 
@@ -58,7 +58,7 @@
 
 <div class="panel" id="panelRisk">
   <div class="panel-head">
-    <span class="pnum">⚖️</span>
+    <span class="pnum">RISK</span>
     <div>
       <h2>Your risk limits</h2>
       <p>These apply to your account only. You can change them any time.</p>
@@ -87,7 +87,7 @@
 
 <div class="panel" id="panelTg">
   <div class="panel-head">
-    <span class="pnum" id="tgNum">📲</span>
+    <span class="pnum" id="tgNum">TG</span>
     <div>
       <h2>Trade alerts on Telegram</h2>
       <p>Get a message the moment one of your trades opens or closes.</p>
@@ -98,16 +98,16 @@
   <div id="tgUnlinked">
     <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;line-height:1.6;">
       Press the button, then send the code it gives you to
-      <b id="tgBot">@keetech_bot</b> on Telegram. Only your own trades are sent —
+      <b id="tgBot">@keetech_bot</b> on Telegram. Only your own trades are sent --
       never anyone else's.
     </p>
     <div id="tgCodeBox" style="display:none;" class="ipnote">
       <div class="ipnote-l">Send this to the bot</div>
       <div class="ipnote-r">
-        <code id="tgCode">—</code>
+        <code id="tgCode">--</code>
         <button class="copy-ip" onclick="copyCode(this)">Copy</button>
       </div>
-      <p>Open Telegram → search <b id="tgBot2">@keetech_bot</b> → send the code.
+      <p>Open Telegram -> search <b id="tgBot2">@keetech_bot</b> -> send the code.
          It works once and expires when used.</p>
     </div>
     <button class="btn" id="tgBtn" onclick="getCode()">Get my link code</button>
@@ -127,7 +127,7 @@
 
 <div class="panel">
   <div class="panel-head">
-    <span class="pnum">🔒</span>
+    <span class="pnum">LOCK</span>
     <div>
       <h2>Change your password</h2>
       <p>Signed in as {{ user.email }}</p>
@@ -199,7 +199,7 @@
 
   window.getCode = async function () {
     var btn = document.getElementById('tgBtn');
-    btn.disabled = true; btn.textContent = 'Creating…';
+    btn.disabled = true; btn.textContent = 'Creating...';
     var d = await post('/api/telegram', {action: 'code'});
     btn.disabled = false; btn.textContent = 'Get a new code';
     if (d.success) {

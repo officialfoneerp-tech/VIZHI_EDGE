@@ -3,7 +3,9 @@
 {% set active_page = "billing" %}
 {% set show_controls = False %}
 
-{% block title %}Billing — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Billing -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block page_class %}page-billing{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -60,6 +62,13 @@
 
 {% block content %}
 
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Subscription</div>
+        <h2>Billing</h2>
+      </div>
+    </div>
+
     {% if subscription %}
     <div class="sub-status">
       <div>
@@ -90,13 +99,13 @@
       <div class="plan {{ 'featured' if key == 'yearly' else '' }}">
         <div class="pname">{{ p.label }}</div>
         <div class="price">${{ p.price }}</div>
-        <div class="per">per month · cancel anytime</div>
+        <div class="per">per month - cancel anytime</div>
         <ul>
-          <li><span class="tick">✓</span><span>Automated trading on <b>your own</b> Binance account</span></li>
-          <li><span class="tick">✓</span><span>Backtest-validated strategy</span></li>
-          <li><span class="tick">✓</span><span>Live dashboard, reports and trade history</span></li>
-          <li><span class="tick">✓</span><span>Risk limits, stop-loss and daily loss caps</span></li>
-          {% if key == 'yearly' %}<li><span class="tick">✓</span><span>Priority support</span></li>{% endif %}
+          <li><span class="tick">OK</span><span>Automated trading on <b>your own</b> Binance account</span></li>
+          <li><span class="tick">OK</span><span>Backtest-validated strategy</span></li>
+          <li><span class="tick">OK</span><span>Live dashboard, reports and trade history</span></li>
+          <li><span class="tick">OK</span><span>Risk limits, stop-loss and daily loss caps</span></li>
+          {% if key == 'yearly' %}<li><span class="tick">OK</span><span>Priority support</span></li>{% endif %}
         </ul>
       </div>
       {% endfor %}
@@ -117,7 +126,7 @@
       <div class="card-label">How to pay</div>
       <p class="pay-lead">
         Payment is by Binance transfer. Send <b>${{ payment.amount_usd or 20 }} in USDT</b>,
-        then send us the transaction ID — your subscription is activated the same day.
+        then send us the transaction ID -- your subscription is activated the same day.
       </p>
 
       <div class="pay-detail">
@@ -192,7 +201,7 @@ async function redeem() {
   const el = document.getElementById('redeemMsg');
   const code = input.value.trim();
   if (!code) { el.textContent = 'Enter a code.'; el.className = 'msg err'; return; }
-  btn.disabled = true; btn.textContent = 'Checking…';
+  btn.disabled = true; btn.textContent = 'Checking...';
   const r = await fetch('/api/redeem', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({code: code})
@@ -200,7 +209,7 @@ async function redeem() {
   const d = await r.json().catch(() => ({}));
   btn.disabled = false; btn.textContent = 'Redeem';
   if (d.success) {
-    el.textContent = d.code + ' applied — ' + d.days + ' days added to your subscription.';
+    el.textContent = d.code + ' applied -- ' + d.days + ' days added to your subscription.';
     el.className = 'msg ok';
     input.value = '';
     setTimeout(() => location.reload(), 1400);

@@ -3,7 +3,9 @@
 {% set active_page = "lab" %}
 {% set show_controls = False %}
 
-{% block title %}Strategy Lab — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Strategy Lab -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+
+{% block page_class %}page-lab{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -60,7 +62,12 @@
 
 {% block content %}
 <div class="container">
-  <h2 style="margin-bottom:6px">Strategy Lab</h2>
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Research</div>
+      <h2>Strategy Lab</h2>
+    </div>
+  </div>
   <div class="lab-note">
     <b>Paper tracks trade simulated money.</b> They exist to test a strategy
     forward on live prices without risking anything, and their equity is a

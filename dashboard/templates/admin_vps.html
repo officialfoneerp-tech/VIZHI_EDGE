@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin — {{ branding.site_name }}</title>
+  <title>Admin -- {{ branding.site_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -66,18 +66,18 @@
               <td class="email-cell" data-label="User">
                 <b>{{ u.name or u.email.split('@')[0] }}</b>
                 <!--email_off--><span>{{ u.email }}</span><!--/email_off-->
-                {% if u.role == 'admin' %}<span>· admin</span>{% endif %}
+                {% if u.role == 'admin' %}<span>- admin</span>{% endif %}
               </td>
               <td data-label="Plan">
                 {% if u.sub_active %}<span class="pill on">{{ u.plan }}</span>
                 {% else %}<span class="pill off">none</span>{% endif %}
               </td>
               <td data-label="Expires" class="mono">
-                {% if u.sub_active %}{{ u.days_left }}d{% else %}—{% endif %}
+                {% if u.sub_active %}{{ u.days_left }}d{% else %}--{% endif %}
               </td>
               <td data-label="API">
                 {% if u.api_connected %}<span class="pill on">linked</span>
-                {% else %}<span class="pill neutral">—</span>{% endif %}
+                {% else %}<span class="pill neutral">--</span>{% endif %}
               </td>
               <td data-label="Bot">
                 {% if u.status != 'active' %}<span class="pill off">suspended</span>
@@ -96,9 +96,9 @@
               <td data-label="Actions">
                 <div class="act-row">
                   <button class="act" onclick="grant({{ u.id }},'monthly')">+1 mo</button>
-                  <button class="act" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}')">ðŸŽ Gift</button>
+                  <button class="act" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}')">Gift</button>
                   {% if u.sub_active %}<button class="act danger" onclick="revoke({{ u.id }})">Revoke</button>{% endif %}
-                  <button class="act" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}')">🔑 Reset</button>
+                  <button class="act" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}')">Reset</button>
                   {% if u.id != user.id %}
                     {% if u.status == 'active' %}
                       <button class="act danger" onclick="setStatus({{ u.id }},'suspended')">Suspend</button>
@@ -160,15 +160,15 @@
             <tr>
               <td data-label="Code"><b class="mono">{{ c.code }}</b></td>
               <td data-label="Grants" class="mono">{{ c.value|int }} days</td>
-              <td data-label="Used" class="mono">{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% else %} / âˆž{% endif %}</td>
-              <td data-label="Expires" class="mono">{{ c.expires_at.strftime('%d %b %Y') if c.expires_at else '—' }}</td>
+              <td data-label="Used" class="mono">{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% else %} / unlimited{% endif %}</td>
+              <td data-label="Expires" class="mono">{{ c.expires_at.strftime('%d %b %Y') if c.expires_at else '--' }}</td>
               <td data-label="Status">
                 {% if c.usable %}<span class="pill on">live</span>
                 {% elif c.expired %}<span class="pill off">expired</span>
                 {% elif c.exhausted %}<span class="pill warn">used up</span>
                 {% else %}<span class="pill neutral">paused</span>{% endif %}
               </td>
-              <td data-label="Note" style="font-size:12px;color:var(--text-muted);">{{ c.notes or '—' }}</td>
+              <td data-label="Note" style="font-size:12px;color:var(--text-muted);">{{ c.notes or '--' }}</td>
               <td data-label="Actions">
                 <div class="act-row">
                   <button class="act" onclick="toggleCoupon({{ c.id }}, {{ 'false' if c.active else 'true' }})">
@@ -197,7 +197,7 @@
             <tr>
               <td data-label="User"><!--email_off--><span class="mono">{{ r.email }}</span><!--/email_off--></td>
               <td data-label="Days" class="mono">+{{ r.granted_days }}</td>
-              <td data-label="When" class="mono">{{ r.redeemed_at.strftime('%d %b %H:%M') if r.redeemed_at else '—' }}</td>
+              <td data-label="When" class="mono">{{ r.redeemed_at.strftime('%d %b %H:%M') if r.redeemed_at else '--' }}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -228,7 +228,7 @@
       </div>
     </div>
 
-    <footer>{{ branding.site_name }} · Admin</footer>
+    <footer>{{ branding.site_name }} - Admin</footer>
   </div>
 
   <script>
@@ -267,7 +267,7 @@
       });
       const d = await r.json().catch(() => ({}));
       if (!d.success) { alert(d.error || 'Reset failed.'); return; }
-      // Shown once, here only — it is not stored anywhere in readable form
+      // Shown once, here only -- it is not stored anywhere in readable form
       window.prompt('Send this to ' + d.email +
                     ' and ask them to change it after signing in:', d.password);
     }

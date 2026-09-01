@@ -1,7 +1,7 @@
 let currentState = 'paused';
 let chartInstance = null;
 
-// Server stores UTC timestamps without a timezone suffix — force UTC parse
+// Server stores UTC timestamps without a timezone suffix -- force UTC parse
 function parseUTC(s) {
   if (!s) return null;
   if (!s.endsWith('Z') && !s.includes('+')) s += 'Z';
@@ -9,7 +9,7 @@ function parseUTC(s) {
 }
 
 function fmtDuration(ms) {
-  if (ms == null || isNaN(ms) || ms < 0) return '—';
+  if (ms == null || isNaN(ms) || ms < 0) return '--';
   const m = Math.floor(ms / 60000);
   if (m < 60) return `${m}m`;
   const h = Math.floor(m / 60);
@@ -31,7 +31,7 @@ function showToast(msg, kind) {
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 4200);
 }
 
-// LIVE ticker — real prices from Binance Futures public API (was hardcoded demo data)
+// LIVE ticker -- real prices from Binance Futures public API (was hardcoded demo data)
 const TICKER_PAIRS = ['BTC/USDT','ETH/USDT','SOL/USDT','BNB/USDT','XRP/USDT','ADA/USDT','DOGE/USDT','AVAX/USDT'];
 
 async function initTickerTape() {
@@ -79,7 +79,7 @@ async function fetchStatus() {
     const trailEl = document.getElementById('trailingDesc');
     if (trailEl) {
       trailEl.textContent = data.use_trailing_stop
-        ? `Enabled · trails ${data.trailing_stop_distance_atr}× ATR behind price`
+        ? `Enabled - trails ${data.trailing_stop_distance_atr}x ATR behind price`
         : 'Disabled';
     }
     window.slAtrMult = data.stop_loss_atr_multiplier || 1.5;
@@ -88,11 +88,11 @@ async function fetchStatus() {
     const hbEls = [document.getElementById('hbDot'), document.getElementById('hbDotM')];
     const scanEls = [document.getElementById('lastScanText'), document.getElementById('lastScanTextM')];
     const lc = parseUTC(data.last_cycle);
-    let scanLabel = 'Scan —', hbClass = 'hb-dot';
+    let scanLabel = 'Scan --', hbClass = 'hb-dot';
     if (lc) {
       const ageS = Math.max(0, Math.round((Date.now() - lc.getTime()) / 1000));
       scanLabel = ageS < 60 ? `Scan ${ageS}s ago` : `Scan ${Math.floor(ageS/60)}m ago`;
-      if (ageS > 180) { hbClass = 'hb-dot stale'; scanLabel += ' ⚠'; }
+      if (ageS > 180) { hbClass = 'hb-dot stale'; scanLabel += ' !'; }
     }
     hbEls.forEach(el => { if (el) el.className = hbClass; });
     scanEls.forEach(el => { if (el) el.textContent = scanLabel; });
@@ -116,10 +116,14 @@ async function fetchStatus() {
     if (statusText) statusText.textContent = label;
     if (statusTextM) statusTextM.textContent = label;
     if (pauseBtn) {
-      pauseBtn.textContent = running ? '⏸ Pause' : '▶ Resume';
+      pauseBtn.textContent = running ? 'Pause' : 'Resume';
       pauseBtn.className = 'btn btn-ghost';
     }
-    if (pauseBtnM) pauseBtnM.innerHTML = running ? '<span>⏸</span> Pause bot' : '<span>▶</span> Resume bot';
+    if (pauseBtnM) {
+      pauseBtnM.innerHTML = running
+        ? '<span class="nav-ico nav-ico-pause"></span> Pause bot'
+        : '<span class="nav-ico nav-ico-play"></span> Resume bot';
+    }
 
     const pnlEl = document.getElementById('dailyPnl');
     const pnlDelta = document.getElementById('pnlDelta');
@@ -138,19 +142,19 @@ async function fetchStatus() {
       if (!balData.success) {
         if (balanceSub) {
           balanceSub.textContent = balData.connected === false
-            ? 'No exchange connected — set it up in My Bot'
-            : 'Balance unavailable — check your API key in My Bot';
+            ? 'No exchange connected -- set it up in My Bot'
+            : 'Balance unavailable -- check your API key in My Bot';
         }
       } else {
         const bal = parseFloat(balData.balance);
         if (balanceSub) {
-          balanceSub.textContent = `Balance $${bal.toFixed(2)} · Auto-updating`;
+          balanceSub.textContent = `Balance $${bal.toFixed(2)} - Auto-updating`;
         }
         // PnL % against the REAL wallet balance (was hardcoded $10,000 demo)
         const startOfDay = bal - pnl;
         if (pnlDelta && startOfDay > 0) {
           const deltaPct = (pnl / startOfDay * 100).toFixed(1);
-          pnlDelta.textContent = (pnl >= 0 ? '▲ ' : '▼ ') + Math.abs(deltaPct) + '%';
+          pnlDelta.textContent = (pnl >= 0 ? 'Up ' : 'Down ') + Math.abs(deltaPct) + '%';
           pnlDelta.className = `hero-delta ${pnl >= 0 ? 'pos' : 'neg'}`;
         }
       }
@@ -230,13 +234,13 @@ async function fetchTrades() {
         const pnlVal = t.pnl !== null && t.pnl !== undefined ? t.pnl : 0;
         const pnlStr = t.pnl !== null && t.pnl !== undefined
           ? (pnlVal >= 0 ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2)
-          : '—';
+          : '--';
         const pnlClass = t.pnl !== null && t.pnl !== undefined ? (pnlVal >= 0 ? 'pos' : 'neg') : '';
-        const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '—';
+        const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '--';
         const sideLower = (t.side || 'LONG').toLowerCase();
 
-        // R multiple: PnL vs the dollar risk taken at entry (entry_atr × SL mult × size)
-        let rStr = '—';
+        // R multiple: PnL vs the dollar risk taken at entry (entry_atr x SL mult x size)
+        let rStr = '--';
         if (t.entry_atr && t.amount) {
           const riskDollars = t.entry_atr * (window.slAtrMult || 1.5) * t.amount;
           if (riskDollars > 0) {
@@ -246,8 +250,8 @@ async function fetchTrades() {
         }
 
         const et = parseUTC(t.entry_time), xt = parseUTC(t.exit_time);
-        const durStr = (et && xt) ? fmtDuration(xt - et) : '—';
-        const reason = t.exit_reason || '—';
+        const durStr = (et && xt) ? fmtDuration(xt - et) : '--';
+        const reason = t.exit_reason || '--';
         const reasonClass = /profit|trailing/i.test(reason) ? 'win' : (/stop/i.test(reason) ? 'lose' : '');
 
         tr.innerHTML = `
@@ -279,14 +283,14 @@ function renderOpenPositions(openTrades) {
   tbody.innerHTML = '';
   openTrades.forEach(t => {
     const tr = document.createElement('tr');
-    const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '—';
+    const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '--';
     const pnlVal = t.pnl || 0;
     const pnlStr = (pnlVal >= 0 ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2);
     const sideLower = (t.side || 'LONG').toLowerCase();
     const age = fmtDuration(Date.now() - (parseUTC(t.entry_time)?.getTime() || Date.now()));
 
     // Where is price between SL and TP? (0% = at stop, 100% = at target)
-    let progHTML = '—';
+    let progHTML = '--';
     if (t.stop_loss && t.take_profit && t.current_price) {
       const sl = t.stop_loss, tp = t.take_profit, now = t.current_price, entry = t.entry_price;
       const span = t.side === 'LONG' ? (tp - sl) : (sl - tp);
@@ -295,7 +299,7 @@ function renderOpenPositions(openTrades) {
       if (span > 0) {
         const pct = Math.max(0, Math.min(100, pos / span * 100));
         const ePct = Math.max(0, Math.min(100, entryPos / span * 100));
-        progHTML = `<div class="sl-tp-bar" title="SL ${fmtP(sl)} → TP ${fmtP(tp)}">
+        progHTML = `<div class="sl-tp-bar" title="SL ${fmtP(sl)} -> TP ${fmtP(tp)}">
           <div class="sl-tp-fill ${pnlVal >= 0 ? '' : 'neg'}" style="width:${pct.toFixed(1)}%"></div>
           <div class="sl-tp-entry" style="left:${ePct.toFixed(1)}%"></div>
         </div>`;
@@ -307,7 +311,7 @@ function renderOpenPositions(openTrades) {
       <td data-label="Unrealized P&L" class="pnl-cell ${pnlVal >= 0 ? 'pos' : 'neg'}">${pnlStr}</td>
       <td data-label="Entry">${fmtP(t.entry_price)}</td>
       <td data-label="Now">${fmtP(t.current_price)}</td>
-      <td data-label="SL → TP" style="min-width:140px;">${progHTML}</td>
+      <td data-label="SL -> TP" style="min-width:140px;">${progHTML}</td>
       <td data-label="Age">${age}</td>
     `;
     tbody.appendChild(tr);
@@ -328,8 +332,8 @@ async function fetchWeekStrip() {
       const up = d.daily_pnl >= 0;
       const dt = new Date(d.date + 'T00:00:00Z');
       const label = dt.toLocaleDateString(undefined, {weekday: 'short', timeZone: 'UTC'});
-      return `<div class="ws-day" title="${d.date}: ${up ? '+' : ''}$${d.daily_pnl} · ${d.wins}W/${d.losses}L (${d.win_rate}%)">
-        <div class="ws-val ${up ? 'pos' : 'neg'}">${up ? '+' : '−'}$${Math.abs(d.daily_pnl).toFixed(2)}</div>
+      return `<div class="ws-day" title="${d.date}: ${up ? '+' : ''}$${d.daily_pnl} - ${d.wins}W/${d.losses}L (${d.win_rate}%)">
+        <div class="ws-val ${up ? 'pos' : 'neg'}">${up ? '+' : '-'}$${Math.abs(d.daily_pnl).toFixed(2)}</div>
         <div class="ws-bar ${up ? 'up' : 'down'}" style="height:${h.toFixed(0)}px"></div>
         <div class="ws-label">${label}</div>
       </div>`;
@@ -344,7 +348,7 @@ async function fetchPairBreakdown() {
     const best = document.getElementById('bestPairs');
     const worst = document.getElementById('worstPairs');
     if (!best || !worst || !pairs.length) return;
-    const row = (p) => `<div class="stat-row"><span class="l">${p.pair} <span style="color:var(--text-faint)">×${p.trades}</span></span>
+    const row = (p) => `<div class="stat-row"><span class="l">${p.pair} <span style="color:var(--text-faint)">x${p.trades}</span></span>
       <span class="v ${p.total_pnl >= 0 ? 'pos' : 'neg'}">${p.total_pnl >= 0 ? '+' : '-'}$${Math.abs(p.total_pnl).toFixed(2)}</span></div>`;
     best.innerHTML = pairs.filter(p => p.total_pnl > 0).slice(0, 4).map(row).join('') || '<div class="stat-row"><span class="l">No winners yet</span></div>';
     worst.innerHTML = pairs.filter(p => p.total_pnl < 0).slice(-4).reverse().map(row).join('') || '<div class="stat-row"><span class="l">No losers 🎉</span></div>';
