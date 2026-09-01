@@ -6,39 +6,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - Cool Blue & Green */
-  --void: #060b14;
-  --surface: #0b1325;
-  --surface-raised: #111a30;
-  --surface-hover: #172440;
-  --border: rgba(61, 139, 255, 0.15);
-  --border-soft: rgba(61, 139, 255, 0.08);
+  /* Foundation - Soothing Cool Tone */
+  --void: #0b0f16;
+  --surface: #121822;
+  --surface-raised: #18202d;
+  --surface-hover: #1e293b;
+  --border: #2c3b52;
+  --border-soft: #1e293b;
 
   /* Typography */
-  --text-primary: #e6f0ff;
-  --text-secondary: #99c2ff;
-  --text-muted: #6699ff;
-  --text-faint: #3377ff;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-faint: #475569;
 
   /* Semantic - profit/loss */
-  --profit: #00e676;
-  --profit-dim: rgba(0, 230, 118, 0.12);
-  --profit-glow: rgba(0, 230, 118, 0.25);
-  --loss: #ff4d6d;
-  --loss-dim: rgba(255, 77, 109, 0.12);
-  --loss-glow: rgba(255, 77, 109, 0.25);
+  --profit: #34d399; /* Soft Mint Green */
+  --profit-dim: rgba(52, 211, 153, 0.12);
+  --profit-glow: rgba(52, 211, 153, 0.20);
+  --loss: #fb7185; /* Soft Rose Red */
+  --loss-dim: rgba(251, 113, 133, 0.12);
+  --loss-glow: rgba(251, 113, 133, 0.20);
 
-  /* Brand - accent (Pure Blue) */
-  --accent: #3d8bff;
-  --accent-hover: #66a3ff;
-  --accent-dim: rgba(61, 139, 255, 0.12);
-  --accent-glow: rgba(61, 139, 255, 0.25);
+  /* Brand - accent (Soft Sky Blue) */
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-dim: rgba(96, 165, 250, 0.12);
+  --accent-glow: rgba(96, 165, 250, 0.20);
 
   /* Utility */
-  --amber: #f9c74f;
-  --amber-dim: rgba(249, 199, 79, 0.12);
-  --blue: #00f5d4;
-  --blue-dim: rgba(0, 245, 212, 0.12);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251, 191, 36, 0.12);
+  --blue: #38bdf8;
+  --blue-dim: rgba(56, 189, 248, 0.12);
 
   /* Typography */
   --font-display: 'Inter', -apple-system, sans-serif;
@@ -49,7 +49,7 @@
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 30px rgba(61, 139, 255, 0.15);
+  --shadow-glow: 0 0 30px rgba(96, 165, 250, 0.12);
 }
 
 /* ===== Reset & Base ===== */
@@ -2227,10 +2227,7 @@ footer.global-footer {
 
 
 
-/* Sticky Layout */
-body, html { height: 100vh; margin: 0; overflow: hidden; }
-.shell { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-.topbar { position: sticky; top: 0; z-index: 1000; background: var(--surface); border-bottom: 1px solid var(--border-soft); }
-main { flex: 1; overflow-y: auto; padding-bottom: 20px; }
-.global-footer { position: sticky; bottom: 0; z-index: 1000; background: var(--surface); border-top: 1px solid var(--border-soft); padding: 12px 0; }
+
+/* Sticky Header Only */
+.topbar { position: sticky; top: 0; z-index: 1000; background: var(--surface); border-bottom: 1px solid var(--border-soft); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
 
