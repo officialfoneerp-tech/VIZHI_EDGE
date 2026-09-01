@@ -66,8 +66,7 @@ html {
 
 body {
   background:
-    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(196, 97, 47, 0.04), transparent 50%),
-    linear-gradient(180deg, #13120F 0%, var(--void) 400px),
+    radial-gradient(ellipse 100% 100% at 50% -20%, rgba(0, 180, 216, 0.08), transparent 50%),
     var(--void);
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -165,7 +164,7 @@ a:hover {
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent), #D97845);
+  background: linear-gradient(135deg, var(--accent), var(--blue));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -293,8 +292,8 @@ a:hover {
 .btn-primary:hover,
 .btn-go:hover,
 .btn-full:hover {
-  background: linear-gradient(135deg, var(--accent-hover), #8B3B15);
-  border-color: #8B3B15;
+  background: linear-gradient(135deg, var(--accent-hover), var(--blue));
+  border-color: var(--blue);
   box-shadow: 0 6px 24px var(--accent-glow), var(--shadow-md);
 }
 
@@ -1000,7 +999,7 @@ tbody tr:hover {
   height: 30px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--accent), #D97845);
+  background: linear-gradient(135deg, var(--accent), var(--blue));
   color: #FFF;
   display: flex;
   align-items: center;
@@ -1221,7 +1220,7 @@ tbody tr:hover {
   height: 40px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--accent), #D97845);
+  background: linear-gradient(135deg, var(--accent), var(--blue));
   color: #FFF;
   display: flex;
   align-items: center;
@@ -1998,12 +1997,13 @@ footer.global-footer {
     display: flex;
   }
 
-  .topbar .status-cluster {
-    display: none;
+  .topbar {
+    display: none !important;
   }
 
   .mobile-status {
     display: flex;
+    margin-top: 18px;
   }
 
   .shell {

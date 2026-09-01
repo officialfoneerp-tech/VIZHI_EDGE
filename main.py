@@ -35,10 +35,16 @@ def trading_loop(config, db, exchange, notifier):
     from core.user_runtime import RuntimeRegistry
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
+    from core.supply_demand_v2 import SupplyDemandV2
     from core.smc import SMCStrategy
     from datetime import datetime, timezone as tz
     registry = RuntimeRegistry(config)
     sd = SupplyDemand(config)
+    sd_v2 = SupplyDemandV2(config)
+    # Use V2 when its config section is present
+    use_sd_v2 = bool(config.get('supply_demand_v2'))
+    if use_sd_v2:
+        logger.info("Supply & Demand V2 engine enabled")
     smc_strat = SMCStrategy(config)
 
     logger.info("Hydrating zone fills from DB...")
@@ -58,6 +64,7 @@ def trading_loop(config, db, exchange, notifier):
             zkey = zkey_raw if zkey_raw.endswith(suffix) else zkey_raw + suffix
             if '_SD_' in zkey:
                 sd._zone_fills[zkey] = count
+                sd_v2._zone_fills[zkey] = count
             elif '_SMC_' in zkey:
                 smc_strat._zone_fills[zkey] = count
     except Exception as e:
@@ -178,7 +185,7 @@ def trading_loop(config, db, exchange, notifier):
                             tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
                                     '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
                             
-                            s_inst = smc_strat if s_name == 'smc' else sd
+                            s_inst = smc_strat if s_name == 'smc' else (sd_v2 if use_sd_v2 else sd)
                             
                             # If it's an old strategy, force can_enter=False so it only manages/closes
                             # existing trades and never opens new ones.

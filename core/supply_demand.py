@@ -663,7 +663,12 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
         # Using a conservative 1x leverage estimation for margin checks
         if notional > max_margin:
             amount = max_margin / sig['entry_price']
-            
+            notional = amount * sig['entry_price']
+
+        # Re-check minimum notional after margin cap may have reduced size
+        if notional < min_notional:
+            continue
+
         if amount <= 0: continue
 
         trade = db.log_trade({
