@@ -1,0 +1,28 @@
+stages:
+  - deploy
+
+variables:
+  SERVER_USER: "ubuntu"
+  SERVER_IP: "43.134.185.193"
+  DEPLOY_DIR: "/home/ubuntu/trading-bot/"
+
+deploy_to_vps:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - eval $(ssh-agent -s)
+    # Add the SSH private key stored in GitLab CI/CD variables
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    # Disable strict host key checking to prevent interactive prompts
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+  script:
+    # Sync all files to the VPS, excluding git and CI files
+    - rsync -avz --exclude='.git' --exclude='.gitlab-ci.yml' -e "ssh" ./ $SERVER_USER@$SERVER_IP:$DEPLOY_DIR
+    # Restart the services as defined in deploy.ps1
+    - ssh $SERVER_USER@$SERVER_IP "sudo systemctl restart tradingbot signaldeck-web"
+  only:
+    - master
+    - main
