@@ -53,6 +53,8 @@ class SupplyDemand:
         self.risk_percent = float(c.get('risk_percent', 2.0))
         self.max_fills = int(c.get('max_fills_per_zone', 1))
         self.cooldown_bars = int(c.get('cooldown_bars_after_exit', 3))
+        risk_c = (config or {}).get('risk', {})
+        self.max_sl_pct = float(risk_c.get('max_stop_loss_percent', 5.0)) / 100.0
         # Trade zones only in the direction of the higher timeframe: buy
         # demand in an uptrend, sell supply in a downtrend. Backtested over
         # both windows, with an against-trend control to prove the filter
@@ -238,6 +240,9 @@ class SupplyDemand:
 
             risk = abs(limit - stop)
             if risk <= 0 or risk < limit * 2 * TAKER_FEE * 5:
+                continue
+
+            if risk / limit > self.max_sl_pct:
                 continue
 
             # The fill happens mid-bar, so the remainder of this same bar can
