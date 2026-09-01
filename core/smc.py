@@ -18,6 +18,8 @@ class SMCStrategy:
         self.trend_ema = int(c.get('trend_ema', 50))
         self.cooldown_bars = int(c.get('cooldown_bars_after_exit', 3))
         self.max_fills = int(c.get('max_fills_per_zone', 1))
+        risk_c = (config or {}).get('risk', {})
+        self.max_sl_pct = float(risk_c.get('max_stop_loss_percent', 5.0)) / 100.0
         self._zone_fills = {}
         self._cooldown = {}
         self._last_bar = {}
@@ -116,10 +118,19 @@ class SMCStrategy:
                 mid = (ztop + zbot) / 2
                 ztop, zbot = mid + min_height / 2, mid - min_height / 2
                 
-            zones.append({'top': ztop, 'bottom': zbot, 'type': kind,
-                          'broken': False, 'born': i, 'atr20': a20,
-                          'born_ts': df['timestamp'].iloc[i]})
-            last_bar[kind] = p
+            merged = False
+            for z in reversed([z for z in zones if not z['broken']]):
+                if z['type'] == kind and not z['broken'] and ztop >= z['bottom'] and zbot <= z['top']:
+                    z['top'] = max(ztop, z['top'])
+                    z['bottom'] = min(zbot, z['bottom'])
+                    merged = True
+                    break
+                    
+            if not merged:
+                zones.append({'top': ztop, 'bottom': zbot, 'type': kind,
+                              'broken': False, 'born': i, 'atr20': a20,
+                              'born_ts': df['timestamp'].iloc[i]})
+                last_bar[kind] = p
             
             unbroken = [z for z in zones if not z['broken']]
             if len(unbroken) > self.max_zones:
@@ -205,6 +216,9 @@ class SMCStrategy:
                 
             risk = abs(limit - stop)
             if risk <= 0 or risk < limit * 2 * TAKER_FEE * 5:
+                continue
+                
+            if risk / limit > self.max_sl_pct:
                 continue
                 
             return {
