@@ -55,6 +55,9 @@ class UserSettings(Base):
     # Simulate fills instead of sending orders. An unproven strategy runs here
     # first; nothing reaches Binance while this is on.
     paper_mode = Column(Boolean, default=True)
+    # V3.2.6 Operational Health State
+    health_status = Column(String(16), default='READY') # 'READY' | 'SAFE'
+    safe_mode_reason = Column(String(128), nullable=True)
     updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
 
 
@@ -93,6 +96,26 @@ class Trade(Base):
     status = Column(String(16), default='OPEN', index=True)
     entry_time = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     exit_time = Column(DateTime, nullable=True)
+    # ── V3.1 intelligence metadata ──
+    # Normalized 0-100 signal quality score. Interpretation depends on
+    # `strategy`: V2 stores trade_score (already 0-100); SMC stores
+    # confluence_score normalised to 0-100; V1 has no scoring (NULL).
+    signal_score = Column(Float, nullable=True)
+    # Human-readable explanation of why the signal was generated.
+    # Capped at 500 chars at the DB-handler boundary.
+    entry_reason = Column(String(500), nullable=True)
+    # Market regime at entry time: UP / DOWN / RANGING / NEUTRAL / BULLISH / BEARISH.
+    market_regime = Column(String(32), nullable=True)
+    # Complete, non-destructive persistence of the strategy's internal evaluation state.
+    # Used purely for analytics. Does not influence execution or risk logic.
+    signal_metadata = Column(Text, nullable=True)
+    # The stop-loss as set at entry, before trailing / breakeven moves it.
+    # Enables accurate original-risk and R-multiple calculation.
+    original_stop_loss = Column(Float, nullable=True)
+    # Trading fees for this position (entry + exit). Paper trades store the
+    # calculated fee; live trades store the actual exchange-reported fee when
+    # available, otherwise NULL. Never fabricated.
+    fees = Column(Float, nullable=True)
 
 class BotState(Base):
     __tablename__ = 'bot_state'

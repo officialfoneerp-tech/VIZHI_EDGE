@@ -62,10 +62,19 @@ class DBHandler:
                 'strategy': varchar,
                 'is_paper': boolean,
                 'entry_order_id': varchar,
+                # ── V3.1 intelligence metadata ──
+                'signal_score': 'FLOAT',
+                'entry_reason': 'VARCHAR' if is_sqlite else 'VARCHAR(500)',
+                'market_regime': 'VARCHAR' if is_sqlite else 'VARCHAR(32)',
+                'signal_metadata': 'TEXT',
+                'original_stop_loss': 'FLOAT',
+                'fees': 'FLOAT',
             },
             'user_settings': {
                 'strategy_mode': varchar,
                 'paper_mode': boolean,
+                'health_status': 'VARCHAR(16)' if not is_sqlite else 'VARCHAR',
+                'safe_mode_reason': 'VARCHAR(128)' if not is_sqlite else 'VARCHAR',
             },
         }
 
@@ -276,6 +285,8 @@ class DBHandler:
                     'daily_loss_limit_percent': s.daily_loss_limit_percent,
                     'pairs_json': s.pairs_json,
                     'strategy_mode': s.strategy_mode or '',
+                    'health_status': s.health_status or 'READY',
+                    'safe_mode_reason': s.safe_mode_reason,
                     'paper_mode': bool(s.paper_mode if s.paper_mode is not None else True)}
         finally:
             self.Session.remove()
@@ -284,7 +295,7 @@ class DBHandler:
         allowed = {'api_key_enc', 'api_secret_enc', 'api_verified', 'bot_enabled',
                    'risk_per_trade_percent', 'max_open_trades',
                    'daily_loss_limit_percent', 'pairs_json',
-                   'strategy_mode', 'paper_mode'}
+                   'strategy_mode', 'paper_mode', 'health_status', 'safe_mode_reason'}
         # Silently dropping a field here reports success for a write that never
         # happened — which is how a caller ends up believing paper mode is on
         # while the engine is still set to trade for real. Refuse instead.
@@ -303,6 +314,22 @@ class DBHandler:
             session.commit(); return True
         except Exception as e:
             session.rollback(); logger.error(f"update_user_settings failed: {e}"); return False
+        finally:
+            self.Session.remove()
+
+    def set_user_health_status(self, user_id: int, status: str, reason: str = None) -> bool:
+        session = self.get_session()
+        try:
+            s = session.query(UserSettings).filter_by(user_id=user_id).first()
+            if not s:
+                s = UserSettings(user_id=user_id)
+                session.add(s)
+            s.health_status = status
+            s.safe_mode_reason = reason
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback(); logger.error(f"set_user_health_status failed: {e}"); return False
         finally:
             self.Session.remove()
 
@@ -712,6 +739,10 @@ class DBHandler:
     def log_trade(self, trade_data: dict) -> dict:
         session = self.get_session()
         try:
+            # V3.1: cap entry_reason at the DB column width
+            _reason = trade_data.get('entry_reason')
+            if _reason:
+                _reason = str(_reason)[:500] or None
             trade = Trade(
                 user_id=trade_data.get('user_id'),
                 pair=trade_data['pair'], side=trade_data['side'], amount=trade_data['amount'],
@@ -722,7 +753,13 @@ class DBHandler:
                 zone_key=trade_data.get('zone_key'),
                 status='OPEN',
                 strategy=trade_data.get('strategy', 'mean_reversion'),
-                is_paper=bool(trade_data.get('is_paper', False))
+                is_paper=bool(trade_data.get('is_paper', False)),
+                # V3.1 intelligence metadata
+                signal_score=trade_data.get('signal_score'),
+                entry_reason=_reason,
+                market_regime=trade_data.get('market_regime'),
+                signal_metadata=trade_data.get('signal_metadata'),
+                original_stop_loss=trade_data.get('stop_loss'),  # snapshot before trailing
             )
             session.add(trade)
             session.commit()
@@ -732,12 +769,15 @@ class DBHandler:
                 'entry_price': trade.entry_price, 'stop_loss': trade.stop_loss, 'take_profit': trade.take_profit,
                 'stop_order_id': trade.stop_order_id, 'status': trade.status,
                 'strategy': trade.strategy, 'is_paper': bool(trade.is_paper),
-                'entry_time': trade.entry_time.isoformat()
+                'entry_time': trade.entry_time.isoformat(),
+                'signal_score': trade.signal_score,
+                'entry_reason': trade.entry_reason,
+                'market_regime': trade.market_regime,
             }
         except Exception as e: session.rollback(); logger.error(f"Error logging trade: {e}"); return None
         finally: self.Session.remove()
 
-    def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None) -> dict:
+    def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None, fees: float = None) -> dict:
         session = self.get_session()
         try:
             trade = session.query(Trade).filter_by(id=trade_id).first()
@@ -747,6 +787,8 @@ class DBHandler:
             trade.status = 'CLOSED'
             trade.exit_reason = reason
             trade.exit_time = datetime.now(timezone.utc)
+            if fees is not None:
+                trade.fees = fees
             session.commit()
 
             # DailyStats is the platform's real-money ledger. A paper close
@@ -841,6 +883,10 @@ class DBHandler:
         """
         session = self.get_session()
         try:
+            # V3.1: cap entry_reason at the DB column width
+            _reason = data.get('entry_reason')
+            if _reason:
+                _reason = str(_reason)[:500] or None
             t = Trade(user_id=data.get('user_id'), pair=data['pair'],
                       side=data['side'], amount=data['amount'],
                       entry_price=data['entry_price'],
@@ -850,7 +896,14 @@ class DBHandler:
                       zone_key=data.get('zone_key'),
                       strategy=data.get('strategy', 'mean_reversion'),
                       is_paper=bool(data.get('is_paper', False)),
-                      status='PENDING')
+                      status='PENDING',
+                      # V3.1 intelligence metadata
+                      signal_score=data.get('signal_score'),
+                      entry_reason=_reason,
+                      market_regime=data.get('market_regime'),
+                      signal_metadata=data.get('signal_metadata'),
+                      original_stop_loss=data.get('stop_loss'),
+                      )
             session.add(t)
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
@@ -892,6 +945,31 @@ class DBHandler:
         except Exception as e:
             session.rollback(); logger.error(f"set_entry_order_id failed: {e}")
             return False
+        finally:
+            self.Session.remove()
+
+    def update_open_amount(self, trade_id: int, new_amount: float):
+        session = self.get_session()
+        try:
+            t = session.query(Trade).filter_by(id=trade_id).first()
+            if t and t.status == 'OPEN':
+                t.amount = float(new_amount)
+                session.commit()
+        except Exception as e:
+            session.rollback(); logger.error(f"update_open_amount failed: {e}")
+        finally:
+            self.Session.remove()
+
+    def clear_bracket_ids(self, trade_id: int, clear_sl: bool, clear_tp: bool):
+        session = self.get_session()
+        try:
+            t = session.query(Trade).filter_by(id=trade_id).first()
+            if t:
+                if clear_sl: t.stop_order_id = None
+                if clear_tp: t.tp_order_id = None
+                session.commit()
+        except Exception as e:
+            session.rollback(); logger.error(f"clear_bracket_ids failed: {e}")
         finally:
             self.Session.remove()
 
