@@ -959,6 +959,12 @@ tbody tr:hover {
   padding: 4px;
   margin-left: auto;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-link {
