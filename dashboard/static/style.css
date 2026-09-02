@@ -60,6 +60,20 @@ a{color:inherit;}
   max-width:1280px;
   margin:0 auto;
   padding:20px clamp(18px, 2.5vw, 32px) 56px;
+  width:100%;
+}
+
+/* Force consistent max-width across ALL pages */
+.page-dashboard,
+.page-mybot,
+.page-settings,
+.page-reports,
+.page-billing,
+.page-admin,
+.page-lab{
+  max-width:1280px;
+  margin:0 auto;
+  width:100%;
 }
 
 .topbar{
