@@ -225,6 +225,14 @@ a:hover {
   background: var(--amber);
 }
 
+.pulse-dot.error {
+  background: var(--loss);
+}
+
+.pulse-dot.offline {
+  background: var(--text-muted);
+}
+
 .pulse-dot.running::after {
   content: '';
   position: absolute;

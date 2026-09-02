@@ -6,7 +6,7 @@
   <title>{% block title %}SignalDeck{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=8">
   <style>
     body {
         min-height: 100vh;
@@ -59,6 +59,17 @@
         <p>&copy; 2024 {{ branding.site_name | default('SignalDeck') }}. All rights reserved.</p>
         <p class="sf-meta">Version 2.4.0 &bull; Institutional Grade</p>
     </footer>
+    </div>
+
+    <!-- Global Modal Container -->
+    <div id="globalModalBackdrop" class="drawer-backdrop" style="display:none; z-index:9998;"></div>
+    <div id="globalModal" class="modal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; max-width:400px; width:90%; padding:24px;">
+        <h3 id="globalModalTitle" style="margin-bottom:12px; font-size:18px; color:var(--text-primary);">Confirm Action</h3>
+        <p id="globalModalBody" style="margin-bottom:24px; font-size:14px; color:var(--text-secondary);"></p>
+        <div style="display:flex; justify-content:flex-end; gap:12px;">
+            <button id="globalModalCancel" class="btn btn-ghost" style="border-radius:6px; min-width:80px;">Cancel</button>
+            <button id="globalModalConfirm" class="btn btn-danger" style="border-radius:6px; min-width:80px;">Confirm</button>
+        </div>
     </div>
 
     {% block scripts %}{% endblock %}

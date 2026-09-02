@@ -105,11 +105,25 @@ async function fetchStatus() {
     const statusTextM = document.getElementById('statusTextM');
     const pauseBtnM = document.getElementById('pauseBtnM');
     const running = currentState === 'running';
-    const dotClass = running ? 'pulse-dot running' : 'pulse-dot paused';
-    // "Stopped", not "paused": this reflects the user's OWN switch, and
-    // /mybot already calls that state stopped. "Paused" reads as though the
-    // platform did it, which is a different flag (platform_status).
-    const label = running ? 'Bot running' : 'Bot stopped';
+
+    let dotClass = 'pulse-dot offline';
+    let label = 'Bot offline';
+    if (currentState === 'running') {
+      dotClass = 'pulse-dot running';
+      label = 'Bot running';
+    } else if (currentState === 'paused') {
+      dotClass = 'pulse-dot paused';
+      label = 'Bot paused';
+    } else if (currentState === 'error') {
+      dotClass = 'pulse-dot error';
+      label = 'System error';
+    } else if (currentState === 'offline') {
+      dotClass = 'pulse-dot offline';
+      label = 'Bot offline';
+    } else {
+      dotClass = 'pulse-dot paused'; // fallback
+      label = 'Bot stopped';
+    }
 
     if (pulseDot) pulseDot.className = dotClass;
     if (pulseDotM) pulseDotM.className = dotClass;
@@ -168,11 +182,13 @@ async function fetchStatus() {
 }
 
 async function fetchTrades() {
+  const tbody = document.getElementById('tradeRows');
+  if (tbody && tbody.innerHTML.trim() === '') {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">Loading data...</td></tr>`;
+  }
   try {
     const response = await fetch('/api/trades');
     const trades = await response.json();
-
-    const tbody = document.getElementById('tradeRows');
 
     let pnlData = [0];
     let labels = ['Start'];
@@ -271,6 +287,13 @@ async function fetchTrades() {
 
   } catch (e) {
     console.error("Failed to fetch trades", e);
+    const tbody = document.getElementById('tradeRows');
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px;">
+        <div style="color:var(--loss); margin-bottom:8px; font-size:13px;">Unable to load trading data</div>
+        <button class="btn btn-ghost" onclick="fetchTrades()" style="font-size:12px; padding:6px 12px; border-radius:4px;">Retry</button>
+      </td></tr>`;
+    }
   }
 }
 
@@ -356,17 +379,30 @@ async function fetchPairBreakdown() {
 }
 
 function updateChart(labels, data, finalPnl) {
-  const ctx = document.getElementById('equityChart').getContext('2d');
+  const chartCanvas = document.getElementById('equityChart');
+  if (!chartCanvas) return;
+  const ctx = chartCanvas.getContext('2d');
+
+  if (!data || data.length === 0 || (data.length === 1 && data[0] === 0 && labels.length <= 1)) {
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    ctx.clearRect(0,0,chartCanvas.width,chartCanvas.height);
+    ctx.font = '13px Inter';
+    ctx.fillStyle = '#9CA3AF'; // var(--text-muted)
+    ctx.textAlign = 'center';
+    ctx.fillText('Awaiting first closed trade...', chartCanvas.width/2, chartCanvas.height/2);
+    return;
+  }
+
   const isProfitable = finalPnl >= 0;
-  const strokeColor = isProfitable ? '#2FD989' : '#FF5C6E';
+  const strokeColor = isProfitable ? '#10B981' : '#EF4444'; // Using Phase 1 Premium Colors
   
   const gradient = ctx.createLinearGradient(0, 0, 0, 220);
   if (isProfitable) {
-    gradient.addColorStop(0, 'rgba(47,217,137,0.28)');
-    gradient.addColorStop(1, 'rgba(47,217,137,0)');
+    gradient.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+    gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
   } else {
-    gradient.addColorStop(0, 'rgba(255,92,110,0.28)');
-    gradient.addColorStop(1, 'rgba(255,92,110,0)');
+    gradient.addColorStop(0, 'rgba(239, 68, 68, 0.28)');
+    gradient.addColorStop(1, 'rgba(239, 68, 68, 0)');
   }
 
   if (chartInstance) {
@@ -388,7 +424,9 @@ function updateChart(labels, data, finalPnl) {
         backgroundColor: gradient,
         borderWidth: 2,
         pointRadius: 0,
-        tension: 0.35,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: strokeColor,
+        tension: 0.4, // Smoother premium curve
         fill: true,
       }]
     },
@@ -396,18 +434,22 @@ function updateChart(labels, data, finalPnl) {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#161C29',
-          borderColor: '#232B3A',
+          backgroundColor: '#111827',
+          borderColor: '#374151',
           borderWidth: 1,
           titleFont: { family: 'JetBrains Mono', size: 11 },
-          bodyFont: { family: 'JetBrains Mono', size: 11.5 },
+          bodyFont: { family: 'JetBrains Mono', size: 12 },
           padding: 10,
           displayColors: false,
           callbacks: {
-            label: (c) => '$' + c.parsed.y.toFixed(2)
+            label: (c) => 'PnL: ' + (c.parsed.y >= 0 ? '+' : '') + '$' + c.parsed.y.toFixed(2)
           }
         }
       },
@@ -419,7 +461,20 @@ function updateChart(labels, data, finalPnl) {
   });
 }
 
+let actionPending = false;
+
 async function toggleBot() {
+  if (actionPending) return;
+  actionPending = true;
+
+  const btn = document.getElementById('pauseBtn');
+  const btnM = document.getElementById('pauseBtnM');
+  const originalText = btn ? btn.textContent : '';
+  const originalMText = btnM ? btnM.innerHTML : '';
+  
+  if (btn) btn.textContent = 'Loading...';
+  if (btnM) btnM.innerHTML = '<span class="nav-ico"></span> Loading...';
+
   const newState = currentState === 'running' ? 'paused' : 'running';
   try {
     await fetch('/api/control', {
@@ -427,28 +482,73 @@ async function toggleBot() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: newState })
     });
-    fetchStatus();
+    await fetchStatus();
+    showToast(`Bot successfully ${newState}.`, 'success');
   } catch (e) {
     console.error("Failed to toggle bot", e);
+    showToast(`Failed to ${newState} bot.`, 'error');
+    if (btn) btn.textContent = originalText;
+    if (btnM) btnM.innerHTML = originalMText;
+  } finally {
+    actionPending = false;
   }
 }
 
-async function closeAllPositions() {
-  if (confirm("🚨 EMERGENCY: Are you sure you want to close ALL open positions on Binance and PAUSE the bot?")) {
-    try {
-      const res = await fetch('/api/close_all', { method: 'POST' });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`🚨 Closed ${data.closed_count} position(s). Bot PAUSED.`, 'warn');
-        fetchStatus();
-        fetchTrades();
-      } else {
-        showToast("Emergency close failed: " + (data.message || "Unknown error"), 'error');
+function showConfirmModal(title, body, confirmText, onConfirm) {
+  const backdrop = document.getElementById('globalModalBackdrop');
+  const modal = document.getElementById('globalModal');
+  const titleEl = document.getElementById('globalModalTitle');
+  const bodyEl = document.getElementById('globalModalBody');
+  const cancelBtn = document.getElementById('globalModalCancel');
+  const confirmBtn = document.getElementById('globalModalConfirm');
+
+  titleEl.textContent = title;
+  bodyEl.innerHTML = body;
+  confirmBtn.textContent = confirmText;
+
+  const hide = () => {
+    backdrop.style.display = 'none';
+    modal.style.display = 'none';
+  };
+
+  cancelBtn.onclick = hide;
+  backdrop.onclick = hide;
+  
+  confirmBtn.onclick = () => {
+    hide();
+    onConfirm();
+  };
+
+  backdrop.style.display = 'block';
+  modal.style.display = 'block';
+}
+
+function closeAllPositions() {
+  if (actionPending) return;
+
+  showConfirmModal(
+    '🚨 Close All Positions',
+    'Are you sure you want to close ALL open positions on Binance and PAUSE the bot? This action cannot be undone.',
+    'Close All & Pause',
+    async () => {
+      actionPending = true;
+      try {
+        const res = await fetch('/api/close_all', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`🚨 Closed ${data.closed_count} position(s). Bot PAUSED.`, 'warn');
+          await fetchStatus();
+          await fetchTrades();
+        } else {
+          showToast("Emergency close failed: " + (data.message || "Unknown error"), 'error');
+        }
+      } catch(e) {
+        showToast("Emergency close request error: " + e, 'error');
+      } finally {
+        actionPending = false;
       }
-    } catch(e) {
-      showToast("Emergency close request error: " + e, 'error');
     }
-  }
+  );
 }
 
 initTickerTape();
