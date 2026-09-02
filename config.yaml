@@ -185,3 +185,18 @@ supply_demand:
                             # vs with-trend +0.068, so it selects rather than
                             # merely trading less.
   trend_ema: 50             # on config htf_timeframe (4h)
+
+# Smart Money Concepts (SMC) Strategy
+smc:
+  swing_len: 15             # pivot lookback for swing highs/lows
+  min_zone_distance: 30     # minimum bars between zones of same type
+  tp_atr_mult: 2.0          # take profit target in ATR multiples
+  zone_ttl_bars: 200        # zone expiry after this many bars
+  max_zones: 40             # maximum active zones to track
+  paper_start_equity: 100.0 # starting capital for paper trading
+  risk_percent: 2.0         # risk per trade as % of equity
+  trend_filter: true        # only trade with HTF trend (recommended: true)
+  trend_ema: 50             # EMA period for HTF trend detection
+  cooldown_bars_after_exit: 3  # bars to wait after exit before re-entry
+  max_fills_per_zone: 1     # maximum trades per zone
+  max_stop_loss_percent: 8.0   # INCREASED: SMC zones need wider stops (was 5.0 in global risk)
