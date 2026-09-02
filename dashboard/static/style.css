@@ -6,50 +6,51 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Foundation - Custom Tolia Palette (Dark) */
-  --void: #1a2230;
-  --surface: #242f42;
-  --surface-raised: #2f3d56;
-  --surface-hover: #3a4a69;
-  --border: #8590AA;
-  --border-soft: #445473;
+  /* Foundation - Ultra Premium Dark Theme */
+  --void: #0B0F19; /* Deep terminal background */
+  --surface: #111827; /* Elevated card surface */
+  --surface-raised: #1F2937; /* Interactive elements */
+  --surface-hover: #374151; /* Hover states */
+  --border: #374151; /* Standard borders */
+  --border-soft: rgba(255, 255, 255, 0.05); /* Subtle borders */
 
   /* Typography */
-  --text-primary: #E7E3D4;
-  --text-secondary: #C4DBF6;
-  --text-muted: #8590AA;
-  --text-faint: #5a657e;
+  --text-primary: #F9FAFB; /* Crisp white */
+  --text-secondary: #D1D5DB; /* Light gray */
+  --text-muted: #9CA3AF; /* Muted gray */
+  --text-faint: #4B5563; /* Very subtle text */
 
   /* Semantic - profit/loss */
-  --profit: #3B8BEB; /* Sky Blue */
-  --profit-dim: rgba(59, 139, 235, 0.15);
-  --profit-glow: rgba(59, 139, 235, 0.35);
-  --loss: #B23850; /* Maroon */
-  --loss-dim: rgba(178, 56, 80, 0.15);
-  --loss-glow: rgba(178, 56, 80, 0.35);
+  --profit: #10B981; /* Premium Emerald */
+  --profit-dim: rgba(16, 185, 129, 0.12);
+  --profit-glow: rgba(16, 185, 129, 0.35);
+  
+  --loss: #EF4444; /* Premium Rose/Red */
+  --loss-dim: rgba(239, 68, 68, 0.12);
+  --loss-glow: rgba(239, 68, 68, 0.35);
 
   /* Brand - accent */
-  --accent: #3B8BEB;
-  --accent-hover: #58a1fa;
-  --accent-dim: rgba(59, 139, 235, 0.15);
-  --accent-glow: rgba(59, 139, 235, 0.35);
+  --accent: #3B82F6; /* Trust Blue */
+  --accent-hover: #60A5FA;
+  --accent-dim: rgba(59, 130, 246, 0.12);
+  --accent-glow: rgba(59, 130, 246, 0.35);
 
   /* Utility */
-  --amber: #fbbf24;
-  --amber-dim: rgba(251, 191, 36, 0.12);
-  --blue: #C4DBF6;
-  --blue-dim: rgba(196, 219, 246, 0.15);
+  --amber: #F59E0B;
+  --amber-dim: rgba(245, 158, 11, 0.12);
+  --blue: #3B82F6;
+  --blue-dim: rgba(59, 130, 246, 0.12);
 
   /* Typography */
-  --font-display: 'Inter', -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
   --font-body: 'Inter', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Consolas', monospace;
 
   /* Shadows (Glassmorphism & Depth) */
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 30px rgba(59, 139, 235, 0.15);
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 30px rgba(59, 130, 246, 0.15);
 }
 
 /* ===== Reset & Base ===== */
@@ -66,7 +67,7 @@ html {
 
 body {
   background:
-    radial-gradient(ellipse 100% 100% at 50% -20%, rgba(0, 180, 216, 0.08), transparent 50%),
+    radial-gradient(ellipse 100% 100% at 50% -20%, rgba(59, 130, 246, 0.08), transparent 50%),
     var(--void);
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -266,7 +267,7 @@ a:hover {
 
 .btn:hover {
   background: var(--surface-hover);
-  border-color: #4A433D;
+  border-color: var(--text-faint);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
@@ -344,16 +345,18 @@ a:hover {
     rgba(255, 255, 255, 0.03),
     rgba(255, 255, 255, 0)
   ) var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
   padding: 24px 26px;
-  box-shadow: var(--shadow-md);
-  transition: box-shadow 0.3s;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s;
 }
 
 .card:hover,
 .panel:hover {
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border);
+  transform: translateY(-2px);
 }
 
 .card-label {
