@@ -30,8 +30,8 @@
       <span class="hb-dot" id="hbDot"></span><span id="lastScanText">Scan --</span>
     </div>
     <div class="status-pill"><span class="pulse-dot" id="pulseDot"></span> <span id="statusText">Bot running</span></div>
-    <button class="btn btn-ghost" id="pauseBtn" onclick="toggleBot()">Pause</button>
-    <button class="btn btn-danger" onclick="closeAllPositions()">Close all</button>
+    <button class="btn" style="border-radius:999px; padding:8px 16px; height:auto; min-height:0; font-size:13px;" id="pauseBtn" onclick="toggleBot()">Pause</button>
+    <button class="btn btn-danger" style="border-radius:999px; padding:8px 16px; height:auto; min-height:0; font-size:13px;" onclick="closeAllPositions()">Close all</button>
     {% endif %}
     {% if active == 'reports' %}
     <button class="btn btn-ghost" onclick="generateFullReport()">Full report</button>

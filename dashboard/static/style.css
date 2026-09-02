@@ -1990,7 +1990,8 @@ footer.global-footer {
 }
 
 @media (max-width: 1100px) {
-  .nav-links {
+  .nav-links,
+  .status-cluster {
     display: none;
   }
 
@@ -2000,10 +2001,6 @@ footer.global-footer {
 
   .bottom-nav {
     display: flex;
-  }
-
-  .topbar {
-    display: none !important;
   }
 
   .mobile-status {
