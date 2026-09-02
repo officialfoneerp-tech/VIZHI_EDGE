@@ -151,6 +151,8 @@ a:hover {
   box-sizing: border-box;
 }
 .topbar .brand { flex-shrink: 0; }
+.desktop-nav-wrapper { display: contents; }
+.mobile-nav-wrapper { display: none; }
 .topbar .nav-links { display: flex; gap: 4px; margin: 0 auto; flex-shrink: 1; min-width: 0; }
 .topbar .status-cluster { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; white-space: nowrap; flex-shrink: 0; }
 
@@ -1078,36 +1080,13 @@ tbody tr:hover {
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Mobile status strip */
-.mobile-status {
-  display: none;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.ms-item {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
 /* Drawer */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(3px);
-  z-index: 900;
+  z-index: 2000;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
@@ -1126,7 +1105,7 @@ tbody tr:hover {
   width: min(85vw, 340px);
   background: var(--surface);
   border-left: 1px solid var(--border);
-  z-index: 901;
+  z-index: 2001;
   padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
   transform: translateX(100%);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -2001,9 +1980,15 @@ footer.global-footer {
 }
 
 @media (max-width: 1100px) {
-  .nav-links,
-  .status-cluster {
-    display: none;
+  .desktop-nav-wrapper {
+    display: none !important;
+  }
+
+  .mobile-nav-wrapper {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
   }
 
   .nav-toggle {
@@ -2014,13 +1999,8 @@ footer.global-footer {
     display: none; /* Removed bottom nav to save vertical screen space as requested */
   }
 
-  .mobile-status {
-    display: flex;
-    margin-top: 18px;
-  }
-
   .shell {
-    padding: 18px 16px 24px; /* Reduced bottom padding since nav is gone */
+    padding: 18px 16px 24px;
   }
 
   .topbar {

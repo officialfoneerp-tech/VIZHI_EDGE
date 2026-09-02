@@ -103,6 +103,8 @@ async function fetchStatus() {
     // Mirrors: desktop topbar + mobile status strip + drawer button
     const pulseDotM = document.getElementById('pulseDotM');
     const statusTextM = document.getElementById('statusTextM');
+    const pulseDotMTop = document.getElementById('pulseDotMTop');
+    const statusTextMTop = document.getElementById('statusTextMTop');
     const pauseBtnM = document.getElementById('pauseBtnM');
     const running = currentState === 'running';
 
@@ -127,8 +129,10 @@ async function fetchStatus() {
 
     if (pulseDot) pulseDot.className = dotClass;
     if (pulseDotM) pulseDotM.className = dotClass;
+    if (pulseDotMTop) pulseDotMTop.className = dotClass;
     if (statusText) statusText.textContent = label;
     if (statusTextM) statusTextM.textContent = label;
+    if (statusTextMTop) statusTextMTop.textContent = label;
     if (pauseBtn) {
       pauseBtn.textContent = running ? 'Pause' : 'Resume';
       pauseBtn.className = 'btn btn-ghost';

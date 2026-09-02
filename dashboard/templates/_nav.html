@@ -12,49 +12,49 @@
     </div>
   </div>
 
-  <nav class="nav-links">
-    <a href="/" class="nav-link {% if active == 'dashboard' %}active{% endif %}">Dashboard</a>
-    <a href="/mybot" class="nav-link {% if active == 'mybot' %}active{% endif %}">My Bot</a>
-    <a href="/reports" class="nav-link {% if active == 'reports' %}active{% endif %}">Reports</a>
-    <a href="/settings" class="nav-link {% if active == 'settings' %}active{% endif %}">Settings</a>
-    <a href="/billing" class="nav-link {% if active == 'billing' %}active{% endif %}">Billing</a>
-    {% if user and user.role == 'admin' %}
-    <a href="/lab" class="nav-link {% if active == 'lab' %}active{% endif %}">Lab</a>
-    <a href="/admin" class="nav-link {% if active == 'admin' %}active{% endif %}">Admin</a>
-    {% endif %}
-  </nav>
+  <div class="desktop-nav-wrapper" style="display: contents;">
+    <nav class="nav-links">
+      <a href="/" class="nav-link {% if active == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/mybot" class="nav-link {% if active == 'mybot' %}active{% endif %}">My Bot</a>
+      <a href="/reports" class="nav-link {% if active == 'reports' %}active{% endif %}">Reports</a>
+      <a href="/settings" class="nav-link {% if active == 'settings' %}active{% endif %}">Settings</a>
+      <a href="/billing" class="nav-link {% if active == 'billing' %}active{% endif %}">Billing</a>
+      {% if user and user.role == 'admin' %}
+      <a href="/lab" class="nav-link {% if active == 'lab' %}active{% endif %}">Lab</a>
+      <a href="/admin" class="nav-link {% if active == 'admin' %}active{% endif %}">Admin</a>
+      {% endif %}
+    </nav>
 
-  <div class="status-cluster">
-    {% if controls %}
-    <div class="status-pill" id="heartbeatPill" title="Time since the bot's last full scan cycle">
-      <span class="hb-dot" id="hbDot"></span><span id="lastScanText">Scan --</span>
+    <div class="status-cluster">
+      {% if controls %}
+      <div class="status-pill" id="heartbeatPill" title="Time since the bot's last full scan cycle">
+        <span class="hb-dot" id="hbDot"></span><span id="lastScanText">Scan --</span>
+      </div>
+      <div class="status-pill"><span class="pulse-dot" id="pulseDot"></span> <span id="statusText">Bot running</span></div>
+      <button class="btn" style="border-radius:999px; padding:8px 16px; height:auto; min-height:0; font-size:13px;" id="pauseBtn" onclick="toggleBot()">Pause</button>
+      <button class="btn btn-danger" style="border-radius:999px; padding:8px 16px; height:auto; min-height:0; font-size:13px;" onclick="closeAllPositions()">Close all</button>
+      {% endif %}
+      {% if active == 'reports' %}
+      <button class="btn btn-ghost" onclick="generateFullReport()">Full report</button>
+      {% endif %}
+      {% if user %}
+      <div class="user-chip" title="{{ user.email }}">
+        <span class="uc-avatar">{{ (user.name or user.email)[:1]|upper }}</span>
+        <a href="/logout" class="uc-out">Sign out</a>
+      </div>
+      {% endif %}
     </div>
-    <div class="status-pill"><span class="pulse-dot" id="pulseDot"></span> <span id="statusText">Bot running</span></div>
-    <button class="btn" style="border-radius:999px; padding:8px 16px; height:auto; min-height:0; font-size:13px;" id="pauseBtn" onclick="toggleBot()">Pause</button>
-    <button class="btn btn-danger" style="border-radius:999px; padding:8px 16px; height:auto; min-height:0; font-size:13px;" onclick="closeAllPositions()">Close all</button>
-    {% endif %}
-    {% if active == 'reports' %}
-    <button class="btn btn-ghost" onclick="generateFullReport()">Full report</button>
-    {% endif %}
-    {% if user %}
-    <div class="user-chip" title="{{ user.email }}">
-      <span class="uc-avatar">{{ (user.name or user.email)[:1]|upper }}</span>
-      <a href="/logout" class="uc-out">Sign out</a>
-    </div>
-    {% endif %}
   </div>
 
-  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleDrawer()">
-    <span></span><span></span><span></span>
-  </button>
+  <div class="mobile-nav-wrapper">
+    {% if controls %}
+    <div class="status-pill" style="padding: 6px 12px; font-size: 11px; text-transform: uppercase;"><span class="pulse-dot" id="pulseDotMTop"></span> <span id="statusTextMTop">Bot running</span></div>
+    {% endif %}
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </div>
-
-{% if controls %}
-<div class="mobile-status" id="mobileStatus">
-  <div class="ms-item"><span class="pulse-dot" id="pulseDotM"></span><span id="statusTextM">Bot running</span></div>
-  <div class="ms-item"><span class="hb-dot" id="hbDotM"></span><span id="lastScanTextM">Scan --</span></div>
-</div>
-{% endif %}
 
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
 <aside class="drawer" id="navDrawer" aria-hidden="true">
@@ -92,6 +92,9 @@
 
   {% if controls %}
   <div class="drawer-section-label">Bot controls</div>
+  <div class="drawer-link" style="display:flex; align-items:center; gap:8px;">
+    <span class="pulse-dot" id="pulseDotM"></span><span id="statusTextM">Bot running</span>
+  </div>
   <button class="drawer-link as-btn" id="pauseBtnM" onclick="toggleBot(); closeDrawer();"><span class="nav-ico nav-ico-pause"></span> Pause bot</button>
   <button class="drawer-link as-btn danger" onclick="closeAllPositions(); closeDrawer();"><span class="nav-ico nav-ico-close"></span> Close all positions</button>
   {% endif %}
