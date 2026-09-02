@@ -139,9 +139,8 @@ a:hover {
   top: 0;
   z-index: 1000;
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
   align-items: center;
+  gap: 24px;
   padding: 12px 24px;
   margin: 0;
   background: var(--surface);
@@ -151,7 +150,7 @@ a:hover {
   box-sizing: border-box;
 }
 .topbar .brand { flex-shrink: 0; }
-.topbar .nav-links { display: flex; gap: 4px; }
+.topbar .nav-links { display: flex; gap: 4px; margin: 0 auto; flex-shrink: 1; min-width: 0; }
 .topbar .status-cluster { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; white-space: nowrap; flex-shrink: 0; }
 
 /* ===== Brand ===== */
@@ -957,7 +956,6 @@ tbody tr:hover {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 4px;
-  margin-left: auto;
   box-shadow: var(--shadow-sm);
   min-width: 0;
   overflow-x: auto;
