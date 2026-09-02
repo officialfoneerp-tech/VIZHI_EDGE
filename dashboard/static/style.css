@@ -347,7 +347,7 @@ a:hover {
   ) var(--surface);
   border: 1px solid var(--border-soft);
   border-radius: 16px;
-  padding: 24px 26px;
+  padding: 20px 24px;
   box-shadow: var(--shadow-sm);
   transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s;
 }
@@ -400,10 +400,9 @@ a:hover {
 }
 
 .hero-value {
-  font-family: var(--font-display);
-  font-size: clamp(38px, 5vw, 64px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -597,6 +596,7 @@ td .neg { color: var(--loss); }
 .table-scroll {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -2003,7 +2003,7 @@ footer.global-footer {
   }
 
   .bottom-nav {
-    display: flex;
+    display: none; /* Removed bottom nav to save vertical screen space as requested */
   }
 
   .mobile-status {
@@ -2012,7 +2012,7 @@ footer.global-footer {
   }
 
   .shell {
-    padding: 18px 16px 96px;
+    padding: 18px 16px 24px; /* Reduced bottom padding since nav is gone */
   }
 
   .topbar {
@@ -2062,7 +2062,7 @@ footer.global-footer {
   }
 
   .split-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin-top: 18px;
   }
