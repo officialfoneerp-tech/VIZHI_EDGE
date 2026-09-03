@@ -41,6 +41,11 @@ class SMCStrategy:
         self.cooldown_bars = max(0, int(c.get('cooldown_bars_after_exit', 3)))
         self.max_fills = max(1, int(c.get('max_fills_per_zone', 1)))
         
+        self.paper_structural_mode = bool(c.get('paper_structural_mode', False))
+        self.paper_zone_geometry = str(c.get('paper_zone_geometry', 'A'))
+        self.paper_bos_mode = str(c.get('paper_bos_mode', 'STRICT'))
+        self.paper_stop_mode = str(c.get('paper_stop_mode', 'ZONE'))
+        
         self.require_bos = bool(c.get('require_bos', True))
         self.require_fvg = bool(c.get('require_fvg', True))
         self.require_liquidity_sweep = bool(c.get('require_liquidity_sweep', True))
@@ -138,7 +143,7 @@ class SMCStrategy:
         required = {'timestamp', 'open', 'high', 'low', 'close'}
         return df is not None and required.issubset(df.columns)
 
-    def zones_for(self, df):
+    def zones_for(self, df, is_paper=False):
         if not self._valid_ohlc(df):
             return []
         n = len(df)
@@ -157,6 +162,15 @@ class SMCStrategy:
         sl = self.swing_len
         pivots_high, pivots_low = [], []
         last_bar = {'Supply': -999, 'Demand': -999}
+        
+        # Check paper mode geometry
+        fib_start = 0.618
+        fib_end = 0.786
+        if is_paper and self.paper_structural_mode:
+            if self.paper_zone_geometry == 'B':
+                fib_start = 0.500
+            elif self.paper_zone_geometry == 'C':
+                fib_start = 0.382
 
         for i in range(sl, n - sl):
             wl, wr = i - sl, i + sl + 1
@@ -191,13 +205,16 @@ class SMCStrategy:
                 if kind == 'Supply' and high[p] > high[p-1] and close[p] < high[p-1]: sweep_found = True
                 if kind == 'Demand' and low[p] < low[p-1] and close[p] > low[p-1]: sweep_found = True
 
-            if not sweep_found: continue
+            if self.require_liquidity_sweep and not sweep_found: continue
 
             fvg_found = False
             fvg_j = p + 1
+            max_disp_atr = 0.0
             for j in range(p + 1, min(p + 4, n)):
                 if j < 2: continue
                 body_size = abs(close[j-1] - open_px[j-1])
+                disp_atr = body_size / a20 if a20 > 0 else 0
+                max_disp_atr = max(max_disp_atr, disp_atr)
                 if body_size < a20 * self.min_displacement_atr: continue
 
                 if kind == 'Supply':
@@ -218,15 +235,13 @@ class SMCStrategy:
             if kind == 'Supply':
                 disp_low = low[p:displacement_end+1].min()
                 impulse_range = high[p] - disp_low
-                fib_618 = high[p] - (impulse_range * 0.618)
-                fib_786 = high[p] - (impulse_range * 0.786)
-                ztop, zbot = fib_618, fib_786
+                ztop = high[p] - (impulse_range * fib_start)
+                zbot = high[p] - (impulse_range * fib_end)
             else:
                 disp_high = high[p:displacement_end+1].max()
                 impulse_range = disp_high - low[p]
-                fib_618 = low[p] + (impulse_range * 0.618)
-                fib_786 = low[p] + (impulse_range * 0.786)
-                ztop, zbot = fib_786, fib_618
+                zbot = low[p] + (impulse_range * fib_start)
+                ztop = low[p] + (impulse_range * fib_end)
 
             min_height = a20 * 0.2
             if (ztop - zbot) < min_height:
@@ -238,6 +253,12 @@ class SMCStrategy:
                 if z['type'] == kind and not z['broken'] and ztop >= z['bottom'] and zbot <= z['top']:
                     z['top'] = max(ztop, z['top'])
                     z['bottom'] = min(zbot, z['bottom'])
+                    z['displacement_atr'] = max(z.get('displacement_atr', 0.0), max_disp_atr)
+                    # For merges, keep the more extreme pivot price
+                    if kind == 'Supply':
+                        z['pivot_price'] = max(z.get('pivot_price', high[p]), high[p])
+                    else:
+                        z['pivot_price'] = min(z.get('pivot_price', low[p]), low[p])
                     merged = True
                     break
 
@@ -245,7 +266,9 @@ class SMCStrategy:
                 zones.append({'top': ztop, 'bottom': zbot, 'type': kind,
                               'broken': False, 'born': i, 'atr20': a20,
                               'born_ts': df['timestamp'].iloc[i],
-                              'fvg_found': fvg_found, 'swept_level': True})
+                              'fvg_found': fvg_found, 'swept_level': sweep_found,
+                              'displacement_atr': max_disp_atr,
+                              'pivot_price': high[p] if kind == 'Supply' else low[p]})
                 last_bar[kind] = p
 
             unbroken = [z for z in zones if not z['broken']]
@@ -288,7 +311,16 @@ class SMCStrategy:
         avg = float(df['volume'].iloc[-self.volume_period-1:-1].mean())
         return avg > 0 and current >= avg * self.volume_mult
 
-    def _bos_ok(self, df, side):
+    def _bos_ok(self, df, side, is_paper=False):
+        if is_paper and self.paper_structural_mode and self.paper_bos_mode == 'STRUCTURE':
+            from core.supply_demand_v2 import SupplyDemandV2
+            sd = SupplyDemandV2(None) # Config not needed for structure
+            zones = sd.zones_for(df)
+            bias = getattr(zones, 'structure', None)
+            bias = bias.bias if bias else 'NEUTRAL'
+            if bias == 'NEUTRAL': return False
+            return (side == 'LONG' and bias == 'BULLISH') or (side == 'SHORT' and bias == 'BEARISH')
+            
         lookback = min(len(df) - 1, max(self.swing_len, 10))
         if lookback < 3:
             return False
@@ -297,7 +329,7 @@ class SMCStrategy:
         prior_low = float(df['low'].iloc[-lookback-1:-1].min())
         return last_close >= prior_high if side == 'LONG' else last_close <= prior_low
 
-    def _confluence_score(self, side, zone, trend, df, rr, midpoint):
+    def _confluence_score(self, side, zone, trend, df, rr, midpoint, is_paper=False):
         score = 0
         reasons = []
 
@@ -310,7 +342,7 @@ class SMCStrategy:
         add('htf_trend', trend == ('UP' if side == 'LONG' else 'DOWN'))
         add('liquidity_sweep', zone.get('swept_level') is not None)
         add('fvg', bool(zone.get('fvg_found')))
-        add('bos', self._bos_ok(df, side))
+        add('bos', self._bos_ok(df, side, is_paper=is_paper))
 
         pd_ok = (float(zone['top']) <= midpoint if side == 'LONG' else float(zone['bottom']) >= midpoint)
         add('premium_discount', pd_ok)
@@ -492,7 +524,7 @@ class SMCStrategy:
     def check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
         if not self._valid_ohlc(df) or 'atr' not in df.columns: return None
         if len(df) < self.swing_len * 2 + 30: return None
-        zones = self.zones_for(df)
+        zones = self.zones_for(df, is_paper=is_paper)
         if not zones: return None
 
         i = len(df) - 1
@@ -529,7 +561,10 @@ class SMCStrategy:
                 if self.trend_filter and trend != 'UP': continue
                 if lo > z['top']: continue
                 limit = z['top']
-                stop = z['bottom'] - (z['atr20'] * 0.5)
+                if is_paper and self.paper_structural_mode and self.paper_stop_mode == 'STRUCTURAL_ATR' and 'pivot_price' in z:
+                    stop = z['pivot_price'] - (z['atr20'] * 0.5)
+                else:
+                    stop = z['bottom'] - (z['atr20'] * 0.5)
                 target = limit + (z['atr20'] * self.tp_mult)
                 stopped = lo <= stop
                 side = 'LONG'
@@ -541,7 +576,10 @@ class SMCStrategy:
                 if self.trend_filter and trend != 'DOWN': continue
                 if hi < z['bottom']: continue
                 limit = z['bottom']
-                stop = z['top'] + (z['atr20'] * 0.5)
+                if is_paper and self.paper_structural_mode and self.paper_stop_mode == 'STRUCTURAL_ATR' and 'pivot_price' in z:
+                    stop = z['pivot_price'] + (z['atr20'] * 0.5)
+                else:
+                    stop = z['top'] + (z['atr20'] * 0.5)
                 target = limit - (z['atr20'] * self.tp_mult)
                 stopped = hi >= stop
                 side = 'SHORT'
