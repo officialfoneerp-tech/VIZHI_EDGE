@@ -68,38 +68,46 @@
          =================================================================== -->
     <div id="paperView" style="display:none;">
       <div class="card paper-banner" style="border-left:3px solid var(--amber);margin-bottom:16px;">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
-          <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-                       padding:4px 12px;border-radius:20px;font-weight:700;line-height:1;
+        <div class="paper-banner-header" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+                       padding:4px 10px;border-radius:20px;font-weight:700;line-height:1;
                        background:var(--amber-dim);color:var(--amber);display:flex;align-items:center;justify-content:center;">Paper mode</span>
-          <strong id="paperStrategy" style="font-size:16px;line-height:1;margin:0;">--</strong>
+          <strong id="paperStrategy" style="font-size:14px;line-height:1;margin:0;">--</strong>
         </div>
-        <p class="paper-banner-text" style="margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--text-muted);">
+        <p class="paper-banner-text" style="margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--text-muted);">
           Simulated trading on live market prices. No order reaches any exchange
           and no real money is involved. Nothing on this page is your Binance
           balance -- switch to real money in
           <a href="/mybot" style="color:var(--amber);">My Bot</a> when you are ready.
-        </p>
+          <strong id="paperStrategy" style="font-size:13px;line-height:1;margin:0;">--</strong>
+        </div>
       </div>
 
       <div class="grid">
         <div class="card hero-pnl">
           <div class="card-label">Simulated P&amp;L - Today</div>
-          <div class="value-row">
-            <div class="hero-value" id="paperToday">+$0.00</div>
-            <div class="hero-delta" id="paperTotalPct">Up 0.0%</div>
+          <div class="value-row" style="margin-top: 8px;">
+            <div class="hero-value" id="paperToday" style="line-height: 1;">+$0.00</div>
+            <div class="hero-delta" id="paperTotalPct" style="margin-left: 12px;">Up 0.0%</div>
           </div>
-          <div class="hero-sub" id="paperEquitySub">Simulated balance -- - Loading</div>
-          <div class="split-row">
-            <div class="split-item"><span class="l">Realized</span>
-              <span class="v" id="paperPnl">+$0.00</span></div>
-            <div class="split-item"><span class="l">Unrealized</span>
-              <span class="v" id="paperUnreal">+$0.00</span></div>
-            <div class="split-item"><span class="l">Open</span>
-              <span class="v" id="paperOpenRatio">0 / 3</span></div>
+          <div class="pnl-subtext" style="margin-top: 10px; font-size: 11px; color: var(--text-faint);">
+            <span id="paperEquitySub">Simulated balance --</span>
+            &nbsp;&bull;&nbsp; Started from <span id="paperStart">--</span>
           </div>
-          <div class="hero-sub" id="paperStartSub" style="margin-top:6px;">
-            Started from <span id="paperStart">$100.00</span>
+
+          <div class="split-row mobile-compact-split" style="margin-top: 16px;">
+            <div class="split-item">
+              <div class="l">Realized</div>
+              <div class="v pos" id="paperPnl">--</div>
+            </div>
+            <div class="split-item">
+              <div class="l">Unrealized</div>
+              <div class="v pos" id="paperUnreal">--</div>
+            </div>
+            <div class="split-item">
+              <div class="l">Open</div>
+              <div class="v pos" id="paperOpenRatio">--</div>
+            </div>
           </div>
         </div>
 
