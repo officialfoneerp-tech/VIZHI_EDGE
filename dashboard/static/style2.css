@@ -2827,3 +2827,22 @@ footer.global-footer {
     transition: none !important;
   }
 }
+
+/* ===== PHASE 4.4: SWIPE TO CLOSE ===== */
+.swipe-close-btn {
+  position: absolute;
+  width: 80px;
+  background: var(--loss);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 0 12px 12px 0;
+  z-index: 90;
+  box-shadow: inset 1px 0 0 rgba(0,0,0,0.1);
+  transition: opacity 0.2s;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

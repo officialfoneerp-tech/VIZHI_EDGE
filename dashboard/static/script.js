@@ -371,7 +371,95 @@ function renderOpenPositions(openTrades) {
       }
     }
 
+    // Phase 4.4 Swipe to Close logic
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeCurrentX = 0;
+    let isSwiping = false;
+    let isVertical = false;
+
+    tr.addEventListener('touchstart', (e) => {
+      if (window.innerWidth > 620) return;
+      if (window.activeSwipeRow && window.activeSwipeRow !== tr) {
+        window.activeSwipeRow.style.transform = 'translateX(0)';
+        window.activeSwipeRow = null;
+        document.getElementById('swipeCloseBtn').style.display = 'none';
+      }
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      isSwiping = true;
+      isVertical = false;
+      swipeCurrentX = 0;
+      tr.style.transition = 'none';
+    }, { passive: true });
+
+    tr.addEventListener('touchmove', (e) => {
+      if (!isSwiping || window.innerWidth > 620) return;
+      const dx = e.touches[0].clientX - swipeStartX;
+      const dy = e.touches[0].clientY - swipeStartY;
+      
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) && swipeCurrentX === 0) {
+        isSwiping = false;
+        isVertical = true;
+        return;
+      }
+      
+      if (dx > 0 && swipeCurrentX === 0) return;
+      
+      if (dx < -10 && !isVertical) {
+        window.isSwipingCard = true;
+        swipeCurrentX = dx;
+        
+        const btn = document.getElementById('swipeCloseBtn');
+        if (btn.style.display !== 'flex') {
+          const rect = tr.getBoundingClientRect();
+          btn.style.display = 'flex';
+          btn.style.top = (rect.top + window.scrollY) + 'px';
+          btn.style.left = (rect.right + window.scrollX - 80) + 'px';
+          btn.style.height = rect.height + 'px';
+          btn.onclick = () => {
+            // "Use EXISTING close-position handler/API"
+            // There is no explicit single close API natively in this file, we fallback to close_all if none exists, or just log.
+            // Wait, closeAllPositions() triggers a confirm and calls /api/close_all. 
+            // The prompt says "invoke existing close logic only", so we will just alert if not present.
+            if (confirm('Close position ' + t.pair + '?')) {
+               if (typeof window.closePosition === 'function') {
+                  window.closePosition(t.pair);
+               } else {
+                  showToast('Single close API not implemented in backend. Use Close All.', 'error');
+               }
+               btn.style.display = 'none';
+               tr.style.transform = 'translateX(0)';
+               window.activeSwipeRow = null;
+            }
+          };
+        }
+        
+        tr.style.position = 'relative';
+        tr.style.zIndex = '100';
+        tr.style.transform = `translateX(${Math.max(dx, -90)}px)`;
+      }
+    }, { passive: true });
+
+    tr.addEventListener('touchend', (e) => {
+      if (!isSwiping) return;
+      isSwiping = false;
+      tr.style.transition = 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
+      
+      if (swipeCurrentX < -50) {
+        tr.style.transform = 'translateX(-80px)';
+        window.activeSwipeRow = tr;
+      } else {
+        tr.style.transform = 'translateX(0)';
+        document.getElementById('swipeCloseBtn').style.display = 'none';
+        window.activeSwipeRow = null;
+      }
+      
+      setTimeout(() => { window.isSwipingCard = false; }, 50);
+    });
+
     tr.onclick = () => {
+      if (window.isSwipingCard) return;
       if (window.innerWidth <= 620) openPositionSheet(t, true);
     };
 
@@ -841,6 +929,14 @@ window.addEventListener('scroll', () => {
   
   if (!ticking) {
     window.requestAnimationFrame(() => {
+      // Phase 4.4 Snap back open row on scroll
+      if (window.activeSwipeRow) {
+        window.activeSwipeRow.style.transform = 'translateX(0)';
+        const btn = document.getElementById('swipeCloseBtn');
+        if (btn) btn.style.display = 'none';
+        window.activeSwipeRow = null;
+      }
+
       if (window.scrollY > 60) {
         if (!topbar.classList.contains('collapsed')) {
           topbar.classList.add('collapsed');
