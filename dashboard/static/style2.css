@@ -2779,3 +2779,51 @@ footer.global-footer {
 @media (prefers-reduced-motion: reduce) {
   #ptr-indicator.refreshing .ptr-icon { animation: none; }
 }
+
+/* ===== PHASE 4.3: MOBILE SCROLL COLLAPSE HEADER ===== */
+@media (max-width: 620px) {
+  .topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 990 !important;
+    background: rgba(17, 24, 39, 0.95) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border-bottom: 1px solid transparent !important;
+    transition: padding 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease, background 0.2s ease !important;
+  }
+  
+  .topbar.collapsed {
+    padding: 6px 14px !important;
+    border-bottom: 1px solid var(--border-soft) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  
+  .topbar.collapsed .brand-mark {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+  }
+  
+  .topbar.collapsed .brand h1 {
+    font-size: 14px !important;
+  }
+  
+  .topbar.collapsed #modeBadge,
+  .topbar.collapsed .status-pill {
+    display: none !important;
+  }
+  
+  .topbar.collapsed .collapsed-pnl {
+    display: block !important;
+  }
+  
+  .brand-mark, .brand h1 {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .brand-mark, .brand h1 {
+    transition: none !important;
+  }
+}

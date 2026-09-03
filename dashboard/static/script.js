@@ -176,6 +176,12 @@ async function fetchStatus(signal) {
     if (pnlEl) {
       const formattedPnl = (pnl >= 0 ? '+' : '-') + '$' + Math.abs(pnl).toFixed(2);
       updateWithFlash(pnlEl, formattedPnl, `hero-value ${pnl >= 0 ? 'pos' : 'neg'}`);
+      // Phase 4.3 update collapsed PnL
+      const cPnl = document.getElementById('collapsedPnl');
+      if (cPnl) {
+        cPnl.textContent = formattedPnl;
+        cPnl.className = `collapsed-pnl ${pnl >= 0 ? 'pos' : 'neg'}`;
+      }
     }
     
     try {
@@ -825,3 +831,27 @@ if (ptrIndicator && window.innerWidth <= 620) {
     ptrDistance = 0;
   });
 }
+
+// ===== PHASE 4.3: MOBILE SCROLL COLLAPSE HEADER =====
+const topbar = document.querySelector('.topbar');
+let ticking = false;
+
+window.addEventListener('scroll', () => {
+  if (window.innerWidth > 620 || !topbar) return;
+  
+  if (!ticking) {
+    window.requestAnimationFrame(() => {
+      if (window.scrollY > 60) {
+        if (!topbar.classList.contains('collapsed')) {
+          topbar.classList.add('collapsed');
+        }
+      } else {
+        if (topbar.classList.contains('collapsed')) {
+          topbar.classList.remove('collapsed');
+        }
+      }
+      ticking = false;
+    });
+    ticking = true;
+  }
+}, { passive: true });
