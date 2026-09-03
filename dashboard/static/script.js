@@ -1,6 +1,32 @@
 let currentState = 'paused';
 let chartInstance = null;
 
+// DOM text cache for minimal DOM updates and flash animations
+const DOM_CACHE = {};
+function updateWithFlash(el, newValue, newClass) {
+  if (!el) return;
+  const id = el.id || 'no_id';
+  
+  if (DOM_CACHE[id] !== newValue) {
+    el.textContent = newValue;
+    DOM_CACHE[id] = newValue;
+    
+    // Always apply the base classes
+    if (newClass) el.className = newClass;
+    
+    // Only flash if it's an interactive element that should pulse on change (remove skeletons)
+    el.classList.remove('skeleton-text');
+    
+    // Flash animation trigger
+    if (newClass && (newClass.includes('pos') || newClass.includes('neg'))) {
+      const flashClass = newClass.includes('pos') ? 'flash-pos' : 'flash-neg';
+      el.classList.remove('flash-pos', 'flash-neg');
+      // trigger reflow
+      void el.offsetWidth;
+      el.classList.add(flashClass);
+    }
+  }
+}
 // Server stores UTC timestamps without a timezone suffix -- force UTC parse
 function parseUTC(s) {
   if (!s) return null;
@@ -149,8 +175,7 @@ async function fetchStatus(signal) {
     
     if (pnlEl) {
       const formattedPnl = (pnl >= 0 ? '+' : '-') + '$' + Math.abs(pnl).toFixed(2);
-      pnlEl.textContent = formattedPnl;
-      pnlEl.className = `hero-value ${pnl >= 0 ? 'pos' : 'neg'}`;
+      updateWithFlash(pnlEl, formattedPnl, `hero-value ${pnl >= 0 ? 'pos' : 'neg'}`);
     }
     
     try {
@@ -159,21 +184,21 @@ async function fetchStatus(signal) {
       const balanceSub = document.getElementById('balanceSub');
       if (!balData.success) {
         if (balanceSub) {
-          balanceSub.textContent = balData.connected === false
+          const balText = balData.connected === false
             ? 'No exchange connected -- set it up in My Bot'
             : 'Balance unavailable -- check your API key in My Bot';
+          updateWithFlash(balanceSub, balText);
         }
       } else {
         const bal = parseFloat(balData.balance);
         if (balanceSub) {
-          balanceSub.textContent = `Balance $${bal.toFixed(2)} - Auto-updating`;
+          updateWithFlash(balanceSub, `Balance $${bal.toFixed(2)} - Auto-updating`);
         }
         // PnL % against the REAL wallet balance (was hardcoded $10,000 demo)
         const startOfDay = bal - pnl;
         if (pnlDelta && startOfDay > 0) {
           const deltaPct = (pnl / startOfDay * 100).toFixed(1);
-          pnlDelta.textContent = (pnl >= 0 ? 'Up ' : 'Down ') + Math.abs(deltaPct) + '%';
-          pnlDelta.className = `hero-delta ${pnl >= 0 ? 'pos' : 'neg'}`;
+          updateWithFlash(pnlDelta, (pnl >= 0 ? 'Up ' : 'Down ') + Math.abs(deltaPct) + '%', `hero-delta ${pnl >= 0 ? 'pos' : 'neg'}`);
         }
       }
     } catch(err) {
@@ -230,19 +255,19 @@ async function fetchTrades(signal) {
     const realizedPnlEl = document.getElementById('realizedPnl');
     const unrealizedPnlEl = document.getElementById('unrealizedPnl');
 
-    if (winRateVal) winRateVal.textContent = `${winRate}%`;
+    if (winRateVal) updateWithFlash(winRateVal, `${winRate}%`);
     if (winRateBar) winRateBar.style.width = `${Math.min(winRate, 100)}%`;
-    if (totalTradesVal) totalTradesVal.textContent = totalTrades;
-    if (openTradesRatio) openTradesRatio.textContent = `${openCount} / ${window.maxOpenTrades || 5}`;
+    if (totalTradesVal) updateWithFlash(totalTradesVal, totalTrades);
+    if (openTradesRatio) updateWithFlash(openTradesRatio, `${openCount} / ${window.maxOpenTrades || 5}`);
 
     if (realizedPnlEl) {
-      realizedPnlEl.textContent = (realizedPnl >= 0 ? '+' : '-') + '$' + Math.abs(realizedPnl).toFixed(2);
-      realizedPnlEl.className = `v ${realizedPnl >= 0 ? 'pos' : 'neg'}`;
+      const rpTxt = (realizedPnl >= 0 ? '+' : '-') + '$' + Math.abs(realizedPnl).toFixed(2);
+      updateWithFlash(realizedPnlEl, rpTxt, `v ${realizedPnl >= 0 ? 'pos' : 'neg'}`);
     }
 
     if (unrealizedPnlEl) {
-      unrealizedPnlEl.textContent = (unrealizedPnl >= 0 ? '+' : '-') + '$' + Math.abs(unrealizedPnl).toFixed(2);
-      unrealizedPnlEl.className = `v ${unrealizedPnl >= 0 ? 'pos' : 'neg'}`;
+      const upTxt = (unrealizedPnl >= 0 ? '+' : '-') + '$' + Math.abs(unrealizedPnl).toFixed(2);
+      updateWithFlash(unrealizedPnlEl, upTxt, `v ${unrealizedPnl >= 0 ? 'pos' : 'neg'}`);
     }
 
     renderOpenPositions(trades.filter(t => t.status === 'OPEN'));

@@ -2593,10 +2593,56 @@ footer.global-footer {
   .card, .panel, .btn, .hero-pnl {
     box-shadow: 0 1px 4px rgba(0,0,0,0.3) !important;
   }
+
+  /* Phase 3 Mobile Press Feedback */
+  .btn:active, .nav-toggle:active, .mb-item:active, .pd-item:active {
+    transform: scale(0.95) !important;
+    transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
 }
 
 .info-toggle {
   display: none;
+}
+
+/* ===== PHASE 3: ANIMATIONS & SKELETONS ===== */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-text {
+  display: inline-block;
+  min-width: 60px;
+  min-height: 1em;
+  color: transparent !important;
+  background: linear-gradient(90deg, var(--surface-raised) 25%, var(--surface-hover) 50%, var(--surface-raised) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+@keyframes flash-green {
+  0% { color: var(--profit); }
+  50% { color: var(--profit); text-shadow: 0 0 12px var(--profit-glow); }
+  100% { color: inherit; text-shadow: none; }
+}
+@keyframes flash-red {
+  0% { color: var(--loss); }
+  50% { color: var(--loss); text-shadow: 0 0 12px var(--loss-glow); }
+  100% { color: inherit; text-shadow: none; }
+}
+.flash-pos {
+  animation: flash-green 300ms ease-out;
+}
+.flash-neg {
+  animation: flash-red 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-text { animation: none; background: var(--surface-raised); }
+  .flash-pos, .flash-neg { animation: none; }
 }
 
 @media (hover: none) {

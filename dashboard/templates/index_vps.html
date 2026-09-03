@@ -92,8 +92,8 @@
         <div class="card hero-pnl">
           <div class="card-label">Simulated P&amp;L - Today</div>
           <div class="value-row" style="margin-top: 8px;">
-            <div class="hero-value" id="paperToday" style="line-height: 1;">+$0.00</div>
-            <div class="hero-delta" id="paperTotalPct" style="margin-left: 12px;">Up 0.0%</div>
+            <div class="hero-value skeleton-text" id="paperToday" style="line-height: 1;">+$0.00</div>
+            <div class="hero-delta skeleton-text" id="paperTotalPct" style="margin-left: 12px;">Up 0.0%</div>
           </div>
           <div class="pnl-subtext" style="margin-top: 10px; font-size: 11px; color: var(--text-faint);">
             <span id="paperEquitySub">Simulated balance --</span>
@@ -103,15 +103,15 @@
           <div class="split-row mobile-compact-split" style="margin-top: 16px;">
             <div class="split-item">
               <div class="l">Realized</div>
-              <div class="v pos" id="paperPnl">--</div>
+              <div class="v pos skeleton-text" id="paperPnl">--</div>
             </div>
             <div class="split-item">
               <div class="l">Unrealized</div>
-              <div class="v pos" id="paperUnreal">--</div>
+              <div class="v pos skeleton-text" id="paperUnreal">--</div>
             </div>
             <div class="split-item">
               <div class="l">Open</div>
-              <div class="v pos" id="paperOpenRatio">--</div>
+              <div class="v pos skeleton-text" id="paperOpenRatio">--</div>
             </div>
           </div>
         </div>
@@ -180,18 +180,18 @@
       <div class="card hero-pnl">
         <div class="card-label">Total P&amp;L - Today</div>
         <div class="value-row">
-          <div class="hero-value" id="dailyPnl">+$0.00</div>
-          <div class="hero-delta" id="pnlDelta">Up 0.0%</div>
+          <div class="hero-value skeleton-text" id="dailyPnl">+$0.00</div>
+          <div class="hero-delta skeleton-text" id="pnlDelta">Up 0.0%</div>
         </div>
         <div class="hero-sub" id="balanceSub">Balance -- - Loading</div>
         <div class="split-row">
           <div class="split-item">
             <span class="l">Realized</span>
-            <span class="v pos" id="realizedPnl">+$0.00</span>
+            <span class="v pos skeleton-text" id="realizedPnl">+$0.00</span>
           </div>
           <div class="split-item">
             <span class="l">Unrealized</span>
-            <span class="v pos" id="unrealizedPnl">+$0.00</span>
+            <span class="v pos skeleton-text" id="unrealizedPnl">+$0.00</span>
           </div>
           <div class="split-item">
             <span class="l">Open trades</span>
@@ -445,44 +445,31 @@
           document.getElementById('paperStrategy').textContent =
             names[p.strategy] || p.strategy;
 
-          var todayEl = document.getElementById('paperToday');
-          todayEl.textContent = signed(p.today_pnl);
-          todayEl.className = 'hero-value ' + (p.today_pnl >= 0 ? 'pos' : 'neg');
+          updateWithFlash(document.getElementById('paperToday'), signed(p.today_pnl), 'hero-value ' + (p.today_pnl >= 0 ? 'pos' : 'neg'));
+          
+          var pctText = (p.pnl_pct >= 0 ? 'Up ' : 'Down ') + Math.abs(p.pnl_pct).toFixed(2) + '%';
+          updateWithFlash(document.getElementById('paperTotalPct'), pctText, 'hero-delta ' + (p.pnl_pct >= 0 ? 'pos' : 'neg'));
 
-          var pctEl = document.getElementById('paperTotalPct');
-          pctEl.textContent = (p.pnl_pct >= 0 ? 'Up ' : 'Down ') +
-                              Math.abs(p.pnl_pct).toFixed(2) + '%';
-          pctEl.className = 'hero-delta ' + (p.pnl_pct >= 0 ? 'pos' : 'neg');
-
-          document.getElementById('paperEquitySub').textContent =
-            'Simulated balance ' + money(p.equity_live !== undefined ? p.equity_live : p.equity) +
-            ' - not real funds';
-          var pnlEl = document.getElementById('paperPnl');
-          pnlEl.textContent = signed(p.pnl);
-          pnlEl.className = 'v ' + (p.pnl >= 0 ? 'pos' : 'neg');
-          var unEl = document.getElementById('paperUnreal');
-          unEl.textContent = signed(p.unrealised);
-          unEl.className = 'v ' + ((p.unrealised || 0) >= 0 ? 'pos' : 'neg');
-          document.getElementById('paperStart').textContent = money(p.start_equity);
-          document.getElementById('paperOpenRatio').textContent =
-            p.open.length + ' / ' + (p.max_open || 3);
-
-          document.getElementById('paperWin').textContent =
-            p.win_rate === null ? '--' : p.win_rate.toFixed(1) + '%';
-          document.getElementById('paperWinBar').style.width =
-            (p.win_rate || 0) + '%';
-          document.getElementById('paperClosed').textContent = p.closed;
-          document.getElementById('paperWins').textContent = p.wins;
-
-          document.getElementById('paperMaxDd').textContent =
-            p.closed ? '-' + (p.max_drawdown || 0).toFixed(2) + '%' : '--';
-          var cd = document.getElementById('paperCurDd');
-          cd.textContent = p.closed
-            ? ((p.current_drawdown || 0) === 0 ? 'at peak'
-               : '-' + p.current_drawdown.toFixed(2) + '%') : '--';
-          cd.className = 'v ' + ((p.current_drawdown || 0) === 0 ? 'pos' : 'neg');
-          document.getElementById('paperStreak').textContent =
-            p.closed ? (p.worst_losing_streak || 0) + ' in a row' : '--';
+          updateWithFlash(document.getElementById('paperEquitySub'), 'Simulated balance ' + money(p.equity_live !== undefined ? p.equity_live : p.equity));
+          
+          updateWithFlash(document.getElementById('paperPnl'), signed(p.pnl), 'v ' + (p.pnl >= 0 ? 'pos' : 'neg'));
+          updateWithFlash(document.getElementById('paperUnreal'), signed(p.unrealised), 'v ' + ((p.unrealised || 0) >= 0 ? 'pos' : 'neg'));
+          
+          updateWithFlash(document.getElementById('paperStart'), money(p.start_equity));
+          updateWithFlash(document.getElementById('paperOpenRatio'), p.open.length + ' / ' + (p.max_open || 3));
+          updateWithFlash(document.getElementById('paperWin'), p.win_rate === null ? '--' : p.win_rate.toFixed(1) + '%');
+          
+          document.getElementById('paperWinBar').style.width = (p.win_rate || 0) + '%';
+          
+          updateWithFlash(document.getElementById('paperClosed'), p.closed);
+          updateWithFlash(document.getElementById('paperWins'), p.wins);
+          
+          updateWithFlash(document.getElementById('paperMaxDd'), p.closed ? '-' + (p.max_drawdown || 0).toFixed(2) + '%' : '--');
+          
+          var cdText = p.closed ? ((p.current_drawdown || 0) === 0 ? 'at peak' : '-' + p.current_drawdown.toFixed(2) + '%') : '--';
+          updateWithFlash(document.getElementById('paperCurDd'), cdText, 'v ' + ((p.current_drawdown || 0) === 0 ? 'pos' : 'neg'));
+          
+          updateWithFlash(document.getElementById('paperStreak'), p.closed ? (p.worst_losing_streak || 0) + ' in a row' : '--');
 
           drawCurve(p);
 
