@@ -560,6 +560,10 @@ class SMCStrategy:
             score, reasons = self._confluence_score(side, z, trend, df, rr, midpoint)
             if score < score_threshold: continue
 
+            # V3.1: normalise to 0-100 so signal_score is comparable across strategies
+            max_possible = sum(self.score_weights.values()) or 1
+            normalised_score = round(score / max_possible * 100.0, 1)
+
             return {
                 'side': side, 'entry_price': limit,
                 'stop_loss': stop, 'take_profit': target,
@@ -570,7 +574,7 @@ class SMCStrategy:
                 'rr': rr,
                 'confluence_score': score,
                 'confluence_threshold': score_threshold,
-                'confluence_max_score': sum(self.score_weights.values()),
+                'confluence_max_score': max_possible,
                 'market_regime': regime,
                 'confluence_reasons': reasons,
                 'signal_strength': 'A+' if score >= 90 else ('A' if score >= 80 else 'B'),
@@ -592,7 +596,15 @@ class SMCStrategy:
                     'liquidity_sweep': z.get('swept_level') is not None,
                     'premium_discount': 'DISCOUNT' if side == 'LONG' else 'PREMIUM',
                     'volume_filter': self.use_volume_filter,
-                }
+                },
+                # V3.1 standardised metadata
+                'signal_score': normalised_score,   # 0-100 normalised
+                'entry_reason': (f"SMC {zone_str}, confluence "
+                                 f"{score}/{max_possible} "
+                                 f"({normalised_score}/100), "
+                                 f"regime {regime}, "
+                                 f"reasons: {', '.join(reasons)}"),
+                # market_regime already set above — included for completeness
             }
         return None
 

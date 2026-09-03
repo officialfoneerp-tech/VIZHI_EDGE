@@ -265,7 +265,7 @@
     <footer>Signal Deck v2.0 - Automated Multi-Pair Crypto Trading Console</footer>
   </div>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script src="{{ url_for('static', filename='script.js') }}?v={{ v }}" defer></script>
   <script>
   // Paper view. Kept out of script.js so it cannot interfere with the
   // real-money dashboard, and so the two can never render at once.

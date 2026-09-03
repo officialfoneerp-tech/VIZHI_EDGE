@@ -1002,19 +1002,13 @@ tbody tr:hover {
 
 /* User chip */
 .user-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px 6px 7px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  cursor: pointer;
 }
 
 .uc-avatar {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   flex-shrink: 0;
   background: linear-gradient(135deg, var(--accent), var(--blue));
@@ -1025,18 +1019,75 @@ tbody tr:hover {
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 600;
+  transition: box-shadow 0.2s, transform 0.15s;
+  box-shadow: 0 0 0 2px transparent;
+}
+.user-chip:hover .uc-avatar {
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: scale(1.05);
 }
 
-.uc-out {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+/* Profile dropdown popover */
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 180px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04);
+  padding: 6px;
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  pointer-events: none;
+}
+.profile-dropdown.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.pd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: var(--text-secondary);
   text-decoration: none;
-  transition: color 0.2s;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.pd-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-primary);
+}
+.pd-item svg {
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+.pd-item:hover svg {
+  opacity: 1;
+}
+.pd-danger:hover {
+  color: var(--red);
+  background: rgba(255,70,70,0.08);
+}
+.pd-danger:hover svg {
+  stroke: var(--red);
 }
 
-.uc-out:hover {
-  color: var(--text-primary);
+.pd-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 8px;
 }
 
 /* ===== Mobile Navigation ===== */
@@ -1245,49 +1296,6 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
-/* Bottom tab bar */
-.bottom-nav {
-  display: none;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 850;
-  background: rgba(26, 24, 22, 0.95);
-  backdrop-filter: blur(16px) saturate(1.2);
-  border-top: 1px solid var(--border);
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.3);
-}
-
-.bn-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: 10px;
-  text-decoration: none;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  font-family: var(--font-body);
-  transition: all 0.2s;
-}
-
-.bn-item span {
-  font-size: 18px;
-  line-height: 1;
-}
-
-.bn-item.active {
-  color: var(--accent);
-  background: var(--accent-glow);
-}
 
 /* ===== CSS Icons ===== */
 .nav-ico {
@@ -1995,9 +2003,7 @@ footer.global-footer {
     display: flex;
   }
 
-  .bottom-nav {
-    display: none; /* Removed bottom nav to save vertical screen space as requested */
-  }
+
 
   .shell {
     padding: 18px 16px 24px;
@@ -2211,11 +2217,7 @@ footer.global-footer {
   }
 
   .shell {
-    padding: 14px 12px 92px;
-  }
-
-  .bn-item {
-    font-size: 10px;
+    padding: 14px 12px 24px;
   }
 }
 

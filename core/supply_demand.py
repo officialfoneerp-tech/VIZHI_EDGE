@@ -672,35 +672,99 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 'dropped': dropped, 'reconciled': reconciled, 'errors': errors,
                 'safe_mode_trigger': safe_mode_trigger}
 
+    import time
+    import hashlib
+    from datetime import datetime, timezone
+    _start_eval = time.time()
+
+    all_candidates = []
+    for pair, m in market.items():
+        try:
+            sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'))
+            if sig:
+                all_candidates.append((pair, sig))
+        except Exception as e:
+            errors.append(f'{pair}: entry check failed \u2014 {e}')
+            continue
+
+    _end_eval = time.time()
+    logger.info(f"[user {user_id}] V3.3.4 Phase B Check Entry Time: {(_end_eval - _start_eval)*1000:.2f}ms")
+
     still_pending = [t for t in
                      db.get_pending_trades(user_id=user_id, strategy=strategy_name)]
     busy = {t.pair for t in open_rows} | {t.pair for t in still_pending}
     room = max_open - len(busy)
 
-    if room > 0:
-        candidates = []
-        for pair, m in market.items():
-            if pair in busy:
-                continue
-            try:
-                sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'))
-            except Exception as e:
-                errors.append(f'{pair}: entry check failed ΓÇö {e}')
-                continue
-            if sig:
-                candidates.append((pair, sig))
-        candidates.sort(key=lambda c: c[1]['reward'] / c[1]['risk'], reverse=True)
+    available_candidates = []
+    _start_shadows = time.time()
+    
+    def _create_shadow(pair, sig, reason, rank=None, total_count=None, rr_floor=None):
+        try:
+            now = datetime.now(timezone.utc)
+            gen_candle_ts = now.replace(second=0, microsecond=0)
+            key_str = f"{user_id}_{pair}_{strategy_name}_{sig['side']}_{gen_candle_ts.isoformat()}"
+            signal_key = hashlib.sha256(key_str.encode()).hexdigest()
+            
+            db.create_shadow_signal({
+                'signal_key': signal_key,
+                'user_id': user_id,
+                'pair': pair,
+                'strategy': strategy_name,
+                'side': sig['side'],
+                'generation_candle_timestamp': gen_candle_ts,
+                'entry_price': sig['entry_price'],
+                'stop_loss': sig['stop_loss'],
+                'take_profit': sig['take_profit'],
+                'entry_atr': sig.get('entry_atr'),
+                'signal_score': sig.get('signal_score'),
+                'market_regime': sig.get('market_regime'),
+                'signal_metadata': _serialize_metadata(sig, strategy_name),
+                'discard_reason': reason,
+                'candidate_rank': rank,
+                'candidate_count': total_count,
+                'room': room,
+                'open_count': len(open_rows),
+                'busy_state': pair in busy,
+                'selected_rr_floor': rr_floor,
+                'observation_expiry_bars': 24
+            })
+        except Exception as e:
+            logger.error(f"Shadow generation failed for {pair}: {e}")
 
-        for pair, sig in candidates[:room]:
-            risk_unit = abs(sig['entry_price'] - sig['stop_loss'])
-            if risk_unit <= 0:
-                continue
-            amount = (equity * sd.risk_percent / 100.0) / risk_unit
-            notional = amount * sig['entry_price']
-            if notional < min_notional:
-                errors.append(f'{pair}: ${notional:.2f} is under the '
-                              f'${min_notional:.2f} exchange minimum')
-                continue
+    for pair, sig in all_candidates:
+        if pair in busy:
+            _create_shadow(pair, sig, 'BUSY_PAIR')
+            continue
+        available_candidates.append((pair, sig))
+
+    available_candidates.sort(key=lambda c: c[1]['reward'] / max(c[1]['risk'], 1e-9), reverse=True)
+    
+    executable_candidates = available_candidates[:room] if room > 0 else []
+    rejected_candidates = available_candidates[room:] if room > 0 else available_candidates
+    
+    ranking_cutoff_rr = executable_candidates[-1][1]['reward'] / max(executable_candidates[-1][1]['risk'], 1e-9) if executable_candidates else None
+    
+    for rank, (pair, sig) in enumerate(rejected_candidates, start=len(executable_candidates) + 1):
+        if room <= 0:
+            _create_shadow(pair, sig, 'MAX_OPEN')
+        else:
+            _create_shadow(pair, sig, 'RR_RANKING', rank=rank, total_count=len(available_candidates), rr_floor=ranking_cutoff_rr)
+            
+    _end_shadows = time.time()
+    logger.info(f"[user {user_id}] V3.3.4 Phase B Shadow Write Time: {(_end_shadows - _start_shadows)*1000:.2f}ms")
+
+    for pair, sig in executable_candidates:
+        risk_unit = abs(sig['entry_price'] - sig['stop_loss'])
+        if risk_unit <= 0:
+            _create_shadow(pair, sig, 'RISK_REJECTED')
+            continue
+        amount = (equity * sd.risk_percent / 100.0) / risk_unit
+        notional = amount * sig['entry_price']
+        if notional < min_notional:
+            _create_shadow(pair, sig, 'MIN_NOTIONAL')
+            errors.append(f'{pair}: ${notional:.2f} is under the '
+                          f'${min_notional:.2f} exchange minimum')
+            continue
             if not exchange.setup_futures_symbol(pair, None):
                 errors.append(f'{pair}: leverage setup failed')
                 continue

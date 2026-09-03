@@ -859,6 +859,16 @@ class SupplyDemandV2:
                 'sl_source': sl_source,
                 'tp_source': tp_source,
                 'rr': rr,
+                # V3.1 standardised metadata
+                'signal_score': trade_score,    # already 0-100
+                'entry_reason': (f"S&D V2 {z['type']} zone "
+                                 f"{z['bottom']:.6g}-{z['top']:.6g}, "
+                                 f"score {zone_score}/100 ({zone_grade}), "
+                                 f"{', '.join(zone_reasons)}"),
+                'market_regime': (structure.bias if structure
+                                  else ('UP' if trend == 'UP'
+                                        else 'DOWN' if trend == 'DOWN'
+                                        else 'NEUTRAL')),
             })
 
         if not candidates:

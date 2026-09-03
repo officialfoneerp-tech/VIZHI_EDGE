@@ -18,11 +18,43 @@ from dashboard.auth import (login_required, admin_required,
 logger = logging.getLogger(__name__)
 app = Flask(__name__)
 
+import time
+APP_START_TIME = int(time.time())
+
+@app.context_processor
+def inject_globals():
+    return {'v': APP_START_TIME}
+
 db_instance = None
 exchange_instance = None
 risk_manager_instance = None
 notifier_instance = None
 dashboard_password = 'admin'
+
+# ── V3.1: 60-second TTL config cache ──
+# /api/status was parsing config.yaml from disk twice per request (every 10s
+# poll). This lazy cache re-reads at most once per minute. Explicitly
+# invalidated when save_settings() writes.
+_config_cache = None
+_config_cache_time = 0.0
+
+def _cached_config(max_age=60):
+    """Return config dict, re-reading from disk at most every `max_age` seconds."""
+    global _config_cache, _config_cache_time
+    now = time.time()
+    if _config_cache is None or (now - _config_cache_time) > max_age:
+        try:
+            _config_cache = ConfigWriter().load_config()
+            _config_cache_time = now
+        except Exception:
+            pass
+    return _config_cache or {}
+
+def _invalidate_config_cache():
+    """Call after any write to config.yaml so the next read is fresh."""
+    global _config_cache, _config_cache_time
+    _config_cache = None
+    _config_cache_time = 0.0
 
 # Subscription plans offered on the billing page
 CURRENCY = '$'
@@ -276,11 +308,8 @@ def get_status():
     if not db_instance:
         return jsonify({'error': 'DB not connected'})
     # Expose live risk config so the dashboard never shows stale hardcoded values
-    risk = {}
-    try:
-        risk = ConfigWriter().load_config().get('risk', {})
-    except Exception:
-        pass
+    cfg_all = _cached_config()
+    risk = cfg_all.get('risk', {})
     sl = risk.get('stop_loss_atr_multiplier', 1.5)
     tp = risk.get('take_profit_atr_multiplier', 3.0)
     uid = _scope_uid()
@@ -289,11 +318,7 @@ def get_status():
     # In mean-reversion mode the target is placed at the mean, not at a fixed
     # ATR multiple, so the configured ratio describes the retired crossover
     # strategy rather than what is actually being traded. Measure it instead.
-    try:
-        cfg_all = ConfigWriter().load_config()
-        mode = (cfg_all.get('strategy', {}) or {}).get('strategy_mode')
-    except Exception:
-        mode = None
+    mode = (cfg_all.get('strategy', {}) or {}).get('strategy_mode')
     rr = round(tp / sl, 1) if sl else None
     if mode == 'smc':
         measured = db_instance.measured_risk_reward(user_id=uid)
@@ -443,6 +468,7 @@ def save_settings():
     # 5. Persist to config.yaml
     try:
         cw.save_config(data)
+        _invalidate_config_cache()  # V3.1: next /api/status reads fresh config
         return jsonify({'success': True, 'message': 'Settings saved. Restart the bot to apply config changes.'})
     except Exception as e:
         logger.error(f"Failed to save config: {e}")
@@ -1557,7 +1583,8 @@ def _close_all_paper(uid):
                 gross = (price - trade.entry_price) * trade.amount * direction
                 fees = (trade.entry_price + price) * trade.amount * 0.0005
                 if db_instance.close_trade(trade.id, price, gross - fees,
-                                           'Closed by the account holder'):
+                                           'Closed by the account holder',
+                                           fees=fees):
                     closed += 1
                 else:
                     failed += 1

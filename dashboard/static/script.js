@@ -62,9 +62,9 @@ async function initTickerTape() {
   }
 }
 
-async function fetchStatus() {
+async function fetchStatus(signal) {
   try {
-    const response = await fetch('/api/status');
+    const response = await fetch('/api/status', { signal });
     const data = await response.json();
 
     currentState = data.status || 'paused';
@@ -177,21 +177,21 @@ async function fetchStatus() {
         }
       }
     } catch(err) {
-      console.error("Failed to fetch balance", err);
+      if (err.name !== 'AbortError') console.debug("Failed to fetch balance", err);
     }
 
   } catch (e) {
-    console.error("Failed to fetch status", e);
+    if (e.name !== 'AbortError') console.debug("Failed to fetch status (suppressed)", e);
   }
 }
 
-async function fetchTrades() {
+async function fetchTrades(signal) {
   const tbody = document.getElementById('tradeRows');
   if (tbody && tbody.innerHTML.trim() === '') {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">Loading data...</td></tr>`;
   }
   try {
-    const response = await fetch('/api/trades');
+    const response = await fetch('/api/trades', { signal });
     const trades = await response.json();
 
     let pnlData = [0];
@@ -290,7 +290,7 @@ async function fetchTrades() {
     updateChart(labels, pnlData, cumulativePnl);
 
   } catch (e) {
-    console.error("Failed to fetch trades", e);
+    if (e.name !== 'AbortError') console.debug("Failed to fetch trades (suppressed)", e);
     const tbody = document.getElementById('tradeRows');
     if (tbody) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px;">
@@ -365,7 +365,7 @@ async function fetchWeekStrip() {
         <div class="ws-label">${label}</div>
       </div>`;
     }).join('');
-  } catch (e) { console.error('Week strip failed', e); }
+  } catch (e) { console.debug('Week strip poll failed (suppressed)', e); }
 }
 
 async function fetchPairBreakdown() {
@@ -379,7 +379,7 @@ async function fetchPairBreakdown() {
       <span class="v ${p.total_pnl >= 0 ? 'pos' : 'neg'}">${p.total_pnl >= 0 ? '+' : '-'}$${Math.abs(p.total_pnl).toFixed(2)}</span></div>`;
     best.innerHTML = pairs.filter(p => p.total_pnl > 0).slice(0, 4).map(row).join('') || '<div class="stat-row"><span class="l">No winners yet</span></div>';
     worst.innerHTML = pairs.filter(p => p.total_pnl < 0).slice(-4).reverse().map(row).join('') || '<div class="stat-row"><span class="l">No losers 🎉</span></div>';
-  } catch (e) { console.error('Pair breakdown failed', e); }
+  } catch (e) { console.debug('Pair breakdown poll failed (suppressed)', e); }
 }
 
 function updateChart(labels, data, finalPnl) {
@@ -555,16 +555,37 @@ function closeAllPositions() {
   );
 }
 
-initTickerTape();
-fetchStatus();
-fetchTrades();
-fetchWeekStrip();
-fetchPairBreakdown();
+let statusAbortController = null;
+async function pollCore() {
+  if (statusAbortController) statusAbortController.abort();
+  statusAbortController = new AbortController();
+  const signal = statusAbortController.signal;
+  
+  try {
+    const timeoutId = setTimeout(() => statusAbortController.abort(), 8000); // 8s timeout
+    await Promise.all([
+      fetchStatus(signal),
+      fetchTrades(signal)
+    ]);
+    clearTimeout(timeoutId);
+  } catch (e) {
+    if (e.name !== 'AbortError') console.debug("Core poll failed (suppressed network error)", e);
+  } finally {
+    setTimeout(pollCore, 10000);
+  }
+}
 
-setInterval(() => {
-  fetchStatus();
-  fetchTrades();
-}, 10000);
+async function pollTicker() {
+  try { await initTickerTape(); } catch (e) { console.debug("Ticker poll failed", e); }
+  finally { setTimeout(pollTicker, 30000); }
+}
 
-setInterval(initTickerTape, 30000);  // refresh live ticker prices every 30s
-setInterval(() => { fetchWeekStrip(); fetchPairBreakdown(); }, 60000);
+async function pollStats() {
+  try { await fetchWeekStrip(); await fetchPairBreakdown(); } catch (e) { console.debug("Stats poll failed", e); }
+  finally { setTimeout(pollStats, 60000); }
+}
+
+// Kick off polling cycles
+pollCore();
+pollTicker();
+pollStats();

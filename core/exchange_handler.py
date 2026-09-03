@@ -449,9 +449,15 @@ class ExchangeHandler:
             logger.info(f"[{symbol}] limit {side} {amount} @ {price} resting "
                         f"(id {order.get('id')})")
             return order
+        except ccxt.NetworkError as e:
+            logger.error(f"[{symbol}] limit order UNKNOWN STATE (NetworkError): {e}")
+            return {'error': 'unknown', 'message': str(e)}
+        except ccxt.ExchangeError as e:
+            logger.error(f"[{symbol}] limit order REJECTED (ExchangeError): {e}")
+            return {'error': 'rejected', 'message': str(e)}
         except Exception as e:
-            logger.error(f"[{symbol}] limit {side} failed: {e}")
-            return None
+            logger.error(f"[{symbol}] limit order UNKNOWN STATE (Exception): {e}")
+            return {'error': 'unknown', 'message': str(e)}
 
     def fetch_entry_order(self, symbol, order_id):
         """State of a resting entry order: (status, filled, avg_price).

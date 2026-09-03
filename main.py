@@ -131,6 +131,7 @@ def trading_loop(config, db, exchange, notifier):
             for rt in runtimes:
                 uid = rt.user_id
                 try:
+                    rt.reconcile_startup(db, notifier=notifier)
                     rt.refresh_balances()
 
 
@@ -189,16 +190,23 @@ def trading_loop(config, db, exchange, notifier):
                             
                             # If it's an old strategy, force can_enter=False so it only manages/closes
                             # existing trades and never opens new ones.
-                            run_can_enter = is_active and bot_state != 'paused' and rt.can_enter
+                            # Also enforce safety gate preconditions:
+                            run_can_enter = (is_active and bot_state != 'paused' and rt.can_enter 
+                                             and rt.startup_preflight_complete and rt.health_status != 'SAFE')
     
                             if not rt.settings.get('paper_mode', True):
-                                sd_mod.run_live(
+                                res = sd_mod.run_live(
                                     s_inst, uid, db, market, rt.exchange,
                                     rt.wallet_balance, notifier=notifier,
                                     max_open=int(rt.config['risk'].get('max_open_trades', 3)),
                                     min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
                                     can_enter=run_can_enter,
                                     strategy_name=s_name)
+                                if res and res.get('safe_mode_trigger'):
+                                    trigger = res['safe_mode_trigger']
+                                    if rt.health_status != 'SAFE':
+                                        rt._trigger_safe_mode(trigger, f"Runtime triggered: {trigger}", notifier, db)
+
                             else:
                                 sd_closed = sd_mod.manage_paper(
                                     s_inst, uid, db, market, notifier, timeframe_s=tf_s, strategy_name=s_name)

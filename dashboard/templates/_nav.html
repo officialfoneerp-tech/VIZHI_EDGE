@@ -38,9 +38,19 @@
       <button class="btn btn-ghost" onclick="generateFullReport()">Full report</button>
       {% endif %}
       {% if user %}
-      <div class="user-chip" title="{{ user.email }}">
+      <div class="user-chip" title="{{ user.email }}" id="profileChip" onclick="toggleProfileMenu(event)">
         <span class="uc-avatar">{{ (user.name or user.email)[:1]|upper }}</span>
-        <a href="/logout" class="uc-out">Sign out</a>
+        <div class="profile-dropdown" id="profileDropdown">
+          <a href="/settings" class="pd-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Account
+          </a>
+          <div class="pd-divider"></div>
+          <a href="/logout" class="pd-item pd-danger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign out
+          </a>
+        </div>
       </div>
       {% endif %}
     </div>
@@ -109,13 +119,6 @@
   {% endif %}
 </aside>
 
-<nav class="bottom-nav">
-  <a href="/" class="bn-item {% if active == 'dashboard' %}active{% endif %}"><span class="nav-ico nav-ico-dashboard"></span>Dashboard</a>
-  <a href="/mybot" class="bn-item {% if active == 'mybot' %}active{% endif %}"><span class="nav-ico nav-ico-bot"></span>My Bot</a>
-  <a href="/reports" class="bn-item {% if active == 'reports' %}active{% endif %}"><span class="nav-ico nav-ico-reports"></span>Reports</a>
-  <button class="bn-item" onclick="toggleDrawer()"><span class="nav-ico nav-ico-menu"></span>More</button>
-</nav>
-
 <script>
 function toggleDrawer() {
   const d = document.getElementById('navDrawer');
@@ -137,5 +140,20 @@ function closeDrawer() {
   if (t) { t.classList.remove('active'); t.setAttribute('aria-expanded', 'false'); }
   document.body.style.overflow = '';
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeProfileMenu(); } });
+
+/* Profile dropdown */
+function toggleProfileMenu(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('profileDropdown');
+  if (dd) dd.classList.toggle('open');
+}
+function closeProfileMenu() {
+  const dd = document.getElementById('profileDropdown');
+  if (dd) dd.classList.remove('open');
+}
+document.addEventListener('click', e => {
+  const chip = document.getElementById('profileChip');
+  if (chip && !chip.contains(e.target)) closeProfileMenu();
+});
 </script>

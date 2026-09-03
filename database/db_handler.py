@@ -2,7 +2,7 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker, scoped_session
 from database.models import (Base, Trade, BotState, DailyStats,
                              User, Subscription, UserSettings, AuditLog,
-                             Coupon, CouponRedemption)
+                             Coupon, CouponRedemption, ShadowSignal)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
@@ -1430,3 +1430,58 @@ class DBHandler:
             return [{'pair': r[0], 'total_pnl': round(r[1], 2), 'trades': r[2]} for r in result]
         finally:
             self.Session.remove()
+
+    def create_shadow_signal(self, data: dict):
+        """
+        Creates a new ShadowSignal if the signal_key doesn't already exist.
+        Returns the ShadowSignal object or None on error/duplicate.
+        """
+        session = self.get_session()
+        try:
+            from sqlalchemy.exc import IntegrityError
+            shadow = ShadowSignal(**data)
+            session.add(shadow)
+            session.commit()
+            session.refresh(shadow)
+            return shadow
+        except IntegrityError:
+            session.rollback()
+            # Already exists for this cycle, perfectly fine to ignore
+            return None
+        except Exception as e:
+            session.rollback()
+            logger.error(f"Failed to create shadow signal: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
+    def get_observing_shadows(self):
+        """Returns all shadow signals that are actively observing an outcome."""
+        session = self.get_session()
+        try:
+            return session.query(ShadowSignal).filter(
+                ShadowSignal.status.in_(['OBSERVING_ENTRY', 'OBSERVING_EXIT'])
+            ).all()
+        finally:
+            self.Session.remove()
+
+    def update_shadow_signal(self, shadow_id: int, update_data: dict):
+        """Updates a shadow signal with counterfactual observations."""
+        session = self.get_session()
+        try:
+            shadow = session.query(ShadowSignal).filter(ShadowSignal.id == shadow_id).first()
+            if not shadow:
+                return False
+            
+            for key, value in update_data.items():
+                setattr(shadow, key, value)
+                
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback()
+            logger.error(f"Failed to update shadow signal {shadow_id}: {e}")
+            return False
+        finally:
+            self.Session.remove()
+
