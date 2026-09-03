@@ -46,6 +46,17 @@
       #paperHistRows tr.loss{box-shadow:inset 3px 0 0 var(--loss)}
       #paperHistRows tr.win:hover{background:rgba(47,217,137,.05)}
       #paperHistRows tr.loss:hover{background:rgba(255,92,110,.05)}
+
+      .paper-banner { padding: 16px 20px; }
+      @media (max-width: 620px) {
+        .paper-banner { padding: 12px 14px; }
+        .paper-banner-text {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+      }
     </style>
 
     <!-- ===================================================================
@@ -56,18 +67,18 @@
          Exactly one of #paperView / #realView is ever visible.
          =================================================================== -->
     <div id="paperView" style="display:none;">
-      <div class="card" style="border-left:3px solid #7ea6ff;margin-bottom:16px;">
+      <div class="card paper-banner" style="border-left:3px solid var(--amber);margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
           <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;
                        padding:4px 12px;border-radius:20px;font-weight:700;line-height:1;
-                       background:rgba(90,140,255,.16);color:#7ea6ff;display:flex;align-items:center;justify-content:center;">Paper mode</span>
+                       background:var(--amber-dim);color:var(--amber);display:flex;align-items:center;justify-content:center;">Paper mode</span>
           <strong id="paperStrategy" style="font-size:16px;line-height:1;margin:0;">--</strong>
         </div>
-        <p style="margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--text-muted);">
+        <p class="paper-banner-text" style="margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--text-muted);">
           Simulated trading on live market prices. No order reaches any exchange
           and no real money is involved. Nothing on this page is your Binance
           balance -- switch to real money in
-          <a href="/mybot" style="color:#7ea6ff;">My Bot</a> when you are ready.
+          <a href="/mybot" style="color:var(--amber);">My Bot</a> when you are ready.
         </p>
       </div>
 
