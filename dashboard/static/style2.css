@@ -2508,11 +2508,11 @@ footer.global-footer {
   
   .shell {
     padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .topbar {
