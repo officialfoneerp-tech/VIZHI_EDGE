@@ -110,8 +110,8 @@ a:hover {
 }
 
 @keyframes scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .tick {
@@ -2438,9 +2438,9 @@ footer.global-footer {
   bottom: 0;
   left: 0;
   width: 100%;
-  background: rgba(17, 24, 39, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(17, 24, 39, 0.90);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   z-index: 1000;
   padding-bottom: env(safe-area-inset-bottom);
@@ -2571,6 +2571,32 @@ footer.global-footer {
   .split-row {
     margin-top: 14px !important;
   }
+  
+  .paper-long-text {
+    display: none;
+  }
+  
+  .paper-long-text.show {
+    display: inline;
+  }
+  
+  .info-toggle {
+    display: flex !important;
+  }
+
+  /* Performance Polish */
+  .hero-value.pos, .hero-value.neg,
+  .hero-value {
+    text-shadow: none !important;
+  }
+
+  .card, .panel, .btn, .hero-pnl {
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3) !important;
+  }
+}
+
+.info-toggle {
+  display: none;
 }
 
 @media (hover: none) {

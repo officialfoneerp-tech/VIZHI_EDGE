@@ -73,14 +73,19 @@
                        padding:4px 10px;border-radius:20px;font-weight:700;line-height:1;
                        background:var(--amber-dim);color:var(--amber);display:flex;align-items:center;justify-content:center;">Paper mode</span>
           <strong id="paperStrategy" style="font-size:14px;line-height:1;margin:0;">--</strong>
+          <span class="info-toggle" style="cursor:pointer; color:var(--text-muted); margin-left:auto; display:flex; align-items:center;" onclick="document.getElementById('paperBannerText').classList.toggle('show')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          </span>
         </div>
         <p class="paper-banner-text" style="margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--text-muted);">
-          Simulated trading on live market prices. No order reaches any exchange
-          and no real money is involved. Nothing on this page is your Binance
-          balance -- switch to real money in
-          <a href="/mybot" style="color:var(--amber);">My Bot</a> when you are ready.
-          <strong id="paperStrategy" style="font-size:13px;line-height:1;margin:0;">--</strong>
-        </div>
+          Simulated trading on live market prices. 
+          <span id="paperBannerText" class="paper-long-text">
+            No order reaches any exchange
+            and no real money is involved. Nothing on this page is your Binance
+            balance -- switch to real money in
+            <a href="/mybot" style="color:var(--amber);">My Bot</a> when you are ready.
+          </span>
+        </p>
       </div>
 
       <div class="grid">
