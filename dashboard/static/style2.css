@@ -2233,13 +2233,126 @@ footer.global-footer {
   .shell {
     padding: 14px 12px 24px;
   }
+  }
 }
 
+/* ===== PHASE 2: MOBILE NATIVE APP FEEL ===== */
 
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  z-index: 1000;
+  padding-bottom: env(safe-area-inset-bottom);
+  justify-content: space-around;
+  align-items: center;
+}
 
+.mb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 56px;
+  min-width: 44px;
+  color: var(--text-faint);
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  gap: 4px;
+  transition: color 0.2s ease;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
 
+.mb-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
 
+.mb-icon {
+  transition: transform 0.2s ease, stroke 0.2s ease;
+}
 
+.mb-item.active {
+  color: var(--text-primary);
+}
 
+.mb-item.active .mb-icon {
+  stroke: var(--text-primary);
+  transform: translateY(-2px);
+}
 
+.mb-item.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  background: var(--text-primary);
+  border-radius: 0 0 3px 3px;
+}
 
+@media (max-width: 620px) {
+  .mobile-bottom-nav {
+    display: flex;
+  }
+  
+  .shell {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+  
+  .topbar {
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .brand-mark {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 14px !important;
+  }
+  
+  .brand h1 {
+    font-size: 16px !important;
+  }
+
+  .card, .panel {
+    padding: 16px 14px !important;
+    border-radius: 12px !important;
+  }
+  
+  .chart-wrap, .chart-container canvas {
+    height: 200px !important;
+    min-height: 200px !important;
+  }
+  
+  .split-row {
+    margin-top: 14px !important;
+  }
+}
+
+@media (hover: none) {
+  .card:hover, .btn:hover, .nav-link:hover, .split-item:hover, .mb-item:hover {
+    transform: none !important;
+  }
+}
