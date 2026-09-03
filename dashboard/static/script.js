@@ -304,7 +304,10 @@ async function fetchTrades(signal) {
         };
 
         tr.innerHTML = `
-          <td class="pair-cell"><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></td>
+          <td class="pair-cell">
+            <div><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></div>
+            <div class="mob-identifier">${reason} &bull; ${durStr}</div>
+          </td>
           <td data-label="P&L" class="pnl-cell ${pnlClass}">${pnlStr}</td>
           <td data-label="R multiple">${rStr}</td>
           <td data-label="Entry">${fmtP(t.entry_price)}</td>
@@ -367,7 +370,10 @@ function renderOpenPositions(openTrades) {
     };
 
     tr.innerHTML = `
-      <td class="pair-cell"><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></td>
+      <td class="pair-cell">
+        <div><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></div>
+        <div class="mob-identifier">${age}</div>
+      </td>
       <td data-label="Unrealized P&L" class="pnl-cell ${pnlVal >= 0 ? 'pos' : 'neg'}">${pnlStr}</td>
       <td data-label="Entry">${fmtP(t.entry_price)}</td>
       <td data-label="Now">${fmtP(t.current_price)}</td>
