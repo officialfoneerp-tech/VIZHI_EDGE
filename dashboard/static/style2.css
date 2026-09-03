@@ -2734,3 +2734,46 @@ footer.global-footer {
     align-items: flex-start !important;
   }
 }
+
+/* ===== PHASE 4.2: PULL TO REFRESH ===== */
+@media (max-width: 620px) {
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+#ptr-indicator {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100%) scale(0.5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+#ptr-indicator.pulling {
+  transition: none;
+}
+#ptr-indicator.refreshing {
+  transform: translateX(-50%) translateY(30px) scale(1);
+  opacity: 1;
+}
+#ptr-indicator.refreshing .ptr-icon {
+  animation: ptr-spin 1s linear infinite;
+}
+@keyframes ptr-spin {
+  100% { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ptr-indicator.refreshing .ptr-icon { animation: none; }
+}

@@ -754,3 +754,74 @@ async function pollStats() {
 pollCore();
 pollTicker();
 pollStats();
+
+// ===== PHASE 4.2: PULL TO REFRESH =====
+const ptrIndicator = document.getElementById('ptr-indicator');
+let ptrStartY = 0;
+let ptrCurrentY = 0;
+let isPulling = false;
+let isRefreshing = false;
+let ptrDistance = 0;
+
+if (ptrIndicator && window.innerWidth <= 620) {
+  document.addEventListener('touchstart', (e) => {
+    // Only trigger if at the very top and not currently refreshing
+    if (window.scrollY <= 0 && !isRefreshing) {
+      ptrStartY = e.touches[0].clientY;
+      isPulling = true;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!isPulling) return;
+    
+    // If scrolled down natively, cancel pull
+    if (window.scrollY > 0) {
+      isPulling = false;
+      return;
+    }
+    
+    ptrCurrentY = e.touches[0].clientY;
+    const dy = ptrCurrentY - ptrStartY;
+    
+    if (dy > 0) {
+      // User is pulling down
+      ptrDistance = dy * 0.4; // Friction factor
+      const maxPull = 80;
+      const pullPercent = Math.min(ptrDistance / maxPull, 1);
+      
+      ptrIndicator.classList.add('pulling');
+      ptrIndicator.style.opacity = Math.min(pullPercent * 2, 1).toString();
+      ptrIndicator.style.transform = `translateX(-50%) translateY(${Math.min(ptrDistance, maxPull) - 20}px) scale(${0.5 + pullPercent * 0.5}) rotate(${pullPercent * 180}deg)`;
+    } else {
+      ptrDistance = 0;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', () => {
+    if (!isPulling) return;
+    isPulling = false;
+    ptrIndicator.classList.remove('pulling');
+    
+    if (ptrDistance > 60) {
+      // Deliberate threshold reached -> Trigger Refresh
+      isRefreshing = true;
+      ptrIndicator.style.transform = ''; // clear inline style to let CSS handle refreshing position
+      ptrIndicator.classList.add('refreshing');
+      
+      // Reuse existing pollCore logic
+      pollCore().finally(() => {
+        // Enforce a minimum delay so the spinner is visible to the user
+        setTimeout(() => {
+          isRefreshing = false;
+          ptrIndicator.classList.remove('refreshing');
+        }, 500);
+      });
+    } else {
+      // Threshold not met -> Reset
+      ptrIndicator.style.opacity = '0';
+      ptrIndicator.style.transform = '';
+    }
+    ptrDistance = 0;
+  });
+}
