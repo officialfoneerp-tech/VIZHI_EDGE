@@ -792,7 +792,7 @@ if (ptrIndicator && window.innerWidth <= 620) {
       
       ptrIndicator.classList.add('pulling');
       ptrIndicator.style.opacity = Math.min(pullPercent * 2, 1).toString();
-      ptrIndicator.style.transform = `translateX(-50%) translateY(${Math.min(ptrDistance, maxPull) - 20}px) scale(${0.5 + pullPercent * 0.5}) rotate(${pullPercent * 180}deg)`;
+      ptrIndicator.style.transform = `translateX(-50%) translateY(${Math.min(ptrDistance, maxPull)}px) scale(${0.5 + pullPercent * 0.5}) rotate(${pullPercent * 180}deg)`;
     } else {
       ptrDistance = 0;
     }

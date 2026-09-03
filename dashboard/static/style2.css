@@ -2740,12 +2740,14 @@ footer.global-footer {
   body {
     overscroll-behavior-y: none;
   }
+  .paper-long-text { display: none !important; }
+  .paper-long-text.show { display: inline !important; }
 }
 #ptr-indicator {
   position: fixed;
-  top: 10px;
+  top: -50px;
   left: 50%;
-  transform: translateX(-50%) translateY(-100%) scale(0.5);
+  transform: translateX(-50%) scale(0.5);
   background: var(--surface-raised);
   border: 1px solid var(--border);
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -2765,7 +2767,7 @@ footer.global-footer {
   transition: none;
 }
 #ptr-indicator.refreshing {
-  transform: translateX(-50%) translateY(30px) scale(1);
+  transform: translateX(-50%) translateY(70px) scale(1);
   opacity: 1;
 }
 #ptr-indicator.refreshing .ptr-icon {
