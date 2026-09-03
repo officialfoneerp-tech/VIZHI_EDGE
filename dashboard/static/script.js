@@ -299,6 +299,10 @@ async function fetchTrades(signal) {
         const reason = t.exit_reason || '--';
         const reasonClass = /profit|trailing/i.test(reason) ? 'win' : (/stop/i.test(reason) ? 'lose' : '');
 
+        tr.onclick = () => {
+          if (window.innerWidth <= 620) openPositionSheet(t, false);
+        };
+
         tr.innerHTML = `
           <td class="pair-cell"><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></td>
           <td data-label="P&L" class="pnl-cell ${pnlClass}">${pnlStr}</td>
@@ -357,6 +361,10 @@ function renderOpenPositions(openTrades) {
         </div>`;
       }
     }
+
+    tr.onclick = () => {
+      if (window.innerWidth <= 620) openPositionSheet(t, true);
+    };
 
     tr.innerHTML = `
       <td class="pair-cell"><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></td>
@@ -554,6 +562,8 @@ function showConfirmModal(title, body, confirmText, onConfirm) {
 
 function closeAllPositions() {
   if (actionPending) return;
+  const btn = document.getElementById('closeAllBtn');
+  const initialText = btn ? btn.textContent : '';
 
   showConfirmModal(
     '🚨 Close All Positions',
@@ -561,24 +571,148 @@ function closeAllPositions() {
     'Close All & Pause',
     async () => {
       actionPending = true;
+      if (btn) btn.textContent = 'Closing...';
       try {
         const res = await fetch('/api/close_all', { method: 'POST' });
         const data = await res.json();
         if (data.success) {
           showToast(`🚨 Closed ${data.closed_count} position(s). Bot PAUSED.`, 'warn');
-          await fetchStatus();
-          await fetchTrades();
+          currentState = 'paused';
+          fetchStatus();
+          fetchTrades();
         } else {
           showToast("Emergency close failed: " + (data.message || "Unknown error"), 'error');
         }
-      } catch(e) {
+      } catch (e) {
         showToast("Emergency close request error: " + e, 'error');
       } finally {
         actionPending = false;
+        if (btn) btn.textContent = initialText;
       }
     }
   );
 }
+
+// ===== PHASE 4: BOTTOM SHEET =====
+const posBottomSheet = document.getElementById('posBottomSheet');
+const posSheetContent = document.getElementById('posSheetContent');
+const posSheetHeader = document.getElementById('posSheetHeader');
+
+if (posBottomSheet) {
+  posBottomSheet.addEventListener('click', (e) => {
+    if (e.target === posBottomSheet) closeBottomSheet();
+  });
+  
+  // Swipe down to dismiss
+  let startY = 0;
+  let currentY = 0;
+  const sheet = document.getElementById('posSheet');
+  
+  sheet.addEventListener('touchstart', (e) => {
+    if (e.target.closest('.bs-content')) return; // let inner content scroll
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  
+  sheet.addEventListener('touchmove', (e) => {
+    if (e.target.closest('.bs-content')) return;
+    currentY = e.touches[0].clientY;
+    const dy = currentY - startY;
+    if (dy > 0) {
+      sheet.style.transform = `translateY(${dy}px)`;
+    }
+  }, { passive: true });
+  
+  sheet.addEventListener('touchend', () => {
+    if (currentY - startY > 100) {
+      closeBottomSheet();
+    } else {
+      sheet.style.transform = '';
+    }
+    startY = 0;
+    currentY = 0;
+  });
+}
+
+function closeBottomSheet() {
+  if (posBottomSheet) posBottomSheet.classList.remove('active');
+  setTimeout(() => {
+    if (document.getElementById('posSheet')) {
+      document.getElementById('posSheet').style.transform = '';
+    }
+  }, 300);
+}
+
+function openPositionSheet(t, isOpen) {
+  if (!posBottomSheet || !posSheetContent || !posSheetHeader) return;
+  
+  const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '--';
+  const sideLower = (t.side || 'LONG').toLowerCase();
+  const pnlVal = t.pnl || 0;
+  const pnlStr = (pnlVal >= 0 ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2);
+  const pnlClass = pnlVal >= 0 ? 'pos' : 'neg';
+  
+  posSheetHeader.innerHTML = `
+    <div><b>${t.pair}</b> <span class="side-tag ${sideLower}">${t.side}</span></div>
+    <div class="v ${pnlClass}">${pnlStr}</div>
+  `;
+  
+  let html = '';
+  
+  if (isOpen) {
+    const age = fmtDuration(Date.now() - (parseUTC(t.entry_time)?.getTime() || Date.now()));
+    let progHTML = '--';
+    if (t.stop_loss && t.take_profit && t.current_price) {
+      const sl = t.stop_loss, tp = t.take_profit, now = t.current_price, entry = t.entry_price;
+      const span = t.side === 'LONG' ? (tp - sl) : (sl - tp);
+      const pos = t.side === 'LONG' ? (now - sl) : (sl - now);
+      const entryPos = t.side === 'LONG' ? (entry - sl) : (sl - entry);
+      if (span > 0) {
+        const pct = Math.max(0, Math.min(100, pos / span * 100));
+        const ePct = Math.max(0, Math.min(100, entryPos / span * 100));
+        progHTML = `<div class="sl-tp-bar" style="margin-top:4px;" title="SL ${fmtP(sl)} -> TP ${fmtP(tp)}">
+          <div class="sl-tp-fill ${pnlVal >= 0 ? '' : 'neg'}" style="width:${pct.toFixed(1)}%"></div>
+          <div class="sl-tp-entry" style="left:${ePct.toFixed(1)}%"></div>
+        </div>`;
+      }
+    }
+    
+    html = `
+      <div class="split-row"><div class="l">Entry Price</div><div class="v">${fmtP(t.entry_price)}</div></div>
+      <div class="split-row"><div class="l">Current Price</div><div class="v">${fmtP(t.current_price)}</div></div>
+      <div class="split-row"><div class="l">Position Age</div><div class="v">${age}</div></div>
+      <div style="margin-top: 16px; margin-bottom: 8px;" class="l">SL -> TP Progress</div>
+      <div>${progHTML}</div>
+      <div class="split-row" style="margin-top: 8px; font-size: 11px; color: var(--text-muted);">
+        <div>SL: ${fmtP(t.stop_loss)}</div>
+        <div>TP: ${fmtP(t.take_profit)}</div>
+      </div>
+    `;
+  } else {
+    let rStr = '--';
+    if (t.entry_atr && t.amount) {
+      const riskDollars = t.entry_atr * (window.slAtrMult || 1.5) * t.amount;
+      if (riskDollars > 0) {
+        const r = pnlVal / riskDollars;
+        rStr = `<span class="${r >= 0 ? 'pos' : 'neg'}">${r >= 0 ? '+' : ''}${r.toFixed(2)}R</span>`;
+      }
+    }
+    const et = parseUTC(t.entry_time), xt = parseUTC(t.exit_time);
+    const durStr = (et && xt) ? fmtDuration(xt - et) : '--';
+    const reason = t.exit_reason || '--';
+    const reasonClass = /profit|trailing/i.test(reason) ? 'win' : (/stop/i.test(reason) ? 'lose' : '');
+    
+    html = `
+      <div class="split-row"><div class="l">R Multiple</div><div class="v">${rStr}</div></div>
+      <div class="split-row"><div class="l">Entry Price</div><div class="v">${fmtP(t.entry_price)}</div></div>
+      <div class="split-row"><div class="l">Exit Price</div><div class="v">${fmtP(t.exit_price)}</div></div>
+      <div class="split-row"><div class="l">Duration</div><div class="v">${durStr}</div></div>
+      <div class="split-row"><div class="l">Exit Reason</div><div class="v"><span class="reason-badge ${reasonClass}">${reason}</span></div></div>
+    `;
+  }
+  
+  posSheetContent.innerHTML = html;
+  posBottomSheet.classList.add('active');
+};
 
 let statusAbortController = null;
 async function pollCore() {
