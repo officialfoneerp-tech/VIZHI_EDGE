@@ -770,51 +770,51 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             errors.append(f'{pair}: ${notional:.2f} is under the '
                           f'${min_notional:.2f} exchange minimum')
             continue
-            if not exchange.setup_futures_symbol(pair, None):
-                errors.append(f'{pair}: leverage setup failed')
-                continue
+        if not exchange.setup_futures_symbol(pair, None):
+            errors.append(f'{pair}: leverage setup failed')
+            continue
 
-            # Row BEFORE order. If the order lands and the process dies before
-            # the id is saved, step 1 next cycle finds a pending row with no id
-            # and cancels it ΓÇö a stale row, not a naked position.
-            row = db.create_pending({
-                'user_id': user_id, 'pair': pair, 'side': sig['side'],
-                'amount': amount, 'entry_price': sig['entry_price'],
-                'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
-                'entry_atr': sig['entry_atr'], 'strategy': strategy_name,
-                'is_paper': False, 'zone_key': sig.get('zone_key'),
-                # V3.1 intelligence metadata
-                'signal_score': sig.get('signal_score'),
-                'entry_reason': sig.get('entry_reason'),
-                'market_regime': sig.get('market_regime'),
-                # V3.3.2 Metadata Persistence
-                'signal_metadata': _serialize_metadata(sig, strategy_name),
-            })
-            if not row:
-                errors.append(f'{pair}: could not record the pending order')
-                continue
+        # Row BEFORE order. If the order lands and the process dies before
+        # the id is saved, step 1 next cycle finds a pending row with no id
+        # and cancels it ΓÇö a stale row, not a naked position.
+        row = db.create_pending({
+            'user_id': user_id, 'pair': pair, 'side': sig['side'],
+            'amount': amount, 'entry_price': sig['entry_price'],
+            'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
+            'entry_atr': sig['entry_atr'], 'strategy': strategy_name,
+            'is_paper': False, 'zone_key': sig.get('zone_key'),
+            # V3.1 intelligence metadata
+            'signal_score': sig.get('signal_score'),
+            'entry_reason': sig.get('entry_reason'),
+            'market_regime': sig.get('market_regime'),
+            # V3.3.2 Metadata Persistence
+            'signal_metadata': _serialize_metadata(sig, strategy_name),
+        })
+        if not row:
+            errors.append(f'{pair}: could not record the pending order')
+            continue
 
-            order = exchange.place_limit_entry(pair, sig['side'], amount,
-                                               sig['entry_price'])
-            if order and 'error' in order:
-                if order['error'] == 'rejected':
-                    db.cancel_pending(row['id'], f"Exchange rejected: {order.get('message')}")
-                    errors.append(f'{pair}: limit order rejected')
-                else:
-                    errors.append(f"{pair}: limit order placement status unknown (left PENDING for recovery)")
-                    # V3.2.4: Do NOT cancel pending! Let Fetch & Adopt handle it on the next cycle!
-                continue
-            elif not order:
-                db.cancel_pending(row['id'], 'Exchange rejected the order')
-                errors.append(f'{pair}: limit order returned None')
-                continue
+        order = exchange.place_limit_entry(pair, sig['side'], amount,
+                                           sig['entry_price'])
+        if order and 'error' in order:
+            if order['error'] == 'rejected':
+                db.cancel_pending(row['id'], f"Exchange rejected: {order.get('message')}")
+                errors.append(f'{pair}: limit order rejected')
+            else:
+                errors.append(f"{pair}: limit order placement status unknown (left PENDING for recovery)")
+                # V3.2.4: Do NOT cancel pending! Let Fetch & Adopt handle it on the next cycle!
+            continue
+        elif not order:
+            db.cancel_pending(row['id'], 'Exchange rejected the order')
+            errors.append(f'{pair}: limit order returned None')
+            continue
 
-            db.set_entry_order_id(row['id'], order.get('id'))
-            placed.append(pair)
-            logger.info(f"[user {user_id}][SD LIVE] resting {sig['side']} "
-                        f"{pair} {amount:.6g} @ {sig['entry_price']:.6g} "
-                        f"(${notional:.2f}) sl {sig['stop_loss']:.6g} "
-                        f"tp {sig['take_profit']:.6g} ΓÇö {sig['zone']}")
+        db.set_entry_order_id(row['id'], order.get('id'))
+        placed.append(pair)
+        logger.info(f"[user {user_id}][SD LIVE] resting {sig['side']} "
+                    f"{pair} {amount:.6g} @ {sig['entry_price']:.6g} "
+                    f"(${notional:.2f}) sl {sig['stop_loss']:.6g} "
+                    f"tp {sig['take_profit']:.6g} ΓÇö {sig['zone']}")
 
     if errors:
         logger.warning(f"[user {user_id}][SD LIVE] problems: {errors}")
