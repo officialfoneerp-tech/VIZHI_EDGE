@@ -945,3 +945,75 @@ window.addEventListener('scroll', () => {
     ticking = true;
   }
 }, { passive: true });
+
+// Share PnL Card Image Generation
+async function sharePnL(cardId) {
+  const card = document.getElementById(cardId);
+  if (!card) return;
+  if (typeof html2canvas === 'undefined') {
+    showToast('Image generation library not loaded yet.', 'error');
+    return;
+  }
+  
+  // Customizations for screenshot
+  const watermark = card.querySelector('.pnl-watermark');
+  const shareBtn = card.querySelector('.share-btn');
+  if (watermark) watermark.style.display = 'block';
+  if (shareBtn) shareBtn.style.display = 'none';
+
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      backgroundColor: getComputedStyle(card).backgroundColor || '#121212'
+    });
+    
+    // Revert customizations
+    if (watermark) watermark.style.display = 'none';
+    if (shareBtn) shareBtn.style.display = 'block';
+
+    const dataUrl = canvas.toDataURL('image/png');
+    
+    // Try to use native Web Share API
+    if (navigator.share && navigator.canShare) {
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'SignalDeck-PnL.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'My SignalDeck P&L',
+              text: 'Check out my latest P&L from SignalDeck!'
+            });
+            showToast('Shared successfully!', 'success');
+            return;
+          } catch (e) {
+            console.log('Share canceled or failed', e);
+            // Fallback to download if user cancels or it fails
+          }
+        } else {
+            downloadImage(dataUrl);
+        }
+      });
+    } else {
+      // Fallback for desktop / unsupported browsers
+      downloadImage(dataUrl);
+    }
+  } catch (err) {
+    console.error('Error generating PnL image:', err);
+    showToast('Failed to generate image.', 'error');
+    if (watermark) watermark.style.display = 'none';
+    if (shareBtn) shareBtn.style.display = 'block';
+  }
+}
+
+function downloadImage(dataUrl) {
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'SignalDeck-PnL.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('Image downloaded!', 'success');
+}

@@ -153,8 +153,14 @@
     <!-- Grid: Hero PnL & Performance -->
     <div class="grid">
       <!-- Hero PnL Card -->
-      <div class="card hero-pnl">
-        <div class="card-label">Total P&amp;L - Today</div>
+      <div class="card hero-pnl" id="heroPnlCard" style="position: relative;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div class="card-label" style="margin-bottom: 0;">Total P&amp;L - Today</div>
+          <button onclick="sharePnL('heroPnlCard')" class="share-btn" title="Share PnL" style="background:none; border:none; color:var(--text-muted); cursor:pointer; padding:4px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          </button>
+        </div>
+        <div class="pnl-watermark" style="display: none; text-align: center; font-size: 11px; color: var(--text-faint); margin-bottom: 8px; font-family: var(--font-mono);">Powered by SignalDeck @ bot.blackmonster.xyz</div>
         <div class="value-row">
           <div class="hero-value" id="dailyPnl">+$0.00</div>
           <div class="hero-delta" id="pnlDelta">Up 0.0%</div>
