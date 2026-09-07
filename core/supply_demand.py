@@ -55,6 +55,7 @@ class SupplyDemand:
         self.cooldown_bars = int(c.get('cooldown_bars_after_exit', 3))
         risk_c = (config or {}).get('risk', {})
         self.max_sl_pct = float(risk_c.get('max_stop_loss_percent', 5.0)) / 100.0
+        self.long_only = bool(c.get('long_only', False))
         # Trade zones only in the direction of the higher timeframe: buy
         # demand in an uptrend, sell supply in a downtrend. Backtested over
         # both windows, with an against-trend control to prove the filter
@@ -223,6 +224,10 @@ class SupplyDemand:
                 logging.getLogger('SD').info(f"[user {user_id}][{pair}] zone {zkey} at max fills, skipping")
                 continue
             zmid = (z['top'] + z['bottom']) / 2.0
+            # Only trade supply if long_only is false
+            if z['type'] == 'Supply' and self.long_only:
+                continue
+
             if z['type'] == 'Supply':
                 limit = zmid if self.entry_at == 'mid' else z['bottom']
                 if hi < limit:

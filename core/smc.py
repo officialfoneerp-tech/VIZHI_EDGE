@@ -133,6 +133,7 @@ class SMCStrategy:
         self.max_daily_loss_pct = max(0.01, float(risk_c.get('max_daily_loss_percent', 5.0))) / 100.0
         self.reduce_risk_high_vol = min(1.0, max(0.0, float(risk_c.get('high_vol_risk_multiplier', 0.50))))
         self.max_sl_pct = max(0.0, float(risk_c.get('max_stop_loss_percent', 5.0))) / 100.0
+        self.long_only = bool(c.get('long_only', False))
         
         self._zone_fills = {}
         self._cooldown = {}
@@ -555,7 +556,14 @@ class SMCStrategy:
             
             zkey_raw = f"{user_id}_{pair}_SMC_{z['type']}_{z['born_ts']}"
             zkey = zkey_raw + ('_PAPER' if is_paper else '_LIVE')
-            if self._zone_fills.get(zkey, 0) >= self.max_fills: continue
+            if self._zone_fills.get(zkey, 0) >= self.max_fills:
+                import logging
+                logging.getLogger('SMC').info(f"[user {user_id}][{pair}] zone {zkey} at max fills, skipping")
+                continue
+                
+            # Only trade supply if long_only is false
+            if z['type'] == 'Supply' and self.long_only:
+                continue
 
             if z['type'] == 'Demand':
                 if self.trend_filter and trend != 'UP': continue

@@ -179,6 +179,7 @@ supply_demand:
   risk_percent: 2.0         # of the paper stake, per trade
   paper_start_equity: 100.0
   max_fills_per_zone: 1        # as in the validated backtest — one trade per zone
+  long_only: false          # disable shorting if win rate remains poor
   cooldown_bars_after_exit: 3  # keeps the bar that stopped us out from re-arming it
   trend_filter: true        # only buy demand in a 4h uptrend, sell supply in a
                             # downtrend. Control test: against-trend -0.173 OOS
