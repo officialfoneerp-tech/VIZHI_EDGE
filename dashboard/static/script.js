@@ -1,6 +1,9 @@
 let currentState = 'paused';
 let chartInstance = null;
 
+// Global CSRF token
+const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+
 // DOM text cache for minimal DOM updates and flash animations
 const DOM_CACHE = {};
 function updateWithFlash(el, newValue, newClass) {
@@ -57,27 +60,37 @@ function showToast(msg, kind) {
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 4200);
 }
 
-// LIVE ticker -- real prices from Binance Futures public API (was hardcoded demo data)
+// LIVE ticker -- real prices from Binance Futures public API via backend proxy
 const TICKER_PAIRS = ['BTC/USDT','ETH/USDT','SOL/USDT','BNB/USDT','XRP/USDT','ADA/USDT','DOGE/USDT','AVAX/USDT'];
 
 async function initTickerTape() {
   const tickerContainer = document.getElementById('tickerTape');
   if (!tickerContainer) return;
   try {
-    const results = await Promise.all(TICKER_PAIRS.map(async (pair) => {
+    const res = await fetch('/api/ticker');
+    const data = await res.json();
+    
+    // Create a lookup map for easy sorting/formatting based on TICKER_PAIRS order
+    const dataMap = {};
+    data.forEach(d => { dataMap[d.symbol] = d; });
+    
+    const results = [];
+    TICKER_PAIRS.forEach(pair => {
       const symbol = pair.replace('/', '');
-      const res = await fetch(`https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=${symbol}`);
-      const d = await res.json();
-      const price = parseFloat(d.lastPrice);
-      const pct = parseFloat(d.priceChangePercent);
-      return {
-        s: pair,
-        p: price >= 100 ? price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})
-                        : price.toPrecision(4),
-        d: (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%',
-        up: pct >= 0
-      };
-    }));
+      const d = dataMap[symbol];
+      if (d) {
+        const price = parseFloat(d.lastPrice);
+        const pct = parseFloat(d.priceChangePercent);
+        results.push({
+          s: pair,
+          p: price >= 100 ? price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})
+                          : price.toPrecision(4),
+          d: (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%',
+          up: pct >= 0
+        });
+      }
+    });
+
     const tapeHTML = results.map(t =>
       `<span class="tick ${t.up?'up':'down'}"><b>${t.s}</b>$${t.p} ${t.d}</span>`
     ).join('');
@@ -280,7 +293,14 @@ async function fetchTrades(signal) {
 
     if (tbody) {
       tbody.innerHTML = '';
-      trades.filter(t => t.status === 'CLOSED').forEach(t => {
+      const closedTrades = trades.filter(t => t.status === 'CLOSED');
+      if (closedTrades.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:40px; color:var(--text-muted); font-size:13px; line-height:1.5;">
+          <div style="font-size:24px; margin-bottom:12px; opacity: 0.5;">📈</div>
+          No closed trades today.<br>When your bot finishes a trade, it will appear here.
+        </td></tr>`;
+      } else {
+        closedTrades.forEach(t => {
         const tr = document.createElement('tr');
         const pnlVal = t.pnl !== null && t.pnl !== undefined ? t.pnl : 0;
         const pnlStr = t.pnl !== null && t.pnl !== undefined
@@ -322,7 +342,8 @@ async function fetchTrades(signal) {
           <td data-label="Exit reason"><span class="reason-badge ${reasonClass}">${reason}</span></td>
         `;
         tbody.appendChild(tr);
-      });
+        });
+      }
     }
 
     updateChart(labels, pnlData, cumulativePnl);
@@ -349,10 +370,11 @@ function renderOpenPositions(openTrades) {
   openTrades.forEach(t => {
     const tr = document.createElement('tr');
     const fmtP = (p) => p ? `$${Number(p).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})}` : '--';
-    const pnlVal = t.pnl || 0;
-    const pnlStr = (pnlVal >= 0 ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2);
-    const sideLower = (t.side || 'LONG').toLowerCase();
-    const age = fmtDuration(Date.now() - (parseUTC(t.entry_time)?.getTime() || Date.now()));
+      const pnlVal = t.pnl || 0;
+      const isWin = pnlVal >= 0;
+      const pnlStr = (isWin ? '+' : '-') + '$' + Math.abs(pnlVal).toFixed(2);
+      const sideLower = (t.side || 'LONG').toLowerCase();
+      const age = fmtDuration(Date.now() - (parseUTC(t.entry_time)?.getTime() || Date.now()));
 
     // Where is price between SL and TP? (0% = at stop, 100% = at target)
     let progHTML = '--';
@@ -371,89 +393,7 @@ function renderOpenPositions(openTrades) {
       }
     }
 
-    // Phase 4.4 Swipe to Close logic
-    let swipeStartX = 0;
-    let swipeStartY = 0;
-    let swipeCurrentX = 0;
-    let isSwiping = false;
-    let isVertical = false;
-
-    tr.addEventListener('touchstart', (e) => {
-      if (window.innerWidth > 620) return;
-      if (window.activeSwipeRow && window.activeSwipeRow !== tr) {
-        window.activeSwipeRow.style.transform = 'translateX(0)';
-        window.activeSwipeRow = null;
-        document.getElementById('swipeCloseBtn').style.display = 'none';
-      }
-      swipeStartX = e.touches[0].clientX;
-      swipeStartY = e.touches[0].clientY;
-      isSwiping = true;
-      isVertical = false;
-      swipeCurrentX = 0;
-      tr.style.transition = 'none';
-    }, { passive: true });
-
-    tr.addEventListener('touchmove', (e) => {
-      if (!isSwiping || window.innerWidth > 620) return;
-      const dx = e.touches[0].clientX - swipeStartX;
-      const dy = e.touches[0].clientY - swipeStartY;
-      
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) && swipeCurrentX === 0) {
-        isSwiping = false;
-        isVertical = true;
-        return;
-      }
-      
-      if (dx > 0 && swipeCurrentX === 0) return;
-      
-      if (dx < -10 && !isVertical) {
-        window.isSwipingCard = true;
-        swipeCurrentX = dx;
-        
-        const btn = document.getElementById('swipeCloseBtn');
-        if (btn.style.display !== 'flex') {
-          const rect = tr.getBoundingClientRect();
-          btn.style.display = 'flex';
-          btn.style.top = (rect.top + window.scrollY) + 'px';
-          btn.style.left = (rect.right + window.scrollX - 80) + 'px';
-          btn.style.height = rect.height + 'px';
-          btn.onclick = () => {
-            // Phase 4.4 Final: No backend API exists for single-close yet.
-            // Do not pretend it works. Show an explicit unsupported message.
-            showToast('Single-position close is currently unavailable. Use Close All.', 'warn');
-            
-            // Snap back the card after tap
-            btn.style.display = 'none';
-            tr.style.transform = 'translateX(0)';
-            window.activeSwipeRow = null;
-          };
-        }
-        
-        tr.style.position = 'relative';
-        tr.style.zIndex = '100';
-        tr.style.transform = `translateX(${Math.max(dx, -90)}px)`;
-      }
-    }, { passive: true });
-
-    tr.addEventListener('touchend', (e) => {
-      if (!isSwiping) return;
-      isSwiping = false;
-      tr.style.transition = 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
-      
-      if (swipeCurrentX < -50) {
-        tr.style.transform = 'translateX(-80px)';
-        window.activeSwipeRow = tr;
-      } else {
-        tr.style.transform = 'translateX(0)';
-        document.getElementById('swipeCloseBtn').style.display = 'none';
-        window.activeSwipeRow = null;
-      }
-      
-      setTimeout(() => { window.isSwipingCard = false; }, 50);
-    });
-
     tr.onclick = () => {
-      if (window.isSwipingCard) return;
       if (window.innerWidth <= 620) openPositionSheet(t, true);
     };
 
@@ -610,7 +550,7 @@ async function toggleBot() {
   try {
     await fetch('/api/control', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
       body: JSON.stringify({ action: newState })
     });
     await fetchStatus();
@@ -667,7 +607,10 @@ function closeAllPositions() {
       actionPending = true;
       if (btn) btn.textContent = 'Closing...';
       try {
-        const res = await fetch('/api/close_all', { method: 'POST' });
+        const res = await fetch('/api/close_all', { 
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken }
+        });
         const data = await res.json();
         if (data.success) {
           showToast(`🚨 Closed ${data.closed_count} position(s). Bot PAUSED.`, 'warn');
@@ -675,7 +618,7 @@ function closeAllPositions() {
           fetchStatus();
           fetchTrades();
         } else {
-          showToast("Emergency close failed: " + (data.message || "Unknown error"), 'error');
+          showToast("Emergency close failed: " + (data.error || "Unknown error"), 'error');
         }
       } catch (e) {
         showToast("Emergency close request error: " + e, 'error');
@@ -688,44 +631,50 @@ function closeAllPositions() {
 }
 
 // ===== PHASE 4: BOTTOM SHEET =====
-const posBottomSheet = document.getElementById('posBottomSheet');
-const posSheetContent = document.getElementById('posSheetContent');
-const posSheetHeader = document.getElementById('posSheetHeader');
+let posBottomSheet, posSheetContent, posSheetHeader, posSheet;
 
-if (posBottomSheet) {
-  posBottomSheet.addEventListener('click', (e) => {
-    if (e.target === posBottomSheet) closeBottomSheet();
-  });
-  
-  // Swipe down to dismiss
-  let startY = 0;
-  let currentY = 0;
-  const sheet = document.getElementById('posSheet');
-  
-  sheet.addEventListener('touchstart', (e) => {
-    if (e.target.closest('.bs-content')) return; // let inner content scroll
-    startY = e.touches[0].clientY;
-  }, { passive: true });
-  
-  sheet.addEventListener('touchmove', (e) => {
-    if (e.target.closest('.bs-content')) return;
-    currentY = e.touches[0].clientY;
-    const dy = currentY - startY;
-    if (dy > 0) {
-      sheet.style.transform = `translateY(${dy}px)`;
+document.addEventListener('DOMContentLoaded', () => {
+  posBottomSheet = document.getElementById('posBottomSheet');
+  posSheetContent = document.getElementById('posSheetContent');
+  posSheetHeader = document.getElementById('posSheetHeader');
+  posSheet = document.getElementById('posSheet');
+
+  if (posBottomSheet) {
+    posBottomSheet.addEventListener('click', (e) => {
+      if (e.target === posBottomSheet) closeBottomSheet();
+    });
+    
+    // Swipe down to dismiss
+    let startY = 0;
+    
+    if (posSheet) {
+      posSheet.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.bs-content')) return; // let inner content scroll
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      
+      posSheet.addEventListener('touchmove', (e) => {
+        if (e.target.closest('.bs-content')) return;
+        const currentY = e.touches[0].clientY;
+        const dy = currentY - startY;
+        if (dy > 0) {
+          posSheet.style.transform = `translateY(${dy}px)`;
+        }
+      }, { passive: true });
+      
+      posSheet.addEventListener('touchend', (e) => {
+        if (e.target.closest('.bs-content')) return;
+        const currentY = e.changedTouches[0].clientY;
+        const dy = currentY - startY;
+        if (dy > 100) {
+          closeBottomSheet();
+        } else {
+          posSheet.style.transform = '';
+        }
+      });
     }
-  }, { passive: true });
-  
-  sheet.addEventListener('touchend', () => {
-    if (currentY - startY > 100) {
-      closeBottomSheet();
-    } else {
-      sheet.style.transform = '';
-    }
-    startY = 0;
-    currentY = 0;
-  });
-}
+  }
+});
 
 function closeBottomSheet() {
   if (posBottomSheet) posBottomSheet.classList.remove('active');
@@ -851,8 +800,9 @@ let isPulling = false;
 let isRefreshing = false;
 let ptrDistance = 0;
 
-if (ptrIndicator && window.innerWidth <= 620) {
+if (ptrIndicator) {
   document.addEventListener('touchstart', (e) => {
+    if (window.innerWidth > 620) return;
     // Only trigger if at the very top and not currently refreshing
     if (window.scrollY <= 0 && !isRefreshing) {
       ptrStartY = e.touches[0].clientY;
@@ -861,6 +811,7 @@ if (ptrIndicator && window.innerWidth <= 620) {
   }, { passive: true });
 
   document.addEventListener('touchmove', (e) => {
+    if (window.innerWidth > 620) { isPulling = false; return; }
     if (!isPulling) return;
     
     // If scrolled down natively, cancel pull
@@ -887,6 +838,7 @@ if (ptrIndicator && window.innerWidth <= 620) {
   }, { passive: true });
 
   document.addEventListener('touchend', () => {
+    if (window.innerWidth > 620) { isPulling = false; return; }
     if (!isPulling) return;
     isPulling = false;
     ptrIndicator.classList.remove('pulling');

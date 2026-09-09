@@ -22,6 +22,8 @@ class User(Base):
     telegram_chat_id = Column(String(32), nullable=True)   # set once they link
     telegram_code = Column(String(16), nullable=True)      # one-time linking code
     telegram_username = Column(String(64), nullable=True)
+    reset_token = Column(String(64), nullable=True, index=True)
+    reset_token_expires = Column(DateTime, nullable=True)
 
 
 class Subscription(Base):

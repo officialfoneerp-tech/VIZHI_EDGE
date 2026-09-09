@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ 'Create account' if mode_page == 'register' else 'Sign in' }} — {{ branding.site_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style2.css') }}">
   <style>
     .auth-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
     .auth-card{ width:100%; max-width:404px; background:var(--surface); border:1px solid var(--border);
@@ -54,6 +55,7 @@
       {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
 
       <form method="POST" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ next or '' }}">
         {% if mode_page == 'register' %}
         <div class="field">

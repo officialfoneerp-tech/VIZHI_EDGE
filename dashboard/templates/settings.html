@@ -51,13 +51,7 @@
       {% include '_account_panels.html' %}
     </div>
 
-    <!-- Live Futures Wallet Balance -->
-    <div class="card" style="margin-top: 20px;">
-      <div class="card-label">Live Wallet Balance (Futures)</div>
-      <div class="value-row" style="margin-bottom: 0;">
-        <div class="hero-value" id="walletBalance">Loading...</div>
-      </div>
-    </div>
+
 
     <form id="settingsForm" onsubmit="saveSettings(event)">
       <div class="settings-grid">
@@ -66,24 +60,7 @@
         <div class="card">
           <div class="card-label">Infrastructure</div>
           
-          <fieldset>
-            <legend>API Credentials</legend>
-            <div class="form-group">
-              <label>Exchange</label>
-              <select id="exchange">
-                <option value="binance" {% if config.exchange == 'binance' %}selected{% endif %}>Binance USDT-M Futures</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>API Key</label>
-              <input type="password" id="apiKey" placeholder="Leave blank to keep existing key">
-              <small>Stored encrypted. Keys are validated before saving.</small>
-            </div>
-            <div class="form-group">
-              <label>API Secret</label>
-              <input type="password" id="apiSecret" placeholder="Leave blank to keep existing secret">
-            </div>
-          </fieldset>
+          <!-- API Credentials moved to My Bot page -->
           
           <fieldset>
             <legend>Diagnostic Utilities</legend>
@@ -99,30 +76,18 @@
         <div class="card">
           <div class="card-label">Trading Configuration</div>
 
+          <!-- Hidden global risk limits (overridden by per-user settings in _account_panels.html) -->
+          <input type="hidden" id="riskPerTrade" value="{{ config.risk.risk_per_trade_percent }}">
+          <input type="hidden" id="maxOpenTrades" value="{{ config.risk.max_open_trades }}">
+          <input type="hidden" id="dailyLossLimit" value="{{ config.risk.daily_loss_limit_percent }}">
+
           <fieldset>
-            <legend>Risk Management</legend>
-            <div class="form-group">
-              <label>Risk Per Trade (%)</label>
-              <input type="number" id="riskPerTrade" step="0.1" max="5.0" min="0.1" value="{{ config.risk.risk_per_trade_percent }}" required>
-              <small>Maximum percentage of balance risked per trade (Max: 5.0%).</small>
-            </div>
-            <div class="form-group">
-              <label>Max Open Trades</label>
-              <input type="number" id="maxOpenTrades" min="1" max="20" value="{{ config.risk.max_open_trades }}" required>
-            </div>
-            <div class="form-group">
-              <label>Daily Loss Limit (%)</label>
-              <input type="number" id="dailyLossLimit" step="0.5" max="20.0" min="1.0" value="{{ config.risk.daily_loss_limit_percent }}" required>
-            </div>
+            <legend>Strategy Engine</legend>
             <div class="form-group">
               <label>Max Margin Usage (%)</label>
               <input type="number" id="maxMarginUsage" step="1.0" max="50.0" min="1.0" value="{{ config.risk.max_margin_usage_percent }}" required>
               <small>Prevents overallocation of capital on tight stop-losses.</small>
             </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Strategy Engine</legend>
             <div class="form-group">
               <label>Timeframe</label>
               <select id="timeframe">
@@ -202,30 +167,12 @@
       }
     }
 
-    async function fetchBalance() {
-      try {
-        const res = await fetch('/api/wallet_balance');
-        const data = await res.json();
-        if (data.success) {
-          document.getElementById('walletBalance').innerText = "$" + parseFloat(data.balance).toFixed(2);
-        } else if (data.connected === false) {
-          document.getElementById('walletBalance').innerText = "No exchange connected";
-        } else {
-          document.getElementById('walletBalance').innerText = "Unavailable";
-        }
-      } catch (err) {
-        document.getElementById('walletBalance').innerText = "Error fetching balance";
-      }
-    }
-
-    setInterval(fetchBalance, 10000);
-    fetchBalance();
 
     async function saveSettings(e) {
       e.preventDefault();
+      const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
 
       const payload = {
-        exchange: document.getElementById('exchange').value,
         // dry_run / use_testnet are intentionally NOT sent: the form no longer
         // offers them, and omitting them leaves whatever config.yaml holds
         // rather than silently writing a default over it.
@@ -238,29 +185,9 @@
           max_margin_usage_percent: parseFloat(document.getElementById('maxMarginUsage').value),
           stop_loss_atr_multiplier: parseFloat(document.getElementById('slAtr').value),
           take_profit_atr_multiplier: parseFloat(document.getElementById('tpAtr').value),
-        },
-        branding: {
-          site_name: document.getElementById('siteName').value
         }
       };
 
-      if (!payload.dry_run) {
-        if (confirmLiveToken !== 'LIVE') {
-          alert("LIVE confirmation token missing. Please toggle Dry Run again.");
-          return;
-        }
-        payload.confirm_live = 'LIVE';
-      }
-
-      const apiKey = document.getElementById('apiKey').value;
-      const apiSecret = document.getElementById('apiSecret').value;
-      if (apiKey && apiSecret) {
-        payload.api_key = apiKey;
-        payload.api_secret = apiSecret;
-      } else if (apiKey || apiSecret) {
-        alert("Provide BOTH API Key and Secret, or leave both blank to keep existing.");
-        return;
-      }
 
       document.getElementById('saveBtn').innerText = "Testing & Saving...";
       document.getElementById('saveBtn').disabled = true;
@@ -268,7 +195,7 @@
       try {
         const res = await fetch('/api/save_settings', {
           method: 'POST',
-          headers: {'Content-Type': 'application/json'},
+          headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
           body: JSON.stringify(payload)
         });
         const data = await res.json();
@@ -293,7 +220,11 @@
     async function restartBot() {
       if(!confirm("Are you sure? The bot will restart immediately.")) return;
 
-      const res = await fetch('/api/restart_bot', {method: 'POST'});
+      const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const res = await fetch('/api/restart_bot', {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrfToken}
+      });
       const data = await res.json();
       if(data.success) {
         alert("Restart signal sent. The dashboard will reload shortly.");

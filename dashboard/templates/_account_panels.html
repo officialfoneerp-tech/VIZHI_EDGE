@@ -159,8 +159,9 @@
     el.style.display = '';
   }
   async function post(url, body) {
+    var _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
     var r = await fetch(url, {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
+      method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
       body: JSON.stringify(body), credentials: 'same-origin'
     });
     return await r.json().catch(function () { return {}; });

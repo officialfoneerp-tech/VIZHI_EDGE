@@ -202,8 +202,9 @@ async function redeem() {
   const code = input.value.trim();
   if (!code) { el.textContent = 'Enter a code.'; el.className = 'msg err'; return; }
   btn.disabled = true; btn.textContent = 'Checking...';
+  const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
   const r = await fetch('/api/redeem', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
+    method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
     body: JSON.stringify({code: code})
   });
   const d = await r.json().catch(() => ({}));

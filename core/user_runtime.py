@@ -55,7 +55,13 @@ class UserRuntime:
             db.set_user_health_status(self.user_id, 'SAFE', reason)
         logger.warning(f"[user {self.user_id}] {message}")
         if notifier and self.last_safe_mode_reason != reason:
-            notifier.send_message(self.user_id, f"⚠️ *Safety Gate Triggered*\n\nReason: `{reason}`\nDetails: {message}\nTrading is halted until resolved.")
+            alert_text = f"⚠️ *Safety Gate Triggered*\n\nReason: `{reason}`\nDetails: {message}\nTrading is halted until resolved."
+            # notify_user delivers to the linked chat; send_message goes to
+            # the owner channel. The old code passed (user_id, message) as
+            # positional args to send_message(message, chat_id) — swapping
+            # the two — so neither the user nor the owner ever saw the alert.
+            notifier.notify_user(db, {'user_id': self.user_id}, alert_text)
+            notifier.send_message(alert_text)
             self.last_safe_mode_reason = reason
 
     def _clear_safe_mode(self, notifier, db):
@@ -66,7 +72,9 @@ class UserRuntime:
             msg = f"Safety Gate Cleared. Trading resumed."
             logger.info(f"[user {self.user_id}] {msg}")
             if notifier:
-                notifier.send_message(self.user_id, f"✅ *{msg}*")
+                alert_text = f"✅ *{msg}*"
+                notifier.notify_user(db, {'user_id': self.user_id}, alert_text)
+                notifier.send_message(alert_text)
             self.last_safe_mode_reason = None
 
     def reconcile_startup(self, db, notifier=None):
@@ -157,12 +165,12 @@ class RuntimeRegistry:
     def _can_enter(self, u):
         if u['status'] != 'active' or not u['bot_enabled']:
             return False
-        if not u.get('paper_mode') and not u['api_connected']:
+        if not u.get('paper_mode') and not u['api_connected'] and u.get('role') != 'admin':
             return False
         return bool(u['sub_active'] or u['role'] == 'admin')
 
     def _needs_runtime(self, u, users_with_open_trades):
-        if not u['api_connected'] and not u.get('paper_mode'):
+        if not u['api_connected'] and not u.get('paper_mode') and u.get('role') != 'admin':
             return False
         return self._can_enter(u) or u['id'] in users_with_open_trades
 

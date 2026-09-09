@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}SignalDeck{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,5 +75,45 @@
     </div>
 
     {% block scripts %}{% endblock %}
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('input[type="password"]').forEach(input => {
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'relative';
+            wrapper.style.display = 'flex';
+            wrapper.style.alignItems = 'center';
+            wrapper.style.width = '100%';
+            
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+            
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.innerHTML = '👁️';
+            btn.style.position = 'absolute';
+            btn.style.right = '12px';
+            btn.style.background = 'none';
+            btn.style.border = 'none';
+            btn.style.cursor = 'pointer';
+            btn.style.opacity = '0.5';
+            btn.style.padding = '0';
+            btn.style.fontSize = '14px';
+            
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    btn.innerHTML = '🙈';
+                } else {
+                    input.type = 'password';
+                    btn.innerHTML = '👁️';
+                }
+            });
+            
+            wrapper.appendChild(btn);
+        });
+    });
+    </script>
 </body>
 </html>

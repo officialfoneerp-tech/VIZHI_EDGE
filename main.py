@@ -4,6 +4,7 @@ import yaml
 import logging
 from dotenv import load_dotenv
 import threading
+import concurrent.futures
 
 load_dotenv()
 os.makedirs("logs", exist_ok=True)
@@ -114,7 +115,7 @@ def trading_loop(config, db, exchange, notifier):
                     logger.error(f"[{pair}] market data error: {e}")
                     return pair, None
 
-            import concurrent.futures
+
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
                 futures = {executor.submit(fetch_market_data, p): p for p in trading_pairs}
                 for future in concurrent.futures.as_completed(futures):

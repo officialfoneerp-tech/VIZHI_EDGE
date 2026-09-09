@@ -88,24 +88,30 @@
               </td>
               <td data-label="Bot">
                 {% if u.status != 'active' %}<span class="pill off">suspended</span>
-                {% elif u.bot_enabled %}<span class="pill on">on</span>
+                {% elif u.bot_enabled %}
+                  {% if u.paper_mode %}<span class="pill neutral">paper</span>
+                  {% else %}<span class="pill on">live</span>{% endif %}
                 {% else %}<span class="pill neutral">off</span>{% endif %}
               </td>
-              <td data-label="Trades" class="mono">{{ u.trades }}</td>
-              <td data-label="P&amp;L" class="mono {{ 'pos' if u.pnl >= 0 else 'neg' }}">
-                {{ '+' if u.pnl >= 0 else '' }}${{ u.pnl }}
+              <td data-label="Trades" class="mono">
+                <div style="font-size:11px; color:var(--text-muted)">L: {{ u.trades_live }}</div>
+                <div style="font-size:11px; color:var(--text-muted)">P: {{ u.trades_paper }}</div>
+              </td>
+              <td data-label="P&amp;L" class="mono">
+                <div style="font-size:11px; color:var(--text-muted)">L: <span class="{{ 'pos' if u.pnl_live >= 0 else 'neg' }}">{{ '+' if u.pnl_live >= 0 else '' }}${{ u.pnl_live }}</span></div>
+                <div style="font-size:11px; color:var(--text-muted)">P: <span class="{{ 'pos' if u.pnl_paper >= 0 else 'neg' }}">{{ '+' if u.pnl_paper >= 0 else '' }}${{ u.pnl_paper }}</span></div>
               </td>
               <td data-label="Actions">
                 <div class="act-row">
-                  <button class="act" onclick="grant({{ u.id }},'monthly')">+1 mo</button>
-                  <button class="act" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}')">Gift</button>
-                  {% if u.sub_active %}<button class="act danger" onclick="revoke({{ u.id }})">Revoke</button>{% endif %}
-                  <button class="act" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}')">Reset</button>
+                  <button class="act" onclick="grant({{ u.id }},'monthly', this)">+1 mo</button>
+                  <button class="act" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Gift</button>
+                  {% if u.sub_active %}<button class="act danger" onclick="revoke({{ u.id }}, this)">Revoke</button>{% endif %}
+                  <button class="act" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Reset</button>
                   {% if u.id != user.id %}
                     {% if u.status == 'active' %}
-                      <button class="act danger" onclick="setStatus({{ u.id }},'suspended')">Suspend</button>
+                      <button class="act danger" onclick="setStatus({{ u.id }},'suspended', this)">Suspend</button>
                     {% else %}
-                      <button class="act" onclick="setStatus({{ u.id }},'active')">Restore</button>
+                      <button class="act" onclick="setStatus({{ u.id }},'active', this)">Restore</button>
                     {% endif %}
                   {% endif %}
                 </div>
@@ -145,7 +151,7 @@
           <input type="text" id="cNote" placeholder="Launch promo" maxlength="120">
         </div>
         <div class="cfield" style="align-self:end;">
-          <button class="btn" style="width:100%;justify-content:center;" onclick="makeCoupon()">Create coupon</button>
+          <button class="btn" style="width:100%;justify-content:center;" onclick="makeCoupon(this)">Create coupon</button>
         </div>
       </div>
     </div>
@@ -173,10 +179,10 @@
               <td data-label="Note" style="font-size:12px;color:var(--text-muted);">{{ c.notes or '--' }}</td>
               <td data-label="Actions">
                 <div class="act-row">
-                  <button class="act" onclick="toggleCoupon({{ c.id }}, {{ 'false' if c.active else 'true' }})">
+                  <button class="act" onclick="toggleCoupon({{ c.id }}, {{ 'false' if c.active else 'true' }}, this)">
                     {{ 'Pause' if c.active else 'Resume' }}
                   </button>
-                  <button class="act danger" onclick="delCoupon({{ c.id }}, '{{ c.code }}')">Delete</button>
+                  <button class="act danger" onclick="delCoupon({{ c.id }}, '{{ c.code }}', this)">Delete</button>
                 </div>
               </td>
             </tr>
@@ -231,44 +237,71 @@
     </div>
 
   <script>
-    async function post(url, body) {
+    async function post(url, body, btn) {
+      if (btn) {
+        if (btn.disabled) return false;
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerText;
+        btn.innerText = 'Wait...';
+      }
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
       const r = await fetch(url, {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
         body: JSON.stringify(body)
       });
       const d = await r.json().catch(() => ({}));
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = btn.dataset.originalText;
+      }
       if (!d.success) { alert(d.error || 'Action failed.'); return false; }
       location.reload();
       return true;
     }
-    const grant = (id, plan) => post('/admin/api/grant', {user_id: id, plan});
-    const revoke = (id) => confirm('Revoke this subscription now?') && post('/admin/api/revoke', {user_id: id});
-    const setStatus = (id, status) => {
+    const grant = (id, plan, btn) => post('/admin/api/grant', {user_id: id, plan}, btn);
+    const revoke = (id, btn) => confirm('Revoke this subscription now?') && post('/admin/api/revoke', {user_id: id}, btn);
+    const setStatus = (id, status, btn) => {
       if (status === 'suspended' && !confirm('Suspend this user? Their bot stops immediately.')) return;
-      post('/admin/api/status', {user_id: id, status});
+      post('/admin/api/status', {user_id: id, status}, btn);
     };
 
-    function gift(id, who) {
+    function gift(id, who, btn) {
       const days = prompt('Gift free days to ' + who + '\n\nHow many days?', '30');
       if (days === null) return;
       const n = parseInt(days, 10);
       if (!n || n < 1) { alert('Enter a whole number of days.'); return; }
       const note = prompt('Note for your records (optional):', 'Gift') || 'Gift';
-      post('/admin/api/gift', {user_id: id, days: n, note: note});
+      post('/admin/api/gift', {user_id: id, days: n, note: note}, btn);
     }
 
-    async function resetPw(id, who) {
+    async function resetPw(id, who, btn) {
       if (!confirm('Issue a new temporary password for ' + who + '?\n\n' +
                    'Their current password stops working immediately.')) return;
+      if (btn) {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerText;
+        btn.innerText = 'Wait...';
+      }
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
       const r = await fetch('/admin/api/reset_password', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
         body: JSON.stringify({user_id: id})
       });
       const d = await r.json().catch(() => ({}));
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = btn.dataset.originalText;
+      }
       if (!d.success) { alert(d.error || 'Reset failed.'); return; }
-      // Shown once, here only -- it is not stored anywhere in readable form
-      window.prompt('Send this to ' + d.email +
-                    ' and ask them to change it after signing in:', d.password);
+      
+      let msg = 'Temporary reset link for ' + d.email + ':\n\n' + d.link;
+      if (d.sent_via_telegram) {
+          msg += '\n\n(This link was also automatically sent to their linked Telegram account)';
+      }
+      
+      // Shown once, here only
+      window.prompt(msg, d.link);
     }
 
     function msg(text, ok) {
@@ -277,7 +310,13 @@
       el.className = 'msg ' + (ok ? 'ok' : 'err');
     }
 
-    async function makeCoupon() {
+    async function makeCoupon(btn) {
+      if (btn) {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerText;
+        btn.innerText = 'Wait...';
+      }
       const body = {
         code: document.getElementById('cCode').value,
         kind: 'free_days',
@@ -286,24 +325,30 @@
         valid_days: document.getElementById('cValid').value || null,
         notes: document.getElementById('cNote').value || null,
       };
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
       const r = await fetch('/admin/api/coupon', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
         body: JSON.stringify(body)
       });
       const d = await r.json().catch(() => ({}));
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = btn.dataset.originalText;
+      }
       if (d.success) { msg('Coupon ' + d.code + ' created.', true); setTimeout(() => location.reload(), 700); }
       else { msg(d.error || 'Could not create the coupon.', false); }
     }
 
-    const toggleCoupon = (id, active) => post('/admin/api/coupon/toggle', {id, active});
-    const delCoupon = (id, code) =>
+    const toggleCoupon = (id, active, btn) => post('/admin/api/coupon/toggle', {id, active}, btn);
+    const delCoupon = (id, code, btn) =>
       confirm('Delete coupon ' + code + '? Its redemption history goes too.') &&
-      post('/admin/api/coupon/delete', {id});
+      post('/admin/api/coupon/delete', {id}, btn);
 
     async function saveAiKey() {
       const key = document.getElementById('aiKey').value;
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
       const r = await fetch('/admin/api/gemini_key', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
         body: JSON.stringify({key})
       });
       const d = await r.json().catch(() => ({}));
@@ -315,7 +360,8 @@
       const btn = event.target;
       btn.innerText = 'Generating...';
       btn.disabled = true;
-      const r = await fetch('/admin/api/gemini_report', { method: 'POST' });
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const r = await fetch('/admin/api/gemini_report', { method: 'POST', headers: {'X-CSRFToken': _csrf} });
       const d = await r.json().catch(() => ({}));
       btn.innerText = 'Run AI Analyst Now';
       btn.disabled = false;
