@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-col foot-about">
-        <a href="__ROOT__" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+        <a href="__ROOT__" class="brand"><span class="brand-mark">VZ</span> VIZHI EDGE</a>
         <p>Automated crypto trading software that runs on your own exchange account.</p>
       </div>
       <div class="foot-col">
@@ -27,7 +27,7 @@
       </div>
     </div>
     <div class="foot-bottom">
-      <span>© 2026 Signal Deck. All rights reserved.</span>
+      <span>© 2026 VIZHI EDGE. All rights reserved.</span>
       <span>Trading involves risk of loss. Not financial advice.</span>
     </div>
   </div>

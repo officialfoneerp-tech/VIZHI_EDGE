@@ -413,7 +413,7 @@ class TelegramNotifier:
             user = db.user_by_telegram_chat(chat_id)
             if not user:
                 self.send_message(
-                    '<b>Signal Deck</b>\nTo receive your own trade alerts here, open '
+                    '<b>VIZHI EDGE</b>\nTo receive your own trade alerts here, open '
                     '<b>My Bot</b> on your dashboard, copy your link code and send it '
                     'to me — it looks like <code>SD-XXXXXX</code>.', chat_id=chat_id)
             else:

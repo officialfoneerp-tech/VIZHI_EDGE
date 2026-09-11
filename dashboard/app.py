@@ -172,7 +172,7 @@ def get_branding():
         with open('branding.json', 'r') as f:
             return json.load(f)
     except FileNotFoundError:
-        return {"site_name": "Signal Deck", "logo": "", "accent_color": "#00ff88"}
+        return {"site_name": "VIZHI EDGE", "logo": "", "accent_color": "#00ff88"}
 
 def get_current_mode():
     cw = ConfigWriter()

@@ -1,4 +1,4 @@
-# Signal Deck — handover
+# VIZHI EDGE — handover
 
 Everything another session needs to pick this up cold. Written 2026-08-27.
 

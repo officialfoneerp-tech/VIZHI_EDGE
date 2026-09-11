@@ -1,4 +1,4 @@
-# Signal Deck - Automated Crypto Trading Bot
+# VIZHI EDGE - Automated Crypto Trading Bot
 
 A fully automated cryptocurrency trading bot designed to run 24/7 on a personal VPS. It analyzes Binance USDT-M Futures markets using a multi-indicator strategy, executes trades automatically with dynamic leverage and position sizing, and provides a web dashboard for monitoring PnL in real-time.
 

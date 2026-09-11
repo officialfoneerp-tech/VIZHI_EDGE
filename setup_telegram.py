@@ -69,7 +69,7 @@ def main():
     send = requests.post(f'{api}/sendMessage', json={
         'chat_id': chat_id,
         'parse_mode': 'HTML',
-        'text': ('<b>✅ Signal Deck alerts connected</b>\n'
+        'text': ('<b>✅ VIZHI EDGE alerts connected</b>\n'
                  'You will get a message here when a trade opens or closes, '
                  'and immediately if a position is found without a stop-loss.'),
     }, timeout=15).json()
