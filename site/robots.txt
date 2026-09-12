@@ -10,3 +10,4 @@ Disallow: /bot
 Disallow: /api/
 
 Sitemap: https://vizhi.me/sitemap.xml
+Sitemap: https://vizhi.me/sitemap.xml
