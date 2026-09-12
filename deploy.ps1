@@ -28,6 +28,11 @@ $files = @(
 foreach ($file in $files) { 
     scp $file "${HostAlias}:/home/ubuntu/trading-bot/${file}" 
 }
+Write-Host "Deploying brand assets..."
+scp -r dashboard/static/brand "${HostAlias}:/home/ubuntu/trading-bot/dashboard/static/"
+scp -r dashboard/static/icons "${HostAlias}:/home/ubuntu/trading-bot/dashboard/static/"
+scp -r dashboard/static/social "${HostAlias}:/home/ubuntu/trading-bot/dashboard/static/"
+scp -r site "${HostAlias}:/home/ubuntu/trading-bot/"
 Write-Host "Restarting services..."
 ssh $HostAlias "sudo systemctl restart tradingbot signaldeck-web"
 Write-Host "Done!"
