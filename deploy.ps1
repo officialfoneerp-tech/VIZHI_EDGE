@@ -9,7 +9,7 @@ $files = @(
     "core/supply_demand_v2.py",
     "core/supply_demand_pro.py",
     "main.py", 
-    "dashboard/app.py", 
+    "dashboard/app.py", "dashboard/static/manifest.json", 
     "dashboard/static/style-tw.css",
     "dashboard/static/script.js",
     "dashboard/templates/base.html",
