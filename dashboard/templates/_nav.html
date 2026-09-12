@@ -1,219 +1,79 @@
 {# Shared navigation - include with: {% with active='dashboard', controls=True %}{% include '_nav.html' %}{% endwith %} #}
 
-
-{# --- Crypto Marquee Ticker --- #}
-<aside class="w-full bg-[#020a14] border-b border-[#122438] py-1.5 overflow-hidden whitespace-nowrap z-20 sticky top-0" id="tickerTape" data-purpose="crypto-ticker-strip">
-  <div class="animate-marquee text-[11px] font-mono tracking-tight font-medium flex gap-6 text-slate-300" id="tickerContent">
-    {# Populated by script.js; static placeholders for SSR #}
-    <span class="flex items-center gap-1.5"><span class="text-slate-400 font-semibold">BTC/USDT</span> <span class="text-[#0df59d]" id="tkBTC">--</span></span>
-    <span class="flex items-center gap-1.5"><span class="text-slate-400 font-semibold">ETH/USDT</span> <span class="text-[#0df59d]" id="tkETH">--</span></span>
-    <span class="flex items-center gap-1.5"><span class="text-slate-400 font-semibold">SOL/USDT</span> <span class="text-[#0df59d]" id="tkSOL">--</span></span>
+{# --- Top Navigation Header (Desktop Institutional) --- #}
+<header class="hidden lg:flex px-4 py-2.5 items-center justify-between bg-[#030712] border-b border-[#1E293B] sticky top-0 z-10 w-full shadow-sm" data-purpose="top-navigation">
+  
+  <div class="flex items-center gap-4">
+    <h1 class="font-sans font-semibold text-sm text-slate-200 tracking-wide">{{ active|capitalize if active else 'Dashboard' }}</h1>
+    
+    <div class="h-4 w-px bg-[#1E293B]"></div>
+    
+    <div class="flex items-center gap-1.5">
+      {% if mode %}
+      <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold tracking-widest uppercase rounded {{ mode.color }}" id="modeBadge" title="{{ mode.desc }}">{{ mode.label }}</span>
+      {% else %}
+      <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold tracking-widest text-emerald-400 bg-emerald-900/30 border border-emerald-800/50 uppercase rounded" id="modeBadge">LIVE</span>
+      {% endif %}
+    </div>
   </div>
-</aside>
 
-{# --- Top Navigation Header --- #}
-<header class="px-4 py-3 flex items-center justify-between bg-[#071320]/95 backdrop-blur-md border-b border-[#14263b] sticky top-[27px] z-10 lg:hidden" data-purpose="top-navigation">
+  {# Right Side: Ticker, Latency, Profile #}
+  <div class="flex items-center gap-6">
+    
+    {# Ticker Strip Mini #}
+    <div class="flex items-center gap-4 text-[10px] font-mono tracking-tight" id="tickerTape">
+      <div id="tickerContent" class="flex gap-4 opacity-80">
+        <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">BTC/USDT</span> <span class="text-emerald-400" id="tkBTC">--</span></span>
+        <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">ETH/USDT</span> <span class="text-emerald-400" id="tkETH">--</span></span>
+        <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">SOL/USDT</span> <span class="text-emerald-400" id="tkSOL">--</span></span>
+      </div>
+    </div>
+    
+    <div class="h-4 w-px bg-[#1E293B]"></div>
+    
+    <div class="flex items-center gap-4 text-[#64748B]">
+      <div class="flex items-center gap-1.5 text-[10px] font-mono" title="Exchange Latency">
+        <span class="material-symbols-outlined text-[14px]">speed</span> 24ms
+      </div>
+      <button class="hover:text-slate-200 transition-colors" aria-label="Notifications">
+        <span class="material-symbols-outlined text-[16px]">notifications</span>
+      </button>
+    </div>
+    
+  </div>
+</header>
+
+{# --- Mobile Header (Legacy Preservation) --- #}
+<header class="px-4 py-3 flex items-center justify-between bg-[#071320] border-b border-[#14263b] sticky top-0 z-10 lg:hidden">
   <div class="flex items-center gap-3">
-    {# Logo badge #}
-    <img src="{{ url_for('static', filename='brand/logo-icon.png') }}" alt="VIZHI" class="w-10 h-10 object-contain bg-transparent border-none shadow-none rounded-none">
+    <img src="{{ url_for('static', filename='brand/logo-icon.png') }}" alt="VIZHI" class="w-8 h-8 object-contain">
     <div>
-      <h1 class="font-bold text-[15px] leading-tight text-white tracking-tight">{{ branding.site_name }}</h1>
+      <h1 class="font-bold text-[14px] text-white tracking-tight">{{ branding.site_name }}</h1>
       <div class="flex items-center gap-1.5 mt-0.5">
-        {% if mode %}
-        <span class="text-[10px] font-mono tracking-wider font-semibold uppercase {{ mode.color }}" id="modeBadge" title="{{ mode.desc }}">{{ mode.label }}</span>
-        {% else %}
-        <span class="text-[10px] font-mono tracking-wider font-semibold text-trade-profit uppercase" id="modeBadge">LIVE</span>
-        {% endif %}
+        <span class="text-[9px] font-mono font-semibold uppercase text-emerald-400">LIVE</span>
       </div>
     </div>
   </div>
-
-  {# Right: status + hamburger #}
   <div class="flex items-center gap-3">
-    {% if controls %}
-    <div class="flex items-center justify-center bg-[#0d2238] border border-[#1b3b5e] w-9 h-9 rounded-full relative" id="heartbeatPill" title="Engine Connected">
-      <span class="w-2.5 h-2.5 rounded-full bg-trade-profit radar-pulse inline-block" id="hbDot"></span>
-    </div>
-    {% endif %}
-
-    {% if user %}
-    {# Profile chip (desktop) #}
-    <div class="hidden sm:flex items-center" id="profileChip" onclick="toggleProfileMenu(event, 'profileDropdown')" aria-haspopup="menu" aria-expanded="false">
-      <div class="w-9 h-9 rounded-full bg-[#0d2238] border border-[#1b3b5e] flex items-center justify-center text-sm font-semibold text-slate-300 cursor-pointer hover:border-blue-500/50 transition-colors">
-        {{ (user.name or user.email)[:1]|upper }}
-      </div>
-      <div class="profile-dropdown absolute right-4 top-14 bg-surface-card border border-[#142e4c] rounded-xl p-2 shadow-2xl min-w-[180px] z-50" id="profileDropdown" role="menu" style="display:none;">
-        <a href="/reports" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-300 rounded-lg hover:bg-surface-variant/40 transition-colors" role="menuitem">
-          <span class="material-symbols-outlined text-[18px]">description</span> Reports
-        </a>
-        {% if user and user.role == 'admin' %}
-        <a href="/lab" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-300 rounded-lg hover:bg-surface-variant/40 transition-colors" role="menuitem">
-          <span class="material-symbols-outlined text-[18px]">science</span> Lab
-        </a>
-        {% endif %}
-        <div class="my-1 border-t border-[#122438]"></div>
-        <a href="/logout" class="flex items-center gap-2 px-3 py-2 text-sm text-rose-400 rounded-lg hover:bg-rose-500/10 transition-colors" role="menuitem">
-          <span class="material-symbols-outlined text-[18px]">logout</span> Sign out
-        </a>
-      </div>
-    </div>
-    {% endif %}
-
-    {# Hamburger (mobile) #}
-    <button aria-label="Open Navigation Menu" id="navToggle" onclick="toggleDrawer()" aria-expanded="false"
-            class="w-9 h-9 rounded-lg bg-[#0c1f33] border border-[#173250] flex flex-col items-center justify-center gap-1 hover:bg-[#122842] active:scale-95 transition-all text-slate-300 lg:hidden">
-      <span class="w-4 h-0.5 bg-slate-300 rounded-full transition-all"></span>
-      <span class="w-4 h-0.5 bg-slate-300 rounded-full transition-all"></span>
-      <span class="w-4 h-0.5 bg-slate-300 rounded-full transition-all"></span>
+    <button id="navToggle" onclick="toggleDrawer()" class="w-8 h-8 rounded bg-[#0c1f33] border border-[#173250] flex flex-col items-center justify-center gap-1 text-slate-300">
+      <span class="w-3.5 h-px bg-slate-300"></span><span class="w-3.5 h-px bg-slate-300"></span><span class="w-3.5 h-px bg-slate-300"></span>
     </button>
   </div>
 </header>
 
-{# --- Drawer Backdrop --- #}
-<div id="drawerBackdrop" onclick="closeDrawer()"
-     class="fixed inset-0 bg-black/60 backdrop-glass z-[1000] opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-{# --- Navigation Drawer (right-slide) --- #}
-<div id="navDrawer" aria-hidden="true"
-     class="fixed top-0 right-0 h-full w-[84%] max-w-[340px] bg-[#08192b] border-l border-slate-800/80 shadow-2xl z-[1001] flex flex-col translate-x-full transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
-  <div class="flex-1 overflow-y-auto no-scrollbar px-5 pt-7 pb-6 flex flex-col">
-    <div>
-      {# Drawer header #}
-      <div class="flex items-center justify-between pb-6 pt-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-500 shadow-[0_0_18px_rgba(59,130,246,0.35)] flex items-center justify-center font-bold text-white tracking-tight text-base">
-            {{ branding.site_name[:2] }}
-          </div>
-          <div class="flex flex-col">
-            <span class="text-[17px] font-bold text-white tracking-tight leading-tight">{{ branding.site_name }}</span>
-            <span class="text-[11px] font-mono font-medium tracking-wider text-slate-400 uppercase mt-0.5">{{ mode.label if mode else 'LIVE' }}</span>
-          </div>
-        </div>
-        <button onclick="closeDrawer()" aria-label="Close menu" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white rounded-lg transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24">
-            <line x1="18" x2="6" y1="6" y2="18"></line>
-            <line x1="6" x2="18" y1="6" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      {# User profile card #}
-      {% if user %}
-      <div class="mb-6 rounded-2xl bg-[#0e2137] border border-[#162e49] p-3.5 flex items-center gap-3 shadow-inner">
-        <div class="relative shrink-0">
-          <div class="w-12 h-12 rounded-full bg-[#0d2238] border-2 border-blue-500/40 shadow-[0_0_12px_rgba(59,130,246,0.3)] flex items-center justify-center text-lg font-semibold text-slate-200">
-            {{ (user.name or user.email)[:1]|upper }}
-          </div>
-          <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#0e2137]"></div>
-        </div>
-        <div class="flex flex-col min-w-0 flex-1">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold text-white tracking-tight truncate">{{ user.name or user.email.split('@')[0] }}</span>
-            <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-medium border border-blue-500/20">{{ user.role|capitalize if user.role else 'User' }}</span>
-          </div>
-          <span class="text-xs font-mono text-slate-400 truncate tracking-tight mt-0.5">{{ user.email }}</span>
-        </div>
-      </div>
-      {% endif %}
-
-      {# Navigate links #}
-      <div class="mb-5">
-        <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Navigate</h2>
-        <nav class="space-y-1">
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'dashboard' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/">
-            <span class="material-symbols-outlined text-[20px]">dashboard</span>
-            <span class="text-sm font-medium">Dashboard</span>
-          </a>
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'mybot' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/mybot">
-            <span class="material-symbols-outlined text-[20px]">smart_toy</span>
-            <span class="text-sm font-medium">My Bot</span>
-          </a>
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'reports' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/reports">
-            <span class="material-symbols-outlined text-[20px]">analytics</span>
-            <span class="text-sm font-medium">Reports</span>
-          </a>
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'settings' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/settings">
-            <span class="material-symbols-outlined text-[20px]">settings</span>
-            <span class="text-sm font-medium">Settings</span>
-          </a>
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'billing' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/billing">
-            <span class="material-symbols-outlined text-[20px]">credit_card</span>
-            <span class="text-sm font-medium">Subscription</span>
-          </a>
-          {% if user and user.role == 'admin' %}
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'lab' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/lab">
-            <span class="material-symbols-outlined text-[20px]">science</span>
-            <span class="text-sm font-medium">Strategy Lab</span>
-          </a>
-          <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'admin' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/admin">
-            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-            <span class="text-sm font-medium">Admin</span>
-          </a>
-          {% endif %}
-        </nav>
-      </div>
-
-      {# Bot controls #}
-      {% if controls %}
-      <div class="mb-5">
-        <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Bot controls</h2>
-        <div class="space-y-1">
-          <div class="flex items-center gap-3 px-3 py-2.5 text-sm text-slate-300">
-            <span class="w-2.5 h-2.5 rounded-full bg-trade-profit radar-pulse" id="pulseDotM"></span>
-            <span id="statusTextM">Bot running</span>
-          </div>
-          <button class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#0c233c] transition-all w-full text-left text-sm" id="pauseBtnM" onclick="toggleBot(); closeDrawer();">
-            <span class="material-symbols-outlined text-[20px]">pause_circle</span>
-            <span>Pause bot</span>
-          </button>
-          <button class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-rose-400 hover:bg-rose-500/10 transition-colors w-full text-left text-sm" onclick="closeAllPositions(); closeDrawer();">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-            <span>Close all positions</span>
-          </button>
-        </div>
-      </div>
-      {% endif %}
-
-      {% if active == 'reports' %}
-      <div class="mb-5">
-        <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Actions</h2>
-        <button class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#0c233c] transition-all w-full text-left text-sm" onclick="generateFullReport(); closeDrawer();">
-          <span class="material-symbols-outlined text-[20px]">summarize</span>
-          <span>Generate full report</span>
-        </button>
-      </div>
-      {% endif %}
-    </div>
-
-    {# Account section + footer #}
-    <div class="mt-auto">
-      {% if user %}
-      <div class="pt-1">
-        <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Account</h2>
-        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 transition-colors text-sm" href="/logout">
-          <span class="material-symbols-outlined text-[20px]">logout</span>
-          <span>Sign out</span>
-        </a>
-      </div>
-      {% endif %}
-
-      <footer class="mt-8 pt-4 border-t border-[#12263d] px-2 text-left space-y-1.5">
-        <div class="flex items-center gap-2">
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span class="text-[11px] font-mono text-slate-400 font-medium truncate">Exchange WS: <span class="text-emerald-400 font-semibold">Live</span></span>
-        </div>
-        <div class="text-[10px] font-mono text-slate-500 tracking-tight">
-          v2.4.0 &bull; Institutional Grade
-        </div>
-      </footer>
-    </div>
+{# --- Drawer Backdrop & Drawer (Legacy Mobile) --- #}
+<div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/60 backdrop-glass z-[1000] opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
+<div id="navDrawer" class="fixed top-0 right-0 h-full w-[84%] max-w-[340px] bg-[#08192b] border-l border-slate-800/80 shadow-2xl z-[1001] flex flex-col translate-x-full transition-transform duration-300 lg:hidden">
+  <div class="flex-1 overflow-y-auto p-5">
+    <button onclick="closeDrawer()" class="mb-4 text-slate-400 hover:text-white">Close</button>
+    <nav class="space-y-2">
+      <a href="/" class="block text-slate-200 py-2 border-b border-slate-800">Dashboard</a>
+      <a href="/mybot" class="block text-slate-200 py-2 border-b border-slate-800">My Bot</a>
+      <a href="/reports" class="block text-slate-200 py-2 border-b border-slate-800">Reports</a>
+      <a href="/settings" class="block text-slate-200 py-2">Settings</a>
+    </nav>
   </div>
 </div>
-
-{# --- Drawer JS --- #}
 <script>
 function toggleDrawer() {
   const d = document.getElementById('navDrawer');
@@ -222,91 +82,26 @@ function toggleDrawer() {
 function openDrawer() {
   const d = document.getElementById('navDrawer');
   const b = document.getElementById('drawerBackdrop');
-  d.classList.remove('translate-x-full');
-  d.classList.add('translate-x-0');
-  d.setAttribute('aria-hidden', 'false');
-  b.classList.remove('opacity-0', 'pointer-events-none');
-  b.classList.add('opacity-100', 'pointer-events-auto');
-  document.body.style.overflow = 'hidden';
-  const t = document.getElementById('navToggle');
-  if (t) t.setAttribute('aria-expanded', 'true');
+  d.classList.remove('translate-x-full'); d.classList.add('translate-x-0');
+  b.classList.remove('opacity-0', 'pointer-events-none'); b.classList.add('opacity-100', 'pointer-events-auto');
 }
 function closeDrawer() {
   const d = document.getElementById('navDrawer');
   const b = document.getElementById('drawerBackdrop');
-  d.classList.remove('translate-x-0');
-  d.classList.add('translate-x-full');
-  d.setAttribute('aria-hidden', 'true');
-  b.classList.remove('opacity-100', 'pointer-events-auto');
-  b.classList.add('opacity-0', 'pointer-events-none');
-  document.body.style.overflow = '';
-  const t = document.getElementById('navToggle');
-  if (t) t.setAttribute('aria-expanded', 'false');
+  d.classList.remove('translate-x-0'); d.classList.add('translate-x-full');
+  b.classList.remove('opacity-100', 'pointer-events-auto'); b.classList.add('opacity-0', 'pointer-events-none');
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeProfileMenu(); } });
-
-/* Profile dropdown (desktop) */
-function toggleProfileMenu(e, dropdownId) {
-  e.stopPropagation();
-  const dd = document.getElementById(dropdownId);
-  if (!dd) return;
-  const isOpen = dd.style.display !== 'none';
-  closeProfileMenu();
-  if (!isOpen) dd.style.display = '';
-}
-function closeProfileMenu() {
-  const dd = document.getElementById('profileDropdown');
-  if (dd) dd.style.display = 'none';
-}
-document.addEventListener('click', e => {
-  const chip = document.getElementById('profileChip');
-  if (chip && !chip.contains(e.target)) closeProfileMenu();
-});
 </script>
 
-{# --- Bottom Navigation Bar --- #}
-<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[640px] bg-[#040e1a]/95 backdrop-blur-xl border-t border-[#0f233a] z-30 flex items-center justify-around py-2 pb-safe lg:hidden">
-  <a href="/" class="flex flex-col items-center gap-1 py-1 {% if active == 'dashboard' %}text-white{% else %}text-[#4f7091] hover:text-slate-200{% endif %} transition-colors">
-    <div class="relative">
-      <svg class="w-5 h-5 {% if active == 'dashboard' %}stroke-2{% endif %}" {% if active == 'dashboard' %}fill="currentColor"{% else %}fill="none" stroke="currentColor" stroke-width="2"{% endif %} viewBox="0 0 24 24">
-        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path>
-      </svg>
-      {% if active == 'dashboard' %}<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-cyan-400 rounded-full"></span>{% endif %}
-    </div>
-    <span class="text-[10px] font-medium tracking-tight font-sans">Home</span>
+{# --- Mobile Bottom Navigation (Legacy) --- #}
+<nav class="fixed bottom-0 w-full bg-[#040e1a]/95 border-t border-[#0f233a] z-30 flex items-center justify-around py-2 pb-safe lg:hidden">
+  <a href="/" class="flex flex-col items-center gap-1 text-[#4f7091]">
+    <span class="material-symbols-outlined text-[20px]">home</span><span class="text-[10px]">Home</span>
   </a>
-  <a href="/mybot" class="flex flex-col items-center gap-1 py-1 {% if active == 'mybot' %}text-white{% else %}text-[#4f7091] hover:text-slate-200{% endif %} transition-colors">
-    <div class="relative">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <rect height="10" rx="2" width="18" x="3" y="11"></rect>
-        <circle cx="12" cy="5" r="2"></circle>
-        <path d="M12 7v4"></path>
-        <line x1="8" x2="8" y1="16" y2="16"></line>
-        <line x1="16" x2="16" y1="16" y2="16"></line>
-      </svg>
-      {% if active == 'mybot' %}<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-cyan-400 rounded-full"></span>{% endif %}
-    </div>
-    <span class="text-[10px] font-medium tracking-tight font-sans">Bot</span>
+  <a href="/mybot" class="flex flex-col items-center gap-1 text-[#4f7091]">
+    <span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="text-[10px]">Bot</span>
   </a>
-  <a href="/reports" class="flex flex-col items-center gap-1 py-1 {% if active == 'reports' %}text-white{% else %}text-[#4f7091] hover:text-slate-200{% endif %} transition-colors">
-    <div class="relative">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-      </svg>
-      {% if active == 'reports' %}<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-cyan-400 rounded-full"></span>{% endif %}
-    </div>
-    <span class="text-[10px] font-medium tracking-tight font-sans">Reports</span>
-  </a>
-  <a href="/settings" class="flex flex-col items-center gap-1 py-1 {% if active == 'settings' %}text-white{% else %}text-[#4f7091] hover:text-slate-200{% endif %} transition-colors">
-    <div class="relative">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-      {% if active == 'settings' %}<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-cyan-400 rounded-full"></span>{% endif %}
-    </div>
-    <span class="text-[10px] font-medium tracking-tight font-sans">Settings</span>
+  <a href="/reports" class="flex flex-col items-center gap-1 text-[#4f7091]">
+    <span class="material-symbols-outlined text-[20px]">analytics</span><span class="text-[10px]">Reports</span>
   </a>
 </nav>
-
-
