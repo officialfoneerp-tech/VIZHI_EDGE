@@ -9,5 +9,6 @@ Disallow: /reports
 Disallow: /bot
 Disallow: /api/
 
-Sitemap: https://vizhi.me/sitemap.xml
-Sitemap: https://vizhi.me/sitemap.xml
+Sitemap: https://bot.blackmonster.xyz/sitemap.xml
+Sitemap: https://bot.blackmonster.xyz/sitemap.xml
+

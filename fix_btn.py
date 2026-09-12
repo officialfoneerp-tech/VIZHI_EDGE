@@ -12,3 +12,4 @@ text = re.sub(r'<div class="cfield" style="align-self:end;">.*?</div>', replacem
 
 with open('./dashboard/templates/admin_vps.html', 'w', encoding='utf-8') as f:
     f.write(text)
+

@@ -969,3 +969,4 @@ function downloadImage(dataUrl) {
   document.body.removeChild(a);
   showToast('Image downloaded!', 'success');
 }
+

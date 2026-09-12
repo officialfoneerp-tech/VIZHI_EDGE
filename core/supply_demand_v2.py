@@ -905,3 +905,4 @@ class _ZoneList(list):
     structure = None
     all_swing_highs = []
     all_swing_lows = []
+

@@ -75,3 +75,4 @@ print("=" * 70)
 print("  $100 -> $574 in-sample / $100 -> $219 out-of-sample over 120 days")
 print("  worst drawdown -74.5% in-sample / -29.4% out-of-sample")
 print("  ~2 trades/day = ~1 rebalance/day, so 120 days is ~120 rebalances.")
+

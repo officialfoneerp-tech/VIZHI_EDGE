@@ -22,3 +22,4 @@ text = re.sub(r'      var winning = \(t\.pnl \|\| 0\) >= 0;.*?<div class="pbar-e
 
 with open('./dashboard/templates/index_vps.html', 'w', encoding='utf-8') as f:
     f.write(text)
+

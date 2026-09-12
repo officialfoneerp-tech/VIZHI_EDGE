@@ -100,3 +100,4 @@ def trigger_ai_report_background(db, notifier):
     
     threading.Thread(target=run, daemon=True).start()
 
+

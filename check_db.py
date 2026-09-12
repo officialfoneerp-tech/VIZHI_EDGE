@@ -17,3 +17,4 @@ for r in res2:
     print(r)
 
 session.close()
+

@@ -223,3 +223,4 @@ class ShadowSignal(Base):
     gross_r = Column(Float, nullable=True)
     net_r = Column(Float, nullable=True)
     outcome_confidence = Column(String(32), nullable=True) # DETERMINISTIC, CONSERVATIVE, AMBIGUOUS
+

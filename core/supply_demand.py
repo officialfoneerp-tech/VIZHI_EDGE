@@ -1014,3 +1014,4 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 notifier.notify_trade_open(trade, 'PAPER', db=db)
 
     return {'opened': opened, 'closed': closed}
+

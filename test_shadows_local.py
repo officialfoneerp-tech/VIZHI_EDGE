@@ -77,3 +77,4 @@ for s in shadows:
     conf = s.outcome_confidence or "N/A"
     print(f"{s.signal_key:<5} | {s.status:<15} | {conf:<15} | {r_val:<10}")
 
+

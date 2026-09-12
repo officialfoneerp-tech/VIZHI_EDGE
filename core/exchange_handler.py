@@ -742,3 +742,4 @@ class ExchangeHandler:
             except Exception as e2:
                 logger.error(f"[{symbol}] Failed to fetch algo order {order_id}: {e2}")
                 return None
+

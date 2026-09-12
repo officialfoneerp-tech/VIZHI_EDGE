@@ -138,3 +138,4 @@ for st in ('mean_reversion', 'momentum', 'supply_demand'):
         print(f"  {st:<16}{'paper' if paper else 'REAL ':<7}"
               f"{len(trs):>3} trades   {times[0]} -> {times[-1]}"
               f"   ({len(set(times))} distinct days)")
+

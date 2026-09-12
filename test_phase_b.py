@@ -81,3 +81,4 @@ shadows = session.query(ShadowSignal).all()
 print("\nShadows Created:")
 for s in shadows:
     print(f"Pair: {s.pair}, Reason: {s.discard_reason}, RR Floor: {s.selected_rr_floor}, Rank: {s.candidate_rank}")
+

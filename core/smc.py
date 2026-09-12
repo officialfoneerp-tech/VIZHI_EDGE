@@ -676,3 +676,4 @@ class SMCStrategy:
         # Stub for performance metrics
         return {'profit_factor': 1.0, 'return_pct': 0.0, 'max_drawdown_pct': 0.0}
 
+

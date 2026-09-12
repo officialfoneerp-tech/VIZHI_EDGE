@@ -231,3 +231,4 @@ class RuntimeRegistry:
         old_rt = self._runtimes.pop(user_id, None)
         if old_rt and hasattr(old_rt.exchange, 'close'):
             old_rt.exchange.close()
+

@@ -115,3 +115,4 @@ def process_shadow_with_candles(shadow, df: pd.DataFrame, db: DBHandler):
     
     if update_data:
         db.update_shadow_signal(shadow.id, update_data)
+

@@ -154,3 +154,4 @@ for st, (verdict, detail) in BACKTEST.items():
         print(f"    live     : {'paper' if paper else 'REAL '} "
               f"{s['n']:>3} trades, {s['win_rate']:.0f}% win, "
               f"${s['pnl']:+.4f}, {r}")
+

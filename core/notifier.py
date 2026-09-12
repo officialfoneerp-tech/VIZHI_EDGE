@@ -481,3 +481,4 @@ class TelegramNotifier:
             logger.warning(f"Telegram command /{cmd} failed for user {user['id']}: {e}")
             self.send_message('Could not read that just now — try again in a minute.',
                               chat_id=chat_id)
+

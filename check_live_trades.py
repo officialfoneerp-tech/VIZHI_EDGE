@@ -15,3 +15,4 @@ else:
         print(r)
 
 session.close()
+

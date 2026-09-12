@@ -10,3 +10,4 @@ ORDER BY id DESC LIMIT 20;
 """
 df = pd.read_sql_query(query, conn)
 print(df)
+

@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://vizhi.me/</loc>
+    <loc>https://bot.blackmonster.xyz/</loc>
     <priority>1.0</priority>
     <changefreq>daily</changefreq>
   </url>
   <url>
-    <loc>https://vizhi.me/api-guide.html</loc>
+    <loc>https://bot.blackmonster.xyz/api-guide.html</loc>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://vizhi.me/support.html</loc>
+    <loc>https://bot.blackmonster.xyz/support.html</loc>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://vizhi.me/updates.html</loc>
+    <loc>https://bot.blackmonster.xyz/updates.html</loc>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://vizhi.me/login</loc>
+    <loc>https://bot.blackmonster.xyz/login</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>
+
