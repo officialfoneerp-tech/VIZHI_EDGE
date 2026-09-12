@@ -12,7 +12,7 @@ echo "  css version: $CSSV"
 build() {
   local out="$1" title="$2" root="$3" body="$4"
   {
-    sed -e "s|__TITLE__|${title}|g" -e "s|__ROOT__|${root}|g" _head.part
+    sed -e "s|__TITLE__|${title}|g" -e "s|__ROOT__|${root}|g" -e "s|__CANONICAL__|${out}|g" _head.part
     cat "$body"
     sed -e "s|__ROOT__|${root}|g" _foot.part
   } > "$out"
@@ -22,7 +22,7 @@ build() {
 for f in body/*.html; do
   name="$(basename "$f" .html)"
   title="$(head -1 "$f" | sed -n 's|<!--title:\(.*\)-->|\1|p')"
-  [ -z "$title" ] && title="Signal Deck"
+  [ -z "$title" ] && title="VIZHI EDGE"
   case "$name" in
     legal-*) build "legal/${name#legal-}.html" "$title" "../" "$f" ;;
     *)       build "${name}.html"              "$title" "/"   "$f" ;;

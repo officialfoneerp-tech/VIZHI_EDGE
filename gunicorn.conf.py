@@ -1,4 +1,4 @@
-"""Gunicorn config for the Signal Deck dashboard.
+"""Gunicorn config for the VIZHI EDGE dashboard.
 
 Bound to localhost only — nginx proxies bot.blackmonster.xyz to it.
 """

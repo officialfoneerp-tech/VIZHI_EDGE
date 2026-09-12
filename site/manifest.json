@@ -1,0 +1,21 @@
+{
+  "name": "VIZHI EDGE",
+  "short_name": "VIZHI",
+  "description": "AI-powered trading intelligence platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0e12",
+  "theme_color": "#00ff88",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
