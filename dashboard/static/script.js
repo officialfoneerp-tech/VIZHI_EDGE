@@ -930,13 +930,13 @@ async function sharePnL(cardId) {
     // Try to use native Web Share API
     if (navigator.share && navigator.canShare) {
       canvas.toBlob(async (blob) => {
-        const file = new File([blob], 'SignalDeck-PnL.png', { type: 'image/png' });
+        const file = new File([blob], 'VIZHI_EDGE-PnL.png', { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
               files: [file],
-              title: 'My SignalDeck P&L',
-              text: 'Check out my latest P&L from SignalDeck!'
+              title: 'My VIZHI EDGE P&L',
+              text: 'Check out my latest P&L from VIZHI EDGE!'
             });
             showToast('Shared successfully!', 'success');
             return;
@@ -963,7 +963,7 @@ async function sharePnL(cardId) {
 function downloadImage(dataUrl) {
   const a = document.createElement('a');
   a.href = dataUrl;
-  a.download = 'SignalDeck-PnL.png';
+  a.download = 'VIZHI_EDGE-PnL.png';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

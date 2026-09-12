@@ -57,7 +57,7 @@ def generate_insights(db):
         ctx = gather_system_context(db)
         
         prompt = f"""
-You are an expert crypto trading AI and bug finder for the SignalDeck trading bot.
+You are an expert crypto trading AI and bug finder for the VIZHI EDGE trading bot.
 Review the following recent system data and provide a concise report covering:
 1. Signal Improvements & Strategy Analysis (What's working, what's failing).
 2. Bug Finder (Identify any issues from the logs or trade patterns).
