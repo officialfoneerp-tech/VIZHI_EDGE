@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-col foot-about">
-        <a href="__ROOT__" class="brand"><span class="brand-mark">VZ</span> VIZHI EDGE</a>
+        <a href="/" class="brand"><img src="__ROOT__logo-horizontal.png" alt="VIZHI EDGE" class="h-8 w-auto object-contain bg-transparent border-none shadow-none rounded-none"></a>
         <p>Automated crypto trading software that runs on your own exchange account.</p>
       </div>
       <div class="foot-col">

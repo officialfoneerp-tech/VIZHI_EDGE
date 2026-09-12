@@ -54,18 +54,17 @@
         <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-secondary/40 to-transparent"></div>
 
         {# Header / Brand Identity #}
-        <div class="flex items-start justify-between pb-space-lg mb-space-lg bg-surface-container-lowest/30 -mx-card-padding -mt-card-padding p-card-padding">
-          <div class="flex items-center gap-space-md">
-            {# Logo badge #}
-            <img src="{{ url_for('static', filename='brand/logo-primary.svg') }}" alt="VIZHI EDGE" class="h-12 w-auto object-contain">
-            </div>
-            <div>
-              <h1 class="font-display text-headline-md text-on-surface tracking-tight leading-tight">{{ branding.site_name }}</h1>
-              <p class="font-mono text-code-sm text-on-surface-variant tracking-normal">Automated crypto trading</p>
-            </div>
-          </div>
-          <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-variant/40 text-on-surface-variant" title="Institutional Tier Node">
-            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+        <div class="flex flex-col items-center justify-center pb-space-lg mb-space-lg bg-surface-container-lowest/30 -mx-card-padding -mt-card-padding p-card-padding text-center">
+          <img src="{{ url_for('static', filename='brand/logo-primary.png') }}" alt="VIZHI EDGE" class="h-28 w-auto object-contain bg-transparent border-none shadow-none rounded-none mb-4">
+          <div>
+            <h1 class="font-display text-headline-md text-on-surface tracking-tight leading-tight sr-only">{{ branding.site_name }}</h1>
+            <p class="text-body-md text-on-surface-variant mt-1">
+              {% if mode_page == 'register' %}
+                Start your trading journey
+              {% else %}
+                Sign in to continue
+              {% endif %}
+            </p>
           </div>
         </div>
 
