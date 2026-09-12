@@ -4,12 +4,25 @@
   <meta charset="UTF-8">
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{% block title %}SignalDeck{% endblock %}</title>
+  <title>{% block title %}VIZHI EDGE{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
+  
+  <meta name="description" content="AI-powered trading intelligence platform.">
+  <meta property="og:title" content="VIZHI EDGE">
+  <meta property="og:description" content="AI-powered trading intelligence platform.">
+  <meta property="og:url" content="https://vizhi.me">
+  <meta property="og:image" content="{{ url_for('static', filename='social/og-image.jpg') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ url_for('static', filename='social/twitter-image.jpg') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  
   {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-[#030913] text-slate-100 antialiased font-sans flex min-h-screen selection:bg-cyan-500/30">
@@ -32,7 +45,7 @@
 
         <footer class="border-t border-[#122438] py-4 text-center bg-transparent">
             <p class="text-xs font-mono text-slate-500 tracking-tight">
-                &copy; 2024 {{ branding.site_name | default('SignalDeck') }}. All rights reserved.
+                &copy; 2024 {{ branding.site_name | default('VIZHI EDGE') }}. All rights reserved.
             </p>
             <p class="mt-1 font-mono text-[10px] text-slate-600 tracking-tight">
                 v2.4.0 &bull; Institutional Grade

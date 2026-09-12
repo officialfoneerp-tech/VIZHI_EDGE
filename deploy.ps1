@@ -6,6 +6,8 @@ Write-Host "Deploying files..."
 $files = @(
     "core/exchange_handler.py", 
     "core/user_runtime.py", 
+    "core/supply_demand_v2.py",
+    "core/supply_demand_pro.py",
     "main.py", 
     "dashboard/app.py", 
     "dashboard/static/style-tw.css",

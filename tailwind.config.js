@@ -14,14 +14,16 @@ module.exports = {
       colors: {
         /* === Brand surfaces === */
         brand: {
-          bg: '#040d18',
-          card: '#081729',
-          'card-border': '#132b47',
-          cyan: '#00f2fe',
-          emerald: '#10b981',
-          neon: '#0df59d',
-          accent: '#2563eb',
-          textMuted: '#627d98',
+          bg: '#020617',
+          surface: '#0F172A',
+          card: '#111827',
+          'card-border': '#1e293b',
+          cyan: '#06B6D4',
+          emerald: '#10B981',
+          danger: '#EF4444',
+          warning: '#F59E0B',
+          accent: '#2563EB',
+          textMuted: '#94a3b8',
         },
         surface: {
           dim: '#051424',

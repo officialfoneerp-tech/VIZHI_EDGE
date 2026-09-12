@@ -3,7 +3,7 @@
 {% set active_page = "dashboard" %}
 {% set show_controls = True %}
 
-{% block title %}Dashboard — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Dashboard — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
 
 {% block extra_head %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -22,17 +22,16 @@
       <div class="lg:col-span-7 xl:col-span-8 space-y-4">
 
       {# Paper mode notice banner #}
-      <section class="relative rounded-2xl bg-[#091b2e] border-l-4 border-l-[#2563eb] border-y border-r border-[#152e4b] p-4 shadow-md overflow-hidden mb-4">
+      <section class="relative rounded-2xl bg-[#020617] border-l-4 border-l-[#2563eb] border border-[#0F172A] p-4 shadow-md overflow-hidden mb-4">
         <div class="flex items-center gap-2 mb-2">
-          <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase rounded-full bg-[#1d3f68] text-[#38bdf8] border border-[#2b588c]">
+          <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase rounded-full bg-[#111827] text-[#06B6D4] border border-[#1e293b]">
             PAPER MODE
           </span>
           <strong id="paperStrategy" class="text-sm font-semibold text-white tracking-tight">--</strong>
         </div>
-        <p class="text-xs leading-relaxed text-[#7c9bbb] font-normal">
-          Simulated trading on live market prices. No order reaches any exchange
-          and no real money is involved. Nothing on this page is your Binance
-          balance — switch to real money in
+        <p class="text-xs leading-relaxed text-[#94a3b8] font-normal">
+          Simulated Trading &bull; No real money involved
+
           <a href="/mybot" class="text-[#38bdf8] font-medium underline underline-offset-2">My Bot</a> when you are ready.
         </p>
       </section>
@@ -142,6 +141,19 @@
          =================================================================== -->
     <div id="realView" class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
       <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+      
+      {# Live mode notice banner #}
+      <section class="relative rounded-2xl bg-[#020617] border-l-4 border-l-[#10B981] border border-[#0F172A] p-4 shadow-md overflow-hidden mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase rounded-full bg-[#064e3b] text-[#34d399] border border-[#065f46]">
+            LIVE MODE
+          </span>
+          <strong id="liveStrategy" class="text-sm font-semibold text-white tracking-tight">--</strong>
+        </div>
+        <p class="text-xs leading-relaxed text-[#94a3b8] font-normal">
+          Real Market Trading &bull; Connected to Exchange
+        </p>
+      </section>
 
       {# Hero P&L Card #}
       <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg relative mb-4" id="heroPnlCard">
@@ -154,7 +166,7 @@
             </svg>
           </button>
         </div>
-        <div class="pnl-watermark" style="display:none; text-align:center; font-size:11px; color:var(--text-faint); margin-bottom:8px; font-family:var(--font-mono);">Powered by SignalDeck @ bot.blackmonster.xyz</div>
+        <div class="pnl-watermark" style="display:none; text-align:center; font-size:11px; color:var(--text-faint); margin-bottom:8px; font-family:var(--font-mono);">Powered by VIZHI EDGE @ bot.blackmonster.xyz</div>
         <div class="flex items-baseline gap-3 my-2">
           <span class="text-4xl font-mono font-bold tracking-tight" id="dailyPnl">+$0.00</span>
           <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded" id="pnlDelta">Up 0.0%</span>

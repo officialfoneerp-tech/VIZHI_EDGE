@@ -3,13 +3,7 @@
   <div class="px-5 pt-7 pb-6 flex flex-col h-full">
     {# Header #}
     <div class="flex items-center gap-3 pb-6 border-b border-[#14263b] mb-6">
-      <div class="w-10 h-10 rounded-xl bg-blue-500 shadow-[0_0_18px_rgba(59,130,246,0.35)] flex items-center justify-center font-bold text-white tracking-tight text-base">
-        {{ branding.site_name[:2] }}
-      </div>
-      <div class="flex flex-col">
-        <span class="text-[17px] font-bold text-white tracking-tight leading-tight">{{ branding.site_name }}</span>
-        <span class="text-[11px] font-mono font-medium tracking-wider text-slate-400 uppercase mt-0.5">{{ mode.label if mode else 'LIVE' }}</span>
-      </div>
+      <img src="{{ url_for('static', filename='brand/logo-horizontal.svg') }}" alt="VIZHI EDGE" class="h-8 w-auto object-contain">
     </div>
 
     {# User profile card #}

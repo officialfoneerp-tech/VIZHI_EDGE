@@ -4,8 +4,8 @@
   "description": "AI-powered trading intelligence platform.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0e12",
-  "theme_color": "#00ff88",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

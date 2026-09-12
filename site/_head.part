@@ -14,13 +14,13 @@
 <meta property="og:title" content="__TITLE__ | VIZHI EDGE">
 <meta property="og:description" content="AI-powered trading intelligence with advanced market analysis, automated strategies, and real-time insights.">
 <meta property="og:url" content="https://vizhi.me/__CANONICAL__">
-<meta property="og:image" content="https://vizhi.me/assets/og-image-placeholder.jpg">
+<meta property="og:image" content="https://vizhi.me/assets/social/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="__ROOT__favicon.ico" sizes="any">
 <link rel="icon" href="__ROOT__favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="__ROOT__apple-touch-icon.png">
 <link rel="manifest" href="__ROOT__manifest.json">
-<meta name="google-site-verification" content="PLACEHOLDER_VERIFICATION_CODE">
+<meta name="google-site-verification" content="<!-- Google Search Console verification code goes here -->">
 </head>
 <body>
 <header>

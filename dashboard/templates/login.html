@@ -10,6 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
+  
+  <meta name="description" content="AI-powered trading intelligence platform.">
+  <meta property="og:title" content="VIZHI EDGE">
+  <meta property="og:description" content="AI-powered trading intelligence platform.">
+  <meta property="og:url" content="https://vizhi.me">
+  <meta property="og:image" content="{{ url_for('static', filename='social/og-image.jpg') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ url_for('static', filename='social/twitter-image.jpg') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
 </head>
 <body class="bg-surface-dim font-sans text-body-md text-on-surface flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container relative">
   {# Ambient radial glow #}
@@ -45,13 +57,7 @@
         <div class="flex items-start justify-between pb-space-lg mb-space-lg bg-surface-container-lowest/30 -mx-card-padding -mt-card-padding p-card-padding">
           <div class="flex items-center gap-space-md">
             {# Logo badge #}
-            <div class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary-container via-secondary-container to-surface-variant p-0.5 shadow-lg shadow-primary-container/20">
-              <div class="w-full h-full bg-surface-container-lowest/90 rounded-[10px] flex items-center justify-center">
-                <span class="font-display text-headline-sm text-secondary tracking-tight font-bold">{{ branding.site_name[:2] }}</span>
-              </div>
-              <span class="absolute -bottom-1 -right-1 flex h-3 w-3">
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-secondary shadow-sm"></span>
-              </span>
+            <img src="{{ url_for('static', filename='brand/logo-primary.svg') }}" alt="VIZHI EDGE" class="h-12 w-auto object-contain">
             </div>
             <div>
               <h1 class="font-display text-headline-md text-on-surface tracking-tight leading-tight">{{ branding.site_name }}</h1>
