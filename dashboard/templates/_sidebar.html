@@ -1,0 +1,115 @@
+{# --- Desktop Sidebar --- #}
+<aside class="hidden lg:flex flex-col w-64 shrink-0 border-r border-[#14263b] bg-[#071320] sticky top-0 h-screen overflow-y-auto no-scrollbar z-20">
+  <div class="px-5 pt-7 pb-6 flex flex-col h-full">
+    {# Header #}
+    <div class="flex items-center gap-3 pb-6 border-b border-[#14263b] mb-6">
+      <div class="w-10 h-10 rounded-xl bg-blue-500 shadow-[0_0_18px_rgba(59,130,246,0.35)] flex items-center justify-center font-bold text-white tracking-tight text-base">
+        {{ branding.site_name[:2] }}
+      </div>
+      <div class="flex flex-col">
+        <span class="text-[17px] font-bold text-white tracking-tight leading-tight">{{ branding.site_name }}</span>
+        <span class="text-[11px] font-mono font-medium tracking-wider text-slate-400 uppercase mt-0.5">{{ mode.label if mode else 'LIVE' }}</span>
+      </div>
+    </div>
+
+    {# User profile card #}
+    {% if user %}
+    <div class="mb-6 rounded-2xl bg-[#0e2137] border border-[#162e49] p-3.5 flex items-center gap-3 shadow-inner">
+      <div class="relative shrink-0">
+        <div class="w-12 h-12 rounded-full bg-[#0d2238] border-2 border-blue-500/40 flex items-center justify-center text-lg font-semibold text-slate-200">
+          {{ (user.name or user.email)[:1]|upper }}
+        </div>
+        <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#0e2137]"></div>
+      </div>
+      <div class="flex flex-col min-w-0 flex-1">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-white tracking-tight truncate">{{ user.name or user.email.split('@')[0] }}</span>
+          <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-medium border border-blue-500/20">{{ user.role|capitalize if user.role else 'User' }}</span>
+        </div>
+        <span class="text-xs font-mono text-slate-400 truncate tracking-tight mt-0.5">{{ user.email }}</span>
+      </div>
+    </div>
+    {% endif %}
+
+    {# Navigate links #}
+    <div class="mb-5">
+      <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Navigate</h2>
+      <nav class="space-y-1">
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'dashboard' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/">
+          <span class="material-symbols-outlined text-[20px]">dashboard</span>
+          <span class="text-sm font-medium">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'mybot' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/mybot">
+          <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+          <span class="text-sm font-medium">My Bot</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'reports' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/reports">
+          <span class="material-symbols-outlined text-[20px]">analytics</span>
+          <span class="text-sm font-medium">Reports</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'settings' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/settings">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+          <span class="text-sm font-medium">Settings</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'billing' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/billing">
+          <span class="material-symbols-outlined text-[20px]">credit_card</span>
+          <span class="text-sm font-medium">Subscription</span>
+        </a>
+        {% if user and user.role == 'admin' %}
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'lab' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/lab">
+          <span class="material-symbols-outlined text-[20px]">science</span>
+          <span class="text-sm font-medium">Strategy Lab</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {% if active == 'admin' %}text-blue-400 bg-[#0e2744]/70 border border-[#2563eb] shadow-[0_0_15px_rgba(37,99,235,0.22)] font-medium{% else %}text-slate-300 hover:text-white hover:bg-[#0c233c]{% endif %}" href="/admin">
+          <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+          <span class="text-sm font-medium">Admin</span>
+        </a>
+        {% endif %}
+      </nav>
+    </div>
+
+    {# Bot controls #}
+    {% if controls %}
+    <div class="mb-5">
+      <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Bot controls</h2>
+      <div class="space-y-1">
+        <div class="flex items-center gap-3 px-3 py-2.5 text-sm text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-full bg-trade-profit radar-pulse" id="pulseDotD"></span>
+          <span id="statusTextD">Bot running</span>
+        </div>
+        <button class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#0c233c] transition-all w-full text-left text-sm" id="pauseBtnD" onclick="toggleBot();">
+          <span class="material-symbols-outlined text-[20px]">pause_circle</span>
+          <span>Pause bot</span>
+        </button>
+        <button class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-rose-400 hover:bg-rose-500/10 transition-colors w-full text-left text-sm" onclick="closeAllPositions();">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+          <span>Close all positions</span>
+        </button>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if active == 'reports' %}
+    <div class="mb-5">
+      <h2 class="text-[11px] font-mono font-semibold tracking-wider text-slate-500 uppercase px-2 mb-2">Actions</h2>
+      <button class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#0c233c] transition-all w-full text-left text-sm" onclick="generateFullReport();">
+        <span class="material-symbols-outlined text-[20px]">summarize</span>
+        <span>Generate full report</span>
+      </button>
+    </div>
+    {% endif %}
+
+    {# Footer #}
+    <div class="mt-auto pt-4 border-t border-[#14263b]">
+      {% if user %}
+      <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-rose-400 hover:bg-rose-500/10 transition-colors text-sm mb-4" href="/logout">
+        <span class="material-symbols-outlined text-[20px]">logout</span>
+        <span>Sign out</span>
+      </a>
+      {% endif %}
+      <div class="text-[10px] font-mono text-slate-500 tracking-tight px-3 pb-2">
+        v2.4.0 &bull; Institutional
+      </div>
+    </div>
+  </div>
+</aside>

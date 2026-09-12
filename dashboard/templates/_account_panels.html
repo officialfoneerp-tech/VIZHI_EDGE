@@ -1,162 +1,117 @@
-{# Per-user account settings: risk limits, Telegram alerts, password.
-   Lives here rather than on /mybot so that page stays a single job --
-   pick a mode, connect a key if you need one, start the bot. Shared as an
-   include so the markup and its script can never drift between pages. #}
+{# Per-user account settings: risk limits, Telegram alerts, password. #}
 
-{# These classes originate in mybot.html's inline style block. Carrying them
-   here means the include renders correctly on any page, not just the one it
-   was cut from. Identical values, so a duplicate definition is harmless. #}
-<style>
-  .panel{ background:var(--surface); border:1px solid var(--border);
-    border-radius:14px; padding:22px; }
-  .panel.done{ border-color:rgba(47,217,137,.32); }
-  .panel-head{ display:flex; align-items:flex-start; gap:13px; margin-bottom:16px; }
-  .pnum{ width:27px; height:27px; border-radius:50%; flex-shrink:0; display:flex;
-    align-items:center; justify-content:center; font-family:var(--font-mono);
-    font-size:12.5px; font-weight:700; background:var(--brand-dim); color:var(--brand); }
-  .pnum.ok{ background:var(--profit-dim); color:var(--profit); }
-  .panel-head h2{ font-family:var(--font-display); font-size:16.5px; font-weight:600; }
-  .panel-head p{ font-size:13px; color:var(--text-muted); margin-top:3px; }
-  .field{ margin-bottom:14px; }
-  .field label{ display:block; font-size:12.5px; color:var(--text-muted);
-    margin-bottom:6px; font-weight:500; }
-  .field input{ width:100%; padding:11px 13px; background:var(--void);
-    color:var(--text-primary); border:1px solid var(--border); border-radius:9px;
-    font-family:var(--font-mono); font-size:14px; }
-  .field input:focus{ outline:none; border-color:var(--brand); }
-  .field small{ display:block; font-size:11.5px; color:var(--text-faint);
-    margin-top:5px; line-height:1.5; }
-  .row2{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
-  .msg{ padding:11px 14px; border-radius:9px; font-size:13px; margin-bottom:14px;
-    display:none; line-height:1.5; }
-  .msg.ok{ background:var(--profit-dim); border:1px solid rgba(47,217,137,.35);
-    color:var(--profit); display:block; }
-  .msg.err{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35);
-    color:var(--loss); display:block; }
-  .run-state{ display:flex; align-items:center; gap:11px; padding:15px 17px;
-    border-radius:11px; background:var(--surface-raised);
-    border:1px solid var(--border); margin-bottom:15px; }
-  .run-state .dot{ width:9px; height:9px; border-radius:50%;
-    background:var(--text-faint); flex-shrink:0; }
-  .run-state.on .dot{ background:var(--profit); box-shadow:0 0 0 4px rgba(47,217,137,.16); }
-  .run-state .t{ font-size:14px; font-weight:600; }
-  .run-state .s{ font-size:12.5px; color:var(--text-muted); margin-top:1px; }
-  .ipnote{ background:var(--brand-dim); border:1px solid rgba(91,140,255,.3);
-    border-radius:11px; padding:14px 16px; margin-bottom:16px; }
-  .ipnote-l{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em;
-    text-transform:uppercase; color:var(--brand); font-weight:700; margin-bottom:9px; }
-  .ipnote-r{ display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
-  .ipnote-r code{ font-family:var(--font-mono); font-size:19px; font-weight:600;
-    color:var(--text-primary); }
-  .copy-ip{ font-size:11px; padding:5px 11px; border-radius:6px; cursor:pointer;
-    background:var(--surface-raised); border:1px solid var(--border);
-    color:var(--text-muted); font-family:var(--font-body); font-weight:600; }
-  .copy-ip:hover{ color:var(--text-primary); }
-  .ipnote p{ font-size:12.5px; color:var(--text-muted); margin-top:10px; line-height:1.55; }
-  @media (max-width:620px){ .row2{ grid-template-columns:1fr; } }
-</style>
-
-<div class="panel" id="panelRisk">
-  <div class="panel-head">
-    <span class="pnum">RISK</span>
+<!-- BEGIN: RiskLimitsCard -->
+<section class="bg-[#0B1526] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4" id="panelRisk">
+  <div class="flex items-start justify-between">
     <div>
-      <h2>Your risk limits</h2>
-      <p>These apply to your account only. You can change them any time.</p>
+      <h3 class="text-base font-semibold text-white">Your risk limits</h3>
+      <p class="text-xs text-slate-400 mt-1">These apply to your account only. You can change them any time.</p>
     </div>
   </div>
-  <div class="msg" id="riskMsg"></div>
-  <div class="row2">
-    <div class="field">
-      <label for="rRisk">Risk per trade (%)</label>
-      <input type="number" id="rRisk" step="0.1" min="0.1" max="5" value="2">
-      <small>Of your balance. Max 5%.</small>
+  <div id="riskMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <!-- Field 1: Risk per trade -->
+    <div class="space-y-1.5">
+      <label class="block text-xs font-medium text-slate-300" for="rRisk">Risk per trade (%)</label>
+      <input class="w-full bg-[#060D19] border border-white/[0.1] rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" id="rRisk" type="number" step="0.1" min="0.1" max="5" value="2"/>
+      <p class="text-[11px] text-slate-500">Of your balance. Max 5%.</p>
     </div>
-    <div class="field">
-      <label for="rMax">Max open trades</label>
-      <input type="number" id="rMax" step="1" min="1" max="10" value="3">
-      <small>Positions at once.</small>
+    <!-- Field 2: Max open trades -->
+    <div class="space-y-1.5">
+      <label class="block text-xs font-medium text-slate-300" for="rMax">Max open trades</label>
+      <input class="w-full bg-[#060D19] border border-white/[0.1] rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" id="rMax" type="number" step="1" min="1" max="10" value="3"/>
+      <p class="text-[11px] text-slate-500">Positions at once.</p>
     </div>
-    <div class="field">
-      <label for="rDll">Daily loss limit (%)</label>
-      <input type="number" id="rDll" step="1" min="1" max="50" value="10">
-      <small>Bot pauses when hit.</small>
+    <!-- Field 3: Daily loss limit -->
+    <div class="space-y-1.5">
+      <label class="block text-xs font-medium text-slate-300" for="rDll">Daily loss limit (%)</label>
+      <input class="w-full bg-[#060D19] border border-white/[0.1] rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" id="rDll" type="number" step="1" min="1" max="50" value="10"/>
+      <p class="text-[11px] text-slate-500">Bot pauses when hit.</p>
     </div>
   </div>
-  <button class="btn" onclick="saveRisk()">Save limits</button>
-</div>
+  <div class="pt-1">
+    <button class="bg-[#121F33] hover:bg-[#1A2C46] border border-white/[0.1] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition active:scale-[0.98] shadow-sm" type="button" onclick="saveRisk()">Save limits</button>
+  </div>
+</section>
+<!-- END: RiskLimitsCard -->
 
-<div class="panel" id="panelTg">
-  <div class="panel-head">
-    <span class="pnum" id="tgNum">TG</span>
-    <div>
-      <h2>Trade alerts on Telegram</h2>
-      <p>Get a message the moment one of your trades opens or closes.</p>
+<!-- BEGIN: TelegramAlertsCard -->
+<section class="bg-[#0B1526] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4" id="panelTg">
+  <div>
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0D2824] text-emerald-400 border border-emerald-500/20 uppercase tracking-wider font-mono" id="tgNum">TG</span>
+      <h3 class="text-base font-semibold text-white">Trade alerts on Telegram</h3>
     </div>
+    <p class="text-xs text-slate-400 mt-1 leading-relaxed">Get a message the moment one of your trades opens or closes.</p>
   </div>
-  <div class="msg" id="tgMsg"></div>
+  <div id="tgMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
 
   <div id="tgUnlinked">
-    <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;line-height:1.6;">
-      Press the button, then send the code it gives you to
-      <b id="tgBot">@keetech_bot</b> on Telegram. Only your own trades are sent --
-      never anyone else's.
+    <p class="text-[13px] text-slate-400 mb-3 leading-relaxed">
+      Press the button, then send the code it gives you to <b class="text-white" id="tgBot">@keetech_bot</b> on Telegram. Only your own trades are sent — never anyone else's.
     </p>
-    <div id="tgCodeBox" style="display:none;" class="ipnote">
-      <div class="ipnote-l">Send this to the bot</div>
-      <div class="ipnote-r">
-        <code id="tgCode">--</code>
-        <button class="copy-ip" onclick="copyCode(this)">Copy</button>
+    <div id="tgCodeBox" style="display:none;" class="bg-blue-500/10 border border-blue-500/25 rounded-xl p-4 mb-4">
+      <div class="text-[10.5px] font-mono tracking-widest uppercase text-blue-400 font-bold mb-2">Send this to the bot</div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <code class="font-mono text-lg font-semibold text-white tracking-wide" id="tgCode">--</code>
+        <button class="text-[11px] px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-400 font-semibold hover:text-white transition-colors" onclick="copyCode(this)">Copy</button>
       </div>
-      <p>Open Telegram -> search <b id="tgBot2">@keetech_bot</b> -> send the code.
-         It works once and expires when used.</p>
+      <p class="text-[12.5px] text-slate-400 mt-2.5 leading-relaxed">Open Telegram → search <b class="text-white" id="tgBot2">@keetech_bot</b> → send the code. It works once and expires when used.</p>
     </div>
-    <button class="btn" id="tgBtn" onclick="getCode()">Get my link code</button>
+    <button class="bg-[#121F33] hover:bg-[#1A2C46] border border-white/[0.1] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition active:scale-[0.98] shadow-sm" id="tgBtn" onclick="getCode()">Get my link code</button>
   </div>
 
-  <div id="tgLinked" style="display:none;">
-    <div class="run-state on">
-      <span class="dot"></span>
-      <div>
-        <div class="t">Telegram connected</div>
-        <div class="s" id="tgWho">Alerts are being sent to your chat.</div>
+  <div id="tgLinked" style="display:none;" class="space-y-4">
+    <!-- Telegram Status Display Box -->
+    <div class="bg-[#060D19] border border-white/[0.06] rounded-xl p-3.5 flex items-center gap-3">
+      <div class="relative flex items-center justify-center shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping absolute opacity-75"></span>
+      </div>
+      <div class="min-w-0">
+        <div class="text-xs font-semibold text-white">Telegram connected</div>
+        <div class="text-[11px] text-slate-400 font-mono truncate" id="tgWho">Alerts are being sent to your chat.</div>
       </div>
     </div>
-    <button class="btn btn-danger" onclick="unlinkTg()">Disconnect Telegram</button>
+    <button class="px-4 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-400 hover:bg-rose-500/20 transition-colors" onclick="unlinkTg()">Disconnect Telegram</button>
   </div>
-</div>
+</section>
+<!-- END: TelegramAlertsCard -->
 
-<div class="panel">
-  <div class="panel-head">
-    <span class="pnum">LOCK</span>
+<!-- BEGIN: PasswordCard -->
+<section class="bg-[#0B1526] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+  <div class="flex items-start justify-between">
     <div>
-      <h2>Change your password</h2>
-      <p>Signed in as {{ user.email }}</p>
+      <h3 class="text-base font-semibold text-white">Change your password</h3>
+      <p class="text-xs text-slate-400 mt-1">Signed in as {{ user.email }}</p>
     </div>
   </div>
-  <div class="msg" id="pwMsg"></div>
-  <div class="row2" style="grid-template-columns:1fr 1fr;">
-    <div class="field">
-      <label for="pwCur">Current password</label>
-      <input type="password" id="pwCur" autocomplete="current-password">
+  <div id="pwMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="space-y-1.5">
+      <label class="block text-xs font-medium text-slate-300" for="pwCur">Current password</label>
+      <input class="w-full bg-[#060D19] border border-white/[0.1] rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" id="pwCur" type="password" autocomplete="current-password" data-pw-toggle="skip"/>
     </div>
-    <div class="field">
-      <label for="pwNew">New password</label>
-      <input type="password" id="pwNew" autocomplete="new-password" placeholder="At least 8 characters">
+    <div class="space-y-1.5">
+      <label class="block text-xs font-medium text-slate-300" for="pwNew">New password</label>
+      <input class="w-full bg-[#060D19] border border-white/[0.1] rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" id="pwNew" type="password" autocomplete="new-password" placeholder="At least 8 characters" data-pw-toggle="skip"/>
     </div>
   </div>
-  <button class="btn" onclick="changePw()">Update password</button>
-</div>
+  <div class="pt-1">
+    <button class="bg-[#121F33] hover:bg-[#1A2C46] border border-white/[0.1] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition active:scale-[0.98] shadow-sm" type="button" onclick="changePw()">Update password</button>
+  </div>
+</section>
+<!-- END: PasswordCard -->
 
 <script>
-// Self-contained: this include is dropped into pages that may have no other
-// script of their own, so it defines its own helpers rather than assuming any.
 (function () {
   function msg(id, text, ok) {
     var el = document.getElementById(id);
     if (!el) return;
     el.textContent = text;
-    el.className = 'msg ' + (ok ? 'ok' : 'err');
-    el.style.display = '';
+    el.className = ok
+      ? 'rounded-lg text-[13px] p-3 mb-3 leading-relaxed bg-trade-profit/10 border border-trade-profit/30 text-trade-profit block'
+      : 'rounded-lg text-[13px] p-3 mb-3 leading-relaxed bg-rose-500/10 border border-rose-500/30 text-rose-400 block';
   }
   async function post(url, body) {
     var _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
@@ -174,8 +129,8 @@
       max_open_trades: document.getElementById('rMax').value,
       daily_loss_limit_percent: document.getElementById('rDll').value
     });
-    msg('riskMsg', d.success ? 'Limits saved.' : (d.error || 'Could not save.'),
-        !!d.success);
+    msg('riskMsg', d.success ? 'Limits saved.' : (d.error || 'Could not save.'), !!d.success);
+    if (d.success) setTimeout(function(){ document.getElementById('riskMsg').className = 'hidden'; }, 5000);
   };
 
   window.refreshTg = async function () {
@@ -185,8 +140,8 @@
     if (!linked) return;
     linked.style.display = d.linked ? '' : 'none';
     document.getElementById('tgUnlinked').style.display = d.linked ? 'none' : '';
-    document.getElementById('tgNum').className = 'pnum' + (d.linked ? ' ok' : '');
-    document.getElementById('panelTg').className = 'panel' + (d.linked ? ' done' : '');
+    document.getElementById('tgNum').className = 'inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider font-mono ' + 
+        (d.linked ? 'bg-trade-profit/15 text-trade-profit border border-trade-profit/20' : 'bg-[#0D2824] text-emerald-400 border border-emerald-500/20');
     if (d.bot) {
       ['tgBot', 'tgBot2'].forEach(function (id) {
         var el = document.getElementById(id);
@@ -206,9 +161,7 @@
     if (d.success) {
       document.getElementById('tgCode').textContent = d.code;
       document.getElementById('tgCodeBox').style.display = '';
-      msg('tgMsg', 'Send that code to @' + d.bot +
-          ' on Telegram. This page updates once it links.', true);
-      // The engine only reads link requests on its next cycle
+      msg('tgMsg', 'Send that code to @' + d.bot + ' on Telegram. This page updates once it links.', true);
       [20000, 45000, 70000].forEach(function (ms) { setTimeout(refreshTg, ms); });
     } else {
       msg('tgMsg', d.error || 'Could not create a code.', false);
@@ -216,18 +169,18 @@
   };
 
   window.copyCode = function (btn) {
-    navigator.clipboard.writeText(
-      document.getElementById('tgCode').textContent.trim()).then(function () {
-        var old = btn.textContent;
-        btn.textContent = 'Copied';
-        setTimeout(function () { btn.textContent = old; }, 1600);
-      });
+    navigator.clipboard.writeText(document.getElementById('tgCode').textContent.trim()).then(function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    });
   };
 
   window.unlinkTg = async function () {
     if (!confirm('Stop sending trade alerts to your Telegram?')) return;
     await post('/api/telegram', {action: 'unlink'});
     msg('tgMsg', 'Telegram disconnected.', true);
+    setTimeout(function(){ document.getElementById('tgMsg').className = 'hidden'; }, 5000);
     refreshTg();
   };
 
@@ -235,29 +188,25 @@
     var cur = document.getElementById('pwCur').value;
     var nw = document.getElementById('pwNew').value;
     if (!cur || !nw) { msg('pwMsg', 'Fill in both fields.', false); return; }
-    var d = await post('/api/change_password',
-                       {current_password: cur, new_password: nw});
+    var d = await post('/api/change_password', {current_password: cur, new_password: nw});
     if (d.success) {
       document.getElementById('pwCur').value = '';
       document.getElementById('pwNew').value = '';
       msg('pwMsg', 'Password updated. Use the new one next time you sign in.', true);
+      setTimeout(function(){ document.getElementById('pwMsg').className = 'hidden'; }, 5000);
     } else {
       msg('pwMsg', d.error || 'Could not update the password.', false);
     }
   };
 
-  // Prefill the risk fields from the account's own saved values.
   fetch('/api/my_bot', {credentials: 'same-origin'})
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d.risk_per_trade_percent != null)
-        document.getElementById('rRisk').value = d.risk_per_trade_percent;
-      if (d.max_open_trades != null)
-        document.getElementById('rMax').value = d.max_open_trades;
-      if (d.daily_loss_limit_percent != null)
-        document.getElementById('rDll').value = d.daily_loss_limit_percent;
-    })
-    .catch(function () {});
+      if (d.risk_per_trade_percent != null) document.getElementById('rRisk').value = d.risk_per_trade_percent;
+      if (d.max_open_trades != null) document.getElementById('rMax').value = d.max_open_trades;
+      if (d.daily_loss_limit_percent != null) document.getElementById('rDll').value = d.daily_loss_limit_percent;
+    }).catch(function () {});
+  
   refreshTg();
 })();
 </script>

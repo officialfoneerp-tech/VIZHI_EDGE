@@ -295,10 +295,15 @@ def billing():
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Trading surface (requires an active subscription)
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+def is_mobile(request):
+    ua = request.headers.get('User-Agent', '').lower()
+    return any(keyword in ua for keyword in ['mobi', 'android', 'iphone', 'ipad', 'windows phone'])
+
 @app.route('/')
 @subscription_required(_db)
 def index():
-    return render_template('index.html', branding=get_branding(), mode=get_current_mode(),
+    template = 'index_mobile.html' if is_mobile(request) else 'index_desktop.html'
+    return render_template(template, branding=get_branding(), mode=get_current_mode(),
                            user=g.user, subscription=g.subscription)
 
 @app.route('/settings')
@@ -579,6 +584,16 @@ STRATEGIES = {
         'label': 'Supply & Demand zones',
         'blurb': 'Resting limit orders at pivot-built zones, traded with the '
                  '4h trend. Needs small size due to fill assumptions.',
+        'paper_only': False,
+    },
+    'supply_demand_v2': {
+        'label': 'Supply & Demand V2',
+        'blurb': 'Advanced V2 engine with selective zone quality scoring, structural alignment, and liquidity sweep detection. Highly selective.',
+        'paper_only': False,
+    },
+    'supply_demand_pro': {
+        'label': 'Supply & Demand PRO',
+        'blurb': 'Combines Zone mechanics with UT Bot trailing signals (OPFX TASDIQ) and precise ATR-based Risk/Reward projection boxes.',
         'paper_only': False,
     },
 }

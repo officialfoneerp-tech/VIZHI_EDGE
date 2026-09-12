@@ -1,219 +1,234 @@
 <!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ 'Create account' if mode_page == 'register' else 'Sign in' }} — {{ branding.site_name }}</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
+</head>
+<body class="bg-surface-dim font-sans text-body-md text-on-surface flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container relative">
+  {# Ambient radial glow #}
+  <div class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(77,142,255,0.15),transparent_70%)]"></div>
 
-<html class="dark" lang="en"><head><meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<title>{{ 'Create account' if mode_page == 'register' else 'Sign in' }} — {{ branding.site_name }}</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#051424;color:#d4e4fa;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
-.auth-error { background: rgba(255,180,171,0.1); border: 1px solid #ffb4ab; color: #ffb4ab; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; text-align: center; }
-</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'surface-variant': '#273647', 'on-secondary-container': '#00424e', 'on-tertiary-container': '#00311f', 'on-primary-fixed-variant': '#004395', 'surface-tint': '#adc6ff', 'on-surface-variant': '#c2c6d6', 'surface': '#051424', 'on-error-container': '#ffdad6', 'on-secondary-fixed-variant': '#004e5c', 'error': '#ffb4ab', 'tertiary-fixed': '#6ffbbe', 'canvas-surface': '#0B101B', 'inverse-primary': '#005ac2', 'inverse-surface': '#d4e4fa', 'on-tertiary-fixed': '#002113', 'surface-container-highest': '#273647', 'secondary': '#4cd7f6', 'on-secondary-fixed': '#001f26', 'primary-fixed-dim': '#adc6ff', 'surface-container-lowest': '#010f1f', 'secondary-container': '#03b5d3', 'on-error': '#690005', 'trade-profit': '#10B981', 'on-primary': '#002e6a', 'canvas-base': '#080C14', 'surface-container-low': '#0d1c2d', 'secondary-fixed': '#acedff', 'outline': '#8c909f', 'on-tertiary': '#003824', 'error-container': '#93000a', 'surface-card': '#111827', 'surface-elevated': '#1A2234', 'primary-fixed': '#d8e2ff', 'surface-dim': '#051424', 'surface-container': '#122131', 'primary-container': '#4d8eff', 'on-primary-fixed': '#001a42', 'border-focus': 'rgba(59, 130, 246, 0.5)', 'inverse-on-surface': '#233143', 'trade-loss': '#EF4444', 'tertiary-fixed-dim': '#4edea3', 'on-secondary': '#003640', 'on-surface': '#d4e4fa', 'brand-accent-glow': 'rgba(59, 130, 246, 0.25)', 'surface-container-high': '#1c2b3c', 'surface-bright': '#2c3a4c', 'on-primary-container': '#00285d', 'on-tertiary-fixed-variant': '#005236', 'outline-variant': '#424754', 'on-background': '#d4e4fa', 'secondary-fixed-dim': '#4cd7f6', 'tertiary': '#4edea3', 'border-subtle': 'rgba(255, 255, 255, 0.08)', 'tertiary-container': '#00a572', 'background': '#051424', 'primary': '#adc6ff' }, borderRadius: { 'DEFAULT': '0.25rem', 'lg': '0.5rem', 'xl': '0.75rem', 'full': '9999px' }, spacing: { 'screen-edge-padding': '1rem', 'space-md': '1rem', 'space-2xs': '0.25rem', 'touch-target-min': '2.75rem', 'space-xl': '1.5rem', 'space-4xl': '3rem', 'space-2xl': '2rem', 'space-xs': '0.5rem', 'space-sm': '0.75rem', 'card-padding': '1.25rem', 'space-lg': '1.25rem', 'space-3xl': '2.5rem' }, fontFamily: { 'label-lg': ['Inter'], 'headline-lg': ['Space Grotesk'], 'display-lg': ['Space Grotesk'], 'display-lg-mobile': ['Space Grotesk'], 'headline-md': ['Space Grotesk'], 'label-md': ['Inter'], 'body-lg': ['Inter'], 'body-sm': ['Inter'], 'code-md': ['JetBrains Mono'], 'code-lg': ['JetBrains Mono'], 'code-sm': ['JetBrains Mono'], 'headline-sm': ['Space Grotesk'], 'body-md': ['Inter'] }, fontSize: { 'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }], 'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }], 'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.03em', fontWeight: '700' }], 'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }], 'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }], 'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }], 'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }], 'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }], 'code-md': ['13px', { lineHeight: '18px', letterSpacing: '0.00em', fontWeight: '500' }], 'code-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '500' }], 'code-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '400' }], 'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }], 'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }] } } } }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container relative"><div class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(77,142,255,0.15),transparent_70%)]"></div><main class="flex flex-col relative w-full min-h-screen pt-safe pb-safe bg-surface z-10 px-screen-edge-padding"><div class="flex flex-col w-full max-w-md mx-auto py-space-md">
-<!-- Ambient background glow mesh layer -->
-<div class="absolute -top-12 left-1/2 -translate-x-1/2 w-72 h-72 bg-secondary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-<!-- System Status Banner Pill -->
-<div class="flex items-center justify-between px-space-md py-1.5 rounded-full bg-surface-container-low shadow-sm mb-space-lg">
-<div class="flex items-center gap-space-xs">
-<span class="relative flex h-2 w-2">
-<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
-<span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
-</span>
-<span class="font-code-sm text-code-sm text-tertiary tracking-wider font-medium uppercase">Engine Online</span>
-</div>
-<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-<span>0.8ms lat</span>
-</div>
-</div>
-<!-- Main Sign In Glass Card -->
-<div class="bg-surface-container/80 backdrop-blur-xl rounded-xl p-card-padding shadow-2xl relative overflow-hidden">
-<!-- Top cybernetic ambient edge highlight -->
-<div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-secondary/40 to-transparent"></div>
-<!-- Header / Brand Identity Section -->
-<div class="flex items-start justify-between pb-space-lg mb-space-lg bg-surface-container-lowest/30 -mx-card-padding -mt-card-padding p-card-padding">
-<div class="flex items-center gap-space-md">
-<!-- Stylized Si Icon Badge -->
-<div class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary-container via-secondary-container to-surface-variant p-0.5 shadow-lg shadow-primary-container/20 group">
-<div class="w-full h-full bg-surface-container-lowest/90 rounded-[10px] flex items-center justify-center">
-<span class="font-headline-sm text-headline-sm text-secondary tracking-tight font-bold">{{ branding.site_name[:2] }}</span>
-</div>
-<span class="absolute -bottom-1 -right-1 flex h-3 w-3">
-<span class="relative inline-flex rounded-full h-3 w-3 bg-secondary shadow-sm"></span>
-</span>
-</div>
-<div>
-<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight leading-tight">{{ branding.site_name }}</h1>
-<p class="font-code-sm text-code-sm text-on-surface-variant tracking-normal">Automated crypto trading</p>
-</div>
-</div>
-<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-variant/40 text-on-surface-variant" title="Institutional Tier Node">
-<span class="material-symbols-outlined text-[18px]">verified_user</span>
-</div>
-</div>
-<!-- Greeting & Title -->
-<div class="mb-space-lg">
-{% if mode_page == 'register' %}
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-semibold">Create account</h2>
-<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Starts with a 7-day free trial. No card required.</p>
-{% else %}
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-semibold">Sign in</h2>
-<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Welcome back.</p>
-{% endif %}
-</div>
+  <main class="flex flex-col relative w-full min-h-screen pt-safe pb-safe bg-surface-dim z-10 px-screen-edge-padding">
+    <div class="flex flex-col w-full max-w-md mx-auto py-space-md">
 
-{% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+      {# Ambient background glow mesh #}
+      <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-72 h-72 bg-secondary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
-<!-- Sign In Form -->
-<form class="flex flex-col gap-space-md" id="loginForm" method="POST" autocomplete="on">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<input type="hidden" name="next" value="{{ next or '' }}">
+      {# System Status Banner Pill #}
+      <div class="flex items-center justify-between px-space-md py-1.5 rounded-full bg-surface-container-low shadow-sm mb-space-lg">
+        <div class="flex items-center gap-space-xs">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
+          </span>
+          <span class="font-mono text-code-sm text-tertiary tracking-wider font-medium uppercase">Engine Online</span>
+        </div>
+        <div class="flex items-center gap-1 text-on-surface-variant font-mono text-code-sm">
+          <span class="material-symbols-outlined text-[14px]">bolt</span>
+          <span>0.8ms lat</span>
+        </div>
+      </div>
 
-{% if mode_page == 'register' %}
-<div class="flex flex-col gap-1.5">
-<label class="font-label-md text-label-md text-on-surface-variant flex items-center justify-between" for="name">
-<span>Name</span>
-</label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">person</span>
-<input autocomplete="name" class="w-full h-touch-target-min pl-10 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-lg focus:outline-none focus:bg-surface-container-high transition-all" id="name" name="name" placeholder="Your name" type="text"/>
-</div>
-</div>
-{% endif %}
+      {# Main Glass Card #}
+      <div class="bg-surface-container/80 backdrop-blur-xl rounded-xl p-card-padding shadow-2xl relative overflow-hidden">
+        {# Top ambient highlight #}
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-secondary/40 to-transparent"></div>
 
-<!-- Email Field -->
-<div class="flex flex-col gap-1.5">
-<label class="font-label-md text-label-md text-on-surface-variant flex items-center justify-between" for="email">
-<span>Email</span>
-<span class="font-code-sm text-code-sm text-outline">account ID</span>
-</label>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">alternate_email</span>
-<input autocomplete="email" class="w-full h-touch-target-min pl-10 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md rounded-lg focus:outline-none focus:bg-surface-container-high transition-all" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
-</div>
-</div>
-<!-- Password Field -->
-<div class="flex flex-col gap-1.5">
-<div class="flex items-center justify-between">
-<label class="font-label-md text-label-md text-on-surface-variant" for="password">Password</label>
-{% if mode_page != 'register' %}
-<button class="font-label-md text-label-md text-secondary hover:text-secondary-fixed transition-colors" onclick="focusPasswordRecovery()" type="button">
-            Reset access?
-          </button>
-{% endif %}
-</div>
-<div class="relative flex items-center">
-<span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">lock</span>
-<input autocomplete="{{ 'new-password' if mode_page == 'register' else 'current-password' }}" class="w-full h-touch-target-min pl-10 pr-12 bg-surface-container-lowest text-on-surface placeholder:text-outline font-code-md text-code-md rounded-lg focus:outline-none focus:bg-surface-container-high transition-all tracking-wider" id="password" name="password" placeholder="{{ 'At least 8 characters' if mode_page == 'register' else '••••••••' }}" required="" type="password"/>
-<button aria-label="Toggle password view" class="absolute right-2 p-2 text-outline hover:text-on-surface focus:outline-none rounded-lg" id="togglePasswordBtn" onclick="togglePasswordVisibility()" type="button">
-<span class="material-symbols-outlined text-[20px] align-middle" id="eyeIcon">visibility</span>
-</button>
-</div>
-</div>
-<!-- Primary Action CTA Button -->
-<button class="w-full h-touch-target-min mt-space-xs rounded-lg bg-primary-container text-on-primary font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary-container/30 hover:shadow-primary-container/50 active:scale-[0.99] transition-all cursor-pointer" id="submitBtn" type="submit">
-<span>{{ 'Create account' if mode_page == 'register' else 'Sign in' }}</span>
-<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</button>
-{% if mode_page != 'register' %}
-<!-- Biometrics / Passkey Alternative -->
-<button class="w-full h-touch-target-min rounded-lg bg-surface-container-high text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-2.5 hover:bg-surface-bright active:scale-[0.99] transition-all" onclick="triggerPasskeyAuth()" type="button">
-<span class="material-symbols-outlined text-secondary text-[20px]">fingerprint</span>
-<span>Authorize with Passkey</span>
-</button>
-{% endif %}
-</form>
-<!-- Navigation & Secondary Links -->
-<div class="mt-space-xl pt-space-md bg-surface-container-lowest/40 -mx-card-padding -mb-card-padding p-card-padding flex flex-col gap-space-md text-center">
-<!-- Create Account Row -->
-<div class="font-body-md text-body-md text-on-surface-variant">
-{% if mode_page == 'register' %}
-  Already have an account? 
-  <a class="text-secondary font-label-lg text-label-lg font-medium hover:underline inline-flex items-center gap-0.5 ml-1" href="{{ url_for('login') }}">
-    Sign in
-    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-  </a>
-{% else %}
-  New here? 
-  <a class="text-secondary font-label-lg text-label-lg font-medium hover:underline inline-flex items-center gap-0.5 ml-1" href="{{ url_for('register') }}">
-    Create an account
-    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-  </a>
-{% endif %}
-</div>
-{% if mode_page != 'register' %}
-<!-- Password Recovery Notification Box -->
-<div class="p-space-sm rounded-lg bg-surface-container-low text-left" id="recoveryBox">
-<div class="flex items-start gap-2.5">
-<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0">mark_email_read</span>
-<div class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-            Forgotten your password? Email 
-            <a class="font-code-sm text-code-sm text-on-surface bg-surface-variant px-1.5 py-0.5 rounded font-medium hover:text-secondary transition-colors inline-block my-0.5" href="mailto:sk@vizhi.me?subject=Signal%20Deck%20Password%20Reset%20Request">
-              sk@vizhi.me
-            </a> 
-            from your account address and we will send you a new one.
+        {# Header / Brand Identity #}
+        <div class="flex items-start justify-between pb-space-lg mb-space-lg bg-surface-container-lowest/30 -mx-card-padding -mt-card-padding p-card-padding">
+          <div class="flex items-center gap-space-md">
+            {# Logo badge #}
+            <div class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary-container via-secondary-container to-surface-variant p-0.5 shadow-lg shadow-primary-container/20">
+              <div class="w-full h-full bg-surface-container-lowest/90 rounded-[10px] flex items-center justify-center">
+                <span class="font-display text-headline-sm text-secondary tracking-tight font-bold">{{ branding.site_name[:2] }}</span>
+              </div>
+              <span class="absolute -bottom-1 -right-1 flex h-3 w-3">
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-secondary shadow-sm"></span>
+              </span>
+            </div>
+            <div>
+              <h1 class="font-display text-headline-md text-on-surface tracking-tight leading-tight">{{ branding.site_name }}</h1>
+              <p class="font-mono text-code-sm text-on-surface-variant tracking-normal">Automated crypto trading</p>
+            </div>
           </div>
-</div>
-</div>
-{% else %}
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 text-center">
-  Trading futures carries risk of loss. You connect your own exchange account and remain in control of your funds at all times.
-</p>
-{% endif %}
-</div>
-</div>
-<!-- Institutional Market Micro-Ticker Footer -->
-<div class="mt-space-lg px-space-xs flex items-center justify-between font-code-sm text-code-sm text-outline">
-<div class="flex items-center gap-1.5">
-<span class="w-1.5 h-1.5 rounded-full bg-trade-profit inline-block"></span>
-<span>BTC/USDT $91,420</span>
-</div>
-<div>SYS v2.4.8</div>
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">shield</span>
-<span>TLS 1.3 SEC</span>
-</div>
-</div>
-</div>
-<script>
-  function togglePasswordVisibility() {
-    const passwordInput = document.getElementById('password');
-    const eyeIcon = document.getElementById('eyeIcon');
-    if (passwordInput.type === 'password') {
-      passwordInput.type = 'text';
-      eyeIcon.textContent = 'visibility_off';
-    } else {
-      passwordInput.type = 'password';
-      eyeIcon.textContent = 'visibility';
+          <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-variant/40 text-on-surface-variant" title="Institutional Tier Node">
+            <span class="material-symbols-outlined text-[18px]">verified_user</span>
+          </div>
+        </div>
+
+        {# Greeting & Title #}
+        <div class="mb-space-lg">
+          {% if mode_page == 'register' %}
+          <h2 class="font-display text-display-lg-mobile text-on-surface font-semibold">Create account</h2>
+          <p class="text-body-md text-on-surface-variant mt-0.5">Starts with a 7-day free trial. No card required.</p>
+          {% else %}
+          <h2 class="font-display text-display-lg-mobile text-on-surface font-semibold">Sign in</h2>
+          <p class="text-body-md text-on-surface-variant mt-0.5">Welcome back.</p>
+          {% endif %}
+        </div>
+
+        {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+        {# Form #}
+        <form class="flex flex-col gap-space-md" id="loginForm" method="POST" autocomplete="on">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ next or '' }}">
+
+          {% if mode_page == 'register' %}
+          <div class="flex flex-col gap-1.5">
+            <label class="text-label-md text-on-surface-variant" for="name">Name</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">person</span>
+              <input autocomplete="name" class="w-full h-touch-target-min pl-10 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-md rounded-lg border-0 focus:outline-none focus:ring-1 focus:ring-secondary focus:bg-surface-container-high transition-all" id="name" name="name" placeholder="Your name" type="text">
+            </div>
+          </div>
+          {% endif %}
+
+          {# Email #}
+          <div class="flex flex-col gap-1.5">
+            <label class="text-label-md text-on-surface-variant flex items-center justify-between" for="email">
+              <span>Email</span>
+              <span class="font-mono text-code-sm text-outline">account ID</span>
+            </label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">alternate_email</span>
+              <input autocomplete="email" class="w-full h-touch-target-min pl-10 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-md rounded-lg border-0 focus:outline-none focus:ring-1 focus:ring-secondary focus:bg-surface-container-high transition-all" id="email" name="email" placeholder="you@example.com" required type="email">
+            </div>
+          </div>
+
+          {# Password #}
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-label-md text-on-surface-variant" for="password">Password</label>
+              {% if mode_page != 'register' %}
+              <button class="text-label-md text-secondary hover:text-secondary-fixed transition-colors" onclick="focusPasswordRecovery()" type="button">
+                Reset access?
+              </button>
+              {% endif %}
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">lock</span>
+              <input autocomplete="{{ 'new-password' if mode_page == 'register' else 'current-password' }}" class="w-full h-touch-target-min pl-10 pr-12 bg-surface-container-lowest text-on-surface placeholder:text-outline font-mono text-code-md rounded-lg border-0 focus:outline-none focus:ring-1 focus:ring-secondary focus:bg-surface-container-high transition-all tracking-wider" id="password" name="password" placeholder="{{ 'At least 8 characters' if mode_page == 'register' else '••••••••' }}" required type="password">
+              <button aria-label="Toggle password view" class="absolute right-2 p-2 text-outline hover:text-on-surface focus:outline-none rounded-lg" id="togglePasswordBtn" onclick="togglePasswordVisibility()" type="button" data-pw-toggle="true">
+                <span class="material-symbols-outlined text-[20px] align-middle" id="eyeIcon">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          {# Submit #}
+          <button class="w-full h-touch-target-min mt-space-xs rounded-lg bg-primary-container text-on-primary font-display text-headline-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary-container/30 hover:shadow-primary-container/50 active:scale-[0.99] transition-all cursor-pointer" id="submitBtn" type="submit">
+            <span>{{ 'Create account' if mode_page == 'register' else 'Sign in' }}</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+
+          {% if mode_page != 'register' %}
+          {# Passkey button #}
+          <button class="w-full h-touch-target-min rounded-lg bg-surface-container-high text-on-surface text-label-lg flex items-center justify-center gap-2.5 hover:bg-surface-bright active:scale-[0.99] transition-all" onclick="triggerPasskeyAuth()" type="button">
+            <span class="material-symbols-outlined text-secondary text-[20px]">fingerprint</span>
+            <span>Authorize with Passkey</span>
+          </button>
+          {% endif %}
+        </form>
+
+        {# Bottom links #}
+        <div class="mt-space-xl pt-space-md bg-surface-container-lowest/40 -mx-card-padding -mb-card-padding p-card-padding flex flex-col gap-space-md text-center">
+          <div class="text-body-md text-on-surface-variant">
+            {% if mode_page == 'register' %}
+              Already have an account?
+              <a class="text-secondary text-label-lg font-medium hover:underline inline-flex items-center gap-0.5 ml-1" href="{{ url_for('login') }}">
+                Sign in <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+              </a>
+            {% else %}
+              New here?
+              <a class="text-secondary text-label-lg font-medium hover:underline inline-flex items-center gap-0.5 ml-1" href="{{ url_for('register') }}">
+                Create an account <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+              </a>
+            {% endif %}
+          </div>
+
+          {% if mode_page != 'register' %}
+          {# Password recovery #}
+          <div class="p-space-sm rounded-lg bg-surface-container-low text-left" id="recoveryBox">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0">mark_email_read</span>
+              <div class="text-body-sm text-on-surface-variant leading-relaxed">
+                Forgotten your password? Email
+                <a class="font-mono text-code-sm text-on-surface bg-surface-variant px-1.5 py-0.5 rounded font-medium hover:text-secondary transition-colors inline-block my-0.5" href="mailto:sk@vizhi.me?subject=Signal%20Deck%20Password%20Reset%20Request">
+                  sk@vizhi.me
+                </a>
+                from your account address and we will send you a new one.
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-body-sm text-on-surface-variant mt-2 text-center">
+            Trading futures carries risk of loss. You connect your own exchange account and remain in control of your funds at all times.
+          </p>
+          {% endif %}
+        </div>
+      </div>
+
+      {# Market micro-ticker footer #}
+      <div class="mt-space-lg px-space-xs flex items-center justify-between font-mono text-code-sm text-outline">
+        <div class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-trade-profit inline-block"></span>
+          <span>BTC/USDT</span>
+        </div>
+        <div>SYS v2.4.8</div>
+        <div class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">shield</span>
+          <span>TLS 1.3 SEC</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.textContent = 'visibility_off';
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.textContent = 'visibility';
+      }
     }
-  }
 
-  function focusPasswordRecovery() {
-    const box = document.getElementById('recoveryBox');
-    if (box) {
-      box.classList.add('ring-2', 'ring-secondary');
-      setTimeout(() => {
-        box.classList.remove('ring-2', 'ring-secondary');
-      }, 1500);
+    function focusPasswordRecovery() {
+      const box = document.getElementById('recoveryBox');
+      if (box) {
+        box.classList.add('ring-2', 'ring-secondary');
+        setTimeout(() => box.classList.remove('ring-2', 'ring-secondary'), 1500);
+      }
     }
-  }
 
-  function handleAuthSubmit() {
-    const btn = document.getElementById('submitBtn');
-    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span><span>Verifying...</span>';
-    btn.classList.add('opacity-90');
-  }
+    function handleAuthSubmit() {
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span><span>Verifying...</span>';
+      btn.classList.add('opacity-90');
+    }
 
-  function triggerPasskeyAuth() {
-    const btn = event.currentTarget;
-    const originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Awaiting Touch / Face ID...</span>';
-    setTimeout(() => {
-      btn.innerHTML = '<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span><span>Biometrics Recognized</span>';
+    function triggerPasskeyAuth() {
+      const btn = event.currentTarget;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Awaiting Touch / Face ID...</span>';
       setTimeout(() => {
-        btn.innerHTML = originalText;
-      }, 1600);
-    }, 1000);
-  }
-  
-  document.getElementById('loginForm').addEventListener('submit', handleAuthSubmit);
-</script></main></body></html>
+        btn.innerHTML = '<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span><span>Biometrics Recognized</span>';
+        setTimeout(() => { btn.innerHTML = originalText; }, 1600);
+      }, 1000);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', handleAuthSubmit);
+  </script>
+</body>
+</html>

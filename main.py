@@ -174,11 +174,11 @@ def trading_loop(config, db, exchange, notifier):
                     
                     # 1. First, find all strategies this user has open positions for
                     user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)
-                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if t.strategy in ('supply_demand', 'smc')}
+                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if getattr(t, 'strategy', None) in ('supply_demand', 'smc', 'supply_demand_v2', 'supply_demand_pro')}
                     
                     # 2. Add the active strategy to the list of strategies to run this cycle
                     strats_to_run = set(open_strats)
-                    if strat_mode in ('supply_demand', 'smc'):
+                    if strat_mode in ('supply_demand', 'smc', 'supply_demand_v2', 'supply_demand_pro'):
                         strats_to_run.add(strat_mode)
                         
                     for s_name in strats_to_run:
@@ -187,7 +187,16 @@ def trading_loop(config, db, exchange, notifier):
                             tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
                                     '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
                             
-                            s_inst = smc_strat if s_name == 'smc' else (sd_v2 if use_sd_v2 else sd)
+                            s_inst = None
+                            if s_name == 'smc':
+                                s_inst = smc_strat
+                            elif s_name == 'supply_demand_v2':
+                                s_inst = sd_v2
+                            elif s_name == 'supply_demand_pro':
+                                from core.supply_demand_pro import SupplyDemandPro
+                                s_inst = SupplyDemandPro(rt.config)
+                            else:
+                                s_inst = sd
                             
                             # If it's an old strategy, force can_enter=False so it only manages/closes
                             # existing trades and never opens new ones.

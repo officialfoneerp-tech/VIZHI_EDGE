@@ -64,7 +64,7 @@ function showToast(msg, kind) {
 const TICKER_PAIRS = ['BTC/USDT','ETH/USDT','SOL/USDT','BNB/USDT','XRP/USDT','ADA/USDT','DOGE/USDT','AVAX/USDT'];
 
 async function initTickerTape() {
-  const tickerContainer = document.getElementById('tickerTape');
+  const tickerContainer = document.getElementById('tickerContent') || document.getElementById('tickerTape');
   if (!tickerContainer) return;
   try {
     const res = await fetch('/api/ticker');
@@ -92,7 +92,7 @@ async function initTickerTape() {
     });
 
     const tapeHTML = results.map(t =>
-      `<span class="tick ${t.up?'up':'down'}"><b>${t.s}</b>$${t.p} ${t.d}</span>`
+      `<span class="flex items-center gap-1.5"><span class="text-slate-400 font-semibold">${t.s}</span> <span class="${t.up ? 'text-[#0df59d]' : 'text-rose-400'}">$${t.p} ${t.d}</span></span>`
     ).join('');
     tickerContainer.innerHTML = tapeHTML + tapeHTML;
   } catch (e) {

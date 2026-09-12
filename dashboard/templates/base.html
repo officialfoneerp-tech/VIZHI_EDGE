@@ -1,95 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}SignalDeck{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style2.css') }}?v={{ v }}">
-  <style>
-    body {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        margin: 0;
-    }
-    .shell {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-    .global-footer {
-        margin-top: auto;
-        border-top: 1px solid var(--border-soft);
-        padding: 26px 0 4px;
-        text-align: center;
-        background: transparent;
-    }
-    .global-footer p {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: 13px;
-        font-family: var(--font-body);
-    }
-    .global-footer .sf-meta {
-        margin-top: 8px;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--text-faint);
-    }
-  </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="bg-[#030913] text-slate-100 antialiased font-sans flex min-h-screen selection:bg-cyan-500/30">
     {% block before_shell %}{% endblock %}
 
-    <div class="shell">
+    <div class="shell w-full max-w-7xl mx-auto flex min-h-screen bg-[#030913]">
         {% set active_page = active_page | default('dashboard') %}
         {% set show_controls = show_controls | default(False) %}
         {% with active=active_page, controls=show_controls %}
-          {% include '_nav.html' %}
+          {% include '_sidebar.html' %}
         {% endwith %}
 
-        <main class="{% block page_class %}{% endblock %}">
+        <div class="flex-1 flex flex-col min-w-0 relative">
+        {% with active=active_page, controls=show_controls %}
+          {% include '_nav.html' %}
+        {% endwith %}
+            <main class="{% block page_class %}{% endblock %} flex-1 px-4 py-6 lg:px-8 lg:py-8">
             {% block content %}{% endblock %}
         </main>
 
-        <footer class="global-footer">
-        <p>&copy; 2024 {{ branding.site_name | default('SignalDeck') }}. All rights reserved.</p>
-        <p class="sf-meta">Version 2.4.0 &bull; Institutional Grade</p>
-    </footer>
-    </div>
-
-    <!-- Global Modal Container -->
-    <div id="globalModalBackdrop" class="drawer-backdrop" style="display:none; z-index:9998;"></div>
-    <div id="globalModal" class="modal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; max-width:400px; width:90%; padding:24px;">
-        <h3 id="globalModalTitle" style="margin-bottom:12px; font-size:18px; color:var(--text-primary);">Confirm Action</h3>
-        <p id="globalModalBody" style="margin-bottom:24px; font-size:14px; color:var(--text-secondary);"></p>
-        <div style="display:flex; justify-content:flex-end; gap:12px;">
-            <button id="globalModalCancel" class="btn btn-ghost" style="border-radius:6px; min-width:80px;">Cancel</button>
-            <button id="globalModalConfirm" class="btn btn-danger" style="border-radius:6px; min-width:80px;">Confirm</button>
+        <footer class="border-t border-[#122438] py-4 text-center bg-transparent">
+            <p class="text-xs font-mono text-slate-500 tracking-tight">
+                &copy; 2024 {{ branding.site_name | default('SignalDeck') }}. All rights reserved.
+            </p>
+            <p class="mt-1 font-mono text-[10px] text-slate-600 tracking-tight">
+                v2.4.0 &bull; Institutional Grade
+            </p>
+        </footer>
         </div>
     </div>
 
+    <!-- Global Modal Container -->
+    <div id="globalModalBackdrop" class="fixed inset-0 bg-black/60 backdrop-glass z-[9998]" style="display:none;"></div>
+    <div id="globalModal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] w-[90%] max-w-[400px] bg-surface-card border border-[#142e4c] rounded-2xl p-6 shadow-2xl" style="display:none;">
+        <h3 id="globalModalTitle" class="mb-3 text-lg font-semibold text-on-surface">Confirm Action</h3>
+        <p id="globalModalBody" class="mb-6 text-sm text-on-surface-variant"></p>
+        <div class="flex justify-end gap-3">
+            <button id="globalModalCancel" class="px-4 py-2 text-sm font-medium text-slate-300 bg-surface-variant/40 rounded-lg hover:bg-surface-bright transition-colors">Cancel</button>
+            <button id="globalModalConfirm" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">Confirm</button>
+        </div>
+    </div>
+
+    <!-- Pull to Refresh indicator (Phase 4.2 preserved) -->
+    <div id="ptr-indicator"><span class="ptr-icon">↻</span></div>
+
     {% block scripts %}{% endblock %}
-    
+
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('input[type="password"]').forEach(input => {
+            // Skip inputs that already have a toggle sibling (login.html has its own)
+            if (input.parentElement.querySelector('[data-pw-toggle]')) return;
+
             const wrapper = document.createElement('div');
             wrapper.style.position = 'relative';
             wrapper.style.display = 'flex';
             wrapper.style.alignItems = 'center';
             wrapper.style.width = '100%';
-            
+
             input.parentNode.insertBefore(wrapper, input);
             wrapper.appendChild(input);
-            
+
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.setAttribute('data-pw-toggle', 'true');
             btn.innerHTML = '👁️';
             btn.style.position = 'absolute';
             btn.style.right = '12px';
@@ -99,7 +84,7 @@
             btn.style.opacity = '0.5';
             btn.style.padding = '0';
             btn.style.fontSize = '14px';
-            
+
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 if (input.type === 'password') {
@@ -110,10 +95,11 @@
                     btn.innerHTML = '👁️';
                 }
             });
-            
+
             wrapper.appendChild(btn);
         });
     });
     </script>
 </body>
 </html>
+

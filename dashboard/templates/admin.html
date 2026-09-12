@@ -3,239 +3,236 @@
 {% set active_page = "admin" %}
 {% set show_controls = False %}
 
-{% block title %}Admin -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Admin — {{ branding.site_name | default('SignalDeck') }}{% endblock %}
 
-{% block page_class %}page-admin{% endblock %}
-
-{% block extra_head %}
-  <style>
-    .kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px; }
-    .kpi{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
-    .kpi .k{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.09em;
-      text-transform:uppercase; color:var(--text-muted); }
-    .kpi .v{ font-family:var(--font-mono); font-size:24px; font-weight:600; margin-top:5px; }
-    .pill{ font-family:var(--font-mono); font-size:10.5px; padding:3px 8px; border-radius:20px; white-space:nowrap; }
-    .pill.on{ background:var(--profit-dim); color:var(--profit); }
-    .pill.off{ background:var(--loss-dim); color:var(--loss); }
-    .pill.warn{ background:var(--amber-dim); color:var(--amber); }
-    .pill.neutral{ background:var(--surface-raised); color:var(--text-muted); border:1px solid var(--border); }
-    .act{ font-size:11.5px; padding:5px 10px; border-radius:7px; cursor:pointer; font-weight:600;
-      border:1px solid var(--border); background:var(--surface-raised); color:var(--text-primary);
-      font-family:var(--font-body); }
-    .act:hover{ border-color:#37415A; }
-    .act.danger{ color:var(--loss); border-color:rgba(255,92,110,.3); }
-    .act-row{ display:flex; gap:6px; flex-wrap:wrap; }
-    .cgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
-    .cfield label{ display:block; font-size:12px; color:var(--text-muted); margin-bottom:5px; font-weight:500; }
-    .cfield input{ width:100%; padding:9px 11px; background:var(--void); color:var(--text-primary);
-      border:1px solid var(--border); border-radius:8px; font-family:var(--font-mono); font-size:13.5px; }
-    .cfield input:focus{ outline:none; border-color:var(--brand); }
-    .cfield small{ display:block; font-size:10.5px; color:var(--text-faint); margin-top:4px; }
-    .msg{ padding:10px 13px; border-radius:8px; font-size:13px; margin-bottom:13px; display:none; }
-    .msg.ok{ background:var(--profit-dim); border:1px solid rgba(47,217,137,.35); color:var(--profit); display:block; }
-    .msg.err{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35); color:var(--loss); display:block; }
-    .email-cell{ font-family:var(--font-body); }
-    .email-cell b{ display:block; font-weight:600; }
-    .email-cell span{ font-size:11.5px; color:var(--text-faint); font-family:var(--font-mono); }
-  </style>
-{% endblock %}
+{% block page_class %}space-y-4 pb-24{% endblock %}
 
 {% block content %}
 
-    <div class="page-head">
-      <div>
-        <div class="page-kicker">Operations</div>
-        <h2>Admin</h2>
+    <div class="mb-4">
+      <span class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">Operations</span>
+      <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">Admin</h2>
+    </div>
+
+    <!-- KPIs Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+      <div class="bg-[#05111e] border border-[#142e4c] rounded-xl p-4 shadow-sm">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#547596] font-semibold">Users</div>
+        <div class="font-mono text-xl font-bold text-white mt-1.5" id="kUsers">{{ stats.users }}</div>
+      </div>
+      <div class="bg-[#05111e] border border-[#142e4c] rounded-xl p-4 shadow-sm">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#547596] font-semibold">Active subs</div>
+        <div class="font-mono text-xl font-bold text-trade-profit mt-1.5" id="kSubs">{{ stats.active_subs }}</div>
+      </div>
+      <div class="bg-[#05111e] border border-[#142e4c] rounded-xl p-4 shadow-sm">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#547596] font-semibold">MRR</div>
+        <div class="font-mono text-xl font-bold text-white mt-1.5" id="kMrr">${{ '{:,.0f}'.format(stats.mrr) }}</div>
+      </div>
+      <div class="bg-[#05111e] border border-[#142e4c] rounded-xl p-4 shadow-sm">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#547596] font-semibold">Bots running</div>
+        <div class="font-mono text-xl font-bold text-white mt-1.5" id="kBots">{{ stats.bots_running }}</div>
+      </div>
+      <div class="bg-[#05111e] border border-[#142e4c] rounded-xl p-4 shadow-sm">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#547596] font-semibold">Total trades</div>
+        <div class="font-mono text-xl font-bold text-white mt-1.5" id="kTrades">{{ stats.trades }}</div>
+      </div>
+      <div class="bg-[#05111e] border border-[#142e4c] rounded-xl p-4 shadow-sm">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#547596] font-semibold">Platform P&amp;L</div>
+        <div class="font-mono text-xl font-bold {{ 'text-trade-profit' if stats.platform_pnl >= 0 else 'text-rose-400' }} mt-1.5" id="kPnl">${{ stats.platform_pnl }}</div>
       </div>
     </div>
 
-    <div class="kpis">
-      <div class="kpi"><div class="k">Users</div><div class="v" id="kUsers">{{ stats.users }}</div></div>
-      <div class="kpi"><div class="k">Active subs</div><div class="v pos" id="kSubs">{{ stats.active_subs }}</div></div>
-      <div class="kpi"><div class="k">MRR</div><div class="v" id="kMrr">${{ '{:,.0f}'.format(stats.mrr) }}</div></div>
-      <div class="kpi"><div class="k">Bots running</div><div class="v" id="kBots">{{ stats.bots_running }}</div></div>
-      <div class="kpi"><div class="k">Total trades</div><div class="v" id="kTrades">{{ stats.trades }}</div></div>
-      <div class="kpi"><div class="k">Platform P&amp;L</div>
-        <div class="v {{ 'pos' if stats.platform_pnl >= 0 else 'neg' }}" id="kPnl">${{ stats.platform_pnl }}</div></div>
-    </div>
+    <!-- Users & Subscriptions -->
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-4">USERS &amp; SUBSCRIPTIONS</h3>
+      <div class="space-y-3" id="userRows">
+        {% for u in users %}
+        <div class="bg-[#05111e] border border-[#0f233a] rounded-xl p-3.5 hover:border-[#1e3a5f] transition-colors" data-uid="{{ u.id }}">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                {{ u.name or u.email.split('@')[0] }}
+                {% if u.role == 'admin' %}
+                  <span class="text-[9px] font-mono uppercase bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded border border-blue-500/30">Admin</span>
+                {% endif %}
+              </span>
+              <!--email_off--><span class="text-xs font-mono text-slate-400 truncate block mt-0.5 max-w-[200px]">{{ u.email }}</span><!--/email_off-->
+            </div>
+            <div class="text-right">
+              {% if u.sub_active %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-trade-profit/15 text-trade-profit border border-trade-profit/30 lowercase">{{ u.plan }}</span>
+              {% else %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 lowercase">none</span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="mt-3 pt-2.5 border-t border-[#0f233a] grid grid-cols-2 gap-y-2 gap-x-4 text-xs font-mono">
+            <div class="flex justify-between items-center text-slate-400"><span>Expires:</span> <span class="text-white">{% if u.sub_active %}{{ u.days_left }}d{% else %}--{% endif %}</span></div>
+            <div class="flex justify-between items-center text-slate-400"><span>API:</span> 
+              {% if u.api_connected %}<span class="text-trade-profit font-semibold">Linked</span>{% else %}<span>--</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Bot:</span> 
+              {% if u.status != 'active' %}<span class="text-rose-400 font-semibold">Suspended</span>
+              {% elif u.bot_enabled %}
+                {% if u.paper_mode %}<span>Paper</span>{% else %}<span class="text-trade-profit font-semibold">Live</span>{% endif %}
+              {% else %}<span>Off</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Trades:</span> <span class="text-white">L:{{ u.trades_live }} P:{{ u.trades_paper }}</span></div>
+            <div class="flex justify-between items-center text-slate-400 col-span-2 pt-1 border-t border-[#0f233a]/50">
+              <span>P&amp;L Live:</span> 
+              <span class="{{ 'text-trade-profit' if u.pnl_live >= 0 else 'text-rose-400' }} font-bold">{{ '+' if u.pnl_live >= 0 else '' }}${{ u.pnl_live }}</span>
+            </div>
+          </div>
+          
+          <div class="mt-3 flex gap-1.5 flex-wrap">
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="grant({{ u.id }},'monthly', this)">+1 mo</button>
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Gift</button>
+            {% if u.sub_active %}<button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="revoke({{ u.id }}, this)">Revoke</button>{% endif %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Reset PW</button>
+            {% if u.id != user.id %}
+              {% if u.status == 'active' %}
+                <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="setStatus({{ u.id }},'suspended', this)">Suspend</button>
+              {% else %}
+                <button class="px-2.5 py-1 text-[11px] font-semibold bg-trade-profit/10 border border-trade-profit/30 text-trade-profit rounded hover:bg-trade-profit/20 transition-colors" onclick="setStatus({{ u.id }},'active', this)">Restore</button>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
 
-    <div class="card table-card">
-      <div class="card-label">Users &amp; subscriptions</div>
-      <div class="table-container">
-        <table>
+    <!-- Create Coupon -->
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-3.5">CREATE A COUPON</h3>
+      <div id="couponMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
+      <form class="space-y-3" onsubmit="event.preventDefault();">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" for="cCode">Code</label>
+            <input class="w-full bg-[#05111e] border border-[#142e4c] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 uppercase font-mono tracking-wider" id="cCode" type="text" placeholder="WELCOME30" maxlength="32"/>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" for="cValue">Free days</label>
+            <input class="w-full bg-[#05111e] border border-[#142e4c] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" id="cValue" type="number" value="30" min="1" step="1"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" for="cMax">Total uses</label>
+            <input class="w-full bg-[#05111e] border border-[#142e4c] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" id="cMax" type="number" value="1" min="0" step="1"/>
+            <span class="text-[10px] text-slate-500 mt-1 block">0 = unlimited</span>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" for="cValid">Expires in</label>
+            <input class="w-full bg-[#05111e] border border-[#142e4c] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" id="cValid" type="number" placeholder="never" min="1" step="1"/>
+            <span class="text-[10px] text-slate-500 mt-1 block">days (blank = never)</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 items-end pt-1">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" for="cNote">Note</label>
+            <input class="w-full bg-[#05111e] border border-[#142e4c] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" id="cNote" type="text" placeholder="Launch promo" maxlength="120"/>
+          </div>
+          <button class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all" type="button" onclick="makeCoupon(this)">
+            Create coupon
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Coupons List -->
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-3.5">COUPONS</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
           <thead>
-            <tr><th>User</th><th>Plan</th><th>Expires</th><th>API</th><th>Bot</th>
-                <th>Trades</th><th>P&amp;L</th><th>Actions</th></tr>
-          </thead>
-          <tbody id="userRows">
-            {% for u in users %}
-            <tr data-uid="{{ u.id }}">
-              <td class="email-cell" data-label="User">
-                <b>{{ u.name or u.email.split('@')[0] }}</b>
-                <!--email_off--><span>{{ u.email }}</span><!--/email_off-->
-                {% if u.role == 'admin' %}<span>- admin</span>{% endif %}
-              </td>
-              <td data-label="Plan">
-                {% if u.sub_active %}<span class="pill on">{{ u.plan }}</span>
-                {% else %}<span class="pill off">none</span>{% endif %}
-              </td>
-              <td data-label="Expires" class="mono">
-                {% if u.sub_active %}{{ u.days_left }}d{% else %}--{% endif %}
-              </td>
-              <td data-label="API">
-                {% if u.api_connected %}<span class="pill on">linked</span>
-                {% else %}<span class="pill neutral">--</span>{% endif %}
-              </td>
-              <td data-label="Bot">
-                {% if u.status != 'active' %}<span class="pill off">suspended</span>
-                {% elif u.bot_enabled %}
-                  {% if u.paper_mode %}<span class="pill neutral">paper</span>
-                  {% else %}<span class="pill on">live</span>{% endif %}
-                {% else %}<span class="pill neutral">off</span>{% endif %}
-              </td>
-              <td data-label="Trades" class="mono">
-                <div style="font-size:11px; color:var(--text-muted)">L: {{ u.trades_live }}</div>
-                <div style="font-size:11px; color:var(--text-muted)">P: {{ u.trades_paper }}</div>
-              </td>
-              <td data-label="P&amp;L" class="mono">
-                <div style="font-size:11px; color:var(--text-muted)">L: <span class="{{ 'pos' if u.pnl_live >= 0 else 'neg' }}">{{ '+' if u.pnl_live >= 0 else '' }}${{ u.pnl_live }}</span></div>
-                <div style="font-size:11px; color:var(--text-muted)">P: <span class="{{ 'pos' if u.pnl_paper >= 0 else 'neg' }}">{{ '+' if u.pnl_paper >= 0 else '' }}${{ u.pnl_paper }}</span></div>
-              </td>
-              <td data-label="Actions">
-                <div class="act-row">
-                  <button class="act" onclick="grant({{ u.id }},'monthly', this)">+1 mo</button>
-                  <button class="act" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Gift</button>
-                  {% if u.sub_active %}<button class="act danger" onclick="revoke({{ u.id }}, this)">Revoke</button>{% endif %}
-                  <button class="act" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Reset</button>
-                  {% if u.id != user.id %}
-                    {% if u.status == 'active' %}
-                      <button class="act danger" onclick="setStatus({{ u.id }},'suspended', this)">Suspend</button>
-                    {% else %}
-                      <button class="act" onclick="setStatus({{ u.id }},'active', this)">Restore</button>
-                    {% endif %}
-                  {% endif %}
-                </div>
-              </td>
+            <tr class="text-[10px] text-[#547596] uppercase border-b border-[#142e4c]">
+              <th class="text-left py-2 pr-2">Code</th>
+              <th class="text-right py-2 px-2">Days</th>
+              <th class="text-right py-2 px-2">Used</th>
+              <th class="text-right py-2 px-2">Expires</th>
+              <th class="text-center py-2 px-2">Status</th>
+              <th class="text-left py-2 px-2">Note</th>
+              <th class="text-right py-2 pl-2">Actions</th>
             </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Coupons -->
-    <div class="card" style="margin-bottom:16px;">
-      <div class="card-label">Create a coupon</div>
-      <div class="msg" id="couponMsg"></div>
-      <div class="cgrid">
-        <div class="cfield">
-          <label for="cCode">Code</label>
-          <input type="text" id="cCode" placeholder="WELCOME30" maxlength="32">
-        </div>
-        <div class="cfield">
-          <label for="cValue">Free days</label>
-          <input type="number" id="cValue" value="30" min="1" step="1">
-        </div>
-        <div class="cfield">
-          <label for="cMax">Total uses</label>
-          <input type="number" id="cMax" value="1" min="0" step="1">
-          <small>0 = unlimited</small>
-        </div>
-        <div class="cfield">
-          <label for="cValid">Code expires in</label>
-          <input type="number" id="cValid" placeholder="never" min="1" step="1">
-          <small>days (blank = never)</small>
-        </div>
-        <div class="cfield">
-          <label for="cNote">Note</label>
-          <input type="text" id="cNote" placeholder="Launch promo" maxlength="120">
-        </div>
-        <div class="cfield" style="align-self:end;">
-          <button class="btn" style="width:100%;justify-content:center;" onclick="makeCoupon(this)">Create coupon</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card table-card" style="margin-bottom:16px;">
-      <div class="card-label">Coupons</div>
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr><th>Code</th><th>Grants</th><th>Used</th><th>Expires</th><th>Status</th><th>Note</th><th>Actions</th></tr>
           </thead>
-          <tbody>
+          <tbody class="divide-y divide-[#10253d]">
             {% for c in coupons %}
             <tr>
-              <td data-label="Code"><b class="mono">{{ c.code }}</b></td>
-              <td data-label="Grants" class="mono">{{ c.value|int }} days</td>
-              <td data-label="Used" class="mono">{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% else %} / unlimited{% endif %}</td>
-              <td data-label="Expires" class="mono">{{ c.expires_at.strftime('%d %b %Y') if c.expires_at else '--' }}</td>
-              <td data-label="Status">
-                {% if c.usable %}<span class="pill on">live</span>
-                {% elif c.expired %}<span class="pill off">expired</span>
-                {% elif c.exhausted %}<span class="pill warn">used up</span>
-                {% else %}<span class="pill neutral">paused</span>{% endif %}
+              <td class="py-2.5 pr-2 font-bold text-white">{{ c.code }}</td>
+              <td class="py-2.5 px-2 text-right text-slate-300">{{ c.value|int }}</td>
+              <td class="py-2.5 px-2 text-right text-slate-300">{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% else %} / ∞{% endif %}</td>
+              <td class="py-2.5 px-2 text-right text-slate-400">{{ c.expires_at.strftime('%d %b %Y') if c.expires_at else '--' }}</td>
+              <td class="py-2.5 px-2 text-center">
+                {% if c.usable %}<span class="px-2 py-0.5 rounded text-[10px] bg-trade-profit/15 text-trade-profit border border-trade-profit/30">Live</span>
+                {% elif c.expired %}<span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Expired</span>
+                {% elif c.exhausted %}<span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-500 border border-amber-500/30">Used Up</span>
+                {% else %}<span class="px-2 py-0.5 rounded text-[10px] bg-[#0c1f33] text-slate-400 border border-[#173250]">Paused</span>{% endif %}
               </td>
-              <td data-label="Note" style="font-size:12px;color:var(--text-muted);">{{ c.notes or '--' }}</td>
-              <td data-label="Actions">
-                <div class="act-row">
-                  <button class="act" onclick="toggleCoupon({{ c.id }}, {{ 'false' if c.active else 'true' }}, this)">
-                    {{ 'Pause' if c.active else 'Resume' }}
-                  </button>
-                  <button class="act danger" onclick="delCoupon({{ c.id }}, '{{ c.code }}', this)">Delete</button>
-                </div>
+              <td class="py-2.5 px-2 text-left text-slate-400 truncate max-w-[120px]" title="{{ c.notes }}">{{ c.notes or '--' }}</td>
+              <td class="py-2.5 pl-2 text-right flex gap-1.5 justify-end">
+                <button class="px-2 py-1 text-[10px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="toggleCoupon({{ c.id }}, {{ 'false' if c.active else 'true' }}, this)">
+                  {{ 'Pause' if c.active else 'Resume' }}
+                </button>
+                <button class="px-2 py-1 text-[10px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="delCoupon({{ c.id }}, '{{ c.code }}', this)">Del</button>
               </td>
             </tr>
             {% else %}
-            <tr><td colspan="7" style="color:var(--text-faint);">No coupons yet.</td></tr>
+            <tr><td colspan="7" class="py-4 text-center text-slate-500 font-sans">No coupons yet.</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
+    <!-- Recent Redemptions -->
     {% if redemptions %}
-    <div class="card table-card" style="margin-bottom:16px;">
-      <div class="card-label">Recent redemptions</div>
-      <div class="table-container">
-        <table>
-          <thead><tr><th>User</th><th>Days</th><th>When</th></tr></thead>
-          <tbody>
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-3.5">RECENT REDEMPTIONS</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
+          <thead>
+            <tr class="text-[10px] text-[#547596] uppercase border-b border-[#142e4c]">
+              <th class="text-left py-2 pr-2">User</th>
+              <th class="text-right py-2 px-2">Days</th>
+              <th class="text-right py-2 pl-2">When</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#10253d]">
             {% for r in redemptions %}
             <tr>
-              <td data-label="User"><!--email_off--><span class="mono">{{ r.email }}</span><!--/email_off--></td>
-              <td data-label="Days" class="mono">+{{ r.granted_days }}</td>
-              <td data-label="When" class="mono">{{ r.redeemed_at.strftime('%d %b %H:%M') if r.redeemed_at else '--' }}</td>
+              <td class="py-2.5 pr-2 font-semibold text-white"><!--email_off-->{{ r.email }}<!--/email_off--></td>
+              <td class="py-2.5 px-2 text-right text-trade-profit">+{{ r.granted_days }}</td>
+              <td class="py-2.5 pl-2 text-right text-slate-400">{{ r.redeemed_at.strftime('%d %b %H:%M') if r.redeemed_at else '--' }}</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
     {% endif %}
 
     <!-- Gemini AI -->
-    <div class="card" style="margin-bottom:16px;">
-      <div class="card-label">Gemini AI Analyst</div>
-      <div class="msg" id="aiMsg"></div>
-      <div class="cgrid">
-        <div class="cfield" style="grid-column: 1 / -1;">
-          <label for="aiKey">Gemini API Key</label>
-          <input type="password" id="aiKey" placeholder="{{ '**************** (Key configured)' if ai_key_set else 'AI API key (starts with AIza...)' }}">
-        </div>
-        <div class="cfield">
-          <button class="btn" style="width:100%;justify-content:center;" onclick="saveAiKey()">Save API Key</button>
-        </div>
-        <div class="cfield">
-          <button class="act" style="width:100%;justify-content:center;" onclick="generateAiReport()">Run AI Analyst Now</button>
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-3.5">GEMINI AI ANALYST</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <input class="w-full bg-[#05111e] border border-[#142e4c] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 font-mono data-pw-toggle=skip" id="aiKey" type="password" placeholder="{{ '**************** (Key configured)' if ai_key_set else 'AI API key (starts with AIza...)' }}" data-pw-toggle="skip"/>
+        <div class="flex gap-2">
+          <button class="flex-1 py-2.5 bg-[#0c1f33] hover:bg-[#122842] border border-[#173250] text-slate-300 text-sm font-semibold rounded-lg transition-colors" onclick="saveAiKey()">Save Key</button>
+          <button class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all" onclick="generateAiReport()">Run AI</button>
         </div>
       </div>
-      <div style="margin-top:16px; display:none;" id="aiReportContainer">
-        <div style="font-weight:600; margin-bottom:8px;">AI Report:</div>
-        <pre id="aiReportBox" style="background:var(--void); border:1px solid var(--border); border-radius:8px; padding:16px; font-family:var(--font-mono); font-size:12px; color:var(--text-primary); white-space:pre-wrap; overflow-x:auto;"></pre>
+      <div id="aiReportContainer" class="hidden mt-4">
+        <div class="text-xs font-semibold text-white mb-2">AI Report:</div>
+        <pre id="aiReportBox" class="bg-[#05111e] border border-[#0f233a] rounded-xl p-4 font-mono text-[11.5px] text-slate-300 whitespace-pre-wrap overflow-x-auto leading-relaxed"></pre>
       </div>
-    </div>
+    </section>
 
+{% endblock %}
+
+{% block scripts %}
   <script>
     async function post(url, body, btn) {
       if (btn) {
@@ -300,14 +297,15 @@
           msg += '\n\n(This link was also automatically sent to their linked Telegram account)';
       }
       
-      // Shown once, here only
       window.prompt(msg, d.link);
     }
 
     function msg(text, ok) {
       const el = document.getElementById('couponMsg');
       el.textContent = text;
-      el.className = 'msg ' + (ok ? 'ok' : 'err');
+      el.className = ok 
+        ? 'rounded-lg text-[13px] p-3 mb-3 leading-relaxed bg-trade-profit/10 border border-trade-profit/30 text-trade-profit block'
+        : 'rounded-lg text-[13px] p-3 mb-3 leading-relaxed bg-rose-500/10 border border-rose-500/30 text-rose-400 block';
     }
 
     async function makeCoupon(btn) {
@@ -363,7 +361,7 @@
       const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
       const r = await fetch('/admin/api/gemini_report', { method: 'POST', headers: {'X-CSRFToken': _csrf} });
       const d = await r.json().catch(() => ({}));
-      btn.innerText = 'Run AI Analyst Now';
+      btn.innerText = 'Run AI';
       btn.disabled = false;
       if (d.success) {
         document.getElementById('aiReportContainer').style.display = 'block';
