@@ -179,6 +179,7 @@ supply_demand:
   risk_percent: 2.0         # of the paper stake, per trade
   paper_start_equity: 100.0
   max_fills_per_zone: 1        # as in the validated backtest — one trade per zone
+  long_only: false          # disable shorting if win rate remains poor
   cooldown_bars_after_exit: 3  # keeps the bar that stopped us out from re-arming it
   trend_filter: true        # only buy demand in a 4h uptrend, sell supply in a
                             # downtrend. Control test: against-trend -0.173 OOS
@@ -186,17 +187,66 @@ supply_demand:
                             # merely trading less.
   trend_ema: 50             # on config htf_timeframe (4h)
 
-# Smart Money Concepts (SMC) Strategy
+# Supply & Demand V2 — Selective & Adaptive Strategy Engine
+# (core/supply_demand_v2.py).  Separate namespace so V1 and V2 can
+# run side-by-side during paper validation.
+supply_demand_v2:
+  # Core zone detection (shared defaults with V1)
+  swing_len: 15
+  min_zone_distance: 44
+  zone_height_atr: 1.0
+  zone_ttl_bars: 200
+  risk_percent: 2.0
+  paper_start_equity: 100.0
+  max_fills_per_zone: 1
+  cooldown_bars_after_exit: 3
+
+  # Zone quality engine
+  min_zone_score: 55            # ignore zones below this
+  impulse_atr_threshold: 1.5    # ATR multiples for "strong impulse"
+  volume_surge_mult: 1.3        # volume > avg × this = confirmation
+  score_htf: 20
+  score_impulse: 15
+  score_freshness: 15
+  score_volume: 10
+  score_atr_expansion: 10
+  score_sweep: 10
+  score_bos: 10
+  score_departure: 5
+  score_age: 5
+
+  # Freshness / touch tracking
+  max_touches: 3                # ignore zones touched more than this
+
+  # Liquidity sweep
+  sweep_lookback_bars: 3        # bars around pivot to check for sweep
+
+  # Market structure
+  structure_pivot_count: 5      # N most recent pivots for HH/HL/LH/LL
+  require_bos: false            # if true, only enter when BOS aligns
+
+  # Entry selection
+  entry_mode: dynamic           # 'dynamic' | 'mid' | 'near'
+
+  # Stops & targets
+  stop_buffer_atr: 0.5
+  tp_atr_mult: 2.0              # fallback when no structure target found
+  use_structure_tp: true         # prefer structure-based targets
+
+  # Candidate scoring
+  min_trade_score: 60            # reject candidates below this
+
+  # HTF trend (same as V1)
+  trend_filter: true
+  trend_ema: 50
+
+# Added to relax SMC V7 strict production guards so it takes more trades
 smc:
-  swing_len: 15             # pivot lookback for swing highs/lows
-  min_zone_distance: 30     # minimum bars between zones of same type
-  tp_atr_mult: 2.0          # take profit target in ATR multiples
-  zone_ttl_bars: 200        # zone expiry after this many bars
-  max_zones: 40             # maximum active zones to track
-  paper_start_equity: 100.0 # starting capital for paper trading
-  risk_percent: 2.0         # risk per trade as % of equity
-  trend_filter: true        # only trade with HTF trend (recommended: true)
-  trend_ema: 50             # EMA period for HTF trend detection
-  cooldown_bars_after_exit: 3  # bars to wait after exit before re-entry
-  max_fills_per_zone: 1     # maximum trades per zone
-  max_stop_loss_percent: 8.0   # INCREASED: SMC zones need wider stops (was 5.0 in global risk)
+  min_confluence_score: 50
+  adaptive_min_score: false
+  require_fvg: false
+  adx_filter: false
+  momentum_filter: false
+  premium_discount_filter: false
+  min_displacement_atr: 1.0
+

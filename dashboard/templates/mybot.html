@@ -3,251 +3,161 @@
 {% set active_page = "mybot" %}
 {% set show_controls = False %}
 
-{% block title %}My Bot -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}My Bot — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
 
-{% block page_class %}page-mybot{% endblock %}
-
-{% block extra_head %}
-  <style>
-    .stage{ display:grid; gap:14px; }
-    .panel{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
-    .panel.done{ border-color:rgba(47,217,137,.32); }
-    .panel-head{ display:flex; align-items:flex-start; gap:13px; margin-bottom:16px; }
-    .pnum{ width:27px; height:27px; border-radius:50%; flex-shrink:0; display:flex;
-      align-items:center; justify-content:center; font-family:var(--font-mono);
-      font-size:12.5px; font-weight:700; background:var(--brand-dim); color:var(--brand); }
-    .pnum.ok{ background:var(--profit-dim); color:var(--profit); }
-    .panel-head h2{ font-family:var(--font-display); font-size:16.5px; font-weight:600; }
-    .panel-head p{ font-size:13px; color:var(--text-muted); margin-top:3px; }
-    .field{ margin-bottom:14px; }
-    .field label{ display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
-    .field input{ width:100%; padding:11px 13px; background:var(--void); color:var(--text-primary);
-      border:1px solid var(--border); border-radius:9px; font-family:var(--font-mono); font-size:14px; }
-    .field input:focus{ outline:none; border-color:var(--brand); }
-    .field small{ display:block; font-size:11.5px; color:var(--text-faint); margin-top:5px; line-height:1.5; }
-    .row2{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
-    .msg{ padding:11px 14px; border-radius:9px; font-size:13px; margin-bottom:14px; display:none; line-height:1.5; }
-    .msg.ok{ background:var(--profit-dim); border:1px solid rgba(47,217,137,.35); color:var(--profit); display:block; }
-    .msg.err{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35); color:var(--loss); display:block; }
-    .balrow{ display:flex; flex-wrap:wrap; gap:26px; padding:16px 0 4px; }
-    .balrow .b .k{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.09em;
-      text-transform:uppercase; color:var(--text-muted); }
-    .balrow .b .v{ font-family:var(--font-mono); font-size:23px; font-weight:600; margin-top:4px; }
-    .run-state{ display:flex; align-items:center; gap:11px; padding:15px 17px; border-radius:11px;
-      background:var(--surface-raised); border:1px solid var(--border); margin-bottom:15px; }
-    .run-state .dot{ width:9px; height:9px; border-radius:50%; background:var(--text-faint); flex-shrink:0; }
-    .run-state.on .dot{ background:var(--profit); box-shadow:0 0 0 4px rgba(47,217,137,.16); }
-    .run-state .t{ font-size:14px; font-weight:600; }
-    .run-state .s{ font-size:12.5px; color:var(--text-muted); margin-top:1px; }
-    .btn-row{ display:flex; gap:9px; flex-wrap:wrap; }
-    .btn-go{ background:var(--profit-dim); border-color:rgba(47,217,137,.4); color:var(--profit); }
-    .btn-go:hover{ background:rgba(47,217,137,.2); }
-    .guide{ background:var(--void); border:1px solid var(--border-soft); border-radius:10px;
-      padding:14px 16px; margin-bottom:16px; font-size:12.5px; color:var(--text-muted); line-height:1.7; }
-    .guide b{ color:var(--text-primary); }
-    .guide .on{ color:var(--profit); font-weight:600; }
-    .guide .off{ color:var(--loss); font-weight:600; }
-    .locked{ opacity:.5; pointer-events:none; }
-    .ipnote{ background:var(--brand-dim); border:1px solid rgba(91,140,255,.3);
-      border-radius:11px; padding:14px 16px; margin-bottom:16px; }
-    .ipnote-l{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em;
-      text-transform:uppercase; color:var(--brand); font-weight:700; margin-bottom:9px; }
-    .ipnote-r{ display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
-    .ipnote-r code{ font-family:var(--font-mono); font-size:19px; font-weight:600;
-      color:var(--text-primary); letter-spacing:.02em; }
-    .copy-ip{ font-size:11px; padding:5px 11px; border-radius:6px; cursor:pointer;
-      background:var(--surface-raised); border:1px solid var(--border);
-      color:var(--text-muted); font-family:var(--font-body); font-weight:600; }
-    .copy-ip:hover{ color:var(--text-primary); }
-    .ipnote p{ font-size:12.5px; color:var(--text-muted); margin-top:10px; line-height:1.55; }
-    .blockers{ background:var(--amber-dim); border:1px solid rgba(245,185,66,.32);
-      border-radius:11px; padding:14px 17px; margin-bottom:15px; }
-    .bl-head{ font-size:11px; font-family:var(--font-mono); letter-spacing:.1em;
-      text-transform:uppercase; color:var(--amber); font-weight:700; margin-bottom:9px; }
-    .blockers ul{ margin:0; padding-left:1.1em; display:grid; gap:7px; }
-    .blockers li{ font-size:13.5px; color:var(--text-muted); line-height:1.55; }
-    .blockers li::marker{ color:var(--amber); }
-    .run-state.on.blocked .dot{ background:var(--amber); box-shadow:0 0 0 4px rgba(245,185,66,.16); }
-    @media (max-width:620px){ .row2{ grid-template-columns:1fr; } }
-  </style>
-  <style>
-    .mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-      gap:14px;margin-top:4px}
-    .mode-card{border:1px solid var(--border);border-radius:12px;padding:16px;
-      cursor:pointer;transition:border-color .15s,background .15s;
-      background:var(--surface)}
-    .mode-card:hover{border-color:#7ea6ff}
-    .mode-card:focus-visible{outline:2px solid #7ea6ff;outline-offset:2px}
-    .mode-card.active{border-color:#7ea6ff;background:rgba(90,140,255,.07)}
-    .mode-card.active.real{border-color:#ff8080;background:rgba(255,90,90,.07)}
-    .mode-card h3{margin:10px 0 6px;font-size:15px}
-    .mode-card p{margin:0;font-size:13px;line-height:1.6;color:var(--text-muted)}
-    .mode-top{display:flex;align-items:center;justify-content:space-between}
-    .mode-tag{font-size:10px;letter-spacing:.07em;text-transform:uppercase;
-      padding:3px 10px;border-radius:20px;font-weight:700}
-    .mode-tag.paper{background:rgba(90,140,255,.16);color:#7ea6ff}
-    .mode-tag.real{background:rgba(255,90,90,.16);color:#ff8080}
-    .mode-check{color:#7ea6ff;font-weight:700;visibility:hidden}
-    .mode-card.active .mode-check{visibility:visible}
-    .mode-card.active.real .mode-check{color:#ff8080}
-    .mode-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;
-      color:var(--text-muted)}
-  </style>
-{% endblock %}
+{% block page_class %}space-y-4 pb-24{% endblock %}
 
 {% block content %}
 
-    <div class="page-head">
-      <div>
-        <div class="page-kicker">Bot setup</div>
-        <h2>My Bot</h2>
-      </div>
+    <div class="mb-4">
+      <span class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">Bot setup</span>
+      <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">My Bot</h2>
     </div>
 
-    <div class="stage">
+    <div class="lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0 lg:items-start">
 
-      <!-- 0. Strategy -->
-      <div class="panel" id="panelStrategy">
-        <div class="panel-head">
-          <span class="pnum">1</span>
+      {# 1. Strategy #}
+      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg" id="panelStrategy">
+        <div class="flex items-start gap-3 mb-4">
+          <span class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center font-mono text-[12.5px] font-bold bg-blue-500/15 text-blue-400">1</span>
           <div>
-            <h2>Choose your strategy</h2>
-            <p>What the bot looks for. You can change it whenever you have no
-               open positions.</p>
+            <h2 class="text-[15px] font-display font-semibold text-white">Choose your strategy</h2>
+            <p class="text-[13px] text-slate-400 mt-1">What the bot looks for. You can change it whenever you have no open positions.</p>
           </div>
         </div>
-        <div class="msg" id="stratMsg"></div>
-        <div class="mode-grid" id="stratGrid"></div>
-      </div>
+        <div id="stratMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
+        <div class="grid gap-3" id="stratGrid"></div>
+      </section>
 
-      <!-- 1. Mode -->
-      <div class="panel" id="panelMode">
-        <div class="panel-head">
-          <span class="pnum">2</span>
+      {# 2. Mode #}
+      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg" id="panelMode">
+        <div class="flex items-start gap-3 mb-4">
+          <span class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center font-mono text-[12.5px] font-bold bg-blue-500/15 text-blue-400">2</span>
           <div>
-            <h2>Choose how you want to trade</h2>
-            <p>Start on paper. Move to real money only when you have seen enough.</p>
+            <h2 class="text-[15px] font-display font-semibold text-white">Choose how you want to trade</h2>
+            <p class="text-[13px] text-slate-400 mt-1">Start on paper. Move to real money only when you have seen enough.</p>
           </div>
         </div>
-
-        <div class="msg" id="modeMsg"></div>
-
-        <div class="mode-grid">
-          <div class="mode-card" id="modePaper" onclick="setMode('paper')" tabindex="0">
-            <div class="mode-top">
-              <span class="mode-tag paper">Paper</span>
-              <span class="mode-check" id="checkPaper">OK</span>
+        <div id="modeMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-[#142e4c] p-4 cursor-pointer transition-all bg-[#05111e] hover:border-blue-400/50" id="modePaper" onclick="setMode('paper')" tabindex="0">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full font-bold bg-blue-500/15 text-blue-400">Paper</span>
+              <span class="font-bold text-blue-400 invisible" id="checkPaper">OK</span>
             </div>
-            <h3>Practice with $100</h3>
-            <p>The bot runs the real strategy on live prices with a simulated
-               $100 balance. No API key, no orders, no risk -- the results are
+            <h3 class="mt-2.5 mb-1.5 text-[15px] font-semibold text-white">Practice with $100</h3>
+            <p class="text-[13px] text-slate-400 leading-relaxed">The bot runs the real strategy on live prices with a simulated
+               $100 balance. No API key, no orders, no risk — the results are
                real, the money is not.</p>
           </div>
-
-          <div class="mode-card" id="modeReal" onclick="setMode('real')" tabindex="0">
-            <div class="mode-top">
-              <span class="mode-tag real">Real money</span>
-              <span class="mode-check" id="checkReal">OK</span>
+          <div class="rounded-xl border border-[#142e4c] p-4 cursor-pointer transition-all bg-[#05111e] hover:border-rose-400/50" id="modeReal" onclick="setMode('real')" tabindex="0">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full font-bold bg-rose-500/15 text-rose-400">Real money</span>
+              <span class="font-bold text-rose-400 invisible" id="checkReal">OK</span>
             </div>
-            <h3>Trade your own account</h3>
-            <p>Connect your Binance API key and the bot trades your real
+            <h3 class="mt-2.5 mb-1.5 text-[15px] font-semibold text-white">Trade your own account</h3>
+            <p class="text-[13px] text-slate-400 leading-relaxed">Connect your Binance API key and the bot trades your real
                balance. Your funds stay in your own account at all times.</p>
           </div>
         </div>
-        <p class="mode-note" id="modeNote"></p>
-      </div>
+        <p class="mt-3 text-[12.5px] text-slate-400 leading-relaxed" id="modeNote"></p>
+      </section>
 
-      <!-- 1. Exchange -->
-      <div class="panel" id="panelApi">
-        <div class="panel-head">
-          <span class="pnum" id="numApi">3</span>
+      {# 3. Exchange Connect #}
+      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg" id="panelApi">
+        <div class="flex items-start gap-3 mb-4">
+          <span class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center font-mono text-[12.5px] font-bold bg-blue-500/15 text-blue-400" id="numApi">3</span>
           <div>
-            <h2>Connect your Binance account</h2>
-            <p>The bot trades on your account. Your funds never leave it.</p>
+            <h2 class="text-[15px] font-display font-semibold text-white">Connect your Binance account</h2>
+            <p class="text-[13px] text-slate-400 mt-1">The bot trades on your account. Your funds never leave it.</p>
           </div>
         </div>
-
-        <div class="msg" id="apiMsg"></div>
+        <div id="apiMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
 
         <div id="apiForm">
-          <div class="guide">
-            In Binance go to <b>API Management</b> -> <b>Create API</b>, then set permissions:<br>
-            <span class="on">ON</span> -- Enable Reading, Enable Futures &nbsp;-&nbsp;
-            <span class="off">OFF</span> -- Enable Withdrawals<br>
+          <div class="bg-[#05111e] border border-[#0f233a] rounded-xl p-4 mb-4 text-[12.5px] text-slate-400 leading-[1.7]">
+            In Binance go to <b class="text-white">API Management</b> → <b class="text-white">Create API</b>, then set permissions:<br>
+            <span class="text-trade-profit font-semibold">ON</span> — Enable Reading, Enable Futures &nbsp;—&nbsp;
+            <span class="text-rose-400 font-semibold">OFF</span> — Enable Withdrawals<br>
             Never give withdrawal permission to any bot, including this one.
             {% if api_guide_url %}
             <a href="{{ api_guide_url }}" target="_blank" rel="noopener"
-               style="color:var(--brand);font-weight:600;">Full step-by-step guide -></a>
+               class="text-blue-400 font-semibold">Full step-by-step guide →</a>
             {% endif %}
           </div>
 
           {% if server_ip %}
-          <div class="ipnote">
-            <div class="ipnote-l">Whitelist this IP on your key</div>
-            <div class="ipnote-r">
-              <code id="srvIp">{{ server_ip }}</code>
-              <button class="copy-ip" onclick="copyIp(this)">Copy</button>
+          <div class="bg-blue-500/10 border border-blue-500/25 rounded-xl p-4 mb-4">
+            <div class="text-[10.5px] font-mono tracking-widest uppercase text-blue-400 font-bold mb-2">Whitelist this IP on your key</div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <code class="font-mono text-lg font-semibold text-white tracking-wide" id="srvIp">{{ server_ip }}</code>
+              <button class="text-[11px] px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-400 font-semibold hover:text-white transition-colors" onclick="copyIp(this)">Copy</button>
             </div>
-            <p>Binance asks for an IP whitelist before it will enable Futures. Choose
-               <b>Restrict access to trusted IPs only</b> and paste this address.</p>
+            <p class="text-[12.5px] text-slate-400 mt-2.5 leading-relaxed">Binance asks for an IP whitelist before it will enable Futures. Choose
+               <b class="text-white">Restrict access to trusted IPs only</b> and paste this address.</p>
           </div>
           {% endif %}
-          <div class="field">
-            <label for="apiKey">API Key</label>
-            <input type="text" id="apiKey" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
+
+          <div class="mb-3.5">
+            <label class="block text-[12.5px] text-slate-400 font-medium mb-1.5" for="apiKey">API Key</label>
+            <input type="text" id="apiKey" placeholder="Paste your API key" autocomplete="off" spellcheck="false"
+                   class="w-full py-3 px-3.5 bg-[#05111e] text-white border border-[#142e4c] rounded-lg font-mono text-sm focus:outline-none focus:border-blue-500 transition-colors">
           </div>
-          <div class="field">
-            <label for="apiSecret">API Secret</label>
-            <input type="password" id="apiSecret" placeholder="Paste your API secret" autocomplete="off" spellcheck="false">
-            <small>Binance shows the secret only once, when you create the key. Both values are encrypted before we store them.</small>
+          <div class="mb-3.5">
+            <label class="block text-[12.5px] text-slate-400 font-medium mb-1.5" for="apiSecret">API Secret</label>
+            <input type="password" id="apiSecret" placeholder="Paste your API secret" autocomplete="off" spellcheck="false"
+                   class="w-full py-3 px-3.5 bg-[#05111e] text-white border border-[#142e4c] rounded-lg font-mono text-sm focus:outline-none focus:border-blue-500 transition-colors" data-pw-toggle="skip">
+            <small class="block text-[11.5px] text-[#4b6a88] mt-1.5 leading-relaxed">Binance shows the secret only once, when you create the key. Both values are encrypted before we store them.</small>
           </div>
-          <button class="btn" id="btnConnect" onclick="connect()">Connect &amp; verify</button>
+          <button class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-white text-sm font-semibold shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 active:scale-[0.98] transition-all" id="btnConnect" onclick="connect()">Connect &amp; verify</button>
         </div>
 
         <div id="apiLinked" style="display:none;">
-          <div class="balrow">
-            <div class="b"><div class="k">Futures wallet</div><div class="v" id="balWallet">--</div></div>
-            <div class="b"><div class="k">Available</div><div class="v" id="balAvail">--</div></div>
-            <div class="b"><div class="k">Open positions</div><div class="v" id="openCount">--</div></div>
+          <div class="flex flex-wrap gap-6 py-4">
+            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Futures wallet</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balWallet">--</div></div>
+            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Available</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balAvail">--</div></div>
+            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Open positions</div><div class="font-mono text-xl font-semibold text-white mt-1" id="openCount">--</div></div>
           </div>
-          <div class="btn-row" style="margin-top:14px;">
-            <button class="btn" onclick="refresh()">Refresh balance</button>
-            <button class="btn btn-danger" onclick="disconnect()">Disconnect key</button>
+          <div class="flex gap-2 mt-3.5 flex-wrap">
+            <button class="px-4 py-2 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" onclick="refresh()">Refresh balance</button>
+            <button class="px-4 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-400 hover:bg-rose-500/20 transition-colors" onclick="disconnect()">Disconnect key</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- 2. Risk -->
-      <!-- 3. Run -->
-      <div class="panel" id="panelRun">
-        <div class="panel-head">
-          <span class="pnum">4</span>
+      {# 4. Run #}
+      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg" id="panelRun">
+        <div class="flex items-start gap-3 mb-4">
+          <span class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center font-mono text-[12.5px] font-bold bg-blue-500/15 text-blue-400">4</span>
           <div>
-            <h2>Start the bot</h2>
-            <p>It scans 50 pairs and places trades on your account when its conditions are met.</p>
+            <h2 class="text-[15px] font-display font-semibold text-white">Start the bot</h2>
+            <p class="text-[13px] text-slate-400 mt-1">It scans 50 pairs and places trades on your account when its conditions are met.</p>
           </div>
         </div>
-        <div class="msg" id="runMsg"></div>
-        <div class="run-state" id="runState">
-          <span class="dot"></span>
+        <div id="runMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
+        <div class="flex items-center gap-3 p-4 rounded-xl bg-[#05111e] border border-[#142e4c] mb-4" id="runState">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#4b5563] flex-shrink-0 dot"></span>
           <div>
-            <div class="t" id="runTitle">Bot is stopped</div>
-            <div class="s" id="runSub">Connect your exchange to get started.</div>
+            <div class="text-sm font-semibold text-white" id="runTitle">Bot is stopped</div>
+            <div class="text-[12.5px] text-slate-400 mt-0.5" id="runSub">Connect your exchange to get started.</div>
           </div>
         </div>
-        <div class="blockers" id="blockers" style="display:none;">
-          <div class="bl-head">Before it can place a trade</div>
-          <ul id="blockerList"></ul>
+        <div id="blockers" style="display:none;" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mb-4">
+          <div class="text-[11px] font-mono tracking-widest uppercase text-amber-400 font-bold mb-2">Before it can place a trade</div>
+          <ul class="list-disc pl-4 space-y-1.5 text-[13.5px] text-slate-400" id="blockerList"></ul>
         </div>
-        <div class="btn-row">
-          <button class="btn btn-go" id="btnStart" onclick="setBot('start')">Start my bot</button>
-          <button class="btn" id="btnStop" onclick="setBot('stop')" style="display:none;">Stop my bot</button>
-          <button class="btn btn-danger" onclick="closeAll()">Close all my positions</button>
+        <div class="flex gap-2 flex-wrap">
+          <button class="px-5 py-2.5 rounded-lg bg-trade-profit/15 border border-trade-profit/40 text-trade-profit text-sm font-semibold hover:bg-trade-profit/25 active:scale-[0.98] transition-all" id="btnStart" onclick="setBot('start')">Start my bot</button>
+          <button class="px-5 py-2.5 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" id="btnStop" onclick="setBot('stop')" style="display:none;">Stop my bot</button>
+          <button class="px-4 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-400 hover:bg-rose-500/20 transition-colors" onclick="closeAll()">Close all my positions</button>
         </div>
-      </div>
+      </section>
 
     </div>
 
+{% endblock %}
+
+{% block scripts %}
 <script>
 function copyIp(btn) {
   navigator.clipboard.writeText(document.getElementById('srvIp').textContent.trim()).then(function () {
@@ -260,11 +170,15 @@ function copyIp(btn) {
 function show(id, text, ok) {
   var el = document.getElementById(id);
   el.textContent = text;
-  el.className = 'msg ' + (ok ? 'ok' : 'err');
-  if (ok) setTimeout(function(){ el.className = 'msg'; }, 5000);
+  el.className = ok
+    ? 'rounded-lg text-[13px] p-3 mb-3 leading-relaxed bg-trade-profit/10 border border-trade-profit/30 text-trade-profit block'
+    : 'rounded-lg text-[13px] p-3 mb-3 leading-relaxed bg-rose-500/10 border border-rose-500/30 text-rose-400 block';
+  if (ok) setTimeout(function(){ el.className = 'hidden'; }, 5000);
 }
+
 async function api(url, body) {
-  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {};
+  const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRFToken': _csrf}, body:JSON.stringify(body)} : {};
   const r = await fetch(url, opt);
   return { ok: r.ok, data: await r.json().catch(function(){ return {}; }) };
 }
@@ -287,19 +201,19 @@ function renderStrategies(list, current) {
   grid.innerHTML = '';
   list.forEach(function (s) {
     const el = document.createElement('div');
-    el.className = 'mode-card' + (s.key === current ? ' active' : '');
+    const isActive = s.key === current;
+    el.className = 'rounded-xl border p-4 cursor-pointer transition-all bg-[#05111e] ' +
+      (isActive ? 'border-blue-500 bg-blue-500/5 shadow-[0_0_15px_rgba(37,99,235,0.15)]' : 'border-[#142e4c] hover:border-blue-400/50');
     el.tabIndex = 0;
     el.onclick = function () { setStrategy(s.key); };
-    // paper_only is enforced server-side as well; this tag is a courtesy to
-    // the reader, never the guard.
     const tag = s.paper_only
-      ? '<span class="mode-tag paper">Paper only</span>'
-      : '<span class="mode-tag" style="background:rgba(255,255,255,.07);'
-        + 'color:var(--text-muted)">Paper or real</span>';
+      ? '<span class="text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full font-bold bg-blue-500/15 text-blue-400">Paper only</span>'
+      : '<span class="text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full font-bold bg-white/5 text-slate-400">Paper or real</span>';
     el.innerHTML =
-      '<div class="mode-top">' + tag + '<span class="mode-check">OK</span></div>'
-      + '<h3>' + s.label + '</h3>'
-      + '<p>' + s.blurb + '</p>';
+      '<div class="flex items-center justify-between">' + tag +
+      '<span class="font-bold text-blue-400 ' + (isActive ? '' : 'invisible') + '">OK</span></div>' +
+      '<h3 class="mt-2.5 mb-1.5 text-[15px] font-semibold text-white">' + s.label + '</h3>' +
+      '<p class="text-[13px] text-slate-400 leading-relaxed">' + s.blurb + '</p>';
     grid.appendChild(el);
   });
 }
@@ -311,33 +225,31 @@ async function refresh() {
 
   renderStrategies(data.strategies, data.strategy_mode);
 
-  // --- mode cards -------------------------------------------------------
   const pc = document.getElementById('modePaper');
   const rc = document.getElementById('modeReal');
-  pc.className = 'mode-card' + (paper ? ' active' : '');
-  rc.className = 'mode-card real' + (paper ? '' : ' active');
+  pc.className = 'rounded-xl border p-4 cursor-pointer transition-all bg-[#05111e] ' +
+    (paper ? 'border-blue-500 bg-blue-500/5 shadow-[0_0_15px_rgba(37,99,235,0.15)]' : 'border-[#142e4c] hover:border-blue-400/50');
+  rc.className = 'rounded-xl border p-4 cursor-pointer transition-all bg-[#05111e] ' +
+    (!paper ? 'border-rose-500 bg-rose-500/5 shadow-[0_0_15px_rgba(239,68,68,0.15)]' : 'border-[#142e4c] hover:border-rose-400/50');
+  document.getElementById('checkPaper').style.visibility = paper ? 'visible' : 'hidden';
+  document.getElementById('checkReal').style.visibility = !paper ? 'visible' : 'hidden';
   document.getElementById('modeNote').textContent = paper
-    ? 'You are on paper. Nothing is sent to any exchange -- switch to real '
-      + 'money only when the results have convinced you.'
-    : 'You are on real money. Every position below is placed on your own '
-      + 'Binance account.';
+    ? 'You are on paper. Nothing is sent to any exchange — switch to real money only when the results have convinced you.'
+    : 'You are on real money. Every position below is placed on your own Binance account.';
 
-  // A paper account needs no exchange key, so the whole connect step is
-  // irrelevant to it -- leaving it on screen invites a user to hand over API
-  // credentials that nothing will use.
   document.getElementById('panelApi').style.display = paper ? 'none' : '';
 
   document.getElementById('apiForm').style.display   = linked ? 'none' : '';
   document.getElementById('apiLinked').style.display = linked ? '' : 'none';
-  document.getElementById('numApi').textContent = linked ? 'OK' : '2';
-  document.getElementById('numApi').className = 'pnum' + (linked ? ' ok' : '');
+  var numApi = document.getElementById('numApi');
+  numApi.textContent = linked ? '✓' : '3';
+  numApi.className = 'w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center font-mono text-[12.5px] font-bold ' +
+    (linked ? 'bg-trade-profit/15 text-trade-profit' : 'bg-blue-500/15 text-blue-400');
   if (!paper) {
-    document.getElementById('panelApi').className = 'panel' + (linked ? ' done' : '');
+    document.getElementById('panelApi').className = 'rounded-2xl bg-[#08182a] border p-4 shadow-lg ' +
+      (linked ? 'border-trade-profit/30' : 'border-[#142e4c]');
   }
 
-  // In paper mode the exchange panel is hidden entirely, so nothing here
-  // writes into it: the "Futures wallet" field means REAL money, and putting
-  // a simulated stake in it would be the same figure meaning two things.
   if (!paper && linked) {
     document.getElementById('balWallet').textContent =
       data.balance !== null ? '$' + data.balance.toFixed(2) : '--';
@@ -349,16 +261,16 @@ async function refresh() {
 
   const on = data.bot_enabled;
   const blockers = data.blockers || [];
-  // A bot that is "on" but cannot trade must not look like it is working
   const blocked = on && blockers.length > 0;
 
-  document.getElementById('runState').className =
-    'run-state' + (on ? ' on' : '') + (blocked ? ' blocked' : '');
-  // Say which kind of money is at stake in the state line itself, so this
-  // panel can never be read as "running on real funds" while it is not.
+  var rs = document.getElementById('runState');
+  var dot = rs.querySelector('.dot');
+  dot.className = 'w-2.5 h-2.5 rounded-full flex-shrink-0 dot ' +
+    (on ? (blocked ? 'bg-amber-400 shadow-[0_0_0_4px_rgba(245,185,66,0.16)]' : 'bg-trade-profit shadow-[0_0_0_4px_rgba(47,217,137,0.16)]') : 'bg-[#4b5563]');
+
   document.getElementById('runTitle').textContent = on
     ? (blocked ? 'Bot is on, but not trading yet'
-               : (paper ? 'Bot is running -- paper mode' : 'Bot is running -- real money'))
+               : (paper ? 'Bot is running — paper mode' : 'Bot is running — real money'))
     : 'Bot is stopped';
   document.getElementById('runSub').textContent = on
     ? (blocked ? 'It will start placing trades as soon as the item below is sorted.'
@@ -368,8 +280,8 @@ async function refresh() {
              : (linked ? 'Press start when you are ready.'
                        : 'Connect your exchange to get started.'));
 
-  const blEl = document.getElementById('blockers');
-  const blList = document.getElementById('blockerList');
+  var blEl = document.getElementById('blockers');
+  var blList = document.getElementById('blockerList');
   if (blockers.length) {
     blList.innerHTML = blockers.map(function (b) {
       return '<li>' + b.replace(/[<>]/g, '') + '</li>';
@@ -381,7 +293,8 @@ async function refresh() {
 
   document.getElementById('btnStart').style.display = on ? 'none' : '';
   document.getElementById('btnStop').style.display  = on ? '' : 'none';
-  document.getElementById('panelRun').className = 'panel' + (on && !blocked ? ' done' : '');
+  document.getElementById('panelRun').className = 'rounded-2xl bg-[#08182a] border p-4 shadow-lg ' +
+    (on && !blocked ? 'border-trade-profit/30' : 'border-[#142e4c]');
 }
 
 async function connect() {
@@ -424,7 +337,7 @@ async function closeAll() {
   if (data.success) {
     const failed = data.failed_count || 0;
     show('runMsg', 'Closed ' + (data.closed_count || 0) + ' position(s)' +
-         (failed ? ', ' + failed + ' failed -- check your exchange.' : '.'), !failed);
+         (failed ? ', ' + failed + ' failed — check your exchange.' : '.'), !failed);
   } else {
     show('runMsg', data.error || 'Could not close positions.', false);
   }
@@ -435,3 +348,4 @@ refresh();
 setInterval(refresh, 20000);
 </script>
 {% endblock %}
+

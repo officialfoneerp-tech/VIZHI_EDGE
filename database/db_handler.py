@@ -1,11 +1,14 @@
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, inspect, text, func
 from sqlalchemy.orm import sessionmaker, scoped_session
 from database.models import (Base, Trade, BotState, DailyStats,
                              User, Subscription, UserSettings, AuditLog,
-                             Coupon, CouponRedemption)
+                             Coupon, CouponRedemption, ShadowSignal)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
+import secrets
+import statistics
+import hashlib
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +55,8 @@ class DBHandler:
                 'telegram_chat_id': varchar,
                 'telegram_code': varchar,
                 'telegram_username': varchar,
+                'reset_token': varchar,
+                'reset_token_expires': 'DATETIME',
             },
             'trades': {
                 'stop_order_id': varchar,
@@ -62,10 +67,19 @@ class DBHandler:
                 'strategy': varchar,
                 'is_paper': boolean,
                 'entry_order_id': varchar,
+                # ── V3.1 intelligence metadata ──
+                'signal_score': 'FLOAT',
+                'entry_reason': 'VARCHAR' if is_sqlite else 'VARCHAR(500)',
+                'market_regime': 'VARCHAR' if is_sqlite else 'VARCHAR(32)',
+                'signal_metadata': 'TEXT',
+                'original_stop_loss': 'FLOAT',
+                'fees': 'FLOAT',
             },
             'user_settings': {
                 'strategy_mode': varchar,
                 'paper_mode': boolean,
+                'health_status': 'VARCHAR(16)' if not is_sqlite else 'VARCHAR',
+                'safe_mode_reason': 'VARCHAR(128)' if not is_sqlite else 'VARCHAR',
             },
         }
 
@@ -168,7 +182,9 @@ class DBHandler:
             if not u: return None
             return {'id': u.id, 'email': u.email, 'name': u.name, 'role': u.role,
                     'status': u.status, 'created_at': u.created_at,
-                    'last_login': u.last_login}
+                    'last_login': u.last_login,
+                    'telegram_chat_id': u.telegram_chat_id,
+                    'telegram_username': u.telegram_username}
         finally:
             self.Session.remove()
 
@@ -183,6 +199,63 @@ class DBHandler:
             session.commit(); return True
         except Exception as e:
             session.rollback(); logger.error(f"set_password failed: {e}"); return False
+        finally:
+            self.Session.remove()
+
+    def generate_reset_token(self, user_id: int) -> str:
+        session = self.get_session()
+        try:
+            u = session.query(User).filter_by(id=user_id).first()
+            if not u: return None
+            token = secrets.token_urlsafe(32)
+            token_hash = hashlib.sha256(token.encode()).hexdigest()
+            u.reset_token = token_hash
+            u.reset_token_expires = datetime.now(timezone.utc) + timedelta(minutes=15)
+            session.commit()
+            return token
+        except Exception as e:
+            session.rollback(); logger.error(f"generate_reset_token failed: {e}"); return None
+        finally:
+            self.Session.remove()
+
+    def validate_reset_token(self, token: str):
+        if not token: return None
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        session = self.get_session()
+        try:
+            now = datetime.now(timezone.utc)
+            u = session.query(User).filter_by(reset_token=token_hash).first()
+            if not u or not u.reset_token_expires: return None
+            
+            exp = u.reset_token_expires
+            if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
+            if exp < now: return None
+            
+            return u.id
+        finally:
+            self.Session.remove()
+
+    def consume_reset_token(self, token: str, new_password: str) -> bool:
+        if not new_password or len(new_password) < 8 or not token:
+            return False
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        session = self.get_session()
+        try:
+            now = datetime.now(timezone.utc)
+            u = session.query(User).filter_by(reset_token=token_hash).first()
+            if not u or not u.reset_token_expires: return False
+            
+            exp = u.reset_token_expires
+            if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
+            if exp < now: return False
+            
+            u.password_hash = generate_password_hash(new_password)
+            u.reset_token = None
+            u.reset_token_expires = None
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback(); logger.error(f"consume_reset_token failed: {e}"); return False
         finally:
             self.Session.remove()
 
@@ -276,6 +349,8 @@ class DBHandler:
                     'daily_loss_limit_percent': s.daily_loss_limit_percent,
                     'pairs_json': s.pairs_json,
                     'strategy_mode': s.strategy_mode or '',
+                    'health_status': s.health_status or 'READY',
+                    'safe_mode_reason': s.safe_mode_reason,
                     'paper_mode': bool(s.paper_mode if s.paper_mode is not None else True)}
         finally:
             self.Session.remove()
@@ -284,7 +359,7 @@ class DBHandler:
         allowed = {'api_key_enc', 'api_secret_enc', 'api_verified', 'bot_enabled',
                    'risk_per_trade_percent', 'max_open_trades',
                    'daily_loss_limit_percent', 'pairs_json',
-                   'strategy_mode', 'paper_mode'}
+                   'strategy_mode', 'paper_mode', 'health_status', 'safe_mode_reason'}
         # Silently dropping a field here reports success for a write that never
         # happened — which is how a caller ends up believing paper mode is on
         # while the engine is still set to trade for real. Refuse instead.
@@ -303,6 +378,22 @@ class DBHandler:
             session.commit(); return True
         except Exception as e:
             session.rollback(); logger.error(f"update_user_settings failed: {e}"); return False
+        finally:
+            self.Session.remove()
+
+    def set_user_health_status(self, user_id: int, status: str, reason: str = None) -> bool:
+        session = self.get_session()
+        try:
+            s = session.query(UserSettings).filter_by(user_id=user_id).first()
+            if not s:
+                s = UserSettings(user_id=user_id)
+                session.add(s)
+            s.health_status = status
+            s.safe_mode_reason = reason
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback(); logger.error(f"set_user_health_status failed: {e}"); return False
         finally:
             self.Session.remove()
 
@@ -342,24 +433,48 @@ class DBHandler:
         try:
             now = datetime.now(timezone.utc)
             out = []
-            for u in session.query(User).order_by(User.created_at.desc()).all():
-                sub = session.query(Subscription).filter_by(user_id=u.id, status='active') \
-                             .order_by(Subscription.expires_at.desc()).first()
+            # 1. Fetch all users and their settings (1 query)
+            users = session.query(User, UserSettings).outerjoin(UserSettings, User.id == UserSettings.user_id).order_by(User.created_at.desc()).all()
+            
+            # 2. Fetch all active subscriptions and group by user_id (1 query)
+            active_subs = session.query(Subscription).filter_by(status='active').all()
+            subs_by_user = {}
+            for s in active_subs:
+                # If a user has multiple, keep the latest one
+                if s.user_id not in subs_by_user:
+                    subs_by_user[s.user_id] = s
+                else:
+                    curr = subs_by_user[s.user_id]
+                    if s.expires_at and curr.expires_at and s.expires_at > curr.expires_at:
+                        subs_by_user[s.user_id] = s
+            
+            # 3. Fetch all trade aggregates grouped by user and is_paper (1 query)
+            trade_aggs = session.query(
+                Trade.user_id,
+                func.coalesce(Trade.is_paper, False),
+                func.count(Trade.id),
+                func.coalesce(func.sum(Trade.pnl), 0)
+            ).filter(Trade.status == 'CLOSED').group_by(Trade.user_id, func.coalesce(Trade.is_paper, False)).all()
+            
+            stats = {}
+            for uid, is_paper, cnt, pnl in trade_aggs:
+                if uid not in stats:
+                    stats[uid] = {'live_c': 0, 'live_p': 0.0, 'paper_c': 0, 'paper_p': 0.0}
+                if is_paper:
+                    stats[uid]['paper_c'] = cnt
+                    stats[uid]['paper_p'] = pnl
+                else:
+                    stats[uid]['live_c'] = cnt
+                    stats[uid]['live_p'] = pnl
+
+            for u, st in users:
+                sub = subs_by_user.get(u.id)
                 exp = sub.expires_at if sub else None
                 if exp and exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
                 live = bool(exp and exp > now)
-                st = session.query(UserSettings).filter_by(user_id=u.id).first()
-                paper_mode = bool(st.paper_mode) if st else False
-
-                agg_live = session.execute(text(
-                    "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
-                    "WHERE user_id = :uid AND status='CLOSED' "
-                    "AND (is_paper = 0 OR is_paper IS NULL)"), {'uid': u.id}).fetchone()
-
-                agg_paper = session.execute(text(
-                    "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
-                    "WHERE user_id = :uid AND status='CLOSED' "
-                    "AND is_paper = 1"), {'uid': u.id}).fetchone()
+                paper_mode = bool(st.paper_mode if st.paper_mode is not None else True) if st else True
+                
+                u_stats = stats.get(u.id, {'live_c': 0, 'live_p': 0.0, 'paper_c': 0, 'paper_p': 0.0})
 
                 out.append({
                     'id': u.id, 'email': u.email, 'name': u.name, 'role': u.role,
@@ -370,9 +485,9 @@ class DBHandler:
                     'bot_enabled': bool(st.bot_enabled) if st else False,
                     'api_connected': bool(st and st.api_key_enc),
                     'paper_mode': paper_mode,
-                    'trades_live': agg_live[0] or 0, 'pnl_live': round(agg_live[1] or 0.0, 2),
-                    'trades_paper': agg_paper[0] or 0, 'pnl_paper': round(agg_paper[1] or 0.0, 2),
-                    'trades': agg_live[0] or 0, 'pnl': round(agg_live[1] or 0.0, 2),
+                    'trades_live': u_stats['live_c'], 'pnl_live': round(u_stats['live_p'], 2),
+                    'trades_paper': u_stats['paper_c'], 'pnl_paper': round(u_stats['paper_p'], 2),
+                    'trades': u_stats['live_c'], 'pnl': round(u_stats['live_p'], 2),
                 })
             return out
         finally:
@@ -469,7 +584,9 @@ class DBHandler:
             return {'ok': False, 'error': 'Enter a code.'}
         session = self.get_session()
         try:
-            c = session.query(Coupon).filter_by(code=code).first()
+            # Lock the coupon row for this transaction (on MySQL/Postgres) to
+            # prevent TOCTOU race conditions for both max_uses and per_user_limit.
+            c = session.query(Coupon).filter_by(code=code).with_for_update().first()
             if not c:
                 return {'ok': False, 'error': 'That code does not exist.'}
             if not c.active:
@@ -490,22 +607,13 @@ class DBHandler:
                 return {'ok': False,
                         'error': 'This code applies at checkout, which is not available yet.'}
 
-            # Capture plain values now — the ORM object is detached once the
-            # session closes below, and touching it afterwards raises.
+            # Increment used count safely since the row is locked.
+            c.used_count += 1
+            
+            # Capture plain values before the session closes
             days = int(c.value)
             plan = c.plan or 'monthly'
             coupon_id = c.id
-
-            # Claim a use atomically. The check above can be passed by two
-            # concurrent redemptions at once; this conditional update lets
-            # only one of them through when the last use is at stake.
-            claimed = session.execute(text(
-                "UPDATE coupons SET used_count = used_count + 1 "
-                "WHERE id = :id AND (max_uses = 0 OR used_count < max_uses)"),
-                {'id': coupon_id}).rowcount
-            if not claimed:
-                session.rollback()
-                return {'ok': False, 'error': 'That code has already been fully used.'}
 
             redemption = CouponRedemption(coupon_id=coupon_id, user_id=user_id,
                                           granted_days=days)
@@ -577,12 +685,16 @@ class DBHandler:
                     if s.plan == 'monthly': mrr += (s.amount or 0)
                     elif s.plan == 'yearly': mrr += (s.amount or 0) / 12.0
             running = session.query(UserSettings).filter_by(bot_enabled=True).count()
-            agg = session.execute(text(
+            agg_live = session.execute(text(
                 "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
                 "WHERE status='CLOSED' AND (is_paper = 0 OR is_paper IS NULL)")).fetchone()
+            agg_paper = session.execute(text(
+                "SELECT COUNT(*), COALESCE(SUM(pnl),0) FROM trades "
+                "WHERE status='CLOSED' AND is_paper = 1")).fetchone()
             return {'users': total, 'active_subs': active_subs, 'mrr': round(mrr, 2),
-                    'bots_running': running, 'trades': agg[0] or 0,
-                    'platform_pnl': round(agg[1] or 0.0, 2)}
+                    'bots_running': running, 'trades': agg_live[0] or 0,
+                    'platform_pnl': round(agg_live[1] or 0.0, 2),
+                    'paper_pnl': round(agg_paper[1] or 0.0, 2)}
         finally:
             self.Session.remove()
 
@@ -594,7 +706,7 @@ class DBHandler:
             else: bot_state.value = state
             session.commit()
         except Exception as e: session.rollback(); logger.error(f"Error setting bot state: {e}")
-        finally: self.Session.remove()
+        finally: session.remove()
 
     def get_bot_state(self) -> str:
         session = self.get_session()
@@ -609,7 +721,6 @@ class DBHandler:
     def issue_telegram_code(self, user_id: int) -> str:
         """One-time code the user sends to the bot so we can learn their chat id.
         Telegram will not reveal a chat until the user speaks to the bot first."""
-        import secrets
         code = 'SD-' + secrets.token_hex(3).upper()
         session = self.get_session()
         try:
@@ -712,6 +823,10 @@ class DBHandler:
     def log_trade(self, trade_data: dict) -> dict:
         session = self.get_session()
         try:
+            # V3.1: cap entry_reason at the DB column width
+            _reason = trade_data.get('entry_reason')
+            if _reason:
+                _reason = str(_reason)[:500] or None
             trade = Trade(
                 user_id=trade_data.get('user_id'),
                 pair=trade_data['pair'], side=trade_data['side'], amount=trade_data['amount'],
@@ -722,7 +837,13 @@ class DBHandler:
                 zone_key=trade_data.get('zone_key'),
                 status='OPEN',
                 strategy=trade_data.get('strategy', 'mean_reversion'),
-                is_paper=bool(trade_data.get('is_paper', False))
+                is_paper=bool(trade_data.get('is_paper', False)),
+                # V3.1 intelligence metadata
+                signal_score=trade_data.get('signal_score'),
+                entry_reason=_reason,
+                market_regime=trade_data.get('market_regime'),
+                signal_metadata=trade_data.get('signal_metadata'),
+                original_stop_loss=trade_data.get('stop_loss'),  # snapshot before trailing
             )
             session.add(trade)
             session.commit()
@@ -732,12 +853,15 @@ class DBHandler:
                 'entry_price': trade.entry_price, 'stop_loss': trade.stop_loss, 'take_profit': trade.take_profit,
                 'stop_order_id': trade.stop_order_id, 'status': trade.status,
                 'strategy': trade.strategy, 'is_paper': bool(trade.is_paper),
-                'entry_time': trade.entry_time.isoformat()
+                'entry_time': trade.entry_time.isoformat(),
+                'signal_score': trade.signal_score,
+                'entry_reason': trade.entry_reason,
+                'market_regime': trade.market_regime,
             }
         except Exception as e: session.rollback(); logger.error(f"Error logging trade: {e}"); return None
         finally: self.Session.remove()
 
-    def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None) -> dict:
+    def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None, fees: float = None) -> dict:
         session = self.get_session()
         try:
             trade = session.query(Trade).filter_by(id=trade_id).first()
@@ -747,11 +871,16 @@ class DBHandler:
             trade.status = 'CLOSED'
             trade.exit_reason = reason
             trade.exit_time = datetime.now(timezone.utc)
-            session.commit()
+            if fees is not None:
+                trade.fees = fees
 
             # DailyStats is the platform's real-money ledger. A paper close
             # must never touch it: paper runs are sized off a notional stake,
             # so their PnL would dwarf and misreport the real accounts.
+            #
+            # Both operations are committed together — the old code had two
+            # separate commits, so a DailyStats failure left a closed trade
+            # without a matching aggregate row and vice versa.
             if not trade.is_paper:
                 today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
                 stats = session.query(DailyStats).filter_by(date=today).first()
@@ -763,7 +892,8 @@ class DBHandler:
                 if pnl > 0: stats.winning_trades += 1
                 elif pnl < 0: stats.losing_trades += 1
                 stats.daily_pnl += pnl
-                session.commit()
+
+            session.commit()
 
             # The alert card needs the original stop (for R), both timestamps
             # (for how long it was held) and the track flags (real vs paper,
@@ -841,6 +971,10 @@ class DBHandler:
         """
         session = self.get_session()
         try:
+            # V3.1: cap entry_reason at the DB column width
+            _reason = data.get('entry_reason')
+            if _reason:
+                _reason = str(_reason)[:500] or None
             t = Trade(user_id=data.get('user_id'), pair=data['pair'],
                       side=data['side'], amount=data['amount'],
                       entry_price=data['entry_price'],
@@ -850,7 +984,14 @@ class DBHandler:
                       zone_key=data.get('zone_key'),
                       strategy=data.get('strategy', 'mean_reversion'),
                       is_paper=bool(data.get('is_paper', False)),
-                      status='PENDING')
+                      status='PENDING',
+                      # V3.1 intelligence metadata
+                      signal_score=data.get('signal_score'),
+                      entry_reason=_reason,
+                      market_regime=data.get('market_regime'),
+                      signal_metadata=data.get('signal_metadata'),
+                      original_stop_loss=data.get('stop_loss'),
+                      )
             session.add(t)
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
@@ -892,6 +1033,31 @@ class DBHandler:
         except Exception as e:
             session.rollback(); logger.error(f"set_entry_order_id failed: {e}")
             return False
+        finally:
+            self.Session.remove()
+
+    def update_open_amount(self, trade_id: int, new_amount: float):
+        session = self.get_session()
+        try:
+            t = session.query(Trade).filter_by(id=trade_id).first()
+            if t and t.status == 'OPEN':
+                t.amount = float(new_amount)
+                session.commit()
+        except Exception as e:
+            session.rollback(); logger.error(f"update_open_amount failed: {e}")
+        finally:
+            self.Session.remove()
+
+    def clear_bracket_ids(self, trade_id: int, clear_sl: bool, clear_tp: bool):
+        session = self.get_session()
+        try:
+            t = session.query(Trade).filter_by(id=trade_id).first()
+            if t:
+                if clear_sl: t.stop_order_id = None
+                if clear_tp: t.tp_order_id = None
+                session.commit()
+        except Exception as e:
+            session.rollback(); logger.error(f"clear_bracket_ids failed: {e}")
         finally:
             self.Session.remove()
 
@@ -1013,7 +1179,7 @@ class DBHandler:
                 "SELECT COALESCE(SUM(pnl),0) FROM trades "
                 "WHERE status='CLOSED' AND pnl IS NOT NULL AND user_id = :uid "
                 f"{REAL_ONLY} "
-                "AND substr(exit_time,1,10) = :d"), {'uid': user_id, 'd': today}).fetchone()
+                f"AND {self._date_trunc_sql('exit_time')} = :d"), {'uid': user_id, 'd': today}).fetchone()
             return float(row[0] or 0.0)
         finally: self.Session.remove()
 
@@ -1035,7 +1201,7 @@ class DBHandler:
                 WHERE user_id = :uid AND status = 'CLOSED' AND pnl IS NOT NULL
                   AND COALESCE(strategy, 'mean_reversion') = :st
                   AND COALESCE(is_paper, 0) = :paper
-                  AND substr(exit_time, 1, 10) = :d
+                  AND {self._date_trunc_sql('exit_time')} = :d
             """), {'uid': user_id, 'st': strategy, 'paper': 1 if paper else 0,
                    'd': day}).fetchall()
 
@@ -1181,7 +1347,7 @@ class DBHandler:
             params = {'uid': user_id} if user_id is not None else {}
             query = text(f'''
                 SELECT
-                    substr(exit_time, 1, 10) as date,
+                    {self._date_trunc_sql('exit_time')} as date,
                     COUNT(*) as total_trades,
                     SUM(CASE WHEN pnl > 0 THEN 1 ELSE 0 END) as wins,
                     SUM(CASE WHEN pnl <= 0 THEN 1 ELSE 0 END) as losses,
@@ -1221,6 +1387,12 @@ class DBHandler:
             return daily_reports
         finally:
             self.Session.remove()
+
+    def _date_trunc_sql(self, column):
+        """Truncate a DATETIME column to YYYY-MM-DD in the current dialect."""
+        if self.engine.url.drivername.startswith('sqlite'):
+            return f"substr({column}, 1, 10)"
+        return f"DATE_FORMAT({column}, '%Y-%m-%d')"
 
     def _duration_minutes_sql(self):
         """Average trade duration, in the dialect actually in use.
@@ -1270,13 +1442,12 @@ class DBHandler:
                 SELECT SUM(pnl) as daily_pnl
                 FROM trades
                 WHERE status = 'CLOSED' AND pnl IS NOT NULL AND exit_time IS NOT NULL {scope}
-                GROUP BY substr(exit_time, 1, 10)
+                GROUP BY {self._date_trunc_sql('exit_time')}
             ''')
             daily_pnls = [r[0] for r in session.execute(daily_query, params).fetchall() if r[0] is not None]
             
             consistency_metric = "insufficient data yet"
             if len(daily_pnls) >= 7:
-                import statistics
                 mean_pnl = sum(daily_pnls) / len(daily_pnls)
                 try:
                     std_dev = statistics.stdev(daily_pnls)
@@ -1352,3 +1523,62 @@ class DBHandler:
             return [{'pair': r[0], 'total_pnl': round(r[1], 2), 'trades': r[2]} for r in result]
         finally:
             self.Session.remove()
+
+    def create_shadow_signal(self, data: dict):
+        """
+        Creates a new ShadowSignal if the signal_key doesn't already exist.
+        Returns the ShadowSignal object or None on error/duplicate.
+        """
+        session = self.get_session()
+        try:
+            from sqlalchemy.exc import IntegrityError
+            shadow = ShadowSignal(**data)
+            session.add(shadow)
+            session.commit()
+            session.refresh(shadow)
+            session.expunge(shadow)
+            return shadow
+        except IntegrityError:
+            session.rollback()
+            # Already exists for this cycle, perfectly fine to ignore
+            return None
+        except Exception as e:
+            session.rollback()
+            logger.error(f"Failed to create shadow signal: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
+    def get_observing_shadows(self):
+        """Returns all shadow signals that are actively observing an outcome."""
+        session = self.get_session()
+        try:
+            shadows = session.query(ShadowSignal).filter(
+                ShadowSignal.status.in_(['OBSERVING_ENTRY', 'OBSERVING_EXIT'])
+            ).all()
+            session.expunge_all()
+            return shadows
+        finally:
+            self.Session.remove()
+
+    def update_shadow_signal(self, shadow_id: int, update_data: dict):
+        """Updates a shadow signal with counterfactual observations."""
+        session = self.get_session()
+        try:
+            shadow = session.query(ShadowSignal).filter(ShadowSignal.id == shadow_id).first()
+            if not shadow:
+                return False
+            
+            for key, value in update_data.items():
+                setattr(shadow, key, value)
+                
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback()
+            logger.error(f"Failed to update shadow signal {shadow_id}: {e}")
+            return False
+        finally:
+            self.Session.remove()
+
+

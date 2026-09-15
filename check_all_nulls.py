@@ -15,3 +15,4 @@ else:
         print(f"User {r[0]} | Strategy: {r[1]} | Paper Mode: {r[2]}")
 
 session.close()
+

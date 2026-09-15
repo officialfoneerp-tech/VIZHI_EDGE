@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /api-guide.html
+Allow: /support.html
+Allow: /updates.html
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /reports
+Disallow: /bot
+Disallow: /api/
+
+Sitemap: https://bot.blackmonster.xyz/sitemap.xml
+Sitemap: https://bot.blackmonster.xyz/sitemap.xml
+

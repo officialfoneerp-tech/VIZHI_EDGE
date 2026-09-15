@@ -3,125 +3,96 @@
 {% set active_page = "reports" %}
 {% set show_controls = False %}
 
-{% block title %}Reports -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Reports — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
 
-{% block page_class %}page-reports{% endblock %}
+{% block page_class %}space-y-4 pb-24{% endblock %}
 
 {% block extra_head %}
-  <style>
-    .reports-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-    .chart-container {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .chart-container h3 {
-      margin-top: 0;
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 15px;
-    }
-    .report-modal {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.8);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-    }
-    .report-modal-content {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 26px;
-      width: 500px;
-      max-width: 90%;
-      max-height: 86vh;
-      overflow-y: auto;
-    }
-    .report-modal-content h2 { margin-top: 0; }
-    .report-stat {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .report-stat:last-child { border-bottom: none; }
-  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 {% endblock %}
 
 {% block content %}
 
-    <div class="page-head">
+    <div class="mb-4 flex items-center justify-between">
       <div>
-        <div class="page-kicker">Performance</div>
-        <h2>Reports</h2>
+        <span class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">Performance</span>
+        <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">Reports</h2>
       </div>
+      <button class="px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold hover:bg-blue-500/20 transition-colors" onclick="generateFullReport()">Full Report</button>
     </div>
 
-    <!-- Charts -->
-    <div class="reports-grid">
-      <div class="chart-container">
-        <h3>Cumulative P&L Over Time</h3>
-        <canvas id="pnlChart"></canvas>
-      </div>
-      <div class="chart-container">
-        <h3>Daily Win Rate (%)</h3>
-        <canvas id="winRateChart"></canvas>
-      </div>
-    </div>
+    <!-- Charts Grid -->
+    <div class="space-y-4">
+      
+      <!-- Card 1: Cumulative P&L -->
+      <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 flex flex-col shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase">CUMULATIVE P&amp;L</h3>
+        </div>
+        <div class="w-full h-44 relative mt-1">
+          <canvas id="pnlChart"></canvas>
+        </div>
+      </section>
 
-    <div class="reports-grid">
-      <div class="chart-container" style="grid-column: 1 / -1;">
-        <h3>Net Profit by Pair</h3>
-        <canvas id="pairChart" style="max-height: 300px;"></canvas>
-      </div>
+      <!-- Card 2: Daily Win Rate -->
+      <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 flex flex-col shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase">DAILY WIN RATE (%)</h3>
+        </div>
+        <div class="w-full h-44 relative mt-1">
+          <canvas id="winRateChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Card 3: Net Profit by Pair -->
+      <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 flex flex-col shadow-lg">
+        <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">NET PROFIT BY PAIR</h3>
+        <div class="w-full h-44 relative mt-1">
+          <canvas id="pairChart"></canvas>
+        </div>
+      </section>
+
     </div>
 
     <!-- Daily Breakdown Table -->
-    <div class="card table-card">
-      <div class="card-label">Daily Performance Breakdown (UTC)</div>
-      <div class="table-container">
-        <table>
+    <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 shadow-lg mt-4">
+      <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">DAILY BREAKDOWN (UTC)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Daily P&L</th>
-              <th>Trades</th>
-              <th>Wins</th>
-              <th>Losses</th>
-              <th>Win Rate</th>
-              <th>Best Trade</th>
-              <th>Worst Trade</th>
+            <tr class="text-[10px] text-[#547596] uppercase border-b border-[#142e4c]">
+              <th class="text-left py-2 pr-2">Date</th>
+              <th class="text-right py-2 px-2">Daily P&amp;L</th>
+              <th class="text-center py-2 px-2">Trades</th>
+              <th class="text-center py-2 px-2">W / L</th>
+              <th class="text-right py-2 px-2">Win Rate</th>
+              <th class="text-right py-2 pl-2">Best / Worst</th>
             </tr>
           </thead>
-          <tbody id="dailyTableBody">
+          <tbody id="dailyTableBody" class="divide-y divide-[#10253d]">
             <!-- Populated by JS -->
           </tbody>
         </table>
       </div>
+    </section>
+
+    <!-- Full Report Modal -->
+    <div id="fullReportModal" class="fixed inset-0 bg-black/80 backdrop-glass z-[1000] items-center justify-center hidden" style="display: none;">
+      <div class="bg-[#081729] border border-[#142842] rounded-2xl p-6 w-[90%] max-w-[500px] shadow-2xl relative">
+        <h2 class="text-lg font-display font-semibold text-white mb-4">Lifetime Report</h2>
+        <div id="fullReportContent" class="space-y-3 text-sm font-mono text-slate-300">Loading...</div>
+        <button class="mt-6 w-full py-2.5 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-300 font-semibold hover:bg-[#122842] transition-colors" onclick="document.getElementById('fullReportModal').style.display='none'">Close</button>
+      </div>
     </div>
 
-  <!-- Full Report Modal -->
-  <div class="report-modal" id="fullReportModal">
-    <div class="report-modal-content">
-      <h2>Full Lifetime Report</h2>
-      <div id="fullReportContent">Loading...</div>
-      <button class="btn btn-ghost" style="margin-top:20px; width:100%;" onclick="document.getElementById('fullReportModal').style.display='none'">Close</button>
-    </div>
-  </div>
+{% endblock %}
 
+{% block scripts %}
   <script>
-    Chart.defaults.color = '#8b949e';
-    Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
-    Chart.defaults.font.family = '"Inter", sans-serif';
+    // Initialize Chart.js defaults to match Tailwind dark theme
+    Chart.defaults.color = '#94a3b8'; // text-slate-400
+    Chart.defaults.borderColor = '#1e293b'; // border-slate-800
+    Chart.defaults.font.family = '"JetBrains Mono", monospace';
 
     async function loadReports() {
       try {
@@ -150,16 +121,18 @@
 
         for (let day of dailyData) {
           const tr = document.createElement('tr');
-          const pnlColor = day.daily_pnl >= 0 ? '#00ff88' : '#ff4444';
+          const pnlColor = day.daily_pnl >= 0 ? 'text-trade-profit' : 'text-rose-400';
+          const pnlSign = day.daily_pnl >= 0 ? '+$' : '-$';
+          const bestSign = day.best_trade >= 0 ? '+$' : '-$';
+          const worstSign = day.worst_trade >= 0 ? '+$' : '-$';
+
           tr.innerHTML = `
-            <td><b>${day.date}</b></td>
-            <td data-label="Daily P&L" style="color:${pnlColor}; font-weight:600;">$${day.daily_pnl}</td>
-            <td data-label="Trades">${day.total_trades}</td>
-            <td data-label="Wins" style="color:var(--profit)">${day.wins}</td>
-            <td data-label="Losses" style="color:var(--loss)">${day.losses}</td>
-            <td data-label="Win rate">${day.win_rate}%</td>
-            <td data-label="Best trade" style="color:var(--profit)">$${day.best_trade}</td>
-            <td data-label="Worst trade" style="color:var(--loss)">$${day.worst_trade}</td>
+            <td class="py-2.5 pr-2 font-semibold text-slate-300">${day.date}</td>
+            <td class="py-2.5 px-2 text-right font-bold ${pnlColor}">${pnlSign}${Math.abs(day.daily_pnl).toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-center text-slate-300">${day.total_trades}</td>
+            <td class="py-2.5 px-2 text-center text-slate-400"><span class="text-trade-profit">${day.wins}</span> / <span class="text-rose-400">${day.losses}</span></td>
+            <td class="py-2.5 px-2 text-right text-slate-300">${day.win_rate}%</td>
+            <td class="py-2.5 pl-2 text-right"><span class="text-trade-profit">${bestSign}${Math.abs(day.best_trade).toFixed(2)}</span> / <span class="text-rose-400">${worstSign}${Math.abs(day.worst_trade).toFixed(2)}</span></td>
           `;
           tbody.appendChild(tr);
         }
@@ -172,12 +145,16 @@
             datasets: [{
               label: 'Cumulative P&L',
               data: cumulativePnls,
-              borderColor: '#00ff88',
-              backgroundColor: 'rgba(0, 255, 136, 0.1)',
+              borderColor: '#10b981', // emerald-500
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
               fill: true,
-              tension: 0.4
+              tension: 0.4,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointBackgroundColor: '#10b981'
             }]
-          }
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
 
         // Render Win Rate Chart
@@ -188,9 +165,11 @@
             datasets: [{
               label: 'Win Rate %',
               data: winRates,
-              backgroundColor: '#58a6ff'
+              backgroundColor: '#3b82f6', // blue-500
+              borderRadius: 4
             }]
-          }
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
 
         // Load Pair Breakdown
@@ -199,7 +178,7 @@
 
         const pairs = pairData.map(p => p.pair);
         const pairPnls = pairData.map(p => p.total_pnl);
-        const pairColors = pairPnls.map(p => p >= 0 ? '#00ff88' : '#ff4444');
+        const pairColors = pairPnls.map(p => p >= 0 ? '#10b981' : '#f43f5e'); // emerald/rose
 
         new Chart(document.getElementById('pairChart'), {
           type: 'bar',
@@ -208,10 +187,16 @@
             datasets: [{
               label: 'Net P&L',
               data: pairPnls,
-              backgroundColor: pairColors
+              backgroundColor: pairColors,
+              borderRadius: 4
             }]
           },
-          options: { indexAxis: 'y' }
+          options: { 
+            responsive: true, 
+            maintainAspectRatio: false, 
+            indexAxis: 'y', 
+            plugins: { legend: { display: false } }
+          }
         });
 
       } catch (err) {
@@ -228,17 +213,20 @@
       try {
         const res = await fetch('/api/full_report');
         const data = await res.json();
+        
+        const pnlColor = data.total_pnl >= 0 ? 'text-trade-profit' : 'text-rose-400';
+        const pnlSign = data.total_pnl >= 0 ? '+$' : '-$';
 
         content.innerHTML = `
-          <div class="report-stat"><span>Total Trades</span> <strong>${data.total_trades}</strong></div>
-          <div class="report-stat"><span>Overall Win Rate</span> <strong>${data.win_rate}%</strong></div>
-          <div class="report-stat"><span>Total Net P&L</span> <strong style="color:${data.total_pnl >= 0 ? '#00ff88' : '#ff4444'}">$${data.total_pnl}</strong></div>
-          <div class="report-stat"><span>Largest Win</span> <strong style="color:#00ff88">$${data.largest_win}</strong></div>
-          <div class="report-stat"><span>Largest Loss</span> <strong style="color:#ff4444">$${data.largest_loss}</strong></div>
-          <div class="report-stat"><span>Average Win</span> <strong style="color:#00ff88">$${data.avg_win}</strong></div>
-          <div class="report-stat"><span>Average Loss</span> <strong style="color:#ff4444">$${data.avg_loss}</strong></div>
-          <div class="report-stat"><span>Average Trade Duration</span> <strong>${data.avg_duration_minutes} mins</strong></div>
-          <div class="report-stat"><span>Consistency (Sharpe-like)</span> <strong>${data.consistency_metric}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Total Trades</span> <strong class="text-white">${data.total_trades}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Overall Win Rate</span> <strong class="text-white">${data.win_rate}%</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Total Net P&L</span> <strong class="${pnlColor}">${pnlSign}${Math.abs(data.total_pnl).toFixed(2)}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Largest Win</span> <strong class="text-trade-profit">+$${Math.abs(data.largest_win).toFixed(2)}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Largest Loss</span> <strong class="text-rose-400">-$${Math.abs(data.largest_loss).toFixed(2)}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Average Win</span> <strong class="text-trade-profit">+$${Math.abs(data.avg_win).toFixed(2)}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Average Loss</span> <strong class="text-rose-400">-$${Math.abs(data.avg_loss).toFixed(2)}</strong></div>
+          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Average Trade Duration</span> <strong class="text-white">${data.avg_duration_minutes} mins</strong></div>
+          <div class="flex justify-between py-2"><span>Consistency (Sharpe-like)</span> <strong class="text-blue-400">${data.consistency_metric}</strong></div>
         `;
       } catch (e) {
         content.innerHTML = 'Error loading report.';
@@ -248,3 +236,4 @@
     window.onload = loadReports;
   </script>
 {% endblock %}
+

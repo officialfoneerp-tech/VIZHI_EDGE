@@ -1,0 +1,232 @@
+/* VIZHI EDGE — Tailwind source
+   Build: npx tailwindcss -i ./src/tailwind.css -o ./dashboard/static/style-tw.css --minify
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Custom base layer — overrides Tailwind's preflight where the
+   app needs something specific that preflight doesn't set.
+   ============================================================ */
+@layer base {
+  html, body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #051424;
+    color: #d4e4fa;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  /* Safe-area helpers for iOS notch / home indicator */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+  /* Hide scrollbars globally for the app feel */
+  ::-webkit-scrollbar { display: none; }
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Selection highlight in brand color */
+  ::selection {
+    background-color: rgba(6, 182, 212, 0.3);
+  }
+}
+
+/* ============================================================
+   Custom animation keyframes
+   ============================================================ */
+@keyframes marquee {
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70%  { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@keyframes ptr-spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   Custom component classes (used across templates)
+   ============================================================ */
+@layer components {
+  /* Ticker marquee strip */
+  .animate-marquee {
+    display: flex;
+    width: 200%;
+    animation: marquee 24s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Radar pulse on the connection indicator */
+  .radar-pulse {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  }
+
+  /* Neon text / border glow effects */
+  .neon-text-glow {
+    text-shadow: 0 0 20px rgba(16, 185, 129, 0.45);
+  }
+  .neon-border-glow {
+    box-shadow: 0 0 15px -3px rgba(37, 99, 235, 0.25),
+                inset 0 0 10px rgba(0, 242, 254, 0.05);
+  }
+
+  /* Glassmorphism backdrop for drawer overlay */
+  .backdrop-glass {
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  /* No-scrollbar utility */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ---- Bottom Sheet (Phase 4.1 — preserved from prior sprint) ---- */
+  .bottom-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .bottom-sheet-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .bottom-sheet {
+    width: 100%;
+    max-width: 500px;
+    background: #111827;
+    border-radius: 20px;
+    margin: 0 8px 16px 8px;
+    padding: 12px 16px 24px;
+    transform: translateY(120%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    max-height: 85vh;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .bottom-sheet-overlay.active .bottom-sheet {
+    transform: translateY(0);
+  }
+  .bs-handle {
+    width: 36px;
+    height: 4px;
+    background: #374151;
+    border-radius: 2px;
+    margin: 8px auto 20px;
+  }
+  .bs-header {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 0 8px 16px;
+  }
+  .bs-content { padding: 0 8px; }
+
+  /* ---- Pull to refresh (Phase 4.2 — preserved) ---- */
+  #ptr-indicator {
+    position: fixed;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.5);
+    background: #1F2937;
+    border: 1px solid #374151;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    color: #F9FAFB;
+    pointer-events: none;
+  }
+  #ptr-indicator.pulling { transition: none; }
+  #ptr-indicator.refreshing {
+    transform: translateX(-50%) translateY(70px) scale(1);
+    opacity: 1;
+  }
+  #ptr-indicator.refreshing .ptr-icon {
+    animation: ptr-spin 1s linear infinite;
+  }
+
+  /* ---- Auth page error alerts ---- */
+  .auth-error {
+    background: rgba(255,180,171,0.1);
+    border: 1px solid #ffb4ab;
+    color: #ffb4ab;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  /* ---- Dashboard progress bars (preserved from index.html) ---- */
+  .pbar {
+    position: relative; height: 26px; min-width: 170px; border-radius: 6px;
+    background: #1F2937; border: 1px solid #374151; overflow: hidden;
+  }
+  .pbar-loss { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,92,110,.16); }
+  .pbar-gain { position: absolute; top: 0; bottom: 0; background: rgba(47,217,137,.16); }
+  .pbar-entry { position: absolute; top: 0; bottom: 0; width: 1px; background: #4B5563; }
+  .pbar-now {
+    position: absolute; top: 2px; bottom: 2px; width: 3px; border-radius: 2px;
+    background: #F9FAFB; box-shadow: 0 0 0 2px #111827;
+  }
+  .pbar-now.pos { background: #10B981; }
+  .pbar-now.neg { background: #EF4444; }
+  .pbar-ends {
+    display: flex; justify-content: space-between; margin-top: 3px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4B5563;
+  }
+  .pend-note { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+
+  /* Trade history row tinting */
+  tr.win  { box-shadow: inset 3px 0 0 #10B981; }
+  tr.loss { box-shadow: inset 3px 0 0 #EF4444; }
+  tr.win:hover  { background: rgba(47,217,137,.05); }
+  tr.loss:hover { background: rgba(255,92,110,.05); }
+}
+
+/* ============================================================
+   Reduced motion + touch-device overrides
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+  .radar-pulse { animation: none; box-shadow: none; }
+  .bottom-sheet { transition: none !important; }
+  #ptr-indicator.refreshing .ptr-icon { animation: none; }
+}

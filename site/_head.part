@@ -3,16 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>__TITLE__ — Signal Deck</title>
+<title>__TITLE__ | VIZHI EDGE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="__ROOT__style.css">
+
+<meta name="description" content="VIZHI EDGE is an AI-powered trading intelligence platform offering advanced market analysis, automated strategies, real-time insights, and smarter trading tools.">
+<link rel="canonical" href="https://bot.blackmonster.xyz/__CANONICAL__">
+<meta property="og:title" content="__TITLE__ | VIZHI EDGE">
+<meta property="og:description" content="AI-powered trading intelligence with advanced market analysis, automated strategies, and real-time insights.">
+<meta property="og:url" content="https://bot.blackmonster.xyz/__CANONICAL__">
+<meta property="og:image" content="https://bot.blackmonster.xyz/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot.blackmonster.xyz/twitter-image.jpg">
+<link rel="icon" href="__ROOT__favicon.ico" sizes="any">
+<link rel="icon" href="__ROOT__favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="__ROOT__apple-touch-icon.png">
+<link rel="manifest" href="__ROOT__manifest.json">
+<meta name="google-site-verification" content="<!-- Google Search Console verification code goes here -->">
 </head>
 <body>
 <header>
   <div class="wrap nav">
-    <a href="__ROOT__" class="brand"><span class="brand-mark">SD</span> Signal Deck</a>
+    <a href="/" class="brand"><img src="__ROOT__logo-horizontal.png" alt="VIZHI EDGE" class="h-8 w-auto object-contain bg-transparent border-none shadow-none rounded-none"></a>
     <nav class="nav-menu" id="navMenu">
       <a href="__ROOT__#how">How it works</a>
       <a href="__ROOT__#pricing">Pricing</a>
@@ -27,3 +41,4 @@
     </div>
   </div>
 </header>
+

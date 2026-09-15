@@ -44,3 +44,4 @@ def refactor_file(filepath):
 
 for filename in ['index.html', 'mybot.html', 'reports.html', 'settings.html', 'billing.html', 'admin.html', 'lab.html', 'welcome.html']:
     refactor_file(os.path.join('dashboard', 'templates', filename))
+

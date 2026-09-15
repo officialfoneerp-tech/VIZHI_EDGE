@@ -25,3 +25,4 @@ if u1 and u1['api_connected']:
             print(f"Failed to fetch positions: {e}")
     else:
         print("Failed to init exchange handler.")
+

@@ -35,3 +35,4 @@ text = re.sub(r'<td data-label="P&amp;L" class="mono.*?</td>', pnl_replacement, 
 
 with open('./dashboard/templates/admin.html', 'w', encoding='utf-8') as f:
     f.write(text)
+

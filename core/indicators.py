@@ -60,3 +60,4 @@ class Indicators:
         df['macd_histogram'] = macd_indicator.macd_diff()
 
         return df
+

@@ -549,3 +549,4 @@ def alert(message, level='warning'):
     """Operational alerts — untracked position, engine problem, kill switch."""
     marks = {'warning': '⚠️', 'critical': '🚨', 'info': 'ℹ️', 'ok': '✅'}
     return f"{marks.get(level, '⚠️')}  <b>{esc(message)}</b>\n<i>{stamp()}</i>"
+

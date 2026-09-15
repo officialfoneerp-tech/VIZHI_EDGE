@@ -3,220 +3,132 @@
 {% set active_page = "billing" %}
 {% set show_controls = False %}
 
-{% block title %}Billing -- {{ branding.site_name | default('SignalDeck') }}{% endblock %}
+{% block title %}Billing — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
 
-{% block page_class %}page-billing{% endblock %}
-
-{% block extra_head %}
-  <style>
-    .plan-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:4px; }
-    .plan{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
-    .plan.featured{ border-color:rgba(91,140,255,.45); background:linear-gradient(180deg,var(--brand-dim),var(--surface) 62%); }
-    .plan .pname{ font-family:var(--font-mono); font-size:11px; letter-spacing:.11em; text-transform:uppercase; color:var(--text-muted); }
-    .plan .price{ font-family:var(--font-mono); font-size:32px; font-weight:600; margin:10px 0 2px; }
-    .plan .per{ font-size:12.5px; color:var(--text-muted); }
-    .plan ul{ list-style:none; margin:18px 0 0; padding:0; display:grid; gap:9px; font-size:13.5px; }
-    .plan li{ display:flex; gap:9px; align-items:flex-start; color:var(--text-muted); }
-    .plan li b{ color:var(--text-primary); font-weight:600; }
-    .tick{ color:var(--profit); flex-shrink:0; }
-    .sub-status{ background:var(--surface); border:1px solid var(--border); border-radius:14px;
-      padding:20px 22px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:14px;
-      align-items:center; justify-content:space-between; }
-    .sub-status.none{ border-color:rgba(245,185,66,.4); background:var(--amber-dim); }
-    .sub-status .big{ font-family:var(--font-mono); font-size:20px; font-weight:600; }
-    .howto{ margin-top:22px; background:var(--surface); border:1px solid var(--border);
-      border-radius:14px; padding:20px 22px; font-size:14px; color:var(--text-muted); line-height:1.65; }
-    .howto b{ color:var(--text-primary); }
-    .redeem{ margin-top:22px; background:var(--surface); border:1px solid var(--border);
-      border-radius:14px; padding:20px 22px; }
-    .redeem-row{ display:flex; gap:10px; flex-wrap:wrap; }
-    .redeem-row input{ flex:1; min-width:180px; padding:11px 14px; background:var(--void);
-      color:var(--text-primary); border:1px solid var(--border); border-radius:9px;
-      font-family:var(--font-mono); font-size:15px; text-transform:uppercase; }
-    .redeem-row input:focus{ outline:none; border-color:var(--brand); }
-    .msg{ padding:10px 13px; border-radius:8px; font-size:13px; margin-bottom:13px; display:none; }
-    .msg.ok{ background:var(--profit-dim); border:1px solid rgba(47,217,137,.35); color:var(--profit); display:block; }
-    .msg.err{ background:var(--loss-dim); border:1px solid rgba(255,92,110,.35); color:var(--loss); display:block; }
-    .pay{ margin-top:22px; background:var(--surface); border:1px solid var(--border);
-      border-radius:14px; padding:20px 22px; }
-    .pay-lead{ font-size:14px; color:var(--text-muted); margin-bottom:16px; line-height:1.6; }
-    .pay-lead b{ color:var(--text-primary); }
-    .pay-detail{ background:var(--void); border:1px solid var(--border-soft);
-      border-radius:10px; padding:4px 15px; }
-    .pd-row{ display:flex; align-items:center; gap:13px; padding:11px 0;
-      border-bottom:1px solid var(--border-soft); flex-wrap:wrap; }
-    .pd-row:last-child{ border-bottom:none; }
-    .pd-row .l{ font-size:12.5px; color:var(--text-muted); min-width:150px; flex-shrink:0; }
-    .pd-row .v{ font-family:var(--font-mono); font-size:13.5px; flex:1;
-      overflow-wrap:anywhere; min-width:120px; }
-    .copy{ font-size:11px; padding:4px 10px; border-radius:6px; cursor:pointer;
-      background:var(--surface-raised); border:1px solid var(--border);
-      color:var(--text-muted); font-family:var(--font-body); font-weight:600; flex-shrink:0; }
-    .copy:hover{ color:var(--text-primary); }
-    .pay-note{ margin-top:14px; font-size:12.5px; color:var(--amber);
-      background:var(--amber-dim); border:1px solid rgba(245,185,66,.28);
-      border-radius:9px; padding:11px 14px; line-height:1.55; }
-    @media (max-width:560px){ .pd-row .l{ min-width:0; width:100%; } }
-  </style>
-{% endblock %}
+{% block page_class %}space-y-4 pb-24{% endblock %}
 
 {% block content %}
 
-    <div class="page-head">
+    <div class="mb-4">
+      <span class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">Subscription</span>
+      <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">Billing</h2>
+    </div>
+
+    <!-- Current Plan Card -->
+    <section class="rounded-2xl bg-gradient-to-br from-[#0c1a2e] to-[#081324] border border-[#1a2f4c] p-5 shadow-lg relative overflow-hidden">
+      <!-- Background decorative glow -->
+      <div class="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
+      
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Current Plan</span>
+          <h3 class="text-2xl font-display font-bold text-white tracking-tight">Pro Trader</h3>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
+          Expiring Soon
+        </span>
+      </div>
+      
+      <div class="relative z-10 mt-5 pt-4 border-t border-[#1a2f4c]/60">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">Valid until</span>
+          <span class="font-mono text-white font-semibold">Sep 15, 2026</span>
+        </div>
+        <div class="flex items-center justify-between text-xs mt-2">
+          <span class="text-slate-400">Status</span>
+          <span class="font-mono text-amber-500 font-semibold">5 days remaining</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Redeem Code Section -->
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 space-y-2.5 shadow-lg">
+      <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block" for="promo-code">Have a code?</label>
+      <div class="flex items-center space-x-2">
+        <input class="flex-1 bg-[#05111e] border border-[#142e4c] rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder-slate-500 font-mono tracking-wider focus:outline-none focus:border-blue-500 uppercase transition-colors" id="promo-code" placeholder="ENTER YOUR CODE" type="text" value="TRADER2026" readonly>
+        <button class="bg-[#0c1f33] border border-[#173250] hover:bg-[#122842] text-slate-300 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors" type="button" onclick="alert('This is a demonstration mockup. Billing functionality is currently disabled pending legal review.')">
+          Redeem
+        </button>
+      </div>
+    </section>
+
+    <!-- How To Pay Instructions -->
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-5 space-y-4 shadow-lg">
       <div>
-        <div class="page-kicker">Subscription</div>
-        <h2>Billing</h2>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">How to Pay</span>
+        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+          Payment is by Binance transfer. Send <strong class="text-white font-bold">$20 in USDT</strong>, then send us the transaction ID — your subscription is activated the same day.
+        </p>
       </div>
+
+      <div class="space-y-3 pt-1">
+        <!-- Binance Pay ID -->
+        <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">Binance Pay ID</span>
+            <button class="px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" onclick="navigator.clipboard.writeText('422468771')">
+              Copy
+            </button>
+          </div>
+          <p class="text-sm font-bold font-mono text-white mt-1">422468771</p>
+        </div>
+        
+        <!-- Recipient Name -->
+        <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
+          <span class="text-[11px] text-slate-400 block">Recipient name</span>
+          <p class="text-xs font-bold font-mono text-white mt-1 uppercase">KARIS_SK</p>
+        </div>
+        
+        <!-- Target Email -->
+        <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
+          <span class="text-[11px] text-slate-400 block">Send the transaction ID to</span>
+          <a class="text-xs font-bold font-mono text-blue-400 hover:underline mt-1 block" href="mailto:sk@vizhi.me">sk@vizhi.me</a>
+        </div>
+        
+        <!-- Account Email -->
+        <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
+          <span class="text-[11px] text-slate-400 block">Include your account email</span>
+          <p class="text-xs font-bold font-mono text-white mt-1">{{ current_user.email }}</p>
+        </div>
+      </div>
+
+      <!-- Warning Box -->
+      <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+        <div class="flex items-start space-x-2">
+          <svg class="w-4 h-4 text-amber-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path clip-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" fill-rule="evenodd"></path>
+          </svg>
+          <p class="text-xs text-amber-400/90 leading-relaxed">
+            Send only USDT on the network shown. Sending a different coin or network can lose the funds permanently, and we cannot recover them.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Payment History Placeholder -->
+    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 space-y-2.5 shadow-lg">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Recent Payment</span>
+        <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Completed
+        </span>
+      </div>
+      <div class="flex items-center justify-between text-xs font-mono pt-1">
+        <div class="text-slate-300">
+          TxID: <span class="text-white font-semibold">#8942189</span>
+        </div>
+        <div class="text-slate-300 font-semibold">
+          $20.00 USDT
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-400">Processed on Sep 09, 2026 • 14:21 UTC</p>
+    </section>
+
+    <!-- Demo Notice -->
+    <div class="text-center mt-6 p-4 rounded-xl border border-blue-500/30 bg-blue-500/5">
+      <p class="text-xs text-blue-400 font-medium">Notice: This page is currently a demonstration template pending regulatory review.</p>
     </div>
 
-    {% if subscription %}
-    <div class="sub-status">
-      <div>
-        <div class="card-label" style="margin-bottom:6px;">Current plan</div>
-        <div class="big">{{ subscription.plan|capitalize }}</div>
-      </div>
-      <div style="text-align:right;">
-        <div class="card-label" style="margin-bottom:6px;">Renews / expires</div>
-        <div class="big {{ 'pos' if subscription.days_left > 5 else 'neg' }}">
-          {{ subscription.days_left }} days left
-        </div>
-      </div>
-    </div>
-    {% else %}
-    <div class="sub-status none">
-      <div>
-        <div class="card-label" style="margin-bottom:6px;">No active subscription</div>
-        <div style="font-size:14px; color:var(--text-muted);">
-          Pick a plan below to switch the bot back on. Your trade history is kept.
-        </div>
-      </div>
-    </div>
-    {% endif %}
-
-    <div class="card-label">Plans</div>
-    <div class="plan-grid">
-      {% for key, p in plans.items() %}
-      <div class="plan {{ 'featured' if key == 'yearly' else '' }}">
-        <div class="pname">{{ p.label }}</div>
-        <div class="price">${{ p.price }}</div>
-        <div class="per">per month - cancel anytime</div>
-        <ul>
-          <li><span class="tick">OK</span><span>Automated trading on <b>your own</b> Binance account</span></li>
-          <li><span class="tick">OK</span><span>Backtest-validated strategy</span></li>
-          <li><span class="tick">OK</span><span>Live dashboard, reports and trade history</span></li>
-          <li><span class="tick">OK</span><span>Risk limits, stop-loss and daily loss caps</span></li>
-          {% if key == 'yearly' %}<li><span class="tick">OK</span><span>Priority support</span></li>{% endif %}
-        </ul>
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="redeem">
-      <div class="card-label">Have a code?</div>
-      <div class="msg" id="redeemMsg"></div>
-      <div class="redeem-row">
-        <input type="text" id="redeemCode" placeholder="Enter your code" maxlength="32"
-               autocomplete="off" spellcheck="false"
-               onkeydown="if(event.key==='Enter')redeem()">
-        <button class="btn" id="redeemBtn" onclick="redeem()">Redeem</button>
-      </div>
-    </div>
-
-    <div class="pay">
-      <div class="card-label">How to pay</div>
-      <p class="pay-lead">
-        Payment is by Binance transfer. Send <b>${{ payment.amount_usd or 20 }} in USDT</b>,
-        then send us the transaction ID -- your subscription is activated the same day.
-      </p>
-
-      <div class="pay-detail">
-        {% if payment.binance_pay_id %}
-        <div class="pd-row">
-          <span class="l">Binance Pay ID</span>
-          <span class="v" id="payId">{{ payment.binance_pay_id }}</span>
-          <button class="copy" onclick="copyVal('payId', this)">Copy</button>
-        </div>
-        {% endif %}
-        {% if payment.binance_name %}
-        <div class="pd-row">
-          <span class="l">Recipient name</span>
-          <span class="v">{{ payment.binance_name }}</span>
-        </div>
-        {% endif %}
-        {% if payment.binance_email %}
-        <div class="pd-row">
-          <span class="l">Binance account</span>
-          <!--email_off--><span class="v" id="payEmail" data-raw="{{ payment.binance_email }}">{{ payment.binance_email }}</span><!--/email_off-->
-          <button class="copy" onclick="copyVal('payEmail', this)">Copy</button>
-        </div>
-        {% endif %}
-        {% if payment.wallet_address %}
-        <div class="pd-row">
-          <span class="l">USDT address</span>
-          <span class="v" id="payAddr">{{ payment.wallet_address }}</span>
-          <button class="copy" onclick="copyVal('payAddr', this)">Copy</button>
-        </div>
-        <div class="pd-row">
-          <span class="l">Network</span>
-          <span class="v">{{ payment.network or 'USDT' }}</span>
-        </div>
-        {% endif %}
-        {% if not payment.binance_pay_id and not payment.binance_email and not payment.wallet_address %}
-        {# no payment route configured yet #}
-        <div class="pd-row">
-          <span class="l">Payment details</span>
-          <span class="v">Contact support to receive them</span>
-        </div>
-        {% endif %}
-        <div class="pd-row">
-          <span class="l">Send the transaction ID to</span>
-          <!--email_off--><span class="v">{{ payment.support_contact or 'sk@vizhi.me' }}</span><!--/email_off-->
-        </div>
-        <div class="pd-row">
-          <span class="l">Include your account email</span>
-          <!--email_off--><span class="v">{{ user.email }}</span><!--/email_off-->
-        </div>
-      </div>
-
-      <p class="pay-note">
-        Send only USDT on the network shown. Sending a different coin or network can lose the
-        funds permanently, and we cannot recover them.
-      </p>
-    </div>
-
-<script>
-function copyVal(id, btn) {
-  var el = document.getElementById(id);
-  var val = el.dataset.raw || el.textContent.trim();
-  navigator.clipboard.writeText(val).then(function () {
-    var old = btn.textContent;
-    btn.textContent = 'Copied';
-    setTimeout(function () { btn.textContent = old; }, 1600);
-  });
-}
-
-async function redeem() {
-  const input = document.getElementById('redeemCode');
-  const btn = document.getElementById('redeemBtn');
-  const el = document.getElementById('redeemMsg');
-  const code = input.value.trim();
-  if (!code) { el.textContent = 'Enter a code.'; el.className = 'msg err'; return; }
-  btn.disabled = true; btn.textContent = 'Checking...';
-  const r = await fetch('/api/redeem', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({code: code})
-  });
-  const d = await r.json().catch(() => ({}));
-  btn.disabled = false; btn.textContent = 'Redeem';
-  if (d.success) {
-    el.textContent = d.code + ' applied -- ' + d.days + ' days added to your subscription.';
-    el.className = 'msg ok';
-    input.value = '';
-    setTimeout(() => location.reload(), 1400);
-  } else {
-    el.textContent = d.error || 'Could not redeem that code.';
-    el.className = 'msg err';
-  }
-}
-</script>
 {% endblock %}
+

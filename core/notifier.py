@@ -24,11 +24,12 @@ logger = logging.getLogger(__name__)
 
 # Commands anyone can send the bot, and the one-line help shown for each.
 COMMANDS = [
-    ('/today', 'today so far — trades, win rate, PnL'),
-    ('/report', 'yesterday, in full'),
-    ('/open', 'positions open right now'),
-    ('/status', 'strategy, mode and whether the bot is running'),
-    ('/help', 'this list'),
+    ('/today', 'See today\'s PnL and win rate'),
+    ('/open', 'List open positions and unrealised PnL'),
+    ('/report', 'Get a full report for yesterday'),
+    ('/status', 'Check if the bot is running or paused'),
+    ('/resume', 'Clear SAFE mode and resume trading'),
+    ('/help', 'Show this message'),
 ]
 
 
@@ -412,7 +413,7 @@ class TelegramNotifier:
             user = db.user_by_telegram_chat(chat_id)
             if not user:
                 self.send_message(
-                    '<b>Signal Deck</b>\nTo receive your own trade alerts here, open '
+                    '<b>VIZHI EDGE</b>\nTo receive your own trade alerts here, open '
                     '<b>My Bot</b> on your dashboard, copy your link code and send it '
                     'to me — it looks like <code>SD-XXXXXX</code>.', chat_id=chat_id)
             else:
@@ -467,9 +468,17 @@ class TelegramNotifier:
                     rows.append(('Last scan', alerts.fmt_duration(last) + ' ago'))
                 self.send_message(alerts.status_card(rows), chat_id=chat_id)
 
+            elif cmd == 'resume':
+                if st.get('health_status') == 'SAFE':
+                    db.set_user_health_status(user['id'], 'READY', None)
+                    self.send_message("🔄 <b>Safety Gate Reset</b>\nRe-running startup checks on next cycle. The bot will return to SAFE mode if the issue is not actually resolved.", chat_id=chat_id)
+                else:
+                    self.send_message("The bot is already READY (not in SAFE mode).", chat_id=chat_id)
+
             else:
                 self.send_message(self._help_text(), chat_id=chat_id)
         except Exception as e:
             logger.warning(f"Telegram command /{cmd} failed for user {user['id']}: {e}")
             self.send_message('Could not read that just now — try again in a minute.',
                               chat_id=chat_id)
+

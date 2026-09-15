@@ -4,6 +4,7 @@ import yaml
 import logging
 from dotenv import load_dotenv
 import threading
+import concurrent.futures
 
 load_dotenv()
 os.makedirs("logs", exist_ok=True)
@@ -35,10 +36,16 @@ def trading_loop(config, db, exchange, notifier):
     from core.user_runtime import RuntimeRegistry
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
+    from core.supply_demand_v2 import SupplyDemandV2
     from core.smc import SMCStrategy
     from datetime import datetime, timezone as tz
     registry = RuntimeRegistry(config)
     sd = SupplyDemand(config)
+    sd_v2 = SupplyDemandV2(config)
+    # Use V2 when its config section is present
+    use_sd_v2 = bool(config.get('supply_demand_v2'))
+    if use_sd_v2:
+        logger.info("Supply & Demand V2 engine enabled")
     smc_strat = SMCStrategy(config)
 
     logger.info("Hydrating zone fills from DB...")
@@ -58,6 +65,7 @@ def trading_loop(config, db, exchange, notifier):
             zkey = zkey_raw if zkey_raw.endswith(suffix) else zkey_raw + suffix
             if '_SD_' in zkey:
                 sd._zone_fills[zkey] = count
+                sd_v2._zone_fills[zkey] = count
             elif '_SMC_' in zkey:
                 smc_strat._zone_fills[zkey] = count
     except Exception as e:
@@ -107,7 +115,7 @@ def trading_loop(config, db, exchange, notifier):
                     logger.error(f"[{pair}] market data error: {e}")
                     return pair, None
 
-            import concurrent.futures
+
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
                 futures = {executor.submit(fetch_market_data, p): p for p in trading_pairs}
                 for future in concurrent.futures.as_completed(futures):
@@ -124,6 +132,7 @@ def trading_loop(config, db, exchange, notifier):
             for rt in runtimes:
                 uid = rt.user_id
                 try:
+                    rt.reconcile_startup(db, notifier=notifier)
                     rt.refresh_balances()
 
 
@@ -165,11 +174,11 @@ def trading_loop(config, db, exchange, notifier):
                     
                     # 1. First, find all strategies this user has open positions for
                     user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)
-                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if t.strategy in ('supply_demand', 'smc')}
+                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if getattr(t, 'strategy', None) in ('supply_demand', 'smc', 'supply_demand_v2', 'supply_demand_pro')}
                     
                     # 2. Add the active strategy to the list of strategies to run this cycle
                     strats_to_run = set(open_strats)
-                    if strat_mode in ('supply_demand', 'smc'):
+                    if strat_mode in ('supply_demand', 'smc', 'supply_demand_v2', 'supply_demand_pro'):
                         strats_to_run.add(strat_mode)
                         
                     for s_name in strats_to_run:
@@ -178,20 +187,36 @@ def trading_loop(config, db, exchange, notifier):
                             tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
                                     '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
                             
-                            s_inst = smc_strat if s_name == 'smc' else sd
+                            s_inst = None
+                            if s_name == 'smc':
+                                s_inst = smc_strat
+                            elif s_name == 'supply_demand_v2':
+                                s_inst = sd_v2
+                            elif s_name == 'supply_demand_pro':
+                                from core.supply_demand_pro import SupplyDemandPro
+                                s_inst = SupplyDemandPro(rt.config)
+                            else:
+                                s_inst = sd
                             
                             # If it's an old strategy, force can_enter=False so it only manages/closes
                             # existing trades and never opens new ones.
-                            run_can_enter = is_active and bot_state != 'paused' and rt.can_enter
+                            # Also enforce safety gate preconditions:
+                            run_can_enter = (is_active and bot_state != 'paused' and rt.can_enter 
+                                             and rt.startup_preflight_complete and rt.health_status != 'SAFE')
     
                             if not rt.settings.get('paper_mode', True):
-                                sd_mod.run_live(
+                                res = sd_mod.run_live(
                                     s_inst, uid, db, market, rt.exchange,
                                     rt.wallet_balance, notifier=notifier,
                                     max_open=int(rt.config['risk'].get('max_open_trades', 3)),
                                     min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
                                     can_enter=run_can_enter,
                                     strategy_name=s_name)
+                                if res and res.get('safe_mode_trigger'):
+                                    trigger = res['safe_mode_trigger']
+                                    if rt.health_status != 'SAFE':
+                                        rt._trigger_safe_mode(trigger, f"Runtime triggered: {trigger}", notifier, db)
+
                             else:
                                 sd_closed = sd_mod.manage_paper(
                                     s_inst, uid, db, market, notifier, timeframe_s=tf_s, strategy_name=s_name)
@@ -265,3 +290,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

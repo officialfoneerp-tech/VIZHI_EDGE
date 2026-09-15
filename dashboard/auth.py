@@ -136,3 +136,4 @@ def subscription_required(db_getter):
             return f(*args, **kwargs)
         return wrapper
     return decorator
+

@@ -8,6 +8,7 @@ from datetime import timedelta, datetime, timezone
 from functools import wraps
 from flask import (Flask, render_template, jsonify, request, session,
                    redirect, url_for, g)
+import requests
 import ccxt
 
 from core.config_writer import ConfigWriter
@@ -17,12 +18,50 @@ from dashboard.auth import (login_required, admin_required,
 
 logger = logging.getLogger(__name__)
 app = Flask(__name__)
+from flask_wtf.csrf import CSRFProtect
+csrf = CSRFProtect(app)
+
+import time
+APP_START_TIME = int(time.time())
+
+@app.context_processor
+def inject_globals():
+    return {'v': APP_START_TIME}
 
 db_instance = None
 exchange_instance = None
 risk_manager_instance = None
 notifier_instance = None
 dashboard_password = 'admin'
+
+# â”€â”€ V3.1: 60-second TTL config cache â”€â”€
+# /api/status was parsing config.yaml from disk twice per request (every 10s
+# poll). This lazy cache re-reads at most once per minute. Explicitly
+# invalidated when save_settings() writes.
+_config_cache = None
+_config_cache_time = 0.0
+
+def _cached_config(max_age=60):
+    """Return config dict, re-reading from disk at most every `max_age` seconds."""
+    global _config_cache, _config_cache_time
+    now = time.time()
+    if _config_cache is None or (now - _config_cache_time) > max_age:
+        try:
+            _config_cache = ConfigWriter().load_config()
+            _config_cache_time = now
+        except Exception:
+            pass
+    return _config_cache or {}
+
+def _invalidate_config_cache():
+    """Call after any write to config.yaml so the next read is fresh."""
+    global _config_cache, _config_cache_time
+    _config_cache = None
+    _config_cache_time = 0.0
+
+# â”€â”€ V3.2: 15-second TTL Binance Ticker Cache â”€â”€
+_ticker_cache = []
+_ticker_cache_time = 0.0
 
 # Subscription plans offered on the billing page
 CURRENCY = '$'
@@ -37,7 +76,7 @@ def _db():
 
 def _client_ip():
     """Real visitor IP. Every request arrives via Cloudflare then nginx, so
-    remote_addr is always 127.0.0.1 — throttling on that would lock out the
+    remote_addr is always 127.0.0.1 â€” throttling on that would lock out the
     whole world at once."""
     for header in ('CF-Connecting-IP', 'X-Real-IP'):
         val = request.headers.get(header)
@@ -45,7 +84,8 @@ def _client_ip():
             return val.strip()
     fwd = request.headers.get('X-Forwarded-For', '')
     if fwd:
-        return fwd.split(',')[0].strip()
+        # The right-most IP is the one appended by the last trusted proxy
+        return fwd.split(',')[-1].strip()
     return request.remote_addr or 'unknown'
 
 
@@ -65,7 +105,8 @@ def _init_secret_key():
     try:
         with open(path, 'wb') as f:
             f.write(key)
-        os.chmod(path, 0o600)
+        if os.name == 'posix':
+            os.chmod(path, 0o600)
     except Exception as e:
         logger.warning(f"Could not persist session key ({e}); sessions reset on restart.")
     return key
@@ -83,7 +124,7 @@ app.config.update(
 
 def bootstrap_admin():
     """First run: promote the existing single-user setup into a real account so
-    nothing is stranded — the owner keeps their history and admin rights."""
+    nothing is stranded â€” the owner keeps their history and admin rights."""
     if not db_instance:
         return
     try:
@@ -131,7 +172,7 @@ def get_branding():
         with open('branding.json', 'r') as f:
             return json.load(f)
     except FileNotFoundError:
-        return {"site_name": "Signal Deck", "logo": "", "accent_color": "#00ff88"}
+        return {"site_name": "VIZHI EDGE", "logo": "", "accent_color": "#00ff88"}
 
 def get_current_mode():
     cw = ConfigWriter()
@@ -143,9 +184,9 @@ def get_current_mode():
     else:
         return {"label": "LIVE", "color": "text-danger", "desc": "Real money trading active!"}
 
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Authentication
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user(db_instance):
@@ -171,7 +212,8 @@ def login():
                 session['uid'] = res['id']
                 db_instance.log_action(res['id'], 'login', ip=ip)
                 nxt = request.args.get('next') or request.form.get('next')
-                return redirect(nxt if nxt and nxt.startswith('/') else url_for('index'))
+                safe_next = nxt if nxt and nxt.startswith('/') and not nxt.startswith('//') else url_for('index')
+                return redirect(safe_next)
             else:
                 record_login_failure(email, ip)
                 # Failed attempts must be recorded too, or a brute-force
@@ -198,7 +240,7 @@ def register():
         if res['ok']:
             session.permanent = True
             session['uid'] = res['user_id']
-            db_instance.log_action(res['user_id'], 'register', ip=request.remote_addr)
+            db_instance.log_action(res['user_id'], 'register', ip=_client_ip())
             # Straight to the welcome screen so the user sees their login
             # details and the next step, rather than an empty dashboard.
             return redirect(url_for('welcome'))
@@ -212,7 +254,7 @@ def logout():
     uid = session.get('uid')
     session.clear()
     if uid:
-        db_instance.log_action(uid, 'logout', ip=request.remote_addr)
+        db_instance.log_action(uid, 'logout', ip=_client_ip())
     return redirect(url_for('login'))
 
 
@@ -250,13 +292,18 @@ def billing():
                            user=g.user, subscription=sub, plans=PLANS, payment=payment)
 
 
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Trading surface (requires an active subscription)
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+def is_mobile(request):
+    ua = request.headers.get('User-Agent', '').lower()
+    return any(keyword in ua for keyword in ['mobi', 'android', 'iphone', 'ipad', 'windows phone'])
+
 @app.route('/')
 @subscription_required(_db)
 def index():
-    return render_template('index.html', branding=get_branding(), mode=get_current_mode(),
+    template = 'index_mobile.html' if is_mobile(request) else 'index_desktop.html'
+    return render_template(template, branding=get_branding(), mode=get_current_mode(),
                            user=g.user, subscription=g.subscription)
 
 @app.route('/settings')
@@ -264,11 +311,13 @@ def index():
 def settings():
     cw = ConfigWriter()
     config_data = cw.load_config()
+    stats = db_instance.platform_stats()
     return render_template('settings.html',
                            config=config_data,
                            branding=get_branding(),
                            mode=get_current_mode(),
-                           user=g.user)
+                           user=g.user,
+                           stats=stats)
 
 @app.route('/api/status', methods=['GET'])
 @subscription_required(_db)
@@ -276,11 +325,8 @@ def get_status():
     if not db_instance:
         return jsonify({'error': 'DB not connected'})
     # Expose live risk config so the dashboard never shows stale hardcoded values
-    risk = {}
-    try:
-        risk = ConfigWriter().load_config().get('risk', {})
-    except Exception:
-        pass
+    cfg_all = _cached_config()
+    risk = cfg_all.get('risk', {})
     sl = risk.get('stop_loss_atr_multiplier', 1.5)
     tp = risk.get('take_profit_atr_multiplier', 3.0)
     uid = _scope_uid()
@@ -289,18 +335,14 @@ def get_status():
     # In mean-reversion mode the target is placed at the mean, not at a fixed
     # ATR multiple, so the configured ratio describes the retired crossover
     # strategy rather than what is actually being traded. Measure it instead.
-    try:
-        cfg_all = ConfigWriter().load_config()
-        mode = (cfg_all.get('strategy', {}) or {}).get('strategy_mode')
-    except Exception:
-        mode = None
+    mode = (cfg_all.get('strategy', {}) or {}).get('strategy_mode')
     rr = round(tp / sl, 1) if sl else None
     if mode == 'smc':
         measured = db_instance.measured_risk_reward(user_id=uid)
         rr = measured if measured else None
 
     # `daily_pnl` here is REAL money and nothing else. Simulated results are
-    # served only by /api/my_paper and rendered only in the paper view — one
+    # served only by /api/my_paper and rendered only in the paper view â€” one
     # field must never carry both kinds, or switching mode silently changes
     # what a number on screen means.
     paper = bool(st.get('paper_mode'))
@@ -312,7 +354,7 @@ def get_status():
         'paper_mode': paper,
         'daily_pnl': db_instance.get_daily_loss(user_id=uid),
         'last_cycle': db_instance.get_meta('last_cycle'),
-        # The engine enforces the USER's limits, so show those — not the
+        # The engine enforces the USER's limits, so show those â€” not the
         # platform defaults, which would tell them the wrong ceiling.
         'max_open_trades': st.get('max_open_trades') or risk.get('max_open_trades', 5),
         'daily_loss_limit_percent': (st.get('daily_loss_limit_percent')
@@ -340,7 +382,7 @@ def get_wallet_balance():
         # and returning its simulated stake here would put play money in the
         # same field the real balance lives in.
         return jsonify({'success': False, 'connected': False, 'paper': True,
-                        'error': 'This account is in paper mode — it has no '
+                        'error': 'This account is in paper mode â€” it has no '
                                  'exchange balance.'})
     try:
         ex = _user_exchange(uid)
@@ -371,34 +413,55 @@ def save_settings():
     cw = ConfigWriter()
     current_config = cw.load_config()
     
-    # 1. Server-side validation for critical risk fields
-    try:
-        risk_per_trade = float(data.get('risk', {}).get('risk_per_trade_percent', 2.0))
-        if risk_per_trade > 5.0:
-            return jsonify({'success': False, 'error': 'Risk per trade cannot exceed 5% for safety.'})
-        
-        max_margin = float(data.get('risk', {}).get('max_margin_usage_percent', 20.0))
-        if max_margin > 50.0:
-            return jsonify({'success': False, 'error': 'Max margin usage cannot exceed 50%.'})
-    except ValueError:
-        return jsonify({'success': False, 'error': 'Invalid numeric values in risk settings.'})
-        
-    # 2. Server-side confirmation for LIVE mode
+    # 1. Clean data extraction based on allowed schema
+    clean_data = {}
+    
+    if 'exchange' in data: clean_data['exchange'] = str(data['exchange'])
+    if 'market_type' in data: clean_data['market_type'] = str(data['market_type'])
+    if 'timeframe' in data: clean_data['timeframe'] = str(data['timeframe'])
+    
+    # Strictly handle dry_run boolean
     dry_run = data.get('dry_run')
-    if dry_run is False or dry_run == "false" or dry_run == False:
-        confirm = data.get('confirm_live')
+    is_live = False
+    
+    # If the user explicitly asks for LIVE trading (dry_run is boolean False or string "false")
+    if dry_run is False or str(dry_run).lower() == "false":
+        confirm = str(data.get('confirm_live', ''))
         if confirm != "LIVE":
             return jsonify({'success': False, 'error': 'Missing explicit "LIVE" confirmation for dry_run: false.'})
-        # explicitly set it boolean
-        data['dry_run'] = False
-    else:
-        data['dry_run'] = True
-
-    # Ensure use_testnet is boolean
-    if data.get('use_testnet') in ["true", True, "True"]:
-        data['use_testnet'] = True
-    else:
-        data['use_testnet'] = False
+        is_live = True
+        
+    clean_data['dry_run'] = not is_live
+    clean_data['use_testnet'] = str(data.get('use_testnet')).lower() == 'true'
+    
+    if 'trading_pairs' in data and isinstance(data['trading_pairs'], list):
+        clean_data['trading_pairs'] = [str(p) for p in data['trading_pairs']]
+        
+    if 'risk' in data and isinstance(data['risk'], dict):
+        clean_data['risk'] = {}
+        risk_schema = {
+            'risk_per_trade_percent': float,
+            'max_open_trades': int,
+            'daily_loss_limit_percent': float,
+            'max_margin_usage_percent': float,
+            'stop_loss_atr_multiplier': float,
+            'take_profit_atr_multiplier': float
+        }
+        for k, t in risk_schema.items():
+            if k in data['risk']:
+                try:
+                    clean_data['risk'][k] = t(data['risk'][k])
+                except (ValueError, TypeError):
+                    pass
+                    
+    # Server-side validation for critical risk fields
+    risk_per_trade = clean_data.get('risk', {}).get('risk_per_trade_percent', 2.0)
+    if risk_per_trade > 5.0:
+        return jsonify({'success': False, 'error': 'Risk per trade cannot exceed 5% for safety.'})
+        
+    max_margin = clean_data.get('risk', {}).get('max_margin_usage_percent', 20.0)
+    if max_margin > 50.0:
+        return jsonify({'success': False, 'error': 'Max margin usage cannot exceed 50%.'})
 
     # 3. API Key Validation (if provided)
     api_key = data.pop('api_key', None)
@@ -436,13 +499,10 @@ def save_settings():
         with open('branding.json', 'w') as f:
             json.dump(branding, f)
             
-    # Remove confirm_live before saving to yaml
-    if 'confirm_live' in data:
-        del data['confirm_live']
-
     # 5. Persist to config.yaml
     try:
-        cw.save_config(data)
+        cw.save_config(clean_data)
+        _invalidate_config_cache()  # V3.1: next /api/status reads fresh config
         return jsonify({'success': True, 'message': 'Settings saved. Restart the bot to apply config changes.'})
     except Exception as e:
         logger.error(f"Failed to save config: {e}")
@@ -453,7 +513,7 @@ def save_settings():
 def restart_bot():
     try:
         # Requires: ubuntu ALL=(root) NOPASSWD: /bin/systemctl restart tradingbot
-        # Wait for the result — Popen would report success even when systemd
+        # Wait for the result â€” Popen would report success even when systemd
         # refused, leaving the admin believing new settings were live.
         proc = subprocess.run(['sudo', 'systemctl', 'restart', 'tradingbot'],
                               capture_output=True, text=True, timeout=60)
@@ -471,7 +531,7 @@ def restart_bot():
 
 # Shared price cache for the dashboard. Every open position on every paper
 # view costs one fetch_ticker, the page polls every 15s, and each open browser
-# tab polls independently — so the call count grows with users × positions ×
+# tab polls independently â€” so the call count grows with users Ã— positions Ã—
 # tabs against a rate-limited API. Prices this fresh are indistinguishable to
 # a human, and the trading engine has its own separate data path.
 _price_cache = {}          # symbol -> (fetched_at, price)
@@ -526,6 +586,16 @@ STRATEGIES = {
                  '4h trend. Needs small size due to fill assumptions.',
         'paper_only': False,
     },
+    'supply_demand_v2': {
+        'label': 'Supply & Demand V2',
+        'blurb': 'Advanced V2 engine with selective zone quality scoring, structural alignment, and liquidity sweep detection. Highly selective.',
+        'paper_only': False,
+    },
+    'supply_demand_pro': {
+        'label': 'Supply & Demand PRO',
+        'blurb': 'Combines Zone mechanics with UT Bot trailing signals (OPFX TASDIQ) and precise ATR-based Risk/Reward projection boxes.',
+        'paper_only': False,
+    },
 }
 
 
@@ -556,7 +626,7 @@ def api_set_strategy():
         return jsonify({
             'success': False,
             'error': f'You have {len(open_now)} open position(s) from your '
-                     f'current strategy ({pairs}). Close them first — only '
+                     f'current strategy ({pairs}). Close them first â€” only '
                      f'that strategy knows how to manage them, so switching '
                      f'now would leave them unattended.'}), 400
 
@@ -569,7 +639,7 @@ def api_set_strategy():
         # alive and can never place anything. Refuse rather than pretend.
         return jsonify({
             'success': False,
-            'error': f'{STRATEGIES[want]["label"]} has no paper mode — it can '
+            'error': f'{STRATEGIES[want]["label"]} has no paper mode â€” it can '
                      f'only run on real money. Switch this account to real '
                      f'first, or pick a strategy that supports paper.'}), 400
 
@@ -577,11 +647,11 @@ def api_set_strategy():
         return jsonify({'success': False, 'error': 'Could not save.'}), 500
     db_instance.log_action(uid, 'set_strategy', f'switched to {want}', _client_ip())
 
-    msg = f'Switched to {STRATEGIES[want]["label"]}. Your bot is stopped — press Start when ready.'
+    msg = f'Switched to {STRATEGIES[want]["label"]}. Your bot is stopped â€” press Start when ready.'
     if updates.get('paper_mode'):
         msg = (f'Switched to {STRATEGIES[want]["label"]}, and moved to paper '
                f'mode: this strategy is not cleared for real money yet. '
-               f'Your bot is stopped — press Start when ready.')
+               f'Your bot is stopped â€” press Start when ready.')
     return jsonify({'success': True, 'strategy_mode': want,
                     'paper_forced': bool(updates.get('paper_mode')),
                     'message': msg})
@@ -611,7 +681,7 @@ def api_set_mode():
 
     # Only positions belonging to the mode being LEFT can be stranded by the
     # switch. A row left behind by a strategy this account no longer runs is
-    # already orphaned — blocking on it would wedge the account out of
+    # already orphaned â€” blocking on it would wedge the account out of
     # switching for ever, with no way to clear it from the UI.
     leaving_paper = now_paper
     at_risk = [t for t in db_instance.get_open_trades(uid, include_paper=True)
@@ -622,7 +692,7 @@ def api_set_mode():
         return jsonify({
             'success': False,
             'error': f'You have {len(at_risk)} open {kind} position(s) '
-                     f'({pairs}). Close them before switching mode — each mode '
+                     f'({pairs}). Close them before switching mode â€” each mode '
                      f'only manages its own positions, so switching now would '
                      f'leave them with nothing watching their stop.'}), 400
 
@@ -631,7 +701,7 @@ def api_set_mode():
         if STRATEGIES.get(strat, {}).get('real_only'):
             return jsonify({
                 'success': False,
-                'error': f'{STRATEGIES[strat]["label"]} has no paper mode — it '
+                'error': f'{STRATEGIES[strat]["label"]} has no paper mode â€” it '
                          f'would look like it was running and never place '
                          f'anything. Pick a different strategy first.'}), 400
 
@@ -663,14 +733,14 @@ def api_set_mode():
     db_instance.log_action(uid, 'set_mode', f'switched to {want}', _client_ip())
     return jsonify({'success': True, 'paper_mode': want_paper,
                     'message': f'Switched to {want} mode. Your bot is stopped '
-                               f'— press Start when you are ready.'})
+                               f'â€” press Start when you are ready.'})
 
 
 def _viewer_paper_track(uid):
     """(is_paper, strategy) for the account being viewed.
 
     A paper account has no real trades at all, so every real-money-scoped API
-    renders it an empty page — which reads to the user as "the bot is broken".
+    renders it an empty page â€” which reads to the user as "the bot is broken".
     Showing a paper user their OWN simulated book is not the pollution the
     REAL_ONLY rule guards against: that rule keeps simulated money out of
     platform figures, other people's data, and real risk decisions. None of
@@ -685,7 +755,7 @@ def _viewer_paper_track(uid):
 @app.route('/api/my_paper', methods=['GET'])
 @subscription_required(_db)
 def api_my_paper():
-    """The caller's own paper track — equity, record and open book."""
+    """The caller's own paper track â€” equity, record and open book."""
     uid = _scope_uid()
     paper, strategy = _viewer_paper_track(uid)
     if not paper:
@@ -695,7 +765,7 @@ def api_my_paper():
     start = paper_start_equity(strategy)
     # Equity comes from the SAME helper the engine sizes with, which sums every
     # closed row. Deriving it from `closed` would silently stop matching once a
-    # track passed the 200-row display limit — the dashboard would report an
+    # track passed the 200-row display limit â€” the dashboard would report an
     # equity the bot is not trading from.
     equity = db_instance.paper_momentum_equity(uid, start, strategy=strategy)
     pnl = round(equity - start, 4)
@@ -709,7 +779,7 @@ def api_my_paper():
                 and getattr(t, 'is_paper', False)]
 
     # Running PnL on the open book. Prices come from the platform's PUBLIC
-    # market data — a paper account has no key of its own and needs none, since
+    # market data â€” a paper account has no key of its own and needs none, since
     # this is a quote, not an account query.
     live = {}
     for t in openrows:
@@ -751,7 +821,7 @@ def api_my_paper():
 
     # Equity curve, oldest first, so the paper view can plot its own history
     # without ever touching the real-money chart. The drawdown and streak are
-    # computed on the way through — they are the numbers that decide whether a
+    # computed on the way through â€” they are the numbers that decide whether a
     # strategy is survivable, and a total return hides both.
     curve, running, peak, max_dd = [], start, start, 0.0
     streak = worst_streak = 0
@@ -813,7 +883,7 @@ def get_trades():
     paper, _ = _viewer_paper_track(uid)
     if paper:
         # Real trades only. A paper account has none, and its simulated rows
-        # are served by /api/my_paper for the paper view alone — mixing them
+        # are served by /api/my_paper for the paper view alone â€” mixing them
         # into this table would put the two kinds of money side by side.
         return jsonify([])
 
@@ -899,9 +969,9 @@ def api_pair_breakdown():
     return jsonify(db_instance.get_pair_breakdown(user_id=_scope_uid()))
 
 
-# ──────────────────────────────────────────────
-# Strategy lab — paper tracks and stored backtests
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Strategy lab â€” paper tracks and stored backtests
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 LAB_RESULTS_PATH = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), 'scratch', 'lab_results.json')
 
@@ -969,9 +1039,9 @@ def api_lab():
     return jsonify({'tracks': tracks, 'backtest': backtest})
 
 
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Admin panel
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 @app.route('/admin')
 @admin_required(_db)
 def admin():
@@ -1004,7 +1074,7 @@ def admin_grant():
     ok = db_instance.grant_subscription(uid, plan, days, amount,
                                         notes=f'Granted by {g.user["email"]}')
     db_instance.log_action(g.user['id'], 'grant_subscription',
-                           f'user={uid} plan={plan} days={days}', request.remote_addr)
+                           f'user={uid} plan={plan} days={days}', _client_ip())
     return jsonify({'success': ok})
 
 
@@ -1015,7 +1085,7 @@ def admin_revoke():
     if not uid:
         return jsonify({'success': False, 'error': 'Missing user.'}), 400
     ok = db_instance.revoke_subscriptions(uid)
-    db_instance.log_action(g.user['id'], 'revoke_subscription', f'user={uid}', request.remote_addr)
+    db_instance.log_action(g.user['id'], 'revoke_subscription', f'user={uid}', _client_ip())
     return jsonify({'success': ok})
 
 
@@ -1030,7 +1100,7 @@ def admin_set_status():
         return jsonify({'success': False, 'error': 'You cannot suspend your own account.'}), 400
     ok = db_instance.set_user_status(uid, status)
     db_instance.log_action(g.user['id'], 'set_user_status', f'user={uid} -> {status}',
-                           request.remote_addr)
+                           _client_ip())
     return jsonify({'success': ok})
 
 
@@ -1041,7 +1111,7 @@ def redeem_coupon():
     res = db_instance.redeem_coupon(g.user['id'], code)
     if res['ok']:
         db_instance.log_action(g.user['id'], 'redeem_coupon',
-                               f"{res['code']} (+{res['days']}d)", request.remote_addr)
+                               f"{res['code']} (+{res['days']}d)", _client_ip())
         return jsonify({'success': True, 'days': res['days'], 'code': res['code']})
     return jsonify({'success': False, 'error': res['error']}), 400
 
@@ -1076,7 +1146,7 @@ def admin_create_coupon():
         per_user_limit=d.get('per_user_limit', 1), expires_at=expires_at,
         notes=d.get('notes'), created_by=g.user['id'])
     if res['ok']:
-        db_instance.log_action(g.user['id'], 'create_coupon', res['code'], request.remote_addr)
+        db_instance.log_action(g.user['id'], 'create_coupon', res['code'], _client_ip())
         return jsonify({'success': True, 'code': res['code']})
     return jsonify({'success': False, 'error': res['error']}), 400
 
@@ -1094,7 +1164,7 @@ def admin_toggle_coupon():
 def admin_delete_coupon():
     ok = db_instance.delete_coupon((request.json or {}).get('id'))
     db_instance.log_action(g.user['id'], 'delete_coupon',
-                           str((request.json or {}).get('id')), request.remote_addr)
+                           str((request.json or {}).get('id')), _client_ip())
     return jsonify({'success': ok})
 
 
@@ -1114,7 +1184,7 @@ def admin_gift():
     ok = db_instance.grant_subscription(uid, d.get('plan', 'monthly'), days, 0.0,
                                         notes=f'{note} (by {g.user["email"]})')
     db_instance.log_action(g.user['id'], 'gift_subscription',
-                           f'user={uid} days={days}', request.remote_addr)
+                           f'user={uid} days={days}', _client_ip())
     return jsonify({'success': ok})
 
 
@@ -1134,12 +1204,49 @@ def admin_reset_password():
     if not target:
         return jsonify({'success': False, 'error': 'No such user.'}), 404
 
-    temp = secrets.token_urlsafe(9)
-    if not db_instance.set_password(uid, temp):
-        return jsonify({'success': False, 'error': 'Could not set the password.'}), 500
+    token = db_instance.generate_reset_token(uid)
+    if not token:
+        return jsonify({'success': False, 'error': 'Could not generate reset token.'}), 500
+    
+    reset_link = url_for('user_reset_password', token=token, _external=True)
     db_instance.log_action(g.user['id'], 'admin_reset_password',
                            f"user={uid} ({target['email']})", _client_ip())
-    return jsonify({'success': True, 'email': target['email'], 'password': temp})
+                           
+    msg = f"Your password reset link: {reset_link}\n\nThis link will expire in 15 minutes and can only be used once."
+    sent_via_telegram = False
+    
+    if target.get('telegram_chat_id') and notifier_instance:
+        try:
+            notifier_instance.send_message(msg, chat_id=target['telegram_chat_id'])
+            sent_via_telegram = True
+        except Exception as e:
+            logger.error(f"Failed to send reset link via telegram: {e}")
+
+    return jsonify({'success': True, 'email': target['email'], 'link': reset_link, 'sent_via_telegram': sent_via_telegram})
+
+
+@app.route('/reset-password', methods=['GET', 'POST'])
+def user_reset_password():
+    token = request.args.get('token')
+    if not token:
+        return "Invalid or missing token.", 400
+        
+    uid = db_instance.validate_reset_token(token)
+    if not uid:
+        return "This reset link has expired or is invalid.", 400
+        
+    if request.method == 'GET':
+        return render_template('reset_password.html', token=token, branding=get_branding(), mode_page='login')
+        
+    new_password = request.form.get('password')
+    if not new_password or len(new_password) < 8:
+        return render_template('reset_password.html', token=token, branding=get_branding(), mode_page='login', error="Password must be at least 8 characters.")
+        
+    if db_instance.consume_reset_token(token, new_password):
+        db_instance.log_action(uid, 'user_reset_password', "Used temporary reset link", _client_ip())
+        return redirect(url_for('login', message="Password successfully reset. You can now log in."))
+        
+    return "Failed to reset password. Please try again.", 500
 
 
 @app.route('/api/telegram', methods=['GET', 'POST'])
@@ -1221,9 +1328,9 @@ def admin_users():
     })
 
 
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Per-user exchange connection & bot control
-# ──────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 _exchange_cache = {}          # user_id -> (key_fingerprint, ExchangeHandler)
 _exchange_cache_lock = threading.Lock()
 
@@ -1290,7 +1397,7 @@ def my_bot_status():
         # A paper account has no exchange balance to read, and asking for one
         # would surface a credential error for a mode that needs no
         # credentials. Its equity is the simulated stake plus realised
-        # simulated PnL — the same number the engine sizes from.
+        # simulated PnL â€” the same number the engine sizes from.
         start = paper_start_equity(strategy)
         out['balance'] = round(
             db_instance.paper_momentum_equity(uid, start, strategy=strategy), 2)
@@ -1301,7 +1408,7 @@ def my_bot_status():
             if getattr(t, 'is_paper', False)])
         blockers = []
         if not out['bot_enabled']:
-            blockers.append('Your bot is stopped — press Start.')
+            blockers.append('Your bot is stopped â€” press Start.')
         if db_instance.get_bot_state() == 'paused':
             blockers.append('Trading is paused platform-wide by the administrator.')
         out['blockers'] = blockers
@@ -1328,8 +1435,8 @@ def my_bot_status():
     min_trade = float(risk_cfg.get('min_trade_value', 5))
 
     if strategy == 'momentum':
-        # Momentum is UNLEVERAGED by design — notional equals equity, as it was
-        # backtested — and it splits that equity across `basket_size` legs. So
+        # Momentum is UNLEVERAGED by design â€” notional equals equity, as it was
+        # backtested â€” and it splits that equity across `basket_size` legs. So
         # the floor is the exchange minimum times the number of legs, and the
         # leverage formula below does not apply at all: it would quote $2.50
         # for an account that cannot open anything under about $10, which is
@@ -1365,7 +1472,7 @@ def my_bot_status():
     if not connected:
         blockers.append('Connect your Binance API key.')
     elif out['balance_error']:
-        blockers.append('Your API key is not responding — reconnect it.')
+        blockers.append('Your API key is not responding â€” reconnect it.')
     elif (out['balance'] or 0) <= 0:
         blockers.append('Your futures wallet is empty. Deposit USDT into your '
                         'USDT-M Futures wallet to start trading.')
@@ -1376,7 +1483,7 @@ def my_bot_status():
                 f'Balance too small for this strategy. Momentum splits your '
                 f'balance across {basket} positions with no leverage, sizes '
                 f'the calmer coin larger, and Binance will not accept an order '
-                f'under ${min_trade:g} — so you need at least ${min_balance}. '
+                f'under ${min_trade:g} â€” so you need at least ${min_balance}. '
                 f'Expensive coins have a larger minimum step again, so treat '
                 f'that as the floor, not the target.')
         else:
@@ -1384,7 +1491,7 @@ def my_bot_status():
                 f'Balance is below the minimum order size. You need at least '
                 f'${min_balance} available (Binance minimum order is ${min_trade:g}).')
     if connected and not out['bot_enabled']:
-        blockers.append('Your bot is stopped — press Start.')
+        blockers.append('Your bot is stopped â€” press Start.')
     if db_instance.get_bot_state() == 'paused':
         blockers.append('Trading is paused platform-wide by the administrator.')
 
@@ -1397,7 +1504,7 @@ def my_bot_status():
 @app.route('/api/connect_exchange', methods=['POST'])
 @subscription_required(_db)
 def connect_exchange():
-    """Validates the key against Binance before storing it — a key that can't
+    """Validates the key against Binance before storing it â€” a key that can't
     trade is worse than no key, because the user thinks they're set up."""
     data = request.json or {}
     api_key = (data.get('api_key') or '').strip()
@@ -1420,7 +1527,7 @@ def connect_exchange():
         wallet = float(bal.get('info', {}).get('totalWalletBalance') or 0)
 
         # Reading a balance only proves the key can READ. A key without Futures
-        # trading permission — or whose IP whitelist excludes this server —
+        # trading permission â€” or whose IP whitelist excludes this server â€”
         # passes that check and then silently never places an order, while the
         # dashboard cheerfully reports "connected". Probe the trading scope with
         # set_leverage, which is exactly what the engine calls before entering
@@ -1466,7 +1573,8 @@ def connect_exchange():
         api_key_enc=cw.encrypt_secret(api_key),
         api_secret_enc=cw.encrypt_secret(api_secret),
         api_verified=True)
-    db_instance.log_action(g.user['id'], 'connect_exchange', ip=request.remote_addr)
+    _invalidate_exchange_cache(g.user['id'])
+    db_instance.log_action(g.user['id'], 'connect_exchange', ip=_client_ip())
     return jsonify({'success': True, 'balance': round(wallet, 2)})
 
 
@@ -1474,10 +1582,11 @@ def connect_exchange():
 @subscription_required(_db)
 def disconnect_exchange():
     uid = g.user['id']
-    # Stop trading first — never leave a bot running without credentials
+    # Stop trading first â€” never leave a bot running without credentials
     db_instance.update_user_settings(uid, bot_enabled=False, api_key_enc=None,
                                      api_secret_enc=None, api_verified=False)
-    db_instance.log_action(uid, 'disconnect_exchange', ip=request.remote_addr)
+    _invalidate_exchange_cache(uid)
+    db_instance.log_action(uid, 'disconnect_exchange', ip=_client_ip())
     return jsonify({'success': True})
 
 
@@ -1493,7 +1602,7 @@ def my_bot_control():
             st = db_instance.get_user_settings(uid)
             # A paper account places no orders, so it needs no credentials.
             # Demanding one here contradicted the page, which correctly listed
-            # no blockers and told the user to press Start — Start then
+            # no blockers and told the user to press Start â€” Start then
             # refused. Same trap as a green "running" state the bot cannot
             # act on: whatever the UI says is possible, the action must allow.
             paper = bool(st.get('paper_mode'))
@@ -1501,7 +1610,7 @@ def my_bot_control():
                 return jsonify({'success': False,
                                 'error': 'Connect your Binance API key first.'}), 400
         db_instance.update_user_settings(uid, bot_enabled=(action == 'start'))
-        db_instance.log_action(uid, f'bot_{action}', ip=request.remote_addr)
+        db_instance.log_action(uid, f'bot_{action}', ip=_client_ip())
         return jsonify({'success': True, 'bot_enabled': action == 'start'})
 
     if action == 'save_risk':
@@ -1529,7 +1638,7 @@ def _close_all_paper(uid):
     """Close a simulated book.
 
     A paper account has no exchange and no credentials, so the real path
-    could not serve it — and until this existed a paper account that held a
+    could not serve it â€” and until this existed a paper account that held a
     position could never change strategy or mode again: the switch refuses
     while positions from the strategy being left are open, and nothing in the
     interface could close them. That is the same trap as a page offering a
@@ -1557,7 +1666,8 @@ def _close_all_paper(uid):
                 gross = (price - trade.entry_price) * trade.amount * direction
                 fees = (trade.entry_price + price) * trade.amount * 0.0005
                 if db_instance.close_trade(trade.id, price, gross - fees,
-                                           'Closed by the account holder'):
+                                           'Closed by the account holder',
+                                           fees=fees):
                     closed += 1
                 else:
                     failed += 1
@@ -1592,20 +1702,66 @@ def my_close_all():
             try:
                 ticker = ex.fetch_ticker(trade.pair)
                 price = float(ticker['last']) if ticker and 'last' in ticker else trade.entry_price
-                if risk_manager_instance._close_position(ex, db_instance, trade, price,
-                                                         "Manual Emergency Close"):
+
+                # Close via the exchange handler directly. The old code called
+                # risk_manager_instance._close_position() which was always None
+                # because wire() never receives a risk_manager from wsgi.py.
+                # This mirrors the paper-close path: exchange flatten + DB close.
+                side = (trade.side or 'LONG').upper()
+                result = ex.close_position(trade.pair, side, trade.amount)
+                if result:
+                    # Cancel any resting stop/TP orders for this position
+                    if getattr(trade, 'stop_order_id', None):
+                        ex.cancel_order(trade.stop_order_id, trade.pair)
+                    if getattr(trade, 'tp_order_id', None):
+                        ex.cancel_order(trade.tp_order_id, trade.pair)
+
+                    direction = 1.0 if side == 'LONG' else -1.0
+                    gross = (price - trade.entry_price) * trade.amount * direction
+                    fees = (trade.entry_price + price) * trade.amount * 0.0005
+                    db_instance.close_trade(trade.id, price, gross - fees,
+                                            'Manual Emergency Close', fees=fees)
                     closed += 1
                 else:
                     failed += 1
             except Exception as e:
+                failed += 1
                 logger.error(f"[user {uid}] emergency close failed on #{trade.id}: {e}")
         db_instance.update_user_settings(uid, bot_enabled=False)
         db_instance.log_action(uid, 'my_close_all', f'closed={closed} failed={failed}',
-                               request.remote_addr)
+                               _client_ip())
         return jsonify({'success': True, 'closed_count': closed, 'failed_count': failed})
     except Exception as e:
         logger.error(f"[user {uid}] my_close_all failed: {e}")
         return jsonify({'success': False, 'error': str(e)[:200]}), 500
+
+
+@app.route('/api/ticker', methods=['GET'])
+def api_ticker():
+    """
+    Public proxy for Binance 24hr ticker data to prevent rate-limits and CORS
+    issues. Fetches the top pairs every 15s and serves stale on failure.
+    """
+    global _ticker_cache, _ticker_cache_time
+    now = time.time()
+    if now - _ticker_cache_time > 15 or not _ticker_cache:
+        try:
+            # We fetch all tickers at once from the public API (unauthenticated)
+            resp = requests.get('https://fapi.binance.com/fapi/v1/ticker/24hr', timeout=5)
+            if resp.status_code == 200:
+                # We expect the frontend to pass `symbols` query parameter or just return all and let frontend filter
+                # Or we can just grab the default hardcoded top 8 for the tape to keep the response small.
+                target_symbols = {"BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT", "AVAXUSDT"}
+                data = resp.json()
+                filtered = [d for d in data if d.get('symbol') in target_symbols]
+                if filtered:
+                    _ticker_cache = filtered
+                    _ticker_cache_time = now
+        except Exception as e:
+            logger.error(f"Failed to fetch Binance ticker data: {e}")
+            # If it fails, we deliberately ignore it and serve the stale cache below
+            
+    return jsonify(_ticker_cache)
 
 
 @app.route('/api/me', methods=['GET'])
@@ -1640,3 +1796,5 @@ def start_dashboard(port=5000, db=None, password='admin', exchange=None,
     # dev server should never be exposed to the internet directly.
     host = host or os.environ.get('DASHBOARD_HOST', '127.0.0.1')
     app.run(host=host, port=port, debug=False, use_reloader=False)
+
+
