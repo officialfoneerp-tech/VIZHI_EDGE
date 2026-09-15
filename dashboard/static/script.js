@@ -146,13 +146,17 @@ async function fetchStatus(signal) {
     const statusTextMTop = document.getElementById('statusTextMTop');
     const pauseBtnM = document.getElementById('pauseBtnM');
     const safeMode = (data.health_status || '').toUpperCase() === 'SAFE';
-    const running = currentState === 'running' && !safeMode;
+    const dryRun = !!data.dry_run && !data.paper_mode;
+    const running = currentState === 'running' && !safeMode && !dryRun;
 
     let dotClass = 'pulse-dot offline';
     let label = 'Bot offline';
     if (safeMode) {
       dotClass = 'pulse-dot error';
       label = `Safe mode: ${data.safe_mode_reason || 'review needed'}`;
+    } else if (dryRun) {
+      dotClass = 'pulse-dot paused';
+      label = 'Dry run active';
     } else if (currentState === 'running') {
       dotClass = 'pulse-dot running';
       label = 'Bot running';
@@ -177,12 +181,12 @@ async function fetchStatus(signal) {
     if (statusTextM) statusTextM.textContent = label;
     if (statusTextMTop) statusTextMTop.textContent = label;
     if (pauseBtn) {
-      pauseBtn.textContent = safeMode ? 'Review' : (running ? 'Pause' : 'Resume');
+      pauseBtn.textContent = safeMode || dryRun ? 'Review' : (running ? 'Pause' : 'Resume');
       pauseBtn.className = 'btn btn-ghost';
     }
     if (pauseBtnM) {
-      pauseBtnM.innerHTML = safeMode
-        ? '<span class="nav-ico nav-ico-alert"></span> Review safe mode'
+      pauseBtnM.innerHTML = safeMode || dryRun
+        ? '<span class="nav-ico nav-ico-alert"></span> Review live setup'
         : running
         ? '<span class="nav-ico nav-ico-pause"></span> Pause bot'
         : '<span class="nav-ico nav-ico-play"></span> Resume bot';

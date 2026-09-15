@@ -352,6 +352,7 @@ def get_status():
         'status': 'running' if st.get('bot_enabled') else 'paused',
         'platform_status': db_instance.get_bot_state(),
         'paper_mode': paper,
+        'dry_run': bool(cfg_all.get('dry_run', True)),
         'health_status': st.get('health_status') or 'READY',
         'safe_mode_reason': st.get('safe_mode_reason'),
         'daily_pnl': db_instance.get_daily_loss(user_id=uid),
@@ -1397,6 +1398,8 @@ def my_bot_status():
         'verified': bool(st.get('api_verified')),
         'bot_enabled': bool(st.get('bot_enabled')),
         'paper_mode': paper,
+        'health_status': st.get('health_status') or 'READY',
+        'safe_mode_reason': st.get('safe_mode_reason'),
         'strategy_mode': strategy,
         'strategies': [dict(v, key=k) for k, v in STRATEGIES.items()],
         'risk_per_trade_percent': st.get('risk_per_trade_percent'),
@@ -1444,6 +1447,8 @@ def my_bot_status():
         cfg = ConfigWriter().load_config()
     except Exception:
         pass
+    dry_run = bool(cfg.get('dry_run', True))
+    out['dry_run'] = dry_run
     risk_cfg = cfg.get('risk', {}) or {}
     min_trade = float(risk_cfg.get('min_trade_value', 5))
 
@@ -1507,6 +1512,12 @@ def my_bot_status():
         blockers.append('Your bot is stopped â€” press Start.')
     if db_instance.get_bot_state() == 'paused':
         blockers.append('Trading is paused platform-wide by the administrator.')
+    if (st.get('health_status') or 'READY') == 'SAFE':
+        blockers.append(
+            f"Safety gate is active: {st.get('safe_mode_reason') or 'review needed'}. "
+            "Resolve it before live trading.")
+    if dry_run:
+        blockers.append('Dry-run is ON. The engine will simulate orders until dry_run is disabled.')
 
     out['blockers'] = blockers
     out['can_trade'] = not blockers
