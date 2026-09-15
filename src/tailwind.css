@@ -265,6 +265,28 @@
     color: #cffafe;
   }
 
+  .nav-ico-alert::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateX(-50%) rotate(-45deg);
+  }
+  .nav-ico-alert::after {
+    content: "!";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
   .pulse-dot, .hb-dot {
     display: inline-block;
     width: 8px;

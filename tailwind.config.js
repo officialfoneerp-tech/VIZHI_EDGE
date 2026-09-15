@@ -3,6 +3,7 @@ module.exports = {
   darkMode: 'class',
   content: [
     './dashboard/templates/**/*.html',
+    './dashboard/static/**/*.js',
   ],
   theme: {
     extend: {

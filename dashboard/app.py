@@ -352,6 +352,8 @@ def get_status():
         'status': 'running' if st.get('bot_enabled') else 'paused',
         'platform_status': db_instance.get_bot_state(),
         'paper_mode': paper,
+        'health_status': st.get('health_status') or 'READY',
+        'safe_mode_reason': st.get('safe_mode_reason'),
         'daily_pnl': db_instance.get_daily_loss(user_id=uid),
         'last_cycle': db_instance.get_meta('last_cycle'),
         # The engine enforces the USER's limits, so show those â€” not the
@@ -880,14 +882,20 @@ def get_trades():
     if not db_instance:
         return jsonify([])
     uid = _scope_uid()
-    paper, _ = _viewer_paper_track(uid)
-    if paper:
+    paper, strategy = _viewer_paper_track(uid)
+    if paper and False:
         # Real trades only. A paper account has none, and its simulated rows
         # are served by /api/my_paper for the paper view alone â€” mixing them
         # into this table would put the two kinds of money side by side.
         return jsonify([])
 
     trades = db_instance.get_todays_trades(user_id=uid)
+    if paper:
+        trades = [
+            t for t in db_instance.get_todays_trades(user_id=uid, include_paper=True)
+            if getattr(t, 'is_paper', False)
+            and (getattr(t, 'strategy', None) or 'smc') == strategy
+        ]
 
     trade_list = []
     for t in trades:
@@ -914,6 +922,7 @@ def get_trades():
             'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
             'entry_atr': getattr(t, 'entry_atr', None),
             'exit_reason': getattr(t, 'exit_reason', None),
+            'paper': bool(getattr(t, 'is_paper', False)),
         })
 
     return jsonify(trade_list)
