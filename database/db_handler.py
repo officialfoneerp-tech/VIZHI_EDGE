@@ -706,7 +706,7 @@ class DBHandler:
             else: bot_state.value = state
             session.commit()
         except Exception as e: session.rollback(); logger.error(f"Error setting bot state: {e}")
-        finally: session.remove()
+        finally: self.Session.remove()
 
     def get_bot_state(self) -> str:
         session = self.get_session()
@@ -1141,7 +1141,7 @@ class DBHandler:
             session.expunge_all(); return trades
         finally: self.Session.remove()
 
-    def get_todays_trades(self, user_id=None):
+    def get_todays_trades(self, user_id=None, include_paper=False):
         session = self.get_session()
         try:
             # Filter trades from today (UTC). Strip tzinfo because SQLAlchemy
@@ -1153,6 +1153,9 @@ class DBHandler:
             if user_id is not None:
                 q = q.filter(Trade.user_id == user_id)
                 oq = oq.filter(Trade.user_id == user_id)
+            if not include_paper:
+                q = q.filter((Trade.is_paper == False) | (Trade.is_paper.is_(None)))  # noqa: E712
+                oq = oq.filter((Trade.is_paper == False) | (Trade.is_paper.is_(None)))  # noqa: E712
             trades = q.order_by(Trade.entry_time.desc()).all()
 
             # Also include any OPEN trades regardless of entry date, so user can see them
@@ -1195,7 +1198,7 @@ class DBHandler:
         session = self.get_session()
         day = day or datetime.now(timezone.utc).strftime('%Y-%m-%d')
         try:
-            rows = session.execute(text("""
+            rows = session.execute(text(f"""
                 SELECT pair, amount, entry_price, exit_price, stop_loss, pnl
                 FROM trades
                 WHERE user_id = :uid AND status = 'CLOSED' AND pnl IS NOT NULL

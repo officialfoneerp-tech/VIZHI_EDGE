@@ -3,514 +3,279 @@
 {% set active_page = "dashboard" %}
 {% set show_controls = True %}
 
-{% block title %}Dashboard — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+{% block title %}App - {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
 
 {% block extra_head %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 {% endblock %}
 
-{% block page_class %}space-y-4 pb-24{% endblock %}
+{% block page_class %}px-0 py-0 pb-28 bg-[#020617]{% endblock %}
 
 {% block content %}
-
-    <!-- ===================================================================
-         PAPER VIEW. Simulated money lives here and ONLY here.
-         Exactly one of #paperView / #realView is ever visible.
-         =================================================================== -->
-    <div id="paperView" class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start" style="display:none;">
-      <div class="lg:col-span-7 xl:col-span-8 space-y-4">
-
-      {# Paper mode notice banner #}
-      <section class="relative rounded-2xl bg-[#020617] border-l-4 border-l-[#2563eb] border border-[#0F172A] p-4 shadow-md overflow-hidden mb-4 mx-4">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase rounded-full bg-[#111827] text-[#06B6D4] border border-[#1e293b]">
-            PAPER MODE
-          </span>
-          <strong id="paperStrategy" class="text-sm font-semibold text-white tracking-tight">--</strong>
-        </div>
-        <p class="text-xs leading-relaxed text-[#94a3b8] font-normal">
-          Simulated Trading &bull; No real money involved — switch to real money in
-          <a href="/mybot" class="text-[#38bdf8] font-medium underline underline-offset-2">My Bot</a> when you are ready.
-        </p>
-      </section>
-
-      {# Simulated P&L card #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg relative mb-4">
-        <div class="flex justify-between items-center mb-1.5">
-          <span class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-medium">SIMULATED P&amp;L — TODAY</span>
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0b241c] border border-[#14532d]/50 text-[10px] font-mono text-trade-profit">
-            <span class="w-1.5 h-1.5 rounded-full bg-trade-profit inline-block"></span>
-            <span id="paperOpenRatio">0 / 3</span>
-          </span>
-        </div>
-        <div class="flex items-baseline gap-3 my-2">
-          <span class="text-4xl font-mono font-bold tracking-tight" id="paperToday">+$0.00</span>
-          <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-[#0b241c] border border-[#14532d]/40" id="paperTotalPct">Up 0.0%</span>
-        </div>
-        <p class="text-xs font-mono text-[#5b7a99] mb-4" id="paperEquitySub">
-          Simulated balance -- — not real funds
-        </p>
-        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
-          <div class="bg-[#05111e] rounded-xl p-3 border border-[#102338]">
-            <p class="text-[10px] font-mono uppercase tracking-wider text-[#547596] mb-1">REALIZED</p>
-            <p class="text-base font-mono font-semibold" id="paperPnl">+$0.00</p>
-          </div>
-          <div class="bg-[#05111e] rounded-xl p-3 border border-[#102338]">
-            <p class="text-[10px] font-mono uppercase tracking-wider text-[#547596] mb-1">UNREALIZED</p>
-            <p class="text-base font-mono font-semibold" id="paperUnreal">+$0.00</p>
-          </div>
-        </div>
-        <div class="flex items-center justify-between text-[11px] font-mono text-[#4b6a88] pt-1">
-          <span>Started from <span id="paperStart">$100.00</span></span>
-          <span class="text-[10px] text-slate-500" id="paperStartSub"></span>
-        </div>
-      </section>
-
-      {# Equity curve #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">SIMULATED EQUITY CURVE</h3>
-        </div>
-        <div id="paperCurveWrap" class="relative h-[180px]">
-          <canvas id="paperCurve"></canvas>
-        </div>
-        <div id="paperCurveEmpty" style="display:none;" class="text-[13px] text-[#7c9bbb] py-2">
-          The curve appears once trades start closing.
-        </div>
-      </section>
-
-      {# Open positions #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-medium">OPEN SIMULATED POSITIONS</h3>
-        </div>
-        <div class="space-y-3" id="paperOpenRows"></div>
-      </section>
-
-      {# Trade history #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">SIMULATED TRADE HISTORY</h3>
-        </div>
-        <div class="space-y-3" id="paperHistRows"></div>
-      </section>
+<div class="lg:hidden min-h-screen bg-[#020617] text-white">
+  <section class="topbar sticky top-0 z-30 px-4 pt-4 pb-3 bg-[#020617]/95 backdrop-blur-xl border-b border-white/[0.08]">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-cyan-300">VIZHI EDGE</div>
+        <h1 class="text-xl font-display font-bold tracking-tight">Trading App</h1>
       </div>
-      <div class="lg:col-span-5 xl:col-span-4 space-y-4">
-      {# Performance metrics #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">SIMULATED PERFORMANCE</h3>
-          <span class="text-[10px] font-mono text-[#7597bc] px-2 py-0.5 rounded bg-[#05111e] border border-[#102338]">Today</span>
-        </div>
-        <div class="divide-y divide-[#10253d] text-xs font-mono">
-          <div class="flex justify-between items-center py-2.5">
-            <span class="text-slate-300 font-sans font-normal text-[13px]">Win rate</span>
-            <span class="font-bold tracking-wider" id="paperWin">--</span>
-          </div>
-          <div class="w-full h-1 bg-[#0f233a] rounded-full mb-1"><div class="h-full bg-trade-profit rounded-full transition-all" id="paperWinBar" style="width:0%"></div></div>
-          <div class="flex justify-between items-center py-2.5">
-            <span class="text-slate-300 font-sans font-normal text-[13px]">Closed trades</span>
-            <span class="font-semibold text-slate-200" id="paperClosed">0</span>
-          </div>
-          <div class="flex justify-between items-center py-2.5">
-            <span class="text-slate-300 font-sans font-normal text-[13px]">Winners</span>
-            <span class="font-semibold" id="paperWins">0</span>
-          </div>
-          <div class="flex justify-between items-center py-2.5" title="The deepest fall from a high-water mark.">
-            <span class="text-slate-300 font-sans font-normal text-[13px]">Worst drawdown</span>
-            <span class="font-semibold text-rose-400" id="paperMaxDd">--</span>
-          </div>
-          <div class="flex justify-between items-center py-2.5">
-            <span class="text-slate-300 font-sans font-normal text-[13px]">Below peak now</span>
-            <span class="font-semibold" id="paperCurDd">--</span>
-          </div>
-          <div class="flex justify-between items-center py-2.5">
-            <span class="text-slate-300 font-sans font-normal text-[13px]">Longest losing run</span>
-            <span class="font-semibold text-slate-400" id="paperStreak">--</span>
-          </div>
-        </div>
-      </section>
-
+      <button onclick="toggleDrawer()" class="w-11 h-11 rounded-2xl border border-white/[0.08] bg-white/[0.04] flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]">menu</span>
+      </button>
+    </div>
+    <div class="mt-3 flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#07111f] px-3 py-2">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="w-2 h-2 rounded-full bg-slate-500" id="pulseDot"></span>
+        <span id="statusText">Syncing</span>
+      </div>
+      <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" id="hbDot"></span>
+        <span id="lastScanText">Scan --</span>
       </div>
     </div>
+  </section>
 
-    <!-- ===================================================================
-         REAL VIEW. Real exchange money only. Hidden entirely in paper mode.
-         =================================================================== -->
-    <div id="realView" class="space-y-4">
-      
-      {# Live mode notice banner #}
-      <section class="relative rounded-2xl bg-[#020617] border-l-4 border-l-[#10B981] border border-[#0F172A] p-4 shadow-md overflow-hidden mb-4 mx-4 mt-4">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase rounded-full bg-[#064e3b] text-[#34d399] border border-[#065f46]">
-            LIVE MODE
-          </span>
-          <strong id="liveStrategy" class="text-sm font-semibold text-white tracking-tight">--</strong>
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity"></div>
+  <aside id="navDrawer" class="fixed top-0 right-0 z-50 h-full w-[86%] max-w-[340px] translate-x-full transition-transform duration-300 bg-[#07111f] border-l border-white/[0.08] shadow-2xl">
+    <div class="p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-cyan-300">Navigation</div>
+          <div class="text-lg font-display font-bold text-white">VIZHI EDGE</div>
         </div>
-        <p class="text-xs leading-relaxed text-[#94a3b8] font-normal">
-          Real Market Trading &bull; Connected to Exchange
-        </p>
-      </section>
+        <button onclick="closeDrawer()" class="w-10 h-10 rounded-2xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <nav class="mt-8 grid gap-2">
+        <a href="/" class="rounded-2xl bg-cyan-400/10 border border-cyan-400/20 px-4 py-3 text-cyan-200">Dashboard</a>
+        <a href="/mybot" class="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-slate-200">My Bot</a>
+        <a href="/reports" class="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-slate-200">Reports</a>
+        <a href="/settings" class="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-slate-200">Settings</a>
+        {% if user and user.role == 'admin' %}
+        <a href="/admin" class="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-slate-200">Admin Panel</a>
+        {% endif %}
+        <a href="/logout" class="rounded-2xl bg-rose-500/10 border border-rose-400/20 px-4 py-3 text-rose-200">Logout</a>
+      </nav>
+    </div>
+  </aside>
 
-      <div class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
-      <div class="lg:col-span-7 xl:col-span-8 space-y-4">
-
-      {# Hero P&L Card #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg relative mb-4" id="heroPnlCard">
-        <div class="flex justify-between items-center mb-1.5">
-          <span class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-medium">TOTAL P&amp;L — TODAY</span>
-          <button onclick="sharePnL('heroPnlCard')" class="text-slate-500 hover:text-slate-300 transition-colors" title="Share PnL">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-          </button>
+  <main id="realView" class="space-y-4 px-4 pt-4">
+    <section id="heroPnlCard" class="rounded-[28px] border border-cyan-400/20 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,.22),transparent_38%),#07111f] p-5 shadow-2xl shadow-cyan-950/20">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-200">Today</div>
+          <div id="dailyPnl" class="mt-2 text-5xl font-mono font-bold text-emerald-400 leading-none">+$0.00</div>
         </div>
-        <div class="pnl-watermark" style="display:none; text-align:center; font-size:11px; color:var(--text-faint); margin-bottom:8px; font-family:var(--font-mono);">Powered by VIZHI EDGE @ bot.blackmonster.xyz</div>
-        <div class="flex items-baseline gap-3 my-2">
-          <span class="text-4xl font-mono font-bold tracking-tight" id="dailyPnl">+$0.00</span>
-          <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded" id="pnlDelta">Up 0.0%</span>
+        <span id="pnlDelta" class="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-mono text-emerald-300">--</span>
+      </div>
+      <div id="balanceSub" class="mt-4 text-sm text-slate-300">Balance loading...</div>
+      <div class="mt-5 grid grid-cols-3 gap-2">
+        <div class="rounded-2xl bg-black/25 border border-white/[0.07] p-3">
+          <div class="text-[9px] font-mono uppercase text-slate-500">Realized</div>
+          <div id="realizedPnl" class="mt-1 text-sm font-mono font-bold">+$0.00</div>
         </div>
-        <p class="text-xs font-mono text-[#5b7a99] mb-4" id="balanceSub">Balance -- — Loading</p>
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-[#05111e] rounded-xl p-3 border border-[#102338]">
-            <p class="text-[10px] font-mono uppercase tracking-wider text-[#547596] mb-1">Realized</p>
-            <p class="text-sm font-mono font-semibold" id="realizedPnl">+$0.00</p>
-          </div>
-          <div class="bg-[#05111e] rounded-xl p-3 border border-[#102338]">
-            <p class="text-[10px] font-mono uppercase tracking-wider text-[#547596] mb-1">Unrealized</p>
-            <p class="text-sm font-mono font-semibold" id="unrealizedPnl">+$0.00</p>
-          </div>
-          <div class="bg-[#05111e] rounded-xl p-3 border border-[#102338]">
-            <p class="text-[10px] font-mono uppercase tracking-wider text-[#547596] mb-1">Open</p>
-            <p class="text-sm font-mono font-semibold" id="openTradesRatio">0 / 3</p>
-          </div>
+        <div class="rounded-2xl bg-black/25 border border-white/[0.07] p-3">
+          <div class="text-[9px] font-mono uppercase text-slate-500">Open</div>
+          <div id="unrealizedPnl" class="mt-1 text-sm font-mono font-bold">+$0.00</div>
         </div>
-      </section>
-
-      {# Open positions (real) #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4" id="openPositionsCard" style="display:none;">
-        <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-medium mb-3">OPEN POSITIONS — LIVE</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs font-mono">
-            <thead>
-              <tr class="text-[10px] text-[#547596] uppercase">
-                <th class="text-left py-2 pr-2">Pair</th><th class="text-right py-2 px-2">uP&amp;L</th>
-                <th class="text-right py-2 px-2">Entry</th><th class="text-right py-2 px-2">Now</th>
-                <th class="py-2 px-2">SL → TP progress</th><th class="text-right py-2 pl-2">Age</th>
-              </tr>
-            </thead>
-            <tbody id="openPositionRows"></tbody>
-          </table>
+        <div class="rounded-2xl bg-black/25 border border-white/[0.07] p-3">
+          <div class="text-[9px] font-mono uppercase text-slate-500">Slots</div>
+          <div id="openTradesRatio" class="mt-1 text-sm font-mono font-bold">0 / 5</div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      {# Equity Chart #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">EQUITY CURVE</h3>
-          <div class="flex gap-1">
-            <button class="px-2.5 py-0.5 text-[10px] font-mono rounded bg-[#1d3f68] text-[#38bdf8] border border-[#2b588c]">ALL</button>
-          </div>
-        </div>
-        <div class="relative h-[180px]"><canvas id="equityChart"></canvas></div>
-      </section>
+    <section class="grid grid-cols-2 gap-3">
+      <button id="pauseBtn" onclick="toggleBot()" class="h-14 rounded-2xl bg-cyan-300 text-[#001018] text-xs font-mono font-bold uppercase tracking-wider active:scale-[0.98] transition">Toggle Bot</button>
+      <button id="closeAllBtn" onclick="closeAllPositions()" class="h-14 rounded-2xl border border-rose-400/30 bg-rose-500/10 text-rose-200 text-xs font-mono font-bold uppercase tracking-wider active:scale-[0.98] transition">Close All</button>
+    </section>
 
-      {# Recent trades #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
-        <h3 class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium mb-3">RECENT TRADES — TODAY</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs font-mono">
-            <thead>
-              <tr class="text-[10px] text-[#547596] uppercase">
-                <th class="text-left py-2 pr-2">Pair</th><th class="text-right py-2 px-2">P&amp;L</th>
-                <th class="text-center py-2 px-2">R</th><th class="text-right py-2 px-2">Entry</th>
-                <th class="text-right py-2 px-2">Exit</th><th class="text-right py-2 px-2">Duration</th>
-                <th class="text-right py-2 pl-2">Exit reason</th>
-              </tr>
-            </thead>
-            <tbody id="tradeRows"></tbody>
-          </table>
-        </div>
-      </section>
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold">Equity Curve</h2>
+        <span id="winRateVal" class="text-xs font-mono text-slate-400">--</span>
+      </div>
+      <div class="h-[190px]"><canvas id="equityChart"></canvas></div>
+      <div class="mt-3 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+        <div id="winRateBar" class="h-full bg-emerald-400" style="width:0%"></div>
+      </div>
+      <div class="hidden" id="totalTradesVal"></div>
+    </section>
 
-      {# Trailing toggle controls #}
-      <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-6 bg-trade-profit rounded-full relative cursor-pointer" id="trailingToggle" role="switch" aria-checked="true" tabindex="0">
-            <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform translate-x-5"></div>
-          </div>
-          <div>
-            <div class="text-sm font-medium text-slate-200">Trailing stop-loss</div>
-            <div class="text-xs text-slate-500" id="trailingDesc">--</div>
-          </div>
-        </div>
-        <button class="px-4 py-2 text-xs font-mono rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-300 hover:bg-[#122842] active:scale-95 transition-all" onclick="toggleBot()">Toggle Status</button>
-      </section>
+    <section id="openPositionsCard" class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold">Active Positions</h2>
+        <span class="text-[10px] font-mono uppercase text-slate-500">Live</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
+          <thead class="text-[10px] uppercase text-slate-500">
+            <tr><th class="text-left py-2">Pair</th><th class="text-right py-2">uP&L</th><th class="text-right py-2">Entry</th><th class="text-right py-2">Now</th><th class="text-left py-2 px-2">SL/TP</th><th class="text-right py-2">Age</th></tr>
+          </thead>
+          <tbody id="openPositionRows" class="divide-y divide-white/[0.06]"></tbody>
+        </table>
+      </div>
+    </section>
 
-    </div><!-- /#realView -->
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <h2 class="text-sm font-semibold mb-3">Recent Trades</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
+          <thead class="text-[10px] uppercase text-slate-500">
+            <tr><th class="text-left py-2">Pair</th><th class="text-right py-2">P&L</th><th class="text-center py-2">R</th><th class="text-right py-2">Entry</th><th class="text-right py-2">Exit</th><th class="text-right py-2">Dur</th><th class="text-right py-2">Reason</th></tr>
+          </thead>
+          <tbody id="tradeRows" class="divide-y divide-white/[0.06]"></tbody>
+        </table>
+      </div>
+    </section>
 
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="rounded-2xl bg-black/20 border border-white/[0.07] p-3"><div class="text-slate-500">Daily limit</div><div id="drawdownLimitVal" class="mt-1 font-mono text-white">--</div></div>
+        <div class="rounded-2xl bg-black/20 border border-white/[0.07] p-3"><div class="text-slate-500">Risk reward</div><div id="riskRewardVal" class="mt-1 font-mono text-white">--</div></div>
+      </div>
+      <div id="trailingDesc" class="mt-3 text-xs text-slate-400">--</div>
+    </section>
+
+    <div class="hidden" id="weekStrip"></div>
+    <div class="hidden" id="bestPairs"></div>
+    <div class="hidden" id="worstPairs"></div>
+  </main>
+
+  <main id="paperView" class="space-y-4 px-4 pt-4" style="display:none;">
+    <section class="rounded-[28px] border border-blue-400/20 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,.24),transparent_40%),#07111f] p-5">
+      <div class="flex items-center justify-between">
+        <span class="rounded-full bg-blue-400/10 border border-blue-400/20 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-blue-200">Paper Mode</span>
+        <span id="paperOpenRatio" class="text-xs font-mono text-slate-300">0 / 3</span>
+      </div>
+      <div id="paperToday" class="mt-5 text-5xl font-mono font-bold text-emerald-400 leading-none">+$0.00</div>
+      <div id="paperEquitySub" class="mt-3 text-sm text-slate-300">Simulated balance --</div>
+      <div class="mt-5 grid grid-cols-2 gap-2">
+        <div class="rounded-2xl bg-black/25 border border-white/[0.07] p-3"><div class="text-[9px] font-mono uppercase text-slate-500">Realized</div><div id="paperPnl" class="mt-1 font-mono font-bold">+$0.00</div></div>
+        <div class="rounded-2xl bg-black/25 border border-white/[0.07] p-3"><div class="text-[9px] font-mono uppercase text-slate-500">Unrealized</div><div id="paperUnreal" class="mt-1 font-mono font-bold">+$0.00</div></div>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400"><span id="paperStrategy">--</span><span id="paperTotalPct">--</span></div>
+      <span class="hidden" id="paperStart"></span><span class="hidden" id="paperStartSub"></span>
+    </section>
+
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <div class="flex items-center justify-between mb-3"><h2 class="text-sm font-semibold">Simulated Equity</h2><span id="paperWin" class="text-xs font-mono text-slate-400">--</span></div>
+      <div id="paperCurveWrap" class="h-[190px]"><canvas id="paperCurve"></canvas></div>
+      <div id="paperCurveEmpty" style="display:none;" class="py-8 text-center text-sm text-slate-400">Curve appears after closed trades.</div>
+      <div class="mt-3 h-1.5 rounded-full bg-white/[0.08] overflow-hidden"><div id="paperWinBar" class="h-full bg-emerald-400" style="width:0%"></div></div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-3 text-xs">
+      <div class="rounded-2xl bg-[#07111f] border border-white/[0.08] p-3"><div class="text-slate-500">Closed</div><div id="paperClosed" class="mt-1 font-mono text-lg font-bold">0</div></div>
+      <div class="rounded-2xl bg-[#07111f] border border-white/[0.08] p-3"><div class="text-slate-500">Winners</div><div id="paperWins" class="mt-1 font-mono text-lg font-bold">0</div></div>
+      <div class="rounded-2xl bg-[#07111f] border border-white/[0.08] p-3"><div class="text-slate-500">Max DD</div><div id="paperMaxDd" class="mt-1 font-mono text-lg font-bold">--</div></div>
+      <div class="rounded-2xl bg-[#07111f] border border-white/[0.08] p-3"><div class="text-slate-500">Streak</div><div id="paperStreak" class="mt-1 font-mono text-lg font-bold">--</div></div>
+      <span class="hidden" id="paperCurDd"></span>
+    </section>
+
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <h2 class="text-sm font-semibold mb-3">Open Simulated Positions</h2>
+      <div id="paperOpenRows" class="space-y-3"></div>
+    </section>
+
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
+      <h2 class="text-sm font-semibold mb-3">Simulated History</h2>
+      <div id="paperHistRows" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#020617]/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-3 pb-safe">
+    <div class="grid grid-cols-4 gap-2 text-[10px]">
+      <a href="/" class="flex flex-col items-center gap-1 text-cyan-300"><span class="material-symbols-outlined text-[22px]">dashboard</span><span>Home</span></a>
+      <a href="/mybot" class="flex flex-col items-center gap-1 text-slate-500"><span class="material-symbols-outlined text-[22px]">smart_toy</span><span>Bot</span></a>
+      <a href="/reports" class="flex flex-col items-center gap-1 text-slate-500"><span class="material-symbols-outlined text-[22px]">analytics</span><span>Reports</span></a>
+      <a href="/settings" class="flex flex-col items-center gap-1 text-slate-500"><span class="material-symbols-outlined text-[22px]">settings</span><span>Settings</span></a>
+    </div>
+  </nav>
+</div>
 {% endblock %}
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='script.js') }}?v={{ v }}" defer></script>
   <script>
-  // Paper view. Kept out of script.js so it cannot interfere with the
-  // real-money dashboard, and so the two can never render at once.
+  function openDrawer() {
+    var d = document.getElementById('navDrawer');
+    var b = document.getElementById('drawerBackdrop');
+    if (!d || !b) return;
+    d.classList.remove('translate-x-full');
+    b.classList.remove('opacity-0', 'pointer-events-none');
+  }
+  function closeDrawer() {
+    var d = document.getElementById('navDrawer');
+    var b = document.getElementById('drawerBackdrop');
+    if (!d || !b) return;
+    d.classList.add('translate-x-full');
+    b.classList.add('opacity-0', 'pointer-events-none');
+  }
+  function toggleDrawer() {
+    var d = document.getElementById('navDrawer');
+    if (!d) return;
+    d.classList.contains('translate-x-full') ? openDrawer() : closeDrawer();
+  }
   (function () {
-    var num = function (v, d) {
-      return (v === null || v === undefined || isNaN(v)) ? null
-             : Number(v).toFixed(d === undefined ? 2 : d);
-    };
+    var num = function (v, d) { return (v === null || v === undefined || isNaN(v)) ? null : Number(v).toFixed(d === undefined ? 2 : d); };
     var money = function (v) { var n = num(v); return n === null ? '--' : '$' + n; };
-    var signed = function (v) {
-      var n = num(v); if (n === null) return '--';
-      return (Number(v) >= 0 ? '+$' : '-$') + Math.abs(Number(v)).toFixed(2);
-    };
-    var when = function (s) {
-      return s ? new Date(s + 'Z').toLocaleString() : '--';
-    };
-    var empty = function (msg) {
-      return '<div class="text-[13px] text-[#7c9bbb] py-4 text-center">' + msg + '</div>';
-    };
-
-    // --- PnL bar helpers (preserved from prior sprint) ---
-    function pnlBar(t) {
-      if (t.pnl_pct === null || t.pnl_pct === undefined) return '--';
-      var SCALE = 10;
-      var v = Math.max(-SCALE, Math.min(SCALE, Number(t.pnl_pct)));
-      var pos = (v + SCALE) / (2 * SCALE);
-      var win = v >= 0;
-      return '<div class="pbar" title="' + t.pnl_pct + '% — scale ±' + SCALE + '%">' +
-               '<div class="pbar-loss" style="width:50%"></div>' +
-               '<div class="pbar-gain" style="left:50%;right:0"></div>' +
-               '<div class="pbar-entry" style="left:50%"></div>' +
-               '<div class="pbar-now ' + (win ? 'pos' : 'neg') +
-                 '" style="left:calc(' + (pos * 100) + '% - 1px)"></div>' +
-             '</div>' +
-             '<div class="pbar-ends"><span>-' + SCALE + '%</span>' +
-             '<span>+' + SCALE + '%</span></div>';
-    }
-    function bar(t) {
-      if (!t.stop || !t.target) return pnlBar(t);
-      if (!t.price) return '--';
-      var stop = Number(t.stop), tgt = Number(t.target),
-          entry = Number(t.entry), now = Number(t.price);
-      var span = Math.abs(tgt - stop);
-      if (!span) return '--';
-      var pos = Math.abs(now - stop) / span;
-      var ent = Math.abs(entry - stop) / span;
-      pos = Math.max(0, Math.min(1, pos));
-      ent = Math.max(0, Math.min(1, ent));
-      var winning = (t.pnl || 0) >= 0;
-      return '<div class="pbar" title="stop ' + stop.toPrecision(6) +
-             ' — entry ' + entry.toPrecision(6) +
-             ' — target ' + tgt.toPrecision(6) + '">' +
-               '<div class="pbar-loss" style="width:' + (ent * 100) + '%"></div>' +
-               '<div class="pbar-gain" style="left:' + (ent * 100) +
-                 '%;right:0"></div>' +
-               '<div class="pbar-entry" style="left:' + (ent * 100) + '%"></div>' +
-               '<div class="pbar-now ' + (winning ? 'pos' : 'neg') +
-                 '" style="left:calc(' + (pos * 100) + '% - 1px)"></div>' +
-             '</div>' +
-             '<div class="pbar-ends"><span>stop</span><span>target</span></div>';
-    }
-
-    // --- Equity curve ---
+    var signed = function (v) { var n = num(v); if (n === null) return '--'; return (Number(v) >= 0 ? '+$' : '-$') + Math.abs(Number(v)).toFixed(2); };
+    var empty = function (msg) { return '<div class="rounded-2xl border border-white/[0.08] bg-black/20 p-5 text-center text-sm text-slate-400">' + msg + '</div>'; };
     var paperChart = null;
+
     function drawCurve(p) {
-      var wrap = document.getElementById('paperCurveWrap');
-      var none = document.getElementById('paperCurveEmpty');
-      var pts = p.curve || [];
-      if (!pts.length || typeof Chart === 'undefined') {
-        wrap.style.display = 'none'; none.style.display = '';
-        return;
-      }
+      var wrap = document.getElementById('paperCurveWrap'), none = document.getElementById('paperCurveEmpty'), pts = p.curve || [];
+      if (!pts.length || typeof Chart === 'undefined') { wrap.style.display = 'none'; none.style.display = ''; return; }
       wrap.style.display = ''; none.style.display = 'none';
-      var labels = [''].concat(pts.map(function (x) {
-        return x.t ? new Date(x.t + 'Z').toLocaleDateString() : '';
-      }));
-      var data = [p.start_equity].concat(pts.map(function (x) { return x.equity; }));
+      var labels = [''].concat(pts.map(function(x){ return x.t || ''; }));
+      var data = [p.start_equity].concat(pts.map(function(x){ return x.equity; }));
       var up = data[data.length - 1] >= p.start_equity;
-      var line = up ? 'rgba(47,217,137,1)' : 'rgba(255,92,110,1)';
-      var fill = up ? 'rgba(47,217,137,.12)' : 'rgba(255,92,110,.12)';
-      if (paperChart) {
-        paperChart.data.labels = labels;
-        paperChart.data.datasets[0].data = data;
-        paperChart.data.datasets[0].borderColor = line;
-        paperChart.data.datasets[0].backgroundColor = fill;
-        paperChart.update('none');
-        return;
-      }
+      if (paperChart) { paperChart.data.labels = labels; paperChart.data.datasets[0].data = data; paperChart.update('none'); return; }
       paperChart = new Chart(document.getElementById('paperCurve').getContext('2d'), {
         type: 'line',
-        data: { labels: labels, datasets: [{
-          data: data, borderColor: line, backgroundColor: fill,
-          borderWidth: 2, fill: true, tension: .25,
-          pointRadius: 0, pointHoverRadius: 4
-        }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: function (c) {
-              return '$' + Number(c.parsed.y).toFixed(2);
-            } } }
-          },
-          scales: {
-            x: { display: false },
-            y: {
-              ticks: { callback: function (v) { return '$' + v; },
-               color: 'rgba(255,255,255,.35)', font: { size: 10 } },
-              grid: { color: 'rgba(255,255,255,.06)' }
-            }
-          }
-        }
+        data: { labels: labels, datasets: [{ data: data, borderColor: up ? '#34d399' : '#fb7185', backgroundColor: up ? 'rgba(52,211,153,.12)' : 'rgba(251,113,133,.12)', borderWidth: 2, fill: true, tension: .35, pointRadius: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } }
       });
     }
 
-    // --- Card-based position renderer (new Tailwind style) ---
-    function renderOpenCard(t) {
-      var has = t.pnl !== null && t.pnl !== undefined;
-      var pnlColor = has && t.pnl >= 0 ? 'text-trade-profit' : 'text-rose-400';
-      var sideColor = t.side === 'LONG' ? 'bg-[#0d2e24] text-trade-profit border-[#14532d]/50' : 'bg-[#1d3f68] text-[#38bdf8] border-[#2b588c]';
-      var card = document.createElement('div');
-      card.className = 'bg-[#05111e] rounded-xl border border-[#142e4c] p-4 shadow-sm';
-
-      var pnlStr = has ? signed(t.pnl) + ' (' + (t.pnl_pct >= 0 ? '+' : '') + t.pnl_pct + '%)' : '--';
-      var pending = t.pending ? '<div class="text-[10px] text-[#7c9bbb] mt-1">' + t.pending + ' pending at candle close</div>' : '';
-
-      card.innerHTML =
-        '<div class="flex items-center justify-between mb-3">' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="px-2 py-0.5 text-[10px] font-mono font-semibold tracking-wider uppercase rounded ' + sideColor + ' border">' + t.side + '</span>' +
-            '<span class="font-mono font-bold text-sm text-white">' + t.pair + '</span>' +
-          '</div>' +
-          '<div class="text-right font-mono">' +
-            '<span class="text-sm font-bold ' + pnlColor + '">' + pnlStr + '</span>' +
-            pending +
-          '</div>' +
-        '</div>' +
-        '<div class="grid grid-cols-3 gap-2 bg-[#030913] rounded-lg p-2.5 mb-3 border border-[#0e2238] text-center font-mono">' +
-          '<div><span class="text-[10px] text-[#4f7091] block uppercase mb-0.5">Entry</span><span class="text-slate-200 text-xs font-medium">' + Number(t.entry).toPrecision(6) + '</span></div>' +
-          '<div><span class="text-[10px] text-[#4f7091] block uppercase mb-0.5">Now</span><span class="text-xs font-semibold ' + pnlColor + '">' + (t.price ? Number(t.price).toPrecision(6) : '--') + '</span></div>' +
-          '<div><span class="text-[10px] text-[#4f7091] block uppercase mb-0.5">Opened</span><span class="text-slate-200 text-xs font-medium">' + when(t.entry_time).split(',')[0] + '</span></div>' +
-        '</div>' +
-        '<div>' + bar(t) + '</div>';
-      return card;
-    }
-
-    function renderHistCard(t) {
+    function renderRow(t) {
       var win = (t.pnl || 0) >= 0;
-      var cls = win ? 'text-trade-profit' : 'text-rose-400';
-      var sideColor = t.side === 'LONG' ? 'bg-[#0d2e24] text-trade-profit border-[#14532d]/50' : 'bg-[#1d3f68] text-[#38bdf8] border-[#2b588c]';
-      var reasonCls = /stop/i.test(t.exit_reason || '') ? 'text-rose-400'
-                    : /profit|target/i.test(t.exit_reason || '') ? 'text-trade-profit' : 'text-slate-400';
-      var hasR = t.r_multiple !== null && t.r_multiple !== undefined;
-
-      var card = document.createElement('div');
-      card.className = 'bg-[#05111e] rounded-xl border border-[#142e4c] p-3.5 space-y-2';
-      card.innerHTML =
-        '<div class="flex items-center justify-between">' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="px-1.5 py-0.5 text-[9px] font-mono font-bold tracking-wider uppercase rounded ' + sideColor + ' border">' + t.side + '</span>' +
-            '<span class="font-mono font-semibold text-xs text-white">' + t.pair + '</span>' +
-            (hasR ? '<span class="text-[10px] font-mono text-[#4b6a88]">' + (t.r_multiple > 0 ? '+' : '') + t.r_multiple + 'R</span>' : '') +
-          '</div>' +
-          '<span class="text-xs font-mono font-bold ' + cls + ' ' + (win ? 'neon-text-glow' : '') + '">' + signed(t.pnl) + '</span>' +
-        '</div>' +
-        '<div class="flex items-center justify-between text-[10px] font-mono text-[#547596] pt-1 border-t border-[#0e2238]">' +
-          '<span>Entry: ' + Number(t.entry_price).toPrecision(6) + ' → ' + (t.exit_reason || 'Exit') + ': ' + (t.exit_price ? Number(t.exit_price).toPrecision(6) : '--') + '</span>' +
-          '<span class="' + reasonCls + '">' + (t.exit_reason || '--') + '</span>' +
-        '</div>';
-      return card;
+      return '<div class="rounded-2xl bg-black/20 border border-white/[0.08] p-4">' +
+        '<div class="flex items-center justify-between"><div class="font-mono font-bold text-sm">' + t.pair + '</div><div class="font-mono text-sm ' + (win ? 'text-emerald-300' : 'text-rose-300') + '">' + signed(t.pnl) + '</div></div>' +
+        '<div class="mt-2 text-[11px] text-slate-500">' + (t.side || '') + ' at ' + (t.entry || t.entry_price || '--') + '</div></div>';
     }
 
     function loadPaper() {
       fetch('/api/my_paper', { credentials: 'same-origin' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (p) {
-          var pv = document.getElementById('paperView');
-          var rv = document.getElementById('realView');
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(p){
+          var pv = document.getElementById('paperView'), rv = document.getElementById('realView');
           if (!pv || !rv) return;
           if (!p || !p.paper) { pv.style.display = 'none'; rv.style.display = ''; return; }
           pv.style.display = ''; rv.style.display = 'none';
-
-          var names = { supply_demand: 'Supply & Demand zones',
-                        momentum: 'Cross-sectional momentum',
-                        mean_reversion: 'Mean reversion' };
-          document.getElementById('paperStrategy').textContent =
-            names[p.strategy] || p.strategy;
-
-          var todayEl = document.getElementById('paperToday');
-          todayEl.textContent = signed(p.today_pnl);
-          todayEl.className = 'text-4xl font-mono font-bold tracking-tight ' + (p.today_pnl >= 0 ? 'text-trade-profit' : 'text-rose-400');
-
-          var pctEl = document.getElementById('paperTotalPct');
-          pctEl.textContent = (p.pnl_pct >= 0 ? 'Up ' : 'Down ') +
-                              Math.abs(p.pnl_pct).toFixed(2) + '%';
-          pctEl.className = 'text-[11px] font-mono font-medium px-2 py-0.5 rounded ' +
-            (p.pnl_pct >= 0 ? 'bg-[#0b241c] text-trade-profit border border-[#14532d]/40' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20');
-
-          document.getElementById('paperEquitySub').textContent =
-            'Simulated balance ' + money(p.equity_live !== undefined ? p.equity_live : p.equity) +
-            ' — not real funds';
-          var pnlEl = document.getElementById('paperPnl');
-          pnlEl.textContent = signed(p.pnl);
-          pnlEl.className = 'text-base font-mono font-semibold ' + (p.pnl >= 0 ? 'text-trade-profit' : 'text-rose-400');
-          var unEl = document.getElementById('paperUnreal');
-          unEl.textContent = signed(p.unrealised);
-          unEl.className = 'text-base font-mono font-semibold ' + ((p.unrealised || 0) >= 0 ? 'text-trade-profit' : 'text-rose-400');
-          document.getElementById('paperStart').textContent = money(p.start_equity);
-          document.getElementById('paperOpenRatio').textContent =
-            p.open.length + ' / ' + (p.max_open || 3);
-
-          document.getElementById('paperWin').textContent =
-            p.win_rate === null ? '--' : p.win_rate.toFixed(1) + '%';
-          document.getElementById('paperWin').className = 'font-bold tracking-wider ' +
-            (p.win_rate !== null && p.win_rate >= 50 ? 'text-trade-profit' : 'text-rose-400');
-          document.getElementById('paperWinBar').style.width =
-            (p.win_rate || 0) + '%';
-          document.getElementById('paperClosed').textContent = p.closed;
-          document.getElementById('paperWins').textContent = p.wins;
-
-          document.getElementById('paperMaxDd').textContent =
-            p.closed ? '-' + (p.max_drawdown || 0).toFixed(2) + '%' : '--';
-          var cd = document.getElementById('paperCurDd');
-          cd.textContent = p.closed
-            ? ((p.current_drawdown || 0) === 0 ? 'at peak'
-               : '-' + p.current_drawdown.toFixed(2) + '%') : '--';
-          cd.className = 'font-semibold ' + ((p.current_drawdown || 0) === 0 ? 'text-trade-profit' : 'text-rose-400');
-          document.getElementById('paperStreak').textContent =
-            p.closed ? (p.worst_losing_streak || 0) + ' in a row' : '--';
-
+          document.getElementById('paperStrategy').textContent = p.strategy || '--';
+          document.getElementById('paperToday').textContent = signed(p.today_pnl);
+          document.getElementById('paperEquitySub').textContent = 'Simulated balance ' + money(p.equity_live !== undefined ? p.equity_live : p.equity);
+          document.getElementById('paperPnl').textContent = signed(p.pnl);
+          document.getElementById('paperUnreal').textContent = signed(p.unrealised);
+          document.getElementById('paperTotalPct').textContent = (p.pnl_pct >= 0 ? 'Up ' : 'Down ') + Math.abs(p.pnl_pct || 0).toFixed(2) + '%';
+          document.getElementById('paperOpenRatio').textContent = (p.open || []).length + ' / ' + (p.max_open || 3);
+          document.getElementById('paperClosed').textContent = p.closed || 0;
+          document.getElementById('paperWins').textContent = p.wins || 0;
+          document.getElementById('paperWin').textContent = p.win_rate === null ? '--' : Number(p.win_rate).toFixed(1) + '%';
+          document.getElementById('paperWinBar').style.width = (p.win_rate || 0) + '%';
+          document.getElementById('paperMaxDd').textContent = p.closed ? '-' + Number(p.max_drawdown || 0).toFixed(2) + '%' : '--';
+          document.getElementById('paperStreak').textContent = p.closed ? (p.worst_losing_streak || 0) : '--';
           drawCurve(p);
-
-          // Render open positions as cards
-          var ob = document.getElementById('paperOpenRows');
-          ob.innerHTML = '';
-          if (!p.open.length) {
-            ob.innerHTML = empty('No open positions — waiting for price to reach a zone.');
-          } else {
-            p.open.forEach(function (t) { ob.appendChild(renderOpenCard(t)); });
-          }
-
-          // Render history as cards
-          var hb = document.getElementById('paperHistRows');
-          hb.innerHTML = '';
-          if (!p.recent.length) {
-            hb.innerHTML = empty('No closed simulated trades yet.');
-          } else {
-            p.recent.forEach(function (t) { hb.appendChild(renderHistCard(t)); });
-          }
-        })
-        .catch(function () { /* paper view failing must never break the page */ });
+          document.getElementById('paperOpenRows').innerHTML = (p.open || []).length ? p.open.map(renderRow).join('') : empty('No open simulated positions.');
+          document.getElementById('paperHistRows').innerHTML = (p.recent || []).length ? p.recent.slice(0, 20).map(renderRow).join('') : empty('No simulated trade history yet.');
+        }).catch(function(){});
     }
     loadPaper();
     setInterval(loadPaper, 15000);
   })();
   </script>
 {% endblock %}
-
-

@@ -1,6 +1,12 @@
 import os
 import json
 import logging
+import sys
+
+if os.getenv('RUN_REAL_EXCHANGE_TEST') != '1':
+    print("Refusing to place a real Binance futures order. Set RUN_REAL_EXCHANGE_TEST=1 to run this manual test.")
+    sys.exit(0)
+
 from dotenv import load_dotenv
 import ccxt
 

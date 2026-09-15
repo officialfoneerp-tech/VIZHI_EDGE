@@ -1093,7 +1093,11 @@ def admin_revoke():
 @admin_required(_db)
 def admin_set_status():
     data = request.json or {}
-    uid, status = data.get('user_id'), data.get('status')
+    status = data.get('status')
+    try:
+        uid = int(data.get('user_id'))
+    except (TypeError, ValueError):
+        uid = None
     if not uid or status not in ('active', 'suspended'):
         return jsonify({'success': False, 'error': 'Invalid request.'}), 400
     if uid == g.user['id']:

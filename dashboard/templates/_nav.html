@@ -3,7 +3,7 @@
 {# --- Top Navigation Header (Desktop Institutional) --- #}
 <header class="hidden lg:flex px-4 py-2.5 items-center justify-between bg-[#030712] border-b border-[#1E293B] sticky top-0 z-10 w-full shadow-sm" data-purpose="top-navigation">
   
-  <div class="flex items-center gap-4">
+  <div class="flex flex-none items-center gap-4">
     <h1 class="font-sans font-semibold text-sm text-slate-200 tracking-wide">{{ active|capitalize if active else 'Dashboard' }}</h1>
     
     <div class="h-4 w-px bg-[#1E293B]"></div>
@@ -18,20 +18,20 @@
   </div>
 
   {# Right Side: Ticker, Latency, Profile #}
-  <div class="flex items-center gap-6">
+  <div class="flex min-w-0 flex-1 items-center justify-end gap-6 overflow-hidden">
     
     {# Ticker Strip Mini #}
-    <div class="flex items-center gap-4 text-[10px] font-mono tracking-tight" id="tickerTape">
-      <div id="tickerContent" class="flex gap-4 opacity-80">
+    <div class="min-w-0 max-w-[min(52vw,720px)] overflow-hidden text-[10px] font-mono tracking-tight" id="tickerTape">
+      <div id="tickerContent" class="flex min-w-max gap-4 opacity-80">
         <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">BTC/USDT</span> <span class="text-emerald-400" id="tkBTC">--</span></span>
         <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">ETH/USDT</span> <span class="text-emerald-400" id="tkETH">--</span></span>
         <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">SOL/USDT</span> <span class="text-emerald-400" id="tkSOL">--</span></span>
       </div>
     </div>
     
-    <div class="h-4 w-px bg-[#1E293B]"></div>
+    <div class="h-4 w-px flex-none bg-[#1E293B]"></div>
     
-    <div class="flex items-center gap-4 text-[#64748B]">
+    <div class="flex flex-none items-center gap-4 text-[#64748B]">
       <div class="flex items-center gap-1.5 text-[10px] font-mono" title="Exchange Latency">
         <span class="material-symbols-outlined text-[14px]">speed</span> 24ms
       </div>
@@ -43,6 +43,7 @@
   </div>
 </header>
 
+{% if active != 'dashboard' %}
 {# --- Mobile Header (Legacy Preservation) --- #}
 <header class="px-4 py-3 flex items-center justify-between bg-[#071320] border-b border-[#14263b] sticky top-0 z-10 lg:hidden">
   <div class="flex items-center gap-3">
@@ -105,3 +106,4 @@ function closeDrawer() {
     <span class="material-symbols-outlined text-[20px]">analytics</span><span class="text-[10px]">Reports</span>
   </a>
 </nav>
+{% endif %}
