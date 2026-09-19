@@ -79,20 +79,6 @@
   </section>
 
   <aside class="col-span-4 grid gap-4">
-    <section class="rounded-xl border border-white/[0.08] bg-[#0a1324] p-4 shadow-xl">
-      <div class="flex items-center justify-between">
-        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-300">VIZHI AI Analyst</div>
-        <span class="material-symbols-outlined text-[18px] text-cyan-300">psychology</span>
-      </div>
-      <div class="mt-5 text-sm text-slate-300 leading-relaxed">
-        {% if user and user.role == 'admin' %}
-          <p id="aiReportContainer">AI agent ready for market analysis.</p>
-          <button onclick="generateFullReport()" class="mt-4 w-full h-10 rounded-lg border border-cyan-400/30 bg-cyan-400/10 text-cyan-200 text-xs font-mono uppercase tracking-wider hover:bg-cyan-400/20 transition">Generate Market Report</button>
-        {% else %}
-          <p>AI Analyst is available for professional and institutional tiers.</p>
-        {% endif %}
-      </div>
-    </section>
 
     <section class="rounded-xl border border-white/[0.08] bg-[#0a1324] p-4 shadow-xl">
       <div class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Risk System</div>
@@ -270,7 +256,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       if (typeof TradingView !== 'undefined' && document.getElementById('tv_chart_container')) {
-        new TradingView.widget({
+        window.tvWidget = new TradingView.widget({
           autosize: true,
           symbol: "BINANCE:BTCUSDT",
           interval: "15",
@@ -287,6 +273,31 @@
           container_id: "tv_chart_container"
         });
       }
+
+      window.updateTVChart = function(symbol) {
+        if (window.tvWidget && window.tvWidget.options) {
+          if (window.tvWidget.options.symbol === symbol) return; // Already showing this
+          // To update symbol, we have to recreate the widget or use charting library API.
+          // tv.js doesn't support direct setSymbol() for the simple widget, we recreate it:
+          document.getElementById('tv_chart_container').innerHTML = '';
+          window.tvWidget = new TradingView.widget({
+            autosize: true,
+            symbol: symbol,
+            interval: "15",
+            timezone: "Etc/UTC",
+            theme: "dark",
+            style: "1",
+            locale: "en",
+            enable_publishing: false,
+            backgroundColor: "#08101f",
+            gridColor: "#18243a",
+            hide_top_toolbar: true,
+            hide_legend: true,
+            save_image: false,
+            container_id: "tv_chart_container"
+          });
+        }
+      };
 
       var num = function(v, d) { return (v === null || v === undefined || isNaN(v)) ? null : Number(v).toFixed(d === undefined ? 2 : d); };
       var signed = function(v) { var n = num(v); if (n === null) return '--'; return (Number(v) >= 0 ? '+$' : '-$') + Math.abs(Number(v)).toFixed(2); };

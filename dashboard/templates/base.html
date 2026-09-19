@@ -28,7 +28,7 @@
 <body class="bg-[#030913] text-slate-100 antialiased font-sans flex min-h-screen selection:bg-cyan-500/30">
     {% block before_shell %}{% endblock %}
 
-    <div class="shell w-full {% if active_page|default('dashboard') == 'dashboard' %}max-w-none{% else %}max-w-7xl{% endif %} mx-auto flex min-h-screen bg-[#030913]">
+    <div class="shell w-full max-w-[1520px] mx-auto flex min-h-screen bg-[#030913]">
         {% set active_page = active_page | default('dashboard') %}
         {% set show_controls = show_controls | default(False) %}
         {% with active=active_page, controls=show_controls %}

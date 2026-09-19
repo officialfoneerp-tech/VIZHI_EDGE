@@ -213,9 +213,12 @@ async function fetchStatus(signal) {
       const balanceSub = document.getElementById('balanceSub');
       if (!balData.success) {
         if (balanceSub) {
-          const balText = balData.connected === false
-            ? 'No exchange connected -- set it up in My Bot'
-            : 'Balance unavailable -- check your API key in My Bot';
+          let balText = 'Balance unavailable -- check your API key in My Bot';
+          if (balData.paper) {
+            balText = 'Paper Mode Active';
+          } else if (balData.connected === false) {
+            balText = 'No exchange connected -- set it up in My Bot';
+          }
           updateWithFlash(balanceSub, balText);
         }
       } else {
@@ -376,6 +379,11 @@ function renderOpenPositions(openTrades) {
   if (!card || !tbody) return;
   if (!openTrades.length) { card.style.display = 'none'; return; }
   card.style.display = '';
+
+  if (!window.defaultChartSet && typeof window.updateTVChart === 'function') {
+    window.updateTVChart('BINANCE:' + openTrades[0].pair.replace('/', ''));
+    window.defaultChartSet = true;
+  }
   tbody.innerHTML = '';
   openTrades.forEach(t => {
     const tr = document.createElement('tr');
@@ -405,6 +413,9 @@ function renderOpenPositions(openTrades) {
 
     tr.onclick = () => {
       if (window.innerWidth <= 620) openPositionSheet(t, true);
+      if (typeof window.updateTVChart === 'function') {
+        window.updateTVChart('BINANCE:' + t.pair.replace('/', ''));
+      }
     };
 
     tr.innerHTML = `
