@@ -1,76 +1,93 @@
-# VIZHI EDGE - Automated Crypto Trading Bot
+# Deck
 
-A fully automated cryptocurrency trading bot designed to run 24/7 on a personal VPS. It analyzes Binance USDT-M Futures markets using a multi-indicator strategy, executes trades automatically with dynamic leverage and position sizing, and provides a web dashboard for monitoring PnL in real-time.
 
-## Features
 
-* **Exchange Support:** Built on `ccxt` for Binance USDT-M Futures.
-* **Multi-Indicator Strategy:** EMA Crossover, RSI, Volume MA, and ATR.
-* **Risk Management:** Dynamic leverage based on volatility, strict position sizing (20% balance cap), emergency fail-safes, cumulative margin tracking, and ATR-based SL/TP.
-* **Web Dashboard:** Flask-based dashboard for real-time monitoring and trade history.
-* **Dry-Run Mode:** Test your strategy on Testnet without risking real funds, with accurate dynamic leverage reporting.
-* **Telegram Notifications:** Get real-time alerts for all trade entries, exits, and daily summaries.
+## Getting started
 
-## Setup
+To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-1. **Install Dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-2. **Configure API Keys:**
-   Copy `.env.example` to `.env` and fill in your exchange API keys.
-   ```bash
-   cp .env.example .env
-   ```
+## Add your files
 
-3. **Adjust Configuration:**
-   Edit `config.yaml` to set your desired strategy parameters, risk limits, and trading pairs. 
-   - By default, it is configured for Binance Futures Testnet (`use_testnet: true`).
-   - Change the `dashboard_password` to a strong value before running on a public VPS.
+* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
+* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
 
-4. **Initialize Database:**
-   The SQLite database will be created automatically on first run.
-
-## Running the Bot
-
-Run the main process (which starts both the trading loop and the dashboard in the background):
-
-```bash
-python main.py
+```
+cd existing_repo
+git remote add origin https://gitlab.com/master2025f/deck.git
+git branch -M main
+git push -uf origin main
 ```
 
-### Accessing the Dashboard
+## Integrate with your tools
 
-Open your browser and navigate to `http://<your-vps-ip>:5000`.
-Default credentials (if configured):
-- Username: `admin`
-- Password: (defined in `config.yaml` - CHANGE THIS!)
+* [Set up project integrations](https://gitlab.com/master2025f/deck/-/settings/integrations)
 
-## VPS Deployment (systemd)
+## Collaborate with your team
 
-To run the bot 24/7 on a Linux VPS, create a systemd service file:
+* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
+* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
+* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
+* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
+* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
 
-1. Create a file `/etc/systemd/system/tradingbot.service`
-2. Add the following (adjust paths as necessary):
-   ```ini
-   [Unit]
-   Description=Crypto Trading Bot
-   After=network.target
+## Test and Deploy
 
-   [Service]
-   User=your_username
-   WorkingDirectory=/path/to/trading-bot
-   ExecStart=/usr/bin/python3 /path/to/trading-bot/main.py
-   Restart=always
-   RestartSec=5
+Use the built-in continuous integration in GitLab.
 
-   [Install]
-   WantedBy=multi-user.target
-   ```
-3. Enable and start the service:
-   ```bash
-   sudo systemctl daemon-reload
-   sudo systemctl enable tradingbot
-   sudo systemctl start tradingbot
-   ```
+* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
+* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
+* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
+* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
+* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+
+***
+
+# Editing this README
+
+When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+
+## Suggestions for a good README
+
+Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+
+## Name
+Choose a self-explaining name for your project.
+
+## Description
+Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+
+## Badges
+On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+
+## Visuals
+Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+
+## Installation
+Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+## Usage
+Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+
+## Support
+Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+
+## Roadmap
+If you have ideas for releases in the future, it is a good idea to list them in the README.
+
+## Contributing
+State if you are open to contributions and what your requirements are for accepting them.
+
+For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+
+You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+
+## Authors and acknowledgment
+Show your appreciation to those who have contributed to the project.
+
+## License
+For open source projects, say how it is licensed.
+
+## Project status
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
