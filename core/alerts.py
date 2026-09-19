@@ -265,7 +265,7 @@ def account_rows(context):
 # trade cards
 # --------------------------------------------------------------------------
 
-def trade_open(trade, mode='LIVE', context=None, show_account=False):
+def trade_open(trade, mode='LIVE', context=None, show_account=False, is_global=False):
     side = str(trade.get('side', '')).upper()
     arrow = '🟩 <b>LONG' if side == 'LONG' else '🟥 <b>SHORT'
     pair = esc(trade.get('pair', '?'))
@@ -282,21 +282,23 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False):
     if target is not None:
         lines.append(row('Target', f"{fmt_price(target)}  {fmt_pct(pct_move(entry, target, side))}"))
 
-    if amount and entry:
-        try:
-            notional = float(amount) * float(entry)
-            lines.append(row('Size', f"{fmt_qty(amount)}  ({fmt_money(notional, signed=False)})"))
-        except (TypeError, ValueError):
-            pass
+    if not is_global:
+        if amount and entry:
+            try:
+                notional = float(amount) * float(entry)
+                lines.append(row('Size', f"{fmt_qty(amount)}  ({fmt_money(notional, signed=False)})"))
+            except (TypeError, ValueError):
+                pass
 
-    # Risk in money and the reward:risk ratio — what the trade actually costs
-    # if it is wrong, which is the number that decides whether to worry.
-    if stop is not None and amount:
-        try:
-            risk_usd = abs(float(entry) - float(stop)) * float(amount)
-            lines.append(row('Risk', fmt_money(risk_usd, signed=False)))
-        except (TypeError, ValueError):
-            pass
+        # Risk in money and the reward:risk ratio — what the trade actually costs
+        # if it is wrong, which is the number that decides whether to worry.
+        if stop is not None and amount:
+            try:
+                risk_usd = abs(float(entry) - float(stop)) * float(amount)
+                lines.append(row('Risk', fmt_money(risk_usd, signed=False)))
+            except (TypeError, ValueError):
+                pass
+                
     if stop is not None and target is not None:
         try:
             rr = abs(float(target) - float(entry)) / abs(float(entry) - float(stop))
@@ -304,7 +306,8 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False):
         except (TypeError, ValueError, ZeroDivisionError):
             pass
 
-    lines += account_rows(context)
+    if not is_global:
+        lines += account_rows(context)
 
     return (f"{arrow} OPENED</b>\n"
             f"<b>{pair}</b>\n"
@@ -313,7 +316,7 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False):
             f"<i>{stamp()}</i>")
 
 
-def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=False):
+def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=False, is_global=False):
     try:
         pnl_f = float(pnl)
     except (TypeError, ValueError):
@@ -336,18 +339,19 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
     if move is not None:
         lines.append(row('Move', fmt_pct(move)))
 
-    lines.append(RULE)
-    lines.append(row('Net PnL', fmt_money(pnl_f)))
+    if not is_global:
+        lines.append(RULE)
+        lines.append(row('Net PnL', fmt_money(pnl_f)))
 
-    # PnL against the money committed, which is how a person reads a result —
-    # not against the whole account, which flatters a small position.
-    if entry and trade.get('amount'):
-        try:
-            notional = float(entry) * float(trade['amount'])
-            if notional:
-                lines.append(row('On size', fmt_pct(pnl_f / notional * 100.0)))
-        except (TypeError, ValueError):
-            pass
+        # PnL against the money committed, which is how a person reads a result —
+        # not against the whole account, which flatters a small position.
+        if entry and trade.get('amount'):
+            try:
+                notional = float(entry) * float(trade['amount'])
+                if notional:
+                    lines.append(row('On size', fmt_pct(pnl_f / notional * 100.0)))
+            except (TypeError, ValueError):
+                pass
 
     r = r_multiple(trade, exit_price)
     if r is not None and -10 < r < 10:
@@ -357,10 +361,12 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
     if held != "—":
         lines.append(row('Held', held))
 
-    lines += account_rows(context)
+    if not is_global:
+        lines += account_rows(context)
 
+    pnl_header = f"   {fmt_money(pnl_f)}" if not is_global else ""
     return (f"{mark}  <b>{esc((reason or 'CLOSED').upper())}</b>\n"
-            f"<b>{pair}</b>   {fmt_money(pnl_f)}\n"
+            f"<b>{pair}</b>{pnl_header}\n"
             f"{subtitle(trade, mode, show_account, context)}\n"
             f"{block(lines)}"
             f"<i>{stamp()}</i>")

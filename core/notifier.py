@@ -185,8 +185,16 @@ class TelegramNotifier:
         ctx = self._context(db, trade, balance)
         if db:
             self.notify_user(db, trade, alerts.trade_open(trade, mode, context=ctx))
-        self.send_message(alerts.trade_open(trade, mode, context=ctx,
-                                            show_account=True))
+            
+        import time
+        now = time.time()
+        self._global_broadcast_cache = {k: v for k, v in getattr(self, '_global_broadcast_cache', {}).items() if now - v < 3600}
+        signal_key = f"open_{trade.get('pair')}_{trade.get('side')}_{trade.get('strategy')}_{mode}"
+        
+        if signal_key not in self._global_broadcast_cache:
+            self._global_broadcast_cache[signal_key] = now
+            self.send_message(alerts.trade_open(trade, mode, context=None,
+                                                show_account=False, is_global=True))
 
     def notify_trade_close(self, trade: dict, pnl: float, reason: str,
                            mode: str, db=None, balance=None):
@@ -198,8 +206,16 @@ class TelegramNotifier:
         if db:
             self.notify_user(db, trade,
                              alerts.trade_close(trade, pnl, reason, mode, context=ctx))
-        self.send_message(alerts.trade_close(trade, pnl, reason, mode,
-                                             context=ctx, show_account=True))
+                             
+        import time
+        now = time.time()
+        self._global_broadcast_cache = {k: v for k, v in getattr(self, '_global_broadcast_cache', {}).items() if now - v < 3600}
+        signal_key = f"close_{trade.get('pair')}_{trade.get('side')}_{trade.get('strategy')}_{mode}_{reason}"
+        
+        if signal_key not in self._global_broadcast_cache:
+            self._global_broadcast_cache[signal_key] = now
+            self.send_message(alerts.trade_close(trade, pnl, reason, mode,
+                                                 context=None, show_account=False, is_global=True))
 
     def notify_momentum(self, db, user_id, target, closed, opened,
                         per_leg=None, paper=True, equity=None, closed_pnl=None):
@@ -340,8 +356,6 @@ class TelegramNotifier:
             target = db.telegram_target(uid)
             if target and self.send_message(msg, chat_id=target['chat_id']):
                 sent += 1
-            # The owner channel sees every account, so its copy is labelled.
-            self.send_message(f"<b>· account {uid} · {alerts.esc(u.get('email', ''))}</b>\n{msg}")
         return sent
 
     # ------------------------------------------------------------------
