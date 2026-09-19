@@ -89,7 +89,7 @@ class Trade(Base):
     # Which strategy opened this row. Momentum positions are held to a
     # rebalance clock and carry no stop, so the mean-reversion stop/target
     # manager has to leave them alone.
-    strategy = Column(String(32), default='smc', index=True)
+    strategy = Column(String(32), default='supply_demand_v2', index=True)
     # Paper rows are simulated fills — recorded so the strategy can be
     # measured, never sent to the exchange. Anything that reconciles against
     # real positions, or reports real money, must exclude them.

@@ -11,6 +11,8 @@ $files = @(
     "core/supply_demand_pro.py",
     "main.py", 
     "database/db_handler.py",
+    "database/models.py",
+    "check_live_trades.py",
     "dashboard/app.py", "dashboard/static/manifest.json", 
     "dashboard/static/style-tw.css",
     "dashboard/static/script.js",
@@ -25,7 +27,11 @@ $files = @(
     "dashboard/templates/billing.html",
     "dashboard/templates/settings.html",
     "dashboard/templates/_account_panels.html",
-    "dashboard/templates/admin.html"
+    "dashboard/templates/admin.html",
+    "dashboard/templates/welcome.html",
+    "dashboard/templates/admin_terminal.html",
+    "dashboard/templates/lab.html",
+    "dashboard/templates/reset_password.html"
 )
 foreach ($file in $files) { 
     scp $file "${HostAlias}:/home/ubuntu/trading-bot/${file}" 

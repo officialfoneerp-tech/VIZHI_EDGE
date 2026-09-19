@@ -98,8 +98,7 @@ function trackCard(t) {
   const tag = !t.bot_enabled ? '<span class="tag off">stopped</span>'
             : t.paper ? '<span class="tag paper">paper</span>'
                       : '<span class="tag real">real money</span>';
-  const name = {smc: 'SMC (Smart Money Concepts)',
-
+  const name = {
                 supply_demand: 'Supply &amp; Demand'}[t.strategy] || t.strategy;
 
   const eq = t.paper

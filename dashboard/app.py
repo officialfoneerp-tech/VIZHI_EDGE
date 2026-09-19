@@ -578,11 +578,7 @@ def paper_start_equity(strategy):
 # The strategies a user may pick, and what each one honestly is. `paper_only`
 # is enforced server-side, not just hidden in the UI.
 STRATEGIES = {
-    'smc': {
-        'label': 'SMC (Smart Money Concepts)',
-        'blurb': 'Trades Fair Value Gaps (FVGs) and Fibonacci levels in the direction of the 4h trend. Waits for a liquidity sweep and displacement. High accuracy, low frequency.',
-        'paper_only': False,
-    },
+
     'supply_demand': {
         'label': 'Supply & Demand zones',
         'blurb': 'Resting limit orders at pivot-built zones, traded with the '
@@ -617,13 +613,13 @@ def api_set_strategy():
         return jsonify({'success': False, 'error': 'Unknown strategy.'}), 400
 
     st = db_instance.get_user_settings(uid) or {}
-    current = st.get('strategy_mode') or 'smc'
+    current = st.get('strategy_mode') or 'supply_demand_v2'
     if current == want:
         return jsonify({'success': True, 'strategy_mode': want,
                         'message': 'Already on that strategy.'})
 
     open_now = [t for t in db_instance.get_open_trades(uid, include_paper=True)
-                if (getattr(t, 'strategy', None) or 'smc') == current]
+                if (getattr(t, 'strategy', None) or 'supply_demand_v2') == current]
     if open_now:
         pairs = ', '.join(sorted({t.pair for t in open_now})[:5])
         return jsonify({
@@ -700,7 +696,7 @@ def api_set_mode():
                      f'leave them with nothing watching their stop.'}), 400
 
     if want_paper:
-        strat = st.get('strategy_mode') or 'smc'
+        strat = st.get('strategy_mode') or 'supply_demand_v2'
         if STRATEGIES.get(strat, {}).get('real_only'):
             return jsonify({
                 'success': False,
@@ -709,7 +705,7 @@ def api_set_mode():
                          f'anything. Pick a different strategy first.'}), 400
 
     if not want_paper:
-        strat = st.get('strategy_mode') or 'smc'
+        strat = st.get('strategy_mode') or 'supply_demand_v2'
         if STRATEGIES.get(strat, {}).get('paper_only'):
             return jsonify({
                 'success': False,
@@ -752,7 +748,7 @@ def _viewer_paper_track(uid):
     if not db_instance or uid is None:
         return False, None
     st = db_instance.get_user_settings(uid) or {}
-    return bool(st.get('paper_mode')), (st.get('strategy_mode') or 'smc')
+    return bool(st.get('paper_mode')), (st.get('strategy_mode') or 'supply_demand_v2')
 
 
 @app.route('/api/my_paper', methods=['GET'])
@@ -778,7 +774,7 @@ def api_my_paper():
                     if (t['exit_time'] or '')[:10] == today)
     openrows = [t for t in db_instance.get_open_trades(user_id=uid,
                                                        include_paper=True)
-                if (getattr(t, 'strategy', None) or 'smc') == strategy
+                if (getattr(t, 'strategy', None) or 'supply_demand_v2') == strategy
                 and getattr(t, 'is_paper', False)]
 
     # Running PnL on the open book. Prices come from the platform's PUBLIC
@@ -895,7 +891,7 @@ def get_trades():
         trades = [
             t for t in db_instance.get_todays_trades(user_id=uid, include_paper=True)
             if getattr(t, 'is_paper', False)
-            and (getattr(t, 'strategy', None) or 'smc') == strategy
+            and (getattr(t, 'strategy', None) or 'supply_demand_v2') == strategy
         ]
 
     trade_list = []
@@ -1009,12 +1005,12 @@ def api_lab():
     for u in db_instance.list_trading_roster():
         uid = u['id']
         st = db_instance.get_user_settings(uid) or {}
-        mode = st.get('strategy_mode') or 'smc'
+        mode = st.get('strategy_mode') or 'supply_demand_v2'
         paper = bool(st.get('paper_mode'))
 
         openrows = [t for t in db_instance.get_open_trades(
             user_id=uid, include_paper=True)
-            if (getattr(t, 'strategy', None) or 'smc') == mode]
+            if (getattr(t, 'strategy', None) or 'supply_demand_v2') == mode]
         closed = db_instance.strategy_trades(uid, mode, paper, limit=200)
 
         pnl = sum(float(t['pnl'] or 0) for t in closed)
@@ -1393,7 +1389,7 @@ def my_bot_status():
     st = db_instance.get_user_settings(uid)
     connected = bool(st.get('api_key_enc'))
     paper = bool(st.get('paper_mode'))
-    strategy = st.get('strategy_mode') or 'smc'
+    strategy = st.get('strategy_mode') or 'supply_demand_v2'
     out = {
         'connected': connected,
         'verified': bool(st.get('api_verified')),
