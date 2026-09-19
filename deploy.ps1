@@ -5,6 +5,7 @@ npm run build:css
 Write-Host "Deploying files..."
 $files = @(
     "core/exchange_handler.py", 
+    "core/supply_demand.py",
     "core/user_runtime.py", 
     "core/supply_demand_v2.py",
     "core/supply_demand_pro.py",

@@ -388,33 +388,25 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     def bracket(trade_row):
         """Attach stop and target to a position that has none, idempotently."""
         try:
-            # 1. Check if orders already exist to prevent duplicate brackets
-            open_orders = exchange.exchange.fetch_open_orders(trade_row['pair']) or []
-            existing_sl = None
-            existing_tp = None
-            close_side = 'sell' if trade_row['side'] == 'LONG' else 'buy'
-            
-            for o in open_orders:
-                if o.get('side') != close_side: continue
-                
-                o_amt = float(o.get('amount') or 0)
-                is_wrong_size = abs(o_amt - trade_row['amount']) > 1e-6
-                
-                o_type = o.get('type', '').lower()
-                if 'take_profit' in o_type or o_type in ('limit', 'take_profit_market'):
-                    if is_wrong_size:
-                        logger.warning(f"[{trade_row['pair']}] TP size mismatch ({o_amt} != {trade_row['amount']}). Cancelling.")
-                        try: exchange.cancel_order(o.get('id'), trade_row['pair'])
-                        except: pass
-                    else:
-                        existing_tp = o.get('id')
-                elif 'stop' in o_type or o.get('stopPrice'):
-                    if is_wrong_size:
-                        logger.warning(f"[{trade_row['pair']}] SL size mismatch ({o_amt} != {trade_row['amount']}). Cancelling.")
-                        try: exchange.cancel_order(o.get('id'), trade_row['pair'])
-                        except: pass
-                    else:
-                        existing_sl = o.get('id')
+            # 1. Check if bracket orders already exist via fetch_order_status,
+            #    which handles BOTH regular AND algo orders (the old
+            #    fetch_open_orders could never see algo orders on Binance).
+            existing_sl = trade_row.get('stop_order_id')
+            existing_tp = trade_row.get('tp_order_id')
+
+            # Verify any existing SL is still alive
+            if existing_sl:
+                sl_info = exchange.fetch_order_status(existing_sl, trade_row['pair'])
+                sl_st = (sl_info or {}).get('status', '') if isinstance(sl_info, dict) else ''
+                if sl_st not in ('open',):
+                    existing_sl = None   # stale/gone — need a new one
+
+            # Verify any existing TP is still alive
+            if existing_tp:
+                tp_info = exchange.fetch_order_status(existing_tp, trade_row['pair'])
+                tp_st = (tp_info or {}).get('status', '') if isinstance(tp_info, dict) else ''
+                if tp_st not in ('open',):
+                    existing_tp = None
 
             sl_id = existing_sl
             if not sl_id:
@@ -437,17 +429,21 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             if tp_id and hasattr(db, 'set_tp_order_id'):
                 db.set_tp_order_id(trade_row['id'], tp_id)
                 
-            # Post-bracket verification
-            final_open = exchange.exchange.fetch_open_orders(trade_row['pair']) or []
-            verified_sl = verified_tp = False
-            for o in final_open:
-                if o.get('side') != close_side: continue
-                o_amt = float(o.get('amount') or 0)
-                if abs(o_amt - trade_row['amount']) > 1e-6: continue
-                o_id = str(o.get('id'))
-                if sl_id and str(sl_id) == o_id: verified_sl = True
-                if tp_id and str(tp_id) == o_id: verified_tp = True
-                
+            # Post-bracket verification using fetch_order_status (algo-aware).
+            # The old code used fetch_open_orders which NEVER returns algo
+            # orders, causing every SL verification to fail.
+            verified_sl = False
+            if sl_id:
+                v = exchange.fetch_order_status(sl_id, trade_row['pair'])
+                if v and isinstance(v, dict) and v.get('status') == 'open':
+                    verified_sl = True
+
+            verified_tp = False
+            if tp_id:
+                v = exchange.fetch_order_status(tp_id, trade_row['pair'])
+                if v and isinstance(v, dict) and v.get('status') == 'open':
+                    verified_tp = True
+
             if not verified_sl:
                 raise Exception("Post-bracket verification failed: SL not found or wrong size on exchange.")
             if trade_row.get('take_profit') and not verified_tp:
@@ -655,8 +651,16 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
 
             for b_type, b_id in [('SL', t.stop_order_id), ('TP', t.tp_order_id)]:
                 if b_id:
-                    st, b_amt, _ = exchange.fetch_entry_order(t.pair, b_id)
-                    if st == 'gone' or (st == 'closed' and b_amt == 0):
+                    # Use fetch_order_status which handles BOTH regular and
+                    # algo orders. The old fetch_entry_order always returned
+                    # 'gone' for algo order IDs, causing an infinite
+                    # delete-and-recreate loop.
+                    b_info = exchange.fetch_order_status(b_id, t.pair)
+                    b_st = (b_info or {}).get('status', '') if isinstance(b_info, dict) else ''
+                    # 'stale' = cancelled/expired/failed; None = exchange
+                    # doesn't know the id at all; 'closed' = filled.
+                    # Only 'open' means the order is still protecting us.
+                    if b_st in ('stale', 'closed', '') or b_info is None:
                         db.clear_bracket_ids(t.id, clear_sl=(b_type=='SL'), clear_tp=(b_type=='TP'))
                         if b_type == 'SL': t.stop_order_id = None
                         if b_type == 'TP': t.tp_order_id = None

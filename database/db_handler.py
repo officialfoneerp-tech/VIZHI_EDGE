@@ -67,6 +67,7 @@ class DBHandler:
                 'strategy': varchar,
                 'is_paper': boolean,
                 'entry_order_id': varchar,
+                'zone_key': varchar,
                 # ── V3.1 intelligence metadata ──
                 'signal_score': 'FLOAT',
                 'entry_reason': 'VARCHAR' if is_sqlite else 'VARCHAR(500)',

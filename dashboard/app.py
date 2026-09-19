@@ -1376,7 +1376,8 @@ def _user_exchange(user_id):
     handler = ExchangeHandler(cw.load_config(),
                               api_key=cw.decrypt_secret(enc_key),
                               api_secret=cw.decrypt_secret(enc_secret),
-                              user_id=user_id)
+                              user_id=user_id,
+                              allow_env_fallback=False)
     with _exchange_cache_lock:
         old = _exchange_cache.get(user_id)
         if old and hasattr(old[1], 'close'):

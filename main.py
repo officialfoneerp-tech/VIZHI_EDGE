@@ -47,6 +47,8 @@ def trading_loop(config, db, exchange, notifier):
     if use_sd_v2:
         logger.info("Supply & Demand V2 engine enabled")
     smc_strat = SMCStrategy(config)
+    from core.supply_demand_pro import SupplyDemandPro
+    sd_pro = SupplyDemandPro(config)
 
     logger.info("Hydrating zone fills from DB...")
     session = db.get_session()
@@ -66,6 +68,8 @@ def trading_loop(config, db, exchange, notifier):
             if '_SD_' in zkey:
                 sd._zone_fills[zkey] = count
                 sd_v2._zone_fills[zkey] = count
+            elif '_SDP_' in zkey:
+                sd_pro._zone_fills[zkey] = count
             elif '_SMC_' in zkey:
                 smc_strat._zone_fills[zkey] = count
     except Exception as e:
@@ -193,8 +197,7 @@ def trading_loop(config, db, exchange, notifier):
                             elif s_name == 'supply_demand_v2':
                                 s_inst = sd_v2
                             elif s_name == 'supply_demand_pro':
-                                from core.supply_demand_pro import SupplyDemandPro
-                                s_inst = SupplyDemandPro(rt.config)
+                                s_inst = sd_pro
                             else:
                                 s_inst = sd
                             

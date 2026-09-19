@@ -487,13 +487,10 @@ class ExchangeHandler:
     def cancel_entry_order(self, symbol, order_id):
         if self.dry_run or self.public_only:
             return True
-        try:
-            self.exchange.cancel_order(order_id, symbol)
-            logger.info(f"[{symbol}] cancelled resting entry {order_id}")
-            return True
-        except Exception as e:
-            logger.warning(f"[{symbol}] cancel of {order_id} failed: {e}")
-            return False
+        # Delegate to cancel_order which handles BOTH regular and algo orders.
+        # The old code only called self.exchange.cancel_order() which silently
+        # fails for algo order IDs (stops placed via stopLossPrice).
+        return self.cancel_order(order_id, symbol)
 
     def close_position(self, symbol, side, amount):
         """Flatten a position with a reduceOnly market order. Returns bool.
