@@ -231,8 +231,8 @@ class SupplyDemandPro:
                 logging.getLogger('SD').info(f"[user {user_id}][{pair}] zone {zkey} at max fills, skipping")
                 continue
             zmid = (z['top'] + z['bottom']) / 2.0
-            is_buy_signal = df['buy_signal'].iloc[-1]
-            is_sell_signal = df['sell_signal'].iloc[-1]
+            is_buy_signal = df['buy_signal'].iloc[-1] if 'buy_signal' in df.columns else True
+            is_sell_signal = df['sell_signal'].iloc[-1] if 'sell_signal' in df.columns else True
 
             if z['type'] == 'Supply':
                 if not is_sell_signal:
