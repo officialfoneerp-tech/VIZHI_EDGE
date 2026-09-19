@@ -8,6 +8,7 @@
 {% block extra_head %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 {% endblock %}
 
 {% block page_class %}px-0 py-0 pb-28 bg-[#020617]{% endblock %}
@@ -90,6 +91,14 @@
     <section class="grid grid-cols-2 gap-3">
       <button id="pauseBtn" onclick="toggleBot()" class="h-14 rounded-2xl bg-cyan-300 text-[#001018] text-xs font-mono font-bold uppercase tracking-wider active:scale-[0.98] transition">Toggle Bot</button>
       <button id="closeAllBtn" onclick="closeAllPositions()" class="h-14 rounded-2xl border border-rose-400/30 bg-rose-500/10 text-rose-200 text-xs font-mono font-bold uppercase tracking-wider active:scale-[0.98] transition">Close All</button>
+    </section>
+
+    <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-white/[0.08]">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Market Structure</div>
+        <div class="text-sm font-semibold text-slate-200">Live Reference Chart</div>
+      </div>
+      <div id="tv_chart_container" class="h-[350px] w-full"></div>
     </section>
 
     <section class="rounded-[24px] border border-white/[0.08] bg-[#07111f] p-4">
