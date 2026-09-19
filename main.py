@@ -37,7 +37,6 @@ def trading_loop(config, db, exchange, notifier):
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
     from core.supply_demand_v2 import SupplyDemandV2
-    from core.smc import SMCStrategy
     from datetime import datetime, timezone as tz
     registry = RuntimeRegistry(config)
     sd = SupplyDemand(config)
@@ -46,7 +45,6 @@ def trading_loop(config, db, exchange, notifier):
     use_sd_v2 = bool(config.get('supply_demand_v2'))
     if use_sd_v2:
         logger.info("Supply & Demand V2 engine enabled")
-    smc_strat = SMCStrategy(config)
     from core.supply_demand_pro import SupplyDemandPro
     sd_pro = SupplyDemandPro(config)
 
@@ -178,11 +176,11 @@ def trading_loop(config, db, exchange, notifier):
                     
                     # 1. First, find all strategies this user has open positions for
                     user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)
-                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if getattr(t, 'strategy', None) in ('supply_demand', 'smc', 'supply_demand_v2', 'supply_demand_pro')}
+                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if getattr(t, 'strategy', None) in ('supply_demand', 'supply_demand_v2', 'supply_demand_pro')}
                     
                     # 2. Add the active strategy to the list of strategies to run this cycle
                     strats_to_run = set(open_strats)
-                    if strat_mode in ('supply_demand', 'smc', 'supply_demand_v2', 'supply_demand_pro'):
+                    if strat_mode in ('supply_demand', 'supply_demand_v2', 'supply_demand_pro'):
                         strats_to_run.add(strat_mode)
                         
                     for s_name in strats_to_run:
@@ -192,9 +190,7 @@ def trading_loop(config, db, exchange, notifier):
                                     '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
                             
                             s_inst = None
-                            if s_name == 'smc':
-                                s_inst = smc_strat
-                            elif s_name == 'supply_demand_v2':
+                            if s_name == 'supply_demand_v2':
                                 s_inst = sd_v2
                             elif s_name == 'supply_demand_pro':
                                 s_inst = sd_pro
@@ -240,7 +236,7 @@ def trading_loop(config, db, exchange, notifier):
                         except Exception as e:
                             logger.error(f"[user {uid}][{s_name}] cycle failed: {e}")
                         
-                    if strat_mode in ('supply_demand', 'smc'):
+                    if strat_mode in ('supply_demand',):
                         continue
 
                 except Exception as e:
