@@ -381,7 +381,8 @@ function renderOpenPositions(openTrades) {
   card.style.display = '';
 
   if (!window.defaultChartSet && typeof window.updateTVChart === 'function') {
-    window.updateTVChart('BINANCE:' + openTrades[0].pair.replace('/', ''));
+    const defaultSymbol = 'BINANCE:' + openTrades[0].pair.replace('/', '') + '.P';
+    window.updateTVChart(defaultSymbol);
     window.defaultChartSet = true;
   }
   tbody.innerHTML = '';
@@ -414,7 +415,8 @@ function renderOpenPositions(openTrades) {
     tr.onclick = () => {
       if (window.innerWidth <= 620) openPositionSheet(t, true);
       if (typeof window.updateTVChart === 'function') {
-        window.updateTVChart('BINANCE:' + t.pair.replace('/', ''));
+        const tvSymbol = 'BINANCE:' + t.pair.replace('/', '') + '.P';
+        window.updateTVChart(tvSymbol);
       }
     };
 
