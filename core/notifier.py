@@ -165,6 +165,14 @@ class TelegramNotifier:
                 ctx['balance_label'] = 'Equity'
             elif balance is not None:
                 ctx['balance'] = balance
+            
+            # Add username to context if available
+            tg = db.telegram_target(trade['user_id'])
+            if tg and tg.get('telegram_username'):
+                ctx['username'] = tg['telegram_username']
+            else:
+                ctx['username'] = f"user {trade['user_id']}"
+                
             return ctx
         except Exception as e:
             logger.warning(f"alert context failed: {e}")

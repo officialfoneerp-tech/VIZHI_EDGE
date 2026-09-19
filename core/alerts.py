@@ -181,7 +181,7 @@ def strategy_label(strategy):
     return STRATEGY_LABELS.get(strategy or '', (strategy or 'Strategy').replace('_', ' ').title())
 
 
-def subtitle(trade, mode, show_account=False):
+def subtitle(trade, mode, show_account=False, context=None):
     """The line under the headline: which strategy, real or simulated, whose.
 
     Real and paper must never be ambiguous in an alert — a person reading a
@@ -192,8 +192,14 @@ def subtitle(trade, mode, show_account=False):
         bits.append('PAPER')
     else:
         bits.append((mode or 'LIVE').upper())
-    if show_account and trade.get('user_id'):
-        bits.append(f"user {trade['user_id']}")
+    if show_account:
+        who = None
+        if context and context.get('username'):
+            who = f"@{context['username']}"
+        elif trade.get('user_id'):
+            who = f"user {trade['user_id']}"
+        if who:
+            bits.append(who)
     return f"<i>{esc(' · '.join(bits))}</i>"
 
 
@@ -302,7 +308,7 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False):
 
     return (f"{arrow} OPENED</b>\n"
             f"<b>{pair}</b>\n"
-            f"{subtitle(trade, mode, show_account)}\n"
+            f"{subtitle(trade, mode, show_account, context)}\n"
             f"{block(lines)}"
             f"<i>{stamp()}</i>")
 
@@ -355,7 +361,7 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
 
     return (f"{mark}  <b>{esc((reason or 'CLOSED').upper())}</b>\n"
             f"<b>{pair}</b>   {fmt_money(pnl_f)}\n"
-            f"{subtitle(trade, mode, show_account)}\n"
+            f"{subtitle(trade, mode, show_account, context)}\n"
             f"{block(lines)}"
             f"<i>{stamp()}</i>")
 
@@ -395,7 +401,13 @@ def momentum_rebalance(user_id, target, closed, opened, per_leg=None,
         lines.append(RULE)
         lines.append(row('Equity', fmt_money(equity, signed=False)))
 
-    who = f"  ·  user {user_id}" if show_account else ""
+    who = ""
+    if show_account:
+        who = context.get('username') if context and context.get('username') else f"user {user_id}"
+        if not who.startswith('user ') and not who.startswith('@'):
+            who = f"@{who}"
+        who = f"  ·  {who}"
+
     total = None
     if closed_pnl:
         total = sum(v for v in closed_pnl.values() if v is not None)
