@@ -2,8 +2,16 @@ exchange: binance
 market_type: futures
 timeframe: 1h
 htf_timeframe: 4h
-dry_run: false
+dry_run: true
 use_testnet: false
+pair_filter:
+  mode: auto
+  min_volume_24h: 0
+  max_pairs: 500
+  min_rvol: 0.5
+  exclude:
+  - PAXG/USDT
+  refresh_hours: 1
 trading_pairs:
 - 1000BONK/USDT
 - 1000PEPE/USDT
