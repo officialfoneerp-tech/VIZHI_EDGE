@@ -50,8 +50,11 @@ class ExchangeHandler:
             logger.info(f"[user {user_id}] exchange client is PUBLIC DATA ONLY "
                         f"— no credentials, cannot place or read orders")
 
-        # CCXT uses 'future' (not 'futures') for Binance USDT-M Futures
-        ccxt_market_type = 'future' if self.market_type == 'futures' else self.market_type
+        # CCXT defaultType for perpetuals is typically 'swap', but Binance expects 'future'
+        if self.market_type == 'futures':
+            ccxt_market_type = 'future' if self.exchange_id == 'binance' else 'swap'
+        else:
+            ccxt_market_type = self.market_type
 
         self.exchange = exchange_class({
             'apiKey': api_key,
@@ -62,10 +65,10 @@ class ExchangeHandler:
 
         if config.get('use_testnet', False):
             self.exchange.set_sandbox_mode(True)
-            logger.info("Enabled Binance Sandbox / Testnet mode.")
+            logger.info(f"Enabled {self.exchange_id} Sandbox / Testnet mode.")
 
         # Force One-way position mode to prevent Hedge Mode API errors (-4061)
-        if self.market_type == 'futures' and not self.dry_run:
+        if self.market_type == 'futures' and not self.dry_run and self.exchange_id == 'binance':
             try:
                 self.exchange.set_position_mode(False)  # False = One-way mode
                 logger.info("Position mode set to One-way (non-hedge).")
@@ -82,9 +85,11 @@ class ExchangeHandler:
                 logger.info(f"Connected to {self.exchange_id} ({mode_label} MODE - {self.market_type.upper()}){who}")
             except Exception as e:
                 logger.error(f"Failed to authenticate: {e}. Bot will stay idle until valid keys are set via Dashboard.")
-
         else:
             logger.info(f"Initialized {self.exchange_id} in DRY RUN mode ({self.market_type.upper()}).")
+
+        from core.exchange_rules import ExchangeRules
+        self.rules = ExchangeRules(self)
 
     def close(self):
         """Close the underlying HTTP session to prevent CLOSE-WAIT socket leaks."""
@@ -163,7 +168,8 @@ class ExchangeHandler:
     # ──────────────────────────────────────────────
     def fetch_ohlcv(self, symbol, timeframe, limit=250):
         try:
-            ohlcv = self.exchange.fetch_ohlcv(symbol, timeframe, limit=limit + 1)
+            ex_sym = self.get_exchange_symbol(symbol)
+            ohlcv = self.exchange.fetch_ohlcv(ex_sym, timeframe, limit=limit + 1)
             if not ohlcv:
                 return None
             df = pd.DataFrame(ohlcv, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
@@ -238,7 +244,8 @@ class ExchangeHandler:
 
     def fetch_ticker(self, symbol):
         try:
-            return self.exchange.fetch_ticker(symbol)
+            ex_sym = self.get_exchange_symbol(symbol)
+            return self.exchange.fetch_ticker(ex_sym)
         except Exception as e:
             logger.error(f"Error fetching ticker for {symbol}: {e}")
             return None
@@ -260,6 +267,27 @@ class ExchangeHandler:
         if '/' not in s and s.endswith('USDT') and len(s) > 4:
             s = s[:-4] + '/USDT'
         return s
+
+    def get_exchange_symbol(self, symbol: str) -> str:
+        """Map internal bot symbol to the exact CCXT market symbol (e.g. BTC/USDT -> BTC/USDT:USDT)."""
+        if not self.exchange.markets:
+            try:
+                self.exchange.load_markets()
+            except Exception:
+                pass
+        
+        markets = self.exchange.markets or {}
+        if symbol in markets:
+            return symbol
+            
+        if self.market_type == 'futures':
+            parts = symbol.split('/')
+            if len(parts) == 2:
+                perp_symbol = f"{symbol}:{parts[1]}"
+                if perp_symbol in markets:
+                    return perp_symbol
+                    
+        return symbol
 
     def get_balance(self, currency='USDT'):
         """Available (free) balance — used for MARGIN capacity checks."""
@@ -285,9 +313,12 @@ class ExchangeHandler:
             return 10000.0
         try:
             balance = self.exchange.fetch_balance()
-            wallet = balance.get('info', {}).get('totalWalletBalance')
-            if wallet not in (None, ''):
-                return self._num(wallet)
+            if self.exchange_id == 'binance':
+                wallet = balance.get('info', {}).get('totalWalletBalance')
+                if wallet not in (None, ''):
+                    return self._num(wallet)
+            
+            # Generic ccxt fallback
             total = balance.get('total', {}).get(currency)
             if total not in (None, ''):
                 return self._num(total)
@@ -326,15 +357,16 @@ class ExchangeHandler:
             amount = max_notional / entry_price
             notional = max_notional
 
-        # Minimum notional check (Binance Futures requires ~$5 per order)
-        min_trade_value = self.config.get('risk', {}).get('min_trade_value', 5.0)
+        # Minimum notional check via ExchangeRules
+        _, _, min_cost = self.rules.validate_notional(symbol, amount, entry_price)
+        min_trade_value = max(min_cost, self.config.get('risk', {}).get('min_trade_value', 5.0))
 
         if notional < min_trade_value:
             # Bump up to minimum notional — but NEVER past the same margin cap
             min_amount = min_trade_value / entry_price
             min_notional = min_amount * entry_price
             if min_notional > max_notional:
-                logger.warning(f"[{symbol}] Min trade value ${min_trade_value} exceeds margin-safety cap "
+                logger.warning(f"[{symbol}] Min trade value ${min_trade_value:.2f} exceeds margin-safety cap "
                                f"${max_notional:.2f}. Skipping trade.")
                 return 0.0
             margin_needed = min_notional / leverage
@@ -345,11 +377,18 @@ class ExchangeHandler:
                 logger.warning(f"[{symbol}] Balance ${balance:.2f} too low for min notional ${min_trade_value:.0f}.")
                 return 0.0
 
-        if not self.dry_run:
-            try:
-                amount = float(self.exchange.amount_to_precision(symbol, amount))
-            except Exception:
-                pass
+        amount = self.rules.format_amount(symbol, amount)
+        
+        # Final safety verification before returning
+        valid_amt, msg_amt = self.rules.validate_amount(symbol, amount)
+        if not valid_amt:
+            logger.warning(f"[{symbol}] Final amount rejected: {msg_amt}")
+            return 0.0
+        
+        valid_notional, msg_notional, _ = self.rules.validate_notional(symbol, amount, entry_price)
+        if not valid_notional:
+            logger.warning(f"[{symbol}] Final notional rejected: {msg_notional}")
+            return 0.0
 
         return amount
 
@@ -364,9 +403,9 @@ class ExchangeHandler:
             return None
         try:
             close_side = 'sell' if trade_side == 'LONG' else 'buy'
-            tp_r = float(self.exchange.price_to_precision(symbol, tp_price))
+            tp_r = self.rules.format_price(symbol, tp_price)
             order = self.exchange.create_order(
-                symbol, 'market', close_side, amount, None,
+                self.get_exchange_symbol(symbol), 'market', close_side, amount, None,
                 {'takeProfitPrice': tp_r, 'reduceOnly': True}
             )
             if order is None:
@@ -391,7 +430,7 @@ class ExchangeHandler:
                          f"no credentials")
             return None
         try:
-            amount = float(self.exchange.amount_to_precision(symbol, amount))
+            amount = self.rules.format_amount(symbol, amount)
         except Exception as e:
             logger.error(f"[{symbol}] could not round the order size: {e}")
             return None
@@ -405,7 +444,7 @@ class ExchangeHandler:
 
         try:
             order = self.exchange.create_order(
-                symbol, 'market', 'buy' if side == 'LONG' else 'sell', amount)
+                self.get_exchange_symbol(symbol), 'market', 'buy' if side == 'LONG' else 'sell', amount)
             filled = float(order.get('filled') or 0)
             if filled <= 0:
                 # An order that reports nothing filled must NOT be treated as a
@@ -432,8 +471,8 @@ class ExchangeHandler:
             logger.error(f"[{symbol}] refusing a limit order: no credentials")
             return None
         try:
-            amount = float(self.exchange.amount_to_precision(symbol, amount))
-            price = float(self.exchange.price_to_precision(symbol, price))
+            amount = self.rules.format_amount(symbol, amount)
+            price = self.rules.format_price(symbol, price)
         except Exception as e:
             logger.error(f"[{symbol}] could not round the limit order: {e}")
             return None
@@ -444,7 +483,7 @@ class ExchangeHandler:
             return {'id': 'dryrun', 'status': 'open'}
         try:
             order = self.exchange.create_order(
-                symbol, 'limit', 'buy' if side == 'LONG' else 'sell',
+                self.get_exchange_symbol(symbol), 'limit', 'buy' if side == 'LONG' else 'sell',
                 amount, price)
             logger.info(f"[{symbol}] limit {side} {amount} @ {price} resting "
                         f"(id {order.get('id')})")
@@ -507,14 +546,14 @@ class ExchangeHandler:
             logger.info(f"[DRY RUN] close {side} {amount} {symbol}")
             return True
         try:
-            amount = float(self.exchange.amount_to_precision(symbol, amount))
+            amount = self.rules.format_amount(symbol, amount)
         except Exception:
             pass
         if amount <= 0:
             return False
         try:
             order = self.exchange.create_order(
-                symbol, 'market', 'sell' if side == 'LONG' else 'buy', amount,
+                self.get_exchange_symbol(symbol), 'market', 'sell' if side == 'LONG' else 'buy', amount,
                 params={'reduceOnly': True})
             self._positions_cache = None
             logger.info(f"[{symbol}] closed {side} {amount}")
@@ -569,7 +608,7 @@ class ExchangeHandler:
             }
 
         try:
-            order = self.exchange.create_order(symbol, 'market', ccxt_side, amount)
+            order = self.exchange.create_order(self.get_exchange_symbol(symbol), 'market', ccxt_side, amount)
             # 'filled' is what actually executed; 'amount' is only what we asked
             # for. On a partial fill they differ, and recording the requested
             # size would inflate every PnL figure for this trade.
@@ -587,16 +626,15 @@ class ExchangeHandler:
                 except Exception as e:
                     logger.error(f"[{symbol}] bracket recompute failed ({e}); keeping estimate")
 
-            # Last-resort sanity check: a stop on the wrong side would be
-            # rejected by the exchange and trigger the fail-safe close.
-            if stop_loss and (
-                (side == 'LONG' and stop_loss >= entry_price) or
-                (side == 'SHORT' and stop_loss <= entry_price)):
-                logger.error(f"[{symbol}] Stop {stop_loss} is on the wrong side of entry "
-                             f"{entry_price} for {side}. Aborting and closing.")
+            # Validate SL/TP sides via ExchangeRules
+            sl_valid, sl_msg = self.rules.validate_stop_loss(side, entry_price, stop_loss)
+            tp_valid, tp_msg = self.rules.validate_take_profit(side, entry_price, take_profit)
+
+            if not sl_valid or not tp_valid:
+                logger.error(f"[{symbol}] Invalid protective orders: SL({sl_msg}) TP({tp_msg}). Aborting and closing.")
                 try:
                     self.exchange.create_order(
-                        symbol, 'market', 'sell' if side == 'LONG' else 'buy',
+                        self.get_exchange_symbol(symbol), 'market', 'sell' if side == 'LONG' else 'buy',
                         filled_amount, params={'reduceOnly': True})
                 except Exception as e:
                     logger.critical(f"[{symbol}] could not unwind after bad stop: {e}")
@@ -620,7 +658,7 @@ class ExchangeHandler:
                     close_params = {'reduceOnly': True} if self.market_type == 'futures' else {}
                     try:
                         self.exchange.create_order(
-                            symbol, 'market', close_side, filled_amount,
+                            self.get_exchange_symbol(symbol), 'market', close_side, filled_amount,
                             params=close_params
                         )
                         logger.info(f"[{symbol}] Fail-safe emergency close executed successfully.")
@@ -648,23 +686,26 @@ class ExchangeHandler:
     # Exchange-Side Stop Orders
     # ──────────────────────────────────────────────
     def place_stop_loss_order(self, symbol, trade_side, amount, stop_price):
-        """Futures: use ccxt's unified stopLossPrice param, which routes
-        to Binance's /fapi/v1/algoOrder endpoint automatically."""
         if self.dry_run: return None
         try:
             close_side = 'sell' if trade_side == 'LONG' else 'buy'
-            stop_price_r = float(self.exchange.price_to_precision(symbol, stop_price))
+            stop_price_r = self.rules.format_price(symbol, stop_price)
             
             if self.market_type == 'futures':
+                params = {'reduceOnly': True}
+                if self.exchange_id == 'binance':
+                    params['stopLossPrice'] = stop_price_r
+                else:
+                    params['stopPrice'] = stop_price_r
+                    
                 order = self.exchange.create_order(
-                    symbol, 'market', close_side, amount, None,
-                    {'stopLossPrice': stop_price_r, 'reduceOnly': True}
+                    self.get_exchange_symbol(symbol), 'market', close_side, amount, None, params
                 )
             else:
                 if trade_side != 'LONG': return None
-                limit_price = float(self.exchange.price_to_precision(symbol, stop_price * 0.998))
+                limit_price = self.rules.format_price(symbol, stop_price * 0.998)
                 order = self.exchange.create_order(
-                    symbol, 'STOP_LOSS_LIMIT', 'sell', amount, limit_price,
+                    self.get_exchange_symbol(symbol), 'STOP_LOSS_LIMIT', 'sell', amount, limit_price,
                     {'stopPrice': stop_price_r}
                 )
 
@@ -675,39 +716,77 @@ class ExchangeHandler:
             logger.error(f"[{symbol}] Failed to place exchange-side stop: {e}")
             return None
 
+    def place_take_profit_order(self, symbol, trade_side, amount, tp_price):
+        if self.dry_run: return None
+        try:
+            close_side = 'sell' if trade_side == 'LONG' else 'buy'
+            tp_price_r = self.rules.format_price(symbol, tp_price)
+            
+            if self.market_type == 'futures':
+                params = {'reduceOnly': True}
+                if self.exchange_id == 'binance':
+                    params['stopPrice'] = tp_price_r  # Binance uses stopPrice for TAKE_PROFIT_MARKET
+                else:
+                    params['takeProfitPrice'] = tp_price_r
+                    
+                order = self.exchange.create_order(
+                    self.get_exchange_symbol(symbol), 'TAKE_PROFIT_MARKET' if self.exchange_id == 'binance' else 'market',
+                    close_side, amount, None, params
+                )
+            else:
+                if trade_side != 'LONG': return None
+                order = self.exchange.create_order(
+                    self.get_exchange_symbol(symbol), 'limit', 'sell', amount, tp_price_r
+                )
+
+            if order is None: return None
+            logger.info(f"[{symbol}] Resting exchange TP placed: {order['id']} @ tp {tp_price_r}")
+            return str(order['id'])
+        except Exception as e:
+            logger.error(f"[{symbol}] Failed to place exchange-side TP: {e}")
+            return None
+
     def cancel_order(self, order_id, symbol):
         if self.dry_run or not order_id or order_id == 'local_stop':
             return True
         try:
             self.exchange.cancel_order(order_id, symbol)
             return True
-        except Exception:
-            # Algo orders use a different cancel endpoint
-            try:
-                market = self.exchange.market(symbol)
-                self.exchange.fapiPrivateDeleteAlgoOrder({
-                    'algoId': order_id, 'symbol': market['id']
-                })
-                logger.info(f"[{symbol}] Cancelled algo order {order_id}")
-                return True
-            except Exception as e2:
-                logger.warning(f"[{symbol}] Could not cancel order {order_id}: {e2}")
-                return False
+        except Exception as e1:
+            if self.exchange_id == 'binance':
+                # Algo orders use a different cancel endpoint
+                try:
+                    market = self.exchange.market(symbol)
+                    self.exchange.fapiPrivateDeleteAlgoOrder({
+                        'algoId': order_id, 'symbol': market['id']
+                    })
+                    logger.info(f"[{symbol}] Cancelled algo order {order_id}")
+                    return True
+                except Exception as e2:
+                    logger.warning(f"[{symbol}] Could not cancel order {order_id}: {e2}")
+            else:
+                logger.warning(f"[{symbol}] Could not cancel order {order_id}: {e1}")
+            return False
 
     def fetch_order_status(self, order_id, symbol):
         if self.dry_run or not order_id or order_id == 'local_stop':
             return None
         try:
             return self.exchange.fetch_order(order_id, symbol)
-        except Exception:
-            # Algo orders (placed via stopLossPrice) live under Binance's
-            # /fapi/v1/algoOrder endpoint — unified fetch_order won't find them.
-            # Use single-order query by algoId.
-            try:
-                market = self.exchange.market(symbol)
-                result = self.exchange.fapiPrivateGetAlgoOrder({
-                    'algoId': order_id, 'symbol': market['id']
-                })
+        except Exception as e1:
+            if self.exchange_id == 'binance':
+                # Algo orders (placed via stopLossPrice) live under Binance's
+                # /fapi/v1/algoOrder endpoint — unified fetch_order won't find them.
+                # Use single-order query by algoId.
+                try:
+                    market = self.exchange.market(symbol)
+                    result = self.exchange.fapiPrivateGetAlgoOrder({
+                        'algoId': order_id, 'symbol': market['id']
+                    })
+                except Exception as e2:
+                    logger.warning(f"[{symbol}] Failed to fetch algo order {order_id}: {e2}")
+                    return None
+
                 algo_status = (result.get('algoStatus') or '').upper()
                 logger.debug(f"[{symbol}] Algo order {order_id} status: {algo_status}")
                 
@@ -736,7 +815,7 @@ class ExchangeHandler:
                     'price': result.get('triggerPrice'),
                     'algo_status': algo_status,  # preserve original for caller inspection
                 }
-            except Exception as e2:
-                logger.error(f"[{symbol}] Failed to fetch algo order {order_id}: {e2}")
-                return None
+            
+            logger.warning(f"[{symbol}] Could not fetch order {order_id}: {e1}")
+            return None
 

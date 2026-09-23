@@ -76,7 +76,7 @@ Respond in a clear, concise Markdown format.
 Keep it practical and focus on system health, risk, and edge.
 """
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.1-pro-preview',
             contents=prompt,
             config=types.GenerateContentConfig(
                 temperature=0.2

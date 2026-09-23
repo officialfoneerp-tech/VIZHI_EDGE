@@ -27,18 +27,21 @@ def load_config():
 
 def trading_loop(config, db, exchange, notifier):
     logger.info("Starting multi-user trading loop...")
-    trading_pairs = config.get('trading_pairs', [config.get('trading_pair', 'BTC/USDT')])
     timeframe = config['timeframe']
     htf_timeframe = config.get('htf_timeframe', '1h')
     untracked_alerted = {}   # (user_id, symbol) -> day already alerted
 
     from core.indicators import Indicators
     from core.user_runtime import RuntimeRegistry
+    from core.pair_manager import PairManager
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
     from core.supply_demand_v2 import SupplyDemandV2
     from datetime import datetime, timezone as tz
+    
     registry = RuntimeRegistry(config)
+    pair_manager = PairManager(exchange, config.get('pair_filter', {}))
+    
     sd = SupplyDemand(config)
     sd_v2 = SupplyDemandV2(config)
     # Use V2 when its config section is present
@@ -68,8 +71,6 @@ def trading_loop(config, db, exchange, notifier):
                 sd_v2._zone_fills[zkey] = count
             elif '_SDP_' in zkey:
                 sd_pro._zone_fills[zkey] = count
-            elif '_SMC_' in zkey:
-                smc_strat._zone_fills[zkey] = count
     except Exception as e:
         logger.error(f"Failed to hydrate zone fills: {e}")
     finally:
@@ -87,7 +88,6 @@ def trading_loop(config, db, exchange, notifier):
             # Pick up anyone who sent their link code to the Telegram bot, or
             # asked it a question (/today, /open, /status).
             if notifier:
-                notifier.poll_link_requests(db)
                 # Yesterday's card, once, after the UTC day rolls over. The
                 # last-sent date lives in the database, so neither a restart
                 # nor an engine that was down at midnight can double-send.
@@ -96,9 +96,18 @@ def trading_loop(config, db, exchange, notifier):
                                   for rt in runtimes if not rt.settings.get('paper_mode', True)})
 
             # ---------- 1. Market data: fetched ONCE, shared by everyone ----------
+            active_pairs = pair_manager.get_tradeable_pairs()
+            trading_pairs = [p['symbol'] for p in active_pairs] if active_pairs else config.get('trading_pairs', [])
+            pair_meta = {p['symbol']: {'vol': p.get('volume', 0), 'rank': i+1} for i, p in enumerate(active_pairs)} if active_pairs else {}
+            
+            if not trading_pairs:
+                logger.error("No tradeable pairs discovered. Skipping cycle.")
+                time.sleep(10)
+                continue
+                
             market = {}          # pair -> {'df':..., 'htf':..., 'price':.., 'atr':..}
             
-            def fetch_market_data(pair):
+            def fetch_market_data(pair, p_meta, universe_size):
                 try:
                     df = exchange.fetch_ohlcv(pair, timeframe, limit=250)
                     if df is None or len(df) < 200:
@@ -112,6 +121,9 @@ def trading_loop(config, db, exchange, notifier):
                         'df': df, 'htf': htf_df, 'last': last,
                         'price': price, 'atr': atr,
                         'atr_pct': (atr / price * 100) if price > 0 else 0,
+                        'volume_24h': p_meta.get('vol', 0),
+                        'volume_rank': p_meta.get('rank', 0),
+                        'pair_universe_size': universe_size
                     }
                 except Exception as e:
                     logger.error(f"[{pair}] market data error: {e}")
@@ -119,7 +131,8 @@ def trading_loop(config, db, exchange, notifier):
 
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-                futures = {executor.submit(fetch_market_data, p): p for p in trading_pairs}
+                u_size = len(trading_pairs)
+                futures = {executor.submit(fetch_market_data, p, pair_meta.get(p, {}), u_size): p for p in trading_pairs}
                 for future in concurrent.futures.as_completed(futures):
                     pair, result = future.result()
                     if result:
@@ -235,6 +248,9 @@ def trading_loop(config, db, exchange, notifier):
                                             strategy_name=s_name)
                         except Exception as e:
                             logger.error(f"[user {uid}][{s_name}] cycle failed: {e}")
+                            if notifier:
+                                import traceback
+                                notifier.notify_error_with_ai(f"User {uid} [{s_name}] cycle failed: {e}", traceback.format_exc(), db=db)
                         
                     if strat_mode in ('supply_demand',):
                         continue
@@ -242,10 +258,18 @@ def trading_loop(config, db, exchange, notifier):
                 except Exception as e:
                     # One user's failure must never stop the others trading
                     logger.error(f"[user {uid}] cycle failed: {e}")
+                    if notifier:
+                        import traceback
+                        notifier.notify_error_with_ai(f"User {uid} cycle failed: {e}", traceback.format_exc(), db=db)
                     continue
 
             # Heartbeat for dashboard "last scan" indicator
-            db.set_meta('last_cycle', datetime.now(tz.utc).isoformat())
+            _now = datetime.now(tz.utc).isoformat()
+            db.set_meta('last_cycle', _now)
+            db.set_meta('last_heartbeat', _now)
+            db.set_meta('last_market_update', _now)
+            db.set_meta('pair_count', str(len(trading_pairs)))
+            db.set_meta('dry_run', str(config.get('dry_run', True)))
 
             if bot_state == 'paused':
                 logger.info("Bot is paused (Managing open positions only). Sleeping 60s...")
@@ -261,6 +285,9 @@ def trading_loop(config, db, exchange, notifier):
 
         except Exception as e:
             logger.error(f"Critical error in trading loop: {e}", exc_info=True)
+            if notifier:
+                import traceback
+                notifier.notify_error_with_ai(f"Critical error in trading loop: {e}", traceback.format_exc(), db=db)
             time.sleep(60)
 
 def main():
@@ -284,6 +311,19 @@ def main():
             daemon=True
         ).start()
         logger.info("Dashboard served in-process (development mode).")
+
+    # Start Telegram background polling thread for instant responses
+    def telegram_poller():
+        while True:
+            try:
+                if notifier:
+                    notifier.poll_link_requests(db)
+            except Exception as e:
+                logger.error(f"Telegram poller error: {e}")
+            time.sleep(3)
+            
+    threading.Thread(target=telegram_poller, daemon=True, name="TelegramPoller").start()
+    logger.info("Telegram background polling started (3s interval).")
 
     trading_loop(config, db, exchange, notifier)
 

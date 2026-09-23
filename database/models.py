@@ -224,3 +224,31 @@ class ShadowSignal(Base):
     net_r = Column(Float, nullable=True)
     outcome_confidence = Column(String(32), nullable=True) # DETERMINISTIC, CONSERVATIVE, AMBIGUOUS
 
+
+class SignalEvent(Base):
+    """Every S&D signal detected by the strategy, whether accepted or rejected.
+    Persisted BEFORE paper/live trade creation so that metadata or execution
+    failures cannot silently lose a valid signal."""
+    __tablename__ = 'signal_events'
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    symbol = Column(String(32), nullable=False, index=True)
+    timeframe = Column(String(8), default='1h')
+    side = Column(String(8), nullable=False)            # LONG / SHORT
+    strategy = Column(String(32), nullable=False, index=True)
+    entry_price = Column(Float, nullable=False)
+    stop_loss = Column(Float, nullable=False)
+    take_profit = Column(Float, nullable=False)
+    rvol = Column(Float, nullable=True)
+    volume_24h = Column(Float, nullable=True)
+    volume_rank = Column(Integer, nullable=True)
+    pair_universe_size = Column(Integer, nullable=True)
+    zone_low = Column(Float, nullable=True)
+    zone_high = Column(Float, nullable=True)
+    zone_info = Column(String(255), nullable=True)
+    signal_score = Column(Float, nullable=True)
+    market_regime = Column(String(32), nullable=True)
+    signal_status = Column(String(16), default='DETECTED', index=True)  # DETECTED / ACCEPTED / REJECTED
+    rejection_reason = Column(String(128), nullable=True)
+    trade_id = Column(Integer, nullable=True)           # FK to trades.id if accepted

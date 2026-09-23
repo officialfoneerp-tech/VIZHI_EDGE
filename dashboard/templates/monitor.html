@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Signal Monitor - SignalDeck</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0e17; color: #e2e8f0; padding: 20px; }
+        h1 { color: #60a5fa; margin-bottom: 20px; font-size: 1.5em; }
+        h2 { color: #94a3b8; margin: 20px 0 10px; font-size: 1.1em; border-bottom: 1px solid #1e293b; padding-bottom: 5px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .card { background: #1e293b; border-radius: 8px; padding: 16px; border: 1px solid #334155; }
+        .card.full { grid-column: 1 / -1; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600; }
+        .badge-green { background: #065f46; color: #34d399; }
+        .badge-red { background: #7f1d1d; color: #f87171; }
+        .badge-yellow { background: #78350f; color: #fbbf24; }
+        .badge-blue { background: #1e3a5f; color: #60a5fa; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+        th { text-align: left; padding: 8px; color: #94a3b8; border-bottom: 1px solid #334155; font-weight: 500; }
+        td { padding: 8px; border-bottom: 1px solid #1e293b; }
+        .pnl-pos { color: #34d399; }
+        .pnl-neg { color: #f87171; }
+        .safety-banner { background: #065f46; border: 2px solid #34d399; border-radius: 8px; padding: 16px; text-align: center; margin-bottom: 20px; font-size: 1.1em; font-weight: 700; }
+        .safety-banner.danger { background: #7f1d1d; border-color: #f87171; }
+        .meta { color: #64748b; font-size: 0.8em; }
+        .refresh-bar { text-align: right; color: #64748b; font-size: 0.8em; margin-bottom: 10px; }
+        #error-section .card { max-height: 300px; overflow-y: auto; }
+        .error-line { padding: 4px 0; border-bottom: 1px solid #1e293b; font-size: 0.8em; word-break: break-all; }
+        .error-line .ts { color: #64748b; margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <h1>📡 Signal Monitor</h1>
+    <div class="refresh-bar">Auto-refresh: <span id="countdown">30</span>s | Last: <span id="last-refresh">-</span></div>
+
+    <!-- Safety Banner -->
+    <div id="safety-banner" class="safety-banner">
+        ⏳ Loading safety status...
+    </div>
+
+    <!-- Bot Status -->
+    <div class="grid">
+        <div class="card">
+            <h2>🤖 Bot Status</h2>
+            <div id="bot-status">Loading...</div>
+        </div>
+        <div class="card">
+            <h2>📊 Quick Stats</h2>
+            <div id="quick-stats">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Latest Signals -->
+    <div class="card full" style="margin-bottom:16px">
+        <h2>📡 Latest Signals</h2>
+        <div style="overflow-x:auto">
+            <table id="signals-table">
+                <thead>
+                    <tr><th>Time</th><th>Pair</th><th>Side</th><th>Entry</th><th>SL</th><th>TP</th><th>RVOL</th><th>Vol Rank</th><th>Status</th><th>Reason</th></tr>
+                </thead>
+                <tbody id="signals-body"><tr><td colspan="10">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Active Paper Trades -->
+    <div class="card full" style="margin-bottom:16px">
+        <h2>📈 Active Paper Trades</h2>
+        <table id="positions-table">
+            <thead>
+                <tr><th>Pair</th><th>Side</th><th>Entry</th><th>SL</th><th>TP</th><th>Opened</th><th>Strategy</th><th>Status</th></tr>
+            </thead>
+            <tbody id="positions-body"><tr><td colspan="8">Loading...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- Closed Paper Trades -->
+    <div class="card full" style="margin-bottom:16px">
+        <h2>📉 Closed Paper Trades</h2>
+        <table id="closed-table">
+            <thead>
+                <tr><th>Pair</th><th>Side</th><th>Entry</th><th>Exit</th><th>Reason</th><th>PnL</th><th>Fees</th><th>Net</th><th>Duration</th></tr>
+            </thead>
+            <tbody id="closed-body"><tr><td colspan="9">Loading...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- Error Monitor -->
+    <div id="error-section" class="card full" style="margin-bottom:16px">
+        <h2>⚠️ Error Monitor</h2>
+        <div id="error-list">Loading...</div>
+    </div>
+
+    <script>
+    let countdown = 30;
+
+    async function fetchJSON(url) {
+        try {
+            const r = await fetch(url);
+            if (!r.ok) return null;
+            return await r.json();
+        } catch(e) { return null; }
+    }
+
+    function fmtPrice(v) { return v != null ? Number(v).toFixed(6) : '-'; }
+    function fmtPnl(v) {
+        if (v == null) return '-';
+        const cls = v >= 0 ? 'pnl-pos' : 'pnl-neg';
+        return `<span class="${cls}">${v >= 0 ? '+' : ''}${Number(v).toFixed(4)}</span>`;
+    }
+    function fmtTime(iso) {
+        if (!iso) return '-';
+        const d = new Date(iso);
+        return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+    }
+    function badge(text, cls) { return `<span class="badge badge-${cls}">${text}</span>`; }
+
+    async function refresh() {
+        document.getElementById('last-refresh').textContent = new Date().toLocaleTimeString();
+
+        // Safety
+        const safety = await fetchJSON('/api/safety_status');
+        const sb = document.getElementById('safety-banner');
+        if (safety) {
+            const isDry = String(safety.dry_run).toLowerCase() === 'true';
+            const realCount = safety.real_order_count || 0;
+            if (isDry && realCount === 0) {
+                sb.className = 'safety-banner';
+                sb.innerHTML = `🔒 DRY RUN = TRUE &nbsp;&nbsp;|&nbsp;&nbsp; REAL ORDERS = ${realCount}`;
+            } else {
+                sb.className = 'safety-banner danger';
+                sb.innerHTML = `⚠️ DRY RUN = ${safety.dry_run} &nbsp;&nbsp;|&nbsp;&nbsp; REAL ORDERS = ${realCount}`;
+            }
+        }
+
+        // Bot health
+        const health = await fetchJSON('/api/bot_health');
+        const bs = document.getElementById('bot-status');
+        if (health) {
+            bs.innerHTML = `
+                <p>${badge(health.status, health.status === 'RUNNING' ? 'green' : 'red')}
+                   ${badge('PAPER MODE', 'blue')}</p>
+                <p class="meta" style="margin-top:8px">Last heartbeat: ${fmtTime(health.last_heartbeat)}</p>
+                <p class="meta">Last market update: ${fmtTime(health.last_market_update)}</p>
+                <p class="meta">Pairs: ${health.pair_count}</p>
+            `;
+        }
+
+        // Quick stats
+        const positions = await fetchJSON('/api/paper_positions');
+        const closed = await fetchJSON('/api/closed_paper');
+        const qs = document.getElementById('quick-stats');
+        const openCount = positions ? positions.positions.length : 0;
+        const closedCount = closed ? closed.trades.length : 0;
+        let totalPnl = 0;
+        if (closed && closed.trades) closed.trades.forEach(t => totalPnl += (t.pnl || 0));
+        qs.innerHTML = `
+            <p>Open positions: <strong>${openCount}</strong></p>
+            <p>Recent closed: <strong>${closedCount}</strong></p>
+            <p>Total PnL: ${fmtPnl(totalPnl)}</p>
+        `;
+
+        // Signals
+        const sigs = await fetchJSON('/api/signals');
+        const sigBody = document.getElementById('signals-body');
+        if (sigs && sigs.signals && sigs.signals.length > 0) {
+            sigBody.innerHTML = sigs.signals.map(s => `<tr>
+                <td class="meta">${fmtTime(s.timestamp)}</td>
+                <td><strong>${s.symbol}</strong></td>
+                <td>${badge(s.side, s.side === 'LONG' ? 'green' : 'red')}</td>
+                <td>${fmtPrice(s.entry_price)}</td>
+                <td>${fmtPrice(s.stop_loss)}</td>
+                <td>${fmtPrice(s.take_profit)}</td>
+                <td>${s.rvol != null ? Number(s.rvol).toFixed(2) : '-'}</td>
+                <td>${s.volume_rank || '-'}</td>
+                <td>${badge(s.signal_status, s.signal_status === 'ACCEPTED' ? 'green' : s.signal_status === 'REJECTED' ? 'red' : 'yellow')}</td>
+                <td class="meta">${s.rejection_reason || '-'}</td>
+            </tr>`).join('');
+        } else {
+            sigBody.innerHTML = '<tr><td colspan="10" class="meta">No signals detected yet. Waiting for live S&D zone touches...</td></tr>';
+        }
+
+        // Open positions
+        const posBody = document.getElementById('positions-body');
+        if (positions && positions.positions && positions.positions.length > 0) {
+            posBody.innerHTML = positions.positions.map(p => `<tr>
+                <td><strong>${p.pair}</strong></td>
+                <td>${badge(p.side, p.side === 'LONG' ? 'green' : 'red')}</td>
+                <td>${fmtPrice(p.entry_price)}</td>
+                <td>${fmtPrice(p.stop_loss)}</td>
+                <td>${fmtPrice(p.take_profit)}</td>
+                <td class="meta">${fmtTime(p.entry_time)}</td>
+                <td class="meta">${p.strategy}</td>
+                <td>${badge(p.status, 'green')}</td>
+            </tr>`).join('');
+        } else {
+            posBody.innerHTML = '<tr><td colspan="8" class="meta">No open paper positions.</td></tr>';
+        }
+
+        // Closed trades
+        const closedBody = document.getElementById('closed-body');
+        if (closed && closed.trades && closed.trades.length > 0) {
+            closedBody.innerHTML = closed.trades.map(t => `<tr>
+                <td><strong>${t.pair}</strong></td>
+                <td>${badge(t.side, t.side === 'LONG' ? 'green' : 'red')}</td>
+                <td>${fmtPrice(t.entry_price)}</td>
+                <td>${fmtPrice(t.exit_price)}</td>
+                <td>${t.exit_reason || '-'}</td>
+                <td>${fmtPnl(t.pnl)}</td>
+                <td>${t.fees != null ? Number(t.fees).toFixed(4) : '-'}</td>
+                <td>${fmtPnl(t.net_pnl)}</td>
+                <td class="meta">${t.duration || '-'}</td>
+            </tr>`).join('');
+        } else {
+            closedBody.innerHTML = '<tr><td colspan="9" class="meta">No closed paper trades yet.</td></tr>';
+        }
+
+        // Errors
+        const errData = await fetchJSON('/api/error_log');
+        const errDiv = document.getElementById('error-list');
+        if (errData && errData.errors && errData.errors.length > 0) {
+            errDiv.innerHTML = errData.errors.map(e =>
+                `<div class="error-line"><span class="ts">${e.timestamp}</span>${badge(e.level, e.level === 'ERROR' ? 'red' : 'yellow')} ${e.message}</div>`
+            ).join('');
+            if (errData.last_successful_cycle) {
+                errDiv.innerHTML += `<p class="meta" style="margin-top:8px">Last successful cycle: ${fmtTime(errData.last_successful_cycle)}</p>`;
+            }
+        } else {
+            errDiv.innerHTML = '<p class="meta">No recent errors. ✅</p>';
+        }
+    }
+
+    // Initial load + auto-refresh
+    refresh();
+    setInterval(() => {
+        countdown--;
+        document.getElementById('countdown').textContent = countdown;
+        if (countdown <= 0) {
+            countdown = 30;
+            refresh();
+        }
+    }, 1000);
+    </script>
+</body>
+</html>

@@ -34,8 +34,9 @@ class Indicators:
         # === RSI ===
         df['rsi'] = ta.momentum.rsi(df['close'], window=config['rsi_period'])
 
-        # === Volume Moving Average ===
+        # === Volume Moving Average & RVOL ===
         df['volume_ma'] = df['volume'].rolling(window=config['volume_ma_period']).mean()
+        df['rvol'] = df['volume'] / df['volume_ma']
 
         # === ATR (Average True Range) ===
         df['atr'] = ta.volatility.average_true_range(

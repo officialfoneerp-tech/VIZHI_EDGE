@@ -2,7 +2,7 @@ from sqlalchemy import create_engine, inspect, text, func
 from sqlalchemy.orm import sessionmaker, scoped_session
 from database.models import (Base, Trade, BotState, DailyStats,
                              User, Subscription, UserSettings, AuditLog,
-                             Coupon, CouponRedemption, ShadowSignal)
+                             Coupon, CouponRedemption, ShadowSignal, SignalEvent)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
@@ -1585,4 +1585,101 @@ class DBHandler:
         finally:
             self.Session.remove()
 
+    def log_signal_event(self, data: dict) -> dict:
+        """Persist a signal event record. Called as early as possible after
+        check_entry() returns a signal, BEFORE trade creation."""
+        session = self.get_session()
+        try:
+            from database.models import SignalEvent
+            evt = SignalEvent(
+                user_id=data['user_id'],
+                symbol=data['symbol'],
+                side=data['side'],
+                strategy=data.get('strategy', 'supply_demand'),
+                timeframe=data.get('timeframe', '1h'),
+                entry_price=data['entry_price'],
+                stop_loss=data['stop_loss'],
+                take_profit=data['take_profit'],
+                rvol=data.get('rvol'),
+                volume_24h=data.get('volume_24h'),
+                volume_rank=data.get('volume_rank'),
+                pair_universe_size=data.get('pair_universe_size'),
+                zone_low=data.get('zone_low'),
+                zone_high=data.get('zone_high'),
+                zone_info=data.get('zone_info'),
+                signal_score=data.get('signal_score'),
+                market_regime=data.get('market_regime'),
+                signal_status=data.get('signal_status', 'DETECTED'),
+                rejection_reason=data.get('rejection_reason'),
+                trade_id=data.get('trade_id'),
+            )
+            session.add(evt)
+            session.commit()
+            return {'id': evt.id, 'symbol': evt.symbol, 'signal_status': evt.signal_status}
+        except Exception as e:
+            session.rollback()
+            logger.error(f"Failed to log signal event: {e}")
+            return None
+        finally:
+            session.close()
+
+    def update_signal_event(self, signal_id: int, status: str, trade_id: int = None, rejection_reason: str = None):
+        """Update a signal event after trade creation or rejection."""
+        session = self.get_session()
+        try:
+            from database.models import SignalEvent
+            evt = session.query(SignalEvent).filter_by(id=signal_id).first()
+            if evt:
+                evt.signal_status = status
+                if trade_id:
+                    evt.trade_id = trade_id
+                if rejection_reason:
+                    evt.rejection_reason = rejection_reason
+                session.commit()
+        except Exception as e:
+            session.rollback()
+            logger.error(f"Failed to update signal event {signal_id}: {e}")
+        finally:
+            session.close()
+
+    def get_recent_signals(self, limit: int = 50) -> list:
+        """Return the most recent signal events."""
+        session = self.get_session()
+        try:
+            from database.models import SignalEvent
+            rows = session.query(SignalEvent).order_by(
+                SignalEvent.timestamp.desc()
+            ).limit(limit).all()
+            result = []
+            for r in rows:
+                result.append({
+                    'id': r.id,
+                    'timestamp': r.timestamp.isoformat() if r.timestamp else None,
+                    'user_id': r.user_id,
+                    'symbol': r.symbol,
+                    'timeframe': r.timeframe,
+                    'side': r.side,
+                    'strategy': r.strategy,
+                    'entry_price': r.entry_price,
+                    'stop_loss': r.stop_loss,
+                    'take_profit': r.take_profit,
+                    'rvol': r.rvol,
+                    'volume_24h': r.volume_24h,
+                    'volume_rank': r.volume_rank,
+                    'pair_universe_size': r.pair_universe_size,
+                    'zone_low': r.zone_low,
+                    'zone_high': r.zone_high,
+                    'zone_info': r.zone_info,
+                    'signal_score': r.signal_score,
+                    'market_regime': r.market_regime,
+                    'signal_status': r.signal_status,
+                    'rejection_reason': r.rejection_reason,
+                    'trade_id': r.trade_id,
+                })
+            return result
+        except Exception as e:
+            logger.error(f"Failed to get recent signals: {e}")
+            return []
+        finally:
+            session.close()
 

@@ -60,9 +60,7 @@ function showToast(msg, kind) {
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 4200);
 }
 
-// LIVE ticker -- real prices from Binance Futures public API via backend proxy
-const TICKER_PAIRS = ['BTC/USDT','ETH/USDT','SOL/USDT','BNB/USDT','XRP/USDT','ADA/USDT','DOGE/USDT','AVAX/USDT'];
-
+// LIVE ticker -- real prices from the Exchange via backend proxy
 async function initTickerTape() {
   const tickerContainer = document.getElementById('tickerContent') || document.getElementById('tickerTape');
   if (!tickerContainer) return;
@@ -70,25 +68,18 @@ async function initTickerTape() {
     const res = await fetch('/api/ticker');
     const data = await res.json();
     
-    // Create a lookup map for easy sorting/formatting based on TICKER_PAIRS order
-    const dataMap = {};
-    data.forEach(d => { dataMap[d.symbol] = d; });
-    
     const results = [];
-    TICKER_PAIRS.forEach(pair => {
-      const symbol = pair.replace('/', '');
-      const d = dataMap[symbol];
-      if (d) {
-        const price = parseFloat(d.lastPrice);
-        const pct = parseFloat(d.priceChangePercent);
-        results.push({
-          s: pair,
-          p: price >= 100 ? price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})
-                          : price.toPrecision(4),
-          d: (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%',
-          up: pct >= 0
-        });
-      }
+    data.forEach(d => {
+      const price = parseFloat(d.lastPrice);
+      const pct = parseFloat(d.priceChangePercent);
+      const symbolWithSlash = d.symbol.replace('USDT', '/USDT');
+      results.push({
+        s: symbolWithSlash,
+        p: price >= 100 ? price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})
+                        : price.toPrecision(4),
+        d: (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%',
+        up: pct >= 0
+      });
     });
 
     const tapeHTML = results.map(t =>

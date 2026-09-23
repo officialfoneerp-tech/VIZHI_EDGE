@@ -68,7 +68,7 @@
         <div class="flex items-start gap-3 mb-4">
           <span class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center font-mono text-[12.5px] font-bold bg-blue-500/15 text-blue-400" id="numApi">3</span>
           <div>
-            <h2 class="text-[15px] font-display font-semibold text-white">Connect your Binance account</h2>
+            <h2 class="text-[15px] font-display font-semibold text-white">Connect your Exchange account</h2>
             <p class="text-[13px] text-slate-400 mt-1">The bot trades on your account. Your funds never leave it.</p>
           </div>
         </div>
@@ -76,7 +76,7 @@
 
         <div id="apiForm">
           <div class="bg-[#05111e] border border-[#0f233a] rounded-xl p-4 mb-4 text-[12.5px] text-slate-400 leading-[1.7]">
-            In Binance go to <b class="text-white">API Management</b> → <b class="text-white">Create API</b>, then set permissions:<br>
+            In your Exchange go to <b class="text-white">API Management</b> → <b class="text-white">Create API</b>, then set permissions:<br>
             <span class="text-trade-profit font-semibold">ON</span> — Enable Reading, Enable Futures &nbsp;—&nbsp;
             <span class="text-rose-400 font-semibold">OFF</span> — Enable Withdrawals<br>
             Never give withdrawal permission to any bot, including this one.
@@ -93,7 +93,7 @@
               <code class="font-mono text-lg font-semibold text-white tracking-wide" id="srvIp">{{ server_ip }}</code>
               <button class="text-[11px] px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-400 font-semibold hover:text-white transition-colors" onclick="copyIp(this)">Copy</button>
             </div>
-            <p class="text-[12.5px] text-slate-400 mt-2.5 leading-relaxed">Binance asks for an IP whitelist before it will enable Futures. Choose
+            <p class="text-[12.5px] text-slate-400 mt-2.5 leading-relaxed">Most exchanges ask for an IP whitelist before they will enable Futures. Choose
                <b class="text-white">Restrict access to trusted IPs only</b> and paste this address.</p>
           </div>
           {% endif %}
@@ -107,7 +107,7 @@
             <label class="block text-[12.5px] text-slate-400 font-medium mb-1.5" for="apiSecret">API Secret</label>
             <input type="password" id="apiSecret" placeholder="Paste your API secret" autocomplete="off" spellcheck="false"
                    class="w-full py-3 px-3.5 bg-[#05111e] text-white border border-[#142e4c] rounded-lg font-mono text-sm focus:outline-none focus:border-blue-500 transition-colors" data-pw-toggle="skip">
-            <small class="block text-[11.5px] text-[#4b6a88] mt-1.5 leading-relaxed">Binance shows the secret only once, when you create the key. Both values are encrypted before we store them.</small>
+            <small class="block text-[11.5px] text-[#4b6a88] mt-1.5 leading-relaxed">The exchange shows the secret only once, when you create the key. Both values are encrypted before we store them.</small>
           </div>
           <button class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-white text-sm font-semibold shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 active:scale-[0.98] transition-all" id="btnConnect" onclick="connect()">Connect &amp; verify</button>
         </div>
@@ -118,6 +118,15 @@
             <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Available</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balAvail">--</div></div>
             <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Open positions</div><div class="font-mono text-xl font-semibold text-white mt-1" id="openCount">--</div></div>
           </div>
+          
+          <div class="mt-2 mb-4 p-4 rounded-xl bg-[#0c1f33] border border-[#173250]" id="pairStats" style="display:none;">
+            <div class="text-[11px] font-mono tracking-widest uppercase text-slate-400 font-bold mb-3">Pair Discovery Engine</div>
+            <div class="grid grid-cols-2 gap-4 text-[13px] text-slate-400">
+              <div>Markets Scanned: <span id="statScanned" class="text-white font-mono font-medium float-right">--</span></div>
+              <div>Eligible Universe: <span id="statEligible" class="text-white font-mono font-medium float-right">--</span></div>
+            </div>
+          </div>
+
           <div class="flex gap-2 mt-3.5 flex-wrap">
             <button class="px-4 py-2 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" onclick="refresh()">Refresh balance</button>
             <button class="px-4 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-400 hover:bg-rose-500/20 transition-colors" onclick="disconnect()">Disconnect key</button>
@@ -257,6 +266,15 @@ async function refresh() {
       data.available !== undefined && data.available !== null ? '$' + data.available.toFixed(2) : '--';
     document.getElementById('openCount').textContent = data.open_positions;
     if (data.balance_error) show('apiMsg', 'Could not read your balance: ' + data.balance_error, false);
+    
+    // Fetch pair discovery stats
+    api('/api/available_pairs').then(function(res) {
+      if (res.ok && res.data && res.data.total_markets !== undefined) {
+        document.getElementById('pairStats').style.display = '';
+        document.getElementById('statScanned').textContent = res.data.total_markets;
+        document.getElementById('statEligible').textContent = res.data.eligible + ' pairs';
+      }
+    });
   }
 
   const on = data.bot_enabled;
@@ -342,6 +360,16 @@ async function closeAll() {
     show('runMsg', data.error || 'Could not close positions.', false);
   }
   refresh();
+}
+
+async function loadPairs() {
+  const { ok, data } = await api('/api/available_pairs');
+  if (ok && data.pairs) {
+    const list = data.pairs.map(function(p){ return p.symbol; }).join(', ');
+    alert('Discovered Eligible Pairs (' + data.eligible + '):\n\n' + list);
+  } else {
+    alert('Could not load pairs.');
+  }
 }
 
 refresh();

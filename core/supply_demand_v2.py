@@ -21,6 +21,7 @@ you would a V1 ``SupplyDemand`` object.
 """
 
 import logging
+import pandas as pd
 import math
 from dataclasses import dataclass, field
 from typing import List, Optional, Dict, Tuple
@@ -63,6 +64,7 @@ class SupplyDemandV2:
     """
 
     def __init__(self, config):
+        self.config = config.get('pair_filter', {})
         c = (config or {}).get('supply_demand_v2', {}) or {}
         # Fall back to V1 config for shared params if V2 section is sparse
         c1 = (config or {}).get('supply_demand', {}) or {}
@@ -741,6 +743,12 @@ class SupplyDemandV2:
         atr = float(df['atr'].iloc[i]) if 'atr' in df.columns else 0.0
         if not (atr > 0):
             return None
+
+        # RVOL Gate (Volume Filter)
+        if 'rvol' in df.columns:
+            min_rvol = float(self.config.get('min_rvol', 0.5))
+            if pd.notna(df['rvol'].iloc[i]) and float(df['rvol'].iloc[i]) < min_rvol:
+                return None
 
         # HTF trend
         trend = None

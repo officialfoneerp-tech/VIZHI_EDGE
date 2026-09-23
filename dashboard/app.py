@@ -306,6 +306,11 @@ def index():
     return render_template(template, branding=get_branding(), mode=get_current_mode(),
                            user=g.user, subscription=g.subscription)
 
+@app.route('/monitor')
+@login_required(_db)
+def monitor_page():
+    return render_template('monitor.html')
+
 @app.route('/settings')
 @subscription_required(_db)
 def settings():
@@ -1525,8 +1530,7 @@ def my_bot_status():
 @app.route('/api/connect_exchange', methods=['POST'])
 @subscription_required(_db)
 def connect_exchange():
-    """Validates the key against Binance before storing it â€” a key that can't
-    trade is worse than no key, because the user thinks they're set up."""
+    """Validates the key against the exchange before storing it, and performs initial pair discovery."""
     data = request.json or {}
     api_key = (data.get('api_key') or '').strip()
     api_secret = (data.get('api_secret') or '').strip()
@@ -1535,59 +1539,54 @@ def connect_exchange():
 
     cw = ConfigWriter()
     cfg = cw.load_config()
+    exchange_id = cfg.get('exchange', 'binance')
     try:
-        ex_class = getattr(ccxt, cfg.get('exchange', 'binance'))
+        ex_class = getattr(ccxt, exchange_id)
         market_type = cfg.get('market_type', 'futures')
+        
+        ccxt_market_type = 'future' if (market_type == 'futures' and exchange_id == 'binance') else ('swap' if market_type == 'futures' else market_type)
+        
         test = ex_class({
             'apiKey': api_key, 'secret': api_secret, 'enableRateLimit': True,
-            'options': {'defaultType': 'future' if market_type == 'futures' else market_type},
+            'options': {'defaultType': ccxt_market_type},
         })
         if cfg.get('use_testnet', False):
             test.set_sandbox_mode(True)
+            
         bal = test.fetch_balance()
-        wallet = float(bal.get('info', {}).get('totalWalletBalance') or 0)
+        if exchange_id == 'binance':
+            wallet = float(bal.get('info', {}).get('totalWalletBalance') or 0)
+        else:
+            wallet = float(bal.get('total', {}).get('USDT') or 0)
 
-        # Reading a balance only proves the key can READ. A key without Futures
-        # trading permission â€” or whose IP whitelist excludes this server â€”
-        # passes that check and then silently never places an order, while the
-        # dashboard cheerfully reports "connected". Probe the trading scope with
-        # set_leverage, which is exactly what the engine calls before entering
-        # and which changes nothing on its own.
+        # Discover pairs to probe permissions on a REAL pair
+        markets = test.load_markets()
+        probe_pair = 'BTC/USDT'
+        for sym, m in markets.items():
+            if m.get('swap') and m.get('linear') and m.get('quote') == 'USDT' and m.get('active'):
+                probe_pair = sym
+                break
+
         try:
-            test.set_leverage(10, 'BTC/USDT')
+            # Probe trading scope
+            test.set_leverage(10, probe_pair)
         except Exception as le:
             lmsg = str(le)
-            if '-2015' in lmsg or 'permissions for action' in lmsg.lower():
+            if '-2015' in lmsg or 'permissions' in lmsg.lower() or 'auth' in lmsg.lower():
                 raise PermissionError(
                     'This key can read your account but cannot place trades. '
-                    'In Binance open the key and turn ON "Enable Futures", and if it has an '
-                    'IP restriction make sure 43.134.185.193 is listed.')
-            # Anything else here (e.g. "no need to change") means it was allowed
+                    f'In {exchange_id.capitalize()} open the key and turn ON "Enable Futures" / Trading.')
         finally:
-            # Close the temporary session to prevent socket leaks
             if hasattr(test, 'session') and test.session:
                 test.session.close()
+                
     except PermissionError as pe:
         logger.warning(f"[user {g.user['id']}] key rejected: trade scope missing")
         return jsonify({'success': False, 'error': str(pe)}), 400
     except Exception as e:
         msg = str(e)
-        low = msg.lower()
-        if '-2008' in msg or 'invalid api-key id' in low:
-            hint = 'Binance does not recognise that API key. Check it was copied in full.'
-        elif '-2015' in msg or 'invalid api-key' in low or 'permissions for action' in low:
-            hint = ('Binance rejected the key. Enable Futures trading on it, and make sure any '
-                    'IP restriction on the key includes our server.')
-        elif '-1022' in msg or 'signature' in low:
-            hint = 'The secret does not match the key. Copy both values again from Binance.'
-        elif '-2014' in msg or 'api-key format' in low:
-            hint = 'That API key format is not valid. Copy it again from Binance.'
-        elif 'timestamp' in low or '-1021' in msg:
-            hint = 'Binance rejected the request timing. Please try again in a moment.'
-        else:
-            hint = f'Binance rejected the connection: {msg[:150]}'
         logger.warning(f"[user {g.user['id']}] API key verification failed: {msg[:200]}")
-        return jsonify({'success': False, 'error': hint}), 400
+        return jsonify({'success': False, 'error': f'{exchange_id.capitalize()} rejected the connection: {msg[:150]}'}), 400
 
     db_instance.update_user_settings(
         g.user['id'],
@@ -1596,7 +1595,44 @@ def connect_exchange():
         api_verified=True)
     _invalidate_exchange_cache(g.user['id'])
     db_instance.log_action(g.user['id'], 'connect_exchange', ip=_client_ip())
-    return jsonify({'success': True, 'balance': round(wallet, 2)})
+    
+    # We don't block on full PairManager ranking here, just tell the UI we're good.
+    return jsonify({'success': True, 'balance': round(wallet, 2), 'exchange': exchange_id.capitalize()})
+
+@app.route('/api/available_pairs', methods=['GET'])
+@subscription_required(_db)
+def available_pairs():
+    """Returns the pairs discovered and filtered by PairManager."""
+    # Instantiating PairManager needs an exchange handler.
+    # Since this is a dashboard route, we can just fetch the cached config list
+    # or create a temporary dummy handler if needed, but it's cleaner to just 
+    # read the most recently discovered pairs from the engine's cache if we could.
+    # We'll just read from the active runtime.
+    from core.user_runtime import RuntimeRegistry
+    
+    # We can get the active pairs from the user's runtime.
+    cw = ConfigWriter()
+    cfg = cw.load_config()
+    exchange_id = cfg.get('exchange', 'binance')
+    
+    # In a real environment, the engine loop hydrates this. For dashboard,
+    # if it's not cached, it might be empty on first load. We'll return whatever
+    # we can find.
+    from main import pair_manager
+    try:
+        if not pair_manager._cache:
+            pair_manager.refresh()
+            
+        return jsonify({
+            'exchange': exchange_id.capitalize(),
+            'total_markets': len(pair_manager._cache) + len(pair_manager._rejection_log),
+            'eligible': len(pair_manager._cache),
+            'pairs': pair_manager._cache,
+            'rejected_sample': pair_manager._rejection_log[:10]  # Just top 10 for UI
+        })
+    except Exception as e:
+        logger.error(f"Failed to fetch available pairs: {e}")
+        return jsonify({'error': str(e)}), 500
 
 
 @app.route('/api/disconnect_exchange', methods=['POST'])
@@ -1760,29 +1796,30 @@ def my_close_all():
 @app.route('/api/ticker', methods=['GET'])
 def api_ticker():
     """
-    Public proxy for Binance 24hr ticker data to prevent rate-limits and CORS
-    issues. Fetches the top pairs every 15s and serves stale on failure.
+    Public proxy for 24hr ticker data to prevent rate-limits and CORS issues.
+    Uses the PairManager cache so it stays perfectly in sync with the engine's 
+    multi-exchange configuration without making extra network requests.
     """
-    global _ticker_cache, _ticker_cache_time
-    now = time.time()
-    if now - _ticker_cache_time > 15 or not _ticker_cache:
-        try:
-            # We fetch all tickers at once from the public API (unauthenticated)
-            resp = requests.get('https://fapi.binance.com/fapi/v1/ticker/24hr', timeout=5)
-            if resp.status_code == 200:
-                # We expect the frontend to pass `symbols` query parameter or just return all and let frontend filter
-                # Or we can just grab the default hardcoded top 8 for the tape to keep the response small.
-                target_symbols = {"BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT", "AVAXUSDT"}
-                data = resp.json()
-                filtered = [d for d in data if d.get('symbol') in target_symbols]
-                if filtered:
-                    _ticker_cache = filtered
-                    _ticker_cache_time = now
-        except Exception as e:
-            logger.error(f"Failed to fetch Binance ticker data: {e}")
-            # If it fails, we deliberately ignore it and serve the stale cache below
+    from main import pair_manager
+    try:
+        if not pair_manager._cache:
+            pair_manager.refresh()
             
-    return jsonify(_ticker_cache)
+        data = []
+        # Return the top 10 pairs by volume for the ticker tape
+        for p in pair_manager._cache[:10]:
+            # The JS expects Binance-style fields for mapping
+            # (symbol without slash, lastPrice, priceChangePercent)
+            symbol_no_slash = p['symbol'].replace('/', '')
+            data.append({
+                'symbol': symbol_no_slash,
+                'lastPrice': str(p['price']),
+                'priceChangePercent': str(p['change_pct'])
+            })
+        return jsonify(data)
+    except Exception as e:
+        logger.error(f"Failed to fetch ticker data: {e}")
+        return jsonify([])
 
 
 @app.route('/api/me', methods=['GET'])
@@ -1796,6 +1833,142 @@ def api_me():
                           'expires_at': sub['expires_at'].isoformat()} if sub else None),
     })
 
+
+# ── V3.4 Signal Pipeline & Observability ──
+
+@app.route('/api/bot_health')
+@login_required(_db)
+def api_bot_health():
+    """Bot status, paper mode, exchange, last heartbeat, pair count."""
+    db = _db()
+    return jsonify({
+        'status': 'RUNNING' if db.get_meta('last_heartbeat') else 'UNKNOWN',
+        'dry_run': db.get_meta('dry_run') or 'True',
+        'last_heartbeat': db.get_meta('last_heartbeat'),
+        'last_market_update': db.get_meta('last_market_update'),
+        'last_cycle': db.get_meta('last_cycle'),
+        'pair_count': db.get_meta('pair_count') or '0',
+        'paper_mode': True,
+    })
+
+@app.route('/api/signals')
+@login_required(_db)
+def api_signals():
+    """Recent signal events from the signal_events table."""
+    db = _db()
+    try:
+        signals = db.get_recent_signals(limit=50)
+        return jsonify({'signals': signals})
+    except Exception as e:
+        return jsonify({'signals': [], 'error': str(e)})
+
+@app.route('/api/paper_positions')
+@login_required(_db)
+def api_paper_positions():
+    """All open paper trades with current data."""
+    db = _db()
+    uid = g.user['id']
+    trades = db.get_open_trades(user_id=uid, include_paper=True)
+    positions = []
+    for t in trades:
+        if not getattr(t, 'is_paper', False):
+            continue
+        entry = t.entry_price or 0
+        sl = t.stop_loss or 0
+        tp = t.take_profit or 0
+        positions.append({
+            'id': t.id, 'pair': t.pair, 'side': t.side,
+            'entry_price': entry, 'amount': t.amount,
+            'stop_loss': sl, 'take_profit': tp,
+            'entry_time': t.entry_time.isoformat() if t.entry_time else None,
+            'strategy': getattr(t, 'strategy', ''),
+            'status': t.status,
+        })
+    return jsonify({'positions': positions})
+
+@app.route('/api/closed_paper')
+@login_required(_db)
+def api_closed_paper():
+    """Recent closed paper trades."""
+    db = _db()
+    uid = g.user['id']
+    session = db.get_session()
+    try:
+        from database.models import Trade
+        rows = session.query(Trade).filter(
+            Trade.user_id == uid,
+            Trade.is_paper == True,
+            Trade.status == 'CLOSED'
+        ).order_by(Trade.exit_time.desc()).limit(30).all()
+        trades = []
+        for t in rows:
+            duration = None
+            if t.entry_time and t.exit_time:
+                duration = str(t.exit_time - t.entry_time)
+            trades.append({
+                'id': t.id, 'pair': t.pair, 'side': t.side,
+                'entry_price': t.entry_price, 'exit_price': t.exit_price,
+                'exit_reason': t.exit_reason, 'pnl': t.pnl,
+                'fees': t.fees, 'net_pnl': (t.pnl or 0) - (t.fees or 0) if t.pnl is not None else None,
+                'entry_time': t.entry_time.isoformat() if t.entry_time else None,
+                'exit_time': t.exit_time.isoformat() if t.exit_time else None,
+                'duration': duration, 'strategy': t.strategy,
+            })
+        return jsonify({'trades': trades})
+    except Exception as e:
+        return jsonify({'trades': [], 'error': str(e)})
+    finally:
+        session.close()
+
+@app.route('/api/error_log')
+@login_required(_db)
+def api_error_log():
+    """Recent runtime errors from bot.log."""
+    errors = []
+    try:
+        import os
+        log_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'logs', 'bot.log')
+        if os.path.exists(log_path):
+            with open(log_path, 'r') as f:
+                lines = f.readlines()
+            for line in lines[-500:]:
+                if '[ERROR]' in line or '[WARNING]' in line:
+                    parts = line.strip().split(' ', 3)
+                    errors.append({
+                        'timestamp': parts[0] + ' ' + parts[1] if len(parts) > 1 else '',
+                        'level': 'ERROR' if '[ERROR]' in line else 'WARNING',
+                        'message': parts[3] if len(parts) > 3 else line.strip(),
+                    })
+            errors = errors[-30:]  # Last 30 errors
+            errors.reverse()
+    except Exception as e:
+        errors = [{'timestamp': '', 'level': 'ERROR', 'message': f'Could not read log: {e}'}]
+    db = _db()
+    return jsonify({
+        'errors': errors,
+        'last_successful_cycle': db.get_meta('last_cycle'),
+    })
+
+@app.route('/api/safety_status')
+@login_required(_db)
+def api_safety_status():
+    """Real order count and dry_run status."""
+    db = _db()
+    session = db.get_session()
+    try:
+        from database.models import Trade
+        from sqlalchemy import func
+        real_count = session.query(func.count(Trade.id)).filter(
+            Trade.is_paper == False
+        ).scalar() or 0
+        return jsonify({
+            'real_order_count': real_count,
+            'dry_run': db.get_meta('dry_run') or 'True',
+        })
+    except Exception as e:
+        return jsonify({'real_order_count': -1, 'dry_run': 'UNKNOWN', 'error': str(e)})
+    finally:
+        session.close()
 
 def wire(db=None, password='admin', exchange=None, risk_manager=None, notifier=None):
     """Attaches the shared services to the Flask app. Used by both the

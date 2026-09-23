@@ -32,6 +32,7 @@ forward data gets a vote on that, at no risk. Do not switch it to real money
 on backtest evidence, because there isn't any.
 """
 import logging
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -946,24 +947,75 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             logger.error(f"[user {user_id}][SD] {pair} entry check failed: {e}")
             continue
         if sig:
+            # Metadata enrichment — wrapped so failures never kill the signal
+            try:
+                df = m['df']
+                sig['rvol'] = float(df['rvol'].iloc[-1]) if 'rvol' in df.columns and not pd.isna(df['rvol'].iloc[-1]) else None
+                sig['volume_24h'] = m.get('volume_24h')
+                sig['volume_rank'] = m.get('volume_rank')
+                sig['pair_universe_size'] = m.get('pair_universe_size')
+                if 'zone' in sig:
+                    import re
+                    nums = re.findall(r"[\d.]+", sig['zone'])
+                    if len(nums) >= 2:
+                        sig['zone_low'] = float(min(float(nums[-2]), float(nums[-1])))
+                        sig['zone_high'] = float(max(float(nums[-2]), float(nums[-1])))
+            except Exception as e:
+                logger.warning(f"[user {user_id}][SDP] {pair} metadata enrichment failed (signal preserved): {e}")
             candidates.append((pair, sig))
     candidates.sort(key=lambda c: c[1]['reward'] / c[1]['risk'], reverse=True)
 
     opened = []
     live = len(held_pairs)
     for pair, sig in candidates:
+        # Log the signal event BEFORE any execution decisions
+        sig_evt = None
+        try:
+            sig_evt = db.log_signal_event({
+                'user_id': user_id, 'symbol': pair, 'side': sig['side'],
+                'strategy': strategy_name, 'timeframe': '1h',
+                'entry_price': sig['entry_price'],
+                'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
+                'rvol': sig.get('rvol'), 'volume_24h': sig.get('volume_24h'),
+                'volume_rank': sig.get('volume_rank'),
+                'pair_universe_size': sig.get('pair_universe_size'),
+                'zone_low': sig.get('zone_low'), 'zone_high': sig.get('zone_high'),
+                'zone_info': sig.get('zone'),
+                'signal_score': sig.get('signal_score'),
+                'market_regime': sig.get('market_regime'),
+                'signal_status': 'DETECTED',
+            })
+        except Exception as e:
+            logger.warning(f"[user {user_id}][SD] {pair} signal event logging failed (continuing): {e}")
+
         if live >= max_open:
+            # Reject: max open reached
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason=f'MAX_OPEN ({max_open})')
+            except Exception:
+                pass
             break
 
         risk_dollars = equity * (sd.risk_percent / 100.0)
         risk_per_unit = abs(sig['entry_price'] - sig['stop_loss'])
         if risk_per_unit <= 0:
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='ZERO_RISK')
+            except Exception:
+                pass
             continue
         amount = risk_dollars / risk_per_unit
         
         # Enforce execution constraints (Paper Parity)
         notional = amount * sig['entry_price']
         if notional < min_notional:
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason=f'MIN_NOTIONAL ({min_notional})')
+            except Exception:
+                pass
             continue
             
         max_margin = equity * (max_margin_usage_percent / 100.0)
@@ -974,9 +1026,20 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
 
         # Re-check minimum notional after margin cap may have reduced size
         if notional < min_notional:
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='MIN_NOTIONAL_AFTER_MARGIN_CAP')
+            except Exception:
+                pass
             continue
 
-        if amount <= 0: continue
+        if amount <= 0:
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='ZERO_AMOUNT')
+            except Exception:
+                pass
+            continue
 
         trade = db.log_trade({
             'user_id': user_id, 'pair': pair, 'side': sig['side'],
@@ -992,35 +1055,29 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             'signal_metadata': _serialize_metadata(sig, strategy_name),
         })
         if not trade:
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='DB_LOG_TRADE_FAILED')
+            except Exception:
+                pass
             continue
+
+        # Signal accepted and trade created
+        try:
+            if sig_evt:
+                db.update_signal_event(sig_evt['id'], 'ACCEPTED', trade_id=trade['id'])
+        except Exception:
+            pass
+
         sd.record_fill(sig['zone_key'])
         opened.append(pair)
         logger.info(f"[user {user_id}][SD PAPER] {sig['side']} {pair} @ "
                     f"{sig['entry_price']:.6g} sl {sig['stop_loss']:.6g} "
                     f"tp {sig['take_profit']:.6g} ({sig['zone']})")
 
-        # The bar that filled us already took the stop out.
-        if sig['stopped_on_entry_bar']:
-            direction = 1.0 if sig['side'] == 'LONG' else -1.0
-            gross = (sig['stop_loss'] - sig['entry_price']) * amount * direction
-            fees = (sig['entry_price'] + sig['stop_loss']) * amount * TAKER_FEE
-            row = db.close_trade(trade['id'], sig['stop_loss'], gross - fees,
-                                 'Stop Loss', fees=fees)
-            sd.start_cooldown(user_id, pair, market[pair]['df'])
-            logger.info(f"[user {user_id}][SD PAPER] {pair} stopped on the "
-                        f"fill bar, PnL ${gross - fees:+.4f}")
-            # Opened and stopped in the same bar is one event, not two: an
-            # "opened" card for a position that no longer exists would send
-            # somebody to a dashboard showing nothing.
-            if notifier and row:
-                notifier.notify_trade_close(row, gross - fees, 'Stop Loss',
-                                            'PAPER', db=db)
-            # It is closed again already, so it must not hold a slot that
-            # another valid setup could have used this cycle.
-        else:
-            live += 1
-            if notifier:
-                notifier.notify_trade_open(trade, 'PAPER', db=db)
+        live += 1
+        if notifier:
+            notifier.notify_trade_open(trade, 'PAPER', db=db)
 
     return {'opened': opened, 'closed': closed}
 
