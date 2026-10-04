@@ -33,6 +33,7 @@ on backtest evidence, because there isn't any.
 """
 import logging
 import pandas as pd
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -612,17 +613,31 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             db.cancel_pending(t.id, 'Order no longer on the exchange')
             dropped.append(t.pair)
         else:
-            # Still resting: drop it if its zone has gone or price left it far
-            # behind, otherwise leave it to wait.
+            # Still resting: drop it if its TTL has expired, or if its zone has
+            # gone or price left it far behind, otherwise leave it to wait.
+            
+            # 1. TTL Check
+            ttl_hours = getattr(exchange, 'config', {}).get('risk', {}).get('max_resting_hours', 0)
+            is_expired = False
+            if ttl_hours > 0 and t.entry_time:
+                now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+                if (now_utc - t.entry_time).total_seconds() >= ttl_hours * 3600:
+                    is_expired = True
+
             m = market.get(t.pair)
-            if m is not None:
+            if m is not None or is_expired:
                 try:
-                    if not sd.zones_for(m['df']):
+                    should_cancel = is_expired
+                    if not should_cancel and m is not None:
+                        should_cancel = not sd.zones_for(m['df'])
+
+                    if should_cancel:
                         exchange.cancel_entry_order(t.pair, t.entry_order_id)
-                        db.cancel_pending(t.id, 'Zone no longer valid')
+                        cancel_reason = 'TTL Expired' if is_expired else 'Zone no longer valid'
+                        db.cancel_pending(t.id, cancel_reason)
                         dropped.append(t.pair)
                 except Exception as e:
-                    errors.append(f'{t.pair}: zone recheck failed ΓÇö {e}')
+                    errors.append(f'{t.pair}: resting order recheck failed - {e}')
 
     safe_mode_trigger = None
 

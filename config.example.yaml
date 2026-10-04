@@ -1,0 +1,215 @@
+# Example config - contains NO secrets. Copy to config.yaml.
+# Secrets live in .env: DATABASE_URL, DASHBOARD_PASSWORD, TELEGRAM_BOT_TOKEN,
+# BINANCE_API_KEY / BINANCE_API_SECRET (or per-user keys via the dashboard).
+api_guide_url: https://home.blackmonster.xyz/api-guide.html
+dry_run: true
+exchange: binance
+htf_timeframe: 4h
+market_type: futures
+momentum:
+  basket_size: 2
+  hold_hours: 24
+  lookback_hours: 72
+  min_candidates: 30
+  paper_start_equity: 100.0
+  vol_lookback_hours: 72
+  weighting: inverse_volatility
+pair_filter:
+  exclude:
+  - PAXG/USDT
+  max_pairs: 500
+  min_rvol: 0.5
+  min_volume_24h: 0
+  mode: auto
+  refresh_hours: 1
+payment:
+  amount_usd: 20
+  binance_email: ''
+  binance_name: KARIS_SK
+  binance_pay_id: '422468771'
+  method: binance
+  network: USDT
+  support_contact: sk@vizhi.me
+  wallet_address: ''
+risk:
+  max_resting_hours: 24
+  breakeven_activation_atr: 1.0
+  breakeven_buffer_atr: 0.1
+  daily_loss_limit_percent: 10.0
+  leverage:
+    default: 10
+    high_volatility: 10
+    high_volatility_threshold: 1.8
+    low_volatility: 20
+    medium_volatility: 10
+    medium_volatility_threshold: 0.9
+  margin_mode: isolated
+  max_margin_usage_percent: 20.0
+  max_open_trades: 5
+  max_stop_loss_percent: 5.0
+  min_trade_value: 5.0
+  risk_per_trade_percent: 3.0
+  stop_loss_atr_multiplier: 1.5
+  take_profit_atr_multiplier: 3.0
+  taker_fee_percent: 0.05
+  trailing_stop_activation_atr: 2.0
+  trailing_stop_distance_atr: 1.0
+  use_trailing_stop: false
+server_ip: 43.134.185.193
+smc:
+  adaptive_min_score: false
+  adx_filter: false
+  min_confluence_score: 50
+  min_displacement_atr: 1.0
+  momentum_filter: false
+  premium_discount_filter: false
+  require_fvg: false
+strategy:
+  adx_period: 14
+  adx_threshold: 20
+  atr_period: 14
+  cooldown_candles: 3
+  ema_long_period: 21
+  ema_short_period: 9
+  ema_trend_period: 200
+  htf_ema_period: 50
+  macd_fast: 12
+  macd_signal: 9
+  macd_slow: 26
+  max_atr_percent: 3.0
+  max_extension_atr: 1.0
+  require_confirmation_candle: true
+  rsi_long_max: 70
+  rsi_long_min: 40
+  rsi_period: 14
+  rsi_short_max: 60
+  rsi_short_min: 30
+  strategy_mode: mean_reversion
+  use_htf_filter: true
+  volume_ma_period: 20
+  volume_multiplier: 1.2
+supply_demand:
+  cooldown_bars_after_exit: 3
+  entry_at: mid
+  long_only: false
+  max_fills_per_zone: 1
+  min_zone_distance: 44
+  paper_start_equity: 100.0
+  risk_percent: 2.0
+  stop_buffer_atr: 1.0
+  swing_len: 15
+  tp_atr_mult: 2.0
+  trend_ema: 50
+  trend_filter: true
+  zone_height_atr: 1.0
+  zone_ttl_bars: 200
+supply_demand_v2:
+  cooldown_bars_after_exit: 3
+  entry_mode: dynamic
+  impulse_atr_threshold: 1.5
+  max_fills_per_zone: 1
+  max_touches: 3
+  min_trade_score: 60
+  min_zone_distance: 44
+  min_zone_score: 55
+  paper_start_equity: 100.0
+  require_bos: false
+  risk_percent: 2.0
+  score_age: 5
+  score_atr_expansion: 10
+  score_bos: 10
+  score_departure: 5
+  score_freshness: 15
+  score_htf: 20
+  score_impulse: 15
+  score_sweep: 10
+  score_volume: 10
+  stop_buffer_atr: 0.5
+  structure_pivot_count: 5
+  sweep_lookback_bars: 3
+  swing_len: 15
+  tp_atr_mult: 2.0
+  trend_ema: 50
+  trend_filter: true
+  use_structure_tp: true
+  volume_surge_mult: 1.3
+  zone_height_atr: 1.0
+  zone_ttl_bars: 200
+system:
+  # dashboard_password: set DASHBOARD_PASSWORD in .env instead (never commit it)
+  dashboard_host: 0.0.0.0
+  dashboard_port: 5000
+  log_level: INFO
+timeframe: 1h
+trading_pairs:
+- 1000BONK/USDT
+- 1000PEPE/USDT
+- 1000RATS/USDT
+- AAVE/USDT
+- ACE/USDT
+- ADA/USDT
+- AKE/USDT
+- ALGO/USDT
+- ALPINE/USDT
+- APR/USDT
+- APT/USDT
+- ARB/USDT
+- ATOM/USDT
+- AVAX/USDT
+- BEAT/USDT
+- BNB/USDT
+- BTC/USDT
+- BTW/USDT
+- CLO/USDT
+- CRV/USDT
+- CYS/USDT
+- DOGE/USDT
+- DOT/USDT
+- DYDX/USDT
+- EDEN/USDT
+- ENA/USDT
+- ENS/USDT
+- ETC/USDT
+- ETH/USDT
+- FET/USDT
+- FIL/USDT
+- GALA/USDT
+- GPS/USDT
+- GRT/USDT
+- HBAR/USDT
+- HEMI/USDT
+- HYPE/USDT
+- IMX/USDT
+- INJ/USDT
+- JUP/USDT
+- LINK/USDT
+- LTC/USDT
+- MANA/USDT
+- NEAR/USDT
+- OP/USDT
+- ORDI/USDT
+- PAXG/USDT
+- POL/USDT
+- PUMP/USDT
+- RED/USDT
+- RENDER/USDT
+- RUNE/USDT
+- SAND/USDT
+- SEI/USDT
+- SNX/USDT
+- SOL/USDT
+- STX/USDT
+- SUI/USDT
+- TIA/USDT
+- TRIA/USDT
+- TRX/USDT
+- TUT/USDT
+- UNI/USDT
+- VELVET/USDT
+- VET/USDT
+- VVV/USDT
+- WIF/USDT
+- WLD/USDT
+- XRP/USDT
+- ZEC/USDT
+use_testnet: false
