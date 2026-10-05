@@ -56,10 +56,77 @@ def clear_login_failures(email, ip):
         _attempts.pop(f"e:{(email or '').strip().lower()}", None)
 
 
+# ── Password-reset request throttling ───────────────────────────────
+# Separate counters from login: asking for a reset must never lock anyone
+# out of signing in, and a flood of reset requests must not spam an
+# account's Telegram chat. Every request counts, successful or not.
+_RESET_EMAIL_LIMIT = 3
+_RESET_IP_LIMIT = 10
+
+
+def reset_request_allowed(email, ip):
+    """Record one reset request; False once the email or IP is over budget."""
+    now = time.time()
+    keys = ((f"re:{(email or '').strip().lower()}", _RESET_EMAIL_LIMIT), (f"ri:{ip}", _RESET_IP_LIMIT))
+    with _attempts_lock:
+        over = False
+        for key, limit in keys:
+            stamps = _prune(_attempts.get(key, []), now)
+            if len(stamps) >= limit:
+                over = True
+            _attempts[key] = stamps + [now]
+        return not over
+
+
+def rate_allowed(key, limit, window):
+    """General fixed-window limiter on the same in-memory store: record one
+    event for `key`; False once more than `limit` happened within `window`
+    seconds. Used for sign-ups and verification emails."""
+    now = time.time()
+    with _attempts_lock:
+        stamps = [t for t in _attempts.get(key, []) if now - t < window]
+        over = len(stamps) >= limit
+        _attempts[key] = stamps + [now]
+        return not over
+
+
 def _wants_json():
     # Covers both /api/... and /admin/api/... so API callers get a status code
     # they can act on rather than an HTML redirect.
     return '/api/' in request.path or request.accept_mimetypes.best == 'application/json'
+
+
+# ── Session versions ────────────────────────────────────────────────
+# Sessions are signed cookies, so the server cannot delete them. Instead each
+# account has a version number in the database (bot_state key
+# "session_version:<id>", default 0), and every session carries the version it
+# was created with. Bumping the version (password reset / change) makes every
+# older session for that account invalid on its next request. Sessions created
+# before this existed carry no version and count as 0, so introducing it does
+# not sign anyone out.
+def _sv_key(uid):
+    return f'session_version:{int(uid)}'
+
+
+def session_version(db, uid):
+    return str(db.get_meta(_sv_key(uid)) or '0')
+
+
+def start_session(db, uid):
+    """Sign `uid` in on this browser: a fresh session stamped with the
+    account's current session version (also prevents session fixation)."""
+    session.clear()
+    session.permanent = True
+    session['uid'] = uid
+    session['sv'] = session_version(db, uid)
+
+
+def revoke_sessions(db, uid):
+    """Invalidate every existing session of this account. Returns the new
+    version (callers that keep the current browser signed in re-stamp it)."""
+    new = str(int(session_version(db, uid)) + 1)
+    db.set_meta(_sv_key(uid), new)
+    return new
 
 
 def current_user(db):
@@ -71,6 +138,9 @@ def current_user(db):
     user = db.get_user(uid)
     if not user or user['status'] != 'active':
         session.clear()
+        return None
+    if str(session.get('sv', '0')) != session_version(db, uid):
+        session.clear()            # signed in before the password was reset/changed
         return None
     g._cached_user_id = uid
     g._cached_user = user
@@ -136,4 +206,3 @@ def subscription_required(db_getter):
             return f(*args, **kwargs)
         return wrapper
     return decorator
-

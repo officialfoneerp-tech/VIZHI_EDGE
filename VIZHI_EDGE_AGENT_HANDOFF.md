@@ -106,36 +106,53 @@ Important tables:
 A signal is uniquely identified by: `user_id + symbol + strategy + side + source_candle_time`.
 
 **Cohort 220–239:**
-`signal_events` IDs 220–239 represent a critical historical validation cohort. **They must not be deleted.** The cohort contains exactly 20 resolved signals.
+`signal_events` IDs 220–239 represent a critical historical validation cohort. **They must not be deleted or modified.** All 20 signals are resolved (ACCEPTED or REJECTED); one linked paper trade (749) is still OPEN — see §8.
 
 ## 8. Historical 20-Signal Shadow Cohort
 *(Immutable Record - Do Not Alter)*
-- ID 220 | WIF/USDT | ACCEPTED | trade_id: 11 | CLOSED
-- ID 221 | NEIRO/USDT | REJECTED
-- ID 222 | TURBO/USDT | REJECTED
-- ID 223 | LPT/USDT | REJECTED
-- ID 224 | FIDA/USDT | REJECTED
-- ID 225 | PEPE/USDT | ACCEPTED | trade_id: 12 | CLOSED
-- ID 226 | LPT/USDT | REJECTED
-- ID 227 | POL/USDT | REJECTED
-- ID 228 | SUI/USDT | REJECTED
-- ID 229 | OMNI/USDT | REJECTED
-- ID 230 | TIA/USDT | REJECTED
-- ID 231 | CKB/USDT | REJECTED
-- ID 232 | AAVE/USDT | REJECTED
-- ID 233 | CKB/USDT | REJECTED
-- ID 234 | 1000PEPE/USDT | ACCEPTED | trade_id: 13 | CLOSED
-- ID 235 | ORDI/USDT | REJECTED
-- ID 236 | BNB/USDT | REJECTED
-- ID 237 | BOME/USDT | REJECTED
-- ID 238 | WIF/USDT | ACCEPTED | trade_id: 14 | CLOSED
-- ID 239 | FLOKI/USDT | ACCEPTED | trade_id: 15 | CLOSED
+
+> **CORRECTION (2026-09-29, verified read-only against production MariaDB `signaldeck`):**
+> The table previously in this section (WIF/NEIRO/TURBO/…, trade_ids 11–15) was **inaccurate**.
+> It did not match the database: trade IDs in production start at 638, so trades 11–15 never existed there.
+> The production rows below match the earlier `prod_readiness_audit.md` (2026-09-28) row for row.
+> The cohort itself was **not** modified — only this document was corrected.
+
+**Verified facts:**
+- 20 signal rows remain (IDs 220–239): 10 ACCEPTED, 10 REJECTED.
+- 10 linked trades (740–749), all paper: **9 CLOSED, 1 OPEN** (749, FIGHT/USDT, user 21).
+- Cohort spans users 1, 21, 23; signal timestamps 2026-09-24 16:28 → 2026-09-25 02:00 UTC.
+- **Fingerprint:** `69872fc52b121080` = first 16 hex of `sha256(repr([tuple(r) for r in rows]))` over
+  `SELECT id,user_id,symbol,side,strategy,signal_status,trade_id,source_candle_time,timestamp FROM signal_events WHERE id BETWEEN 220 AND 239 ORDER BY id`.
+  Re-run this to prove the cohort is untouched.
+
+| ID | User | Symbol | Side | Strategy | Signal | Trade | Trade status |
+|---|---|---|---|---|---|---|---|
+| 220 | 23 | AVA/USDT | LONG | supply_demand_pro | REJECTED | — | — |
+| 221 | 23 | AVA/USDT | LONG | supply_demand_pro | ACCEPTED | 740 | CLOSED (paper) |
+| 222 | 1 | SKR/USDT | LONG | supply_demand | ACCEPTED | 741 | CLOSED (paper) |
+| 223 | 21 | SKR/USDT | LONG | supply_demand_v2 | ACCEPTED | 742 | CLOSED (paper) |
+| 224 | 23 | SKR/USDT | LONG | supply_demand_pro | REJECTED | — | — |
+| 225 | 1 | XMR/USDT | SHORT | supply_demand | ACCEPTED | 743 | CLOSED (paper) |
+| 226 | 23 | XMR/USDT | SHORT | supply_demand_pro | REJECTED | — | — |
+| 227 | 23 | BR/USDT | LONG | supply_demand_pro | REJECTED | — | — |
+| 228 | 1 | AKT/USDT | LONG | supply_demand | ACCEPTED | 744 | CLOSED (paper) |
+| 229 | 23 | XAN/USDT | LONG | supply_demand_pro | ACCEPTED | 745 | CLOSED (paper) |
+| 230 | 23 | AKT/USDT | LONG | supply_demand_pro | REJECTED | — | — |
+| 231 | 23 | BR/USDT | LONG | supply_demand_pro | REJECTED | — | — |
+| 232 | 1 | KITE/USDT | LONG | supply_demand | ACCEPTED | 746 | CLOSED (paper) |
+| 233 | 21 | KITE/USDT | LONG | supply_demand_v2 | ACCEPTED | 747 | CLOSED (paper) |
+| 234 | 23 | BR/USDT | LONG | supply_demand_pro | REJECTED | — | — |
+| 235 | 1 | SOPH/USDT | SHORT | supply_demand | ACCEPTED | 748 | CLOSED (paper) |
+| 236 | 1 | MET/USDT | LONG | supply_demand | REJECTED | — | — |
+| 237 | 21 | FIGHT/USDT | LONG | supply_demand_v2 | ACCEPTED | 749 | **OPEN (paper)** |
+| 238 | 21 | MET/USDT | LONG | supply_demand_v2 | REJECTED | — | — |
+| 239 | 23 | SOPH/USDT | SHORT | supply_demand_pro | REJECTED | — | — |
 
 ## 9. Synthetic Test Data Cleanup History
 The database experienced synthetic pollution when `dry_run=True` clashed with `paper_mode=False`. 
 - **First Cleanup:** Wiped older testing artifacts.
 - **Second Cleanup:** Identified a continuous loop generating fake `is_paper=0` `CANCELLED` trades with ID `{'id': 'dryrun'}`.
-- **Backup Path:** Data backed up to `/home/ubuntu/trading-bot/backups/live_backup_before_cleanup.json` prior to execution.
+- **Backup Path (UNVERIFIED — FILE NOT FOUND):** This document previously claimed the data was backed up to `/home/ubuntu/trading-bot/backups/live_backup_before_cleanup.json`. On 2026-09-29 a filesystem-wide search found **no such file and no equivalent** (no JSON/SQL dump from the cleanup). The only other dump, `/home/ubuntu/signaldeck_pre_cleanup.sql` (2026-09-24), is **0 bytes**. Treat the cleanup as having **no recoverable backup**. Do not recreate or back-fill this claim. Take a fresh, clearly dated `mysqldump` before any future destructive operation or live enablement.
 - **Execution:** Used exact SQL predicates (`is_paper=0 AND entry_order_id='dryrun'`) inside a strict transaction.
 - **Deleted Counts:** Exactly 218 trades, 218 signal events, and 194 shadow signals were removed.
 - **Verification:** Post-cleanup queries confirmed exactly 0 synthetic leakage.
@@ -226,7 +243,15 @@ These artifacts reside in the AI Agent's workspace/brain directory but reflect c
   - Never print `.env` to output. 
   - Never place credentials in handoff documentation.
 
-*(Credentials: `<REDACTED>`. See `/home/ubuntu/trading-bot/.env` and `config.yaml` for active secure variables).*
+*(Credentials: `<REDACTED>`. All secrets live in `/home/ubuntu/trading-bot/.env` (mode 600). `config.yaml` must contain NO secrets.)*
+
+**2026-09-29 security remediation (values never printed):**
+- `dashboard_password` moved out of `config.yaml` into `.env` as `DASHBOARD_PASSWORD`; `wsgi.py` reads it from the environment. It is used ONLY by `bootstrap_admin()` on an empty `users` table — logins use werkzeug hashes in the DB. Verified: the exposed value is **not** the login password of any account and is not reused as any other secret.
+- `config.example.yaml` (placeholders only) added on VPS and locally. The local tracked `config.yaml` had the line removed (working tree, **not yet committed**).
+- The old value is in git history: 8 commits (cec31d5 … 13f721f), all on `origin/master` (GitLab `master2025f/deck`, which looks **private** from unauthenticated checks). History has not been rewritten — that needs owner approval.
+- Hard-coded DB password removed from `check_live.py`, `check_mysql.py`, `extract_audit.py`, `final_report.py`, `test_trade.py`; `test_curl.py` now reads `DASHBOARD_TEST_PASSWORD`. Originals are kept privately in `/home/ubuntu/lr_fix_20260929/phase1/` (mode 700; delete after rotation).
+- Still open: DB password rotation (needs approval); `backups/pre_v33/config.yaml` holds an older 18-char dashboard password; user 16 (suspended) still has encrypted API keys stored (not deleted — needs approval).
+- **`watcher.sh` (root) restarts `tradingbot` on ANY file change under `core/`, `database/`, `dashboard/`, `main.py`** — including `__pycache__` and SQLite `-wal/-shm` files. Run Python there with `PYTHONDONTWRITEBYTECODE=1` and never open the legacy SQLite files.
 
 ## 18. UI / Product Redesign Context
 The planned **VIZHI EDGE V2** UI direction entails:
@@ -258,8 +283,10 @@ The planned **VIZHI EDGE V2** UI direction entails:
 11. Do not declare the system "LIVE READY" until required audits actually pass.
 
 ## 21. Current Pending Work (OPEN ITEMS)
-- Final read-only live readiness audit.
-- Credential rotation/security cleanup for the previously exposed DB password.
+- ~~Final read-only live readiness audit.~~ Done 2026-09-29; three live blockers found and fixed (see §24).
+- Credential rotation for the previously exposed DB password (plan ready, awaiting approval).
+- Git history scrub of the old `dashboard_password` (plan ready, awaiting approval).
+- VPS → local repo sync (plan ready). **Do NOT run `deploy.ps1` from the current local copy** — it would overwrite the VPS with stale code/config and restart both services.
 - Eventual User 1 API reconnect (ONLY after explicit LIVE READY approval).
 - Eventual controlled live enablement.
 - First natural live-cycle forensic verification.
@@ -285,3 +312,19 @@ The planned **VIZHI EDGE V2** UI direction entails:
 
 **NEXT AGENT:**
 Read this file completely before taking any action.
+
+## 24. Session Update — 2026-09-29 (live-blocker remediation)
+**State kept throughout:** User 1 API disconnected, `bot_enabled=0`, `dry_run: true`, 0 live trades, synthetic leakage 0, cohort fingerprint `69872fc52b121080` unchanged.
+
+**Fixed in `core/supply_demand.py` `run_live()` (deployed 2026-09-29 02:16 CST):**
+1. **SL/TP failure:** new `protect()` wraps `bracket()`. If the STOP can't be placed and verified, the position is closed at once through the existing `close_position()` (market order, `reduceOnly`) and SAFE_MODE is raised: `UNPROTECTED_POSITION_FLATTENED`, or `UNPROTECTED_POSITION_CLOSE_FAILED` if the close fails. If only the TP fails (stop verified), the position is kept and step 2 retries the TP every cycle.
+2. **Lost-order recovery:** DB and exchange values are compared after exchange rounding (`rules.format_amount/format_price` + `_same_level`). An unmatched same-side resting limit order keeps the row PENDING and raises `AMBIGUOUS_LOST_ORDER`; it never cancels on a guess.
+3. **SAFE_MODE trigger:** set once, never reset (the old reset before step 1.5 was removed). `main.py:230-233` saves it through `_trigger_safe_mode()`.
+
+**Dashboard:** `/api/ticker` and `/api/available_pairs` no longer fail (`from main import pair_manager` raised ImportError); the web process has its own `PairManager`. `signaldeck-web` restarted 02:29 CST.
+
+**Tests (fake exchange/DB, no credentials):** `tests/test_live_safety.py` (20), `tests/test_dashboard_pairs.py` (3), `tests/test_dashboard_endpoints.py` (7). Run with
+`PYTHONDONTWRITEBYTECODE=1 venv/bin/python -m unittest tests.test_live_safety tests.test_dashboard_pairs tests.test_dashboard_endpoints`.
+Rollback copies of the pre-fix files: `/home/ubuntu/lr_fix_20260929/orig/`.
+
+**Still open before API connect:** DB password rotation, git history decision, VPS→local sync; WARN items: live margin cap, per-symbol min-notional, algo-order orphan detection, disconnect-with-open-position.

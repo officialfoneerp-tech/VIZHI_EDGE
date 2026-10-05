@@ -42,25 +42,64 @@
       </div>
     </div>
 
+    <!-- Platform trading: the admin kill switch (POST /api/control) -->
+    {% set paused = platform_status == 'paused' %}
+    <section id="platformControl" class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-2">PLATFORM TRADING</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            {% if paused %}
+            Paused: no account opens new trades. Open positions are still managed and keep their exchange stops.
+            {% else %}
+            Running: every enabled account may open new trades, within its own limits.
+            {% endif %}
+          </p>
+        </div>
+        {% if paused %}
+        <span id="platformState" data-state="paused" class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-amber-500 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">Paused</span>
+        {% else %}
+        <span id="platformState" data-state="running" class="shrink-0 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Running</span>
+        {% endif %}
+      </div>
+      <div class="mt-3 flex">
+        {% if paused %}
+        <button type="button" id="btnPlatform" data-action="running" class="flex-1 py-2.5 bg-[#0c1f33] hover:bg-[#122842] border border-[#173250] text-slate-300 text-sm font-semibold rounded-lg transition-colors">Resume platform trading</button>
+        {% else %}
+        <button type="button" id="btnPlatform" data-action="paused" class="flex-1 py-2.5 bg-rose-500/20 border border-rose-500/40 text-rose-500 text-sm font-bold rounded-lg hover:bg-rose-500/30 transition-colors">Pause platform trading</button>
+        {% endif %}
+      </div>
+    </section>
+
     <!-- Users & Subscriptions -->
     <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
-      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-4">USERS &amp; SUBSCRIPTIONS</h3>
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-4">USER MANAGEMENT</h3>
+      {% set pending = users | selectattr('live_status', 'equalto', 'LIVE_REQUESTED') | list %}
+      {% if pending %}
+      <div id="livePending" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-3 text-xs text-amber-400 leading-relaxed">
+        {{ pending | length }} Live request{{ '' if pending | length == 1 else 's' }} waiting for approval.
+      </div>
+      {% endif %}
       <div class="space-y-3" id="userRows">
         {% for u in users %}
-        <div class="bg-[#05111e] border border-[#0f233a] rounded-xl p-3.5 hover:border-[#1e3a5f] transition-colors" data-uid="{{ u.id }}">
+        {% set managed = u.id != user.id and u.id != super_admin_id and (u.role != 'admin' or user.id == super_admin_id) %}
+        <div class="bg-[#05111e] border border-[#0f233a] rounded-xl p-3.5 hover:border-[#1e3a5f] transition-colors" data-uid="{{ u.id }}" data-status="{{ u.status }}" data-live="{{ u.live_status }}">
           <div class="flex items-start justify-between">
             <div>
               <span class="font-bold text-sm text-white flex items-center gap-1.5">
                 {{ u.name or u.email.split('@')[0] }}
                 {% if u.role == 'admin' %}
-                  <span class="text-[9px] font-mono uppercase bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded border border-blue-500/30">Admin</span>
+                  <span class="text-[9px] font-mono uppercase bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded border border-blue-500/30">{{ 'Owner' if u.id == super_admin_id else 'Admin' }}</span>
+                {% endif %}
+                {% if u.status == 'deleted' %}
+                  <span class="text-[9px] font-mono uppercase bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/30">Deleted</span>
                 {% endif %}
               </span>
               <!--email_off--><span class="text-xs font-mono text-slate-400 truncate block mt-0.5 max-w-[200px]">{{ u.email }}</span><!--/email_off-->
             </div>
             <div class="text-right">
               {% if u.sub_active %}
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-trade-profit/15 text-trade-profit border border-trade-profit/30 lowercase">{{ u.plan }}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-trade-profit/15 text-trade-profit border border-trade-profit/30 lowercase">{{ plan_labels.get(u.plan, u.plan) }}{% if u.paid and u.plan != 'trial' %} · paid{% endif %}</span>
               {% else %}
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 lowercase">none</span>
               {% endif %}
@@ -69,11 +108,41 @@
           
           <div class="mt-3 pt-2.5 border-t border-[#0f233a] grid grid-cols-2 gap-y-2 gap-x-4 text-xs font-mono">
             <div class="flex justify-between items-center text-slate-400"><span>Expires:</span> <span class="text-white">{% if u.sub_active %}{{ u.days_left }}d{% else %}--{% endif %}</span></div>
-            <div class="flex justify-between items-center text-slate-400"><span>API:</span> 
-              {% if u.api_connected %}<span class="text-trade-profit font-semibold">Linked</span>{% else %}<span>--</span>{% endif %}
+            <div class="flex justify-between items-center text-slate-400"><span>Email:</span>
+              {% if u.email_verified %}<span class="text-trade-profit font-semibold">Verified</span>{% else %}<span class="text-amber-400 font-semibold">Not verified</span>{% endif %}
             </div>
-            <div class="flex justify-between items-center text-slate-400"><span>Bot:</span> 
-              {% if u.status != 'active' %}<span class="text-rose-400 font-semibold">Suspended</span>
+            <div class="flex justify-between items-center text-slate-400"><span>Payment:</span>
+              {% if u.payment_status == 'paid' %}<span class="text-trade-profit font-semibold">Paid to {{ u.paid_until.strftime('%d %b %Y') }}</span>
+              {% elif u.payment_status == 'pending' %}<span class="text-amber-400 font-semibold">Pending</span>
+              {% else %}<span>--</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Selected:</span>
+              <span class="text-white">{{ exchanges[u.selected_exchange].label if u.selected_exchange else '--' }}</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Exchange:</span>
+              {% if u.api_connected %}<span class="text-trade-profit font-semibold" title="Key fingerprint (not the key)">{{ exchanges[u.exchange].label if u.exchange in exchanges else 'Connected' }} · {{ 'verified' if u.exchange_verified else 'linked' }}{% if u.exchange_fingerprint %} · {{ u.exchange_fingerprint }}{% endif %}</span>{% else %}<span>Not connected</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Trial:</span>
+              <span class="text-white">{% if u.trial_active %}active · {% elif u.trial_started %}ended · {% endif %}{% if u.trial_started %}{{ u.trial_started.strftime('%d %b') }} → {{ u.trial_expires.strftime('%d %b %Y') if u.trial_expires else '--' }}{% else %}none{% endif %}</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Mode:</span>
+              {% if u.paper_mode %}<span>Paper</span>{% else %}<span class="text-trade-profit font-semibold">Live</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Live access:</span>
+              {% if u.live_reason == 'admin' %}<span>Admin</span>
+              {% elif u.live_reason == 'paid' %}<span class="text-trade-profit font-semibold">Paid</span>
+              {% elif u.live_status == 'APPROVED' %}<span class="text-trade-profit font-semibold">Approved</span>
+              {% elif u.live_status == 'LIVE_REQUESTED' %}<span class="text-amber-400 font-semibold">Requested</span>
+              {% elif u.live_status == 'REJECTED' %}<span class="text-rose-400 font-semibold">Rejected</span>
+              {% elif u.live_status == 'REVOKED' %}<span class="text-rose-400 font-semibold">Revoked</span>
+              {% else %}<span>Not approved</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Telegram:</span>
+              {% if u.telegram_linked %}<span class="text-trade-profit font-semibold">{{ ('@' ~ u.telegram_username) if u.telegram_username else 'Linked' }}</span>{% else %}<span>--</span>{% endif %}
+            </div>
+            <div class="flex justify-between items-center text-slate-400"><span>Bot:</span>
+              {% if u.status == 'deleted' %}<span class="text-rose-400 font-semibold">Deleted</span>
+              {% elif u.status != 'active' %}<span class="text-rose-400 font-semibold">Suspended</span>
               {% elif u.bot_enabled %}
                 {% if u.paper_mode %}<span>Paper</span>{% else %}<span class="text-trade-profit font-semibold">Live</span>{% endif %}
               {% else %}<span>Off</span>{% endif %}
@@ -83,14 +152,44 @@
               <span>P&amp;L Live:</span> 
               <span class="{{ 'text-trade-profit' if u.pnl_live >= 0 else 'text-rose-400' }} font-bold">{{ '+' if u.pnl_live >= 0 else '' }}${{ u.pnl_live }}</span>
             </div>
+            {% for f in u.flags or [] %}
+            <div class="col-span-2 text-amber-400">Check: {{ f }}</div>
+            {% endfor %}
           </div>
-          
+
+          {% if managed and u.status != 'deleted' and u.live_reason not in ('admin', 'paid') %}
+          <div class="mt-3 flex gap-1.5 flex-wrap" data-live-actions>
+            {% if u.live_status != 'APPROVED' %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-trade-profit/10 border border-trade-profit/30 text-trade-profit rounded hover:bg-trade-profit/20 transition-colors" onclick="liveAct({{ u.id }}, 'approve', this)">Approve Live</button>
+            {% endif %}
+            {% if u.live_status == 'LIVE_REQUESTED' %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="liveAct({{ u.id }}, 'reject', this)">Reject Live</button>
+            {% endif %}
+            {% if u.live_status == 'APPROVED' %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="liveAct({{ u.id }}, 'revoke', this)">Revoke Live</button>
+            {% endif %}
+          </div>
+          {% endif %}
+
           <div class="mt-3 flex gap-1.5 flex-wrap">
-            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="grant({{ u.id }},'monthly', this)">+1 mo</button>
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="auditFor({{ u.id }}, '{{ (u.name or u.email)|e }}')">History</button>
+            {% if managed and u.status != 'deleted' %}
+            {% if not u.email_verified %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-trade-profit/10 border border-trade-profit/30 text-trade-profit rounded hover:bg-trade-profit/20 transition-colors" onclick="verifyEmail({{ u.id }}, this)">Verify email</button>
+            {% endif %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="trialAct({{ u.id }}, this)">Trial</button>
+            {% if u.api_connected %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="exDisconnect({{ u.id }}, this)">Remove key</button>
+            {% endif %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="delUser({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Delete</button>
+            {% endif %}
+            {% if u.status != 'deleted' %}
+            <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="grant({{ u.id }},'monthly', this)">Mark paid +1 mo</button>
             <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Gift</button>
-            {% if u.sub_active %}<button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="revoke({{ u.id }}, this)">Revoke</button>{% endif %}
+            {% if u.sub_active %}<button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="revoke({{ u.id }}, this)">Revoke plan</button>{% endif %}
             <button class="px-2.5 py-1 text-[11px] font-semibold bg-[#0c1f33] border border-[#173250] text-slate-300 rounded hover:text-white transition-colors" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Reset PW</button>
-            {% if u.id != user.id %}
+            {% endif %}
+            {% if u.id != user.id and u.id != super_admin_id %}
               {% if u.status == 'active' %}
                 <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="setStatus({{ u.id }},'suspended', this)">Suspend</button>
               {% else %}
@@ -100,6 +199,60 @@
           </div>
         </div>
         {% endfor %}
+      </div>
+    </section>
+
+    <!-- Payments users reported, waiting for confirmation -->
+    <section id="pendingPayments" class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-3.5">PAYMENTS TO CONFIRM — ${{ price }} / MONTH</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
+          <thead>
+            <tr class="text-[10px] text-[#547596] uppercase border-b border-[#142e4c]">
+              <th class="text-left py-2 pr-2">User</th>
+              <th class="text-left py-2 px-2">Method</th>
+              <th class="text-left py-2 px-2">Transaction ID</th>
+              <th class="text-right py-2 pl-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#10253d]">
+            {% for u in users if u.pending_payment %}
+            {% set pm = u.pending_payment %}
+            <tr data-payment="{{ pm.id }}">
+              <td class="py-2.5 pr-2 font-semibold text-white"><!--email_off-->{{ u.email }}<!--/email_off--></td>
+              <td class="py-2.5 px-2 text-slate-300">{{ payment_methods.get(pm.method, pm.method) }}{% if pm.network %} · {{ usdt_networks.get(pm.network, pm.network) }}{% endif %}</td>
+              <td class="py-2.5 px-2 text-slate-300">{{ pm.reference }}</td>
+              <td class="py-2.5 pl-2 text-right flex gap-1.5 justify-end">
+                <button class="px-2.5 py-1 text-[11px] font-semibold bg-trade-profit/10 border border-trade-profit/30 text-trade-profit rounded hover:bg-trade-profit/20 transition-colors" onclick="payAct({{ pm.id }}, 'confirm', this)">Confirm</button>
+                <button class="px-2.5 py-1 text-[11px] font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded hover:bg-rose-500/20 transition-colors" onclick="payAct({{ pm.id }}, 'reject', this)">Reject</button>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="py-4 text-center text-slate-500 font-sans">No payments waiting.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if not mail_ready %}
+      <p id="mailNotReady" class="text-xs text-amber-400 mt-3.5 leading-relaxed">Outgoing email is not configured, so new users cannot confirm their address themselves. Use “Verify email” on the user until it is.</p>
+      {% endif %}
+    </section>
+
+    <!-- Audit history for one account (filled by auditFor) -->
+    <section id="auditPanel" style="display:none;" class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 shadow-lg mb-4">
+      <h3 class="text-[11px] font-mono tracking-wider uppercase text-[#7597bc] font-bold mb-3.5">AUDIT HISTORY — <span id="auditWho"></span></h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono">
+          <thead>
+            <tr class="text-[10px] text-[#547596] uppercase border-b border-[#142e4c]">
+              <th class="text-left py-2 pr-2">When (UTC)</th>
+              <th class="text-left py-2 px-2">Action</th>
+              <th class="text-left py-2 px-2">Detail</th>
+              <th class="text-left py-2 pl-2">By</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#10253d]" id="auditRows"></tbody>
+        </table>
       </div>
     </section>
 
@@ -234,6 +387,37 @@
 
 {% block scripts %}
   <script>
+    // Platform kill switch: explicit, typed confirmation, then the real
+    // admin-only control API. The page reloads to show the stored state.
+    (function () {
+      var ctl = document.getElementById('btnPlatform');
+      if (ctl === null) return;
+      ctl.addEventListener('click', function () {
+        var pause = ctl.getAttribute('data-action') === 'paused';
+        VE.confirm(pause ? {
+          title: 'Pause platform trading?',
+          body: 'No account will open new trades until you resume. Open positions are still managed and keep their exchange stops and targets. Entry orders already resting on the exchange are not cancelled by pausing.',
+          confirmText: 'Pause platform', tone: 'danger', typed: 'PAUSE'
+        } : {
+          title: 'Resume platform trading?',
+          body: 'Every enabled account may open new trades again, within its own limits.',
+          confirmText: 'Resume trading', tone: 'primary', typed: 'RESUME'
+        }).then(function (ok) {
+          if (!ok) return;
+          ctl.disabled = true;
+          VE.api.post('/api/control', { action: pause ? 'paused' : 'running' }).then(function (r) {
+            if (r.ok && r.data && r.data.success) {
+              VE.toast('Platform trading ' + (r.data.state === 'paused' ? 'paused.' : 'resumed.'), r.data.state === 'paused' ? 'warn' : 'success');
+              setTimeout(function () { window.location.reload(); }, 900);
+            } else {
+              ctl.disabled = false;
+              VE.toast(r.error || 'The platform state could not be changed.', 'error');
+            }
+          });
+        });
+      });
+    })();
+
     async function post(url, body, btn) {
       if (btn) {
         if (btn.disabled) return false;
@@ -261,6 +445,81 @@
       if (status === 'suspended' && !confirm('Suspend this user? Their bot stops immediately.')) return;
       post('/admin/api/status', {user_id: id, status}, btn);
     };
+
+    // ── Account system: Live approval, trial, exchange key, delete, audit ──
+    function liveAct(id, action, btn) {
+      const label = {approve: 'Approve Live trading', reject: 'Reject the Live request', revoke: 'Revoke Live access'}[action];
+      const extra = action === 'approve' ? '\n\nOnly approve after speaking to the customer on WhatsApp.'
+                  : action === 'revoke' ? '\n\nThe account goes back to paper and its bot stops.' : '';
+      const note = prompt(label + ' for this account?' + extra + '\n\nNote for the audit log (optional):', '');
+      if (note === null) return;
+      post('/admin/api/live', {user_id: id, action: action, note: note}, btn);
+    }
+
+    function payAct(id, action, btn) {
+      const ask = action === 'confirm'
+        ? 'Confirm this payment?\n\nOnly confirm after you have seen the ${{ price }} arrive. This starts the paid plan and allows Live without manual approval.'
+        : 'Reject this payment? The user keeps their current plan.';
+      if (!confirm(ask)) return;
+      post('/admin/api/payment', {payment_id: id, action: action}, btn);
+    }
+
+    function verifyEmail(id, btn) {
+      if (!confirm('Mark this email address as verified? This starts the trial the user is entitled to.')) return;
+      post('/admin/api/verify_email', {user_id: id}, btn);
+    }
+
+    function trialAct(id, btn) {
+      const a = prompt('Trial override for this account. Type one of:\n\n' +
+                       'grant   - issue a fresh {{ trial_days }}-day trial\n' +
+                       'cancel  - end the current trial\n' +
+                       'release - let this customer identity claim a trial again', '');
+      if (a === null) return;
+      const action = a.trim().toLowerCase();
+      if (['grant', 'cancel', 'release'].indexOf(action) < 0) { alert('Type grant, cancel or release.'); return; }
+      post('/admin/api/trial', {user_id: id, action: action}, btn);
+    }
+
+    function exDisconnect(id, btn) {
+      if (!confirm('Remove this account\'s exchange API key? Its bot stops and the user must connect a key again.')) return;
+      post('/admin/api/exchange', {user_id: id, action: 'disconnect'}, btn);
+    }
+
+    function delUser(id, who, btn) {
+      const typed = prompt('Delete ' + who + '?\n\nThe account can no longer sign in or trade, its API key is wiped and its subscription ends. ' +
+                           'Trades and audit history are kept, and Restore brings the account back.\n\nType DELETE to confirm.', '');
+      if (typed !== 'DELETE') return;
+      post('/admin/api/delete_user', {user_id: id}, btn);
+    }
+
+    async function auditFor(id, who) {
+      const r = await fetch('/admin/api/audit?user_id=' + encodeURIComponent(id));
+      const d = await r.json().catch(() => ({}));
+      if (!d.success) { alert(d.error || 'Could not load the history.'); return; }
+      const body = document.getElementById('auditRows');
+      body.textContent = '';
+      const cell = (tr, text, cls) => {
+        const td = document.createElement('td');
+        td.className = cls; td.textContent = text || '--'; tr.appendChild(td);
+      };
+      (d.entries || []).forEach(function (e) {
+        const tr = document.createElement('tr');
+        cell(tr, (e.at || '').replace('T', ' ').slice(0, 19), 'py-2.5 pr-2 text-slate-400');
+        cell(tr, e.action, 'py-2.5 px-2 font-bold text-white');
+        cell(tr, e.detail, 'py-2.5 px-2 text-slate-300');
+        cell(tr, e.actor, 'py-2.5 pl-2 text-slate-400');
+        body.appendChild(tr);
+      });
+      if (!(d.entries || []).length) {
+        const tr = document.createElement('tr');
+        cell(tr, 'No history yet.', 'py-4 text-center text-slate-500 font-sans');
+        body.appendChild(tr);
+      }
+      document.getElementById('auditWho').textContent = who;
+      const panel = document.getElementById('auditPanel');
+      panel.style.display = '';
+      panel.scrollIntoView({behavior: 'smooth'});
+    }
 
     function gift(id, who, btn) {
       const days = prompt('Gift free days to ' + who + '\n\nHow many days?', '30');

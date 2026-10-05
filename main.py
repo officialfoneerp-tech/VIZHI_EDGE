@@ -22,6 +22,22 @@ from core.exchange_handler import ExchangeHandler
 from database.db_handler import DBHandler
 from core.notifier import TelegramNotifier
 
+# How many pairs an execution exchange OTHER than the platform's gets market
+# data for. The platform keeps its full universe untouched; a second venue is
+# capped because building it costs a whole extra OHLCV pass inside the same 60s
+# cycle - measured 2026-10-03, the 470 Gate-tradable pairs took +29.6s cold and
+# left the cycle no slack. Applied AFTER intersecting with what the venue can
+# actually trade, and in the platform's own ranking order, so the user gets the
+# highest-ranked pairs that venue lists. max_open_trades is 3, so 150 is ample.
+NON_PLATFORM_MARKET_PAIR_CAP = 150
+
+# Concurrency for that second pass. The platform's own pass keeps 5 workers.
+# Gate throttles at 5 - measured 2026-10-03: 49 of 150 pairs came back
+# TOO_MANY_REQUESTS (003) and were dropped, versus 149 of 150 at 2 workers
+# (6.15s but two thirds complete, against 15.32s and complete).
+NON_PLATFORM_MARKET_WORKERS = 2
+
+
 def load_config():
     with open("config.yaml", "r") as f: return yaml.safe_load(f)
 
@@ -34,6 +50,7 @@ def trading_loop(config, db, exchange, notifier):
     from core.indicators import Indicators
     from core.user_runtime import RuntimeRegistry
     from core.pair_manager import PairManager
+    from core.market_snapshot import publish_pair_snapshot
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
     from core.supply_demand_v2 import SupplyDemandV2
@@ -98,22 +115,28 @@ def trading_loop(config, db, exchange, notifier):
             # ---------- 1. Market data: fetched ONCE, shared by everyone ----------
             active_pairs = pair_manager.get_tradeable_pairs()
             trading_pairs = [p['symbol'] for p in active_pairs] if active_pairs else config.get('trading_pairs', [])
-            pair_meta = {p['symbol']: {'vol': p.get('volume', 0), 'rank': i+1} for i, p in enumerate(active_pairs)} if active_pairs else {}
+            # PairManager names the field volume_24h; reading 'volume' stored 0
+            # for every signal's volume_24h. Recorded on signals only — no
+            # entry, sizing or filter decision reads it.
+            pair_meta = {p['symbol']: {'vol': p.get('volume_24h', 0), 'rank': i+1} for i, p in enumerate(active_pairs)} if active_pairs else {}
             
             if not trading_pairs:
                 logger.error("No tradeable pairs discovered. Skipping cycle.")
                 time.sleep(10)
                 continue
                 
-            market = {}          # pair -> {'df':..., 'htf':..., 'price':.., 'atr':..}
+            # the shared market-data dict: pair -> {'df','htf','price','atr',...}
             
-            def fetch_market_data(pair, p_meta, universe_size):
+            def fetch_market_data(src, pair, p_meta, universe_size):
                 try:
-                    df = exchange.fetch_ohlcv(pair, timeframe, limit=250)
+                    # Cache the primary timeframe for 55 seconds to halve the API load 
+                    # since cycle is 30s, and binance futures limits to 2400 weight/min.
+                    # 500 pairs * 2 timeframes * 2 weight = 2000 weight per cycle (4000/min).
+                    df = src.fetch_ohlcv_cached(pair, timeframe, limit=250, max_age_s=55)
                     if df is None or len(df) < 200:
                         return pair, None
                     df = Indicators.add_all_indicators(df, config['strategy'])
-                    htf_df = exchange.fetch_ohlcv_cached(pair, htf_timeframe, limit=200)
+                    htf_df = src.fetch_ohlcv_cached(pair, htf_timeframe, limit=200)
                     last = df.iloc[-1]
                     price = float(last['close'])
                     atr = float(last['atr'])
@@ -130,13 +153,59 @@ def trading_loop(config, db, exchange, notifier):
                     return pair, None
 
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-                u_size = len(trading_pairs)
-                futures = {executor.submit(fetch_market_data, p, pair_meta.get(p, {}), u_size): p for p in trading_pairs}
-                for future in concurrent.futures.as_completed(futures):
-                    pair, result = future.result()
-                    if result:
-                        market[pair] = result
+            def build_market(src, pairs, workers=5):
+                """The shared market-data dict, sourced from `src`.
+
+                Identical to the inline loop this replaces: the same default
+                worker count, the same completion handling, the same
+                skip-on-None filter. A venue that throttles harder than the
+                platform's gets fewer workers, never more.
+                """
+                out = {}
+                with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+                    u_size = len(pairs)
+                    futures = {executor.submit(fetch_market_data, src, p, pair_meta.get(p, {}), u_size): p for p in pairs}
+                    for future in concurrent.futures.as_completed(futures):
+                        pair, result = future.result()
+                        if result:
+                            out[pair] = result
+                return out
+
+            market = build_market(exchange, trading_pairs)
+
+            # Market data per EXECUTION exchange. The platform's own exchange
+            # (config `exchange:`) is fetched once, exactly as before. A user
+            # who trades somewhere else gets THAT venue's candles, because a
+            # level derived from one exchange's book means nothing on another's
+            # - ONE/USDT traded 18% apart on Binance and Gate on 2026-10-03,
+            # and the Binance-derived stop was placed into the Gate book.
+            # Built at most once per exchange per cycle, never once per user.
+            platform_ex = str(config.get('exchange', 'binance'))
+            market_cache = {platform_ex: market}
+
+            def market_for(rt):
+                ex_id = getattr(rt.exchange, 'exchange_id', platform_ex)
+                if ex_id == platform_ex:
+                    return market            # the SAME object: Binance path untouched
+                if ex_id not in market_cache:
+                    # Only pairs this venue can actually trade. tradable_market
+                    # fails closed (empty dict) when its market list cannot be
+                    # read, so this user simply gets no data for the cycle.
+                    narrow = getattr(rt.exchange, 'tradable_market', None)
+                    tradable = narrow(market) if callable(narrow) else market
+                    # Ranking order comes from trading_pairs (PairManager's
+                    # ordered universe), NOT from market's key order - that is
+                    # ThreadPoolExecutor completion order. Intersect first, cap
+                    # second, so the cap keeps the best pairs the venue lists.
+                    pairs = [p for p in trading_pairs
+                             if p in tradable][:NON_PLATFORM_MARKET_PAIR_CAP]
+                    t0 = time.time()
+                    market_cache[ex_id] = build_market(rt.exchange, pairs,
+                                                       workers=NON_PLATFORM_MARKET_WORKERS)
+                    logger.info(f"Market data for {ex_id}: {len(market_cache[ex_id])} of "
+                                f"{len(pairs)} pairs ({len(tradable)} tradable, capped at "
+                                f"{NON_PLATFORM_MARKET_PAIR_CAP}) in {time.time() - t0:.1f}s")
+                return market_cache[ex_id]
 
             market_fetch_time = time.time() - cycle_start
             logger.info(f"Market data fetched in {market_fetch_time:.1f}s")
@@ -149,6 +218,12 @@ def trading_loop(config, db, exchange, notifier):
                 try:
                     rt.reconcile_startup(db, notifier=notifier)
                     rt.refresh_balances()
+                    # Account-level orphan check on EVERY cycle, not only at
+                    # startup: a position or order that is not the bot's
+                    # raises SAFE_MODE; an unreadable account holds entries
+                    # for this cycle. Management below still runs either way.
+                    if not rt.reconcile_cycle(db, notifier=notifier):
+                        rt.can_enter = False
 
 
                     # The roster was read at the top of a cycle that takes about
@@ -217,12 +292,19 @@ def trading_loop(config, db, exchange, notifier):
                                              and rt.startup_preflight_complete and rt.health_status != 'SAFE')
     
                             if not rt.settings.get('paper_mode', True):
+                                # Market data is shared; an adapter that trades a
+                                # different market list (Gate.io) is only offered
+                                # the pairs it can actually trade.
+                                live_market = market_for(rt)
                                 res = sd_mod.run_live(
-                                    s_inst, uid, db, market, rt.exchange,
+                                    s_inst, uid, db, live_market, rt.exchange,
                                     rt.wallet_balance, notifier=notifier,
                                     max_open=int(rt.config['risk'].get('max_open_trades', 3)),
                                     min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
                                     can_enter=run_can_enter,
+                                    max_margin_utilization_pct=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
+                                    max_margin_per_trade_pct=float(rt.config['risk'].get('max_margin_per_trade_pct', 10.0)),
+                                    margin_reserve_pct=float(rt.config['risk'].get('margin_reserve_pct', 5.0)),
                                     strategy_name=s_name)
                                 if res and res.get('safe_mode_trigger'):
                                     trigger = res['safe_mode_trigger']
@@ -231,7 +313,7 @@ def trading_loop(config, db, exchange, notifier):
 
                             else:
                                 sd_closed = sd_mod.manage_paper(
-                                    s_inst, uid, db, market, notifier, timeframe_s=tf_s, strategy_name=s_name)
+                                    s_inst, uid, db, market_for(rt), notifier, timeframe_s=tf_s, strategy_name=s_name)
                                     
                                 if run_can_enter:
                                     equity = db.paper_momentum_equity(
@@ -240,7 +322,7 @@ def trading_loop(config, db, exchange, notifier):
                                         logger.warning(f"[user {uid}][{s_name}] paper account busted")
                                     else:
                                         sd_mod.run_paper(
-                                            s_inst, uid, db, market, equity, notifier=notifier,
+                                            s_inst, uid, db, market_for(rt), equity, notifier=notifier,
                                             timeframe_s=tf_s, closed=sd_closed,
                                             max_open=int(rt.config['risk'].get('max_open_trades', 3)),
                                             min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
@@ -270,6 +352,9 @@ def trading_loop(config, db, exchange, notifier):
             db.set_meta('last_market_update', _now)
             db.set_meta('pair_count', str(len(trading_pairs)))
             db.set_meta('dry_run', str(config.get('dry_run', True)))
+            # The dashboard is a separate process: publish this cycle's pair
+            # universe for /api/ticker and /api/available_pairs. Never raises.
+            publish_pair_snapshot(db, pair_manager, active_pairs)
 
             if bot_state == 'paused':
                 logger.info("Bot is paused (Managing open positions only). Sleeping 60s...")
@@ -298,6 +383,7 @@ def main():
 
     db = DBHandler(os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db'))
     exchange = ExchangeHandler(config)
+    exchange.ensure_one_way_position_mode()     # engine-only; was inside the constructor
     notifier = TelegramNotifier(config, exchange=exchange)
 
     # The dashboard normally runs as its own gunicorn service (see wsgi.py and

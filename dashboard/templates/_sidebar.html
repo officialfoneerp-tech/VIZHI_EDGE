@@ -1,84 +1,54 @@
-{# --- Desktop Sidebar --- #}
-<aside class="hidden lg:flex flex-col w-[240px] shrink-0 border-r border-[#1E293B] bg-[#050B14] sticky top-0 h-screen overflow-y-auto no-scrollbar z-20 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
-  <div class="flex flex-col h-full">
-    {# Header #}
-    <div class="px-5 py-6 flex items-center gap-2 border-b border-[#1E293B] bg-[#030712]">
-      <img src="{{ url_for('static', filename='brand/logo-icon.png') }}" alt="VIZHI EDGE" class="h-6 w-auto object-contain bg-transparent border-none shadow-none">
-      <span class="text-[15px] font-bold text-slate-100 tracking-wide uppercase font-sans">VIZHI <span class="text-cyan-500">EDGE</span></span>
-    </div>
+{%- import '_ui.html' as ui -%}
+{#- Desktop sidebar. >=1280px: full 216px. 1024–1279px: 56px icon rail
+    (labels hidden, names in tooltips). Below 1024px the mobile bottom
+    navigation in _nav.html takes over. Items come from NAV_SECTIONS. -#}
+<aside class="hidden lg:flex flex-col shrink-0 lg:w-14 xl:w-[216px] h-screen sticky top-0 bg-panel border-r border-line z-30" aria-label="Main navigation">
+  <a href="/" class="flex items-center gap-2.5 h-hdr px-4 lg:justify-center xl:justify-start border-b border-line shrink-0">
+    <img src="{{ url_for('static', filename='brand/logo-icon.svg') }}" alt="" class="w-5 h-5 object-contain">
+    <span class="hidden xl:inline font-display font-semibold text-[14px] tracking-wide text-fg">VIZHI EDGE</span>
+  </a>
 
-    {# Main Nav #}
-    <div class="px-3 pt-6 pb-2">
-      <h2 class="text-[9px] font-mono font-semibold tracking-widest text-[#475569] uppercase px-2 mb-2">Main</h2>
-      <nav class="space-y-0.5">
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'dashboard' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/">
-          <span class="material-symbols-outlined text-[18px]">dashboard</span>
-          <span class="text-xs font-sans">Dashboard</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'mybot' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/mybot">
-          <span class="material-symbols-outlined text-[18px]">smart_toy</span>
-          <span class="text-xs font-sans">My Bot</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'reports' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/reports">
-          <span class="material-symbols-outlined text-[18px]">analytics</span>
-          <span class="text-xs font-sans">Reports</span>
-        </a>
-      </nav>
+  <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+    {%- for section in nav_sections %}
+    {%- if not section.get('admin') or (user and user.role == 'admin') %}
+    <div>
+      <h2 class="hidden xl:block ve-label text-fg-faint px-2.5 mb-1">{{ section['label'] }}</h2>
+      <div class="xl:hidden mx-auto mb-1 w-5 h-px bg-line {{ 'invisible' if loop.first }}"></div>
+      <ul class="space-y-0.5">
+        {%- for item in section['items'] %}
+        <li>
+          <a href="{{ item['href'] }}" title="{{ item['label'] }}"
+             class="ve-nav-item lg:justify-center xl:justify-start {{ 'is-active' if item['key'] == active_page }}"
+             {% if item['key'] == active_page %}aria-current="page"{% endif %}>
+            {{ ui.icon(item['icon']) }}
+            <span class="hidden xl:inline truncate">{{ item['label'] }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
     </div>
+    {%- endif %}
+    {%- endfor %}
+  </nav>
 
-    {# Account Nav #}
-    <div class="px-3 pt-4 pb-2">
-      <h2 class="text-[9px] font-mono font-semibold tracking-widest text-[#475569] uppercase px-2 mb-2">Account</h2>
-      <nav class="space-y-0.5">
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'settings' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/settings">
-          <span class="material-symbols-outlined text-[18px]">settings</span>
-          <span class="text-xs font-sans">Settings</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'billing' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/billing">
-          <span class="material-symbols-outlined text-[18px]">credit_card</span>
-          <span class="text-xs font-sans">Subscription</span>
-        </a>
-      </nav>
-    </div>
-
-    {# Admin Nav #}
-    {% if user and user.role == 'admin' %}
-    <div class="px-3 pt-4 pb-2">
-      <h2 class="text-[9px] font-mono font-semibold tracking-widest text-[#475569] uppercase px-2 mb-2">Administration</h2>
-      <nav class="space-y-0.5">
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'admin' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/admin">
-          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-          <span class="text-xs font-sans">Admin Panel</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 rounded transition-colors {% if active == 'lab' %}text-cyan-400 bg-cyan-950/20 border-l-2 border-cyan-500 font-medium shadow-inner{% else %}text-slate-400 hover:text-slate-200 hover:bg-[#0F172A] border-l-2 border-transparent{% endif %}" href="/lab">
-          <span class="material-symbols-outlined text-[18px]">science</span>
-          <span class="text-xs font-sans">Strategy Lab</span>
-        </a>
-      </nav>
-    </div>
-    {% endif %}
-
-    {# Footer / Profile #}
-    <div class="mt-auto border-t border-[#1E293B] p-4 bg-[#030712]">
-      {% if user %}
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2 overflow-hidden">
-          <div class="w-8 h-8 rounded bg-[#0F172A] border border-[#1E293B] flex items-center justify-center text-xs font-bold text-slate-300 shrink-0">
-            {{ (user.name or user.email)[:1]|upper }}
-          </div>
-          <div class="truncate">
-            <div class="text-xs font-medium text-slate-200 truncate">{{ user.name or user.email.split('@')[0] }}</div>
-            <div class="text-[9px] font-mono text-[#64748B] uppercase tracking-wider">{{ user.role|capitalize if user.role else 'User' }}</div>
-          </div>
+  <div class="shrink-0 border-t border-line p-2">
+    {%- if user %}
+    <div class="flex items-center gap-2 px-1 py-1.5 lg:justify-center xl:justify-between">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 shrink-0 rounded-ctl border border-line-strong bg-panel-2 flex items-center justify-center text-ui-xs font-semibold text-fg"
+             title="{{ user.email }}">{{ (user.name or user.email)[:1] | upper }}</div>
+        <div class="hidden xl:block min-w-0">
+          <div class="text-ui-sm text-fg truncate">{{ user.name or user.email.split('@')[0] }}</div>
+          <div class="ve-label text-fg-faint">{{ user.role if user.role else 'user' }}</div>
         </div>
-        <a href="/logout" class="text-slate-500 hover:text-rose-400 transition-colors" title="Sign Out">
-          <span class="material-symbols-outlined text-[18px]">logout</span>
-        </a>
       </div>
-      {% endif %}
-      <div class="text-[9px] font-mono text-[#475569] uppercase tracking-wider flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span> VIZHI EDGE v3
-      </div>
+      <a href="/logout" class="hidden xl:inline-flex ve-icon-btn" title="Sign out" aria-label="Sign out">{{ ui.icon('logout', 'text-[18px]') }}</a>
     </div>
+    <a href="/logout" class="xl:hidden ve-nav-item lg:justify-center" title="Sign out" aria-label="Sign out">{{ ui.icon('logout') }}</a>
+    {%- endif %}
+    <div class="hidden xl:block px-1 pt-1 font-mono text-[10px] text-fg-faint">
+      <a class="hover:text-fg" href="/terms">Terms</a> · <a class="hover:text-fg" href="/privacy">Privacy</a> · <a class="hover:text-fg" href="/risk">Risk</a>
+    </div>
+    <div class="hidden xl:block px-1 pt-1 font-mono text-[10px] text-fg-faint">VIZHI EDGE v{{ app_version }}</div>
   </div>
 </aside>

@@ -14,17 +14,19 @@
       <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">Settings</h2>
     </div>
 
+    {% if is_admin %}
     <!-- Save Banner (Hidden by default) -->
     <div id="saveBanner" class="hidden mb-6 p-4 rounded-xl bg-trade-profit/10 border border-trade-profit/30 items-center justify-between">
-      <div class="text-sm font-medium text-trade-profit">✅ Settings saved successfully. Changes require a restart to take effect.</div>
-      <button class="px-4 py-2 rounded-lg bg-trade-profit/20 border border-trade-profit/40 text-trade-profit text-xs font-bold hover:bg-trade-profit/30 transition-colors whitespace-nowrap ml-4" onclick="restartBot()">Restart Bot</button>
+      <div class="text-sm font-medium text-trade-profit">✅ Settings saved to config.yaml. The engine applies them at its next controlled restart (deploy window) — there is no restart button here by design.</div>
     </div>
+    {% endif %}
 
     <div class="lg:grid lg:grid-cols-2 lg:gap-6 space-y-4 lg:space-y-0 lg:items-start">
       <!-- Your own account: risk limits, alerts, password. Moved off /mybot -->
       {% include '_account_panels.html' %}
     </div>
 
+    {% if is_admin %}
     <form id="settingsForm" onsubmit="saveSettings(event)" class="space-y-4 mt-6 border-t border-[#142842] pt-6">
       
       <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400 font-semibold mb-2">GLOBAL CONFIGURATION</div>
@@ -60,7 +62,7 @@
           <div class="space-y-1.5">
             <label class="block text-xs font-medium text-slate-300" for="maxMarginUsage">Max Margin Usage (%)</label>
             <input class="w-full bg-[#060D19] border border-white/[0.1] rounded-lg px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" id="maxMarginUsage" type="number" step="1.0" max="50.0" min="1.0" value="{{ config.risk.max_margin_usage_percent }}" required>
-            <p class="text-[11px] text-slate-500">Prevents overallocation of capital on tight stop-losses.</p>
+            <p class="text-[11px] text-slate-500">Paper-engine setting. Live entries are limited separately by the live margin budget, which is not edited here.</p>
           </div>
 
           <!-- Timeframe -->
@@ -108,23 +110,12 @@
         </button>
       </div>
     </form>
-
-    <!-- Live Confirmation Modal (Legacy leftover preserved per original) -->
-    <div id="liveModal" class="fixed inset-0 bg-black/80 backdrop-glass z-[1000] items-center justify-center hidden" style="display: none;">
-      <div class="bg-[#081729] border border-[#142842] rounded-2xl p-6 w-[90%] max-w-[440px] shadow-2xl relative text-center">
-        <h2 class="text-lg font-display font-semibold text-rose-500 mb-3">Live trading warning</h2>
-        <p class="text-sm text-slate-300 mb-5 leading-relaxed">You are disabling Dry Run. The bot will place <b class="text-white">REAL ORDERS</b>.<br><br>Type <b class="text-white">LIVE</b> below to confirm.</p>
-        <input type="text" id="liveConfirmInput" class="w-full px-3 py-2.5 bg-black border border-rose-500 text-white text-center rounded-lg mb-5 focus:outline-none focus:ring-1 focus:ring-rose-500">
-        <div class="flex gap-3 justify-center">
-          <button type="button" class="px-4 py-2 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-300 font-semibold hover:bg-[#122842] transition-colors" onclick="cancelLive()">Cancel</button>
-          <button type="button" class="px-4 py-2 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-500 font-bold hover:bg-rose-500/30 transition-colors" onclick="confirmLive()">Confirm</button>
-        </div>
-      </div>
-    </div>
+    {% endif %}
 
 {% endblock %}
 
 {% block scripts %}
+{% if is_admin %}
   <script>
     let hasUnsavedChanges = false;
     
@@ -139,8 +130,6 @@
         e.returnValue = '';
       }
     });
-
-    let confirmLiveToken = null;
 
     async function checkPrice() {
       const pair = document.getElementById('checkPair').value;
@@ -202,22 +191,7 @@
       }
     }
 
-    async function restartBot() {
-      if(!confirm("Are you sure? The bot will restart immediately.")) return;
-
-      const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-      const res = await fetch('/api/restart_bot', {
-          method: 'POST',
-          headers: {'X-CSRFToken': csrfToken}
-      });
-      const data = await res.json();
-      if(data.success) {
-        alert("Restart signal sent. The dashboard will reload shortly.");
-        setTimeout(() => window.location.reload(), 5000);
-      } else {
-        alert("Restart failed: " + data.error);
-      }
-    }
   </script>
+{% endif %}
 {% endblock %}
 

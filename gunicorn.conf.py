@@ -22,4 +22,3 @@ access_log_format = '%({X-Real-IP}i)s "%(r)s" %(s)s %(b)s %(D)sus'
 
 proc_name = "signaldeck-web"
 forwarded_allow_ips = "127.0.0.1"
-

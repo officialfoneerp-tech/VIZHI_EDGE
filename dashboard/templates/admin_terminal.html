@@ -192,9 +192,9 @@
 <div class="flex justify-between items-start">
 <div class="flex flex-col gap-1">
 <span class="font-label-caps text-label-caps text-on-surface-variant">System Status</span>
-<span class="font-body-sm text-body-sm text-on-surface">Running smoothly</span>
+<span class="font-body-sm text-body-sm text-on-surface">Platform trading: {{ 'paused' if platform_status == 'paused' else (platform_status or 'unknown') }}</span>
 </div>
-<div class="w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_8px_rgba(69,223,164,0.6)]"></div>
+<div class="w-2.5 h-2.5 rounded-full {{ 'bg-amber-400' if platform_status == 'paused' else ('bg-secondary' if platform_status == 'running' else 'bg-slate-500') }}"></div>
 </div>
 <div class="h-px w-full bg-outline-variant/50"></div>
 <div class="flex justify-between items-start">

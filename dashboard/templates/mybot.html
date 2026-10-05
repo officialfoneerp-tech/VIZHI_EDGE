@@ -45,9 +45,9 @@
               <span class="text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full font-bold bg-blue-500/15 text-blue-400">Paper</span>
               <span class="font-bold text-blue-400 invisible" id="checkPaper">OK</span>
             </div>
-            <h3 class="mt-2.5 mb-1.5 text-[15px] font-semibold text-white">Practice with $100</h3>
+            <h3 class="mt-2.5 mb-1.5 text-[15px] font-semibold text-white">Practice with ${{ '{:,.0f}'.format(paper_start) }}</h3>
             <p class="text-[13px] text-slate-400 leading-relaxed">The bot runs the real strategy on live prices with a simulated
-               $100 balance. No API key, no orders, no risk — the results are
+               ${{ '{:,.0f}'.format(paper_start) }} balance. No API key, no orders, no risk — the results are
                real, the money is not.</p>
           </div>
           <div class="rounded-xl border border-[#142e4c] p-4 cursor-pointer transition-all bg-[#05111e] hover:border-rose-400/50" id="modeReal" onclick="setMode('real')" tabindex="0">
@@ -56,11 +56,22 @@
               <span class="font-bold text-rose-400 invisible" id="checkReal">OK</span>
             </div>
             <h3 class="mt-2.5 mb-1.5 text-[15px] font-semibold text-white">Trade your own account</h3>
-            <p class="text-[13px] text-slate-400 leading-relaxed">Connect your Binance API key and the bot trades your real
+            <p class="text-[13px] text-slate-400 leading-relaxed">Connect your exchange API key and the bot trades your real
                balance. Your funds stay in your own account at all times.</p>
           </div>
         </div>
         <p class="mt-3 text-[12.5px] text-slate-400 leading-relaxed" id="modeNote"></p>
+
+        {# Live approval: shown only while the server would refuse real money
+           for this account (see /api/live_request). The server enforces it. #}
+        <div id="liveGate" style="display:none;" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mt-3">
+          <div class="text-[11px] font-mono tracking-widest uppercase text-amber-400 font-bold mb-2">Live trading needs admin approval</div>
+          <p class="text-[13.5px] text-slate-400 leading-relaxed" id="liveGateText"></p>
+          <div class="flex gap-2 mt-3 flex-wrap">
+            <button class="px-4 py-2 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" id="btnLiveRequest" onclick="requestLive()">Request Live access</button>
+            <a class="px-4 py-2 rounded-lg bg-trade-profit/15 border border-trade-profit/40 text-trade-profit text-sm font-semibold hover:bg-trade-profit/25 transition-all" id="liveWhatsapp" style="display:none;" target="_blank" rel="noopener">Contact admin on WhatsApp</a>
+          </div>
+        </div>
       </section>
 
       {# 3. Exchange Connect #}
@@ -74,14 +85,23 @@
         </div>
         <div id="apiMsg" class="hidden rounded-lg text-[13px] p-3 mb-3 leading-relaxed"></div>
 
-        <div id="apiForm">
+        <div id="paperApiNote" class="hidden bg-blue-500/10 border border-blue-500/25 rounded-xl p-3 mb-4 text-[12.5px] text-blue-300 leading-relaxed">You are currently on <b class="text-white">paper mode</b>. Connecting your API key now will only save and verify your credentials &mdash; it will <b class="text-white">not</b> enable live trading until you switch to real money above.</div>
+
+        {# One exchange per account. The choice is explicit, and everything
+           shown below it (steps, contact) belongs to the chosen exchange only. #}
+        <div id="exchangePick" class="mb-4">
+          <div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Your exchange</div>
+          <div class="flex gap-2 mt-2.5 flex-wrap" id="exchangeButtons"></div>
+          <p class="mt-2.5 text-[12.5px] text-slate-400 leading-relaxed" id="exchangeNote">Choose the exchange you trade on. Only one exchange can be connected at a time.</p>
+        </div>
+
+        <div id="apiForm" style="display:none;">
           <div class="bg-[#05111e] border border-[#0f233a] rounded-xl p-4 mb-4 text-[12.5px] text-slate-400 leading-[1.7]">
-            In your Exchange go to <b class="text-white">API Management</b> → <b class="text-white">Create API</b>, then set permissions:<br>
-            <span class="text-trade-profit font-semibold">ON</span> — Enable Reading, Enable Futures &nbsp;—&nbsp;
-            <span class="text-rose-400 font-semibold">OFF</span> — Enable Withdrawals<br>
+            <b class="text-white" id="exchangeGuideTitle"></b>
+            <ul class="list-disc pl-4 space-y-1.5" id="exchangeGuide"></ul>
             Never give withdrawal permission to any bot, including this one.
             {% if api_guide_url %}
-            <a href="{{ api_guide_url }}" target="_blank" rel="noopener"
+            <a href="{{ api_guide_url }}" target="_blank" rel="noopener" id="apiGuideLink" style="display:none;"
                class="text-blue-400 font-semibold">Full step-by-step guide →</a>
             {% endif %}
           </div>
@@ -114,9 +134,9 @@
 
         <div id="apiLinked" style="display:none;">
           <div class="flex flex-wrap gap-6 py-4">
-            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Futures wallet</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balWallet">--</div></div>
-            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Available</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balAvail">--</div></div>
-            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Open positions</div><div class="font-mono text-xl font-semibold text-white mt-1" id="openCount">--</div></div>
+            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Futures wallet</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balWallet">—</div></div>
+            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Available</div><div class="font-mono text-xl font-semibold text-white mt-1" id="balAvail">—</div></div>
+            <div><div class="text-[10.5px] font-mono tracking-widest uppercase text-slate-500">Open positions</div><div class="font-mono text-xl font-semibold text-white mt-1" id="openCount">—</div></div>
           </div>
           
           <div class="mt-2 mb-4 p-4 rounded-xl bg-[#0c1f33] border border-[#173250]" id="pairStats" style="display:none;">
@@ -129,7 +149,31 @@
 
           <div class="flex gap-2 mt-3.5 flex-wrap">
             <button class="px-4 py-2 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" onclick="refresh()">Refresh balance</button>
+            <button class="px-4 py-2 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" onclick="toggleReplace()">Replace key</button>
             <button class="px-4 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-400 hover:bg-rose-500/20 transition-colors" onclick="disconnect()">Disconnect key</button>
+          </div>
+
+          {# Controlled replacement: one key per account per exchange. The
+             server asks for the account password, refuses while real
+             positions are open, stops the bot and records the change. #}
+          <div id="replaceForm" style="display:none;" class="bg-[#05111e] border border-[#0f233a] rounded-xl p-4 mt-3.5">
+            <p class="text-[12.5px] text-slate-400 leading-relaxed mb-3.5">Replacing the key stops your bot and is recorded on your account. Close any open real-money positions first.</p>
+            <div class="mb-3.5">
+              <label class="block text-[12.5px] text-slate-400 font-medium mb-1.5" for="repKey">New API Key</label>
+              <input type="text" id="repKey" autocomplete="off" spellcheck="false"
+                     class="w-full py-3 px-3.5 bg-[#05111e] text-white border border-[#142e4c] rounded-lg font-mono text-sm focus:outline-none focus:border-blue-500 transition-colors">
+            </div>
+            <div class="mb-3.5">
+              <label class="block text-[12.5px] text-slate-400 font-medium mb-1.5" for="repSecret">New API Secret</label>
+              <input type="password" id="repSecret" autocomplete="off" spellcheck="false"
+                     class="w-full py-3 px-3.5 bg-[#05111e] text-white border border-[#142e4c] rounded-lg font-mono text-sm focus:outline-none focus:border-blue-500 transition-colors" data-pw-toggle="skip">
+            </div>
+            <div class="mb-3.5">
+              <label class="block text-[12.5px] text-slate-400 font-medium mb-1.5" for="repPassword">Your account password</label>
+              <input type="password" id="repPassword" autocomplete="current-password"
+                     class="w-full py-3 px-3.5 bg-[#05111e] text-white border border-[#142e4c] rounded-lg font-mono text-sm focus:outline-none focus:border-blue-500 transition-colors" data-pw-toggle="skip">
+            </div>
+            <button class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-white text-sm font-semibold shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 active:scale-[0.98] transition-all" id="btnReplace" onclick="replaceKey()">Verify &amp; replace</button>
           </div>
         </div>
       </section>
@@ -147,8 +191,8 @@
         <div class="flex items-center gap-3 p-4 rounded-xl bg-[#05111e] border border-[#142e4c] mb-4" id="runState">
           <span class="w-2.5 h-2.5 rounded-full bg-[#4b5563] flex-shrink-0 dot"></span>
           <div>
-            <div class="text-sm font-semibold text-white" id="runTitle">Bot is stopped</div>
-            <div class="text-[12.5px] text-slate-400 mt-0.5" id="runSub">Connect your exchange to get started.</div>
+            <div class="text-sm font-semibold text-white" id="runTitle">Loading your bot status…</div>
+            <div class="text-[12.5px] text-slate-400 mt-0.5" id="runSub"></div>
           </div>
         </div>
         <div id="blockers" style="display:none;" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mb-4">
@@ -156,7 +200,7 @@
           <ul class="list-disc pl-4 space-y-1.5 text-[13.5px] text-slate-400" id="blockerList"></ul>
         </div>
         <div class="flex gap-2 flex-wrap">
-          <button class="px-5 py-2.5 rounded-lg bg-trade-profit/15 border border-trade-profit/40 text-trade-profit text-sm font-semibold hover:bg-trade-profit/25 active:scale-[0.98] transition-all" id="btnStart" onclick="setBot('start')">Start my bot</button>
+          <button class="px-5 py-2.5 rounded-lg bg-trade-profit/15 border border-trade-profit/40 text-trade-profit text-sm font-semibold hover:bg-trade-profit/25 active:scale-[0.98] transition-all" id="btnStart" disabled onclick="setBot('start')">Start my bot</button>
           <button class="px-5 py-2.5 rounded-lg bg-[#0c1f33] border border-[#173250] text-sm text-slate-300 hover:bg-[#122842] transition-colors" id="btnStop" onclick="setBot('stop')" style="display:none;">Stop my bot</button>
           <button class="px-4 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-400 hover:bg-rose-500/20 transition-colors" onclick="closeAll()">Close all my positions</button>
         </div>
@@ -188,14 +232,136 @@ function show(id, text, ok) {
 async function api(url, body) {
   const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
   const opt = body ? {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRFToken': _csrf}, body:JSON.stringify(body)} : {};
-  const r = await fetch(url, opt);
-  return { ok: r.ok, data: await r.json().catch(function(){ return {}; }) };
+  try {
+    const r = await fetch(url, opt);
+    if (r.status === 401) { window.location.href = '/login?next=/mybot'; return { ok: false, status: 401, data: {} }; }
+    return { ok: r.ok, status: r.status, data: await r.json().catch(function(){ return {}; }) };
+  } catch (e) {
+    return { ok: false, status: 0, data: { error: 'Network error — check your connection.' } };
+  }
 }
+
+var loadedOnce = false;
 
 async function setMode(mode) {
   const { data } = await api('/api/set_mode', { mode: mode });
   show('modeMsg', data.error || data.message, !data.error);
   refresh();
+}
+
+// Live approval. Text is fixed per status; nothing from the server is
+// written as HTML.
+var LIVE_TEXT = {
+  NONE: 'This account trades on paper until Live is approved. Request Live access, then contact the admin on WhatsApp to get it approved.',
+  LIVE_REQUESTED: 'Your Live request has been sent and is waiting for the admin. Contact the admin on WhatsApp to complete the approval.',
+  REJECTED: 'Your Live request was not approved. Contact the admin on WhatsApp, then you can request again.',
+  REVOKED: 'Live access was withdrawn for this account. Contact the admin on WhatsApp, then you can request again.'
+};
+
+var EX = { selected: null, label: '' };
+var EX_BTN = 'px-4 py-2 rounded-lg border text-sm transition-colors ';
+
+function renderExchange(ex) {
+  ex = ex || {};
+  EX.selected = ex.selected || null;
+  EX.label = ex.label || '';
+  var box = document.getElementById('exchangeButtons');
+  box.textContent = '';
+  (ex.options || []).forEach(function (o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    // An exchange without Live in this release stays selectable for paper trading.
+    var live = (ex.live_exchanges || {})[o.id] !== false;
+    b.textContent = o.label + (live ? '' : ' (paper only)');
+    b.title = live ? 'Live trading is available on ' + o.label
+                   : 'Live trading is not available on ' + o.label + ' right now';
+    b.setAttribute('data-exchange', o.id);
+    b.setAttribute('data-live', live ? '1' : '0');
+    b.className = EX_BTN + (o.id === ex.selected
+      ? 'bg-blue-500/15 border-blue-500 text-blue-400 font-semibold'
+      : 'bg-[#0c1f33] border-[#173250] text-slate-300 hover:bg-[#122842]');
+    b.onclick = function () { selectExchange(o.id); };
+    box.appendChild(b);
+  });
+  var note = 'Choose the exchange you trade on. Only one exchange can be connected at a time.';
+  if (ex.selected) {
+    note = ex.connected
+      ? ex.label + ' is your active exchange (' + (ex.verified ? 'connected, API key verified' : 'connected, API key NOT verified: reconnect it') +
+        '). Remove this connection before choosing another: only one exchange can be connected at a time.'
+      : ex.label + ' selected. Connect your ' + ex.label + ' API key below.';
+    if (ex.live_available === false) {
+      // The server's own sentence: not in this release, or a technical condition.
+      note += ' ' + (ex.live_unavailable_reason ||
+                     ('Live trading on ' + ex.label + ' is not switched on yet; paper trading is available.'));
+    }
+  }
+  document.getElementById('exchangeNote').textContent = note;
+  document.getElementById('exchangeGuideTitle').textContent = ex.selected ? ex.label + ' API key' : '';
+  // The linked guide is written for the platform's own exchange only.
+  var guideLink = document.getElementById('apiGuideLink');
+  if (guideLink) guideLink.style.display = ex.platform_guide ? '' : 'none';
+  var guide = document.getElementById('exchangeGuide');
+  guide.textContent = '';
+  (ex.instructions || []).forEach(function (line) {
+    var li = document.createElement('li');
+    li.textContent = line;
+    guide.appendChild(li);
+  });
+}
+
+async function selectExchange(id) {
+  const { data } = await api('/api/exchange_select', { exchange: id });
+  if (!data.success) show('apiMsg', data.error || 'Could not change the exchange.', false);
+  refresh();
+}
+
+function renderLive(live) {
+  var gate = document.getElementById('liveGate');
+  if (!live || live.allowed) { gate.style.display = 'none'; return; }
+  gate.style.display = '';
+  document.getElementById('liveGateText').textContent = live.exchange
+    ? (LIVE_TEXT[live.status] || LIVE_TEXT.NONE)
+    : 'Select your exchange in step 3 first. Then request Live access and contact the admin on WhatsApp to get it approved.';
+  document.getElementById('btnLiveRequest').style.display = live.status === 'LIVE_REQUESTED' ? 'none' : '';
+  document.getElementById('liveWhatsapp').textContent = 'Contact admin on WhatsApp' +
+    (live.whatsapp && live.whatsapp.label ? ' (' + live.whatsapp.label + ')' : '');
+  var wa = document.getElementById('liveWhatsapp');
+  var url = live.whatsapp && live.whatsapp.url;
+  if (url && url.indexOf('https://wa.me/') === 0) { wa.href = url; wa.style.display = ''; }
+  else { wa.removeAttribute('href'); wa.style.display = 'none'; }
+}
+
+async function requestLive() {
+  const { data } = await api('/api/live_request', {});
+  show('modeMsg', data.success ? 'Live access requested. Contact the admin on WhatsApp to get it approved.'
+                               : (data.error || 'Could not send the request.'), !!data.success);
+  refresh();
+}
+
+function toggleReplace() {
+  var f = document.getElementById('replaceForm');
+  f.style.display = f.style.display === 'none' ? '' : 'none';
+}
+
+async function replaceKey() {
+  const key = document.getElementById('repKey').value.trim();
+  const sec = document.getElementById('repSecret').value.trim();
+  const pw = document.getElementById('repPassword').value;
+  if (!key || !sec || !pw) { show('apiMsg', 'Enter the new key, its secret and your account password.', false); return; }
+  const btn = document.getElementById('btnReplace');
+  btn.disabled = true;
+  const { data } = await api('/api/connect_exchange', {exchange: EX.selected, api_key: key, api_secret: sec, replace: true, current_password: pw});
+  btn.disabled = false;
+  document.getElementById('repSecret').value = '';
+  document.getElementById('repPassword').value = '';
+  if (data.success) {
+    document.getElementById('repKey').value = '';
+    document.getElementById('replaceForm').style.display = 'none';
+    show('apiMsg', 'API key replaced. Your bot is stopped — press Start when you are ready.', true);
+    refresh();
+  } else {
+    show('apiMsg', data.error || 'Could not replace the key.', false);
+  }
 }
 
 async function setStrategy(key) {
@@ -228,11 +394,25 @@ function renderStrategies(list, current) {
 }
 
 async function refresh() {
-  const { data } = await api('/api/my_bot');
+  const res = await api('/api/my_bot');
+  const data = res.data || {};
+  if (!res.ok) {
+    // Never render defaults as if they were this account's real state.
+    if (!loadedOnce) {
+      document.getElementById('runTitle').textContent = 'Could not load your bot status';
+      document.getElementById('runSub').textContent = 'Retrying automatically. Your bot keeps running on the server either way.';
+      document.getElementById('btnStart').disabled = true;
+    }
+    show('runMsg', 'Could not refresh your bot status: ' + (data.error || 'request failed') + '.', false);
+    return;
+  }
+  loadedOnce = true;
   const linked = data.connected;
   const paper  = !!data.paper_mode;
 
   renderStrategies(data.strategies, data.strategy_mode);
+  renderLive(data.live);
+  renderExchange(data.exchange);
 
   const pc = document.getElementById('modePaper');
   const rc = document.getElementById('modeReal');
@@ -244,11 +424,12 @@ async function refresh() {
   document.getElementById('checkReal').style.visibility = !paper ? 'visible' : 'hidden';
   document.getElementById('modeNote').textContent = paper
     ? 'You are on paper. Nothing is sent to any exchange — switch to real money only when the results have convinced you.'
-    : 'You are on real money. Every position below is placed on your own Binance account.';
+    : 'You are on real money. Every position below is placed on your own exchange account.';
 
-  document.getElementById('panelApi').style.display = paper ? 'none' : '';
+  document.getElementById('panelApi').style.display = '';  // Always show — keys can be saved while still on paper
+  var paperNote = document.getElementById('paperApiNote'); if (paperNote) paperNote.style.display = paper ? '' : 'none';
 
-  document.getElementById('apiForm').style.display   = linked ? 'none' : '';
+  document.getElementById('apiForm').style.display   = (linked || !EX.selected) ? 'none' : '';
   document.getElementById('apiLinked').style.display = linked ? '' : 'none';
   var numApi = document.getElementById('numApi');
   numApi.textContent = linked ? '✓' : '3';
@@ -261,9 +442,9 @@ async function refresh() {
 
   if (!paper && linked) {
     document.getElementById('balWallet').textContent =
-      data.balance !== null ? '$' + data.balance.toFixed(2) : '--';
+      typeof data.balance === 'number' ? '$' + data.balance.toFixed(2) : '—';
     document.getElementById('balAvail').textContent =
-      data.available !== undefined && data.available !== null ? '$' + data.available.toFixed(2) : '--';
+      typeof data.available === 'number' ? '$' + data.available.toFixed(2) : '—';
     document.getElementById('openCount').textContent = data.open_positions;
     if (data.balance_error) show('apiMsg', 'Could not read your balance: ' + data.balance_error, false);
     
@@ -293,7 +474,7 @@ async function refresh() {
   document.getElementById('runSub').textContent = on
     ? (blocked ? 'It will start placing trades as soon as the item below is sorted.'
                : (paper ? 'Simulating trades on live prices. Nothing is sent to any exchange.'
-                        : 'Scanning the market. Trades are placed on your Binance account.'))
+                        : 'Scanning the market. Trades are placed on your exchange account.'))
     : (paper ? 'Press start to begin the simulation.'
              : (linked ? 'Press start when you are ready.'
                        : 'Connect your exchange to get started.'));
@@ -311,6 +492,17 @@ async function refresh() {
 
   document.getElementById('btnStart').style.display = on ? 'none' : '';
   document.getElementById('btnStop').style.display  = on ? '' : 'none';
+  // SAFE: the server refuses start until /resume clears it; say so up front.
+  var safe = (data.health_status || '').toUpperCase() === 'SAFE';
+  var bs = document.getElementById('btnStart');
+  bs.disabled = safe;
+  bs.title = safe ? 'Safety gate active — resolve it, then send /resume to the Telegram bot' : '';
+  bs.classList.toggle('opacity-40', safe);
+  bs.classList.toggle('cursor-not-allowed', safe);
+  if (safe && !on) {
+    document.getElementById('runSub').textContent =
+      'The safety gate is active, so the bot cannot be started here. Resolve the issue below, then send /resume to the Telegram bot.';
+  }
   document.getElementById('panelRun').className = 'rounded-2xl bg-[#08182a] border p-4 shadow-lg ' +
     (on && !blocked ? 'border-trade-profit/30' : 'border-[#142e4c]');
 }
@@ -320,13 +512,13 @@ async function connect() {
   const sec = document.getElementById('apiSecret').value.trim();
   if (!key || !sec) { show('apiMsg', 'Enter both the API key and the secret.', false); return; }
   const btn = document.getElementById('btnConnect');
-  btn.disabled = true; btn.textContent = 'Verifying with Binance...';
-  const { data } = await api('/api/connect_exchange', {api_key:key, api_secret:sec});
+  btn.disabled = true; btn.textContent = 'Verifying with ' + (EX.label || 'your exchange') + '...';
+  const { data } = await api('/api/connect_exchange', {exchange: EX.selected, api_key:key, api_secret:sec});
   btn.disabled = false; btn.textContent = 'Connect & verify';
   if (data.success) {
     document.getElementById('apiKey').value = '';
     document.getElementById('apiSecret').value = '';
-    show('apiMsg', 'Connected. Futures wallet balance: $' + data.balance.toFixed(2), true);
+    show('apiMsg', 'Connected.' + (typeof data.balance === 'number' ? ' Futures wallet balance: $' + data.balance.toFixed(2) : ''), true);
     refresh();
   } else {
     show('apiMsg', data.error || 'Could not connect.', false);
@@ -336,7 +528,8 @@ async function connect() {
 async function disconnect() {
   if (!confirm('Disconnect your API key? Your bot will stop.')) return;
   const { data } = await api('/api/disconnect_exchange', {});
-  if (data.success) { show('apiMsg', 'API key removed.', true); refresh(); }
+  if (data.success) { show('apiMsg', 'Exchange connection removed.', true); refresh(); }
+  else { show('apiMsg', data.error || 'Could not remove the connection.', false); }
 }
 
 async function setBot(action) {
@@ -362,18 +555,8 @@ async function closeAll() {
   refresh();
 }
 
-async function loadPairs() {
-  const { ok, data } = await api('/api/available_pairs');
-  if (ok && data.pairs) {
-    const list = data.pairs.map(function(p){ return p.symbol; }).join(', ');
-    alert('Discovered Eligible Pairs (' + data.eligible + '):\n\n' + list);
-  } else {
-    alert('Could not load pairs.');
-  }
-}
-
 refresh();
-setInterval(refresh, 20000);
+VE.poll(refresh, 20000, { immediate: false });   // pauses while the tab is hidden
 </script>
 {% endblock %}
 

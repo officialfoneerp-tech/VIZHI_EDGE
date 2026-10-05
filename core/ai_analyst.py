@@ -39,24 +39,55 @@ def gather_system_context(db, limit_trades=50):
 
     return context
 
+def call_gemini_with_retry(client, model_name, prompt, max_retries=3):
+    """Wrapper to call Gemini API with exponential backoff for 429/503/timeout."""
+    import time
+    for attempt in range(max_retries):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(temperature=0.2)
+            )
+            return response.text
+        except Exception as e:
+            err_str = str(e).lower()
+            if any(x in err_str for x in ['429', '503', 'timeout', 'exhausted', 'unavailable']):
+                if attempt < max_retries - 1:
+                    wait_time = 2 ** attempt
+                    logger.warning(f"Gemini API {err_str[:30]}... Retrying in {wait_time}s (Attempt {attempt+1}/{max_retries})")
+                    time.sleep(wait_time)
+                    continue
+            raise e
+            
+def get_gemini_model(db, default_model='gemini-2.5-flash'):
+    """Fetch preferred model from DB, or fallback to default."""
+    try:
+        model = db.get_meta('gemini_model')
+        if model:
+            return model
+    except Exception:
+        pass
+    return default_model
+
 def generate_insights(db):
-    """Runs the Gemini analysis and returns the markdown report."""
+    """Runs the Gemini analysis and returns the markdown report. 
+    Raises exceptions on failure for the caller to handle."""
     enc_key = db.get_meta('gemini_api_key')
     if not enc_key:
-        logger.info("Gemini API key not configured. Skipping AI analysis.")
-        return None
+        raise ValueError("API key missing: Gemini API key not configured in database.")
         
     cw_inst = cw.ConfigWriter()
     api_key = cw_inst.decrypt_secret(enc_key)
     if not api_key:
-        return None
+        raise ValueError("API key invalid: Could not decrypt the configured Gemini API key.")
         
-    try:
-        client = genai.Client(api_key=api_key)
-        
-        ctx = gather_system_context(db)
-        
-        prompt = f"""
+    client = genai.Client(api_key=api_key)
+    model_name = get_gemini_model(db, 'gemini-2.5-flash')
+    
+    ctx = gather_system_context(db)
+    
+    prompt = f"""
 You are an expert crypto trading AI and bug finder for the VIZHI EDGE trading bot.
 Review the following recent system data and provide a concise report covering:
 1. Signal Improvements & Strategy Analysis (What's working, what's failing).
@@ -75,28 +106,23 @@ Review the following recent system data and provide a concise report covering:
 Respond in a clear, concise Markdown format. 
 Keep it practical and focus on system health, risk, and edge.
 """
-        response = client.models.generate_content(
-            model='gemini-3.1-pro-preview',
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.2
-            )
-        )
-        return response.text
-    except Exception as e:
-        logger.error(f"Gemini API error: {e}")
-        return None
+    return call_gemini_with_retry(client, model_name, prompt)
 
 def trigger_ai_report_background(db, notifier):
     """Runs generation in a background thread and sends via Telegram."""
     def run():
         logger.info("Starting background AI analysis...")
-        report = generate_insights(db)
-        if report and notifier:
-            # Format nicely for Telegram
-            msg = f"🤖 **Gemini AI Insights**\n\n{report}"
-            notifier.send_message(msg)
-            logger.info("AI Insights sent to admin.")
+        try:
+            report = generate_insights(db)
+            if report and notifier:
+                # Format nicely for Telegram
+                msg = f"🤖 **Gemini AI Insights**\n\n{report}"
+                notifier.send_message(msg)
+                logger.info("AI Insights sent to admin.")
+        except Exception as e:
+            logger.error(f"Background AI Report failed: {e}")
+            if notifier:
+                notifier.send_message(f"🚨 Background AI Report failed:\n\n{str(e)}")
     
     threading.Thread(target=run, daemon=True).start()
 

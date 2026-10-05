@@ -1,0 +1,1 @@
+import sqlite3, pandas as pd; conn = sqlite3.connect(" /home/ubuntu/trading-bot/database/tradingbot.db\); df = pd.read_sql_query(\SELECT * FROM trades ORDER BY entry_time DESC LIMIT 10\, conn); print(df)

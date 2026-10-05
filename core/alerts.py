@@ -195,12 +195,12 @@ def subtitle(trade, mode, show_account=False, context=None):
     if show_account:
         who = None
         if context and context.get('username'):
-            who = f"@{context['username']}"
+            who = context['username']
         elif trade.get('user_id'):
             who = f"user {trade['user_id']}"
         if who:
             bits.append(who)
-    return f"<i>{esc(' · '.join(bits))}</i>"
+    return f"<i>{esc(' - '.join(bits))}</i>"
 
 
 def pct_move(entry, other, side):
@@ -238,6 +238,27 @@ def r_multiple(trade, exit_price):
     return (exit_price - entry) * direction / risk
 
 
+# What the engine's own protection result means on a card. The card may only
+# claim what the exchange CONFIRMED: `protect()` returns 'ok' solely after the
+# stop and target were read back from the exchange, so every other state is
+# reported as the doubt it is. Values are fixed text — an exchange's own error
+# payload must never reach a message body.
+PROTECTION_TEXT = {
+    'ok': '✅ SL + TP',
+    'tp_failed': '⚠️ SL only, TP retry',
+    'tp_unverified': '⚠️ SL ok, TP unsure',
+    'sl_unverified': '⚠️ SL unverified',
+    'sl_failed': '🚨 NONE — closed',
+}
+
+
+def protection_text(state):
+    """Fixed sentence for a protection state, or None when there is none."""
+    if not state:
+        return None
+    return PROTECTION_TEXT.get(str(state)) or '⚠️ unconfirmed'
+
+
 def account_rows(context):
     """The 'where does this leave me' footer.
 
@@ -265,7 +286,13 @@ def account_rows(context):
 # trade cards
 # --------------------------------------------------------------------------
 
-def trade_open(trade, mode='LIVE', context=None, show_account=False, is_global=False):
+def trade_open(trade, mode='LIVE', context=None, show_account=False, is_global=False,
+               exchange=None, leverage=None, order_id=None, protection=None):
+    """`exchange` is the venue LABEL ('Binance' / 'Gate.io'), resolved by the
+    caller from the runtime that placed the order — never inferred here. It and
+    the other three are omitted from the card when not supplied, so a paper
+    trade (which has no venue, leverage or order) keeps exactly the shape it
+    had before these fields existed."""
     side = str(trade.get('side', '')).upper()
     arrow = '🟩 <b>LONG' if side == 'LONG' else '🟥 <b>SHORT'
     pair = esc(trade.get('pair', '?'))
@@ -275,7 +302,10 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False, is_global=F
     target = trade.get('take_profit')
     amount = trade.get('amount')
 
-    lines = [row('Entry', fmt_price(entry))]
+    lines = []
+    if exchange:
+        lines.append(row('Exchange', esc(exchange)))
+    lines.append(row('Entry', fmt_price(entry)))
 
     if stop is not None:
         lines.append(row('Stop', f"{fmt_price(stop)}  {fmt_pct(pct_move(entry, stop, side))}"))
@@ -306,6 +336,17 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False, is_global=F
         except (TypeError, ValueError, ZeroDivisionError):
             pass
 
+    if leverage:
+        try:
+            lines.append(row('Leverage', f"{float(leverage):g}x"))
+        except (TypeError, ValueError):
+            pass
+    if order_id:
+        lines.append(row('Order', esc(order_id)[:24]))
+    guard = protection_text(protection)
+    if guard:
+        lines.append(row('Protected', guard))
+
     if not is_global:
         lines += account_rows(context)
 
@@ -316,7 +357,11 @@ def trade_open(trade, mode='LIVE', context=None, show_account=False, is_global=F
             f"<i>{stamp()}</i>")
 
 
-def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=False, is_global=False):
+def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=False,
+                is_global=False, exchange=None, fee=None, order_id=None):
+    """`exchange` is the venue LABEL, as in `trade_open`. `fee` falls back to
+    the row's own `fees`; `order_id` is the protective order that closed the
+    position where one applies. All three are omitted when absent."""
     try:
         pnl_f = float(pnl)
     except (TypeError, ValueError):
@@ -329,7 +374,10 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
     entry = trade.get('entry_price')
     exit_price = trade.get('exit_price')
 
-    lines = [
+    lines = []
+    if exchange:
+        lines.append(row('Exchange', esc(exchange)))
+    lines += [
         row('Side', side or '—'),
         row('Entry', fmt_price(entry)),
         row('Exit', fmt_price(exit_price)),
@@ -353,6 +401,15 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
             except (TypeError, ValueError):
                 pass
 
+        # What the round trip cost in fees. The PnL above is already net of
+        # them; this says how much of the move went to the exchange.
+        charged = fee if fee is not None else trade.get('fees')
+        if charged not in (None, ''):
+            try:
+                lines.append(row('Fee', fmt_money(abs(float(charged)), signed=False)))
+            except (TypeError, ValueError):
+                pass
+
     r = r_multiple(trade, exit_price)
     if r is not None and -10 < r < 10:
         lines.append(row('R', f"{r:+.2f} R"))
@@ -360,6 +417,9 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
     held = fmt_duration(trade.get('entry_time'), trade.get('exit_time'))
     if held != "—":
         lines.append(row('Held', held))
+
+    if order_id:
+        lines.append(row('Order', esc(order_id)[:24]))
 
     if not is_global:
         lines += account_rows(context)
@@ -377,7 +437,7 @@ def trade_close(trade, pnl, reason, mode='LIVE', context=None, show_account=Fals
 # --------------------------------------------------------------------------
 
 def momentum_rebalance(user_id, target, closed, opened, per_leg=None,
-                       paper=True, equity=None, closed_pnl=None, show_account=False):
+                       paper=True, equity=None, closed_pnl=None, show_account=False, username=None):
     """Momentum trades a basket on a clock, so the useful alert is the whole
     book after the rebalance rather than one leg at a time."""
     tag = 'PAPER' if paper else 'LIVE'
@@ -409,10 +469,11 @@ def momentum_rebalance(user_id, target, closed, opened, per_leg=None,
 
     who = ""
     if show_account:
-        who = context.get('username') if context and context.get('username') else f"user {user_id}"
-        if not who.startswith('user ') and not who.startswith('@'):
-            who = f"@{who}"
-        who = f"  ·  {who}"
+        if username:
+            who = username
+        else:
+            who = f"user {user_id}"
+        who = f" - {who}"
 
     total = None
     if closed_pnl:
@@ -422,12 +483,12 @@ def momentum_rebalance(user_id, target, closed, opened, per_leg=None,
     if total is not None:
         head += f"   {fmt_money(total)}"
     return (f"{head}\n"
-            f"<i>Momentum · {tag}{esc(who)}</i>\n"
+            f"<i>Momentum - {tag}{esc(who)}</i>\n"
             f"{block(lines)}"
             f"<i>{stamp()}</i>")
 
 
-def sd_cycle(user_id, placed=None, filled=None, paper=False, show_account=False):
+def sd_cycle(user_id, placed=None, filled=None, paper=False, show_account=False, username=None):
     """Supply/Demand rests limit orders at a zone and waits, so 'an order is
     now waiting' and 'an order filled' are different events and the alert has
     to distinguish them — a resting order is not a position."""
@@ -445,9 +506,14 @@ def sd_cycle(user_id, placed=None, filled=None, paper=False, show_account=False)
             lines.append(f"  {esc(pair)}")
     if not lines:
         return None
-    who = f"  ·  user {user_id}" if show_account else ""
+    who = ""
+    if show_account:
+        if username:
+            who = f" - {username}"
+        else:
+            who = f" - user {user_id}"
     return (f"📐  <b>SUPPLY / DEMAND</b>\n"
-            f"<i>Zone orders · {tag}{esc(who)}</i>\n"
+            f"<i>Zone orders - {tag}{esc(who)}</i>\n"
             f"{block(lines)}"
             f"<i>{stamp()}</i>")
 

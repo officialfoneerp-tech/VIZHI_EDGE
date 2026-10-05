@@ -1,0 +1,65 @@
+{#- VIZHI EDGE V2 — shared UI atoms.
+    Import with:  {% import '_ui.html' as ui %}
+    Everything here renders static markup only; live values are filled in by
+    static/js/ve-core.js and page scripts. Nothing here ever prints a number —
+    a value that has not loaded yet is a skeleton, never "0" or "$0.00". -#}
+
+{% macro icon(name, cls='') -%}
+<span class="material-symbols-outlined {{ cls }}" aria-hidden="true">{{ name }}</span>
+{%- endmacro %}
+
+{% macro label(text, cls='') -%}
+<span class="ve-label {{ cls }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro skel(w='w-16', h='h-4', cls='') -%}
+<span class="ve-skel {{ w }} {{ h }} {{ cls }}" aria-hidden="true"></span>
+{%- endmacro %}
+
+{#- Card header: label on the left, an optional JS-filled meta slot and
+    optional actions (already-rendered HTML passed via caller) on the right. -#}
+{% macro card_hd(title, meta_id=None, tag_id=None) -%}
+<div class="ve-card-hd">
+  <div class="flex items-center gap-2 min-w-0">
+    <h2 class="ve-label">{{ title }}</h2>
+    {%- if tag_id %}<span id="{{ tag_id }}"></span>{% endif %}
+  </div>
+  <div class="flex items-center gap-2 min-w-0">
+    {%- if meta_id %}<span id="{{ meta_id }}" class="font-mono text-ui-xs text-fg-faint truncate"></span>{% endif %}
+    {%- if caller %}{{ caller() }}{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Key-number tile. `hero` renders the page's single largest number. -#}
+{% macro kpi(label_text, id, hero=False, sub_id=None, cls='', title=None) -%}
+<div class="min-w-0 p-3 {{ cls }}" {% if title %}title="{{ title }}"{% endif %}>
+  <div class="ve-label">{{ label_text }}</div>
+  <div id="{{ id }}" class="mt-1.5 font-mono truncate {{ 'text-hero-lg lg:text-hero' if hero else 'text-kpi' }}">
+    {{- skel('w-24' if hero else 'w-16', 'h-7' if hero else 'h-5') -}}
+  </div>
+  {%- if sub_id %}
+  <div id="{{ sub_id }}" class="mt-1 font-mono text-ui-xs text-fg-muted truncate">&nbsp;</div>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{% macro state(kind, text, icon_name=None) -%}
+<div class="ve-state" data-state="{{ kind }}">
+  {%- if icon_name %}{{ icon(icon_name) }}{% endif %}
+  <span>{{ text }}</span>
+</div>
+{%- endmacro %}
+
+{#- Bottom sheet shell. Open with VE.sheet.open('<id>'). -#}
+{% macro sheet(id, title) -%}
+<div class="ve-sheet-backdrop" data-sheet-backdrop="{{ id }}"></div>
+<div class="ve-sheet" id="{{ id }}" role="dialog" aria-modal="true" aria-labelledby="{{ id }}Title" aria-hidden="true">
+  <div class="ve-sheet-handle"></div>
+  <div class="flex items-center justify-between px-4 h-11 border-b border-line">
+    <h2 id="{{ id }}Title" class="text-ui font-semibold">{{ title }}</h2>
+    <button type="button" class="ve-icon-btn" data-sheet-close="{{ id }}" aria-label="Close">{{ icon('close', 'text-[20px]') }}</button>
+  </div>
+  <div class="p-4">{{ caller() }}</div>
+</div>
+{%- endmacro %}

@@ -48,7 +48,7 @@
 
   <div id="tgUnlinked">
     <p class="text-[13px] text-slate-400 mb-3 leading-relaxed">
-      Press the button, then send the code it gives you to <b class="text-white" id="tgBot">@keetech_bot</b> on Telegram. Only your own trades are sent — never anyone else's.
+      Press the button, then send the code it gives you to <b class="text-white" id="tgBot">our Telegram bot</b>. Only your own trades are sent — never anyone else's.
     </p>
     <div id="tgCodeBox" style="display:none;" class="bg-blue-500/10 border border-blue-500/25 rounded-xl p-4 mb-4">
       <div class="text-[10.5px] font-mono tracking-widest uppercase text-blue-400 font-bold mb-2">Send this to the bot</div>
@@ -56,7 +56,7 @@
         <code class="font-mono text-lg font-semibold text-white tracking-wide" id="tgCode">--</code>
         <button class="text-[11px] px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-400 font-semibold hover:text-white transition-colors" onclick="copyCode(this)">Copy</button>
       </div>
-      <p class="text-[12.5px] text-slate-400 mt-2.5 leading-relaxed">Open Telegram → search <b class="text-white" id="tgBot2">@keetech_bot</b> → send the code. It works once and expires when used.</p>
+      <p class="text-[12.5px] text-slate-400 mt-2.5 leading-relaxed">Open Telegram → search <b class="text-white" id="tgBot2">the bot</b> → send the code. It works once and expires when used.</p>
     </div>
     <button class="bg-[#121F33] hover:bg-[#1A2C46] border border-white/[0.1] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition active:scale-[0.98] shadow-sm" id="tgBtn" onclick="getCode()">Get my link code</button>
   </div>
@@ -147,6 +147,12 @@
         var el = document.getElementById(id);
         if (el) el.textContent = '@' + d.bot;
       });
+    }
+    // No bot configured on this server: say so rather than name a bot.
+    var btn = document.getElementById('tgBtn');
+    if (btn && d.configured === false && !d.linked) {
+      btn.style.display = 'none';
+      msg('tgMsg', 'Telegram alerts are not available on this server right now.', false);
     }
     if (d.linked && d.username) {
       document.getElementById('tgWho').textContent = 'Sending alerts to @' + d.username;

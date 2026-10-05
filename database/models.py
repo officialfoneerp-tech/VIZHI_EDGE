@@ -252,3 +252,7 @@ class SignalEvent(Base):
     signal_status = Column(String(16), default='DETECTED', index=True)  # DETECTED / ACCEPTED / REJECTED
     rejection_reason = Column(String(128), nullable=True)
     trade_id = Column(Integer, nullable=True)           # FK to trades.id if accepted
+    source_candle_time = Column(DateTime, nullable=True, index=True)
+    shadow_quality_score = Column(Float, nullable=True)
+    shadow_quality_status = Column(String(16), nullable=True)
+    shadow_reject_reason = Column(String(255), nullable=True)

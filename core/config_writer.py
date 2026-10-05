@@ -126,4 +126,3 @@ class ConfigWriter:
         
         with open(self.config_path, 'w') as f:
             self.yaml.dump(data, f)
-

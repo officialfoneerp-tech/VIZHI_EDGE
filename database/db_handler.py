@@ -19,6 +19,20 @@ logger = logging.getLogger(__name__)
 # written before the column existed.
 REAL_ONLY = "AND (is_paper = 0 OR is_paper IS NULL)"
 
+
+def _fit_exit_reason(reason):
+    """Clip an exit reason to trades.exit_reason's declared width.
+
+    MySQL/MariaDB reject an over-long value outright (error 1406), which
+    made cancel_pending() fail and leave a rejected order's row PENDING until
+    a later cycle. ASCII suffix only: the column charset is not guaranteed
+    to hold a unicode ellipsis."""
+    if reason is None:
+        return None
+    width = getattr(Trade.__table__.c.exit_reason.type, 'length', None) or 64
+    text_ = str(reason)
+    return text_ if len(text_) <= width else text_[:width - 3] + '...'
+
 class DBHandler:
     def __init__(self, db_path='sqlite:///database/tradingbot.db'):
         if db_path.startswith('sqlite'):
@@ -821,6 +835,32 @@ class DBHandler:
             return row.value if row else None
         finally: self.Session.remove()
 
+    def set_meta_many(self, items: dict):
+        """Upsert several bot_state keys in ONE transaction (the engine
+        publishes its pair snapshot this way every cycle)."""
+        session = self.get_session()
+        try:
+            existing = {r.key: r for r in session.query(BotState)
+                        .filter(BotState.key.in_(list(items))).all()}
+            for key, value in items.items():
+                if key in existing:
+                    existing[key].value = value
+                else:
+                    session.add(BotState(key=key, value=value))
+            session.commit()
+        except Exception as e:
+            session.rollback(); logger.error(f"Error setting meta batch: {e}")
+            raise
+        finally: self.Session.remove()
+
+    def get_meta_many(self, keys) -> dict:
+        """{key: value} for the keys that exist, in one query."""
+        session = self.get_session()
+        try:
+            rows = session.query(BotState).filter(BotState.key.in_(list(keys))).all()
+            return {r.key: r.value for r in rows}
+        finally: self.Session.remove()
+
     def log_trade(self, trade_data: dict) -> dict:
         session = self.get_session()
         try:
@@ -870,7 +910,7 @@ class DBHandler:
             trade.exit_price = exit_price
             trade.pnl = pnl
             trade.status = 'CLOSED'
-            trade.exit_reason = reason
+            trade.exit_reason = _fit_exit_reason(reason)
             trade.exit_time = datetime.now(timezone.utc)
             if fees is not None:
                 trade.fees = fees
@@ -1109,7 +1149,7 @@ class DBHandler:
             t = session.query(Trade).filter_by(id=trade_id).first()
             if t and t.status == 'PENDING':
                 t.status = 'CANCELLED'
-                t.exit_reason = reason
+                t.exit_reason = _fit_exit_reason(reason)
                 t.exit_time = datetime.now(timezone.utc)
                 session.commit()
             return True
@@ -1585,12 +1625,36 @@ class DBHandler:
         finally:
             self.Session.remove()
 
+    def has_signal_for_candle(self, user_id: int, symbol: str, strategy: str, side: str, candle_time) -> bool:
+        """Check if we already processed a signal for this precise hourly candle."""
+        session = self.get_session()
+        try:
+            from database.models import SignalEvent
+            # If candle_time is a pandas Timestamp, convert it
+            if hasattr(candle_time, 'to_pydatetime'):
+                candle_time = candle_time.to_pydatetime()
+            exists = session.query(SignalEvent).filter_by(
+                user_id=user_id, symbol=symbol, strategy=strategy, 
+                side=side, source_candle_time=candle_time
+            ).first()
+            return exists is not None
+        except Exception as e:
+            logger.error(f"Failed deduplication check: {e}")
+            return False
+        finally:
+            session.close()
+
     def log_signal_event(self, data: dict) -> dict:
         """Persist a signal event record. Called as early as possible after
         check_entry() returns a signal, BEFORE trade creation."""
         session = self.get_session()
         try:
             from database.models import SignalEvent
+            
+            candle_time = data.get('source_candle_time')
+            if hasattr(candle_time, 'to_pydatetime'):
+                candle_time = candle_time.to_pydatetime()
+                
             evt = SignalEvent(
                 user_id=data['user_id'],
                 symbol=data['symbol'],
@@ -1612,6 +1676,10 @@ class DBHandler:
                 signal_status=data.get('signal_status', 'DETECTED'),
                 rejection_reason=data.get('rejection_reason'),
                 trade_id=data.get('trade_id'),
+                source_candle_time=candle_time,
+                shadow_quality_score=data.get('shadow_quality_score'),
+                shadow_quality_status=data.get('shadow_quality_status'),
+                shadow_reject_reason=data.get('shadow_reject_reason')
             )
             session.add(evt)
             session.commit()
@@ -1642,14 +1710,20 @@ class DBHandler:
         finally:
             session.close()
 
-    def get_recent_signals(self, limit: int = 50) -> list:
-        """Return the most recent signal events."""
+    def get_recent_signals(self, limit: int = 50, user_id=None) -> list:
+        """Return the most recent signal events.
+
+        `user_id` scopes the list to one account. Pass None only for a
+        platform-wide view (admin monitoring); every per-user caller must
+        pass it, or one subscriber reads everyone else's signals.
+        """
         session = self.get_session()
         try:
             from database.models import SignalEvent
-            rows = session.query(SignalEvent).order_by(
-                SignalEvent.timestamp.desc()
-            ).limit(limit).all()
+            q = session.query(SignalEvent)
+            if user_id is not None:
+                q = q.filter(SignalEvent.user_id == user_id)
+            rows = q.order_by(SignalEvent.timestamp.desc()).limit(limit).all()
             result = []
             for r in rows:
                 result.append({
@@ -1675,6 +1749,10 @@ class DBHandler:
                     'signal_status': r.signal_status,
                     'rejection_reason': r.rejection_reason,
                     'trade_id': r.trade_id,
+                    'shadow_quality_score': r.shadow_quality_score,
+                    'shadow_quality_status': r.shadow_quality_status,
+                    'shadow_reject_reason': r.shadow_reject_reason,
+                    'shadow_would_reject': 'YES' if r.shadow_reject_reason else 'NO',
                 })
             return result
         except Exception as e:

@@ -38,11 +38,12 @@ def _build():
 
     return wire(
         db=db,
-        password=config['system'].get('dashboard_password', 'admin'),
+        # Only used to bootstrap the first admin on an empty users table;
+        # kept in .env (DASHBOARD_PASSWORD), never in the tracked config.yaml.
+        password=os.environ.get('DASHBOARD_PASSWORD') or config['system'].get('dashboard_password'),
         exchange=exchange,
         notifier=notifier
     )
 
 
 application = _build()
-

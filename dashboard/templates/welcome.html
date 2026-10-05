@@ -56,7 +56,7 @@
       <div class="cred">
         <div class="cred-row">
           <span class="l">Sign-in page</span>
-          <span class="v" id="cUrl">bot.blackmonster.xyz/login</span>
+          <span class="v" id="cUrl">{{ url_for('login', _external=True) | replace('https://', '') | replace('http://', '') }}</span>
         </div>
         <div class="cred-row">
           <span class="l">Username</span>
@@ -80,7 +80,7 @@
         <h3>Three steps to start trading</h3>
         <div class="nstep">
           <span class="n">1</span>
-          <span class="t"><b>Connect your Binance API key</b> — create one with Futures enabled and
+          <span class="t"><b>Choose your exchange and connect its API key</b> — create one with Futures enabled and
             withdrawals disabled, then paste it into Settings.</span>
         </div>
         <div class="nstep">
@@ -101,6 +101,19 @@
       <p class="trial">
         {{ subscription.plan|capitalize }} access active · {{ subscription.days_left }} days remaining
       </p>
+      {% if subscription.plan == 'trial' %}
+      <p class="trial" id="trialLiveNote">
+        The free trial runs on paper trading. To trade real money during the trial,
+        request Live access on the Bot page and contact the admin on
+        {% if whatsapp.url %}<a href="{{ whatsapp.url }}" target="_blank" rel="noopener">WhatsApp</a>{% else %}WhatsApp{% endif %} for approval.
+      </p>
+      {% endif %}
+      {% else %}
+      <div class="warn-note" id="trialUsedNote" style="margin-top:16px;">
+        The free trial has already been used for this customer, so this account starts without one.
+        Subscribe on the Billing page, or contact the admin on
+        {% if whatsapp.url %}<a href="{{ whatsapp.url }}" target="_blank" rel="noopener">WhatsApp</a>{% else %}WhatsApp{% endif %}.
+      </div>
       {% endif %}
     </div>
   </div>

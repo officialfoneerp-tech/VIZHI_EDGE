@@ -1,5 +1,10 @@
 /* VIZHI EDGE — Tailwind source
    Build: npx tailwindcss -i ./src/tailwind.css -o ./dashboard/static/style-tw.css --minify
+
+   Structure
+     1. V2 tokens (CSS variables) + base
+     2. V2 components (ve-*)       — the design system for migrated pages
+     3. LEGACY components          — kept only for pages not yet migrated
 */
 
 @tailwind base;
@@ -7,182 +12,297 @@
 @tailwind utilities;
 
 /* ============================================================
-   Custom base layer — overrides Tailwind's preflight where the
-   app needs something specific that preflight doesn't set.
+   1. V2 tokens + base
+   Channels are "R G B" so Tailwind can apply opacity modifiers.
+   JavaScript reads these too (VE.color('profit')) — change a colour
+   here and charts follow.
    ============================================================ */
 @layer base {
+  :root {
+    --ve-canvas: 5 5 5;          /* #050505 */
+    --ve-panel: 14 14 16;        /* #0E0E10 */
+    --ve-panel-2: 20 20 23;      /* #141417 */
+    --ve-line: 26 26 26;         /* #1A1A1A */
+    --ve-line-strong: 38 38 38;  /* #262626 */
+    --ve-fg: 237 237 237;        /* #EDEDED */
+    --ve-fg-muted: 115 115 115;  /* #737373 */
+    --ve-fg-faint: 82 82 82;     /* #525252 */
+    --ve-profit: 16 185 129;     /* #10B981 */
+    --ve-loss: 239 68 68;        /* #EF4444 */
+    --ve-warn: 245 158 11;       /* #F59E0B */
+    --ve-paper: 59 130 246;      /* #3B82F6 */
+    color-scheme: dark;
+  }
+
   html, body {
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #051424;
-    color: #d4e4fa;
+    background-color: rgb(var(--ve-canvas));
+    color: rgb(var(--ve-fg));
   }
   body {
     overscroll-behavior: none;
+    font-size: 13px;
+    line-height: 20px;
   }
+
+  /* Numbers line up in columns everywhere mono is used */
+  .font-mono { font-variant-numeric: tabular-nums; }
+
+  /* Thin, quiet scrollbars — dense tables need a visible scroll affordance */
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--ve-line-strong)) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--ve-line-strong)); border-radius: 4px; }
+
+  ::selection { background-color: rgb(var(--ve-fg) / 0.18); }
+
+  :focus-visible {
+    outline: 1px solid rgb(var(--ve-fg));
+    outline-offset: 2px;
+  }
+
   /* Safe-area helpers for iOS notch / home indicator */
   .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-  /* Hide scrollbars globally for the app feel */
-  ::-webkit-scrollbar { display: none; }
-  * {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    line-height: 1;
+    user-select: none;
+    /* If the icon font is slow or blocked, the ligature name ("logout",
+       "space_dashboard") must not spill out as text across the layout. */
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
+}
 
-  /* Selection highlight in brand color */
-  ::selection {
-    background-color: rgba(6, 182, 212, 0.3);
-  }
+@keyframes ve-pulse {
+  0%   { box-shadow: 0 0 0 0 rgb(var(--ve-profit) / 0.55); }
+  70%  { box-shadow: 0 0 0 5px rgb(var(--ve-profit) / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(var(--ve-profit) / 0); }
+}
+@keyframes ve-flash {
+  0%   { background-color: rgb(var(--ve-fg) / 0.10); }
+  100% { background-color: transparent; }
 }
 
 /* ============================================================
-   Custom animation keyframes
-   ============================================================ */
-@keyframes marquee {
-  0%   { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes pulse-ring {
-  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-  70%  { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-}
-
-@keyframes ptr-spin {
-  100% { transform: rotate(360deg); }
-}
-
-/* ============================================================
-   Custom component classes (used across templates)
+   2. V2 components
    ============================================================ */
 @layer components {
-  /* Ticker marquee strip */
-  .animate-marquee {
-    display: flex;
-    width: 200%;
-    animation: marquee 24s linear infinite;
+  /* ---- Surfaces ---- */
+  .ve-card {
+    @apply bg-panel border border-line rounded-card min-w-0;
   }
-  .animate-marquee:hover {
-    animation-play-state: paused;
+  .ve-card-hd {
+    @apply flex items-center justify-between gap-3 px-3 h-10 border-b border-line;
+  }
+  .ve-card-bd { @apply p-3; }
+
+  /* ---- Type ---- */
+  .ve-label {
+    @apply font-mono text-label uppercase text-fg-muted whitespace-nowrap;
+  }
+  .ve-num { @apply font-mono; }
+  .ve-flash { animation: ve-flash 120ms ease-out; }
+
+  /* ---- Buttons ---- */
+  .ve-btn {
+    @apply inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-ctl border
+           text-ui-sm font-medium whitespace-nowrap select-none
+           transition-colors duration-100
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .ve-btn-lg { @apply h-11 px-4 text-ui; }
+  .ve-btn-primary {
+    @apply bg-fg text-canvas border-fg hover:bg-white;
+  }
+  .ve-btn-ghost {
+    @apply bg-transparent text-fg border-line-strong hover:bg-panel-2;
+  }
+  .ve-btn-danger {
+    @apply bg-loss/10 text-loss border-loss/40 hover:bg-loss/20;
+  }
+  .ve-icon-btn {
+    @apply inline-flex items-center justify-center w-8 h-8 rounded-ctl text-fg-muted
+           hover:text-fg hover:bg-panel-2 transition-colors duration-100;
   }
 
-  /* Radar pulse on the connection indicator */
-  .radar-pulse {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  /* ---- Pills / tags (status + mode) ---- */
+  .ve-pill {
+    @apply inline-flex items-center gap-1.5 h-[22px] px-2 rounded-ctl border
+           font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap;
+  }
+  .ve-pill-neutral { @apply border-line-strong text-fg-muted; }
+  .ve-pill-fg      { @apply border-line-strong text-fg; }
+  .ve-pill-profit  { @apply border-profit/40 text-profit bg-profit/10; }
+  .ve-pill-loss    { @apply border-loss/40 text-loss bg-loss/10; }
+  .ve-pill-warn    { @apply border-warn/40 text-warn bg-warn/10; }
+  .ve-pill-warn-solid { @apply border-warn bg-warn text-canvas; }
+  .ve-pill-paper   { @apply border-paper/40 text-paper bg-paper/10; }
+
+  .ve-dot { @apply inline-block w-1.5 h-1.5 rounded-full shrink-0; }
+  .ve-dot-pulse { animation: ve-pulse 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+
+  /* ---- Loading / empty / error ---- */
+  .ve-skel {
+    @apply inline-block align-middle rounded-ctl bg-panel-2 animate-pulse;
+  }
+  .ve-state {
+    @apply flex flex-col items-center justify-center gap-2 px-4 py-8 text-center text-ui-sm text-fg-muted;
+  }
+  .ve-state .material-symbols-outlined { @apply text-[20px] text-fg-faint; }
+
+  /* ---- Inline alert (replaces the per-page *Msg banners) ---- */
+  .ve-alert {
+    @apply flex items-start gap-2 rounded-card border px-3 py-2 text-ui-sm;
+  }
+  .ve-alert-info    { @apply border-line-strong bg-panel-2 text-fg; }
+  .ve-alert-success { @apply border-profit/30 bg-profit/10 text-profit; }
+  .ve-alert-warn    { @apply border-warn/30 bg-warn/10 text-warn; }
+  .ve-alert-error   { @apply border-loss/30 bg-loss/10 text-loss; }
+
+  /* ---- Dense data table ---- */
+  .ve-table { @apply w-full text-ui-sm border-collapse; }
+  .ve-table th {
+    @apply h-8 px-3 bg-panel-2 font-mono text-label uppercase text-fg-muted text-left font-medium whitespace-nowrap;
+  }
+  .ve-table td {
+    @apply h-row px-3 border-t border-line font-mono whitespace-nowrap;
+  }
+  .ve-table tbody tr { @apply transition-colors duration-100; }
+  .ve-table tbody tr.is-clickable { @apply cursor-pointer hover:bg-panel-2; }
+  .ve-table .num { @apply text-right; }
+
+  /* ---- Key/value rows ---- */
+  .ve-kv {
+    @apply flex items-center justify-between gap-3 py-1.5 text-ui-sm;
+  }
+  .ve-kv + .ve-kv { @apply border-t border-line; }
+  .ve-kv dt { @apply text-fg-muted; }
+  .ve-kv dd { @apply font-mono text-fg text-right truncate; }
+
+  /* ---- Meters ---- */
+  .ve-meter { @apply h-1 w-full rounded-full bg-line overflow-hidden; }
+  .ve-meter > span { @apply block h-full rounded-full bg-fg transition-[width] duration-300; }
+
+  /* SL -> entry -> now -> TP bracket */
+  .ve-bracket {
+    @apply relative h-1.5 w-full min-w-[96px] rounded-full bg-line overflow-visible;
+  }
+  .ve-bracket .fill  { @apply absolute inset-y-0 left-0 rounded-full; }
+  .ve-bracket .entry { @apply absolute -top-1 -bottom-1 w-px bg-fg-muted; }
+  .ve-bracket .now   { @apply absolute -top-[3px] w-[3px] h-3 rounded-sm bg-fg; }
+
+  /* ---- Navigation ---- */
+  .ve-nav-item {
+    @apply flex items-center gap-3 h-8 px-2.5 rounded-ctl text-ui-sm text-fg-muted
+           hover:text-fg hover:bg-panel-2 transition-colors duration-100;
+  }
+  .ve-nav-item.is-active { @apply text-fg bg-panel-2; }
+  .ve-nav-item .material-symbols-outlined { @apply text-[18px] w-5 text-center shrink-0; }
+
+  .ve-tab {
+    @apply relative flex flex-col items-center justify-center gap-0.5 h-tabbar text-[10.5px] text-fg-muted;
+  }
+  .ve-tab .material-symbols-outlined { @apply text-[22px]; }
+  .ve-tab.is-active { @apply text-fg; }
+  .ve-tab.is-active::before {
+    content: "";
+    @apply absolute top-0 left-1/2 -translate-x-1/2 w-6 h-px bg-fg;
   }
 
-  /* Neon text / border glow effects */
-  .neon-text-glow {
-    text-shadow: 0 0 20px rgba(16, 185, 129, 0.45);
+  /* ---- Sheets (mobile) and modal ---- */
+  .ve-sheet-backdrop {
+    @apply fixed inset-0 z-[60] bg-black/60 opacity-0 pointer-events-none transition-opacity duration-150;
   }
-  .neon-border-glow {
-    box-shadow: 0 0 15px -3px rgba(37, 99, 235, 0.25),
-                inset 0 0 10px rgba(0, 242, 254, 0.05);
+  .ve-sheet-backdrop.is-open { @apply opacity-100 pointer-events-auto; }
+  .ve-sheet {
+    @apply fixed inset-x-0 bottom-0 z-[61] max-h-[85vh] overflow-y-auto bg-panel border-t border-line
+           rounded-t-card pb-safe translate-y-full transition-transform duration-200;
+  }
+  .ve-sheet.is-open { @apply translate-y-0; }
+  .ve-sheet-handle { @apply mx-auto mt-2 mb-1 w-9 h-1 rounded-full bg-line-strong; }
+
+  /* ---- Toasts ---- */
+  .ve-toasts {
+    @apply fixed z-[10000] right-4 bottom-4 flex flex-col gap-2 max-w-[360px]
+           max-lg:left-4 max-lg:right-4 max-lg:bottom-[calc(56px+env(safe-area-inset-bottom)+12px)] max-lg:max-w-none;
+  }
+  .ve-toast {
+    @apply flex items-start gap-2 rounded-card border border-line-strong bg-panel px-3 py-2 text-ui-sm text-fg
+           opacity-0 translate-y-2 transition-all duration-150;
+  }
+  .ve-toast.is-shown { @apply opacity-100 translate-y-0; }
+  .ve-toast.is-success { @apply border-profit/40; }
+  .ve-toast.is-warn    { @apply border-warn/40; }
+  .ve-toast.is-error   { @apply border-loss/40; }
+
+  /* ---- Dashboard layout ----
+     Below 1024px: one column. The .ve-col wrappers are display:contents, so
+     every card is a direct flex item ordered by its --m-order (the mobile
+     reading order set in index.html).
+     From 1024px: KPIs across the top, then two independent columns (7/5, and
+     8/4 from 1280px) so each card keeps its natural height, then the
+     full-width performance and reference-chart cards. */
+  .ve-dash { @apply flex flex-col gap-2; }
+  .ve-dash > *, .ve-col > * { min-width: 0; order: var(--m-order, 0); }
+  .ve-col { display: contents; }
+  @media (min-width: 1024px) {
+    .ve-dash {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+    }
+    .ve-dash > [data-area="k"], .ve-dash > [data-area="f"], .ve-dash > [data-area="x"] { grid-column: 1 / -1; }
+    .ve-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .ve-dash > *, .ve-col > * { order: 0; }
+  }
+  @media (min-width: 1280px) {
+    .ve-dash { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   }
 
-  /* Glassmorphism backdrop for drawer overlay */
+  /* Segmented control (chart range) */
+  .ve-seg { @apply inline-flex items-center rounded-ctl border border-line-strong p-px; }
+  .ve-seg button {
+    @apply h-6 px-2 rounded-[3px] font-mono text-ui-xs text-fg-muted hover:text-fg;
+  }
+  .ve-seg button[aria-pressed="true"] { @apply bg-panel-2 text-fg; }
+
+  /* ---- Form controls ---- */
+  .ve-input {
+    @apply h-8 w-full rounded-ctl border border-line-strong bg-panel-2 px-2.5 text-ui text-fg
+           placeholder:text-fg-faint focus:outline-none focus:border-fg-muted;
+  }
+}
+
+/* ============================================================
+   3. LEGACY components
+   Kept only for pages not yet migrated to V2. Delete a rule once
+   no template or script references it.
+   ============================================================ */
+@layer components {
+  /* reports.html, settings.html: modal backdrop */
   .backdrop-glass {
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
   }
 
-  /* No-scrollbar utility */
+  /* Horizontal chip rows (dashboard Market Pulse on mobile) */
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
-  /* ---- Bottom Sheet (Phase 4.1 — preserved from prior sprint) ---- */
-  .bottom-sheet-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.55);
-    backdrop-filter: blur(2px);
-    z-index: 1000;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .bottom-sheet-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .bottom-sheet {
-    width: 100%;
-    max-width: 500px;
-    background: #111827;
-    border-radius: 20px;
-    margin: 0 8px 16px 8px;
-    padding: 12px 16px 24px;
-    transform: translateY(120%);
-    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
-    max-height: 85vh;
-    overflow-y: auto;
-    touch-action: pan-y;
-  }
-  .bottom-sheet-overlay.active .bottom-sheet {
-    transform: translateY(0);
-  }
-  .bs-handle {
-    width: 36px;
-    height: 4px;
-    background: #374151;
-    border-radius: 2px;
-    margin: 8px auto 20px;
-  }
-  .bs-header {
-    font-size: 17px;
-    font-weight: 600;
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 0 8px 16px;
-  }
-  .bs-content { padding: 0 8px; }
-
-  /* ---- Pull to refresh (Phase 4.2 — preserved) ---- */
-  #ptr-indicator {
-    position: fixed;
-    top: -50px;
-    left: 50%;
-    transform: translateX(-50%) scale(0.5);
-    background: #1F2937;
-    border: 1px solid #374151;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    opacity: 0;
-    transition: opacity 0.2s, transform 0.2s;
-    color: #F9FAFB;
-    pointer-events: none;
-  }
-  #ptr-indicator.pulling { transition: none; }
-  #ptr-indicator.refreshing {
-    transform: translateX(-50%) translateY(70px) scale(1);
-    opacity: 1;
-  }
-  #ptr-indicator.refreshing .ptr-icon {
-    animation: ptr-spin 1s linear infinite;
-  }
-
-  /* ---- Auth page error alerts ---- */
+  /* login.html, reset_password.html */
   .auth-error {
     background: rgba(255,180,171,0.1);
     border: 1px solid #ffb4ab;
@@ -194,50 +314,7 @@
     text-align: center;
   }
 
-  /* ---- Dashboard progress bars (preserved from index.html) ---- */
-  .pbar {
-    position: relative; height: 26px; min-width: 170px; border-radius: 6px;
-    background: #1F2937; border: 1px solid #374151; overflow: hidden;
-  }
-  .pbar-loss { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,92,110,.16); }
-  .pbar-gain { position: absolute; top: 0; bottom: 0; background: rgba(47,217,137,.16); }
-  .pbar-entry { position: absolute; top: 0; bottom: 0; width: 1px; background: #4B5563; }
-  .pbar-now {
-    position: absolute; top: 2px; bottom: 2px; width: 3px; border-radius: 2px;
-    background: #F9FAFB; box-shadow: 0 0 0 2px #111827;
-  }
-  .pbar-now.pos { background: #10B981; }
-  .pbar-now.neg { background: #EF4444; }
-  .pbar-ends {
-    display: flex; justify-content: space-between; margin-top: 3px;
-    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4B5563;
-  }
-  .pend-note { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
-
-  /* Trade history row tinting */
-  tr.win  { box-shadow: inset 3px 0 0 #10B981; }
-  tr.loss { box-shadow: inset 3px 0 0 #EF4444; }
-  tr.win:hover  { background: rgba(47,217,137,.05); }
-  tr.loss:hover { background: rgba(255,92,110,.05); }
-
-  .hero-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
-  .hero-value.pos, .v.pos, td .pos, .pnl-cell.pos { color: #34d399; }
-  .hero-value.neg, .v.neg, td .neg, .pnl-cell.neg { color: #fb7185; }
-  .hero-delta {
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.08);
-    padding: 4px 10px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-  }
-  .hero-delta.pos { color: #34d399; background: rgba(52,211,153,.1); border-color: rgba(52,211,153,.22); }
-  .hero-delta.neg { color: #fb7185; background: rgba(251,113,133,.1); border-color: rgba(251,113,133,.22); }
-
+  /* welcome.html (".btn go") */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -255,167 +332,12 @@
   }
   .btn:hover { transform: translateY(-1px); }
   .btn:active { transform: translateY(0); }
-  .btn-ghost {
-    background: rgba(255,255,255,.05);
-    color: #e2e8f0;
-  }
-  .btn-ghost:hover {
-    border-color: rgba(34,211,238,.35);
-    background: rgba(34,211,238,.09);
-    color: #cffafe;
-  }
-
-  .nav-ico-alert::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 3px;
-    width: 10px;
-    height: 10px;
-    border-left: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: translateX(-50%) rotate(-45deg);
-  }
-  .nav-ico-alert::after {
-    content: "!";
-    position: absolute;
-    left: 50%;
-    top: 3px;
-    transform: translateX(-50%);
-    font-size: 9px;
-    font-weight: 900;
-    line-height: 1;
-  }
-
-  .pulse-dot, .hb-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: #64748b;
-  }
-  .pulse-dot.running, .hb-dot { background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.12); }
-  .pulse-dot.paused { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251,191,36,.12); }
-  .pulse-dot.error, .pulse-dot.offline, .hb-dot.stale { background: #fb7185; box-shadow: 0 0 0 4px rgba(251,113,133,.12); }
-
-  .stat-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255,255,255,.06);
-  }
-  .stat-row .l { color: #94a3b8; }
-  .stat-row .v { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
-
-  .ws-day {
-    display: flex;
-    min-width: 0;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-  }
-  .ws-val {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-  .ws-val.pos { color: #34d399; }
-  .ws-val.neg { color: #fb7185; }
-  .ws-bar {
-    width: 12px;
-    min-height: 8px;
-    border-radius: 999px 999px 3px 3px;
-    background: #334155;
-  }
-  .ws-bar.up { background: linear-gradient(180deg, #67e8f9, #34d399); }
-  .ws-bar.down { background: linear-gradient(180deg, #fda4af, #fb7185); }
-  .ws-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    color: #64748b;
-  }
-
-  .side-tag {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 2px 7px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .side-tag.long { color: #34d399; background: rgba(52,211,153,.1); }
-  .side-tag.short { color: #38bdf8; background: rgba(56,189,248,.1); }
-  .reason-badge {
-    display: inline-flex;
-    border-radius: 999px;
-    padding: 3px 8px;
-    background: rgba(255,255,255,.06);
-    color: #94a3b8;
-    font-size: 10px;
-  }
-  .reason-badge.win { color: #34d399; background: rgba(52,211,153,.1); }
-  .reason-badge.lose { color: #fb7185; background: rgba(251,113,133,.1); }
-
-  .sl-tp-bar {
-    position: relative;
-    height: 8px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(251,113,133,.28), rgba(251,191,36,.25), rgba(52,211,153,.28));
-  }
-  .sl-tp-fill {
-    position: absolute;
-    inset-y: 0;
-    left: 0;
-    border-radius: inherit;
-    background: rgba(52,211,153,.85);
-  }
-  .sl-tp-fill.neg { background: rgba(251,113,133,.85); }
-  .sl-tp-entry {
-    position: absolute;
-    top: -3px;
-    bottom: -3px;
-    width: 2px;
-    background: #e2e8f0;
-    box-shadow: 0 0 0 2px rgba(2,6,23,.8);
-  }
-
-  #toastHolder {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 9999;
-    display: grid;
-    gap: 8px;
-  }
-  .toast {
-    transform: translateY(8px);
-    opacity: 0;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,.08);
-    background: #08111f;
-    color: #e2e8f0;
-    padding: 10px 12px;
-    box-shadow: 0 12px 28px rgba(0,0,0,.35);
-    transition: opacity .2s ease, transform .2s ease;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; }
-  .toast.warn { border-color: rgba(251,191,36,.28); color: #fde68a; }
-  .toast.error { border-color: rgba(251,113,133,.28); color: #fecdd3; }
 }
 
 /* ============================================================
-   Reduced motion + touch-device overrides
+   Reduced motion
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee { animation: none; }
-  .radar-pulse { animation: none; box-shadow: none; }
-  .bottom-sheet { transition: none !important; }
-  #ptr-indicator.refreshing .ptr-icon { animation: none; }
+  .ve-dot-pulse, .ve-flash, .ve-skel { animation: none; }
+  .ve-sheet, .ve-sheet-backdrop, .ve-toast { transition: none; }
 }

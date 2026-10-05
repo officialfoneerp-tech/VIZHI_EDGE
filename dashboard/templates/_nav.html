@@ -1,109 +1,84 @@
-{# Shared navigation - include with: {% with active='dashboard', controls=True %}{% include '_nav.html' %}{% endwith %} #}
+{%- import '_ui.html' as ui -%}
+{#- Header + mobile navigation. The status pills are empty containers:
+    VE.status (static/js/ve-core.js) fills every [data-status-cluster] and
+    [data-status-headline] from /api/status. Nothing here is hard-coded — no
+    LIVE badge, latency or notification bell without data behind it. -#}
 
-{# --- Top Navigation Header (Desktop Institutional) --- #}
-<header class="hidden lg:flex px-4 py-2.5 items-center justify-between bg-[#030712] border-b border-[#1E293B] sticky top-0 z-10 w-full shadow-sm" data-purpose="top-navigation">
-  
-  <div class="flex flex-none items-center gap-4">
-    <h1 class="font-sans font-semibold text-sm text-slate-200 tracking-wide">{{ active|capitalize if active else 'Dashboard' }}</h1>
-    
-    <div class="h-4 w-px bg-[#1E293B]"></div>
-    
-    <div class="flex items-center gap-1.5">
-      {% if mode %}
-      <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold tracking-widest uppercase rounded {{ mode.color }}" id="modeBadge" title="{{ mode.desc }}">{{ mode.label }}</span>
-      {% else %}
-      <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold tracking-widest text-emerald-400 bg-emerald-900/30 border border-emerald-800/50 uppercase rounded" id="modeBadge">LIVE</span>
-      {% endif %}
-    </div>
+{# ---- Desktop header (>=1024px) ---- #}
+<header class="hidden lg:flex sticky top-0 z-20 h-hdr items-center justify-between gap-4 px-6 bg-canvas border-b border-line">
+  <h1 class="font-display text-[15px] font-semibold tracking-tight text-fg truncate">{{ header_title }}</h1>
+  <div class="flex items-center gap-2 min-w-0" data-status-cluster aria-label="Bot status"></div>
+</header>
+
+{# ---- Mobile top bar (<1024px) ---- #}
+<header class="lg:hidden sticky top-0 z-20 pt-safe bg-canvas border-b border-line">
+  <div class="h-mtop flex items-center justify-between gap-3 px-4">
+    <a href="/" class="flex items-center gap-2 min-w-0" aria-label="Dashboard">
+      <img src="{{ url_for('static', filename='brand/logo-icon.svg') }}" alt="" class="w-5 h-5 object-contain shrink-0">
+      <span class="font-display text-[15px] font-semibold tracking-tight text-fg truncate">{{ header_title }}</span>
+    </a>
+    <button type="button" class="flex items-center gap-1.5 shrink-0" data-status-headline
+            onclick="VE.sheet.open('veStatusSheet')" aria-label="Show bot status"></button>
   </div>
+</header>
 
-  {# Right Side: Ticker, Latency, Profile #}
-  <div class="flex min-w-0 flex-1 items-center justify-end gap-6 overflow-hidden">
-    
-    {# Ticker Strip Mini #}
-    <div class="min-w-0 max-w-[min(52vw,720px)] overflow-hidden text-[10px] font-mono tracking-tight" id="tickerTape">
-      <div id="tickerContent" class="flex min-w-max gap-4 opacity-80">
-        <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">BTC/USDT</span> <span class="text-emerald-400" id="tkBTC">--</span></span>
-        <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">ETH/USDT</span> <span class="text-emerald-400" id="tkETH">--</span></span>
-        <span class="flex items-center gap-1.5"><span class="text-slate-500 font-semibold">SOL/USDT</span> <span class="text-emerald-400" id="tkSOL">--</span></span>
-      </div>
-    </div>
-    
-    <div class="h-4 w-px flex-none bg-[#1E293B]"></div>
-    
-    <div class="flex flex-none items-center gap-4 text-[#64748B]">
-      <div class="flex items-center gap-1.5 text-[10px] font-mono" title="Exchange Latency">
-        <span class="material-symbols-outlined text-[14px]">speed</span> 24ms
-      </div>
-      <button class="hover:text-slate-200 transition-colors" aria-label="Notifications">
-        <span class="material-symbols-outlined text-[16px]">notifications</span>
+{# ---- Mobile bottom tab bar ---- #}
+{%- set tabs = [
+  {'key': 'dashboard', 'label': 'Home', 'href': '/', 'icon': 'space_dashboard'},
+  {'key': 'mybot', 'label': 'Bot', 'href': '/mybot', 'icon': 'smart_toy'},
+  {'key': 'reports', 'label': 'Reports', 'href': '/reports', 'icon': 'monitoring'},
+] -%}
+{%- set tab_keys = tabs | map(attribute='key') | list -%}
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-panel border-t border-line pb-safe" aria-label="Main navigation">
+  <ul class="grid grid-cols-4">
+    {%- for t in tabs %}
+    <li>
+      <a href="{{ t.href }}" class="ve-tab {{ 'is-active' if t.key == active_page }}" {% if t.key == active_page %}aria-current="page"{% endif %}>
+        {{ ui.icon(t.icon) }}<span>{{ t.label }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+    <li>
+      <button type="button" class="ve-tab w-full {{ 'is-active' if active_page not in tab_keys }}" onclick="VE.sheet.open('veMoreSheet')" aria-haspopup="dialog">
+        {{ ui.icon('menu') }}<span>More</span>
       </button>
-    </div>
-    
-  </div>
-</header>
-
-{% if active != 'dashboard' %}
-{# --- Mobile Header (Legacy Preservation) --- #}
-<header class="px-4 py-3 flex items-center justify-between bg-[#071320] border-b border-[#14263b] sticky top-0 z-10 lg:hidden">
-  <div class="flex items-center gap-3">
-    <img src="{{ url_for('static', filename='brand/logo-icon.png') }}" alt="VIZHI" class="w-8 h-8 object-contain">
-    <div>
-      <h1 class="font-bold text-[14px] text-white tracking-tight">{{ branding.site_name }}</h1>
-      <div class="flex items-center gap-1.5 mt-0.5">
-        <span class="text-[9px] font-mono font-semibold uppercase text-emerald-400">LIVE</span>
-      </div>
-    </div>
-  </div>
-  <div class="flex items-center gap-3">
-    <button id="navToggle" onclick="toggleDrawer()" class="w-8 h-8 rounded bg-[#0c1f33] border border-[#173250] flex flex-col items-center justify-center gap-1 text-slate-300">
-      <span class="w-3.5 h-px bg-slate-300"></span><span class="w-3.5 h-px bg-slate-300"></span><span class="w-3.5 h-px bg-slate-300"></span>
-    </button>
-  </div>
-</header>
-
-{# --- Drawer Backdrop & Drawer (Legacy Mobile) --- #}
-<div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/60 backdrop-glass z-[1000] opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
-<div id="navDrawer" class="fixed top-0 right-0 h-full w-[84%] max-w-[340px] bg-[#08192b] border-l border-slate-800/80 shadow-2xl z-[1001] flex flex-col translate-x-full transition-transform duration-300 lg:hidden">
-  <div class="flex-1 overflow-y-auto p-5">
-    <button onclick="closeDrawer()" class="mb-4 text-slate-400 hover:text-white">Close</button>
-    <nav class="space-y-2">
-      <a href="/" class="block text-slate-200 py-2 border-b border-slate-800">Dashboard</a>
-      <a href="/mybot" class="block text-slate-200 py-2 border-b border-slate-800">My Bot</a>
-      <a href="/reports" class="block text-slate-200 py-2 border-b border-slate-800">Reports</a>
-      <a href="/settings" class="block text-slate-200 py-2">Settings</a>
-    </nav>
-  </div>
-</div>
-<script>
-function toggleDrawer() {
-  const d = document.getElementById('navDrawer');
-  d.classList.contains('translate-x-0') ? closeDrawer() : openDrawer();
-}
-function openDrawer() {
-  const d = document.getElementById('navDrawer');
-  const b = document.getElementById('drawerBackdrop');
-  d.classList.remove('translate-x-full'); d.classList.add('translate-x-0');
-  b.classList.remove('opacity-0', 'pointer-events-none'); b.classList.add('opacity-100', 'pointer-events-auto');
-}
-function closeDrawer() {
-  const d = document.getElementById('navDrawer');
-  const b = document.getElementById('drawerBackdrop');
-  d.classList.remove('translate-x-0'); d.classList.add('translate-x-full');
-  b.classList.remove('opacity-100', 'pointer-events-auto'); b.classList.add('opacity-0', 'pointer-events-none');
-}
-</script>
-
-{# --- Mobile Bottom Navigation (Legacy) --- #}
-<nav class="fixed bottom-0 w-full bg-[#040e1a]/95 border-t border-[#0f233a] z-30 flex items-center justify-around py-2 pb-safe lg:hidden">
-  <a href="/" class="flex flex-col items-center gap-1 text-[#4f7091]">
-    <span class="material-symbols-outlined text-[20px]">home</span><span class="text-[10px]">Home</span>
-  </a>
-  <a href="/mybot" class="flex flex-col items-center gap-1 text-[#4f7091]">
-    <span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="text-[10px]">Bot</span>
-  </a>
-  <a href="/reports" class="flex flex-col items-center gap-1 text-[#4f7091]">
-    <span class="material-symbols-outlined text-[20px]">analytics</span><span class="text-[10px]">Reports</span>
-  </a>
+    </li>
+  </ul>
 </nav>
-{% endif %}
+
+{# ---- "More" sheet: every nav destination, same source as the sidebar ---- #}
+{% call ui.sheet('veMoreSheet', 'Menu') %}
+  <nav class="space-y-4">
+    {%- for section in nav_sections %}
+    {%- if not section.get('admin') or (user and user.role == 'admin') %}
+    <div>
+      <h3 class="ve-label text-fg-faint mb-1">{{ section['label'] }}</h3>
+      <ul class="space-y-0.5">
+        {%- for item in section['items'] %}
+        <li><a href="{{ item['href'] }}" class="ve-nav-item h-touch {{ 'is-active' if item['key'] == active_page }}">{{ ui.icon(item['icon']) }}<span>{{ item['label'] }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+    {%- endfor %}
+    {%- if user %}
+    <div class="pt-3 border-t border-line flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-ui-sm text-fg truncate">{{ user.email }}</div>
+        <div class="font-mono text-[10px] text-fg-faint">VIZHI EDGE v{{ app_version }}</div>
+      </div>
+      <a href="/logout" class="ve-btn ve-btn-ghost h-touch">{{ ui.icon('logout', 'text-[16px]') }}Sign out</a>
+    </div>
+    {%- endif %}
+    <div class="pt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-fg-faint">
+      <a class="hover:text-fg" href="/terms">Terms</a><a class="hover:text-fg" href="/privacy">Privacy</a><a class="hover:text-fg" href="/risk">Risk Disclosure</a>
+    </div>
+  </nav>
+{% endcall %}
+
+{# ---- Status sheet (mobile): all four pills + the SAFE reason ---- #}
+{% call ui.sheet('veStatusSheet', 'Bot status') %}
+  <div class="flex flex-wrap gap-2" data-status-cluster></div>
+  <dl class="mt-3" data-status-detail></dl>
+  <a href="/mybot" class="mt-4 ve-btn ve-btn-ghost w-full h-touch">Open Bot &amp; Safety</a>
+{% endcall %}

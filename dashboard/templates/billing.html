@@ -7,6 +7,9 @@
 
 {% block page_class %}space-y-4 pb-24{% endblock %}
 
+{#- Every value on this page comes from the signed-in user's own subscription
+    rows, the plan table in app.py and the `payment` block of config.yaml.
+    Nothing here is a sample: a value that is not configured is not shown. -#}
 {% block content %}
 
     <div class="mb-4">
@@ -14,121 +17,278 @@
       <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">Billing</h2>
     </div>
 
-    <!-- Current Plan Card -->
-    <section class="rounded-2xl bg-gradient-to-br from-[#0c1a2e] to-[#081324] border border-[#1a2f4c] p-5 shadow-lg relative overflow-hidden">
-      <!-- Background decorative glow -->
+    <!-- Current plan -->
+    <section id="currentPlan" class="rounded-2xl bg-gradient-to-br from-[#0c1a2e] to-[#081324] border border-[#1a2f4c] p-5 shadow-lg relative overflow-hidden">
       <div class="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
-      
+      {% if subscription %}
+      {% set soon = subscription.days_left <= 7 %}
       <div class="relative z-10 flex items-start justify-between">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Current Plan</span>
-          <h3 class="text-2xl font-display font-bold text-white tracking-tight">Pro Trader</h3>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Current plan</span>
+          <h3 class="text-2xl font-display font-bold text-white tracking-tight">{{ plan_labels.get(subscription.plan, subscription.plan | capitalize) }}</h3>
         </div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
-          Expiring Soon
-        </span>
+        {% if soon %}
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">Expiring soon</span>
+        {% else %}
+        <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Active</span>
+        {% endif %}
       </div>
-      
       <div class="relative z-10 mt-5 pt-4 border-t border-[#1a2f4c]/60">
         <div class="flex items-center justify-between text-xs">
           <span class="text-slate-400">Valid until</span>
-          <span class="font-mono text-white font-semibold">Sep 15, 2026</span>
+          <span class="font-mono text-white font-semibold">{{ subscription.expires_at.strftime('%b %d, %Y · %H:%M UTC') }}</span>
         </div>
         <div class="flex items-center justify-between text-xs mt-2">
-          <span class="text-slate-400">Status</span>
-          <span class="font-mono text-amber-500 font-semibold">5 days remaining</span>
+          <span class="text-slate-400">Remaining</span>
+          <span class="font-mono {{ 'text-amber-500' if soon else 'text-white' }} font-semibold">
+            {%- if subscription.days_left >= 1 %}{{ subscription.days_left }} day{{ '' if subscription.days_left == 1 else 's' }}{% else %}Less than a day{% endif -%}
+          </span>
         </div>
       </div>
+      {% else %}
+      <div class="relative z-10">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Current plan</span>
+        <h3 class="text-2xl font-display font-bold text-white tracking-tight">No active subscription</h3>
+        <p class="text-xs text-slate-300 mt-2 leading-relaxed">Subscribe below, or redeem a code, to use the dashboard and run the bot.</p>
+        {% if trial and (trial.denied or trial.used) %}
+        <p id="trialUsedNote" class="text-xs text-amber-400/90 mt-2 leading-relaxed">
+          {% if trial.denied %}The free trial has already been used for this customer, so this account did not receive one.{% else %}Your free trial has ended.{% endif %}
+          Each customer gets one {{ trial_days }}-day trial. For help, contact the admin on
+          {% if whatsapp.url %}<a class="text-blue-400 hover:underline" href="{{ whatsapp.url }}" target="_blank" rel="noopener">WhatsApp</a>{% else %}WhatsApp{% endif %}.
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
     </section>
 
-    <!-- Redeem Code Section -->
+    <!-- Redeem a code -->
     <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 space-y-2.5 shadow-lg">
-      <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block" for="promo-code">Have a code?</label>
+      <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block" for="promoCode">Have a code?</label>
       <div class="flex items-center space-x-2">
-        <input class="flex-1 bg-[#05111e] border border-[#142e4c] rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder-slate-500 font-mono tracking-wider focus:outline-none focus:border-blue-500 uppercase transition-colors" id="promo-code" placeholder="ENTER YOUR CODE" type="text" value="TRADER2026" readonly>
-        <button class="bg-[#0c1f33] border border-[#173250] hover:bg-[#122842] text-slate-300 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors" type="button" onclick="alert('This is a demonstration mockup. Billing functionality is currently disabled pending legal review.')">
+        <input class="flex-1 bg-[#05111e] border border-[#142e4c] rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder-slate-500 font-mono tracking-wider focus:outline-none focus:border-blue-500 uppercase transition-colors" id="promoCode" placeholder="ENTER YOUR CODE" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+        <button id="btnRedeem" class="bg-[#0c1f33] border border-[#173250] hover:bg-[#122842] text-slate-300 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors" type="button">
           Redeem
         </button>
       </div>
+      <p id="redeemMsg" class="text-xs hidden" role="status"></p>
     </section>
 
-    <!-- How To Pay Instructions -->
-    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-5 space-y-4 shadow-lg">
+    <!-- How to pay -->
+    <section id="howToPay" class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-5 space-y-4 shadow-lg">
       <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">How to Pay</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">How to pay</span>
+        {% if payment.binance_pay_id %}
         <p class="text-xs text-slate-300 mt-2 leading-relaxed">
-          Payment is by Binance transfer. Send <strong class="text-white font-bold">$20 in USDT</strong>, then send us the transaction ID — your subscription is activated the same day.
+          Payment is by Binance Pay. Send <strong class="text-white font-bold">{{ currency }}{{ price }} in USDT</strong> for {{ plan_days }} days, then report the transaction ID in the Paid plan section below. Your plan starts when the payment is confirmed.
         </p>
+        {% else %}
+        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+          Payment details are not published yet. Email <a class="text-blue-400 hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> to subscribe.
+        </p>
+        {% endif %}
       </div>
 
+      {% if payment.binance_pay_id %}
       <div class="space-y-3 pt-1">
-        <!-- Binance Pay ID -->
         <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
           <div class="flex items-center justify-between">
             <span class="text-[11px] text-slate-400">Binance Pay ID</span>
-            <button class="px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" onclick="navigator.clipboard.writeText('422468771')">
+            <button type="button" class="px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-copy="{{ payment.binance_pay_id }}">
               Copy
             </button>
           </div>
-          <p class="text-sm font-bold font-mono text-white mt-1">422468771</p>
+          <p class="text-sm font-bold font-mono text-white mt-1">{{ payment.binance_pay_id }}</p>
         </div>
-        
-        <!-- Recipient Name -->
+
+        {% if payment.binance_name %}
         <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
           <span class="text-[11px] text-slate-400 block">Recipient name</span>
-          <p class="text-xs font-bold font-mono text-white mt-1 uppercase">KARIS_SK</p>
+          <p class="text-xs font-bold font-mono text-white mt-1 uppercase">{{ payment.binance_name }}</p>
         </div>
-        
-        <!-- Target Email -->
+        {% endif %}
+
+        {% if payment.binance_email %}
         <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
-          <span class="text-[11px] text-slate-400 block">Send the transaction ID to</span>
-          <a class="text-xs font-bold font-mono text-blue-400 hover:underline mt-1 block" href="mailto:sk@vizhi.me">sk@vizhi.me</a>
+          <span class="text-[11px] text-slate-400 block">Recipient Binance email</span>
+          <p class="text-xs font-bold font-mono text-white mt-1">{{ payment.binance_email }}</p>
         </div>
-        
-        <!-- Account Email -->
+        {% endif %}
+
+        <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
+          <span class="text-[11px] text-slate-400 block">Questions about a payment</span>
+          <a class="text-xs font-bold font-mono text-blue-400 hover:underline mt-1 block" href="mailto:{{ support_email }}">{{ support_email }}</a>
+        </div>
+
         <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]">
           <span class="text-[11px] text-slate-400 block">Include your account email</span>
           <p class="text-xs font-bold font-mono text-white mt-1">{{ user.email }}</p>
         </div>
       </div>
 
-      <!-- Warning Box -->
       <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
         <div class="flex items-start space-x-2">
           <svg class="w-4 h-4 text-amber-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path clip-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" fill-rule="evenodd"></path>
           </svg>
           <p class="text-xs text-amber-400/90 leading-relaxed">
-            Send only USDT on the network shown. Sending a different coin or network can lose the funds permanently, and we cannot recover them.
+            Check the Pay ID and the amount before you send. A transfer to the wrong ID cannot be reversed, and we cannot recover it.
           </p>
         </div>
       </div>
+      {% endif %}
     </section>
 
-    <!-- Recent Payment History Placeholder -->
-    <section class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 space-y-2.5 shadow-lg">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Recent Payment</span>
-        <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Completed
-        </span>
+    {#- The one paid plan: $20 / month, paid by Binance Pay or by USDT on BNB
+        Chain or Plasma. Reporting a payment records it as PENDING; paid access
+        (and Live without manual approval) begins only when an admin confirms it. -#}
+    <section id="paidPlan" class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-5 space-y-4 shadow-lg">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Paid plan</span>
+        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+          One plan: <strong class="text-white font-bold">{{ currency }}{{ pay.price }} per month</strong> ({{ pay.days }} days).
+          Pay with Binance Pay or USDT, then report the transaction ID here. Access starts when the payment is confirmed.
+          {% if paid %}<span id="paidBadge" class="text-emerald-400 font-semibold">Your payment is confirmed.</span>{% endif %}
+        </p>
       </div>
-      <div class="flex items-center justify-between text-xs font-mono pt-1">
-        <div class="text-slate-300">
-          TxID: <span class="text-white font-semibold">#8942189</span>
+
+      {% for m in pay.methods if m.id == 'usdt' %}
+      <div class="space-y-3 pt-1" id="usdtNetworks">
+        {% for n in m.networks %}
+        <div class="p-3 rounded-xl bg-[#05111e] border border-[#0f233a]" data-network="{{ n.id }}">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">USDT · {{ n.label }}</span>
+            {% if n.available %}
+            <button type="button" class="px-3 py-1 rounded-lg bg-[#0c1f33] border border-[#173250] text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-copy="{{ n.address }}">Copy</button>
+            {% endif %}
+          </div>
+          {% if n.available %}
+          <p class="text-xs font-bold font-mono text-white mt-1">{{ n.address }}</p>
+          {% else %}
+          <p class="text-xs text-slate-400 mt-1">Not available yet.</p>
+          {% endif %}
         </div>
-        <div class="text-slate-300 font-semibold">
-          $20.00 USDT
-        </div>
+        {% endfor %}
       </div>
-      <p class="text-[10px] text-slate-400">Processed on Sep 09, 2026 • 14:21 UTC</p>
+      {% endfor %}
+
+      {% set waiting = my_payments | selectattr('status', 'equalto', 'pending') | list %}
+      {% if waiting %}
+      <div id="paymentPending" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+        <p class="text-xs text-amber-400/90 leading-relaxed">
+          Payment reported ({{ 'Binance Pay' if waiting[0].method == 'binance' else 'USDT' }}{% if waiting[0].network %} · {{ 'BNB Chain' if waiting[0].network == 'bnb' else 'Plasma' }}{% endif %}).
+          It is waiting for confirmation; paid access starts once it is confirmed.
+        </p>
+      </div>
+      {% else %}
+      <div class="space-y-2.5" id="paymentForm">
+        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block" for="payMethod">Report your payment</label>
+        <div class="flex items-center space-x-2">
+          <select id="payMethod" class="flex-1 bg-[#05111e] border border-[#142e4c] rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition-colors">
+            {% for m in pay.methods %}
+              {% if m.id == 'binance' %}
+              <option value="binance|" {{ '' if m.available else 'disabled' }}>Binance Pay</option>
+              {% else %}
+                {% for n in m.networks %}
+                <option value="usdt|{{ n.id }}" {{ '' if n.available else 'disabled' }}>USDT · {{ n.label }}</option>
+                {% endfor %}
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input class="flex-1 bg-[#05111e] border border-[#142e4c] rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder-slate-500 font-mono tracking-wider focus:outline-none focus:border-blue-500 transition-colors" id="payRef" placeholder="TRANSACTION ID" type="text" autocomplete="off" spellcheck="false" maxlength="120">
+          <button id="btnPay" class="bg-[#0c1f33] border border-[#173250] hover:bg-[#122842] text-slate-300 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors" type="button">Submit</button>
+        </div>
+        <p id="payMsg" class="text-xs hidden" role="status"></p>
+      </div>
+      {% endif %}
     </section>
 
-    <!-- Demo Notice -->
-    <div class="text-center mt-6 p-4 rounded-xl border border-blue-500/30 bg-blue-500/5">
-      <p class="text-xs text-blue-400 font-medium">Notice: This page is currently a demonstration template pending regulatory review.</p>
-    </div>
+    <!-- Subscription history (this account only) -->
+    <section id="subHistory" class="rounded-2xl bg-[#08182a] border border-[#142e4c] p-4 space-y-2.5 shadow-lg">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Subscription history</span>
+      {% if history %}
+      <div class="divide-y divide-line">
+        {% for h in history %}
+        <div class="flex items-center justify-between gap-3 py-2.5 text-xs font-mono">
+          <div class="min-w-0">
+            <div class="text-white font-semibold">{{ plan_labels.get(h.plan, h.plan | capitalize) }}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">
+              {{ h.started_at.strftime('%b %d, %Y') if h.started_at else '—' }} → {{ h.expires_at.strftime('%b %d, %Y') if h.expires_at else '—' }}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-slate-300 font-semibold">{% if h.amount %}{{ currency }}{{ '%.2f' | format(h.amount) }}{% else %}Free{% endif %}</span>
+            {% if h.status == 'active' %}
+            <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Active</span>
+            {% else %}
+            <span class="text-[10px] font-semibold text-slate-400 border border-[#173250] px-2 py-0.5 rounded-full">{{ h.status | capitalize }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-xs text-slate-400">No subscription history yet.</p>
+      {% endif %}
+    </section>
 
 {% endblock %}
 
+{% block scripts %}
+  <script>
+    (function () {
+      document.querySelectorAll('[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-copy');
+          if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { VE.toast('Copied', 'success'); });
+        });
+      });
+
+      var input = document.getElementById('promoCode');
+      var btn = document.getElementById('btnRedeem');
+      var msg = document.getElementById('redeemMsg');
+      function say(text, ok) {
+        msg.textContent = text;
+        msg.className = 'text-xs ' + (ok ? 'text-emerald-400' : 'text-rose-400');
+      }
+      function redeem() {
+        var code = input.value.trim();
+        if (!code) { say('Enter a code first.', false); return; }
+        btn.disabled = true;
+        VE.api.post('/api/redeem', { code: code }).then(function (r) {
+          btn.disabled = false;
+          if (r.ok && r.data && r.data.success) {
+            say('Code ' + r.data.code + ' applied: +' + r.data.days + ' days.', true);
+            setTimeout(function () { window.location.reload(); }, 1200);
+          } else {
+            say(r.error || 'That code could not be applied.', false);
+          }
+        });
+      }
+      var payBtn = document.getElementById('btnPay');
+      if (payBtn) {
+        payBtn.addEventListener('click', function () {
+          var pm = document.getElementById('payMsg');
+          var parts = document.getElementById('payMethod').value.split('|');
+          var ref = document.getElementById('payRef').value.trim();
+          function tell(text, ok) { pm.textContent = text; pm.className = 'text-xs ' + (ok ? 'text-emerald-400' : 'text-rose-400'); }
+          if (!ref) { tell('Enter the transaction ID first.', false); return; }
+          payBtn.disabled = true;
+          VE.api.post('/api/payment', { method: parts[0], network: parts[1] || null, reference: ref }).then(function (r) {
+            payBtn.disabled = false;
+            if (r.ok && r.data && r.data.success) {
+              tell('Payment reported. It will be confirmed shortly.', true);
+              setTimeout(function () { window.location.reload(); }, 1200);
+            } else {
+              tell(r.error || 'The payment could not be recorded.', false);
+            }
+          });
+        });
+      }
+
+      btn.addEventListener('click', redeem);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') redeem(); });
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,1 @@
+import sqlite3, pandas as pd; conn = sqlite3.connect(" /home/ubuntu/trading-bot/database/tradingbot.db\); df = pd.read_sql_query(\SELECT * FROM trades WHERE is_paper = 1\, conn); print(\Total Paper Trades:\, len(df)); print(df[[\pair\, \entry_time\, \side\]].tail())

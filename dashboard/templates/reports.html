@@ -11,53 +11,47 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 {% endblock %}
 
+{#- Real-money results only (/api/daily_report, /api/pair_breakdown,
+    /api/full_report are scoped to the signed-in account and exclude paper).
+    Each card shows a skeleton while loading, a plain empty state when there
+    is nothing yet, and an error with Retry if a request fails. -#}
 {% block content %}
 
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex items-center justify-between gap-3">
       <div>
         <span class="text-[11px] font-mono tracking-widest uppercase text-[#547799] font-medium">Performance</span>
         <h2 class="text-xl font-display font-semibold text-white tracking-tight mt-1">Reports</h2>
       </div>
-      <button class="px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold hover:bg-blue-500/20 transition-colors" onclick="generateFullReport()">Full Report</button>
+      <button id="btnFullReport" type="button" class="px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold hover:bg-blue-500/20 transition-colors">
+        Lifetime report
+      </button>
     </div>
 
-    <!-- Charts Grid -->
+    <p id="repNote" class="hidden text-xs text-slate-400 leading-relaxed"></p>
+
     <div class="space-y-4">
-      
-      <!-- Card 1: Cumulative P&L -->
       <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 flex flex-col shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase">CUMULATIVE P&amp;L</h3>
-        </div>
-        <div class="w-full h-44 relative mt-1">
-          <canvas id="pnlChart"></canvas>
-        </div>
+        <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">Cumulative P&amp;L</h3>
+        <div id="pnlWrap" class="w-full h-44 relative mt-1 hidden"><canvas id="pnlChart"></canvas></div>
+        <div id="pnlState" data-chart-state></div>
       </section>
 
-      <!-- Card 2: Daily Win Rate -->
       <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 flex flex-col shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase">DAILY WIN RATE (%)</h3>
-        </div>
-        <div class="w-full h-44 relative mt-1">
-          <canvas id="winRateChart"></canvas>
-        </div>
+        <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">Daily win rate (%)</h3>
+        <div id="winWrap" class="w-full h-44 relative mt-1 hidden"><canvas id="winRateChart"></canvas></div>
+        <div id="winState" data-chart-state></div>
       </section>
 
-      <!-- Card 3: Net Profit by Pair -->
       <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 flex flex-col shadow-lg">
-        <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">NET PROFIT BY PAIR</h3>
-        <div class="w-full h-44 relative mt-1">
-          <canvas id="pairChart"></canvas>
-        </div>
+        <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">Net profit by pair</h3>
+        <div id="pairWrap" class="w-full h-44 relative mt-1 hidden"><canvas id="pairChart"></canvas></div>
+        <div id="pairState" data-chart-state></div>
       </section>
-
     </div>
 
-    <!-- Daily Breakdown Table -->
     <section class="rounded-2xl bg-[#081729] border border-[#142842] p-4 shadow-lg mt-4">
-      <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">DAILY BREAKDOWN (UTC)</h3>
-      <div class="overflow-x-auto">
+      <h3 class="font-mono text-xs tracking-wider text-slate-300 font-bold uppercase mb-3">Daily breakdown (UTC)</h3>
+      <div id="dailyWrap" class="overflow-x-auto hidden">
         <table class="w-full text-xs font-mono">
           <thead>
             <tr class="text-[10px] text-[#547596] uppercase border-b border-[#142e4c]">
@@ -65,23 +59,21 @@
               <th class="text-right py-2 px-2">Daily P&amp;L</th>
               <th class="text-center py-2 px-2">Trades</th>
               <th class="text-center py-2 px-2">W / L</th>
-              <th class="text-right py-2 px-2">Win Rate</th>
+              <th class="text-right py-2 px-2">Win rate</th>
               <th class="text-right py-2 pl-2">Best / Worst</th>
             </tr>
           </thead>
-          <tbody id="dailyTableBody" class="divide-y divide-[#10253d]">
-            <!-- Populated by JS -->
-          </tbody>
+          <tbody id="dailyTableBody" class="divide-y divide-[#10253d]"></tbody>
         </table>
       </div>
+      <div id="dailyState"></div>
     </section>
 
-    <!-- Full Report Modal -->
-    <div id="fullReportModal" class="fixed inset-0 bg-black/80 backdrop-glass z-[1000] items-center justify-center hidden" style="display: none;">
+    <div id="fullReportModal" class="fixed inset-0 bg-black/80 backdrop-glass z-[1000] items-center justify-center hidden" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="fullReportTitle">
       <div class="bg-[#081729] border border-[#142842] rounded-2xl p-6 w-[90%] max-w-[500px] shadow-2xl relative">
-        <h2 class="text-lg font-display font-semibold text-white mb-4">Lifetime Report</h2>
-        <div id="fullReportContent" class="space-y-3 text-sm font-mono text-slate-300">Loading...</div>
-        <button class="mt-6 w-full py-2.5 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-300 font-semibold hover:bg-[#122842] transition-colors" onclick="document.getElementById('fullReportModal').style.display='none'">Close</button>
+        <h2 id="fullReportTitle" class="text-lg font-display font-semibold text-white mb-4">Lifetime report (live trades)</h2>
+        <div id="fullReportContent" class="space-y-3 text-sm font-mono text-slate-300"></div>
+        <button id="btnFullReportClose" type="button" class="mt-6 w-full py-2.5 rounded-lg bg-[#0c1f33] border border-[#173250] text-slate-300 font-semibold hover:bg-[#122842] transition-colors">Close</button>
       </div>
     </div>
 
@@ -89,151 +81,114 @@
 
 {% block scripts %}
   <script>
-    // Initialize Chart.js defaults to match Tailwind dark theme
-    Chart.defaults.color = '#94a3b8'; // text-slate-400
-    Chart.defaults.borderColor = '#1e293b'; // border-slate-800
-    Chart.defaults.font.family = '"JetBrains Mono", monospace';
-
-    async function loadReports() {
-      try {
-        const dailyRes = await fetch('/api/daily_report');
-        const dailyData = await dailyRes.json();
-
-        // Render Table
-        const tbody = document.getElementById('dailyTableBody');
-        tbody.innerHTML = '';
-
-        const dates = [];
-        const cumulativePnls = [];
-        const winRates = [];
-        let runningTotal = 0;
-
-        // dailyData is ordered DESC (newest first). 
-        // For charts, we need ascending order (oldest first).
-        const ascData = [...dailyData].reverse();
-
-        for (let day of ascData) {
-          dates.push(day.date);
-          runningTotal += day.daily_pnl;
-          cumulativePnls.push(runningTotal);
-          winRates.push(day.win_rate);
-        }
-
-        for (let day of dailyData) {
-          const tr = document.createElement('tr');
-          const pnlColor = day.daily_pnl >= 0 ? 'text-trade-profit' : 'text-rose-400';
-          const pnlSign = day.daily_pnl >= 0 ? '+$' : '-$';
-          const bestSign = day.best_trade >= 0 ? '+$' : '-$';
-          const worstSign = day.worst_trade >= 0 ? '+$' : '-$';
-
-          tr.innerHTML = `
-            <td class="py-2.5 pr-2 font-semibold text-slate-300">${day.date}</td>
-            <td class="py-2.5 px-2 text-right font-bold ${pnlColor}">${pnlSign}${Math.abs(day.daily_pnl).toFixed(2)}</td>
-            <td class="py-2.5 px-2 text-center text-slate-300">${day.total_trades}</td>
-            <td class="py-2.5 px-2 text-center text-slate-400"><span class="text-trade-profit">${day.wins}</span> / <span class="text-rose-400">${day.losses}</span></td>
-            <td class="py-2.5 px-2 text-right text-slate-300">${day.win_rate}%</td>
-            <td class="py-2.5 pl-2 text-right"><span class="text-trade-profit">${bestSign}${Math.abs(day.best_trade).toFixed(2)}</span> / <span class="text-rose-400">${worstSign}${Math.abs(day.worst_trade).toFixed(2)}</span></td>
-          `;
-          tbody.appendChild(tr);
-        }
-
-        // Render PnL Chart
-        new Chart(document.getElementById('pnlChart'), {
-          type: 'line',
-          data: {
-            labels: dates,
-            datasets: [{
-              label: 'Cumulative P&L',
-              data: cumulativePnls,
-              borderColor: '#10b981', // emerald-500
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              fill: true,
-              tension: 0.4,
-              borderWidth: 2,
-              pointRadius: 3,
-              pointBackgroundColor: '#10b981'
-            }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-        });
-
-        // Render Win Rate Chart
-        new Chart(document.getElementById('winRateChart'), {
-          type: 'bar',
-          data: {
-            labels: dates,
-            datasets: [{
-              label: 'Win Rate %',
-              data: winRates,
-              backgroundColor: '#3b82f6', // blue-500
-              borderRadius: 4
-            }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-        });
-
-        // Load Pair Breakdown
-        const pairRes = await fetch('/api/pair_breakdown');
-        const pairData = await pairRes.json();
-
-        const pairs = pairData.map(p => p.pair);
-        const pairPnls = pairData.map(p => p.total_pnl);
-        const pairColors = pairPnls.map(p => p >= 0 ? '#10b981' : '#f43f5e'); // emerald/rose
-
-        new Chart(document.getElementById('pairChart'), {
-          type: 'bar',
-          data: {
-            labels: pairs,
-            datasets: [{
-              label: 'Net P&L',
-              data: pairPnls,
-              backgroundColor: pairColors,
-              borderRadius: 4
-            }]
-          },
-          options: { 
-            responsive: true, 
-            maintainAspectRatio: false, 
-            indexAxis: 'y', 
-            plugins: { legend: { display: false } }
-          }
-        });
-
-      } catch (err) {
-        console.error("Failed to load reports", err);
-      }
+  (function () {
+    'use strict';
+    var fmt = VE.fmt, esc = VE.esc, isNum = VE.isNum, ui = VE.ui, DASH = VE.DASH;
+    var $ = function (id) { return document.getElementById(id); };
+    var charts = {};
+    if (window.Chart) {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.borderColor = '#1e293b';
+      Chart.defaults.font.family = '"JetBrains Mono", monospace';
     }
 
-    async function generateFullReport() {
-      const modal = document.getElementById('fullReportModal');
-      const content = document.getElementById('fullReportContent');
+    function setState(key, html) {
+      $(key + 'State').innerHTML = html;
+      $(key + 'Wrap').classList.toggle('hidden', !!html);
+    }
+    function loading() {
+      ['pnl', 'win', 'pair', 'daily'].forEach(function (k) { setState(k, ui.skelRows(3)); });
+    }
+    function money(v) { return isNum(v) ? fmt.signed(v) : DASH; }
+    function draw(id, cfg) {
+      if (!window.Chart) return;
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart($(id), cfg);
+    }
+
+    function renderDaily(days) {
+      if (!days.length) {
+        var empty = ui.empty('No closed live trades yet. Results appear here after your first live trade closes.', 'monitoring');
+        ['pnl', 'win', 'daily'].forEach(function (k) { setState(k, empty); });
+        return;
+      }
+      var asc = days.slice().reverse(), run = 0;
+      var dates = asc.map(function (d) { return d.date; });
+      var cum = asc.map(function (d) { run += Number(d.daily_pnl) || 0; return Number(run.toFixed(4)); });
+      setState('pnl', ''); setState('win', ''); setState('daily', '');
+      draw('pnlChart', { type: 'line', data: { labels: dates, datasets: [{ data: cum, borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      draw('winRateChart', { type: 'bar', data: { labels: dates, datasets: [{ data: asc.map(function (d) { return d.win_rate; }),
+        backgroundColor: '#3b82f6', borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      $('dailyTableBody').innerHTML = days.map(function (d) {
+        return '<tr><td class="py-2.5 pr-2 font-semibold text-slate-300">' + esc(d.date) + '</td>' +
+          '<td class="py-2.5 px-2 text-right font-bold ' + VE.tone(d.daily_pnl) + '">' + money(d.daily_pnl) + '</td>' +
+          '<td class="py-2.5 px-2 text-center text-slate-300">' + esc(d.total_trades) + '</td>' +
+          '<td class="py-2.5 px-2 text-center text-slate-400"><span class="text-trade-profit">' + esc(d.wins) + '</span> / <span class="text-rose-400">' + esc(d.losses) + '</span></td>' +
+          '<td class="py-2.5 px-2 text-right text-slate-300">' + (isNum(d.win_rate) ? fmt.num(d.win_rate, 1) + '%' : DASH) + '</td>' +
+          '<td class="py-2.5 pl-2 text-right">' + money(d.best_trade) + ' / ' + money(d.worst_trade) + '</td></tr>';
+      }).join('');
+    }
+
+    function renderPairs(pairs) {
+      if (!pairs.length) { setState('pair', ui.empty('No closed live trades yet.', 'bar_chart')); return; }
+      setState('pair', '');
+      var pnls = pairs.map(function (p) { return p.total_pnl; });
+      draw('pairChart', { type: 'bar', data: { labels: pairs.map(function (p) { return p.pair; }),
+        datasets: [{ data: pnls, backgroundColor: pnls.map(function (v) { return v >= 0 ? '#10b981' : '#f43f5e'; }), borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } } });
+    }
+
+    function load() {
+      loading();
+      VE.api.get('/api/status').then(function (r) {
+        var paper = r.ok && r.data && r.data.paper_mode;
+        $('repNote').classList.toggle('hidden', !paper);
+        $('repNote').textContent = paper
+          ? 'Reports cover live (real-money) trades only. Your paper results are on the dashboard.' : '';
+      });
+      VE.api.get('/api/daily_report').then(function (r) {
+        if (r.ok && Array.isArray(r.data)) renderDaily(r.data);
+        else ['pnl', 'win', 'daily'].forEach(function (k) { setState(k, ui.error(r.error || 'Could not load daily results.', 'VE_repRetry')); });
+      });
+      VE.api.get('/api/pair_breakdown').then(function (r) {
+        if (r.ok && Array.isArray(r.data)) renderPairs(r.data);
+        else setState('pair', ui.error(r.error || 'Could not load the pair breakdown.', 'VE_repRetry'));
+      });
+    }
+    window.VE_repRetry = load;
+
+    function row(k, v, cls) {
+      return '<div class="flex justify-between py-2 border-b border-[#142842]"><span>' + esc(k) + '</span> <strong class="' + (cls || 'text-white') + '">' + v + '</strong></div>';
+    }
+    function fullReport() {
+      var modal = $('fullReportModal'), out = $('fullReportContent');
       modal.style.display = 'flex';
-      content.innerHTML = 'Generating...';
-
-      try {
-        const res = await fetch('/api/full_report');
-        const data = await res.json();
-        
-        const pnlColor = data.total_pnl >= 0 ? 'text-trade-profit' : 'text-rose-400';
-        const pnlSign = data.total_pnl >= 0 ? '+$' : '-$';
-
-        content.innerHTML = `
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Total Trades</span> <strong class="text-white">${data.total_trades}</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Overall Win Rate</span> <strong class="text-white">${data.win_rate}%</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Total Net P&L</span> <strong class="${pnlColor}">${pnlSign}${Math.abs(data.total_pnl).toFixed(2)}</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Largest Win</span> <strong class="text-trade-profit">+$${Math.abs(data.largest_win).toFixed(2)}</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Largest Loss</span> <strong class="text-rose-400">-$${Math.abs(data.largest_loss).toFixed(2)}</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Average Win</span> <strong class="text-trade-profit">+$${Math.abs(data.avg_win).toFixed(2)}</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Average Loss</span> <strong class="text-rose-400">-$${Math.abs(data.avg_loss).toFixed(2)}</strong></div>
-          <div class="flex justify-between py-2 border-b border-[#142842]"><span>Average Trade Duration</span> <strong class="text-white">${data.avg_duration_minutes} mins</strong></div>
-          <div class="flex justify-between py-2"><span>Consistency (Sharpe-like)</span> <strong class="text-blue-400">${data.consistency_metric}</strong></div>
-        `;
-      } catch (e) {
-        content.innerHTML = 'Error loading report.';
-      }
+      out.innerHTML = ui.skelRows(5);
+      VE.api.get('/api/full_report').then(function (r) {
+        var d = r.ok ? r.data : null;
+        if (!d) { out.innerHTML = ui.error(r.error || 'Could not load the lifetime report.', null); return; }
+        if (!d.total_trades) { out.innerHTML = ui.empty('No closed live trades yet.', 'receipt_long'); return; }
+        out.innerHTML =
+          row('Total trades', esc(d.total_trades)) +
+          row('Win rate', isNum(d.win_rate) ? fmt.num(d.win_rate, 1) + '%' : DASH) +
+          row('Total net P&L', money(d.total_pnl), VE.tone(d.total_pnl)) +
+          row('Largest win', money(d.largest_win), 'text-trade-profit') +
+          row('Largest loss', money(d.largest_loss), 'text-rose-400') +
+          row('Average win', money(d.avg_win), 'text-trade-profit') +
+          row('Average loss', money(d.avg_loss), 'text-rose-400') +
+          row('Average duration', isNum(d.avg_duration_minutes) ? fmt.num(d.avg_duration_minutes, 0) + ' min' : DASH) +
+          row('Consistency', isNum(d.consistency_metric) ? fmt.num(d.consistency_metric, 2) : DASH, 'text-blue-400');
+      });
     }
 
-    window.onload = loadReports;
+    document.addEventListener('DOMContentLoaded', function () {
+      $('btnFullReport').addEventListener('click', fullReport);
+      $('btnFullReportClose').addEventListener('click', function () { $('fullReportModal').style.display = 'none'; });
+      load();
+    });
+  })();
   </script>
 {% endblock %}
-

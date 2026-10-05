@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class ExchangeHandler:
     def __init__(self, config, api_key=None, api_secret=None, user_id=None,
-                 allow_env_fallback=True):
+                 allow_env_fallback=True, client_class=None):
         """`api_key`/`api_secret` are already-decrypted credentials for a
         specific user. When omitted the handler falls back to the platform
         credentials in .env (single-user / owner mode).
@@ -19,6 +19,10 @@ class ExchangeHandler:
         own. Without it, handing in empty credentials silently produces a
         client authenticated as the OWNER, which is the exact opposite of what
         such a caller is asking for.
+
+        `client_class` replaces the ccxt class looked up by exchange id (the
+        dashboard passes its own ccxt reference); default behaviour is
+        unchanged.
         """
         self.config = config
         self.user_id = user_id
@@ -33,7 +37,7 @@ class ExchangeHandler:
         self._positions_cache = None   # (fetched_at, [positions])
         self.public_only = False       # set below when credentials are refused
 
-        exchange_class = getattr(ccxt, self.exchange_id)
+        exchange_class = client_class or getattr(ccxt, self.exchange_id)
 
         if api_key and api_secret:
             api_key, secret = api_key, api_secret
@@ -67,15 +71,11 @@ class ExchangeHandler:
             self.exchange.set_sandbox_mode(True)
             logger.info(f"Enabled {self.exchange_id} Sandbox / Testnet mode.")
 
-        # Force One-way position mode to prevent Hedge Mode API errors (-4061)
-        if self.market_type == 'futures' and not self.dry_run and self.exchange_id == 'binance':
-            try:
-                self.exchange.set_position_mode(False)  # False = One-way mode
-                logger.info("Position mode set to One-way (non-hedge).")
-            except Exception as e:
-                err_msg = str(e)
-                if "-4059" not in err_msg and "No need to change" not in err_msg:
-                    logger.warning(f"Could not set position mode (may already be correct): {e}")
+        # One-way position mode is no longer forced here: constructing a
+        # handler must not write to the account (the dashboard builds them
+        # just to read balances). The trading engine calls
+        # ensure_one_way_position_mode() explicitly where it creates its
+        # clients - see main.py and UserRuntime.
 
         if not self.dry_run and not self.public_only:
             try:
@@ -90,6 +90,24 @@ class ExchangeHandler:
 
         from core.exchange_rules import ExchangeRules
         self.rules = ExchangeRules(self)
+
+    def ensure_one_way_position_mode(self):
+        """Force Binance futures One-way position mode (prevents Hedge Mode
+        API errors -4061). Same call, same conditions and same error handling
+        as the constructor used to run - plus it is skipped when the client has
+        no credentials (the call could only fail with 'requires apiKey').
+        Engine-only: the dashboard never calls this."""
+        if not (self.market_type == 'futures' and not self.dry_run and self.exchange_id == 'binance'):
+            return
+        if self.public_only or not getattr(self.exchange, 'apiKey', None):
+            return
+        try:
+            self.exchange.set_position_mode(False)  # False = One-way mode
+            logger.info("Position mode set to One-way (non-hedge).")
+        except Exception as e:
+            err_msg = str(e)
+            if "-4059" not in err_msg and "No need to change" not in err_msg:
+                logger.warning(f"Could not set position mode (may already be correct): {e}")
 
     def close(self):
         """Close the underlying HTTP session to prevent CLOSE-WAIT socket leaks."""
@@ -288,6 +306,39 @@ class ExchangeHandler:
                     return perp_symbol
                     
         return symbol
+
+
+    def get_actual_balance(self, currency='USDT'):
+        """Always fetches real available balance from exchange, ignoring dry_run flag.
+        Used strictly for dashboard display, NOT for trading logic."""
+        try:
+            balance = self.exchange.fetch_balance()
+            free = balance.get('free', {}).get(currency)
+            if free is None:
+                free = balance.get('info', {}).get('availableBalance')
+            return self._num(free)
+        except Exception as e:
+            logger.error(f"Error fetching actual balance: {e}")
+            raise
+
+    def get_actual_wallet_balance(self, currency='USDT'):
+        """Always fetches real wallet equity from exchange, ignoring dry_run flag.
+        Used strictly for dashboard display, NOT for trading logic."""
+        try:
+            balance = self.exchange.fetch_balance()
+            if self.exchange_id == 'binance':
+                wallet = balance.get('info', {}).get('totalWalletBalance')
+                if wallet not in (None, ''):
+                    return self._num(wallet)
+            
+            # Fallback
+            total = balance.get('total', {}).get(currency)
+            if total is None:
+                total = balance.get('info', {}).get('totalWalletBalance')
+            return self._num(total)
+        except Exception as e:
+            logger.error(f"Error fetching actual wallet balance: {e}")
+            raise
 
     def get_balance(self, currency='USDT'):
         """Available (free) balance — used for MARGIN capacity checks."""
@@ -498,30 +549,74 @@ class ExchangeHandler:
             logger.error(f"[{symbol}] limit order UNKNOWN STATE (Exception): {e}")
             return {'error': 'unknown', 'message': str(e)}
 
+    def get_margin_snapshot(self):
+        """Account-level margin figures for the live margin budget, from ONE
+        balance read: wallet, available, position margin, open-order margin.
+
+        Raises when any figure cannot be read or parsed - the caller must
+        treat that as "no new entries" (fail closed), never as zero usage.
+        """
+        if self.public_only:
+            raise RuntimeError('no credentials - margin snapshot unavailable')
+        info = (self.exchange.fetch_balance() or {}).get('info') or {}
+        out = {}
+        for key, field in (('wallet', 'totalWalletBalance'),
+                           ('available', 'availableBalance'),
+                           ('position_margin', 'totalPositionInitialMargin'),
+                           ('order_margin', 'totalOpenOrderInitialMargin')):
+            value = info.get(field)
+            if value in (None, ''):
+                raise ValueError(f'{field} missing from the balance reply')
+            out[key] = float(value)
+        if out['wallet'] <= 0:
+            raise ValueError('wallet balance is not positive')
+        return out
+
     def fetch_entry_order(self, symbol, order_id):
         """State of a resting entry order: (status, filled, avg_price).
 
-        status is one of 'open' | 'closed' | 'gone'. 'gone' means the exchange
-        no longer knows the id at all — treated as cancelled rather than
-        assumed filled, because assuming a fill would invent a position.
+        status is one of 'open' | 'closed' | 'gone' | 'unknown'.
+          'gone'    - the exchange DEFINITIVELY does not know the id
+                      (ccxt.OrderNotFound), or it was cancelled / expired /
+                      rejected with nothing filled. Treated as cancelled rather
+                      than assumed filled, because assuming a fill would invent
+                      a position.
+          'unknown' - the state could NOT be verified: timeout, network error,
+                      rate limit, auth error, any other exception, or a reply
+                      that cannot be parsed. Callers must not settle on it -
+                      the order may still be live - and retry next cycle.
         """
         if self.dry_run or self.public_only:
             return ('gone', 0.0, None)
         try:
             o = self.exchange.fetch_order(order_id, symbol)
-        except Exception as e:
-            logger.warning(f"[{symbol}] could not read order {order_id}: {e}")
+        except ccxt.OrderNotFound as e:
+            logger.warning(f"[{symbol}] order {order_id} not found on the exchange: {str(e)[:200]}")
             return ('gone', 0.0, None)
+        except Exception as e:
+            logger.warning(f"[{symbol}] could not verify order {order_id} "
+                           f"({type(e).__name__}): {str(e)[:200]} - state unknown")
+            return ('unknown', 0.0, None)
+        if not isinstance(o, dict):
+            logger.warning(f"[{symbol}] malformed reply for order {order_id} - state unknown")
+            return ('unknown', 0.0, None)
         st = (o.get('status') or '').lower()
-        filled = float(o.get('filled') or 0)
-        avg = o.get('average') or o.get('price')
+        try:
+            filled = float(o.get('filled') or 0)
+            avg = o.get('average') or o.get('price')
+            avg = float(avg) if avg else None
+        except (TypeError, ValueError):
+            logger.warning(f"[{symbol}] malformed fill data for order {order_id} - state unknown")
+            return ('unknown', 0.0, None)
         if st in ('closed', 'filled'):
-            return ('closed', filled, float(avg) if avg else None)
+            return ('closed', filled, avg)
         if st in ('canceled', 'cancelled', 'expired', 'rejected'):
             # A cancel can still have left a partial fill behind.
-            return ('closed' if filled > 0 else 'gone', filled,
-                    float(avg) if avg else None)
-        return ('open', filled, float(avg) if avg else None)
+            return ('closed' if filled > 0 else 'gone', filled, avg)
+        if st == 'open':
+            return ('open', filled, avg)
+        logger.warning(f"[{symbol}] unrecognised status {st!r} for order {order_id} - state unknown")
+        return ('unknown', filled, avg)
 
     def cancel_entry_order(self, symbol, order_id):
         if self.dry_run or self.public_only:
@@ -769,53 +864,79 @@ class ExchangeHandler:
             return False
 
     def fetch_order_status(self, order_id, symbol):
+        """State of a bracket (SL/TP) order, as a dict with 'status' one of:
+          'open'    - live and protecting (NEW / WORKING / PENDING / TRIGGERING)
+          'closed'  - filled / fired (FILLED / FINISHED / TRIGGERED)
+          'stale'   - cancelled / expired / rejected / failed
+          'gone'    - DEFINITIVELY unknown to the exchange: OrderNotFound on
+                      both the regular and the algo lookup
+          'unknown' - could NOT be verified: timeout, network error, rate
+                      limit, auth error, any other exception, or a reply
+                      without a recognisable status. Callers must not treat
+                      it as missing - the order may still be live.
+        Returns None only in dry-run or without an order id.
+        """
         if self.dry_run or not order_id or order_id == 'local_stop':
             return None
         try:
             return self.exchange.fetch_order(order_id, symbol)
         except Exception as e1:
-            if self.exchange_id == 'binance':
-                # Algo orders (placed via stopLossPrice) live under Binance's
-                # /fapi/v1/algoOrder endpoint — unified fetch_order won't find them.
-                # Use single-order query by algoId.
-                try:
-                    market = self.exchange.market(symbol)
-                    result = self.exchange.fapiPrivateGetAlgoOrder({
-                        'algoId': order_id, 'symbol': market['id']
-                    })
-                except Exception as e2:
-                    logger.warning(f"[{symbol}] Failed to fetch algo order {order_id}: {e2}")
-                    return None
+            regular_not_found = isinstance(e1, ccxt.OrderNotFound)
+            if self.exchange_id != 'binance':
+                if regular_not_found:
+                    return {'status': 'gone'}
+                logger.warning(f"[{symbol}] could not verify order {order_id} "
+                               f"({type(e1).__name__}): {str(e1)[:200]} - state unknown")
+                return {'status': 'unknown'}
+            # Algo orders (placed via stopLossPrice) live under Binance's
+            # /fapi/v1/algoOrder endpoint - unified fetch_order won't find them.
+            # Use single-order query by algoId.
+            try:
+                market = self.exchange.market(symbol)
+                result = self.exchange.fapiPrivateGetAlgoOrder({
+                    'algoId': order_id, 'symbol': market['id']
+                })
+            except ccxt.OrderNotFound as e2:
+                if regular_not_found:
+                    logger.warning(f"[{symbol}] order {order_id} not found (regular or algo)")
+                    return {'status': 'gone'}
+                logger.warning(f"[{symbol}] could not verify order {order_id}: regular lookup "
+                               f"{type(e1).__name__}, algo lookup not found - state unknown")
+                return {'status': 'unknown'}
+            except Exception as e2:
+                logger.warning(f"[{symbol}] could not verify algo order {order_id} "
+                               f"({type(e2).__name__}): {str(e2)[:200]} - state unknown")
+                return {'status': 'unknown'}
 
-                algo_status = (result.get('algoStatus') or '').upper()
-                logger.debug(f"[{symbol}] Algo order {order_id} status: {algo_status}")
-                
-                # Binance spells it CANCELED (one L). Matching only the
-                # two-L spelling meant a cancelled stop fell through to
-                # 'open', so the bot believed a protective order was still
-                # live and never replaced it.
-                if algo_status in ('FILLED', 'FINISHED'):
-                    mapped_status = 'closed'
-                elif algo_status in ('CANCELED', 'CANCELLED', 'EXPIRED',
-                                     'REJECTED', 'FAILED'):
-                    mapped_status = 'stale'
-                elif algo_status in ('NEW', 'WORKING', 'PENDING', ''):
-                    mapped_status = 'open'
-                else:
-                    # Unknown state: treat as stale rather than assume we are
-                    # protected. A needless replacement stop is cheap; a
-                    # position that only looks protected is not.
-                    logger.warning(f"[{symbol}] unrecognised algo status "
-                                   f"{algo_status!r} on {order_id} — treating as stale")
-                    mapped_status = 'stale'
-                
-                return {
-                    'status': mapped_status,
-                    'average': result.get('avgFillPrice'),
-                    'price': result.get('triggerPrice'),
-                    'algo_status': algo_status,  # preserve original for caller inspection
-                }
-            
-            logger.warning(f"[{symbol}] Could not fetch order {order_id}: {e1}")
-            return None
+            if not isinstance(result, dict):
+                logger.warning(f"[{symbol}] malformed reply for algo order {order_id} - state unknown")
+                return {'status': 'unknown'}
+            algo_status = (result.get('algoStatus') or '').upper()
+            logger.debug(f"[{symbol}] Algo order {order_id} status: {algo_status}")
 
+            # Binance spells it CANCELED (one L). Matching only the
+            # two-L spelling meant a cancelled stop fell through to
+            # 'open', so the bot believed a protective order was still
+            # live and never replaced it. TRIGGERING / TRIGGERED follow
+            # ccxt: still working / fired.
+            if algo_status in ('FILLED', 'FINISHED', 'TRIGGERED'):
+                mapped_status = 'closed'
+            elif algo_status in ('CANCELED', 'CANCELLED', 'EXPIRED',
+                                 'REJECTED', 'FAILED'):
+                mapped_status = 'stale'
+            elif algo_status in ('NEW', 'WORKING', 'PENDING', 'TRIGGERING'):
+                mapped_status = 'open'
+            else:
+                # Missing or unrecognised status: we cannot tell whether the
+                # position is protected - neither 'open' (could hide a
+                # missing stop) nor 'stale' (would duplicate a live one).
+                logger.warning(f"[{symbol}] unrecognised algo status "
+                               f"{algo_status!r} on {order_id} - state unknown")
+                mapped_status = 'unknown'
+
+            return {
+                'status': mapped_status,
+                'average': result.get('avgFillPrice'),
+                'price': result.get('triggerPrice'),
+                'algo_status': algo_status,  # preserve original for caller inspection
+            }

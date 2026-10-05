@@ -60,19 +60,23 @@ class TelegramNotifier:
         target = chat_id or self.chat_id
         if not target:
             return False
-        try:
-            url = f"https://api.telegram.org/bot{self.token}/sendMessage"
-            r = requests.post(url, json={"chat_id": target, "text": message,
-                                         "parse_mode": "HTML",
-                                         "disable_web_page_preview": True},
-                              timeout=8)
-            ok = r.json().get('ok', False)
-            if not ok:
-                logger.warning(f"Telegram rejected message to {target}: {r.text[:160]}")
-            return ok
-        except Exception as e:
-            logger.error(f"Telegram notification failed: {e}")
-            return False
+            
+        def _send():
+            try:
+                url = f"https://api.telegram.org/bot{self.token}/sendMessage"
+                r = requests.post(url, json={"chat_id": target, "text": message,
+                                             "parse_mode": "HTML",
+                                             "disable_web_page_preview": True},
+                                  timeout=8)
+                ok = r.json().get('ok', False)
+                if not ok:
+                    logger.warning(f"Telegram rejected message to {target}: {r.text[:160]}")
+            except Exception as e:
+                logger.error(f"Telegram notification failed: {e}")
+
+        import threading
+        threading.Thread(target=_send, daemon=True).start()
+        return True
 
     def notify_user(self, db, trade, message):
         """Delivers to the account that owns the trade, if they've linked a
@@ -167,9 +171,9 @@ class TelegramNotifier:
                 ctx['balance'] = balance
             
             # Add username to context if available
-            tg = db.telegram_target(trade['user_id'])
-            if tg and tg.get('telegram_username'):
-                ctx['username'] = tg['telegram_username']
+            u = db.get_user(trade['user_id'])
+            if u:
+                ctx['username'] = u.get('name') or u.get('email', '').split('@')[0]
             else:
                 ctx['username'] = f"user {trade['user_id']}"
                 
@@ -181,41 +185,41 @@ class TelegramNotifier:
     # ------------------------------------------------------------------
     # trade alerts
     # ------------------------------------------------------------------
-    def notify_trade_open(self, trade: dict, mode: str, db=None, balance=None):
+    @staticmethod
+    def _venue(exchange):
+        """Label for the exchange that placed the order. `exchange` is whatever
+        the caller holds — the live ExchangeHandler or its id — so one
+        notification path serves every exchange and none of them is named in
+        this module. None when the caller gave nothing (paper has no venue)."""
+        from core.exchange_factory import exchange_label
+        try:
+            return exchange_label(exchange)
+        except Exception:
+            return None
+
+    def notify_trade_open(self, trade: dict, mode: str, db=None, balance=None,
+                          exchange=None, leverage=None, order_id=None, protection=None):
+        """`exchange`, `leverage`, `order_id` and `protection` come from the
+        runtime that actually placed the order; omitting them (the paper paths)
+        leaves the card exactly as it was."""
         ctx = self._context(db, trade, balance)
         if db:
-            self.notify_user(db, trade, alerts.trade_open(trade, mode, context=ctx))
-            
-        import time
-        now = time.time()
-        self._global_broadcast_cache = {k: v for k, v in getattr(self, '_global_broadcast_cache', {}).items() if now - v < 3600}
-        signal_key = f"open_{trade.get('pair')}_{trade.get('side')}_{trade.get('strategy')}_{mode}"
-        
-        if signal_key not in self._global_broadcast_cache:
-            self._global_broadcast_cache[signal_key] = now
-            self.send_message(alerts.trade_open(trade, mode, context=None,
-                                                show_account=False, is_global=True))
+            self.notify_user(db, trade, alerts.trade_open(
+                trade, mode, context=ctx, exchange=self._venue(exchange),
+                leverage=leverage, order_id=order_id, protection=protection))
 
     def notify_trade_close(self, trade: dict, pnl: float, reason: str,
-                           mode: str, db=None, balance=None):
+                           mode: str, db=None, balance=None,
+                           exchange=None, fee=None, order_id=None):
         # `close_trade` returns the closed row, but some call sites pass a
         # pre-close snapshot; either way the reason is authoritative here.
         trade = dict(trade)
         trade.setdefault('exit_reason', reason)
         ctx = self._context(db, trade, balance)
         if db:
-            self.notify_user(db, trade,
-                             alerts.trade_close(trade, pnl, reason, mode, context=ctx))
-                             
-        import time
-        now = time.time()
-        self._global_broadcast_cache = {k: v for k, v in getattr(self, '_global_broadcast_cache', {}).items() if now - v < 3600}
-        signal_key = f"close_{trade.get('pair')}_{trade.get('side')}_{trade.get('strategy')}_{mode}_{reason}"
-        
-        if signal_key not in self._global_broadcast_cache:
-            self._global_broadcast_cache[signal_key] = now
-            self.send_message(alerts.trade_close(trade, pnl, reason, mode,
-                                                 context=None, show_account=False, is_global=True))
+            self.notify_user(db, trade, alerts.trade_close(
+                trade, pnl, reason, mode, context=ctx, exchange=self._venue(exchange),
+                fee=fee, order_id=order_id))
 
     def notify_momentum(self, db, user_id, target, closed, opened,
                         per_leg=None, paper=True, equity=None, closed_pnl=None):
@@ -226,9 +230,6 @@ class TelegramNotifier:
                                         equity=equity, closed_pnl=closed_pnl)
         if db:
             self.notify_user(db, {'user_id': user_id}, msg)
-        self.send_message(alerts.momentum_rebalance(
-            user_id, target, closed, opened, per_leg=per_leg, paper=paper,
-            equity=equity, closed_pnl=closed_pnl, show_account=True))
 
     def notify_sd_cycle(self, db, user_id, placed=None, filled=None, paper=False):
         msg = alerts.sd_cycle(user_id, placed, filled, paper=paper)
@@ -236,8 +237,6 @@ class TelegramNotifier:
             return
         if db:
             self.notify_user(db, {'user_id': user_id}, msg)
-        self.send_message(alerts.sd_cycle(user_id, placed, filled, paper=paper,
-                                          show_account=True))
 
     def notify_bot_status(self, status: str):
         self.send_message(alerts.alert(f"Bot status: {str(status).upper()}",
@@ -249,6 +248,41 @@ class TelegramNotifier:
         if db and user_id:
             self.notify_user(db, {'user_id': user_id}, msg)
         self.send_message(msg)
+
+    def notify_error_with_ai(self, exception_msg, traceback_str, db=None):
+        """Sends a critical live error to the admin, using Gemini to summarize it."""
+        def _analyze_and_send():
+            try:
+                msg = ""
+                # Try to get Gemini insights
+                if db:
+                    enc_key = db.get_meta('gemini_api_key')
+                    if enc_key:
+                        from core import config_writer as cw
+                        cw_inst = cw.ConfigWriter()
+                        api_key = cw_inst.decrypt_secret(enc_key)
+                        if api_key:
+                            from google import genai
+                            from google.genai import types
+                            client = genai.Client(api_key=api_key)
+                            prompt = f"You are an expert AI debugger for the VIZHI EDGE trading bot. The bot just crashed or caught a critical error in its live loop. Analyze the error and provide a 1-3 sentence summary of the root cause, and 1-2 bullet points on how to fix it. Keep it extremely brief for a Telegram alert.\n\nError Message: {exception_msg}\n\nTraceback:\n{traceback_str}"
+                            from core import ai_analyst
+                            model_name = ai_analyst.get_gemini_model(db, 'gemini-2.5-flash')
+                            res_text = ai_analyst.call_gemini_with_retry(client, model_name, prompt)
+                            msg = f"🚨 <b>LIVE BUG DETECTED</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n<b>🤖 AI Diagnosis:</b>\n{alerts.esc(res_text)}"
+
+                
+                # Fallback if Gemini fails or isn't configured
+                if not msg:
+                    msg = f"🚨 <b>LIVE BUG DETECTED</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n<pre>{alerts.esc(traceback_str[-800:])}</pre>"
+                
+                self.send_message(msg)
+            except Exception as e:
+                logger.error(f"Failed to generate AI error report: {e}")
+                self.send_message(f"🚨 <b>LIVE BUG DETECTED</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n<pre>{alerts.esc(traceback_str[-800:])}</pre>")
+                
+        import threading
+        threading.Thread(target=_analyze_and_send, daemon=True).start()
 
     # ------------------------------------------------------------------
     # reports

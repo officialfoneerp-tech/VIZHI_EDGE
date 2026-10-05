@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% import '_ui.html' as ui %}
+
+{% set active_page = "dashboard" %}
+
+{% block title %}Dashboard — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block content %}
+{#- One responsive dashboard for every screen size (no user-agent sniffing).
+    DOM order is the mobile reading order; .ve-dash places the cards on a
+    12-column grid from 1024px. Every value is filled by static/js/dashboard.js
+    from existing endpoints; until then cells show skeletons, never zeros. -#}
+<div class="ve-dash" id="dash">
+
+  {# ---------- k: Account KPIs ---------- #}
+  <section class="ve-card overflow-hidden" data-area="k" style="--m-order:1" id="cardKpi" aria-labelledby="kpiTitle">
+    <div class="flex items-center justify-between gap-3 px-3 h-9 border-b border-line">
+      <div class="flex items-center gap-2 min-w-0">
+        <h2 id="kpiTitle" class="ve-label">Account</h2>
+        <span id="kpiMode"></span>
+        <span id="kpiStrategy" class="hidden sm:inline font-mono text-ui-xs text-fg-faint truncate"></span>
+      </div>
+      <span id="kpiMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+    </div>
+    {# Live margin budget: shown only while the engine is refusing new entries (dashboard.js) #}
+    <div id="marginBanner" class="hidden" role="status" aria-live="polite"></div>
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-px bg-line">
+      {{ ui.kpi('Equity', 'kEquity', sub_id='kEquitySub', cls='bg-panel') }}
+      {{ ui.kpi('Today P&L', 'kToday', hero=True, sub_id='kTodaySub', cls='bg-panel col-span-2 lg:col-span-1 order-first lg:order-none') }}
+      {{ ui.kpi('Open P&L', 'kRealOpen', sub_id='kRealOpenSub', cls='bg-panel') }}
+      <div class="bg-panel min-w-0 p-3">
+        <div class="ve-label">Exposure</div>
+        <div id="kExposure" class="mt-1.5 font-mono text-kpi truncate">{{ ui.skel('w-16', 'h-5') }}</div>
+        <div class="mt-2 ve-meter" aria-hidden="true"><span id="kExposureBar" style="width:0%"></span></div>
+      </div>
+      <div class="bg-panel min-w-0 p-3">
+        <div class="ve-label" id="kRiskLabel">Daily loss vs limit</div>
+        <div id="kRisk" class="mt-1.5 font-mono text-kpi truncate">{{ ui.skel('w-16', 'h-5') }}</div>
+        <div id="kRiskSub" class="mt-1 font-mono text-ui-xs text-fg-muted truncate">&nbsp;</div>
+      </div>
+      {{ ui.kpi('Win rate', 'kWin', sub_id='kWinSub', cls='bg-panel col-span-2 lg:col-span-1') }}
+    </div>
+  </section>
+
+  {# Two independent columns from 1024px so each card keeps its natural height.
+     Below 1024px the column wrappers are display:contents and cards follow
+     --m-order (the mobile reading order). #}
+  <div class="ve-col ve-col-main">
+    {# ---------- p: Open positions ---------- #}
+    <section class="ve-card flex flex-col" data-area="p" style="--m-order:3" id="cardPos" aria-labelledby="posTitle">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="posTitle" class="ve-label">Open positions</h2>
+          <span id="posCount" class="font-mono text-ui-xs text-fg-muted"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="posMeta" class="hidden sm:inline font-mono text-ui-xs text-fg-faint"></span>
+          <button type="button" id="btnCloseAll" class="ve-btn ve-btn-danger h-7 px-2.5" disabled>Close all</button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0">
+        <div class="hidden lg:block max-h-[420px] overflow-auto">
+          <table class="ve-table" aria-describedby="posTitle">
+            <thead class="sticky top-0 z-[1]"><tr>
+              <th>Pair</th><th class="num">Unrealized</th><th class="num">Entry</th><th class="num">Now</th>
+              <th class="w-[28%]">Stop → target</th><th class="num">Age</th>
+            </tr></thead>
+            <tbody id="posRows"></tbody>
+          </table>
+        </div>
+        <div id="posCards" class="lg:hidden divide-y divide-line"></div>
+        <div id="posState">{{ ui.state('loading', 'Loading positions…') }}</div>
+      </div>
+    </section>
+
+    {# ---------- o: Resting orders (live limit entries in PENDING) ---------- #}
+    <section class="ve-card flex flex-col" data-area="o" style="--m-order:3" id="cardOrd" aria-labelledby="ordTitle">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="ordTitle" class="ve-label">Resting orders</h2>
+          <span id="ordCount" class="font-mono text-ui-xs text-fg-muted"></span>
+        </div>
+        <span id="ordMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+      </div>
+      <div class="flex-1 min-h-0">
+        <div id="ordMargin" class="hidden px-3 py-2 border-b border-line font-mono text-ui-xs text-fg-muted"></div>
+        <div class="hidden lg:block max-h-[420px] overflow-auto">
+          <table class="ve-table" aria-describedby="ordTitle">
+            <thead class="sticky top-0 z-[1]"><tr>
+              <th>Pair</th><th class="num">Limit price</th><th class="num">Quantity</th><th class="num">Notional</th>
+              <th class="w-[28%]">Stop → target</th><th class="num">Placed</th><th>Status</th>
+            </tr></thead>
+            <tbody id="ordRows"></tbody>
+          </table>
+        </div>
+        <div id="ordCards" class="lg:hidden divide-y divide-line"></div>
+        <div id="ordState">{{ ui.state('loading', 'Loading resting orders…') }}</div>
+      </div>
+    </section>
+
+    {# ---------- e: Equity & P&L ---------- #}
+    <section class="ve-card flex flex-col" data-area="e" style="--m-order:6" id="cardEq" aria-labelledby="eqTitle">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="eqTitle" class="ve-label">Equity &amp; P&amp;L</h2>
+          <span id="eqTag"></span>
+        </div>
+        <div class="ve-seg" role="group" aria-label="Chart range">
+          <button type="button" data-range="7" aria-pressed="false">7D</button>
+          <button type="button" data-range="30" aria-pressed="true">30D</button>
+          <button type="button" data-range="0" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <div class="ve-card-bd flex-1 flex flex-col gap-2">
+        <div id="eqSummary" class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-ui-xs text-fg-muted min-h-4"></div>
+        <div id="eqWrap" class="relative h-[180px] lg:h-[220px]"><canvas id="eqChart" aria-label="Equity and P&amp;L chart" role="img"></canvas></div>
+        <div id="eqState" class="hidden"></div>
+      </div>
+    </section>
+
+    {# ---------- s: Latest signals ---------- #}
+    <section class="ve-card flex flex-col" data-area="s" style="--m-order:5" id="cardSig" aria-labelledby="sigTitle">
+      {% call ui.card_hd('Latest signals', meta_id='sigMeta') %}{% endcall %}
+      <ol id="sigList" class="flex-1 divide-y divide-line"></ol>
+      <div id="sigState">{{ ui.state('loading', 'Loading signals…') }}</div>
+    </section>
+
+    {# ---------- c: Closed trades ---------- #}
+    <section class="ve-card flex flex-col" data-area="c" style="--m-order:8" id="cardClosed" aria-labelledby="closedTitle">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="closedTitle" class="ve-label" title="Trades whose exit was today (UTC)">Closed today</h2>
+          <span id="closedTag"></span>
+        </div>
+        <span id="closedMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+      </div>
+      <div class="flex-1">
+        <div class="hidden lg:block max-h-[340px] overflow-auto">
+          <table class="ve-table">
+            <thead class="sticky top-0 z-[1]"><tr>
+              <th>Pair</th><th class="num">P&amp;L</th><th class="num" title="R-multiple: P&amp;L divided by the risk taken at entry">R</th>
+              <th class="num">Entry</th><th class="num">Exit</th><th class="num">Held</th><th>Exit reason</th>
+            </tr></thead>
+            <tbody id="closedRows"></tbody>
+          </table>
+        </div>
+        <div id="closedCards" class="lg:hidden divide-y divide-line"></div>
+        <div id="closedState">{{ ui.state('loading', 'Loading trades…') }}</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ve-col ve-col-side">
+    {# ---------- r: Readiness & safety + bot control ---------- #}
+    <section class="ve-card flex flex-col" data-area="r" style="--m-order:2" id="cardReady" aria-labelledby="readyTitle">
+      {% call ui.card_hd('Bot & Safety', meta_id='readyMeta') %}{% endcall %}
+      <div class="ve-card-bd flex flex-col gap-3 flex-1">
+        <div id="readyVerdict" class="flex items-center gap-2 text-ui">{{ ui.skel('w-40', 'h-5') }}</div>
+        <ul id="readyBlockers" class="space-y-1.5 empty:hidden"></ul>
+        <dl id="readyRules" class="border-t border-line pt-1" aria-label="Risk rules"></dl>
+        <div class="mt-auto grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btnBot" class="ve-btn ve-btn-ghost max-lg:ve-btn-lg max-lg:h-11" disabled>Loading…</button>
+          <a href="/mybot" class="ve-btn ve-btn-ghost max-lg:h-11">Bot &amp; Safety</a>
+        </div>
+      </div>
+    </section>
+
+    {# ---------- a: Activity ---------- #}
+    <section class="ve-card flex flex-col" data-area="a" style="--m-order:4" id="cardAct" aria-labelledby="actTitle">
+      {% call ui.card_hd('Activity', meta_id='actMeta') %}{% endcall %}
+      <ol id="actList" class="flex-1 divide-y divide-line lg:max-h-[300px] lg:overflow-auto" aria-live="polite"></ol>
+      <div id="actState">{{ ui.state('loading', 'Loading activity…') }}</div>
+      <button type="button" id="actMore" class="hidden w-full h-9 border-t border-line text-ui-sm text-fg-muted hover:text-fg">Show more</button>
+    </section>
+
+    {# ---------- m: Market pulse ---------- #}
+    <section class="ve-card flex flex-col" data-area="m" style="--m-order:7" id="cardMkt" aria-labelledby="mktTitle">
+      {% call ui.card_hd('Market pulse', meta_id='mktMeta') %}{% endcall %}
+      <div id="mktList" class="flex-1 max-lg:flex max-lg:overflow-x-auto max-lg:no-scrollbar max-lg:gap-2 max-lg:p-3 lg:divide-y lg:divide-line"></div>
+      <div id="mktState">{{ ui.state('loading', 'Loading market data…') }}</div>
+      <div class="px-3 py-2 border-t border-line flex items-center justify-between gap-2 font-mono text-[10.5px] text-fg-faint">
+        <span>Top 10 by 24h volume</span>
+        <span id="mktScan"></span>
+      </div>
+    </section>
+  </div>
+
+  {# ---------- f: Performance ---------- #}
+  <section class="ve-card" data-area="f" style="--m-order:9" id="cardPerf" aria-labelledby="perfTitle">
+    <details id="perfDetails" class="group" open>
+      <summary class="ve-card-hd cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="perfTitle" class="ve-label">Performance</h2>
+          <span id="perfTag"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="perfMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+          {{ ui.icon('expand_more', 'text-[18px] text-fg-muted transition-transform group-open:rotate-180') }}
+        </div>
+      </summary>
+      <div class="grid lg:grid-cols-3 gap-px bg-line border-t border-line -mt-px">
+        <dl id="perfStats" class="bg-panel p-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-4 lg:col-span-1"></dl>
+        <div class="bg-panel p-3">
+          <div class="ve-label mb-1">Best pairs</div>
+          <dl id="perfBest"></dl>
+        </div>
+        <div class="bg-panel p-3">
+          <div class="ve-label mb-1">Worst pairs</div>
+          <dl id="perfWorst"></dl>
+        </div>
+      </div>
+      <div id="perfState"></div>
+    </details>
+  </section>
+
+  {# ---------- x: Reference chart (loads on demand) ---------- #}
+  <section class="ve-card" data-area="x" style="--m-order:10" id="cardRef" aria-labelledby="refTitle">
+    <details id="refDetails" class="group">
+      <summary class="ve-card-hd cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="refTitle" class="ve-label">Reference chart</h2>
+          <span id="refSymbol" class="font-mono text-ui-xs text-fg"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="hidden sm:inline font-mono text-ui-xs text-fg-faint">TradingView · Binance data, not your bot's fills</span>
+          {{ ui.icon('expand_more', 'text-[18px] text-fg-muted transition-transform group-open:rotate-180') }}
+        </div>
+      </summary>
+      <div id="tvChart" class="h-[360px] lg:h-[460px] border-t border-line"></div>
+    </details>
+  </section>
+</div>
+
+{# Position detail (mobile) #}
+{% call ui.sheet('posSheet', 'Position') %}
+  <div id="posSheetBody"></div>
+{% endcall %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v={{ v }}"></script>
+{% endblock %}
