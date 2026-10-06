@@ -902,7 +902,6 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
 
     import time
     import hashlib
-    from datetime import datetime, timezone
 
     still_pending = [t for t in
                      db.get_pending_trades(user_id=user_id, strategy=strategy_name)]
