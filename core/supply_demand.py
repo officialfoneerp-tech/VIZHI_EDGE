@@ -370,8 +370,31 @@ def _serialize_metadata(sig, strategy_name):
             "_metadata_error": f"serialization_failed: {str(e)}"
         })
 
+def _bracket_state(info):
+    """Normalise fetch_order_status() output to one of
+    'open' | 'closed' | 'stale' | 'gone' | 'unknown'. Anything that is not a
+    recognisable answer is 'unknown' - never 'missing'."""
+    if not isinstance(info, dict):
+        return 'unknown'
+    st = (info.get('status') or '').lower()
+    if st in ('open', 'closed', 'stale', 'gone', 'unknown'):
+        return st
+    if st in ('canceled', 'cancelled', 'expired', 'rejected'):
+        return 'stale'
+    return 'unknown'
+
+
+def _same_level(a, b):
+    """Equality for two values already rounded to exchange precision: a
+    relative tolerance absorbs float noise, never a whole precision step."""
+    import math
+    return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-12)
+
+
 def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
-             max_open=3, min_notional=5.0, can_enter=True, strategy_name='supply_demand'):
+             max_open=3, min_notional=5.0, can_enter=True, strategy_name='supply_demand',
+             max_margin_utilization_pct=50.0, max_margin_per_trade_pct=10.0,
+             margin_reserve_pct=5.0):
     """Real-money Supply & Demand, on resting limit orders.
 
     The backtest models an order WAITING at the zone ΓÇö price either comes back
@@ -391,28 +414,73 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     placed, filled_now, bracketed, dropped, errors = [], [], [], [], []
     reconciled = []
 
+    # Initialised once, here, and never reset: every step below can raise it,
+    # and the caller (main.py) turns it into a persisted SAFE_MODE. It used to
+    # be reset to None after step 1, silently discarding AMBIGUOUS_LOST_ORDER
+    # and UNTRACKED_POSITION_FROM_LOST_ORDER. The first reason wins so the one
+    # recorded is the earliest fault; every reason is still logged.
+    safe_mode_trigger = None
+    # Trades emergency-flattened in THIS cycle. Their row stays OPEN until
+    # step 0 settles it next cycle, so step 2 must not protect them again.
+    flattened = set()
+    # SL/TP ids placed during THIS cycle. Binance's algo service can report a
+    # just-created order as not found for a moment (seen live: -2013 about
+    # 0.3 s after a successful placement, on AGLD/KITE/MAGIC/KAS), so for
+    # these ids a 'gone' is propagation lag, not a verdict.
+    placed_now = set()
+
+    def _bracket_status(oid, pair):
+        """_bracket_state() of an SL/TP id. 'gone' for an id placed in this
+        same cycle is reported as 'unknown': nothing is flattened or
+        re-placed on it, the id stays stored, and the next cycle's check -
+        where 'gone' is definitive again - decides."""
+        st = _bracket_state(exchange.fetch_order_status(oid, pair))
+        if st == 'gone' and str(oid) in placed_now:
+            logger.warning(f"[user {user_id}][SD LIVE] {pair} order {oid} was placed this cycle but is "
+                           f"not visible yet (exchange propagation) - unverified, re-checked next cycle")
+            return 'unknown'
+        return st
+
+    def _lev(pair):
+        """Leverage for the trade card. Reporting must never be able to break
+        execution, so an unreadable value is simply left off the card."""
+        try:
+            return exchange.get_leverage(pair)
+        except Exception:
+            return None
+
+    def _flag_safe(reason):
+        nonlocal safe_mode_trigger
+        logger.warning(f"[user {user_id}][SD LIVE] SAFE_MODE requested: {reason}")
+        errors.append(f'SAFE_MODE: {reason}')
+        if safe_mode_trigger is None:
+            safe_mode_trigger = reason
+
     def bracket(trade_row):
         """Attach stop and target to a position that has none, idempotently."""
         try:
             # 1. Check if bracket orders already exist via fetch_order_status,
             #    which handles BOTH regular AND algo orders (the old
             #    fetch_open_orders could never see algo orders on Binance).
+            #    Only a DEFINITIVE answer (stale / closed / gone) replaces an
+            #    existing order; 'unknown' keeps it - replacing a stop that may
+            #    still be live would leave two stops on the book.
             existing_sl = trade_row.get('stop_order_id')
             existing_tp = trade_row.get('tp_order_id')
 
-            # Verify any existing SL is still alive
-            if existing_sl:
-                sl_info = exchange.fetch_order_status(existing_sl, trade_row['pair'])
-                sl_st = (sl_info or {}).get('status', '') if isinstance(sl_info, dict) else ''
-                if sl_st not in ('open',):
-                    existing_sl = None   # stale/gone — need a new one
-
-            # Verify any existing TP is still alive
-            if existing_tp:
-                tp_info = exchange.fetch_order_status(existing_tp, trade_row['pair'])
-                tp_st = (tp_info or {}).get('status', '') if isinstance(tp_info, dict) else ''
-                if tp_st not in ('open',):
-                    existing_tp = None
+            for kind in ('SL', 'TP'):
+                oid = existing_sl if kind == 'SL' else existing_tp
+                if not oid:
+                    continue
+                st = _bracket_status(oid, trade_row['pair'])
+                if st in ('stale', 'closed', 'gone'):
+                    if kind == 'SL':
+                        existing_sl = None
+                    else:
+                        existing_tp = None
+                elif st == 'unknown':
+                    logger.warning(f"[user {user_id}][SD LIVE] trade #{trade_row['id']} {trade_row['pair']} "
+                                   f"{kind} {oid}: state could not be verified - kept, no replacement")
 
             sl_id = existing_sl
             if not sl_id:
@@ -420,6 +488,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     trade_row['pair'], trade_row['side'], trade_row['amount'],
                     trade_row['stop_loss'])
                 sl_id = sl.get('id') if isinstance(sl, dict) else sl
+                if sl_id:
+                    placed_now.add(str(sl_id))
                 
             tp_id = existing_tp
             if not tp_id:
@@ -428,6 +498,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         trade_row['pair'], trade_row['side'], trade_row['amount'],
                         trade_row['take_profit'])
                     tp_id = tp.get('id') if isinstance(tp, dict) else tp
+                    if tp_id:
+                        placed_now.add(str(tp_id))
                 except Exception as e:
                     errors.append(f"{trade_row['pair']}: target failed — {e}")
                     
@@ -438,33 +510,78 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # Post-bracket verification using fetch_order_status (algo-aware).
             # The old code used fetch_open_orders which NEVER returns algo
             # orders, causing every SL verification to fail.
-            verified_sl = False
-            if sl_id:
-                v = exchange.fetch_order_status(sl_id, trade_row['pair'])
-                if v and isinstance(v, dict) and v.get('status') == 'open':
-                    verified_sl = True
+            sl_state = _bracket_status(sl_id, trade_row['pair']) if sl_id else 'missing'
+            tp_state = _bracket_status(tp_id, trade_row['pair']) if tp_id else 'missing'
 
-            verified_tp = False
-            if tp_id:
-                v = exchange.fetch_order_status(tp_id, trade_row['pair'])
-                if v and isinstance(v, dict) and v.get('status') == 'open':
-                    verified_tp = True
+            if sl_state == 'unknown':
+                # The exchange gave this stop an id, but reading it back
+                # failed: it is not proven missing, so do NOT flatten. The id
+                # is stored; step 1.5 re-checks it next cycle and only a
+                # definitive stale/closed/gone answer leads to re-placement.
+                logger.warning(f"[user {user_id}][SD LIVE] trade #{trade_row['id']} {trade_row['pair']} "
+                               f"SL {sl_id} placed but state could not be verified - not flattening, "
+                               f"re-checked next cycle")
+                errors.append(f"{trade_row['pair']}: SL {sl_id} unverified - re-checked next cycle")
+                return 'sl_unverified'
+            if sl_state != 'open':
+                raise Exception(f"Post-bracket verification failed: SL {sl_state} on exchange.")
+            if trade_row.get('take_profit') and tp_state != 'open':
+                if tp_state == 'unknown':
+                    # Stop verified; the target has an id but could not be
+                    # read back. Keep it - step 1.5 re-checks next cycle.
+                    logger.warning(f"[user {user_id}][SD LIVE] trade #{trade_row['id']} {trade_row['pair']} "
+                                   f"TP {tp_id} state could not be verified - kept, re-checked next cycle")
+                    errors.append(f"{trade_row['pair']}: TP {tp_id} unverified - re-checked next cycle")
+                    return 'tp_unverified'
+                # The stop is live and verified, so the position is protected;
+                # only the target is missing. Step 2 retries it every cycle.
+                logger.error(f"[user {user_id}][SD LIVE] {trade_row['pair']} "
+                             f"stop verified but TARGET missing - will retry")
+                errors.append(f"{trade_row['pair']}: TP missing (SL verified) - retrying next cycle")
+                return 'tp_failed'
 
-            if not verified_sl:
-                raise Exception("Post-bracket verification failed: SL not found or wrong size on exchange.")
-            if trade_row.get('take_profit') and not verified_tp:
-                raise Exception("Post-bracket verification failed: TP not found or wrong size on exchange.")
-                
             bracketed.append(trade_row['pair'])
             logger.info(f"[user {user_id}][SD LIVE] bracketed "
                         f"{trade_row['pair']} sl {trade_row['stop_loss']:.6g} "
                         f"tp {trade_row['take_profit']:.6g} (verified)")
-            return True
+            return 'ok'
         except Exception as e:
             logger.critical(f"[user {user_id}][SD LIVE] {trade_row['pair']} IS "
                             f"OPEN WITHOUT A STOP — bracket failed: {e}")
             errors.append(f"CRITICAL: {trade_row['pair']} STOP FAILED — {e}")
-            return False
+            return 'sl_failed'
+
+    def protect(trade_row):
+        """bracket(), and if the STOP could not be placed and verified, never
+        leave the position naked: flatten it with the existing reduceOnly
+        close_position() and raise SAFE_MODE.
+
+        If the flatten works, step 0 of the next cycle sees the position gone
+        and closes the row from the real fill (and cancels any half-bracket),
+        the same path as an exchange-side stop. If it fails, SAFE_MODE blocks
+        new entries while step 2 keeps retrying the stop every cycle, and the
+        SAFE alert tells the operator a position is exposed.
+        """
+        result = bracket(trade_row)
+        if result != 'sl_failed':
+            return result
+        pair = trade_row['pair']
+        closed = False
+        try:
+            closed = bool(exchange.close_position(pair, trade_row['side'],
+                                                  trade_row['amount']))
+        except Exception as e:
+            errors.append(f'CRITICAL: {pair} emergency close raised - {e}')
+        if closed:
+            logger.critical(f"[user {user_id}][SD LIVE] {pair} had no verified "
+                            f"stop - EMERGENCY CLOSED (reduceOnly)")
+            _flag_safe('UNPROTECTED_POSITION_FLATTENED')
+            flattened.add(trade_row['id'])
+        else:
+            logger.critical(f"[user {user_id}][SD LIVE] {pair} has no verified "
+                            f"stop AND the emergency close failed - EXPOSED")
+            _flag_safe('UNPROTECTED_POSITION_CLOSE_FAILED')
+        return result
 
     # ---- 0. positions that closed on the exchange ----
     # The bracket lives on Binance, so a stop or target fills without the bot
@@ -508,8 +625,12 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
             closed_row = db.close_trade(t.id, exit_px, gross - fees, reason, fees=fees)
             if notifier and closed_row:
+                # The protective order that fired is the closing order, so it
+                # is the id worth reporting; a close from anywhere else has none.
+                exit_oid = t.stop_order_id if reason == 'Stop Loss' else t.tp_order_id
                 notifier.notify_trade_close(closed_row, gross - fees, reason,
-                                            'LIVE', db=db, balance=equity)
+                                            'LIVE', db=db, balance=equity,
+                                            exchange=exchange, fee=fees, order_id=exit_oid)
             # Whichever half of the bracket did not fire is still resting and
             # would trigger against the NEXT position on this symbol.
             for oid in (t.stop_order_id, t.tp_order_id):
@@ -540,15 +661,24 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 candidates = []
                 ccxt_side = 'buy' if t.side == 'LONG' else 'sell'
                 
+                # The order went out through rules.format_amount/format_price,
+                # so the row (raw sizing output) and the resting order differ
+                # by rounding alone. Compare both in the exchange's own
+                # representation; a raw 1e-6 compare almost never matched and
+                # the row was then cancelled while the real order still rested.
+                want_amt = exchange.rules.format_amount(t.pair, t.amount)
+                want_px = exchange.rules.format_price(t.pair, t.entry_price)
+                same_side_limits = []
                 for o in open_orders:
                     if o.get('side') != ccxt_side: continue
-                    if o.get('type', '').lower() != 'limit': continue
-                    o_amt = float(o.get('amount') or 0)
-                    if abs(o_amt - t.amount) > 1e-6: continue
-                    o_price = float(o.get('price') or 0)
-                    if abs(o_price - t.entry_price) > 1e-6: continue
+                    if (o.get('type') or '').lower() != 'limit': continue
+                    same_side_limits.append(o.get('id'))
+                    o_amt = exchange.rules.format_amount(t.pair, float(o.get('amount') or 0))
+                    o_px = exchange.rules.format_price(t.pair, float(o.get('price') or 0))
+                    if not _same_level(o_amt, want_amt): continue
+                    if not _same_level(o_px, want_px): continue
                     candidates.append(o.get('id'))
-                    
+
                 if len(candidates) == 1:
                     adopted_id = candidates[0]
                 elif len(candidates) > 1:
@@ -561,14 +691,21 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     # Continue normal lifecycle
                 elif ambiguous:
                     logger.warning(f"[user {user_id}][SD LIVE] {t.pair} ambiguous multiple lost orders! SAFE MODE.")
-                    safe_mode_trigger = 'AMBIGUOUS_LOST_ORDER'
+                    _flag_safe('AMBIGUOUS_LOST_ORDER')
+                    continue
+                elif same_side_limits:
+                    # A resting limit on this pair and side that does not match
+                    # the row. It may be ours: never cancel the row on a guess.
+                    logger.warning(f"[user {user_id}][SD LIVE] {t.pair} unmatched resting "
+                                   f"limit(s) {same_side_limits} - keeping PENDING, SAFE MODE.")
+                    _flag_safe('AMBIGUOUS_LOST_ORDER')
                     continue
                 else:
                     # Not found. Check if it already filled to become a position.
                     has_position = t.pair in live_syms
                     if has_position:
                         logger.warning(f"[user {user_id}][SD LIVE] {t.pair} lost order became a position! SAFE MODE.")
-                        safe_mode_trigger = 'UNTRACKED_POSITION_FROM_LOST_ORDER'
+                        _flag_safe('UNTRACKED_POSITION_FROM_LOST_ORDER')
                         continue
                     else:
                         db.cancel_pending(t.id, 'Order never placed (Confirmed absent)')
@@ -578,14 +715,28 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 errors.append(f'{t.pair}: could not search exchange for lost order ΓÇö {e}')
                 continue
         status, amt, avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
-        
+        if status == 'unknown':
+            # The order could not be read (timeout, network, rate limit, auth,
+            # malformed reply ...), so its real state is unknown. Settle
+            # nothing: the row stays PENDING - which also keeps the pair busy,
+            # so no replacement entry is placed - and the lookup is retried
+            # next cycle.
+            logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} order {t.entry_order_id}: "
+                           f"order state could not be verified - settlement skipped this cycle, row stays PENDING")
+            errors.append(f'{t.pair}: order {t.entry_order_id} state unverified - settlement skipped')
+            continue
+
         is_partial_lock = False
         if status == 'open' and amt > 0:
             logger.info(f"[{t.pair}] Partial entry {amt}/{t.amount} detected; remainder cancelled; protecting {amt}.")
             if exchange.cancel_entry_order(t.pair, t.entry_order_id):
                 status, amt, avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
-                if status == 'open':
-                    logger.warning(f"[{t.pair}] Order still open after cancel. Deferring promotion.")
+                if status != 'closed':
+                    # 'open' (cancel not effective yet), 'unknown' (could not
+                    # verify) or 'gone': a fill exists behind this row, so it
+                    # must never fall through to cancel_pending. Retry next cycle.
+                    logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} order {t.entry_order_id}: "
+                                   f"remainder cancel sent but order state is '{status}' - deferring promotion, row stays PENDING")
                     continue
                 is_partial_lock = True
             else:
@@ -602,19 +753,21 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 else:
                     logger.info(f"[user {user_id}][SD LIVE] {t.pair} FILLED "
                                 f"{amt} @ {avg or t.entry_price}")
-                bracket(row)
+                guard = protect(row)
                 # The fill is the moment a position exists ΓÇö the resting order
                 # that preceded it was only an intention, so this is the card
                 # that matters, and it goes out after `bracket` so it can carry
                 # the stop and target the position is actually protected by.
                 if notifier:
-                    notifier.notify_trade_open(row, 'LIVE', db=db, balance=equity)
+                    notifier.notify_trade_open(row, 'LIVE', db=db, balance=equity,
+                                               exchange=exchange, leverage=_lev(t.pair),
+                                               order_id=t.entry_order_id, protection=guard)
         elif status == 'gone':
             db.cancel_pending(t.id, 'Order no longer on the exchange')
             dropped.append(t.pair)
-        else:
-            # Still resting: drop it if its TTL has expired, or if its zone has
-            # gone or price left it far behind, otherwise leave it to wait.
+        elif status == 'open':
+            # Still resting: drop it if its zone has gone or price left it far
+            # behind, otherwise leave it to wait.
             
             # 1. TTL Check
             ttl_hours = getattr(exchange, 'config', {}).get('risk', {}).get('max_resting_hours', 0)
@@ -632,14 +785,33 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         should_cancel = not sd.zones_for(m['df'])
 
                     if should_cancel:
-                        exchange.cancel_entry_order(t.pair, t.entry_order_id)
-                        cancel_reason = 'TTL Expired' if is_expired else 'Zone no longer valid'
-                        db.cancel_pending(t.id, cancel_reason)
-                        dropped.append(t.pair)
+                        # CANCELLED only once the exchange confirms the order
+                        # is gone with nothing filled. A failed or uncertain
+                        # cancel, or a fill that slipped in first, keeps the
+                        # row PENDING: the pair stays busy (no replacement
+                        # entry) and the next cycle settles it.
+                        if not exchange.cancel_entry_order(t.pair, t.entry_order_id):
+                            logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} order {t.entry_order_id}: "
+                                           f"zone gone but cancel FAILED - row stays PENDING, retry next cycle")
+                            errors.append(f'{t.pair}: zone-drop cancel failed - kept PENDING')
+                        else:
+                            c_status, _c_amt, _c_avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
+                            if c_status == 'gone':
+                                cancel_reason = 'TTL Expired' if is_expired else 'Zone no longer valid'
+                                db.cancel_pending(t.id, cancel_reason)
+                                dropped.append(t.pair)
+                            else:
+                                logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} order {t.entry_order_id}: "
+                                               f"cancel sent but order state is '{c_status}' (not confirmed cancelled "
+                                               f"with nothing filled) - row stays PENDING, settled next cycle")
+                                errors.append(f'{t.pair}: zone-drop cancel unconfirmed ({c_status}) - kept PENDING')
                 except Exception as e:
-                    errors.append(f'{t.pair}: resting order recheck failed - {e}')
-
-    safe_mode_trigger = None
+                    errors.append(f'{t.pair}: zone recheck failed ΓÇö {e}')
+        else:
+            # 'closed' with nothing filled, or any other unexpected state:
+            # never guess. The row stays PENDING and is looked at next cycle.
+            logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} order {t.entry_order_id}: "
+                           f"unexpected order state '{status}' (filled {amt}) - row stays PENDING")
 
     # ---- 1.5. reconcile active positions & brackets ----
     open_rows = [t for t in db.get_open_trades(user_id=user_id)
@@ -655,7 +827,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             if abs(exch_amt - t.amount) > 1e-6:
                 if exch_amt > t.amount:
                     logger.warning(f"[user {user_id}][SD LIVE] {t.pair} DANGER: Exchange amount {exch_amt} > DB {t.amount}. Triggering SAFE MODE.")
-                    safe_mode_trigger = 'ORPHAN_POSITION_SIZE_INCREASE'
+                    _flag_safe('ORPHAN_POSITION_SIZE_INCREASE')
                 else:
                     logger.info(f"[user {user_id}][SD LIVE] {t.pair} Size mismatch (DB {t.amount}, EXCH {exch_amt}). Realigning downward.")
                     db.update_open_amount(t.id, exch_amt)
@@ -675,28 +847,55 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     # algo orders. The old fetch_entry_order always returned
                     # 'gone' for algo order IDs, causing an infinite
                     # delete-and-recreate loop.
-                    b_info = exchange.fetch_order_status(b_id, t.pair)
-                    b_st = (b_info or {}).get('status', '') if isinstance(b_info, dict) else ''
-                    # 'stale' = cancelled/expired/failed; None = exchange
-                    # doesn't know the id at all; 'closed' = filled.
-                    # Only 'open' means the order is still protecting us.
-                    if b_st in ('stale', 'closed', '') or b_info is None:
+                    b_st = _bracket_status(b_id, t.pair)
+                    # Only a DEFINITIVE answer clears the id: 'stale' =
+                    # cancelled/expired/rejected, 'closed' = fired, 'gone' =
+                    # unknown to the exchange. Step 2 then re-places it.
+                    # 'unknown' (read failed / unparseable) keeps the id:
+                    # re-placing a stop that may still be live duplicates it.
+                    if b_st in ('stale', 'closed', 'gone'):
                         db.clear_bracket_ids(t.id, clear_sl=(b_type=='SL'), clear_tp=(b_type=='TP'))
                         if b_type == 'SL': t.stop_order_id = None
                         if b_type == 'TP': t.tp_order_id = None
+                    elif b_st == 'unknown':
+                        logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} {b_type} {b_id}: "
+                                       f"state could not be verified - id kept, no replacement, re-checked next cycle")
+                        errors.append(f'{t.pair}: {b_type} {b_id} unverified - kept')
 
     # ---- 2. any open position missing its stop ----
     open_rows = [t for t in db.get_open_trades(user_id=user_id)
                  if getattr(t, 'strategy', None) == strategy_name
                  and not getattr(t, 'is_paper', False)]
+    # A missing target is retried too: bracket() keeps a live stop and only
+    # re-places what is gone, so a TP-only failure is no longer permanent.
     for t in open_rows:
-        if not t.stop_order_id and t.stop_loss:
-            bracket({'id': t.id, 'pair': t.pair, 'side': t.side,
+        if t.id in flattened:
+            logger.info(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} was emergency-flattened "
+                        f"this cycle - no protection retry; step 0 settles it next cycle")
+            continue
+        if (not t.stop_order_id and t.stop_loss) or (t.take_profit and not t.tp_order_id):
+            protect({'id': t.id, 'pair': t.pair, 'side': t.side,
                      'amount': t.amount, 'stop_loss': t.stop_loss,
-                     'take_profit': t.take_profit})
+                     'take_profit': t.take_profit,
+                     'stop_order_id': t.stop_order_id,
+                     'tp_order_id': t.tp_order_id})
 
     # ---- 3/4. new orders ----
-    if not can_enter:
+    if not can_enter or safe_mode_trigger:
+        return {'placed': [], 'filled': filled_now, 'bracketed': bracketed,
+                'dropped': dropped, 'reconciled': reconciled, 'errors': errors,
+                'safe_mode_trigger': safe_mode_trigger}
+
+    # ---- V3.3.6 DRY_RUN guard ----
+    # When the exchange is in dry-run mode, reconciliation and health checks
+    # above still execute (read-only), but we must NOT proceed into candidate
+    # evaluation / order placement.  Doing so would create is_paper=0 PENDING
+    # rows with entry_order_id='dryrun' that are immediately CANCELLED on the
+    # next cycle — polluting trades, signal_events, and shadow_signals with
+    # synthetic records indistinguishable from real ones.
+    if getattr(exchange, 'dry_run', False):
+        logger.info(f"[user {user_id}][SD LIVE] LIVE execution skipped: "
+                    f"exchange dry_run=True")
         return {'placed': [], 'filled': filled_now, 'bracketed': bracketed,
                 'dropped': dropped, 'reconciled': reconciled, 'errors': errors,
                 'safe_mode_trigger': safe_mode_trigger}
@@ -704,29 +903,12 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     import time
     import hashlib
     from datetime import datetime, timezone
-    _start_eval = time.time()
-
-    all_candidates = []
-    for pair, m in market.items():
-        try:
-            sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'))
-            if sig:
-                all_candidates.append((pair, sig))
-        except Exception as e:
-            errors.append(f'{pair}: entry check failed \u2014 {e}')
-            continue
-
-    _end_eval = time.time()
-    logger.info(f"[user {user_id}] V3.3.4 Phase B Check Entry Time: {(_end_eval - _start_eval)*1000:.2f}ms")
 
     still_pending = [t for t in
                      db.get_pending_trades(user_id=user_id, strategy=strategy_name)]
     busy = {t.pair for t in open_rows} | {t.pair for t in still_pending}
     room = max_open - len(busy)
 
-    available_candidates = []
-    _start_shadows = time.time()
-    
     def _create_shadow(pair, sig, reason, rank=None, total_count=None, rr_floor=None):
         try:
             now = datetime.now(timezone.utc)
@@ -760,6 +942,9 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         except Exception as e:
             logger.error(f"Shadow generation failed for {pair}: {e}")
 
+    # ---- Single check_entry pass (V3.3.5 fix: was called twice, second
+    #      always returned None due to _last_bar dedup) ----
+    _start_eval = time.time()
     all_candidates = []
     for pair, m in market.items():
         try:
@@ -791,7 +976,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             all_candidates.append((pair, sig))
 
     _end_eval = time.time()
-    logger.info(f"[user {user_id}] V3.3.4 Phase B Check Entry Time: {(_end_eval - _start_eval)*1000:.2f}ms")
+    logger.info(f"[user {user_id}] V3.3.5 Phase B Check Entry Time: {(_end_eval - _start_eval)*1000:.2f}ms")
+    logger.info(f"[user {user_id}] V3.3.5 raw candidates: {len(all_candidates)}")
 
     available_candidates = []
     _start_shadows = time.time()
@@ -816,12 +1002,116 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             _create_shadow(pair, sig, 'RR_RANKING', rank=rank, total_count=len(available_candidates), rr_floor=ranking_cutoff_rr)
             
     _end_shadows = time.time()
-    logger.info(f"[user {user_id}] V3.3.4 Phase B Shadow Write Time: {(_end_shadows - _start_shadows)*1000:.2f}ms")
+    logger.info(f"[user {user_id}] V3.3.5 Phase B Shadow Write Time: {(_end_shadows - _start_shadows)*1000:.2f}ms")
+
+    # ---- live margin budget (account level, read once per call) ----
+    # Sizing is unchanged; this only decides whether an entry may be SENT.
+    # The figures come from Binance itself, so margin used by anything else
+    # on the account (another strategy, a manual trade) counts too. If they
+    # cannot be read, no entry is sent this cycle (fail closed); management
+    # and protection above have already run.
+    budget = {}
+
+    def _margin_budget():
+        if not budget:
+            try:
+                snap = exchange.get_margin_snapshot()
+                w = snap['wallet']
+                used = snap['position_margin'] + snap['order_margin']
+                budget.update({
+                    'ok': True,
+                    'cap_left': w * max_margin_utilization_pct / 100.0 - used,
+                    'spendable': snap['available'] - w * margin_reserve_pct / 100.0,
+                    'per_trade': w * max_margin_per_trade_pct / 100.0,
+                })
+                logger.info(f"[user {user_id}][SD LIVE] margin budget: wallet ${w:.2f}, used ${used:.2f}, "
+                            f"cap left ${budget['cap_left']:.2f}, spendable ${budget['spendable']:.2f}, "
+                            f"per-trade max ${budget['per_trade']:.2f}")
+            except Exception as e:
+                budget.update({'ok': False, 'error': f'{type(e).__name__}: {str(e)[:150]}'})
+                logger.warning(f"[user {user_id}][SD LIVE] margin snapshot unavailable - "
+                               f"no new entries this cycle: {budget['error']}")
+        return budget
+
+    def _settle_fresh_entry(trade_id, pair, entry_price, order_id):
+        """An entry priced through the market fills the moment it is placed.
+        Settle it now - the same promote + protect as step 1 - instead of
+        leaving the position without a stop until the next cycle. Anything
+        not definitively filled (resting, unknown, gone) is left PENDING for
+        step 1 of the next cycle, exactly as before."""
+        status, amt, avg = exchange.fetch_entry_order(pair, order_id)
+        partial = False
+        if status == 'open' and amt > 0:
+            if not exchange.cancel_entry_order(pair, order_id):
+                logger.warning(f"[user {user_id}][SD LIVE] {pair} partially filled on placement; remainder "
+                               f"cancel failed - left PENDING, settled next cycle")
+                return
+            status, amt, avg = exchange.fetch_entry_order(pair, order_id)
+            if status != 'closed':
+                logger.warning(f"[user {user_id}][SD LIVE] {pair} partial fill on placement, order state "
+                               f"'{status}' after remainder cancel - left PENDING, settled next cycle")
+                return
+            partial = True
+        if status != 'closed' or amt <= 0:
+            return
+        row = db.promote_pending(trade_id, avg or entry_price, amt)
+        if not row:
+            errors.append(f'{pair}: filled on placement but could not be promoted - settled next cycle')
+            return
+        filled_now.append(pair)
+        if pair in placed:
+            placed.remove(pair)            # a position now, not a resting order
+        if row.get('zone_key'):
+            sd.record_fill(row['zone_key'])
+        logger.info(f"[user {user_id}][SD LIVE] {pair} {'PARTIALLY ' if partial else ''}FILLED ON PLACEMENT "
+                    f"{amt} @ {avg or entry_price} - protecting in the same cycle")
+        guard = protect(row)
+        if notifier:
+            notifier.notify_trade_open(row, 'LIVE', db=db, balance=equity,
+                                       exchange=exchange, leverage=_lev(pair),
+                                       order_id=order_id, protection=guard)
 
     for pair, sig in executable_candidates:
+        if safe_mode_trigger:
+            # An instant fill above raised SAFE (e.g. its stop could not be
+            # placed): send nothing more this cycle.
+            logger.warning(f"[user {user_id}][SD LIVE] SAFE requested during entries - "
+                           f"remaining candidates not placed this cycle")
+            break
+        # V3.3.5: Log live signal events (parity with run_paper telemetry)
+        sig_evt = None
+        try:
+            source_candle = None
+            m = market.get(pair)
+            if m and 'df' in m and 'timestamp' in m['df'].columns:
+                source_candle = str(m['df'].iloc[-1]['timestamp'])
+
+            sig_evt = db.log_signal_event({
+                'user_id': user_id, 'symbol': pair, 'side': sig['side'],
+                'strategy': strategy_name, 'timeframe': '1h',
+                'entry_price': sig['entry_price'],
+                'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
+                'rvol': sig.get('rvol'), 'volume_24h': sig.get('volume_24h'),
+                'volume_rank': sig.get('volume_rank'),
+                'pair_universe_size': sig.get('pair_universe_size'),
+                'zone_low': sig.get('zone_low'), 'zone_high': sig.get('zone_high'),
+                'zone_info': sig.get('zone'),
+                'signal_score': sig.get('signal_score'),
+                'market_regime': sig.get('market_regime'),
+                'signal_status': 'DETECTED',
+                'source_candle_time': source_candle,
+            })
+        except Exception as e:
+            logger.warning(f"[user {user_id}][SD LIVE] {pair} signal event logging failed (continuing): {e}")
+
         risk_unit = abs(sig['entry_price'] - sig['stop_loss'])
         if risk_unit <= 0:
             _create_shadow(pair, sig, 'RISK_REJECTED')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='ZERO_RISK')
+            except Exception:
+                pass
             continue
         amount = (equity * sd.risk_percent / 100.0) / risk_unit
         notional = amount * sig['entry_price']
@@ -829,14 +1119,53 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             _create_shadow(pair, sig, 'MIN_NOTIONAL')
             errors.append(f'{pair}: ${notional:.2f} is under the '
                           f'${min_notional:.2f} exchange minimum')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason=f'MIN_NOTIONAL ({min_notional})')
+            except Exception:
+                pass
+            continue
+        # ---- margin protection: before any exchange side effect ----
+        b = _margin_budget()
+        margin_needed = None
+        if not b.get('ok'):
+            margin_reason = 'MARGIN_SNAPSHOT_UNAVAILABLE'
+        else:
+            try:
+                leverage = max(float(exchange._calculate_dynamic_leverage(None)), 1.0)
+            except Exception:
+                leverage = 1.0                 # unknown -> assume the strictest
+            margin_needed = notional / leverage * (1 + 2 * TAKER_FEE)
+            if margin_needed > b['per_trade']:
+                margin_reason = 'MARGIN_PER_TRADE_CAP'
+            elif margin_needed > b['cap_left']:
+                margin_reason = 'MARGIN_CAP'
+            elif margin_needed > b['spendable']:
+                margin_reason = 'INSUFFICIENT_AVAILABLE_MARGIN'
+            else:
+                margin_reason = None
+        if margin_reason:
+            _create_shadow(pair, sig, margin_reason)
+            need = f' (needs ${margin_needed:.2f})' if margin_needed is not None else ''
+            errors.append(f'{pair}: {margin_reason}{need} - not placed')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason=f'{margin_reason}{need}')
+            except Exception:
+                pass
             continue
         if not exchange.setup_futures_symbol(pair, None):
             errors.append(f'{pair}: leverage setup failed')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='LEVERAGE_SETUP_FAILED')
+            except Exception:
+                pass
             continue
 
         # Row BEFORE order. If the order lands and the process dies before
         # the id is saved, step 1 next cycle finds a pending row with no id
-        # and cancels it ΓÇö a stale row, not a naked position.
+        # and cancels it — a stale row, not a naked position.
         row = db.create_pending({
             'user_id': user_id, 'pair': pair, 'side': sig['side'],
             'amount': amount, 'entry_price': sig['entry_price'],
@@ -852,6 +1181,11 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         })
         if not row:
             errors.append(f'{pair}: could not record the pending order')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='DB_CREATE_PENDING_FAILED')
+            except Exception:
+                pass
             continue
 
         order = exchange.place_limit_entry(pair, sig['side'], amount,
@@ -862,19 +1196,41 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 errors.append(f'{pair}: limit order rejected')
             else:
                 errors.append(f"{pair}: limit order placement status unknown (left PENDING for recovery)")
+                b['cap_left'] -= margin_needed           # it may exist: count it
+                b['spendable'] -= margin_needed
                 # V3.2.4: Do NOT cancel pending! Let Fetch & Adopt handle it on the next cycle!
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason=f"EXCHANGE_REJECTED: {order.get('message', order.get('error', ''))}")
+            except Exception:
+                pass
             continue
         elif not order:
             db.cancel_pending(row['id'], 'Exchange rejected the order')
             errors.append(f'{pair}: limit order returned None')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='ORDER_RETURNED_NONE')
+            except Exception:
+                pass
             continue
 
         db.set_entry_order_id(row['id'], order.get('id'))
         placed.append(pair)
+        b['cap_left'] -= margin_needed
+        b['spendable'] -= margin_needed
+        # Signal accepted — order placed successfully
+        try:
+            if sig_evt:
+                db.update_signal_event(sig_evt['id'], 'ACCEPTED', trade_id=row.get('id'))
+        except Exception:
+            pass
         logger.info(f"[user {user_id}][SD LIVE] resting {sig['side']} "
                     f"{pair} {amount:.6g} @ {sig['entry_price']:.6g} "
                     f"(${notional:.2f}) sl {sig['stop_loss']:.6g} "
-                    f"tp {sig['take_profit']:.6g} ΓÇö {sig['zone']}")
+                    f"tp {sig['take_profit']:.6g} — {sig['zone']}")
+
+        _settle_fresh_entry(row['id'], pair, sig['entry_price'], order.get('id'))
 
     if errors:
         logger.warning(f"[user {user_id}][SD LIVE] problems: {errors}")
@@ -1012,6 +1368,24 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                         sig['zone_high'] = float(max(float(nums[-2]), float(nums[-1])))
             except Exception as e:
                 logger.warning(f"[user {user_id}][SD] {pair} metadata enrichment failed (signal preserved): {e}")
+                
+            # Deduplication
+            source_candle = m['df'].iloc[-1]['timestamp'] if 'df' in m and 'timestamp' in m['df'].columns else None
+            # ensure string for DB consistency if not None
+            if source_candle:
+                source_candle = str(source_candle)
+            if source_candle and db.has_signal_for_candle(user_id, pair, strategy_name, sig['side'], source_candle):
+                continue
+            sig['source_candle_time'] = source_candle
+
+            # Quality Gate (SHADOW MODE)
+            try:
+                from core.quality_gate import evaluate_signal_quality
+                q = evaluate_signal_quality(sig, m, strategy_name, user_id)
+                sig.update(q)
+            except Exception as e:
+                logger.error(f"[user {user_id}][SD] Quality gate eval failed for {pair}: {e}")
+
             candidates.append((pair, sig))
     candidates.sort(key=lambda c: c[1]['reward'] / c[1]['risk'], reverse=True)
 
@@ -1034,6 +1408,10 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 'signal_score': sig.get('signal_score'),
                 'market_regime': sig.get('market_regime'),
                 'signal_status': 'DETECTED',
+                'source_candle_time': sig.get('source_candle_time'),
+                'shadow_quality_score': sig.get('shadow_quality_score'),
+                'shadow_quality_status': sig.get('shadow_quality_status'),
+                'shadow_reject_reason': sig.get('shadow_reject_reason')
             })
         except Exception as e:
             logger.warning(f"[user {user_id}][SD] {pair} signal event logging failed (continuing): {e}")
