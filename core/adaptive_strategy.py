@@ -143,6 +143,13 @@ class _Frame:
 class AdaptiveStrategy(SupplyDemandPro):
     """Regime + liquidity + structure strategy using the existing execution API."""
 
+    # A live resting entry of this strategy is cancelled by the engine's TTL
+    # and by nothing else (see the module docstring). Its entries are levels -
+    # a breakout level, a moving average - not zones, so the engine's
+    # zone-still-valid check does not apply to them.
+    resting_orders_ttl_only = True
+    default_resting_hours = DEFAULT_RESTING_HOURS
+
     def __init__(self, config):
         super().__init__(config)
         config = config or {}

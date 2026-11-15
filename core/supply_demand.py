@@ -996,7 +996,17 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # behind, otherwise leave it to wait.
             
             # 1. TTL Check
-            ttl_hours = getattr(exchange, 'config', {}).get('risk', {}).get('max_resting_hours', 0)
+            ttl_hours = float(getattr(exchange, 'config', {}).get('risk', {}).get('max_resting_hours', 0) or 0)
+            # A strategy whose entries are levels, not zones (Adaptive: a
+            # breakout level, a moving average) lives by the TTL alone. The
+            # zone check below asks for a zone of the order's side around its
+            # price, which such an entry almost never has - on a replay 65 of
+            # 70 Adaptive orders were cancelled the cycle after they were
+            # placed. With no TTL configured the strategy's own default is
+            # used, so such an order still cannot rest for ever.
+            ttl_only = getattr(sd, 'resting_orders_ttl_only', False) is True
+            if ttl_only and ttl_hours <= 0:
+                ttl_hours = float(getattr(sd, 'default_resting_hours', 0) or 0)
             is_expired = False
             if ttl_hours > 0 and t.entry_time:
                 now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -1007,7 +1017,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             if m is not None or is_expired:
                 try:
                     should_cancel = is_expired
-                    if not should_cancel and m is not None:
+                    if not should_cancel and m is not None and not ttl_only:
                         # The order's OWN zone must still be there: a zone of its
                         # side that still holds its entry price. Another zone on
                         # the pair says nothing about this order.

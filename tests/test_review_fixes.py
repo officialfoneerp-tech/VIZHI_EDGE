@@ -190,3 +190,63 @@ def test_stale_frame_is_served_only_within_one_bar(monkeypatch):
     assert h.fetch_ohlcv_cached('BTC/USDT', '1h', max_age_s=55) == 'frame'
     now[0] += 3600                                        # more than a bar old: not the market any more
     assert h.fetch_ohlcv_cached('BTC/USDT', '1h', max_age_s=55) is None
+
+
+# ------------------------------- 7. Adaptive resting orders live by the TTL
+def _resting_cycle(age_hours, ttl_only, ttl_hours=24):
+    """One entry rests, its zone is gone, and the settle cycle looks at it."""
+    from datetime import datetime, timedelta, timezone
+    from test_live_entry_safety import FakeDB as LDB, FakeExchange as LEx, market, run, signal, strategy
+
+    ex, db = LEx(), LDB()
+    ex.config = {'risk': {'max_resting_hours': ttl_hours}}
+    run(ex, db, {'AAA/USDT': signal(1.0, 0.975)})
+    row = next(iter(db.rows.values()))
+    assert row.status == 'PENDING'
+    row.entry_time = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=age_hours)
+    ex.entries[row.entry_order_id] = [('open', 0.0, None)]
+
+    def cancel(pair, order_id):
+        ex.cancels.append(order_id)
+        ex.entries.pop(order_id, None)
+        return True
+    ex.cancel_entry_order = cancel
+
+    sd = strategy({}, zones=False)                       # no zone holds the order's price
+    if ttl_only:
+        sd.resting_orders_ttl_only = True
+        sd.default_resting_hours = 24.0
+    sd_mod.run_live(sd, 1, db, market(['AAA/USDT']), ex, 16.79, max_open=10,
+                    can_enter=False, strategy_name='supply_demand')
+    return row, ex
+
+
+def test_zone_strategies_still_cancel_an_order_whose_zone_is_gone():
+    row, ex = _resting_cycle(age_hours=1, ttl_only=False)
+    assert row.status == 'CANCELLED' and ex.cancels
+
+
+def test_a_ttl_only_strategy_keeps_its_order_when_no_zone_holds_it():
+    row, ex = _resting_cycle(age_hours=1, ttl_only=True)
+    assert row.status == 'PENDING' and ex.cancels == []
+
+
+def test_a_ttl_only_order_is_still_cancelled_by_the_ttl():
+    row, ex = _resting_cycle(age_hours=25, ttl_only=True)
+    assert row.status == 'CANCELLED' and ex.cancels
+
+
+def test_a_ttl_only_order_expires_by_the_strategy_default_when_no_ttl_is_configured():
+    row, ex = _resting_cycle(age_hours=25, ttl_only=True, ttl_hours=0)
+    assert row.status == 'CANCELLED' and ex.cancels
+
+
+def test_adaptive_is_the_only_ttl_only_strategy():
+    from core.adaptive_strategy import AdaptiveStrategy
+    from core.supply_demand import SupplyDemand
+    from core.supply_demand_pro import SupplyDemandPro
+    from core.supply_demand_v2 import SupplyDemandV2
+    assert AdaptiveStrategy.resting_orders_ttl_only is True
+    assert AdaptiveStrategy.default_resting_hours == 24.0
+    for cls in (SupplyDemand, SupplyDemandV2, SupplyDemandPro):
+        assert getattr(cls, 'resting_orders_ttl_only', False) is False
