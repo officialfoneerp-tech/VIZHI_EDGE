@@ -88,6 +88,11 @@ def _fill_bar_ran_stop(t, df, timeframe_s):
         et = getattr(t, 'entry_time', None)
         if df is None or et is None or not t.stop_loss or not len(df):
             return False
+        # The stop the position was opened with. Once manage_paper() has moved
+        # the stop to break-even it sits AT the entry, which the fill bar
+        # traded through by definition - judged against that, every protected
+        # winner was closed at its entry as a 'Stop Loss'.
+        stop = float(getattr(t, 'original_stop_loss', None) or t.stop_loss)
         if et.tzinfo:
             et = et.replace(tzinfo=None)
         step = timedelta(seconds=timeframe_s)
@@ -100,8 +105,8 @@ def _fill_bar_ran_stop(t, df, timeframe_s):
             if et >= bar_close + step:
                 return False
             if t.side == 'LONG':
-                return float(df['low'].iloc[j]) <= float(t.stop_loss)
-            return float(df['high'].iloc[j]) >= float(t.stop_loss)
+                return float(df['low'].iloc[j]) <= stop
+            return float(df['high'].iloc[j]) >= stop
         return False
     except Exception:
         return False

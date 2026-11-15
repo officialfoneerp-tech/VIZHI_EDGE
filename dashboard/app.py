@@ -2861,6 +2861,33 @@ def my_close_all():
             return jsonify({'success': False, 'error': 'No exchange connected.'}), 400
         closed = 0
         failed = 0
+        cancelled = 0
+        # Resting entry orders first. Left on the exchange, one could fill
+        # minutes after this reply said everything was closed and the bot was
+        # stopped - a new real-money position on an account its owner had
+        # just emptied. A row is marked CANCELLED only once the exchange
+        # confirms the order is gone with nothing filled; anything else stays
+        # PENDING for the engine, which still protects a fill.
+        for pending in db_instance.get_pending_trades(user_id=uid):
+            if getattr(pending, 'is_paper', False):
+                continue
+            try:
+                oid = getattr(pending, 'entry_order_id', None)
+                if not oid:
+                    failed += 1          # placement state unknown: the engine's recovery owns it
+                    continue
+                ex.cancel_entry_order(pending.pair, oid)
+                status = ex.fetch_entry_order(pending.pair, oid)[0]
+                if status == 'gone':
+                    db_instance.cancel_pending(pending.id, 'Manual Emergency Close')
+                    cancelled += 1
+                else:
+                    failed += 1
+                    logger.warning(f"[user {uid}] emergency close: resting order of #{pending.id} "
+                                   f"{pending.pair} is '{status}', not confirmed cancelled - left PENDING")
+            except Exception as e:
+                failed += 1
+                logger.error(f"[user {uid}] emergency cancel failed on #{pending.id}: {e}")
         for trade in db_instance.get_open_trades(user_id=uid):
             try:
                 ticker = ex.fetch_ticker(trade.pair)
@@ -2891,9 +2918,10 @@ def my_close_all():
                 failed += 1
                 logger.error(f"[user {uid}] emergency close failed on #{trade.id}: {e}")
         db_instance.update_user_settings(uid, bot_enabled=False)
-        db_instance.log_action(uid, 'my_close_all', f'closed={closed} failed={failed}',
-                               _client_ip())
-        return jsonify({'success': True, 'closed_count': closed, 'failed_count': failed})
+        db_instance.log_action(uid, 'my_close_all',
+                               f'closed={closed} cancelled={cancelled} failed={failed}', _client_ip())
+        return jsonify({'success': True, 'closed_count': closed, 'failed_count': failed,
+                        'cancelled_orders': cancelled})
     except Exception as e:
         return jsonify({'success': False,
                         'error': public_error(e, context='emergency close-all', uid=uid)}), 500

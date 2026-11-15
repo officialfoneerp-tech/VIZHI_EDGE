@@ -1358,13 +1358,25 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         if pair in busy:
             _create_shadow(pair, sig, 'BUSY_PAIR')
             continue
-        if same_side_cap > 0 and side_counts.get((sig.get('side') or '').upper(), 0) >= same_side_cap:
-            _create_shadow(pair, sig, 'SAME_SIDE_CAP')
-            continue
         available_candidates.append((pair, sig))
 
     available_candidates.sort(key=lambda c: c[1]['reward'] / max(c[1]['risk'], 1e-9), reverse=True)
-    
+
+    # The same-side cap is applied in rank order and counts what this cycle
+    # itself accepts: checked only against the book as it stood before the
+    # cycle, three same-side signals on one bar all passed a cap of three.
+    if same_side_cap > 0:
+        kept = []
+        for pair, sig in available_candidates:
+            side = (sig.get('side') or '').upper()
+            if side_counts.get(side, 0) >= same_side_cap:
+                _create_shadow(pair, sig, 'SAME_SIDE_CAP')
+                continue
+            if len(kept) < room and side in side_counts:
+                side_counts[side] += 1
+            kept.append((pair, sig))
+        available_candidates = kept
+
     executable_candidates = available_candidates[:room] if room > 0 else []
     rejected_candidates = available_candidates[room:] if room > 0 else available_candidates
     
@@ -1751,7 +1763,10 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
 
             hi = float(df['high'].iloc[j])
             lo = float(df['low'].iloc[j])
-            best_fav = max(best_fav, hi) if best_fav is not None else hi if t.side == 'LONG' else                 (min(best_fav, lo) if best_fav is not None else lo)
+            if t.side == 'LONG':
+                best_fav = hi if best_fav is None else max(best_fav, hi)
+            else:
+                best_fav = lo if best_fav is None else min(best_fav, lo)
             examined = True
             if t.side == 'LONG':
                 if t.stop_loss and lo <= t.stop_loss:

@@ -16,6 +16,7 @@ def _runtime(error):
     rt.user_id, rt.credentialless = 1, False
     rt.startup_preflight_complete, rt.startup_transient_failures = False, 0
     rt.health_status = 'READY'
+    rt.paper = False          # a real-money runtime: the startup check applies
     rt.safe_calls = []
     rt._trigger_safe_mode = lambda reason, msg, notifier, db: rt.safe_calls.append(reason)
 

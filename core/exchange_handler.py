@@ -229,21 +229,43 @@ class ExchangeHandler:
             logger.error(f"Error fetching OHLCV for {symbol}: {e}")
             return None
 
+    @staticmethod
+    def _timeframe_seconds(timeframe):
+        """'1h' -> 3600. None for a timeframe this cannot read."""
+        try:
+            unit = {'m': 60, 'h': 3600, 'd': 86400, 'w': 604800}[str(timeframe)[-1]]
+            return int(str(timeframe)[:-1]) * unit
+        except (KeyError, ValueError, IndexError):
+            return None
+
     def fetch_ohlcv_cached(self, symbol, timeframe, limit=200, max_age_s=900):
         """Higher-timeframe candles change slowly — cache them so the 1h trend
-        filter doesn't cost 50 extra API calls every 60s cycle."""
+        filter doesn't cost 50 extra API calls every 60s cycle.
+
+        Two limits on the cache, both about a candle CLOSING:
+          - a frame cached before the timeframe's latest bar boundary is
+            refetched even inside max_age_s. A 1h bar closing at 04:00 was
+            otherwise judged against a 4h frame cached at 03:50, which does
+            not hold the 4h bar that closed at the same moment;
+          - when the refetch fails the old frame is still served ("stale
+            beats nothing"), but only while it is less than one bar old.
+            Older than that it is missing a closed candle, and prices, stops
+            and zones read from it are not the market's any more.
+        """
         key = (symbol, timeframe)
         now = time.time()
+        tf_s = self._timeframe_seconds(timeframe)
         with self._ohlcv_lock:
             cached = self._ohlcv_cache.get(key)
             if cached and (now - cached[0]) < max_age_s:
-                return cached[1]
+                if not tf_s or int(cached[0] // tf_s) == int(now // tf_s):
+                    return cached[1]
         df = self.fetch_ohlcv(symbol, timeframe, limit=limit)
         with self._ohlcv_lock:
             if df is not None:
                 self._ohlcv_cache[key] = (now, df)
-            elif cached:
-                return cached[1]   # stale beats nothing
+            elif cached and (now - cached[0]) < (tf_s or max_age_s):
+                return cached[1]   # stale beats nothing, within one bar
         return df
 
     def fetch_positions_cached(self, max_age_s=30):

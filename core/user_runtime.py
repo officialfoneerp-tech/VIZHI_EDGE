@@ -300,7 +300,11 @@ class UserRuntime:
         return False
 
     def reconcile_startup(self, db, notifier=None):
-        if self.credentialless:
+        # Paper places nothing on the exchange, so what the real account holds
+        # is not its business - the same rule reconcile_cycle() follows. A
+        # paper account with a key connected was latched SAFE for a manual
+        # position it had nothing to do with.
+        if self.paper or self.credentialless:
             self.startup_preflight_complete = True
             return
 
