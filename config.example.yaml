@@ -79,6 +79,19 @@ strategy:
   use_htf_filter: true
   volume_ma_period: 20
   volume_multiplier: 1.2
+# Adaptive (Pro). Only the market filter is set here; everything else keeps
+# the strategy's own defaults. The filter takes an Adaptive setup only while
+# the leader's higher-timeframe trend is strong (ADX at or above
+# min_leader_adx) and only in the direction the leader moved over
+# direction_lookback_bars of the trading timeframe (168 x 1h = 7 days).
+# enabled: false trades every setup, as before 2026-11.
+adaptive:
+  market_filter:
+    enabled: true
+    leader: BTC/USDT
+    min_leader_adx: 35
+    require_leader_direction: true
+    direction_lookback_bars: 168
 supply_demand:
   cooldown_bars_after_exit: 3
   entry_at: mid

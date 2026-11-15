@@ -1323,6 +1323,16 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     # ---- Single check_entry pass (V3.3.5 fix: was called twice, second
     #      always returned None due to _last_bar dedup) ----
     _start_eval = time.time()
+    # A strategy that reads the market as a whole (Adaptive's leader-trend
+    # filter) is handed this account's own market first - its exchange's
+    # candles, so a Gate account is judged on Gate's leader and a Binance
+    # account on Binance's.
+    _prepare = getattr(sd, 'prepare_market', None)
+    if callable(_prepare):
+        try:
+            _prepare(user_id, market)
+        except Exception as e:
+            logger.warning(f"[user {user_id}] market preparation failed: {type(e).__name__}: {e}")
     all_candidates = []
     for pair, m in market.items():
         try:
@@ -1870,6 +1880,16 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     # ever trade when the book happened to be empty. Rank by reward-to-risk
     # instead, which at least selects on something the strategy cares about.
     candidates = []
+    # A strategy that reads the market as a whole (Adaptive's leader-trend
+    # filter) is handed this account's own market first - its exchange's
+    # candles, so a Gate account is judged on Gate's leader and a Binance
+    # account on Binance's.
+    _prepare = getattr(sd, 'prepare_market', None)
+    if callable(_prepare):
+        try:
+            _prepare(user_id, market)
+        except Exception as e:
+            logger.warning(f"[user {user_id}] market preparation failed: {type(e).__name__}: {e}")
     for pair, m in market.items():
         if pair in held_pairs:
             continue

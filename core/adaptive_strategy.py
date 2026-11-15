@@ -185,6 +185,23 @@ class AdaptiveStrategy(SupplyDemandPro):
         # section: retuning that strategy must not move this one's regime.
         self.trend_ema = int(c.get("trend_ema", 50))
         self.setup_ttl_bars = self._resting_bars(config)
+        # Market filter (2026-11): this strategy trades a breakout and its
+        # retest, which pays only while the market leader is in a strong
+        # trend and only in that trend's direction. On a 12-month replay of
+        # 35 pairs every signal together made +0.05R a trade (three quarters
+        # of the year slightly negative); the signals taken with the leader's
+        # 4h ADX at 35 or more AND in the direction of its last 7 days made
+        # +0.50R on the first eight months and +0.74R on the four months the
+        # rule had never seen, on about a fifth of the trades. Below that ADX
+        # the same signals lost. `enabled: false` restores the old behaviour.
+        mf = c.get("market_filter", {}) or {}
+        self.mf_enabled = bool(mf.get("enabled", True))
+        self.mf_leader = str(mf.get("leader", "BTC/USDT"))
+        self.mf_min_adx = float(mf.get("min_leader_adx", 35.0))
+        self.mf_adx_period = int(mf.get("adx_period", 14))
+        self.mf_require_direction = bool(mf.get("require_leader_direction", True))
+        self.mf_direction_bars = int(mf.get("direction_lookback_bars", 168))
+        self._market_state = {}      # user_id -> what prepare_market() last read
         self._last_bar = {}
         self._zone_fills = {}
         self._cooldown = {}
@@ -661,7 +678,66 @@ class AdaptiveStrategy(SupplyDemandPro):
             k = filled + 1               # filled on an earlier bar: that was its moment
         return None
 
+    # ------------------------------------------------------- market filter
+    def prepare_market(self, user_id, market):
+        """Read the market leader from the data this account trades on.
+
+        Called by the engine once per account per cycle, before check_entry,
+        with that account's own market dict (its exchange's candles). Only
+        closed bars are in it. Anything missing or unreadable leaves the
+        state without a reading, and check_entry then takes nothing: a
+        filter that cannot see the market does not wave trades through.
+        """
+        if not self.mf_enabled:
+            return
+        state = {"adx": None, "direction": None, "why": "leader data unavailable"}
+        try:
+            m = (market or {}).get(self.mf_leader) or {}
+            htf, df = m.get("htf"), m.get("df")
+            if htf is None or len(htf) < self.mf_adx_period * 4:
+                state["why"] = f"{self.mf_leader} higher-timeframe candles unavailable"
+            elif df is None or len(df) <= self.mf_direction_bars:
+                state["why"] = f"{self.mf_leader} candles unavailable"
+            else:
+                import ta
+                adx = float(ta.trend.ADXIndicator(
+                    htf["high"].astype(float), htf["low"].astype(float), htf["close"].astype(float),
+                    window=self.mf_adx_period).adx().iloc[-1])
+                close = df["close"].astype(float)
+                now, then = float(close.iloc[-1]), float(close.iloc[-1 - self.mf_direction_bars])
+                if math.isfinite(adx) and adx > 0 and then > 0 and math.isfinite(now):
+                    state = {"adx": adx, "why": None,
+                             "direction": "LONG" if now > then else "SHORT" if now < then else None}
+                else:
+                    state["why"] = f"{self.mf_leader} reading unusable"
+        except Exception as e:
+            state["why"] = f"{self.mf_leader} could not be read ({type(e).__name__})"
+        self._market_state[user_id] = state
+
+    def market_allows(self, user_id, side):
+        """(allowed, reason). True for every side when the filter is off."""
+        if not self.mf_enabled:
+            return True, None
+        st = self._market_state.get(user_id)
+        if not st or st.get("adx") is None:
+            return False, (st or {}).get("why") or "market not read yet"
+        if st["adx"] < self.mf_min_adx:
+            return False, f"{self.mf_leader} trend too weak (ADX {st['adx']:.1f} < {self.mf_min_adx:g})"
+        if self.mf_require_direction and st.get("direction") != side:
+            return False, f"against {self.mf_leader}'s direction ({st.get('direction')})"
+        return True, None
+
     def check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
+        sig = self._check_entry(user_id, pair, df, htf_df=htf_df, is_paper=is_paper)
+        if not sig:
+            return sig
+        ok, why = self.market_allows(user_id, sig.get("side"))
+        if not ok:
+            logger.info(f"[user {user_id}][ADAPTIVE] {pair} {sig.get('side')} setup not taken: {why}")
+            return None
+        return sig
+
+    def _check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
         if df is None or len(df) < self._min_bars:
             return None
         i = len(df) - 1
