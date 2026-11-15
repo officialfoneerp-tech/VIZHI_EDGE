@@ -1,0 +1,40 @@
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col foot-about">
+        <a href="/" class="brand"><img src="__ROOT__logo-horizontal.png" alt="VIZHI EDGE" class="h-8 w-auto object-contain bg-transparent border-none shadow-none rounded-none"></a>
+        <p>Automated crypto trading software that runs on your own exchange account.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="__ROOT__#how">How it works</a>
+        <a href="__ROOT__#pricing">Pricing</a>
+        <a href="__ROOT__updates.html">Updates</a>
+        <a href="https://app.vizhi.me/login">Sign in</a>
+      </div>
+      <div class="foot-col">
+        <h4>Support</h4>
+        <a href="__ROOT__support.html">Help &amp; contact</a>
+        <a href="__ROOT__api-guide.html">Connect your API key</a>
+        <a href="__ROOT__support.html#billing">Billing</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="__ROOT__legal/terms.html">Terms of Service</a>
+        <a href="__ROOT__legal/privacy.html">Privacy Policy</a>
+        <a href="__ROOT__legal/risk.html">Risk Disclosure</a>
+        <a href="__ROOT__legal/refund.html">Refund Policy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 VIZHI EDGE. All rights reserved.</span>
+      <span>Trading involves risk of loss. Not financial advice.</span>
+    </div>
+  </div>
+</footer>
+<script>
+  document.getElementById('burger').addEventListener('click',function(){document.getElementById('navMenu').classList.toggle('open');});
+</script>
+</body>
+</html>
+

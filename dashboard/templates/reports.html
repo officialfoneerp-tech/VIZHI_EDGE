@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% set active_page = "reports" %}
+{% set show_controls = False %}
+
+{% block title %}Reports — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block extra_head %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Performance</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Reports</h1>
+    </div>
+    <button id="btnFullReport" type="button" class="ve-btn ve-btn-ghost">Lifetime report</button>
+  </div>
+
+  <p id="repNote" class="hidden ve-alert ve-alert-info"></p>
+
+  <div class="space-y-3">
+    <section class="ve-card flex flex-col">
+      <div class="ve-card-hd"><h2 class="ve-label">Cumulative P&amp;L</h2></div>
+      <div class="ve-card-bd">
+        <div id="pnlWrap" class="w-full h-44 relative mt-1 hidden"><canvas id="pnlChart"></canvas></div>
+        <div id="pnlState" data-chart-state></div>
+      </div>
+    </section>
+
+    <section class="ve-card flex flex-col">
+      <div class="ve-card-hd"><h2 class="ve-label">Daily win rate (%)</h2></div>
+      <div class="ve-card-bd">
+        <div id="winWrap" class="w-full h-44 relative mt-1 hidden"><canvas id="winRateChart"></canvas></div>
+        <div id="winState" data-chart-state></div>
+      </div>
+    </section>
+
+    <section class="ve-card flex flex-col">
+      <div class="ve-card-hd"><h2 class="ve-label">Net profit by pair</h2></div>
+      <div class="ve-card-bd">
+        <div id="pairWrap" class="w-full h-44 relative mt-1 hidden"><canvas id="pairChart"></canvas></div>
+        <div id="pairState" data-chart-state></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="ve-card">
+    <div class="ve-card-hd"><h2 class="ve-label">Daily breakdown (UTC)</h2></div>
+    <div id="dailyWrap" class="overflow-x-auto hidden">
+      <table class="ve-table">
+        <thead><tr>
+          <th>Date</th><th class="num">Daily P&amp;L</th><th class="num">Trades</th><th class="num">W / L</th><th class="num">Win rate</th><th class="num">Best / Worst</th>
+        </tr></thead>
+        <tbody id="dailyTableBody"></tbody>
+      </table>
+    </div>
+    <div id="dailyState"></div>
+  </section>
+
+  <div id="fullReportModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[1000] items-center justify-center hidden" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="fullReportTitle">
+    <div class="ve-card w-[90%] max-w-[500px] shadow-2xl max-h-[85vh] overflow-auto">
+      <div class="ve-card-hd">
+        <h2 id="fullReportTitle" class="ve-label">Lifetime report (live trades)</h2>
+        <button type="button" class="ve-icon-btn" onclick="document.getElementById('fullReportModal').style.display='none'" aria-label="Close"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <div class="ve-card-bd space-y-0" id="fullReportContent"></div>
+      <div class="px-3 pb-3"><button id="btnFullReportClose" type="button" class="ve-btn ve-btn-ghost w-full">Close</button></div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block scripts %}
+  <script>
+  (function () {
+    'use strict';
+    var fmt = VE.fmt, esc = VE.esc, isNum = VE.isNum, ui = VE.ui, DASH = VE.DASH;
+    var $ = function (id) { return document.getElementById(id); };
+    var charts = {};
+    if (window.Chart) {
+      Chart.defaults.color = '#737373';
+      Chart.defaults.borderColor = '#1A1A1A';
+      Chart.defaults.font.family = '"JetBrains Mono", monospace';
+    }
+
+    function setState(key, html) {
+      $(key + 'State').innerHTML = html;
+      $(key + 'Wrap').classList.toggle('hidden', !!html);
+    }
+    function loading() {
+      ['pnl', 'win', 'pair', 'daily'].forEach(function (k) { setState(k, ui.skelRows(3)); });
+    }
+    function money(v) { return isNum(v) ? fmt.signed(v) : DASH; }
+    function draw(id, cfg) {
+      if (!window.Chart) return;
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart($(id), cfg);
+    }
+
+    function renderDaily(days) {
+      if (!days.length) {
+        var empty = ui.empty('No closed live trades yet. Results appear here after your first live trade closes.', 'monitoring');
+        ['pnl', 'win', 'daily'].forEach(function (k) { setState(k, empty); });
+        return;
+      }
+      var asc = days.slice().reverse(), run = 0;
+      var dates = asc.map(function (d) { return d.date; });
+      var cum = asc.map(function (d) { run += Number(d.daily_pnl) || 0; return Number(run.toFixed(4)); });
+      setState('pnl', ''); setState('win', ''); setState('daily', '');
+      draw('pnlChart', { type: 'line', data: { labels: dates, datasets: [{ data: cum, borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      draw('winRateChart', { type: 'bar', data: { labels: dates, datasets: [{ data: asc.map(function (d) { return d.win_rate; }),
+        backgroundColor: '#3b82f6', borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      $('dailyTableBody').innerHTML = days.map(function (d) {
+        return '<tr><td class="font-semibold text-fg">' + esc(d.date) + '</td>' +
+          '<td class="num font-bold ' + VE.tone(d.daily_pnl) + '">' + money(d.daily_pnl) + '</td>' +
+          '<td class="num text-fg">' + esc(d.total_trades) + '</td>' +
+          '<td class="num text-fg-muted"><span class="text-profit">' + esc(d.wins) + '</span> / <span class="text-loss">' + esc(d.losses) + '</span></td>' +
+          '<td class="num text-fg">' + (isNum(d.win_rate) ? fmt.num(d.win_rate, 1) + '%' : DASH) + '</td>' +
+          '<td class="num">' + money(d.best_trade) + ' / ' + money(d.worst_trade) + '</td></tr>';
+      }).join('');
+    }
+
+    function renderPairs(pairs) {
+      if (!pairs.length) { setState('pair', ui.empty('No closed live trades yet.', 'bar_chart')); return; }
+      setState('pair', '');
+      var pnls = pairs.map(function (p) { return p.total_pnl; });
+      draw('pairChart', { type: 'bar', data: { labels: pairs.map(function (p) { return p.pair; }),
+        datasets: [{ data: pnls, backgroundColor: pnls.map(function (v) { return v >= 0 ? '#10b981' : '#f43f5e'; }), borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } } });
+    }
+
+    function load() {
+      loading();
+      VE.api.get('/api/status').then(function (r) {
+        var paper = r.ok && r.data && r.data.paper_mode;
+        var note = $('repNote');
+        note.classList.toggle('hidden', !paper);
+        note.textContent = paper ? 'Reports cover live (real-money) trades only. Your paper results are on the dashboard.' : '';
+      });
+      VE.api.get('/api/daily_report').then(function (r) {
+        if (r.ok && Array.isArray(r.data)) renderDaily(r.data);
+        else ['pnl', 'win', 'daily'].forEach(function (k) { setState(k, ui.error(r.error || 'Could not load daily results.', 'VE_repRetry')); });
+      });
+      VE.api.get('/api/pair_breakdown').then(function (r) {
+        if (r.ok && Array.isArray(r.data)) renderPairs(r.data);
+        else setState('pair', ui.error(r.error || 'Could not load the pair breakdown.', 'VE_repRetry'));
+      });
+    }
+    window.VE_repRetry = load;
+
+    function row(k, v, cls) {
+      return '<div class="ve-kv"><dt>' + esc(k) + '</dt><dd class="' + (cls || '') + '">' + v + '</dd></div>';
+    }
+    function fullReport() {
+      var modal = $('fullReportModal'), out = $('fullReportContent');
+      modal.style.display = 'flex';
+      out.innerHTML = ui.skelRows(5);
+      VE.api.get('/api/full_report').then(function (r) {
+        var d = r.ok ? r.data : null;
+        if (!d) { out.innerHTML = ui.error(r.error || 'Could not load the lifetime report.', null); return; }
+        if (!d.total_trades) { out.innerHTML = ui.empty('No closed live trades yet.', 'receipt_long'); return; }
+        out.innerHTML =
+          row('Total trades', esc(d.total_trades)) +
+          row('Win rate', isNum(d.win_rate) ? fmt.num(d.win_rate, 1) + '%' : DASH) +
+          row('Total net P&L', money(d.total_pnl), VE.tone(d.total_pnl)) +
+          row('Largest win', money(d.largest_win), 'text-profit') +
+          row('Largest loss', money(d.largest_loss), 'text-loss') +
+          row('Average win', money(d.avg_win), 'text-profit') +
+          row('Average loss', money(d.avg_loss), 'text-loss') +
+          row('Average duration', isNum(d.avg_duration_minutes) ? fmt.num(d.avg_duration_minutes, 0) + ' min' : DASH) +
+          row('Consistency', isNum(d.consistency_metric) ? fmt.num(d.consistency_metric, 2) : DASH, 'text-paper');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      $('btnFullReport').addEventListener('click', fullReport);
+      $('btnFullReportClose').addEventListener('click', function () { $('fullReportModal').style.display = 'none'; });
+      $('fullReportModal').addEventListener('click', function (e) { if (e.target === this) this.style.display = 'none'; });
+      load();
+    });
+  })();
+  </script>
+{% endblock %}

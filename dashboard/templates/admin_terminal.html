@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% set active_page = "admin" %}
+
+{% block title %}Terminal — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Operations</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Terminal</h1>
+    </div>
+    <a href="/admin" class="ve-btn ve-btn-ghost">Back to Admin</a>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+    <div class="ve-card p-3">
+      <div class="ve-label">Total Users</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1">{{ stats.users }}</div>
+      <div class="font-mono text-ui-xs text-fg-muted mt-0.5">Active Subs: {{ stats.active_subs }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">Global PnL</div>
+      <div class="font-mono text-kpi font-semibold {{ 'text-profit' if stats.platform_pnl >= 0 else 'text-loss' }} mt-1">{% if stats.platform_pnl >= 0 %}+{% endif %}${{ stats.platform_pnl }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">MRR</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1">${{ '{:,.0f}'.format(stats.mrr) }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">Active Positions</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1">{{ open_trades|length }}</div>
+      <div class="font-mono text-ui-xs text-fg-muted mt-0.5">Open</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+    <section class="lg:col-span-2 ve-card flex flex-col">
+      <div class="ve-card-hd">
+        <h2 class="ve-label">Live Trades</h2>
+        <span class="font-mono text-ui-xs text-fg-faint">{{ open_trades|length }} open</span>
+      </div>
+      {% if open_trades %}
+      <div class="hidden sm:grid grid-cols-4 gap-3 px-3 py-2 bg-panel-2 border-b border-line ve-label text-fg-faint">
+        <span>Pair / User</span><span>Direction</span><span class="text-right">Entry</span><span class="text-right">Status</span>
+      </div>
+      <div class="divide-y divide-line max-h-[400px] overflow-auto">
+        {% for t in open_trades %}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 px-3 py-3 items-center hover:bg-panel-2 transition-colors">
+          <div class="min-w-0">
+            <div class="font-mono text-ui-sm font-semibold text-fg">{{ t.pair }}</div>
+            <div class="font-mono text-ui-xs text-fg-muted">User: {{ t.user_id }}</div>
+          </div>
+          <div>
+            {% if t.side == 'LONG' %}<span class="ve-pill ve-pill-profit">{{ t.side }}</span>{% else %}<span class="ve-pill ve-pill-loss">{{ t.side }}</span>{% endif %}
+          </div>
+          <div class="font-mono text-ui-sm text-fg text-right">${{ t.entry_price }}</div>
+          <div class="flex items-center justify-end gap-2">
+            <span class="font-mono text-ui-xs text-fg-muted">OPEN</span>
+            <span class="ve-dot {{ 'bg-profit ve-dot-pulse' if t.side == 'LONG' else 'bg-loss ve-dot-pulse' }}"></span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-6 text-center text-ui-sm text-fg-muted">No live trades right now.</div>
+      {% endif %}
+    </section>
+
+    <section class="ve-card flex flex-col">
+      <div class="ve-card-hd"><h2 class="ve-label">AI Analyst</h2></div>
+      <div class="ve-card-bd flex flex-col gap-4 flex-1">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="ve-label">System Status</div>
+            <div class="text-ui-sm text-fg mt-1">Platform trading: {{ 'paused' if platform_status == 'paused' else (platform_status or 'unknown') }}</div>
+          </div>
+          <span class="ve-dot w-2.5 h-2.5 shrink-0 {{ 'bg-warn' if platform_status == 'paused' else ('bg-profit' if platform_status == 'running' else 'bg-fg-faint') }}"></span>
+        </div>
+        <div class="border-t border-line"></div>
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="ve-label">Bot Workers</div>
+            <div class="text-ui-sm text-fg mt-1">{{ stats.bots_running }} Active</div>
+          </div>
+          <span class="material-symbols-outlined text-profit text-[20px]">check_circle</span>
+        </div>
+        <a href="/admin" class="ve-btn ve-btn-primary w-full mt-auto">Go to AI Report Panel</a>
+      </div>
+    </section>
+  </div>
+
+{% endblock %}

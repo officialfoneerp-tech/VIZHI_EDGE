@@ -1,0 +1,42 @@
+# Secrets. This project has leaked keys into git history once before —
+# nothing in this block may ever be committed, and if one slips in the fix is
+# to rotate the key, not just to delete the file.
+.env
+.env.*
+!.env.example
+.session_key
+*.key
+*.pem
+
+# Live data. The database holds real trades and per-user encrypted API
+# credentials; a copy in the repo is a copy of everyone's account.
+*.db
+*.db-wal
+*.db-shm
+database/*.db*
+*.premysql
+
+# Backtest caches and working files. lab.py's cache alone is hundreds of MB of
+# candles that anyone can refetch.
+scratch/
+scratch_*.py
+logs/
+*.log
+backups/
+
+# Config backups written by deploys and by expand_pairs.py --apply
+config.yaml.bak*
+config.yaml.before_*
+config.yaml.broken.*
+config.yaml.pre_*
+config.yaml.new
+
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.DS_Store
+node_modules/
+package-lock.json
+
+.venv-win/

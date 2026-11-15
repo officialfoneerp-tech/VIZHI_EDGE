@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% import '_ui.html' as ui %}
+
+{% set active_page = "monitor" %}
+
+{% block title %}System Monitor — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{#- Admin only. Every panel reads an existing admin endpoint:
+      /api/bot_health      engine heartbeat, last cycle, pairs, dry-run flag
+      /api/safety_status   count of non-paper trades ever recorded, all accounts
+      /api/status          platform kill-switch state
+      /api/signals?all=1   latest signals, every account
+      /admin/api/users     account id -> email, for the signals table
+      /api/error_log       recent engine warnings and errors
+      /api/paper_positions, /api/closed_paper  THIS admin account's paper track
+    Until a panel loads it shows a skeleton; a failed panel shows an error
+    with Retry - never a zero. -#}
+{% block content %}
+<div class="space-y-3">
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Operations</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">System Monitor</h1>
+    </div>
+    <span id="monMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+  </div>
+
+  {# ---------- Engine & safety ---------- #}
+  <section class="ve-card" id="cardEngine" aria-labelledby="engTitle">
+    <div class="ve-card-hd">
+      <div class="flex items-center gap-2 min-w-0">
+        <h2 id="engTitle" class="ve-label">Engine &amp; safety</h2>
+        <span id="engPill"></span>
+      </div>
+      <span id="engMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+    </div>
+    <dl id="engStats" class="grid grid-cols-2 sm:grid-cols-4 gap-px bg-line"></dl>
+    <div id="engState">{{ ui.state('loading', 'Loading engine status…') }}</div>
+  </section>
+
+  {# ---------- Signals, all accounts ---------- #}
+  <section class="ve-card flex flex-col" id="cardSignals" aria-labelledby="sigTitle">
+    <div class="ve-card-hd">
+      <div class="flex items-center gap-2 min-w-0">
+        <h2 id="sigTitle" class="ve-label">Signals — all accounts</h2>
+        <span id="sigCount" class="font-mono text-ui-xs text-fg-muted"></span>
+      </div>
+      <span id="sigMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+    </div>
+    <div class="hidden lg:block max-h-[420px] overflow-auto">
+      <table class="ve-table" aria-describedby="sigTitle">
+        <thead class="sticky top-0 z-[1]"><tr>
+          <th>Time</th><th>Account</th><th>Strategy</th><th>Pair</th><th>Status</th><th>Reason</th><th class="num" title="Shadow quality score">Quality</th>
+        </tr></thead>
+        <tbody id="sigRows"></tbody>
+      </table>
+    </div>
+    <div id="sigCards" class="lg:hidden divide-y divide-line"></div>
+    <div id="sigState">{{ ui.state('loading', 'Loading signals…') }}</div>
+  </section>
+
+  <div class="grid lg:grid-cols-2 gap-3">
+    {# ---------- Engine log ---------- #}
+    <section class="ve-card flex flex-col" id="cardErrors" aria-labelledby="errTitle">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="errTitle" class="ve-label">Engine warnings &amp; errors</h2>
+          <span id="errCount" class="font-mono text-ui-xs text-fg-muted"></span>
+        </div>
+        <span id="errMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+      </div>
+      <ol id="errList" class="divide-y divide-line max-h-[420px] overflow-auto"></ol>
+      <div id="errState">{{ ui.state('loading', 'Loading the engine log…') }}</div>
+    </section>
+
+    {# ---------- This admin account's paper track ---------- #}
+    <section class="ve-card flex flex-col" id="cardPaper" aria-labelledby="papTitle">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="papTitle" class="ve-label">Your paper track</h2>
+          <span id="papTag"></span>
+        </div>
+        <span id="papMeta" class="font-mono text-ui-xs text-fg-faint truncate"></span>
+      </div>
+      <div id="papSummary" class="px-3 py-2 border-b border-line font-mono text-ui-xs text-fg-muted hidden"></div>
+      <ol id="papList" class="divide-y divide-line max-h-[400px] overflow-auto"></ol>
+      <div id="papState">{{ ui.state('loading', 'Loading paper trades…') }}</div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  'use strict';
+  var fmt = VE.fmt, esc = VE.esc, isNum = VE.isNum, ui = VE.ui, DASH = VE.DASH;
+  var $ = function (id) { return document.getElementById(id); };
+  var STALE_S = 180;            // the engine cycles every ~60 s
+  var STRAT = { supply_demand: 'S&D', supply_demand_v2: 'S&D v2', supply_demand_pro: 'S&D Pro', momentum: 'Momentum', adaptive: 'Adaptive' };
+
+  // The Adaptive tile: Pro plan only, real money on or off for the platform,
+  // and - when the viewed account runs it - whether its entries are blocked.
+  // What the account already holds is managed either way, and the tile says so.
+  function adaptiveTile(a) {
+    if (!a) return '';
+    var held = (a.managed && (a.managed.open || a.managed.resting))
+      ? ' · ' + (a.managed.open || 0) + ' open / ' + (a.managed.resting || 0) + ' resting managed' : '';
+    var html = a.live_enabled ? '<span class="text-fg">Pro · paper + live</span>'
+                              : '<span class="text-warn">Pro · paper only</span>';
+    if (a.selected) {
+      html += a.entries_blocked ? ' · <span class="text-loss">entries blocked</span>'
+                                : ' · <span class="text-profit">entries allowed</span>';
+    }
+    var title = a.blocker || (a.live_enabled
+      ? 'Adaptive: Pro plan only. Real-money entries are switched on.'
+      : 'Adaptive: Pro plan only. Real-money entries are switched off; paper trading is available.');
+    return kv('Adaptive', html + esc(held), title);
+  }
+  var accounts = {};            // user id -> email (from /admin/api/users)
+
+  function meta(id, at, err) {
+    var el = $(id); if (!el) return;
+    el.classList.remove('text-warn');
+    if (err && at) { el.textContent = 'stale · ' + fmt.time(at); el.classList.add('text-warn'); el.title = err; }
+    else if (at) { el.textContent = 'as of ' + fmt.time(at); el.title = ''; }
+  }
+  function kv(k, v, title) {
+    return '<div class="bg-panel min-w-0 p-3"' + (title ? ' title="' + esc(title) + '"' : '') + '><dt class="ve-label">' + esc(k) +
+      '</dt><dd class="mt-1 font-mono text-ui truncate">' + v + '</dd></div>';
+  }
+  function ageS(iso) { var d = VE.parseUTC(iso); return d ? (Date.now() - d.getTime()) / 1000 : null; }
+  function sideHTML(s) {
+    s = String(s || '').toUpperCase();
+    return '<span class="font-mono text-ui-xs font-semibold ' + (s === 'SHORT' ? 'text-loss' : 'text-profit') + '">' + esc(s || DASH) + '</span>';
+  }
+  function statusPill(st) {
+    st = String(st || 'DETECTED').toUpperCase();
+    return ui.pill(st.toLowerCase(), st === 'ACCEPTED' ? 'profit' : st === 'REJECTED' ? 'neutral' : 'fg');
+  }
+  function reasonHTML(s) {
+    if (!s.rejection_text) return '<span class="text-fg-faint">' + DASH + '</span>';
+    return '<span class="text-fg-muted" title="' + esc(s.rejection_reason || '') + '">' + esc(s.rejection_text) + '</span>';
+  }
+  function account(uid) { return accounts[uid] ? esc(accounts[uid]) : '#' + esc(uid); }
+
+  // ------------------------------------------------------------ engine
+  function loadEngine() {
+    return Promise.all([VE.api.get('/api/bot_health'), VE.api.get('/api/safety_status'), VE.api.get('/api/status')])
+      .then(function (rs) {
+        var h = rs[0], s = rs[1], st = rs[2];
+        if (!h.ok) {
+          $('engStats').innerHTML = '';
+          $('engState').innerHTML = ui.error(h.error || 'Could not load engine status.', 'VE_monRetry');
+          meta('engMeta', null, h.error);
+          return;
+        }
+        var d = h.data, age = ageS(d.last_heartbeat);
+        var fresh = isNum(age) && age <= STALE_S;
+        $('engPill').innerHTML = !isNum(age) ? ui.pill('no heartbeat', 'neutral')
+          : fresh ? ui.pill('engine running', 'profit') : ui.pill('heartbeat stale', 'loss');
+        var dry = String(d.dry_run).toLowerCase() === 'true';
+        var real = s.ok && s.data && isNum(s.data.real_order_count) && s.data.real_order_count >= 0 ? s.data.real_order_count : null;
+        var plat = st.ok && st.data ? st.data.platform_status : null;
+        $('engStats').innerHTML =
+          kv('Heartbeat', isNum(age) ? fmt.duration(age * 1000) + ' ago' : DASH, d.last_heartbeat || '') +
+          kv('Last cycle', d.last_cycle ? fmt.stamp(d.last_cycle) : DASH) +
+          kv('Market data', d.last_market_update ? fmt.stamp(d.last_market_update) : DASH) +
+          kv('Pairs scanned', esc(d.pair_count != null ? d.pair_count : DASH)) +
+          kv('Order mode', dry ? '<span class="text-warn">Dry run</span>' : '<span class="text-fg">Live orders</span>',
+             dry ? 'dry_run is on: the engine simulates orders' : 'dry_run is off: orders go to Binance') +
+          kv('Live trades recorded', real === null ? '<span class="text-fg-faint">' + DASH + '</span>' : String(real),
+             'Every non-paper trade ever recorded, all accounts (not just open ones)') +
+          kv('Platform trading', plat === 'paused' ? '<span class="text-warn">Paused</span>' : plat ? '<span class="text-profit">Running</span>' : DASH) +
+          kv('Your account', d.paper_mode ? 'Paper' : 'Live') +
+          adaptiveTile(d.adaptive);
+        $('engState').innerHTML = '';
+        meta('engMeta', new Date(), null);
+      });
+  }
+
+  // ----------------------------------------------------------- signals
+  function loadSignals() {
+    return Promise.all([VE.api.get('/api/signals?all=1'), VE.api.get('/admin/api/users')]).then(function (rs) {
+      var r = rs[0];
+      if (rs[1].ok && rs[1].data && rs[1].data.users) {
+        rs[1].data.users.forEach(function (u) { accounts[u.id] = u.email; });
+      }
+      if (!r.ok || !r.data || r.data.error) {
+        $('sigRows').innerHTML = ''; $('sigCards').innerHTML = '';
+        $('sigState').innerHTML = ui.error((r.data && r.data.error) || r.error || 'Could not load signals.', 'VE_monRetry');
+        return;
+      }
+      var sig = r.data.signals || [];
+      $('sigCount').textContent = sig.length ? String(sig.length) : '';
+      meta('sigMeta', new Date(), null);
+      if (!sig.length) {
+        $('sigRows').innerHTML = ''; $('sigCards').innerHTML = '';
+        $('sigState').innerHTML = ui.empty('No signals yet. Every zone the engine detects is listed here.', 'bolt');
+        return;
+      }
+      $('sigState').innerHTML = '';
+      $('sigRows').innerHTML = sig.map(function (s) {
+        var q = isNum(s.shadow_quality_score) ? fmt.num(s.shadow_quality_score, 0) : DASH;
+        return '<tr><td class="font-mono text-ui-xs text-fg-faint">' + fmt.stamp(s.timestamp) + '</td>' +
+          '<td class="text-ui-xs truncate max-w-[200px]">' + account(s.user_id) + '</td>' +
+          '<td class="text-ui-xs text-fg-muted">' + esc(STRAT[s.strategy] || s.strategy || DASH) + '</td>' +
+          '<td><div class="flex items-center gap-2"><span class="text-fg font-medium">' + esc(s.symbol) + '</span>' + sideHTML(s.side) + '</div></td>' +
+          '<td>' + statusPill(s.signal_status) + '</td><td class="text-ui-xs">' + reasonHTML(s) + '</td>' +
+          '<td class="num text-fg-muted" title="' + esc(s.shadow_quality_status || '') + '">' + q + '</td></tr>';
+      }).join('');
+      $('sigCards').innerHTML = sig.slice(0, 20).map(function (s) {
+        return '<div class="px-3 py-2.5 space-y-1">' +
+          '<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="font-mono font-medium">' + esc(s.symbol) + '</span>' + sideHTML(s.side) + '</div>' + statusPill(s.signal_status) + '</div>' +
+          '<div class="flex items-center justify-between gap-2 font-mono text-ui-xs text-fg-faint"><span class="truncate">' + account(s.user_id) + ' · ' + esc(STRAT[s.strategy] || s.strategy || DASH) + '</span><span class="shrink-0">' + fmt.stamp(s.timestamp) + '</span></div>' +
+          (s.rejection_text ? '<div class="text-ui-xs break-words">' + reasonHTML(s) + '</div>' : '') + '</div>';
+      }).join('');
+    });
+  }
+
+  // -------------------------------------------------------- engine log
+  function loadErrors() {
+    return VE.api.get('/api/error_log').then(function (r) {
+      if (!r.ok || !r.data) {
+        $('errList').innerHTML = '';
+        $('errState').innerHTML = ui.error(r.error || 'Could not read the engine log.', 'VE_monRetry');
+        return;
+      }
+      var list = r.data.errors || [];
+      $('errCount').textContent = list.length ? String(list.length) : '';
+      meta('errMeta', new Date(), null);
+      if (!list.length) {
+        $('errList').innerHTML = '';
+        $('errState').innerHTML = ui.empty('No recent warnings or errors in the engine log.', 'task_alt');
+        return;
+      }
+      $('errState').innerHTML = '';
+      $('errList').innerHTML = list.map(function (e) {
+        var lvl = String(e.level || '').toUpperCase();
+        return '<li class="px-3 py-2 text-ui-xs space-y-0.5">' +
+          '<div class="flex items-center gap-2">' + ui.pill(lvl.toLowerCase() || 'log', lvl === 'ERROR' ? 'loss' : 'warn') +
+          '<time class="font-mono text-fg-faint">' + esc(e.timestamp || '') + '</time></div>' +
+          '<div class="font-mono text-fg-muted break-words">' + esc(e.message || '') + '</div></li>';
+      }).join('') + (r.data.last_successful_cycle
+        ? '<li class="px-3 py-2 font-mono text-ui-xs text-fg-faint">Last successful cycle: ' + fmt.stamp(r.data.last_successful_cycle) + '</li>' : '');
+    });
+  }
+
+  // ------------------------------------------------------- paper track
+  function loadPaper() {
+    return Promise.all([VE.api.get('/api/paper_positions'), VE.api.get('/api/closed_paper')]).then(function (rs) {
+      var o = rs[0], c = rs[1];
+      $('papTag').innerHTML = ui.paperTag();
+      if (!o.ok || !c.ok || !o.data || !c.data || c.data.error) {
+        $('papList').innerHTML = ''; $('papSummary').classList.add('hidden');
+        $('papState').innerHTML = ui.error((c.data && c.data.error) || o.error || c.error || 'Could not load paper trades.', 'VE_monRetry');
+        return;
+      }
+      var open = o.data.positions || [], closed = c.data.trades || [];
+      meta('papMeta', new Date(), null);
+      if (!open.length && !closed.length) {
+        $('papList').innerHTML = ''; $('papSummary').classList.add('hidden');
+        $('papState').innerHTML = ui.empty('This account has no paper trades.', 'science');
+        return;
+      }
+      var net = closed.reduce(function (a, t) { return a + (isNum(t.net_pnl) ? Number(t.net_pnl) : 0); }, 0);
+      $('papSummary').classList.remove('hidden');
+      $('papSummary').textContent = open.length + ' open · ' + closed.length + ' recent closed · net ' + fmt.signed(net);
+      $('papState').innerHTML = '';
+      $('papList').innerHTML =
+        open.map(function (p) {
+          return '<li class="px-3 py-2 flex items-center justify-between gap-2 text-ui-xs"><div class="flex items-center gap-2 min-w-0">' +
+            ui.pill('open', 'fg') + '<span class="font-mono text-fg">' + esc(p.pair) + '</span>' + sideHTML(p.side) + '</div>' +
+            '<span class="font-mono text-fg-muted shrink-0">' + fmt.price(p.entry_price) + ' · ' + fmt.age(p.entry_time) + '</span></li>';
+        }).join('') +
+        closed.map(function (t) {
+          return '<li class="px-3 py-2 flex items-center justify-between gap-2 text-ui-xs"><div class="flex items-center gap-2 min-w-0">' +
+            '<span class="font-mono text-fg">' + esc(t.pair) + '</span>' + sideHTML(t.side) +
+            '<span class="text-fg-faint truncate">' + esc(t.exit_reason || '') + '</span></div>' +
+            '<span class="font-mono shrink-0 ' + VE.tone(t.net_pnl) + '">' + fmt.signed(t.net_pnl) + '</span></li>';
+        }).join('');
+    });
+  }
+
+  function loadAll() {
+    $('monMeta').textContent = 'refreshes every 30 s';
+    loadEngine(); loadSignals(); loadErrors(); loadPaper();
+  }
+  window.VE_monRetry = loadAll;
+  document.addEventListener('DOMContentLoaded', function () {
+    loadAll();
+    VE.poll(loadAll, 30000, { immediate: false });
+  });
+})();
+</script>
+{% endblock %}

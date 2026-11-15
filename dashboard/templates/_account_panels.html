@@ -1,0 +1,209 @@
+{# Per-user account settings: risk limits, Telegram alerts, password. V2 — ve-card / ve-input / ve-btn #}
+
+<!-- BEGIN: RiskLimitsCard -->
+<section class="ve-card" id="panelRisk">
+  <div class="ve-card-hd">
+    <h3 class="ve-label">Your risk limits</h3>
+    <span class="font-mono text-ui-xs text-fg-faint">Per account</span>
+  </div>
+  <div class="ve-card-bd space-y-4">
+    <p class="text-ui-sm text-fg-muted leading-relaxed">These apply to your account only. You can change them any time.</p>
+    <div id="riskMsg" class="hidden"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <label class="space-y-1.5 block">
+        <span class="ve-label normal-case">Risk per trade (%)</span>
+        <input class="ve-input font-mono" id="rRisk" type="number" step="0.1" min="0.1" max="5" value="2"/>
+        <span class="block font-mono text-ui-xs text-fg-faint">Of your balance. Max 5%.</span>
+      </label>
+      <label class="space-y-1.5 block">
+        <span class="ve-label normal-case">Max open trades</span>
+        <input class="ve-input font-mono" id="rMax" type="number" step="1" min="1" max="10" value="3"/>
+        <span class="block font-mono text-ui-xs text-fg-faint">Positions at once.</span>
+      </label>
+      <label class="space-y-1.5 block">
+        <span class="ve-label normal-case">Daily loss limit (%)</span>
+        <input class="ve-input font-mono" id="rDll" type="number" step="1" min="1" max="50" value="10"/>
+        <span class="block font-mono text-ui-xs text-fg-faint">Bot pauses when hit.</span>
+      </label>
+    </div>
+    <button class="ve-btn ve-btn-ghost" type="button" onclick="saveRisk()">Save limits</button>
+  </div>
+</section>
+<!-- END: RiskLimitsCard -->
+
+<!-- BEGIN: TelegramAlertsCard -->
+<section class="ve-card" id="panelTg">
+  <div class="ve-card-hd">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="ve-pill ve-pill-paper" id="tgNum">TG</span>
+      <h3 class="ve-label">Trade alerts on Telegram</h3>
+    </div>
+  </div>
+  <div class="ve-card-bd space-y-4">
+    <p class="text-ui-sm text-fg-muted leading-relaxed">Get a message the moment one of your trades opens or closes.</p>
+    <div id="tgMsg" class="hidden"></div>
+
+    <div id="tgUnlinked" class="space-y-3">
+      <p class="text-ui-sm text-fg-muted leading-relaxed">
+        Press the button, then send the code it gives you to <b class="text-fg" id="tgBot">our Telegram bot</b>. Only your own trades are sent — never anyone else's.
+      </p>
+      <div id="tgCodeBox" style="display:none;" class="rounded-card border border-paper/30 bg-paper/10 px-3 py-3">
+        <div class="ve-label text-paper mb-2">Send this to the bot</div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <code class="font-mono text-[15px] font-semibold text-fg tracking-wide" id="tgCode">--</code>
+          <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" onclick="copyCode(this)">Copy</button>
+        </div>
+        <p class="text-ui-sm text-fg-muted mt-2.5 leading-relaxed">Open Telegram → search <b class="text-fg" id="tgBot2">the bot</b> → send the code. It works once and expires when used.</p>
+      </div>
+      <button class="ve-btn ve-btn-ghost" id="tgBtn" type="button" onclick="getCode()">Get my link code</button>
+    </div>
+
+    <div id="tgLinked" style="display:none;" class="space-y-3">
+      <div class="rounded-card border border-line bg-panel-2 px-3 py-3 flex items-center gap-3">
+        <span class="ve-dot bg-profit ve-dot-pulse shrink-0"></span>
+        <div class="min-w-0">
+          <div class="text-ui-sm font-semibold text-fg">Telegram connected</div>
+          <div class="font-mono text-ui-xs text-fg-muted truncate" id="tgWho">Alerts are being sent to your chat.</div>
+        </div>
+      </div>
+      <button class="ve-btn ve-btn-danger" type="button" onclick="unlinkTg()">Disconnect Telegram</button>
+    </div>
+  </div>
+</section>
+<!-- END: TelegramAlertsCard -->
+
+<!-- BEGIN: PasswordCard -->
+<section class="ve-card">
+  <div class="ve-card-hd">
+    <h3 class="ve-label">Change your password</h3>
+    <span class="font-mono text-ui-xs text-fg-faint truncate">{{ user.email }}</span>
+  </div>
+  <div class="ve-card-bd space-y-4">
+    <div id="pwMsg" class="hidden"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label class="space-y-1.5 block">
+        <span class="ve-label normal-case">Current password</span>
+        <input class="ve-input font-mono" id="pwCur" type="password" autocomplete="current-password" data-pw-toggle="skip"/>
+      </label>
+      <label class="space-y-1.5 block">
+        <span class="ve-label normal-case">New password</span>
+        <input class="ve-input font-mono" id="pwNew" type="password" autocomplete="new-password" placeholder="At least 8 characters" data-pw-toggle="skip"/>
+      </label>
+    </div>
+    <button class="ve-btn ve-btn-ghost" type="button" onclick="changePw()">Update password</button>
+  </div>
+</section>
+<!-- END: PasswordCard -->
+
+<script>
+(function () {
+  function msg(id, text, ok) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = ok
+      ? 've-alert ve-alert-success block'
+      : 've-alert ve-alert-error block';
+  }
+  async function post(url, body) {
+    var _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+    var r = await fetch(url, {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
+      body: JSON.stringify(body), credentials: 'same-origin'
+    });
+    return await r.json().catch(function () { return {}; });
+  }
+
+  window.saveRisk = async function () {
+    var d = await post('/api/my_bot', {
+      action: 'save_risk',
+      risk_per_trade_percent: document.getElementById('rRisk').value,
+      max_open_trades: document.getElementById('rMax').value,
+      daily_loss_limit_percent: document.getElementById('rDll').value
+    });
+    msg('riskMsg', d.success ? 'Limits saved.' : (d.error || 'Could not save.'), !!d.success);
+    if (d.success) setTimeout(function(){ document.getElementById('riskMsg').className = 'hidden'; }, 5000);
+  };
+
+  window.refreshTg = async function () {
+    var r = await fetch('/api/telegram', {credentials: 'same-origin'});
+    var d = await r.json().catch(function () { return {}; });
+    var linked = document.getElementById('tgLinked');
+    if (!linked) return;
+    linked.style.display = d.linked ? '' : 'none';
+    document.getElementById('tgUnlinked').style.display = d.linked ? 'none' : '';
+    document.getElementById('tgNum').className = 've-pill ' + (d.linked ? 've-pill-profit' : 've-pill-paper');
+    if (d.bot) {
+      ['tgBot', 'tgBot2'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = '@' + d.bot;
+      });
+    }
+    var btn = document.getElementById('tgBtn');
+    if (btn && d.configured === false && !d.linked) {
+      btn.style.display = 'none';
+      msg('tgMsg', 'Telegram alerts are not available on this server right now.', false);
+    }
+    if (d.linked && d.username) {
+      document.getElementById('tgWho').textContent = 'Sending alerts to @' + d.username;
+    }
+  };
+
+  window.getCode = async function () {
+    var btn = document.getElementById('tgBtn');
+    btn.disabled = true; btn.textContent = 'Creating...';
+    var d = await post('/api/telegram', {action: 'code'});
+    btn.disabled = false; btn.textContent = 'Get a new code';
+    if (d.success) {
+      document.getElementById('tgCode').textContent = d.code;
+      document.getElementById('tgCodeBox').style.display = '';
+      msg('tgMsg', 'Send that code to @' + d.bot + ' on Telegram. This page updates once it links.', true);
+      [20000, 45000, 70000].forEach(function (ms) { setTimeout(refreshTg, ms); });
+    } else {
+      msg('tgMsg', d.error || 'Could not create a code.', false);
+    }
+  };
+
+  window.copyCode = function (btn) {
+    navigator.clipboard.writeText(document.getElementById('tgCode').textContent.trim()).then(function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    });
+  };
+
+  window.unlinkTg = async function () {
+    var ok = await VE.confirm({ title: 'Disconnect Telegram?', body: 'Stop sending trade alerts to your Telegram?', confirmText: 'Disconnect', danger: true });
+    if (!ok) return;
+    await post('/api/telegram', {action: 'unlink'});
+    msg('tgMsg', 'Telegram disconnected.', true);
+    setTimeout(function(){ document.getElementById('tgMsg').className = 'hidden'; }, 5000);
+    refreshTg();
+  };
+
+  window.changePw = async function () {
+    var cur = document.getElementById('pwCur').value;
+    var nw = document.getElementById('pwNew').value;
+    if (!cur || !nw) { msg('pwMsg', 'Fill in both fields.', false); return; }
+    var d = await post('/api/change_password', {current_password: cur, new_password: nw});
+    if (d.success) {
+      document.getElementById('pwCur').value = '';
+      document.getElementById('pwNew').value = '';
+      msg('pwMsg', 'Password updated. Use the new one next time you sign in.', true);
+      setTimeout(function(){ document.getElementById('pwMsg').className = 'hidden'; }, 5000);
+    } else {
+      msg('pwMsg', d.error || 'Could not update the password.', false);
+    }
+  };
+
+  fetch('/api/my_bot', {credentials: 'same-origin'})
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.risk_per_trade_percent != null) document.getElementById('rRisk').value = d.risk_per_trade_percent;
+      if (d.max_open_trades != null) document.getElementById('rMax').value = d.max_open_trades;
+      if (d.daily_loss_limit_percent != null) document.getElementById('rDll').value = d.daily_loss_limit_percent;
+    }).catch(function () {});
+
+  refreshTg();
+})();
+</script>

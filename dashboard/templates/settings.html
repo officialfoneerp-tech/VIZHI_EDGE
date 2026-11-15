@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% set active_page = "settings" %}
+{% set show_controls = False %}
+
+{% block title %}Settings — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Account controls</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Settings</h1>
+    </div>
+  </div>
+
+  {% if is_admin %}
+  <div id="saveBanner" class="hidden ve-alert ve-alert-success">
+    Settings saved to config.yaml. The engine applies them at its next controlled restart — there is no restart button here by design.
+  </div>
+  {% endif %}
+
+  <div class="lg:grid lg:grid-cols-2 lg:gap-3 space-y-3 lg:space-y-0 lg:items-start">
+    {% include '_account_panels.html' %}
+  </div>
+
+  {% if is_admin %}
+  <form id="settingsForm" onsubmit="saveSettings(event)" class="space-y-3 pt-4 border-t border-line">
+    <span class="ve-label">Global configuration</span>
+
+    <section class="ve-card">
+      <div class="ve-card-hd"><h2 class="ve-label">Diagnostic utilities</h2></div>
+      <div class="ve-card-bd space-y-3">
+        <label class="block space-y-1.5">
+          <span class="ve-label normal-case">Ping Binance API</span>
+          <div class="flex gap-2">
+            <input type="text" id="checkPair" placeholder="e.g. BTC/USDT" class="ve-input flex-1 font-mono">
+            <button type="button" class="ve-btn ve-btn-ghost shrink-0" onclick="checkPrice()">Check</button>
+          </div>
+        </label>
+        <div id="priceResult" class="font-mono text-ui-sm text-profit min-h-5"></div>
+      </div>
+    </section>
+
+    <section class="ve-card">
+      <div class="ve-card-hd"><h2 class="ve-label">Strategy engine</h2></div>
+      <div class="ve-card-bd space-y-4">
+        <input type="hidden" id="riskPerTrade" value="{{ config.risk.risk_per_trade_percent }}">
+        <input type="hidden" id="maxOpenTrades" value="{{ config.risk.max_open_trades }}">
+        <input type="hidden" id="dailyLossLimit" value="{{ config.risk.daily_loss_limit_percent }}">
+
+        <label class="block space-y-1.5">
+          <span class="ve-label normal-case">Max Margin Usage (%)</span>
+          <input class="ve-input font-mono" id="maxMarginUsage" type="number" step="1.0" max="50.0" min="1.0" value="{{ config.risk.max_margin_usage_percent }}" required>
+          <span class="block font-mono text-ui-xs text-fg-faint leading-relaxed">Paper-engine setting. Live entries are limited separately by the live margin budget.</span>
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="ve-label normal-case">Timeframe</span>
+          <select id="timeframe" class="ve-input">
+            <option value="1m" {% if config.timeframe == '1m' %}selected{% endif %}>1 Minute</option>
+            <option value="5m" {% if config.timeframe == '5m' %}selected{% endif %}>5 Minutes</option>
+            <option value="15m" {% if config.timeframe == '15m' %}selected{% endif %}>15 Minutes</option>
+            <option value="1h" {% if config.timeframe == '1h' %}selected{% endif %}>1 Hour</option>
+            <option value="4h" {% if config.timeframe == '4h' %}selected{% endif %}>4 Hours</option>
+          </select>
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="ve-label normal-case">Trading Pairs</span>
+          <input class="ve-input font-mono text-ui-xs" id="tradingPairs" type="text" value="{{ ', '.join(config.trading_pairs) }}">
+          <span class="block font-mono text-ui-xs text-fg-faint">Comma-separated list (e.g., BTC/USDT, ETH/USDT)</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">Stop Loss ATR (×)</span>
+            <input class="ve-input font-mono" id="slAtr" type="number" step="0.1" min="0.5" value="{{ config.risk.stop_loss_atr_multiplier }}" required>
+          </label>
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">Take Profit ATR (×)</span>
+            <input class="ve-input font-mono" id="tpAtr" type="number" step="0.1" min="0.5" value="{{ config.risk.take_profit_atr_multiplier }}" required>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex justify-end">
+      <button type="submit" id="saveBtn" class="ve-btn ve-btn-primary">Save Settings</button>
+    </div>
+  </form>
+  {% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if is_admin %}
+  <script>
+    let hasUnsavedChanges = false;
+    document.getElementById('settingsForm').addEventListener('input', () => { hasUnsavedChanges = true; });
+    window.addEventListener('beforeunload', (e) => {
+      if (hasUnsavedChanges) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    async function checkPrice() {
+      const pair = document.getElementById('checkPair').value;
+      const res = await fetch('/api/price_check?pair=' + encodeURIComponent(pair));
+      const data = await res.json();
+      const resEl = document.getElementById('priceResult');
+      if(data.success) {
+        resEl.innerText = pair + " : $" + data.price;
+        resEl.className = "font-mono text-ui-sm text-profit min-h-5";
+      } else {
+        resEl.innerText = "Error: " + data.error;
+        resEl.className = "font-mono text-ui-sm text-loss min-h-5";
+      }
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const payload = {
+        timeframe: document.getElementById('timeframe').value,
+        trading_pairs: document.getElementById('tradingPairs').value.split(',').map(s => s.trim()).filter(s => s),
+        risk: {
+          risk_per_trade_percent: parseFloat(document.getElementById('riskPerTrade').value),
+          max_open_trades: parseInt(document.getElementById('maxOpenTrades').value),
+          daily_loss_limit_percent: parseFloat(document.getElementById('dailyLossLimit').value),
+          max_margin_usage_percent: parseFloat(document.getElementById('maxMarginUsage').value),
+          stop_loss_atr_multiplier: parseFloat(document.getElementById('slAtr').value),
+          take_profit_atr_multiplier: parseFloat(document.getElementById('tpAtr').value),
+        }
+      };
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.innerText = "Testing & Saving...";
+      saveBtn.disabled = true;
+      try {
+        const res = await fetch('/api/save_settings', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(data.success) {
+          hasUnsavedChanges = false;
+          const banner = document.getElementById('saveBanner');
+          banner.style.display = 'flex';
+          banner.classList.remove('hidden');
+          window.scrollTo({top: 0, behavior: 'smooth'});
+        } else {
+          VE.toast(data.error || 'Could not save.', 'error');
+        }
+      } catch(e) {
+        VE.toast('Network error. Please try again.', 'error');
+      } finally {
+        saveBtn.innerText = "Save Settings";
+        saveBtn.disabled = false;
+      }
+    }
+  </script>
+{% endif %}
+{% endblock %}

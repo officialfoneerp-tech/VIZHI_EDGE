@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% set active_page = "admin_accounts" %}
+{% set show_controls = False %}
+
+{% block title %}Accounts & Payments — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Admin</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Accounts & Payments</h1>
+    </div>
+  </div>
+
+  <!-- Pending payments -->
+  <section class="ve-card" id="pendingPayments">
+    <div class="ve-card-hd"><h2 class="ve-label">Pending payments</h2></div>
+    {% set pending = payments | selectattr('status', 'equalto', 'pending') | list %}
+    {% if pending %}
+    <div class="divide-y divide-line">
+      {% for p in pending %}
+      <div class="px-3 py-3 space-y-2">
+        <div class="flex items-center justify-between gap-3 font-mono text-ui-sm">
+          <div class="min-w-0">
+            <div class="text-fg font-semibold">#{{ p.id }} · {{ p.method | upper }}{% if p.network %} / {{ p.network | upper }}{% endif %} · {{ currency }}{{ '%.2f' | format(p.amount) }}</div>
+            <div class="text-ui-xs text-fg-muted mt-0.5">user {{ p.user_id }} · {{ p.submitted_at.strftime('%b %d %H:%M UTC') if p.submitted_at else '—' }}</div>
+          </div>
+        </div>
+        <div class="rounded-card border border-line bg-panel-2 px-3 py-2">
+          <span class="ve-label">Transaction ID</span>
+          <p class="font-mono text-ui-sm font-bold text-fg mt-1 break-all">{{ p.reference }}</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="ve-btn ve-btn-primary flex-1" type="button" data-decide="payment" data-id="{{ p.id }}" data-action="confirm">Confirm · start plan</button>
+          <button class="ve-btn ve-btn-ghost flex-1" type="button" data-decide="payment" data-id="{{ p.id }}" data-action="reject">Reject</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ve-card-bd"><p class="text-ui-sm text-fg-muted">No payments waiting for confirmation.</p></div>
+    {% endif %}
+  </section>
+
+  <!-- Live requests quick list -->
+  {% set live_reqs = rows | selectattr('live_status', 'equalto', 'LIVE_REQUESTED') | list %}
+  <section class="ve-card" id="liveRequests">
+    <div class="ve-card-hd"><h2 class="ve-label">Live approval requests</h2></div>
+    {% if live_reqs %}
+    <div class="divide-y divide-line">
+      {% for r in live_reqs %}
+      <div class="px-3 py-3 space-y-2">
+        <div class="flex items-center justify-between gap-3 text-ui-sm">
+          <div class="min-w-0">
+            <div class="text-fg font-semibold">{{ r.email }}</div>
+            <div class="text-ui-xs text-fg-muted mt-0.5">
+              user {{ r.uid }} · {{ r.selected_exchange or 'no exchange' }} ·
+              requested {{ r.live_requested_at.strftime('%b %d %H:%M UTC') if r.live_requested_at else '—' }}
+            </div>
+          </div>
+          <span class="ve-pill {{ 've-pill-profit' if r.exchange_verified else 've-pill-warn' }} shrink-0">
+            {{ 'key verified' if r.exchange_verified else 'key not verified' }}
+          </span>
+        </div>
+        <div class="flex gap-2">
+          <button class="ve-btn ve-btn-primary flex-1" type="button" data-decide="live" data-id="{{ r.uid }}" data-action="approve">Approve Live</button>
+          <button class="ve-btn ve-btn-ghost flex-1" type="button" data-decide="live" data-id="{{ r.uid }}" data-action="reject">Reject</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ve-card-bd"><p class="text-ui-sm text-fg-muted">No Live requests waiting.</p></div>
+    {% endif %}
+  </section>
+
+  <!-- All accounts -->
+  <section class="ve-card" id="allAccounts">
+    <div class="ve-card-hd"><h2 class="ve-label">All accounts</h2></div>
+    <div class="divide-y divide-line">
+      {% for r in rows %}
+      <div class="px-3 py-3 space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-fg font-semibold text-ui-sm truncate">
+              {{ r.email }}{% if r.role == 'admin' %} <span class="ve-pill ve-pill-neutral">admin</span>{% endif %}
+              {% if r.status != 'active' %} <span class="ve-pill ve-pill-warn">{{ r.status }}</span>{% endif %}
+            </div>
+            <div class="text-ui-xs text-fg-muted mt-0.5 font-mono">
+              user {{ r.uid }} · {{ r.selected_exchange or 'no exchange' }}{% if r.exchange_connected %} · key {{ r.exchange_fingerprint }}…{% endif %}
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            {% if r.paid %}
+            <span class="ve-pill ve-pill-profit">paid → {{ r.paid_until.strftime('%b %d') if r.paid_until else '' }}</span>
+            {% elif r.trial_active %}
+            <span class="ve-pill ve-pill-neutral">trial → {{ r.trial_expires.strftime('%b %d') if r.trial_expires else '' }}</span>
+            {% elif r.payment_status == 'pending' %}
+            <span class="ve-pill ve-pill-warn">payment pending</span>
+            {% else %}
+            <span class="ve-pill ve-pill-neutral">no plan</span>
+            {% endif %}
+            <span class="ve-pill {{ 've-pill-profit' if r.live_allowed else 've-pill-neutral' }}">
+              Live: {{ r.live_status.replace('LIVE_', '') | lower }}
+            </span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          {% if not r.email_verified %}
+          <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" data-decide="verify" data-id="{{ r.uid }}">Mark email verified</button>
+          {% endif %}
+          {% if r.live_status == 'LIVE_APPROVED' %}
+          <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" data-decide="live" data-id="{{ r.uid }}" data-action="revoke">Revoke Live</button>
+          {% endif %}
+          {% if r.trial_active %}
+          <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" data-decide="trial" data-id="{{ r.uid }}" data-action="cancel">Cancel trial</button>
+          {% elif not r.paid %}
+          <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" data-decide="trial" data-id="{{ r.uid }}" data-action="grant">Grant 14-day trial</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <p class="text-ui-xs text-fg-muted px-1">
+    Payment support: users are told to reach
+    <span class="font-mono">{{ admin_whatsapp }}</span> (WhatsApp) or {{ actor.email }} for anything unclear.
+    Every decision here is written to the audit log with your admin id.
+  </p>
+
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      document.querySelectorAll('[data-decide]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var kind = b.getAttribute('data-decide');
+          var id = b.getAttribute('data-id');
+          var action = b.getAttribute('data-action') || 'confirm';
+          b.disabled = true;
+          var body = { kind: kind, id: parseInt(id, 10), action: action };
+          if (kind === 'live' && action === 'reject') {
+            var note = window.prompt('Reason (shown to the admin log):', '');
+            if (note === null) { b.disabled = false; return; }
+            body.note = note;
+          }
+          VE.api.post('/api/admin/accounts/decide', body).then(function (r) {
+            if (r.ok && r.data && r.data.success) {
+              VE.toast('Done', 'success');
+              setTimeout(function () { window.location.reload(); }, 600);
+            } else {
+              b.disabled = false;
+              VE.toast((r.data && r.data.error) || r.error || 'Failed', 'error');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+{% endblock %}

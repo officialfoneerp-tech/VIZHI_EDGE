@@ -1,0 +1,113 @@
+# VIZHI EDGE
+
+An automated crypto futures trading bot with a web dashboard. A user signs up,
+connects a **Binance** or **Gate.io** USDT-M futures API key, picks a strategy,
+and the bot trades that account on its own. Every account can also run on
+paper (simulated money, live prices) with no key at all.
+
+- Dashboard: `https://app.vizhi.me`
+- Public site: `https://vizhi.me` (static, in `site/`)
+
+## Strategies
+
+| Strategy | What it does |
+|---|---|
+| Supply & Demand zones (`supply_demand`) | Resting limit orders at pivot-built zones, traded with the 4h trend. |
+| Supply & Demand V2 (`supply_demand_v2`) | Scores each zone (freshness, impulse, sweep, volume, structure) and takes only the high-scoring ones. |
+| Adaptive (`adaptive`, Pro plan) | Reads the market regime; trades liquidity sweeps and breakout retests when trend, structure, momentum and volume agree. |
+
+Each user picks one. Strategy parameters live in `config.yaml`.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `main.py` | The trading engine: one loop, every 60 s, for all users. |
+| `wsgi.py`, `gunicorn.conf.py` | The dashboard web process (separate from the engine). |
+| `core/` | Strategies, exchange adapters (Binance via ccxt, Gate.io), risk guards, Telegram alerts. |
+| `dashboard/` | Flask app, templates, static files. |
+| `database/` | SQLAlchemy models and queries (MariaDB in production, SQLite for tests). |
+| `site/` | Public marketing site. `bash site/build.sh` assembles the pages. |
+| `tools/` | Daily DB backup, audit-log purge, Gate.io admin/canary tools. |
+| `deploy/` | Install, update and health-check scripts; systemd, nginx and logrotate templates. |
+| `tests/` | Test suite (fake exchanges, throwaway SQLite — never touches a real account). |
+| `config.yaml` | All non-secret settings. Secrets go in `.env` (see `.env.example`). |
+
+## Deploying to a new server
+
+Ubuntu 22.04 or 24.04, logged in as a normal user with sudo.
+
+```bash
+git clone <this repo> ~/vizhi-edge && cd ~/vizhi-edge
+bash deploy/install.sh     # packages, venv, MariaDB database, .env
+nano .env                  # set ADMIN_EMAIL and DASHBOARD_PASSWORD
+nano config.yaml           # set server_ip to this server's public IP
+bash deploy/install.sh     # services, nginx, start, health check
+```
+
+Later updates: `bash deploy/update.sh` (pulls, installs, restarts, health-checks).
+Health at any time: `bash deploy/health.sh`.
+
+### Before the first deploy — checklist
+
+1. **Server region.** Binance refuses some countries (HTTP 451). On the server run
+   `curl -s -o /dev/null -w '%{http_code}\n' https://fapi.binance.com/fapi/v1/ping` — it must print `200`.
+2. **DNS.** Point `app.vizhi.me` and `vizhi.me` at the server (other host names:
+   `APP_HOST=… SITE_HOST=… bash deploy/install.sh`).
+3. **HTTPS.** Put Cloudflare in front or run `sudo certbot --nginx`, then set
+   `SESSION_COOKIE_SECURE=1` in `.env` and restart `vizhi-edge-web`.
+4. **`config.yaml` → `server_ip`.** Replace `NEW_VPS_IP` with the server's public
+   IP. The API guide shows it to users, who whitelist it on their exchange key.
+   Then rebuild the public pages that print it: replace `NEW_VPS_IP` in
+   `site/body/api-guide.html` and run `bash site/build.sh`.
+5. **`config.yaml` → `dry_run`.** `true` places no real orders anywhere. It ships
+   as `false`: real orders are sent for any account switched to real money.
+6. **`.env`.** `ADMIN_EMAIL` + `DASHBOARD_PASSWORD` are the first admin login.
+   Telegram and SMTP are optional (`.env.example` explains each).
+7. **Hosting line in the Privacy page.** `dashboard/templates/legal.html` names
+   the hosting provider and country — update it if the new server differs.
+8. **Tests.** `venv/bin/pip install pytest && PYTHONPATH=.:tests venv/bin/python -m pytest tests -q`
+
+### After the deploy
+
+- `bash deploy/health.sh` prints `HEALTH: OK`.
+- Log in at `https://app.vizhi.me/login` with the admin account.
+- Bot & Safety page: leave the account on **paper** first and watch a few cycles.
+- Daily jobs (`crontab -e`):
+
+```
+15 3 * * * cd ~/vizhi-edge && venv/bin/python -B tools/purge_audit_log.py >> logs/purge_audit_log.log 2>&1
+30 3 * * * cd ~/vizhi-edge && venv/bin/python -B tools/backup_db.py >> logs/backup_db.log 2>&1
+```
+
+- **Back up `.env` and `.encryption.key`** somewhere private. The key encrypts
+  every user's stored API key; without it they must all reconnect.
+
+## Running it
+
+```bash
+sudo systemctl status tradingbot vizhi-edge-web
+sudo systemctl restart tradingbot vizhi-edge-web     # after changing code or config.yaml
+tail -f logs/bot.log                                 # engine log (UTC)
+journalctl -u vizhi-edge-web -n 100 --no-pager       # dashboard log
+venv/bin/python status.py                            # balances, positions and resting orders per account
+venv/bin/python setup_telegram.py                    # finish Telegram setup
+```
+
+The engine and the dashboard are separate processes; restart both after
+changing shared code.
+
+## Rules the code depends on
+
+- **Paper and real money never mix.** A paper runtime gets no credentials; real
+  figures and simulated figures are never shown in the same field.
+- **Exits run before permission checks.** Stopping a bot must never strand an
+  open position without its stop.
+- **The trade row is written before the order is sent**, so a fill during a
+  restart finds its stop and target on disk.
+- **Every live position has an exchange-side stop.** If a stop cannot be placed
+  and verified, the position is closed and the account goes to SAFE mode.
+  SAFE mode is cleared only by a person (dashboard or Telegram `/resume`).
+- **One user's keys, balances and trades never reach another user.**
+- **`zone_key` is a string**, never a tuple (it must round-trip through the DB).
+- **No secrets in the repo** — not in `config.yaml`, not in docs, not in tests.

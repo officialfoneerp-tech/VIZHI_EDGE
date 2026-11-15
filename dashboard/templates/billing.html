@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% set active_page = "billing" %}
+{% set show_controls = False %}
+
+{% block title %}Billing — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Subscription</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Billing</h1>
+    </div>
+  </div>
+
+  {% if acct_verified is defined and not acct_verified and mailer_ready %}
+  <section class="ve-card border-warn/40">
+    <div class="ve-card-bd space-y-2">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-warn text-[20px]" aria-hidden="true">mark_email_unread</span>
+        <span class="ve-label normal-case text-fg">Confirm your email to start your trial</span>
+      </div>
+      <p class="text-ui-sm text-fg-muted leading-relaxed">We sent a confirmation link to
+        <strong class="text-fg">{{ user.email }}</strong>. It works once and expires in 24 hours.</p>
+      <a class="ve-btn ve-btn-ghost w-max" href="{{ url_for('account_routes.verify_email_page', resend=1) }}">Send the link again</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Current plan -->
+  <section id="currentPlan" class="ve-card relative overflow-hidden">
+    <div class="absolute -top-12 -right-12 w-32 h-32 bg-paper/10 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="ve-card-bd relative">
+      {% if subscription %}
+      {% set soon = subscription.days_left <= 7 %}
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="ve-label">Current plan</span>
+          <h3 class="text-xl font-display font-bold text-fg tracking-tight mt-1">{{ plan_labels.get(subscription.plan, subscription.plan | capitalize) }}</h3>
+        </div>
+        {% if soon %}
+        <span class="ve-pill ve-pill-warn shrink-0">Expiring soon</span>
+        {% else %}
+        <span class="ve-pill ve-pill-profit shrink-0">Active</span>
+        {% endif %}
+      </div>
+      <div class="mt-4 pt-4 border-t border-line">
+        <div class="flex items-center justify-between font-mono text-ui-sm">
+          <span class="text-fg-muted">Valid until</span>
+          <span class="text-fg font-semibold">{{ subscription.expires_at.strftime('%b %d, %Y · %H:%M UTC') }}</span>
+        </div>
+        <div class="flex items-center justify-between font-mono text-ui-sm mt-2">
+          <span class="text-fg-muted">Remaining</span>
+          <span class="font-semibold {{ 'text-warn' if soon else 'text-fg' }}">
+            {%- if subscription.days_left >= 1 %}{{ subscription.days_left }} day{{ '' if subscription.days_left == 1 else 's' }}{% else %}Less than a day{% endif -%}
+          </span>
+        </div>
+      </div>
+      {% elif trial is defined and trial and trial.active %}
+      <span class="ve-label">Current plan</span>
+      <h3 class="text-xl font-display font-bold text-fg tracking-tight mt-1">Free trial</h3>
+      <div class="mt-4 pt-4 border-t border-line">
+        <div class="flex items-center justify-between font-mono text-ui-sm">
+          <span class="text-fg-muted">Trial ends</span>
+          <span class="text-fg font-semibold">{{ trial.expires_at.strftime('%b %d, %Y · %H:%M UTC') if trial.expires_at else '—' }}</span>
+        </div>
+      </div>
+      {% else %}
+      <span class="ve-label">Current plan</span>
+      <h3 class="text-xl font-display font-bold text-fg tracking-tight mt-1">No active subscription</h3>
+      <p class="text-ui-sm text-fg-muted mt-2 leading-relaxed">Subscribe below, or redeem a code, to use the dashboard and run the bot.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Pay with the plan: destinations from the owner's config -->
+  <section id="howToPay" class="ve-card">
+    <div class="ve-card-bd space-y-3">
+      <span class="ve-label">Pay {{ currency }}{{ price }} for {{ plan_days }} days</span>
+      {% if pay_opts is defined %}
+        {% set bin = pay_opts.methods | selectattr('id', 'equalto', 'binance') | list | first %}
+        {% set usdt = pay_opts.methods | selectattr('id', 'equalto', 'usdt') | list | first %}
+        {% if bin and bin.available %}
+        <div class="rounded-card border border-line bg-panel-2 px-3 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="ve-label">{{ bin.label }} Pay</span>
+            <button type="button" class="ve-btn ve-btn-ghost h-7 text-ui-xs" data-copy="{{ bin.pay_id }}">Copy</button>
+          </div>
+          <p class="font-mono text-ui font-bold text-fg mt-1 break-all">{{ bin.pay_id }}</p>
+          {% if bin.name %}<p class="text-ui-xs text-fg-muted mt-1">Recipient: <span class="text-fg font-semibold uppercase">{{ bin.name }}</span></p>{% endif %}
+        </div>
+        {% endif %}
+        {% if usdt and usdt.available %}
+          {% for n in usdt.networks if n.available %}
+          <div class="rounded-card border border-line bg-panel-2 px-3 py-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ve-label">USDT · {{ n.label }}</span>
+              <button type="button" class="ve-btn ve-btn-ghost h-7 text-ui-xs" data-copy="{{ n.address }}">Copy</button>
+            </div>
+            <p class="font-mono text-ui-sm font-bold text-fg mt-1 break-all">{{ n.address }}</p>
+          </div>
+          {% endfor %}
+        {% endif %}
+        {% if (not bin or not bin.available) and (not usdt or not usdt.available) %}
+        <p class="text-ui-sm text-fg-muted leading-relaxed">
+          Payment details are not published yet. Email
+          <a class="text-paper hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> to subscribe.
+        </p>
+        {% else %}
+        <div class="ve-alert ve-alert-warn">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">warning</span>
+          <span class="text-ui-sm leading-relaxed">Send exactly {{ currency }}{{ price }} in USDT, then submit the transaction ID below. An admin confirms it before the plan starts. A transfer to the wrong address cannot be reversed.</span>
+        </div>
+        <form id="payForm" class="space-y-2.5">
+          <div>
+            <label class="ve-label" for="payMethod">Method</label>
+            <select id="payMethod" class="ve-input w-full">
+              {% if bin and bin.available %}<option value="binance">{{ bin.label }} Pay</option>{% endif %}
+              {% if usdt and usdt.available %}<option value="usdt">USDT</option>{% endif %}
+            </select>
+          </div>
+          <div id="payNetworkWrap" class="hidden">
+            <label class="ve-label" for="payNetwork">Network</label>
+            <select id="payNetwork" class="ve-input w-full">
+              {% if usdt %}{% for n in usdt.networks if n.available %}<option value="{{ n.id }}">{{ n.label }}</option>{% endfor %}{% endif %}
+            </select>
+          </div>
+          <div>
+            <label class="ve-label" for="payRef">Transaction ID</label>
+            <input id="payRef" class="ve-input w-full font-mono" type="text" autocomplete="off" spellcheck="false"
+                   minlength="6" maxlength="120" placeholder="Exactly as your wallet or Binance shows it">
+          </div>
+          <button id="btnPay" class="ve-btn ve-btn-primary w-full" type="submit">Submit payment for confirmation</button>
+          <p id="payMsg" class="text-ui-sm hidden" role="status"></p>
+        </form>
+        {% endif %}
+      {% else %}
+      <p class="text-ui-sm text-fg-muted leading-relaxed">
+        Payment details are not published yet. Email <a class="text-paper hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> to subscribe.
+      </p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Live trading access -->
+  {% if live is defined %}
+  <section id="liveAccess" class="ve-card">
+    <div class="ve-card-bd space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="ve-label">Live trading (real money)</span>
+        {% if live.allowed %}
+        <span class="ve-pill ve-pill-profit shrink-0">
+          {%- if live.reason == 'admin' %}Admin{% elif live.reason == 'paid' %}Plan includes Live{% else %}Approved{% endif -%}
+        </span>
+        {% elif live.status == 'LIVE_REQUESTED' %}
+        <span class="ve-pill ve-pill-warn shrink-0">Waiting for approval</span>
+        {% else %}
+        <span class="ve-pill ve-pill-neutral shrink-0">Not enabled</span>
+        {% endif %}
+      </div>
+      <p class="text-ui-sm text-fg-muted leading-relaxed">
+        {% if live.allowed %}This account may trade with real money, on the exchange it is connected to, with every safety control applied.
+        {% elif live.status == 'LIVE_REQUESTED' %}An admin reviews Live requests. You will see the decision here.
+        {% else %}Real-money trading needs an admin approval. Pick your exchange below and send the request.{% endif %}
+      </p>
+      {% if not live.allowed and live.status != 'LIVE_REQUESTED' %}
+      {% if not selected_exchange %}
+      <div>
+        <label class="ve-label" for="exSelect">Your exchange</label>
+        <select id="exSelect" class="ve-input w-full">
+          {% for eid, e in exchanges.items() %}<option value="{{ eid }}">{{ e.label }}</option>{% endfor %}
+        </select>
+        <p class="text-ui-xs text-fg-muted mt-1">Set this to where your funds are. MEXC is paper-only for now.</p>
+      </div>
+      {% endif %}
+      <button id="btnRequestLive" class="ve-btn ve-btn-primary w-full" type="button">Request Live approval</button>
+      {% endif %}
+      <p id="liveMsg" class="text-ui-sm hidden" role="status"></p>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Redeem a code -->
+  <section class="ve-card">
+    <div class="ve-card-bd space-y-2.5">
+      <label class="ve-label" for="promoCode">Have a code?</label>
+      <div class="flex items-center gap-2">
+        <input class="ve-input flex-1 font-mono uppercase tracking-wide" id="promoCode" placeholder="ENTER YOUR CODE" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+        <button id="btnRedeem" class="ve-btn ve-btn-ghost shrink-0" type="button">Redeem</button>
+      </div>
+      <p id="redeemMsg" class="text-ui-sm hidden" role="status"></p>
+    </div>
+  </section>
+
+  <!-- Subscription history -->
+  <section id="subHistory" class="ve-card">
+    <div class="ve-card-hd">
+      <h2 class="ve-label">Subscription history</h2>
+    </div>
+    {% if history %}
+    <div class="divide-y divide-line">
+      {% for h in history %}
+      <div class="flex items-center justify-between gap-3 px-3 py-2.5 font-mono text-ui-sm">
+        <div class="min-w-0">
+          <div class="text-fg font-semibold">{{ plan_labels.get(h.plan, h.plan | capitalize) }}</div>
+          <div class="text-ui-xs text-fg-muted mt-0.5">
+            {{ h.started_at.strftime('%b %d, %Y') if h.started_at else '—' }} → {{ h.expires_at.strftime('%b %d, %Y') if h.expires_at else '—' }}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-fg font-semibold">{% if h.amount %}{{ currency }}{{ '%.2f' | format(h.amount) }}{% else %}Free{% endif %}</span>
+          {% if h.status == 'active' %}
+          <span class="ve-pill ve-pill-profit">Active</span>
+          {% else %}
+          <span class="ve-pill ve-pill-neutral">{{ h.status | capitalize }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ve-card-bd"><p class="text-ui-sm text-fg-muted">No subscription history yet.</p></div>
+    {% endif %}
+  </section>
+
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      document.querySelectorAll('[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-copy');
+          if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { VE.toast('Copied', 'success'); });
+        });
+      });
+      var input = document.getElementById('promoCode');
+      var btn = document.getElementById('btnRedeem');
+      var msg = document.getElementById('redeemMsg');
+      function say(text, ok) {
+        msg.textContent = text;
+        msg.className = ok ? 'text-ui-sm text-profit' : 'text-ui-sm text-loss';
+      }
+      function redeem() {
+        var code = input.value.trim();
+        if (!code) { say('Enter a code first.', false); return; }
+        btn.disabled = true;
+        VE.api.post('/api/redeem', { code: code }).then(function (r) {
+          btn.disabled = false;
+          if (r.ok && r.data && r.data.success) {
+            say('Code ' + r.data.code + ' applied: +' + r.data.days + ' days.', true);
+            setTimeout(function () { window.location.reload(); }, 1200);
+          } else {
+            say(r.error || 'That code could not be applied.', false);
+          }
+        });
+      }
+      btn.addEventListener('click', redeem);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') redeem(); });
+
+      // Account System v1: in-app payment submission
+      var payForm = document.getElementById('payForm');
+      if (payForm) {
+        var pm = document.getElementById('payMethod'), pn = document.getElementById('payNetwork');
+        var pnw = document.getElementById('payNetworkWrap'), pref = document.getElementById('payRef');
+        var pbtn = document.getElementById('btnPay'), pmsg = document.getElementById('payMsg');
+        function paySay(text, ok) {
+          pmsg.textContent = text;
+          pmsg.className = ok ? 'text-ui-sm text-profit' : 'text-ui-sm text-loss';
+        }
+        function syncNetwork() {
+          pnw.classList.toggle('hidden', pm.value !== 'usdt');
+        }
+        pm.addEventListener('change', syncNetwork); syncNetwork();
+        payForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var ref = pref.value.trim();
+          if (ref.length < 6) { paySay('Paste the transaction ID exactly as your wallet shows it.', false); return; }
+          pbtn.disabled = true;
+          VE.api.post('/api/account/submit_payment', {
+            method: pm.value, network: pm.value === 'usdt' ? pn.value : null, reference: ref
+          }).then(function (r) {
+            pbtn.disabled = false;
+            if (r.ok && r.data && r.data.success) {
+              paySay('Payment submitted. An admin will confirm it — this page updates when it is decided.', true);
+              setTimeout(function () { window.location.reload(); }, 1600);
+            } else {
+              paySay((r.data && r.data.error) || r.error || 'Could not submit the payment.', false);
+            }
+          });
+        });
+      }
+
+      // Live request + exchange selection
+      var reqBtn = document.getElementById('btnRequestLive');
+      if (reqBtn) {
+        var lmsg = document.getElementById('liveMsg');
+        var exSel = document.getElementById('exSelect');
+        reqBtn.addEventListener('click', function () {
+          function send(exchange) {
+            reqBtn.disabled = true;
+            VE.api.post('/api/account/request_live', {}).then(function (r) {
+              reqBtn.disabled = false;
+              if (r.ok && r.data && r.data.success) {
+                lmsg.textContent = 'Request sent — an admin will review it.';
+                lmsg.className = 'text-ui-sm text-profit';
+                setTimeout(function () { window.location.reload(); }, 1400);
+              } else {
+                var err = (r.data && r.data.error) || r.error || 'Could not send the request.';
+                if (exchange && /exchange/i.test(err)) {
+                  VE.api.post('/api/account/select_exchange', { exchange: exchange }).then(function () { send(null); });
+                  return;
+                }
+                lmsg.textContent = err;
+                lmsg.className = 'text-ui-sm text-loss';
+              }
+            });
+          }
+          send(exSel ? exSel.value : null);
+        });
+      }
+    })();
+  </script>
+{% endblock %}

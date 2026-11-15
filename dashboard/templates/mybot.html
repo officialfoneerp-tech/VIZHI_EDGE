@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+{% import '_ui.html' as ui %}
+
+{% set active_page = "mybot" %}
+{% set show_controls = False %}
+
+{% block title %}My Bot — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Bot setup</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">My Bot</h1>
+    </div>
+  </div>
+
+  <div class="lg:grid lg:grid-cols-2 lg:gap-3 space-y-3 lg:space-y-0 lg:items-start">
+
+    {# 1. Strategy #}
+    <section class="ve-card" id="panelStrategy">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold bg-paper/15 text-paper shrink-0">1</span>
+          <h2 class="ve-label normal-case text-fg">Choose your strategy</h2>
+        </div>
+      </div>
+      <div class="ve-card-bd space-y-3">
+        <p class="text-ui-sm text-fg-muted leading-relaxed">What the bot looks for. You can change it whenever you have no open positions.</p>
+        <div id="stratMsg" class="hidden"></div>
+        <div class="grid gap-2.5" id="stratGrid"></div>
+      </div>
+    </section>
+
+    {# 2. Mode #}
+    <section class="ve-card" id="panelMode">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold bg-paper/15 text-paper shrink-0">2</span>
+          <h2 class="ve-label normal-case text-fg">Choose how you want to trade</h2>
+        </div>
+      </div>
+      <div class="ve-card-bd space-y-3">
+        <p class="text-ui-sm text-fg-muted leading-relaxed">Start on paper. Move to real money only when you have seen enough.</p>
+        <div id="modeMsg" class="hidden"></div>
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <button type="button" class="text-left rounded-card border border-line bg-panel-2 p-3 hover:border-paper/40 transition-colors" id="modePaper" onclick="setMode('paper')">
+            <div class="flex items-center justify-between">
+              <span class="ve-pill ve-pill-paper">Paper</span>
+              <span class="font-mono text-ui-sm font-bold text-paper invisible" id="checkPaper">✓</span>
+            </div>
+            <h3 class="mt-2.5 mb-1 text-ui font-semibold text-fg">Practice with ${{ '{:,.0f}'.format(paper_start) }}</h3>
+            <p class="text-ui-sm text-fg-muted leading-relaxed">The bot runs the real strategy on live prices with a simulated ${{ '{:,.0f}'.format(paper_start) }} balance. No API key, no orders, no risk — the results are real, the money is not.</p>
+          </button>
+          <button type="button" class="text-left rounded-card border border-line bg-panel-2 p-3 hover:border-loss/40 transition-colors" id="modeReal" onclick="setMode('real')">
+            <div class="flex items-center justify-between">
+              <span class="ve-pill ve-pill-loss">Real money</span>
+              <span class="font-mono text-ui-sm font-bold text-loss invisible" id="checkReal">✓</span>
+            </div>
+            <h3 class="mt-2.5 mb-1 text-ui font-semibold text-fg">Trade your own account</h3>
+            <p class="text-ui-sm text-fg-muted leading-relaxed">Connect your exchange API key and the bot trades your real balance. Your funds stay in your own account at all times.</p>
+          </button>
+        </div>
+        <p class="font-mono text-ui-xs text-fg-muted leading-relaxed" id="modeNote"></p>
+      </div>
+    </section>
+
+    {# 3. Exchange Connect #}
+    <section class="ve-card" id="panelApi">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold bg-paper/15 text-paper shrink-0" id="numApi">3</span>
+          <h2 class="ve-label normal-case text-fg">Connect your Exchange account</h2>
+        </div>
+      </div>
+      <div class="ve-card-bd space-y-3">
+        <p class="text-ui-sm text-fg-muted leading-relaxed">The bot trades on your account. Your funds never leave it.</p>
+        <div id="apiMsg" class="hidden"></div>
+
+        <div id="paperApiNote" class="hidden ve-alert ve-alert-info">You are on <b>paper mode</b>. Connecting your API key now will only save and verify your credentials — it will <b>not</b> enable live trading until you switch to real money above.</div>
+
+        <div id="apiForm" class="space-y-3">
+          <div id="exchangePick">
+            <div class="ve-label mb-2">Your exchange</div>
+            <div class="grid grid-cols-2 gap-2" id="exchangeChoices"></div>
+            <p class="font-mono text-ui-xs text-fg-muted mt-2 leading-relaxed">One exchange per account — the bot trades on the one you connect here. To change it later, remove the connection first.</p>
+          </div>
+          <div class="ve-alert ve-alert-info leading-relaxed">
+            In your Exchange go to <b class="text-fg">API Management</b> → <b class="text-fg">Create API</b>, then set permissions:<br>
+            <span class="text-profit font-semibold">ON</span> — Enable Reading, Enable Futures &nbsp;—&nbsp;
+            <span class="text-loss font-semibold">OFF</span> — Enable Withdrawals<br>
+            Never give withdrawal permission to any bot, including this one.
+            {% if api_guide_url %}<a href="{{ api_guide_url }}" target="_blank" rel="noopener" class="text-paper font-semibold underline">Full step-by-step guide →</a>{% endif %}
+          </div>
+
+          {% if server_ip %}
+          <div class="rounded-card border border-paper/30 bg-paper/10 px-3 py-3">
+            <div class="ve-label text-paper mb-2">Whitelist this IP on your key</div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <code class="font-mono text-[15px] font-semibold text-fg tracking-wide" id="srvIp">{{ server_ip }}</code>
+              <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" onclick="copyIp(this)">Copy</button>
+            </div>
+            <p class="text-ui-sm text-fg-muted mt-2 leading-relaxed">Most exchanges ask for an IP whitelist before they will enable Futures. Choose <b class="text-fg">Restrict access to trusted IPs only</b> and paste this address.</p>
+          </div>
+          {% endif %}
+
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">API Key</span>
+            <input type="text" id="apiKey" placeholder="Paste your API key" autocomplete="off" spellcheck="false" class="ve-input font-mono">
+          </label>
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">API Secret</span>
+            <input type="password" id="apiSecret" placeholder="Paste your API secret" autocomplete="off" spellcheck="false" class="ve-input font-mono" data-pw-toggle="skip">
+            <span class="block font-mono text-ui-xs text-fg-faint leading-relaxed">The exchange shows the secret only once, when you create the key. Both values are encrypted before we store them.</span>
+          </label>
+          <button class="ve-btn ve-btn-primary" id="btnConnect" type="button" onclick="connect()">Connect &amp; verify</button>
+        </div>
+
+        <div id="apiLinked" style="display:none;" class="space-y-3">
+          <div class="grid grid-cols-2 gap-px bg-line rounded-card overflow-hidden border border-line">
+            <div class="bg-panel-2 p-3"><div class="ve-label">Exchange</div><div class="font-mono text-ui font-semibold text-fg mt-1" id="linkedExchange">—</div></div>
+            <div class="bg-panel-2 p-3"><div class="ve-label">Futures wallet</div><div class="font-mono text-ui font-semibold text-fg mt-1" id="balWallet">—</div></div>
+            <div class="bg-panel-2 p-3"><div class="ve-label">Available</div><div class="font-mono text-ui font-semibold text-fg mt-1" id="balAvail">—</div></div>
+            <div class="bg-panel-2 p-3"><div class="ve-label">Open positions</div><div class="font-mono text-ui font-semibold text-fg mt-1" id="openCount">—</div></div>
+          </div>
+          <div class="rounded-card border border-line bg-panel-2 px-3 py-3" id="pairStats" style="display:none;">
+            <div class="ve-label mb-2">Pair Discovery Engine</div>
+            <div class="grid grid-cols-2 gap-3 font-mono text-ui-sm text-fg-muted">
+              <span>Markets Scanned <b class="text-fg float-right" id="statScanned">--</b></span>
+              <span>Eligible Universe <b class="text-fg float-right" id="statEligible">--</b></span>
+            </div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="ve-btn ve-btn-ghost" type="button" onclick="refresh()">Refresh balance</button>
+            <button class="ve-btn ve-btn-danger" type="button" onclick="disconnect()">Disconnect key</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# 4. Run #}
+    <section class="ve-card" id="panelRun">
+      <div class="ve-card-hd">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold bg-paper/15 text-paper shrink-0">4</span>
+          <h2 class="ve-label normal-case text-fg">Start the bot</h2>
+        </div>
+      </div>
+      <div class="ve-card-bd space-y-3">
+        <p class="text-ui-sm text-fg-muted leading-relaxed">It scans 50 pairs and places trades on your account when its conditions are met.</p>
+        <div id="runMsg" class="hidden"></div>
+        <div class="flex items-center gap-3 rounded-card border border-line bg-panel-2 px-3 py-3" id="runState">
+          <span class="w-2 h-2 rounded-full bg-fg-faint shrink-0 dot"></span>
+          <div class="min-w-0">
+            <div class="text-ui font-semibold text-fg" id="runTitle">Loading your bot status…</div>
+            <div class="text-ui-sm text-fg-muted mt-0.5" id="runSub"></div>
+          </div>
+        </div>
+        <div id="blockers" style="display:none;" class="ve-alert ve-alert-warn flex-col">
+          <div class="ve-label text-warn">Before it can place a trade</div>
+          <ul class="list-disc pl-4 space-y-1 text-ui-sm text-fg-muted mt-1" id="blockerList"></ul>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button class="ve-btn ve-btn-primary" id="btnStart" type="button" disabled onclick="setBot('start')">Start my bot</button>
+          <button class="ve-btn ve-btn-ghost" id="btnStop" type="button" onclick="setBot('stop')" style="display:none;">Stop my bot</button>
+          <button class="ve-btn ve-btn-ghost" type="button" onclick="closeAll()">Close all my positions</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  {# TradingView Lightweight Charts (UI V2) — the account's own venue candles #}
+  {% if chart_engine == 'tv' and chart_pairs %}
+  <section class="ve-card" id="chartPanel">
+    <div class="ve-card-hd">
+      <div class="flex items-center justify-between gap-2 w-full">
+        <h2 class="ve-label">Price chart</h2>
+        <div class="flex items-center gap-2">
+          <select id="chartPair" class="ve-input h-8 text-ui-xs w-auto">
+            {% for p in chart_pairs %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+          </select>
+          <select id="chartTf" class="ve-input h-8 text-ui-xs w-auto">
+            <option value="15m">15m</option>
+            <option value="1h">1h</option>
+            <option value="5m">5m</option>
+            <option value="30m">30m</option>
+            <option value="4h">4h</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="ve-card-bd">
+      <div id="tvChart" class="w-full" style="height:320px"></div>
+      <p id="chartMsg" class="text-ui-sm text-fg-muted mt-2 hidden" role="status"></p>
+      <p class="text-ui-xs text-fg-muted mt-2">Candles come from your account's own exchange. Lines mark your entry, stop and target.</p>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if chart_engine == 'tv' and chart_pairs %}
+  <script src="{{ url_for('static', filename='vendor/lightweight-charts.standalone.production.js') }}"></script>
+  {% endif %}
+<script>
+function copyIp(btn) {
+  navigator.clipboard.writeText(document.getElementById('srvIp').textContent.trim()).then(function () {
+    var old = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(function () { btn.textContent = old; }, 1600);
+  });
+}
+
+function show(id, text, ok) {
+  var el = document.getElementById(id);
+  el.textContent = text;
+  el.className = ok ? 've-alert ve-alert-success block' : 've-alert ve-alert-error block';
+  if (ok) setTimeout(function(){ el.className = 'hidden'; }, 5000);
+}
+
+async function api(url, body) {
+  const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRFToken': _csrf}, body:JSON.stringify(body)} : {};
+  try {
+    const r = await fetch(url, opt);
+    if (r.status === 401) { window.location.href = '/login?next=/mybot'; return { ok: false, status: 401, data: {} }; }
+    return { ok: r.ok, status: r.status, data: await r.json().catch(function(){ return {}; }) };
+  } catch (e) {
+    return { ok: false, status: 0, data: { error: 'Network error — check your connection.' } };
+  }
+}
+
+var loadedOnce = false;
+
+async function setMode(mode) {
+  const { data } = await api('/api/set_mode', { mode: mode });
+  show('modeMsg', data.error || data.message, !data.error);
+  refresh();
+}
+
+async function setStrategy(key) {
+  const { data } = await api('/api/set_strategy', { strategy: key });
+  show('stratMsg', data.error || data.message, !data.error);
+  refresh();
+}
+
+function renderStrategies(list, current) {
+  const grid = document.getElementById('stratGrid');
+  if (!grid || !list) return;
+  grid.innerHTML = '';
+  list.forEach(function (s) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    const isActive = s.key === current;
+    el.className = 'text-left rounded-card border p-3 transition-colors w-full ' +
+      (isActive ? 'border-paper bg-paper/10' : 'border-line bg-panel-2 hover:border-line-strong');
+    const locked = !!s.locked;
+    el.dataset.strategy = s.key;
+    if (locked) el.dataset.locked = '1';
+    el.addEventListener('click', function () {
+      if (locked) { show('stratMsg', s.label + ' needs the Pro plan. Upgrade on the Billing page to use it.', false); return; }
+      setStrategy(s.key);
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+    let tag = s.paper_only
+      ? '<span class="ve-pill ve-pill-paper">Paper only</span>'
+      : '<span class="ve-pill ve-pill-neutral">Paper or real</span>';
+    if (s.pro_only) {
+      tag = '<span class="flex items-center gap-1.5 flex-wrap">' + tag +
+        '<span class="ve-pill ' + (locked ? 've-pill-warn' : 've-pill-warn-solid') + '">' +
+        (locked ? 'Pro · locked' : 'Pro') + '</span></span>';
+    }
+    el.innerHTML =
+      '<div class="flex items-center justify-between">' + tag +
+      '<span class="font-mono text-ui-sm font-bold text-paper ' + (isActive ? '' : 'invisible') + '" aria-hidden="true">✓</span></div>' +
+      '<h3 class="mt-2.5 mb-1 text-ui font-semibold text-fg">' + VE.esc(s.label) + '</h3>' +
+      '<p class="text-ui-sm text-fg-muted leading-relaxed">' + VE.esc(s.blurb) + '</p>' +
+      (locked
+        ? '<p class="mt-2.5 text-ui-sm text-warn leading-relaxed">' + VE.esc(s.lock_reason || 'Pro plan only.') +
+          ' <a class="underline font-semibold" href="' + VE.esc(s.upgrade_url || '/billing') +
+          '" onclick="event.stopPropagation()">Upgrade to Pro</a></p>'
+        : '');
+    grid.appendChild(el);
+  });
+}
+
+async function refresh() {
+  const res = await api('/api/my_bot');
+  const data = res.data || {};
+  if (!res.ok) {
+    if (!loadedOnce) {
+      document.getElementById('runTitle').textContent = 'Could not load your bot status';
+      document.getElementById('runSub').textContent = 'Retrying automatically. Your bot keeps running on the server either way.';
+      document.getElementById('btnStart').disabled = true;
+    }
+    show('runMsg', 'Could not refresh your bot status: ' + (data.error || 'request failed') + '.', false);
+    return;
+  }
+  loadedOnce = true;
+  const linked = data.connected;
+  const paper  = !!data.paper_mode;
+
+  renderStrategies(data.strategies, data.strategy_mode);
+
+  const pc = document.getElementById('modePaper');
+  const rc = document.getElementById('modeReal');
+  pc.className = 'text-left rounded-card border p-3 transition-colors w-full ' +
+    (paper ? 'border-paper bg-paper/10' : 'border-line bg-panel-2 hover:border-paper/40');
+  rc.className = 'text-left rounded-card border p-3 transition-colors w-full ' +
+    (!paper ? 'border-loss bg-loss/10' : 'border-line bg-panel-2 hover:border-loss/40');
+  document.getElementById('checkPaper').style.visibility = paper ? 'visible' : 'hidden';
+  document.getElementById('checkReal').style.visibility = !paper ? 'visible' : 'hidden';
+  document.getElementById('modeNote').textContent = paper
+    ? 'You are on paper. Nothing is sent to any exchange — switch to real money only when the results have convinced you.'
+    : 'You are on real money. Every position below is placed on your own '
+      + (data.exchange_label || 'exchange') + ' account.';
+
+  document.getElementById('panelApi').style.display = '';
+  var paperNote = document.getElementById('paperApiNote'); if (paperNote) paperNote.style.display = paper ? '' : 'none';
+
+  document.getElementById('apiForm').style.display   = linked ? 'none' : '';
+  document.getElementById('apiLinked').style.display = linked ? '' : 'none';
+  renderExchanges(data);
+  var numApi = document.getElementById('numApi');
+  numApi.textContent = linked ? '✓' : '3';
+  numApi.className = 'w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold shrink-0 ' +
+    (linked ? 'bg-profit/15 text-profit' : 'bg-paper/15 text-paper');
+  if (!paper) {
+    document.getElementById('panelApi').className = 've-card ' +
+      (linked ? 'border-profit/30' : '');
+  } else {
+    document.getElementById('panelApi').className = 've-card';
+  }
+
+  if (!paper && linked) {
+    document.getElementById('balWallet').textContent =
+      typeof data.balance === 'number' ? '$' + data.balance.toFixed(2) : '—';
+    document.getElementById('balAvail').textContent =
+      typeof data.available === 'number' ? '$' + data.available.toFixed(2) : '—';
+    document.getElementById('openCount').textContent = data.open_positions;
+    if (data.balance_error) show('apiMsg', 'Could not read your balance: ' + data.balance_error, false);
+    api('/api/available_pairs').then(function(res) {
+      if (res.ok && res.data && res.data.total_markets !== undefined) {
+        document.getElementById('pairStats').style.display = '';
+        document.getElementById('statScanned').textContent = res.data.total_markets;
+        document.getElementById('statEligible').textContent = res.data.eligible + ' pairs';
+      }
+    });
+  }
+
+  const on = data.bot_enabled;
+  const blockers = data.blockers || [];
+  const blocked = on && blockers.length > 0;
+
+  var rs = document.getElementById('runState');
+  var dot = rs.querySelector('.dot');
+  dot.className = 'w-2 h-2 rounded-full shrink-0 dot ' +
+    (on ? (blocked ? 'bg-warn' : 'bg-profit ve-dot-pulse') : 'bg-fg-faint');
+
+  document.getElementById('runTitle').textContent = on
+    ? (blocked ? 'Bot is on, but not trading yet'
+               : (paper ? 'Bot is running — paper mode' : 'Bot is running — real money'))
+    : 'Bot is stopped';
+  document.getElementById('runSub').textContent = on
+    ? (blocked ? 'It will start placing trades as soon as the item below is sorted.'
+               : (paper ? 'Simulating trades on live prices. Nothing is sent to any exchange.'
+                        : 'Scanning the market. Trades are placed on your Binance account.'))
+    : (paper ? 'Press start to begin the simulation.'
+             : (linked ? 'Press start when you are ready.'
+                       : 'Connect your exchange to get started.'));
+
+  var blEl = document.getElementById('blockers');
+  var blList = document.getElementById('blockerList');
+  if (blockers.length) {
+    blList.innerHTML = blockers.map(function (b) {
+      return '<li>' + VE.esc(b) + '</li>';
+    }).join('');
+    blEl.style.display = '';
+  } else {
+    blEl.style.display = 'none';
+  }
+
+  document.getElementById('btnStart').style.display = on ? 'none' : '';
+  document.getElementById('btnStop').style.display  = on ? '' : 'none';
+  var safe = (data.health_status || '').toUpperCase() === 'SAFE';
+  var bs = document.getElementById('btnStart');
+  bs.disabled = safe;
+  bs.title = safe ? 'Safety gate active — resolve it, then send /resume to the Telegram bot' : '';
+  if (safe && !on) {
+    document.getElementById('runSub').textContent =
+      'The safety gate is active, so the bot cannot be started here. Resolve the issue below, then send /resume to the Telegram bot.';
+  }
+  document.getElementById('panelRun').className = 've-card ' +
+    (on && !blocked ? 'border-profit/30' : '');
+}
+
+var EXCHANGE = null, EXCHANGE_LABEL = 'the exchange';
+
+function renderExchanges(data) {
+  var box = document.getElementById('exchangeChoices');
+  if (!box) return;
+  var list = data.exchanges || [];
+  if (!EXCHANGE) EXCHANGE = data.selected_exchange || (list[0] || {}).id || null;
+  var chosen = list.filter(function (x) { return x.id === EXCHANGE; })[0];
+  EXCHANGE_LABEL = (chosen || {}).label || 'the exchange';
+  box.innerHTML = list.map(function (x) {
+    var on = x.id === EXCHANGE;
+    return '<button type="button" data-ex="' + VE.esc(x.id) + '" class="ve-btn ' + (on ? 've-btn-primary' : 've-btn-ghost') + ' h-8">' + VE.esc(x.label) + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () { pickExchange(b.getAttribute('data-ex')); });
+  });
+  var le = document.getElementById('linkedExchange');
+  if (le) le.textContent = data.exchange_label || '—';
+}
+
+async function pickExchange(id) {
+  const { data } = await api('/api/exchange_select', {exchange: id});
+  if (data.success) {
+    EXCHANGE = data.exchange; EXCHANGE_LABEL = data.label;
+    show('apiMsg', data.label + ' selected. Paste a ' + data.label + ' API key below.', true);
+    refresh();
+  } else {
+    show('apiMsg', data.error || 'Could not select that exchange.', false);
+  }
+}
+
+async function connect() {
+  const key = document.getElementById('apiKey').value.trim();
+  const sec = document.getElementById('apiSecret').value.trim();
+  if (!key || !sec) { show('apiMsg', 'Enter both the API key and the secret.', false); return; }
+  const btn = document.getElementById('btnConnect');
+  btn.disabled = true; btn.textContent = 'Verifying with ' + EXCHANGE_LABEL + '...';
+  const { data } = await api('/api/connect_exchange', {api_key:key, api_secret:sec, exchange: EXCHANGE});
+  btn.disabled = false; btn.textContent = 'Connect & verify';
+  if (data.success) {
+    document.getElementById('apiKey').value = '';
+    document.getElementById('apiSecret').value = '';
+    show('apiMsg', 'Connected.' + (typeof data.balance === 'number' ? ' Futures wallet balance: $' + data.balance.toFixed(2) : ''), true);
+    refresh();
+  } else {
+    show('apiMsg', data.error || 'Could not connect.', false);
+  }
+}
+
+async function disconnect() {
+  VE.confirm({ title: 'Disconnect API key?', body: 'Your bot will stop. This cannot be undone from here — you will need to reconnect a key.', confirmText: 'Disconnect', danger: true }).then(function (ok) {
+    if (!ok) return;
+    api('/api/disconnect_exchange', {}).then(function (res) {
+      var data = res.data || {};
+      if (data.success) { show('apiMsg', 'API key removed.', true); refresh(); }
+      else { show('apiMsg', data.error || 'Could not remove the API key.', false); refresh(); }
+    });
+  });
+}
+
+async function setBot(action) {
+  const { data } = await api('/api/my_bot', {action: action});
+  if (data.success) {
+    show('runMsg', action === 'start' ? 'Bot started.' : 'Bot stopped.', true);
+    refresh();
+  } else {
+    show('runMsg', data.error || 'Could not change the bot state.', false);
+  }
+}
+
+async function closeAll() {
+  VE.confirm({ title: 'Close every position?', body: 'This closes every open position on your account right now.', confirmText: 'Close all', danger: true }).then(function (ok) {
+    if (!ok) return;
+    api('/api/my_close_all', {}).then(function (res) {
+      var data = res.data || {};
+      if (data.success) {
+        var failed = data.failed_count || 0;
+        show('runMsg', 'Closed ' + (data.closed_count || 0) + ' position(s)' +
+             (failed ? ', ' + failed + ' failed — check your exchange.' : '.'), !failed);
+      } else {
+        show('runMsg', data.error || 'Could not close positions.', false);
+      }
+      refresh();
+    });
+  });
+}
+
+refresh();
+VE.poll(refresh, 20000, { immediate: false });
+
+// ── TradingView Lightweight Charts (UI V2) ──────────────────────
+(function () {
+  var panel = document.getElementById('tvChart');
+  if (!panel || typeof LightweightCharts === 'undefined') return;
+  var pairSel = document.getElementById('chartPair');
+  var tfSel = document.getElementById('chartTf');
+  var msg = document.getElementById('chartMsg');
+  var chart = LightweightCharts.createChart(panel, {
+    height: 320, layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#9aa0a6' },
+    grid: { vertLines: { color: 'rgba(255,255,255,0.04)' }, horzLines: { color: 'rgba(255,255,255,0.04)' } },
+    timeScale: { timeVisible: true, secondsVisible: false },
+    rightPriceScale: { borderVisible: false }
+  });
+  var series = chart.addCandlestickSeries({
+    upColor: '#26a69a', downColor: '#ef5350',
+    wickUpColor: '#26a69a', wickDownColor: '#ef5350', borderVisible: false
+  });
+  var levels = [];
+  function say(t) { if (!msg) return; msg.textContent = t || ''; msg.classList.toggle('hidden', !t); }
+  function drawLines() {
+    levels.forEach(function (l) { try { series.removePriceLine(l); } catch (e) {} });
+    levels = [];
+    var pair = pairSel.value;
+    var trade = (window.VE_TRADES || []).filter(function (t) { return t.pair === pair; })[0];
+    if (!trade) return;
+    [[trade.entry_price, '#e8eaed'], [trade.stop_loss, '#ef5350'], [trade.take_profit, '#26a69a']]
+      .forEach(function (lv) {
+        if (lv[0] === null || lv[0] === undefined) return;
+        levels.push(series.createPriceLine({ price: lv[0], color: lv[1], lineWidth: 1,
+          lineStyle: 2, axisLabelVisible: true, title: '' }));
+      });
+  }
+  function load() {
+    say('Loading candles…');
+    VE.api.get('/api/ohlc/' + encodeURIComponent(pairSel.value) + '?tf=' + tfSel.value)
+      .then(function (r) {
+        var d = r.data || {};
+        if (!r.ok || d.error) { say((d && d.detail) || r.error || 'Candles unavailable right now.'); return; }
+        if (!d.candles || !d.candles.length) { say('No candles yet for this pair.'); return; }
+        series.setData(d.candles.map(function (k) {
+          return { time: Math.floor(k.t / 1000), open: k.o, high: k.h, low: k.l, close: k.c };
+        }));
+        chart.timeScale().fitContent();
+        say('');
+      });
+  }
+  fetch('/api/trades').then(function (r) { return r.json(); }).then(function (d) {
+    var arr = d && (d.trades || d.open || d);
+    window.VE_TRADES = Array.isArray(arr) ? arr : [];
+    drawLines();
+  }).catch(function () { drawLines(); });
+  pairSel.addEventListener('change', function () { drawLines(); load(); });
+  tfSel.addEventListener('change', load);
+  load();
+  window.addEventListener('resize', function () { chart.applyOptions({ width: panel.clientWidth }); });
+  chart.applyOptions({ width: panel.clientWidth });
+})();
+</script>
+{% endblock %}

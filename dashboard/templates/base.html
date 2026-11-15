@@ -1,0 +1,105 @@
+{%- import '_ui.html' as ui -%}
+{%- set active_page = active_page | default('dashboard') -%}
+{%- set ns = namespace(title=None) -%}
+{%- for section in nav_sections -%}{%- for item in section['items'] -%}
+  {%- if item['key'] == active_page %}{% set ns.title = item['label'] %}{% endif -%}
+{%- endfor -%}{%- endfor -%}
+{%- set header_title = page_title | default(ns.title or (branding.site_name | default('VIZHI EDGE'))) -%}
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}VIZHI EDGE{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  {#- display=block: icon names stay invisible while the font loads instead of showing as words #}
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
+
+  <meta name="description" content="AI-powered trading intelligence platform.">
+  <meta property="og:title" content="VIZHI EDGE">
+  <meta property="og:description" content="AI-powered trading intelligence platform.">
+  <meta property="og:url" content="{{ request.url_root }}">
+  <meta property="og:image" content="{{ url_for('static', filename='social/og-image.jpg', _external=True) }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ url_for('static', filename='social/twitter-image.jpg', _external=True) }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-canvas text-fg font-sans antialiased min-h-screen">
+  {% block before_shell %}{% endblock %}
+
+  <div class="flex min-h-screen">
+    {% include '_sidebar.html' %}
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      {% include '_nav.html' %}
+
+      {# Global safety banner: SAFE mode, platform pause, stale heartbeat.
+         Filled by VE.status; stays empty (and takes no space) otherwise. #}
+      <div id="veBanner" class="empty:hidden border-b border-line" role="status" aria-live="polite"></div>
+
+      <main class="{% block page_class %}{% endblock %} flex-1 min-w-0 w-full max-w-[1600px] mx-auto px-4 pt-4 pb-[calc(56px+env(safe-area-inset-bottom)+24px)] lg:px-6 lg:pt-5 lg:pb-8">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {# Confirm modal — used by VE.confirm() and the legacy showConfirmModal(). IDs are load-bearing. #}
+  <div id="globalModalBackdrop" class="fixed inset-0 z-[9998] bg-black/60" style="display:none;"></div>
+  <div id="globalModal" role="dialog" aria-modal="true" aria-labelledby="globalModalTitle"
+       class="fixed z-[9999] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-32px)] max-w-[420px] ve-card p-4" style="display:none;">
+    <h3 id="globalModalTitle" class="text-ui font-semibold text-fg">Confirm action</h3>
+    <div id="globalModalBody" class="mt-2 text-ui-sm text-fg-muted"></div>
+    <div id="globalModalTyped" class="mt-3" style="display:none;">
+      <label for="globalModalInput" class="ve-label"></label>
+      <input id="globalModalInput" class="ve-input mt-1.5 font-mono" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="mt-4 flex justify-end gap-2">
+      <button id="globalModalCancel" type="button" class="ve-btn ve-btn-ghost">Cancel</button>
+      <button id="globalModalConfirm" type="button" class="ve-btn ve-btn-danger">Confirm</button>
+    </div>
+  </div>
+
+  <div id="veToasts" class="ve-toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/ve-core.js') }}?v={{ v }}"></script>
+  {% block scripts %}{% endblock %}
+
+  <script>
+  // Show/hide toggle for every password field that doesn't bring its own.
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+      if (input.dataset.pwToggle === 'skip') return;
+      if (input.parentElement.querySelector('[data-pw-toggle]')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'relative flex items-center w-full';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-pw-toggle', 'true');
+      btn.setAttribute('aria-label', 'Show password');
+      btn.className = 'absolute right-2 ve-icon-btn w-6 h-6';
+      btn.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.firstChild.textContent = show ? 'visibility_off' : 'visibility';
+      });
+      wrap.appendChild(btn);
+    });
+  });
+  </script>
+</body>
+</html>

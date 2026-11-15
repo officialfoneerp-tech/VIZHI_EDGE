@@ -1,0 +1,50 @@
+<!--title:Support-->
+<section>
+  <div class="wrap" style="max-width:820px;">
+    <div class="sec-head">
+      <span class="eyebrow">Support</span>
+      <h2>Help &amp; contact</h2>
+      <p class="lead">Most questions are answered below. If yours isn't, email us and we'll get back to you within one business day.</p>
+    </div>
+
+    <div class="notice" style="margin-bottom:34px;">
+      <b>Email:</b> sk@vizhi.me — include the email address on your account so we can find it quickly.
+    </div>
+
+    <h3 id="api-key" style="margin-bottom:14px;">Connecting your Binance API key</h3>
+    <div class="notice" style="margin-bottom:20px;">
+      <b>Setting this up for the first time?</b> Follow the
+      <a href="/api-guide.html" style="color:var(--copper);font-weight:600;">full step-by-step guide</a>
+      — it covers permissions, the IP whitelist and every error message you might hit.
+    </div>
+    <div class="steps" style="margin-bottom:34px;">
+      <div class="step"><div class="step-n">1</div><div>
+        <h3>Open API management in Binance</h3>
+        <p>Log in to Binance, open your profile menu and choose <strong style="color:var(--text)">API Management</strong>. Create a new API key and label it something you'll recognise, like "VIZHI EDGE".</p></div></div>
+      <div class="step"><div class="step-n">2</div><div>
+        <h3>Set the permissions</h3>
+        <p>Turn <strong style="color:var(--text)">ON</strong>: Enable Reading, Enable Futures. Leave <strong style="color:var(--text)">OFF</strong>: Enable Withdrawals. The bot never needs withdrawal access, and you should never give it to any service.</p></div></div>
+      <div class="step"><div class="step-n">3</div><div>
+        <h3>Restrict by IP (recommended)</h3>
+        <p>Binance lets you limit an API key to specific IP addresses. Restricting it to our server IP means the key is useless to anyone else even if it leaks. Email us for the current IP.</p></div></div>
+      <div class="step"><div class="step-n">4</div><div>
+        <h3>Paste it into your dashboard</h3>
+        <p>Copy the API Key and Secret into Settings on your dashboard. The secret is shown by Binance only once — copy it before closing the page. We encrypt both before storing them.</p></div></div>
+    </div>
+
+    <h3 style="margin-bottom:14px;">Common questions</h3>
+    <details><summary>My balance shows as zero</summary>
+      <p>Your funds need to be in your <strong style="color:var(--text)">USDT-M Futures</strong> wallet, not Spot. Transfer them inside Binance, then reload your dashboard.</p></details>
+    <details><summary>The bot isn't opening any trades</summary>
+      <p>That's usually correct behaviour. The strategy waits for specific conditions and will often go hours without a signal. Check that the bot shows "running", your subscription is active, and your balance is large enough to meet Binance's minimum order size.</p></details>
+    <details><summary>I got an "API key invalid" error</summary>
+      <p>Three usual causes: Futures permission wasn't enabled on the key, the key has an IP restriction that doesn't include our server, or the secret was copied incompletely. Create a fresh key and re-enter it.</p></details>
+    <details><summary>How do I stop everything right now?</summary>
+      <p>Press <strong style="color:var(--text)">Close all positions</strong> on your dashboard — it closes open trades and pauses the bot. For an immediate hard stop, delete the API key inside Binance; that cuts our access instantly.</p></details>
+    <details id="billing"><summary>Billing and cancellation</summary>
+      <p>Subscriptions are $20 per month. To cancel, email support before your renewal date and it stops at the end of the paid period. See the <a href="../legal/refund.html" style="color:var(--copper)">refund policy</a>.</p></details>
+    <details><summary>I forgot my password</summary>
+      <p>Email support from the address on your account and we'll reset it for you.</p></details>
+  </div>
+</section>
+

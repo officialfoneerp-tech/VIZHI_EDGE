@@ -1,0 +1,54 @@
+{%- import '_ui.html' as ui -%}
+{#- Desktop sidebar. >=1280px: full 216px. 1024–1279px: 56px icon rail
+    (labels hidden, names in tooltips). Below 1024px the mobile bottom
+    navigation in _nav.html takes over. Items come from NAV_SECTIONS. -#}
+<aside class="hidden lg:flex flex-col shrink-0 lg:w-14 xl:w-[216px] h-screen sticky top-0 bg-panel border-r border-line z-30" aria-label="Main navigation">
+  <a href="/" class="flex items-center gap-2.5 h-hdr px-4 lg:justify-center xl:justify-start border-b border-line shrink-0">
+    <img src="{{ url_for('static', filename='brand/logo-icon.svg') }}" alt="" class="w-5 h-5 object-contain">
+    <span class="hidden xl:inline font-display font-semibold text-[14px] tracking-wide text-fg">VIZHI EDGE</span>
+  </a>
+
+  <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+    {%- for section in nav_sections %}
+    {%- if not section.get('admin') or (user and user.role == 'admin') %}
+    <div>
+      <h2 class="hidden xl:block ve-label text-fg-faint px-2.5 mb-1">{{ section['label'] }}</h2>
+      <div class="xl:hidden mx-auto mb-1 w-5 h-px bg-line {{ 'invisible' if loop.first }}"></div>
+      <ul class="space-y-0.5">
+        {%- for item in section['items'] %}
+        <li>
+          <a href="{{ item['href'] }}" title="{{ item['label'] }}"
+             class="ve-nav-item lg:justify-center xl:justify-start {{ 'is-active' if item['key'] == active_page }}"
+             {% if item['key'] == active_page %}aria-current="page"{% endif %}>
+            {{ ui.icon(item['icon']) }}
+            <span class="hidden xl:inline truncate">{{ item['label'] }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+    {%- endfor %}
+  </nav>
+
+  <div class="shrink-0 border-t border-line p-2">
+    {%- if user %}
+    <div class="flex items-center gap-2 px-1 py-1.5 lg:justify-center xl:justify-between">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 shrink-0 rounded-ctl border border-line-strong bg-panel-2 flex items-center justify-center text-ui-xs font-semibold text-fg"
+             title="{{ user.email }}">{{ (user.name or user.email)[:1] | upper }}</div>
+        <div class="hidden xl:block min-w-0">
+          <div class="text-ui-sm text-fg truncate">{{ user.name or user.email.split('@')[0] }}</div>
+          <div class="ve-label text-fg-faint">{{ user.role if user.role else 'user' }}</div>
+        </div>
+      </div>
+      <a href="/logout" class="hidden xl:inline-flex ve-icon-btn" title="Sign out" aria-label="Sign out">{{ ui.icon('logout', 'text-[18px]') }}</a>
+    </div>
+    <a href="/logout" class="xl:hidden ve-nav-item lg:justify-center" title="Sign out" aria-label="Sign out">{{ ui.icon('logout') }}</a>
+    {%- endif %}
+    <div class="hidden xl:block px-1 pt-1 font-mono text-[10px] text-fg-faint">
+      <a class="hover:text-fg" href="/terms">Terms</a> · <a class="hover:text-fg" href="/privacy">Privacy</a> · <a class="hover:text-fg" href="/risk">Risk</a>
+    </div>
+    <div class="hidden xl:block px-1 pt-1 font-mono text-[10px] text-fg-faint">VIZHI EDGE v{{ app_version }}</div>
+  </div>
+</aside>

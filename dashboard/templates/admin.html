@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% set active_page = "admin" %}
+{% set show_controls = False %}
+
+{% block title %}Admin — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Operations</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Admin</h1>
+    </div>
+  </div>
+
+  <!-- KPIs Grid -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
+    <div class="ve-card p-3">
+      <div class="ve-label">Users</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1" id="kUsers">{{ stats.users }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">Active subs</div>
+      <div class="font-mono text-kpi font-semibold text-profit mt-1" id="kSubs">{{ stats.active_subs }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">MRR</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1" id="kMrr">${{ '{:,.0f}'.format(stats.mrr) }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">Bots running</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1" id="kBots">{{ stats.bots_running }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">Total trades</div>
+      <div class="font-mono text-kpi font-semibold text-fg mt-1" id="kTrades">{{ stats.trades }}</div>
+    </div>
+    <div class="ve-card p-3">
+      <div class="ve-label">Platform P&amp;L</div>
+      <div class="font-mono text-kpi font-semibold {{ 'text-profit' if stats.platform_pnl >= 0 else 'text-loss' }} mt-1" id="kPnl">${{ stats.platform_pnl }}</div>
+    </div>
+  </div>
+
+  <!-- Platform trading: the admin kill switch -->
+  {% set paused = platform_status == 'paused' %}
+  <section id="platformControl" class="ve-card">
+    <div class="ve-card-bd flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="ve-label mb-1">Platform trading</div>
+        <p class="text-ui-sm text-fg-muted leading-relaxed">
+          {% if paused %}Paused: no account opens new trades. Open positions are still managed and keep their exchange stops.
+          {% else %}Running: every enabled account may open new trades, within its own limits.{% endif %}
+        </p>
+      </div>
+      {% if paused %}
+      <span id="platformState" data-state="paused" class="ve-pill ve-pill-warn shrink-0">Paused</span>
+      {% else %}
+      <span id="platformState" data-state="running" class="ve-pill ve-pill-profit shrink-0">Running</span>
+      {% endif %}
+    </div>
+    <div class="px-3 pb-3">
+      {% if paused %}
+      <button type="button" id="btnPlatform" data-action="running" class="ve-btn ve-btn-ghost w-full">Resume platform trading</button>
+      {% else %}
+      <button type="button" id="btnPlatform" data-action="paused" class="ve-btn ve-btn-danger w-full">Pause platform trading</button>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Users & Subscriptions -->
+  <section class="ve-card">
+    <div class="ve-card-hd"><h2 class="ve-label">Users &amp; subscriptions</h2></div>
+    <div class="divide-y divide-line" id="userRows">
+      {% for u in users %}
+      <div class="px-3 py-3" data-uid="{{ u.id }}">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-ui font-semibold text-fg flex items-center gap-1.5">
+              {{ u.name or u.email.split('@')[0] }}
+              {% if u.role == 'admin' %}<span class="ve-pill ve-pill-paper text-[9px] h-4 px-1.5">Admin</span>{% endif %}
+            </span>
+            <span class="font-mono text-ui-xs text-fg-muted truncate block mt-0.5 max-w-[200px]"><!--email_off-->{{ u.email }}<!--/email_off--></span>
+          </div>
+          {% if u.sub_active %}
+            <span class="ve-pill ve-pill-profit shrink-0">{{ u.plan }}</span>
+          {% else %}
+            <span class="ve-pill ve-pill-neutral shrink-0">none</span>
+          {% endif %}
+        </div>
+        <div class="mt-2.5 pt-2.5 border-t border-line grid grid-cols-2 gap-y-1.5 gap-x-3 font-mono text-ui-xs">
+          <span class="flex justify-between text-fg-muted"><span>Expires</span> <span class="text-fg">{% if u.sub_active %}{{ u.days_left }}d{% else %}—{% endif %}</span></span>
+          <span class="flex justify-between text-fg-muted"><span>API</span> {% if u.api_connected %}<span class="text-profit font-semibold">Linked</span>{% else %}<span>—</span>{% endif %}</span>
+          <span class="flex justify-between text-fg-muted"><span>Bot</span>
+            {% if u.status != 'active' %}<span class="text-loss font-semibold">Suspended</span>
+            {% elif u.bot_enabled %}{% if u.paper_mode %}<span>Paper</span>{% else %}<span class="text-profit font-semibold">Live</span>{% endif %}
+            {% else %}<span>Off</span>{% endif %}
+          </span>
+          <span class="flex justify-between text-fg-muted"><span>Trades</span> <span class="text-fg">L:{{ u.trades_live }} P:{{ u.trades_paper }}</span></span>
+          <span class="flex justify-between text-fg-muted col-span-2 pt-1 border-t border-line/50"><span>P&amp;L Live</span> <span class="{{ 'text-profit' if u.pnl_live >= 0 else 'text-loss' }} font-bold">{{ '+' if u.pnl_live >= 0 else '' }}${{ u.pnl_live }}</span></span>
+        </div>
+        <div class="mt-2.5 flex gap-1.5 flex-wrap">
+          <button class="ve-btn ve-btn-ghost text-ui-xs" onclick="grant({{ u.id }},'monthly', this)">+1 mo</button>
+          <button class="ve-btn ve-btn-ghost text-ui-xs" onclick="gift({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Gift</button>
+          {% if u.sub_active %}<button class="ve-btn ve-btn-danger text-ui-xs" onclick="revoke({{ u.id }}, this)">Revoke</button>{% endif %}
+          <button class="ve-btn ve-btn-ghost text-ui-xs" onclick="resetPw({{ u.id }}, '{{ (u.name or u.email)|e }}', this)">Reset PW</button>
+          {% if u.id != user.id %}
+            {% if u.status == 'active' %}
+              <button class="ve-btn ve-btn-danger text-ui-xs" onclick="setStatus({{ u.id }},'suspended', this)">Suspend</button>
+            {% else %}
+              <button class="ve-btn text-ui-xs border-profit/30 bg-profit/10 text-profit hover:bg-profit/20" onclick="setStatus({{ u.id }},'active', this)">Restore</button>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Create Coupon -->
+  <section class="ve-card">
+    <div class="ve-card-hd"><h2 class="ve-label">Create a coupon</h2></div>
+    <div class="ve-card-bd space-y-3">
+      <div id="couponMsg" class="hidden"></div>
+      <form class="space-y-3" onsubmit="event.preventDefault();">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">Code</span>
+            <input class="ve-input font-mono uppercase tracking-wide" id="cCode" type="text" placeholder="WELCOME30" maxlength="32"/>
+          </label>
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">Free days</span>
+            <input class="ve-input font-mono" id="cValue" type="number" value="30" min="1" step="1"/>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">Total uses</span>
+            <input class="ve-input font-mono" id="cMax" type="number" value="1" min="0" step="1"/>
+            <span class="block font-mono text-ui-xs text-fg-faint">0 = unlimited</span>
+          </label>
+          <label class="block space-y-1.5">
+            <span class="ve-label normal-case">Expires in</span>
+            <input class="ve-input font-mono" id="cValid" type="number" placeholder="never" min="1" step="1"/>
+            <span class="block font-mono text-ui-xs text-fg-faint">days (blank = never)</span>
+          </label>
+        </div>
+        <label class="block space-y-1.5">
+          <span class="ve-label normal-case">Note</span>
+          <input class="ve-input font-mono" id="cNote" type="text" placeholder="Launch promo" maxlength="120"/>
+        </label>
+        <button class="ve-btn ve-btn-primary w-full" type="button" onclick="makeCoupon(this)">Create coupon</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Coupons List -->
+  <section class="ve-card">
+    <div class="ve-card-hd"><h2 class="ve-label">Coupons</h2></div>
+    <div class="overflow-x-auto">
+      <table class="ve-table">
+        <thead><tr>
+          <th>Code</th><th class="num">Days</th><th class="num">Used</th><th class="num">Expires</th><th>Status</th><th>Note</th><th class="num">Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for c in coupons %}
+          <tr>
+            <td class="font-bold text-fg">{{ c.code }}</td>
+            <td class="num text-fg-muted">{{ c.value|int }}</td>
+            <td class="num text-fg-muted">{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% else %} / ∞{% endif %}</td>
+            <td class="num text-fg-muted">{{ c.expires_at.strftime('%d %b %Y') if c.expires_at else '—' }}</td>
+            <td>
+              {% if c.usable %}<span class="ve-pill ve-pill-profit">Live</span>
+              {% elif c.expired %}<span class="ve-pill ve-pill-neutral">Expired</span>
+              {% elif c.exhausted %}<span class="ve-pill ve-pill-warn">Used Up</span>
+              {% else %}<span class="ve-pill ve-pill-neutral">Paused</span>{% endif %}
+            </td>
+            <td class="text-fg-muted truncate max-w-[120px]" title="{{ c.notes }}">{{ c.notes or '—' }}</td>
+            <td class="num">
+              <button class="ve-btn ve-btn-ghost text-ui-xs" onclick="toggleCoupon({{ c.id }}, {{ 'false' if c.active else 'true' }}, this)">{{ 'Pause' if c.active else 'Resume' }}</button>
+              <button class="ve-btn ve-btn-danger text-ui-xs" onclick="delCoupon({{ c.id }}, '{{ c.code }}', this)">Del</button>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="py-6 text-center text-ui-sm text-fg-muted">No coupons yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if redemptions %}
+  <section class="ve-card">
+    <div class="ve-card-hd"><h2 class="ve-label">Recent redemptions</h2></div>
+    <div class="overflow-x-auto">
+      <table class="ve-table">
+        <thead><tr><th>User</th><th class="num">Days</th><th class="num">When</th></tr></thead>
+        <tbody>
+          {% for r in redemptions %}
+          <tr>
+            <td class="font-semibold text-fg"><!--email_off-->{{ r.email }}<!--/email_off--></td>
+            <td class="num text-profit">+{{ r.granted_days }}</td>
+            <td class="num text-fg-muted">{{ r.redeemed_at.strftime('%d %b %H:%M') if r.redeemed_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Gemini AI -->
+  <section class="ve-card">
+    <div class="ve-card-hd"><h2 class="ve-label">Gemini AI Analyst</h2></div>
+    <div class="ve-card-bd space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input class="ve-input font-mono" id="aiKey" type="password" placeholder="{{ '•••••••• (Key configured)' if ai_key_set else 'AI API key (starts with AIza...)' }}" data-pw-toggle="skip"/>
+        <div class="flex gap-2">
+          <button class="ve-btn ve-btn-ghost flex-1" type="button" onclick="saveAiKey()">Save Key</button>
+          <button class="ve-btn ve-btn-primary flex-1" type="button" onclick="generateAiReport()">Run AI</button>
+        </div>
+      </div>
+      <div id="aiReportContainer" class="hidden">
+        <div class="ve-label mb-2">AI Report</div>
+        <pre id="aiReportBox" class="rounded-card border border-line bg-panel-2 p-3 font-mono text-ui-xs text-fg-muted whitespace-pre-wrap break-words leading-relaxed max-h-[400px] overflow-auto"></pre>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      var ctl = document.getElementById('btnPlatform');
+      if (ctl === null) return;
+      ctl.addEventListener('click', function () {
+        var pause = ctl.getAttribute('data-action') === 'paused';
+        VE.confirm(pause ? {
+          title: 'Pause platform trading?',
+          body: 'No account will open new trades until you resume. Open positions are still managed and keep their exchange stops and targets. Entry orders already resting on the exchange are not cancelled by pausing.',
+          confirmText: 'Pause platform', tone: 'danger', typed: 'PAUSE'
+        } : {
+          title: 'Resume platform trading?',
+          body: 'Every enabled account may open new trades again, within its own limits.',
+          confirmText: 'Resume trading', tone: 'primary', typed: 'RESUME'
+        }).then(function (ok) {
+          if (!ok) return;
+          ctl.disabled = true;
+          VE.api.post('/api/control', { action: pause ? 'paused' : 'running' }).then(function (r) {
+            if (r.ok && r.data && r.data.success) {
+              VE.toast('Platform trading ' + (r.data.state === 'paused' ? 'paused.' : 'resumed.'), r.data.state === 'paused' ? 'warn' : 'success');
+              setTimeout(function () { window.location.reload(); }, 900);
+            } else {
+              ctl.disabled = false;
+              VE.toast(r.error || 'The platform state could not be changed.', 'error');
+            }
+          });
+        });
+      });
+    })();
+
+    async function post(url, body, btn) {
+      if (btn) {
+        if (btn.disabled) return false;
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerText;
+        btn.innerText = 'Wait...';
+      }
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const r = await fetch(url, {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
+        body: JSON.stringify(body)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = btn.dataset.originalText;
+      }
+      if (!d.success) { VE.toast(d.error || 'Action failed.', 'error'); return false; }
+      location.reload();
+      return true;
+    }
+    const grant = (id, plan, btn) => post('/admin/api/grant', {user_id: id, plan}, btn);
+    const revoke = (id, btn) => VE.confirm({ title: 'Revoke subscription?', body: 'Revoke this subscription now?', confirmText: 'Revoke', danger: true }).then(function (ok) { if (ok) post('/admin/api/revoke', {user_id: id}, btn); });
+    const setStatus = (id, status, btn) => {
+      if (status === 'suspended') {
+        VE.confirm({ title: 'Suspend user?', body: 'Suspend this user? Their bot stops immediately.', confirmText: 'Suspend', danger: true }).then(function (ok) { if (ok) post('/admin/api/status', {user_id: id, status}, btn); });
+        return;
+      }
+      post('/admin/api/status', {user_id: id, status}, btn);
+    };
+
+    function gift(id, who, btn) {
+      VE.confirm({ title: 'Gift free days', body: 'Gift free days to ' + VE.esc(who), confirmText: 'Gift', prompt: { label: 'How many days?', placeholder: '30' } }).then(function (days) {
+        if (!days) return;
+        const n = parseInt(days, 10);
+        if (!n || n < 1) { VE.toast('Enter a whole number of days.', 'error'); return; }
+        post('/admin/api/gift', {user_id: id, days: n, note: 'Gift'}, btn);
+      });
+    }
+
+    async function resetPw(id, who, btn) {
+      var ok = await VE.confirm({ title: 'Reset password?', body: 'Issue a new temporary password for ' + VE.esc(who) + '? Their current password stops working immediately.', confirmText: 'Reset', danger: true });
+      if (!ok) return;
+      if (btn) { if (btn.disabled) return; btn.disabled = true; btn.dataset.originalText = btn.innerText; btn.innerText = 'Wait...'; }
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const r = await fetch('/admin/api/reset_password', {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
+        body: JSON.stringify({user_id: id})
+      });
+      const d = await r.json().catch(() => ({}));
+      if (btn) { btn.disabled = false; btn.innerText = btn.dataset.originalText; }
+      if (!d.success) { VE.toast(d.error || 'Reset failed.', 'error'); return; }
+      var msg = 'Temporary reset link for ' + VE.esc(d.email) + ':\n\n' + d.link;
+      if (d.sent_via_telegram) msg += '\n\n(This link was also sent to their Telegram)';
+      window.prompt(msg, d.link);
+    }
+
+    function msg(text, ok) {
+      const el = document.getElementById('couponMsg');
+      el.textContent = text;
+      el.className = ok ? 've-alert ve-alert-success block' : 've-alert ve-alert-error block';
+    }
+
+    async function makeCoupon(btn) {
+      if (btn) {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerText;
+        btn.innerText = 'Wait...';
+      }
+      const body = {
+        code: document.getElementById('cCode').value,
+        kind: 'free_days',
+        value: document.getElementById('cValue').value,
+        max_uses: document.getElementById('cMax').value,
+        valid_days: document.getElementById('cValid').value || null,
+        notes: document.getElementById('cNote').value || null,
+      };
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const r = await fetch('/admin/api/coupon', {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
+        body: JSON.stringify(body)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = btn.dataset.originalText;
+      }
+      if (d.success) { msg('Coupon ' + VE.esc(d.code) + ' created.', true); setTimeout(() => location.reload(), 700); }
+      else { msg(d.error || 'Could not create the coupon.', false); }
+    }
+
+    const toggleCoupon = (id, active, btn) => post('/admin/api/coupon/toggle', {id, active}, btn);
+    const delCoupon = (id, code, btn) =>
+      VE.confirm({ title: 'Delete coupon?', body: 'Delete coupon ' + VE.esc(code) + '? Its redemption history goes too.', confirmText: 'Delete', danger: true }).then(function (ok) { if (ok) post('/admin/api/coupon/delete', {id}, btn); });
+
+    async function saveAiKey() {
+      const key = document.getElementById('aiKey').value;
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const r = await fetch('/admin/api/gemini_key', {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
+        body: JSON.stringify({key})
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d.success) { VE.toast('Gemini API key saved.', 'success'); location.reload(); }
+      else { VE.toast(d.error || 'Failed to save key.', 'error'); }
+    }
+
+    async function generateAiReport() {
+      const btn = event.target;
+      btn.innerText = 'Generating...';
+      btn.disabled = true;
+      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+      const r = await fetch('/admin/api/gemini_report', { method: 'POST', headers: {'X-CSRFToken': _csrf} });
+      const d = await r.json().catch(() => ({}));
+      btn.innerText = 'Run AI';
+      btn.disabled = false;
+      if (d.success) {
+        document.getElementById('aiReportContainer').classList.remove('hidden');
+        document.getElementById('aiReportBox').innerText = d.report || 'No report generated.';
+      } else {
+        VE.toast(d.error || 'Failed to generate report.', 'error');
+      }
+    }
+  </script>
+{% endblock %}

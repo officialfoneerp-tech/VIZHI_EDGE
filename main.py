@@ -1,0 +1,782 @@
+import os
+import time
+import yaml
+import logging
+from dotenv import load_dotenv
+import threading
+import concurrent.futures
+
+load_dotenv()
+os.makedirs("logs", exist_ok=True)
+os.makedirs("database", exist_ok=True)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[logging.FileHandler("logs/bot.log"), logging.StreamHandler()]
+)
+logging.Formatter.converter = time.gmtime   # UTC timestamps in logs
+logger = logging.getLogger(__name__)
+
+from dashboard.app import start_dashboard
+from core.exchange_handler import ExchangeHandler
+from database.db_handler import DBHandler
+from core.notifier import TelegramNotifier
+
+# How many pairs an execution exchange OTHER than the platform's gets market
+# data for. The platform keeps its full universe untouched; a second venue is
+# capped because building it costs a whole extra OHLCV pass inside the same 60s
+# cycle - measured 2026-10-03, the 470 Gate-tradable pairs took +29.6s cold and
+# left the cycle no slack. Applied AFTER intersecting with what the venue can
+# actually trade, and in the platform's own ranking order, so the user gets the
+# highest-ranked pairs that venue lists. max_open_trades is 3, so 150 is ample.
+NON_PLATFORM_MARKET_PAIR_CAP = 150
+
+# Concurrency for that second pass. The platform's own pass keeps 5 workers.
+# Gate throttles at 5 - measured 2026-10-03: 49 of 150 pairs came back
+# TOO_MANY_REQUESTS (003) and were dropped, versus 149 of 150 at 2 workers
+# (6.15s but two thirds complete, against 15.32s and complete).
+NON_PLATFORM_MARKET_WORKERS = 2
+
+# Strategies whose REAL-MONEY entries stay off until an operator switches them
+# on. Paper entries are unaffected, and so is everything that is not an entry:
+# a live position or resting order of such a strategy is managed like any
+# other. Adaptive was switched on by the owner on 2026-10-17, with the
+# reversal modes off (core/adaptive_strategy.py, adaptive.disabled_modes).
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive'})
+LIVE_ENABLED_STRATEGIES = frozenset({'adaptive'})
+
+# Strategies whose entries are sized from the account's own "Risk per trade
+# (%)" when it has a usable one. Named one by one: a strategy that is not here
+# - Adaptive - keeps its own risk_percent whatever the account has set.
+PER_USER_RISK_STRATEGIES = frozenset({'supply_demand', 'supply_demand_v2'})
+# Strategies whose PAPER book is kept by the corrected rules: a stop reached on
+# the fill bar is booked, every entry risks its own % and is never shrunk,
+# margin is worked out at the live leverage and capped over all open
+# positions, and a close says its R. The other strategies' paper books are as
+# they always were.
+PAPER_BOOK_STRATEGIES = frozenset({'adaptive'})
+
+# (user, strategy) -> the held pairs whose candles were last fetched outside
+# the scan for paper management, so the log says when that list changes
+# rather than every cycle.
+_HELD_OUTSIDE_SCAN = {}
+
+
+def paper_margin_leverage(exchange):
+    """The leverage a paper position's margin is worked out at: the figure the
+    live path uses for its own margin check (run_live), read the same way.
+    Unknown or unusable -> 1, the strictest."""
+    import math
+    try:
+        leverage = max(float(exchange._calculate_dynamic_leverage(None)), 1.0)
+    except Exception:
+        return 1.0
+    return leverage if math.isfinite(leverage) else 1.0
+
+
+def _fill_bar_ran_stop(t, df, timeframe_s):
+    """Did the bar a paper position filled on reach its stop? From the candles
+    alone - nothing here reads the row's metadata.
+
+    The fill bar is the last candle that had closed when the row was written,
+    which is exactly the bar manage_paper() refuses to judge. It is only taken
+    when the row was written inside the bar that followed it; a frame that
+    holds no such candle answers False, as does anything that cannot be read.
+    """
+    from datetime import timedelta
+    try:
+        et = getattr(t, 'entry_time', None)
+        if df is None or et is None or not t.stop_loss or not len(df):
+            return False
+        if et.tzinfo:
+            et = et.replace(tzinfo=None)
+        step = timedelta(seconds=timeframe_s)
+        for j in range(len(df) - 1, -1, -1):
+            bar_close = df['timestamp'].iloc[j] + step
+            if getattr(bar_close, 'tzinfo', None) is not None:
+                bar_close = bar_close.replace(tzinfo=None)
+            if bar_close > et:
+                continue
+            if et >= bar_close + step:
+                return False
+            if t.side == 'LONG':
+                return float(df['low'].iloc[j]) <= float(t.stop_loss)
+            return float(df['high'].iloc[j]) >= float(t.stop_loss)
+        return False
+    except Exception:
+        return False
+
+
+def settle_paper_fill_bar_stops(strategy, user_id, db, market, notifier, strategy_name,
+                                timeframe_s=3600):
+    """Close, at its stop, a paper position whose stop was reached on the very
+    bar its entry filled on.
+
+    A resting order fills partway through a bar and the rest of that bar can
+    run on through the stop. The strategy says so on the signal
+    (`stop_hit_on_fill_bar`, kept in the row's signal_metadata), but the paper
+    path opens whatever it is handed and manage_paper() never judges a
+    position's entry bar - so the position would stay open as if the stop had
+    held, and could go on to book a win a real account never saw.
+
+    The flag is not the only witness: the candles in hand are read as well
+    (_fill_bar_ran_stop), so a row whose metadata is missing or unreadable
+    is still settled.
+
+    Booked exactly as manage_paper() books a stop: the stop price, the same
+    fee, 'Stop Loss', the same cooldown and the same card. It is found from the
+    row, not from memory, so a restart between the open and this close simply
+    settles it on the next cycle. Returns the pairs closed.
+    """
+    import json
+    from core.supply_demand import TAKER_FEE, paper_r_multiple
+    closed = []
+    for t in db.get_open_trades(user_id=user_id, include_paper=True):
+        if getattr(t, 'strategy', None) != strategy_name or not getattr(t, 'is_paper', False):
+            continue
+        if not t.stop_loss:
+            continue
+        try:
+            meta = json.loads(getattr(t, 'signal_metadata', None) or '{}')
+        except (TypeError, ValueError):
+            meta = {}
+        flagged = isinstance(meta, dict) and meta.get('stop_hit_on_fill_bar') is True
+        # The flag is one field of the JSON written with the row. A row whose
+        # metadata was lost, cut short or never written used to be passed over
+        # here without a word, and its loss was never booked. The candles say
+        # the same thing and do not depend on it.
+        seen = False if flagged else _fill_bar_ran_stop(t, (market.get(t.pair) or {}).get('df'), timeframe_s)
+        if not (flagged or seen):
+            continue
+        if not flagged:
+            logger.warning(f"[user {user_id}][{strategy_name} PAPER] trade #{t.id} {t.pair}: its fill bar "
+                           f"reached the stop and the row does not say so - booked from the candles")
+        direction = 1.0 if t.side == 'LONG' else -1.0
+        gross = (t.stop_loss - t.entry_price) * t.amount * direction
+        fees = (t.entry_price + t.stop_loss) * t.amount * TAKER_FEE
+        row = db.close_trade(t.id, t.stop_loss, gross - fees, 'Stop Loss', fees=fees)
+        strategy.start_cooldown(user_id, t.pair, (market.get(t.pair) or {}).get('df'))
+        closed.append(t.pair)
+        r = paper_r_multiple(t, gross - fees)
+        logger.info(f"[user {user_id}][{strategy_name} PAPER] {t.pair} stopped on its fill bar "
+                    f"@ {t.stop_loss:.6g}, PnL ${gross - fees:+.4f}" + ("" if r is None else f" ({r:+.2f}R)"))
+        if notifier and row:
+            notifier.notify_trade_close(row, gross - fees, 'Stop Loss', 'PAPER', db=db)
+    return closed
+
+
+def load_config():
+    with open("config.yaml", "r") as f: return yaml.safe_load(f)
+
+def trading_loop(config, db, exchange, notifier):
+    logger.info("Starting multi-user trading loop...")
+    timeframe = config['timeframe']
+    htf_timeframe = config.get('htf_timeframe', '1h')
+    untracked_alerted = {}   # (user_id, symbol) -> day already alerted
+
+    from core.indicators import Indicators
+    from core.user_runtime import RuntimeRegistry
+    from core.pair_manager import PairManager
+    from core.market_snapshot import publish_pair_snapshot
+    from core import supply_demand as sd_mod
+    from core.supply_demand import SupplyDemand
+    from core.supply_demand_v2 import SupplyDemandV2
+    from datetime import datetime, timezone as tz
+    
+    registry = RuntimeRegistry(config)
+    pair_manager = PairManager(exchange, config.get('pair_filter', {}))
+    # Gate-native universes (2026-10-28): one PairManager per non-platform
+    # venue, so a Gate user is ranked by GATE's own volume instead of the
+    # Binance-ranked 500 intersected with what Gate lists. Created lazily on
+    # the venue's first cycle; PairManager caches with its own refresh, so
+    # the venue's load_markets + fetch_tickers run hourly, not per cycle.
+    # Config: pair_filter.gate_native (default true; false = old behaviour).
+    pair_filter_cfg = config.get('pair_filter', {})
+    gate_native = bool(pair_filter_cfg.get('gate_native', True))
+    venue_managers = {}
+    
+    sd = SupplyDemand(config)
+    sd_v2 = SupplyDemandV2(config)
+    # Use V2 when its config section is present
+    use_sd_v2 = bool(config.get('supply_demand_v2'))
+    if use_sd_v2:
+        logger.info("Supply & Demand V2 engine enabled")
+    from core.adaptive_strategy import AdaptiveStrategy, STRATEGY_NAME as ADAPTIVE
+    from core.strategy_access import strategy_allowed
+    adaptive = AdaptiveStrategy(config)
+
+    # The ONE place a strategy name becomes the code that runs it. A name that
+    # is not here runs nothing at all: it is never handed to another
+    # strategy's engine, because that engine would manage - and could close -
+    # positions it knows nothing about.
+    engines = {'supply_demand': sd, 'supply_demand_v2': sd_v2, ADAPTIVE: adaptive}
+    unknown_logged = set()       # (user_id, name) already warned about
+
+    logger.info("Hydrating zone fills from DB...")
+    session = db.get_session()
+    try:
+        from sqlalchemy import text
+        q = text("""
+            SELECT is_paper, zone_key, COUNT(*) 
+            FROM trades 
+            WHERE zone_key IS NOT NULL 
+              AND status IN ('OPEN', 'CLOSED') 
+            GROUP BY is_paper, zone_key
+        """)
+        rows = session.execute(q).fetchall()
+        for is_paper, zkey_raw, count in rows:
+            suffix = '_PAPER' if is_paper else '_LIVE'
+            zkey = zkey_raw if zkey_raw.endswith(suffix) else zkey_raw + suffix
+            if '_SD_' in zkey:
+                sd._zone_fills[zkey] = count
+                sd_v2._zone_fills[zkey] = count
+        # Adaptive counts every row a setup ever produced, whatever became of
+        # it: still resting, filled, cancelled by the TTL, rejected by the
+        # exchange, never confirmed placed. A running engine judges a bar once
+        # and so never returns to a setup it has acted on; a restart inside
+        # the hour forgets the bar and judges it again. Counting only filled
+        # rows (the query above, which the S&D engines keep) would let that
+        # second look re-place an order that was cancelled or refused the
+        # first time. Its own (_ADP_) keys only; the rest are ignored.
+        acted_on = session.execute(text("""
+            SELECT is_paper, zone_key, COUNT(*)
+            FROM trades
+            WHERE zone_key LIKE :tag
+            GROUP BY is_paper, zone_key
+        """), {'tag': '%ADP%'}).fetchall()
+        adaptive.hydrate_zone_fills(acted_on)
+        # Adaptive's cooldowns are held in memory, so a restart forgot which
+        # pairs had just exited - and with that, for the paper replay, which
+        # setups formed while a position was still open. Rebuilt from each
+        # pair's latest exit. In its own try: a failure here must neither
+        # look like, nor undo, the hydration above.
+        try:
+            exits = session.execute(text("""
+                SELECT user_id, pair, MAX(exit_time)
+                FROM trades
+                WHERE strategy = :name AND status = 'CLOSED' AND exit_time IS NOT NULL
+                GROUP BY user_id, pair
+            """), {'name': ADAPTIVE}).fetchall()
+            logger.info(f"Adaptive cooldowns rebuilt from {adaptive.hydrate_cooldowns(exits, timeframe)} pair exit(s)")
+        except Exception as e:
+            logger.error(f"Failed to rebuild Adaptive cooldowns: {e}")
+    except Exception as e:
+        logger.error(f"Failed to hydrate zone fills: {e}")
+    finally:
+        session.close()
+
+    while True:
+        try:
+            cycle_start = time.time()
+            cycle_day = datetime.now(tz.utc).strftime('%Y-%m-%d')
+            bot_state = db.get_bot_state()          # global kill switch (admin)
+
+            # Who should be trading this cycle
+            runtimes = registry.sync(db)
+
+            # Pick up anyone who sent their link code to the Telegram bot, or
+            # asked it a question (/today, /open, /status).
+            if notifier:
+                # Yesterday's card, once, after the UTC day rolls over. The
+                # last-sent date lives in the database, so neither a restart
+                # nor an engine that was down at midnight can double-send.
+                notifier.maybe_send_daily_reports(
+                    db, balances={rt.user_id: rt.wallet_balance
+                                  for rt in runtimes if not rt.settings.get('paper_mode', True)})
+
+            # ---------- 1. Market data: fetched ONCE, shared by everyone ----------
+            active_pairs = pair_manager.get_tradeable_pairs()
+            trading_pairs = [p['symbol'] for p in active_pairs] if active_pairs else config.get('trading_pairs', [])
+            # PairManager names the field volume_24h; reading 'volume' stored 0
+            # for every signal's volume_24h. Recorded on signals only — no
+            # entry, sizing or filter decision reads it.
+            pair_meta = {p['symbol']: {'vol': p.get('volume_24h', 0), 'rank': i+1} for i, p in enumerate(active_pairs)} if active_pairs else {}
+            
+            if not trading_pairs:
+                logger.error("No tradeable pairs discovered. Skipping cycle.")
+                time.sleep(10)
+                continue
+                
+            # the shared market-data dict: pair -> {'df','htf','price','atr',...}
+            
+            def fetch_market_data(src, pair, p_meta, universe_size):
+                try:
+                    # Cache the primary timeframe for 55 seconds to halve the API load 
+                    # since cycle is 30s, and binance futures limits to 2400 weight/min.
+                    # 500 pairs * 2 timeframes * 2 weight = 2000 weight per cycle (4000/min).
+                    df = src.fetch_ohlcv_cached(pair, timeframe, limit=250, max_age_s=55)
+                    if df is None or len(df) < 200:
+                        return pair, None
+                    df = Indicators.add_all_indicators(df, config['strategy'])
+                    htf_df = src.fetch_ohlcv_cached(pair, htf_timeframe, limit=200)
+                    last = df.iloc[-1]
+                    price = float(last['close'])
+                    atr = float(last['atr'])
+                    return pair, {
+                        'df': df, 'htf': htf_df, 'last': last,
+                        'price': price, 'atr': atr,
+                        'atr_pct': (atr / price * 100) if price > 0 else 0,
+                        'volume_24h': p_meta.get('vol', 0),
+                        'volume_rank': p_meta.get('rank', 0),
+                        'pair_universe_size': universe_size
+                    }
+                except Exception as e:
+                    logger.error(f"[{pair}] market data error: {e}")
+                    return pair, None
+
+
+            def build_market(src, pairs, workers=5):
+                """The shared market-data dict, sourced from `src`.
+
+                Identical to the inline loop this replaces: the same default
+                worker count, the same completion handling, the same
+                skip-on-None filter. A venue that throttles harder than the
+                platform's gets fewer workers, never more.
+                """
+                out = {}
+                with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+                    u_size = len(pairs)
+                    futures = {executor.submit(fetch_market_data, src, p, pair_meta.get(p, {}), u_size): p for p in pairs}
+                    for future in concurrent.futures.as_completed(futures):
+                        pair, result = future.result()
+                        if result:
+                            out[pair] = result
+                return out
+
+            market = build_market(exchange, trading_pairs)
+
+            # Market data per EXECUTION exchange. The platform's own exchange
+            # (config `exchange:`) is fetched once, exactly as before. A user
+            # who trades somewhere else gets THAT venue's candles, because a
+            # level derived from one exchange's book means nothing on another's
+            # - ONE/USDT traded 18% apart on Binance and Gate on 2026-10-03,
+            # and the Binance-derived stop was placed into the Gate book.
+            # Built at most once per exchange per cycle, never once per user.
+            platform_ex = str(config.get('exchange', 'binance'))
+            market_cache = {platform_ex: market}
+
+            def market_for(rt):
+                ex_id = getattr(rt.exchange, 'exchange_id', platform_ex)
+                if ex_id == platform_ex:
+                    return market            # the SAME object: Binance path untouched
+                if ex_id not in market_cache:
+                    # Only pairs this venue can actually trade. tradable_market
+                    # fails closed (empty dict) when its market list cannot be
+                    # read, so this user simply gets no data for the cycle.
+                    narrow = getattr(rt.exchange, 'tradable_market', None)
+                    tradable = narrow(market) if callable(narrow) else market
+                    # Gate-native first: the venue's own ranked universe
+                    # (its PairManager, capped at this venue's pair cap),
+                    # narrowed by tradable_market as the fail-closed filter.
+                    # Falls back to the platform-ranked intersection when the
+                    # native universe is empty (fetch failed) or the flag is
+                    # off - data keeps flowing either way.
+                    pairs = None
+                    if gate_native:
+                        mgr = venue_managers.get(ex_id)
+                        if mgr is None:
+                            mgr = PairManager(rt.exchange, dict(pair_filter_cfg,
+                                                                max_pairs=NON_PLATFORM_MARKET_PAIR_CAP))
+                            venue_managers[ex_id] = mgr
+                        native = [p['symbol'] for p in (mgr.get_tradeable_pairs() or [])]
+                        if native:
+                            pairs = [p for p in native
+                                     if p in tradable][:NON_PLATFORM_MARKET_PAIR_CAP]
+                            logger.info(f"Universe for {ex_id}: native ranking "
+                                        f"({len(native)} listed -> {len(pairs)} capped)")
+                    if not pairs:
+                        # Ranking order comes from trading_pairs (PairManager's
+                        # ordered universe), NOT from market's key order - that is
+                        # ThreadPoolExecutor completion order. Intersect first, cap
+                        # second, so the cap keeps the best pairs the venue lists.
+                        pairs = [p for p in trading_pairs
+                                 if p in tradable][:NON_PLATFORM_MARKET_PAIR_CAP]
+                    t0 = time.time()
+                    market_cache[ex_id] = build_market(rt.exchange, pairs,
+                                                       workers=NON_PLATFORM_MARKET_WORKERS)
+                    logger.info(f"Market data for {ex_id}: {len(market_cache[ex_id])} of "
+                                f"{len(pairs)} pairs ({len(tradable)} tradable, capped at "
+                                f"{NON_PLATFORM_MARKET_PAIR_CAP}) in {time.time() - t0:.1f}s")
+                return market_cache[ex_id]
+
+            # A paper position is closed by manage_paper() from the candles in
+            # the market it is handed, and a pair this cycle's scan does not
+            # list has none - so its position was never judged again, however
+            # far past its stop or target the price went. Gate's market is the
+            # 150 best-ranked of its tradable pairs: on 2026-10-18 a position
+            # sat five days past its stop after its pair fell out of that 150.
+            # For paper MANAGEMENT only, the candles of every pair the account
+            # still holds an open paper position on are added - fetched once per
+            # venue per cycle. Entries are still looked for on the scanned
+            # pairs alone (run_paper is handed the unchanged market).
+            held_fetched = {}
+
+            def with_held(rt, base, uid, s_name):
+                missing = sorted({t.pair for t in db.get_open_trades(user_id=uid, include_paper=True)
+                                  if getattr(t, 'is_paper', False)
+                                  and getattr(t, 'strategy', None) == s_name and t.pair not in base})
+                key = (uid, s_name)
+                if not missing:
+                    _HELD_OUTSIDE_SCAN.pop(key, None)
+                    return base
+                ex_id = getattr(rt.exchange, 'exchange_id', platform_ex)
+                src = exchange if ex_id == platform_ex else rt.exchange
+                out = dict(base)                 # a new dict - the shared one is never changed
+                for p in missing:
+                    if (ex_id, p) not in held_fetched:
+                        held_fetched[(ex_id, p)] = fetch_market_data(
+                            src, p, pair_meta.get(p, {}), len(trading_pairs))[1]
+                    if held_fetched[(ex_id, p)]:
+                        out[p] = held_fetched[(ex_id, p)]
+                if _HELD_OUTSIDE_SCAN.get(key) != tuple(missing):
+                    _HELD_OUTSIDE_SCAN[key] = tuple(missing)
+                    got = [p for p in missing if p in out]
+                    logger.info(f"[user {uid}][{s_name}] paper positions on pairs outside this "
+                                f"cycle's scan, managed from their own candles: {', '.join(got) or 'none'}"
+                                + (f"; no candles for {', '.join(p for p in missing if p not in out)}"
+                                   if len(got) < len(missing) else ''))
+                return out
+
+            market_fetch_time = time.time() - cycle_start
+            logger.info(f"Market data fetched in {market_fetch_time:.1f}s")
+            
+            latest_candles = {p: m['last'] for p, m in market.items()}
+
+            # ---------- 2. Per-user management and execution ----------
+            for rt in runtimes:
+                uid = rt.user_id
+                try:
+                    rt.reconcile_startup(db, notifier=notifier)
+                    rt.refresh_balances()
+                    # Account-level orphan check on EVERY cycle, not only at
+                    # startup: a position or order that is not the bot's
+                    # raises SAFE_MODE; an unreadable account holds entries
+                    # for this cycle. Management below still runs either way.
+                    if not rt.reconcile_cycle(db, notifier=notifier):
+                        rt.can_enter = False
+
+
+                    # The roster was read at the top of a cycle that takes about
+                    # a minute to come round. If the account holder changed
+                    # strategy or mode in that minute, this runtime is stale and
+                    # the strategy it is about to run is the one they just left —
+                    # which would open positions the new strategy never manages.
+                    # It happened: a switch at 11:50:36 saw supply/demand open
+                    # three fresh positions at 11:50:38, on an account that was
+                    # already on momentum.
+                    #
+                    # Re-read is one cheap query, and only ENTRY is skipped:
+                    # everything above this line still runs, because a stale
+                    # runtime must never stop a position being managed.
+                    live_st = db.get_user_settings(uid) or {}
+                    if (live_st.get('strategy_mode') != rt.settings.get('strategy_mode')
+                            or bool(live_st.get('paper_mode'))
+                            != bool(rt.settings.get('paper_mode'))):
+                        logger.info(
+                            f"[user {uid}] settings changed mid-cycle "
+                            f"({rt.settings.get('strategy_mode')} -> "
+                            f"{live_st.get('strategy_mode')}) — winding down "
+                            f"only, no new positions until the runtime rebuilds")
+                        # can_enter, NOT continue. The branches below run their
+                        # management before consulting it, so the old strategy
+                        # still winds its own book down — which is exactly what
+                        # should happen to positions the new strategy will never
+                        # know about. Skipping the branch outright would strand
+                        # them open for good, which is the trap the ordering in
+                        # those branches exists to avoid.
+                        rt.can_enter = False
+
+                    # Daily loss limit: once today's realized real-money loss
+                    # reaches the account's limit, no NEW entry for that
+                    # account. can_enter only, like the checks above -
+                    # positions and resting entries are still managed.
+                    if rt.can_enter and rt.daily_loss_limit_reached(db):
+                        rt.can_enter = False
+
+                    # Losing-streak brake: the last N closed real trades all
+                    # lost. A courtesy hold like the daily limit (entries
+                    # only), but it catches slow bleeds that never trip a
+                    # same-day percentage. Config: risk.losing_streak_limit
+                    # (0 or absent = off). Fails open on bad data - it is not
+                    # a safety gate.
+                    if rt.can_enter and rt.losing_streak_reached(db):
+                        rt.can_enter = False
+
+                    # ---- supply & demand (the user's own strategy) ----
+                    # Paper only. It has never come out positive in a backtest
+                    # once fills had to trade past the order, so it is here to
+                    # let forward data settle that — not because it is proven.
+                    strat_mode = rt.settings.get('strategy_mode') or ''
+                    
+                    # 1. First, find all strategies this user has open positions for
+                    user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)
+                    open_strats = {getattr(t, 'strategy', None) for t in user_open_trades if getattr(t, 'strategy', None) in engines}
+
+                    # A resting LIVE entry belongs to the strategy that placed
+                    # it, exactly as an open position does: only that strategy's
+                    # run_live settles its fill and brackets it. Left out, a
+                    # strategy switch stranded the old strategy's entry orders -
+                    # a later fill stayed PENDING with no stop.
+                    live_pending = []
+                    if not rt.settings.get('paper_mode', True):
+                        live_pending = [t for t in db.get_pending_trades(user_id=uid)
+                                        if not getattr(t, 'is_paper', False)]
+                        open_strats |= {getattr(t, 'strategy', None) for t in live_pending
+                                        if getattr(t, 'strategy', None) in engines}
+
+                    # 2. Add the active strategy to the list of strategies to run this cycle
+                    strats_to_run = set(open_strats)
+                    if strat_mode in engines:
+                        strats_to_run.add(strat_mode)
+                    elif strat_mode and (uid, strat_mode) not in unknown_logged:
+                        # Fail closed: nothing is run for a name the registry
+                        # does not know. Said once, not every cycle.
+                        unknown_logged.add((uid, strat_mode))
+                        logger.warning(f"[user {uid}] strategy '{strat_mode}' is not a strategy "
+                                       f"this engine runs - no entries, nothing managed under it")
+                    # The same for a row already on the books under such a
+                    # name: no engine will manage it, and that needs a person.
+                    for t in list(user_open_trades) + live_pending:
+                        name = getattr(t, 'strategy', None)
+                        if name not in engines and (uid, name, 'row') not in unknown_logged:
+                            unknown_logged.add((uid, name, 'row'))
+                            logger.warning(f"[user {uid}] trade #{t.id} {t.pair} belongs to strategy "
+                                           f"'{name}', which this engine does not run - it is NOT "
+                                           f"being managed")
+
+                    # Pairs Adaptive must leave alone this cycle: the ones this
+                    # account holds LIVE under another strategy, as a position
+                    # or a resting entry. The exchange nets a symbol (one-way
+                    # mode), so an Adaptive order there would shrink or flip
+                    # that position rather than open its own. Passed every
+                    # cycle, so it empties itself when they are gone.
+                    live_rows = [t for t in list(user_open_trades) + live_pending
+                                 if not getattr(t, 'is_paper', False)]
+                    if ADAPTIVE in strats_to_run:
+                        adaptive.set_blocked_pairs(uid, {
+                            t.pair for t in live_rows
+                            if getattr(t, 'strategy', None) != ADAPTIVE})
+                    # ...and the same the other way round: the pairs Adaptive
+                    # holds live, which the other strategies must not enter.
+                    adaptive_live_pairs = {t.pair for t in live_rows
+                                           if getattr(t, 'strategy', None) == ADAPTIVE}
+
+                    # The active strategy runs LAST. strats_to_run is a set, so
+                    # the order used to vary from one engine start to the next;
+                    # a loss booked by a strategy being wound down must be on
+                    # the books before the active one's entry step re-checks
+                    # the daily loss limit.
+                    for s_name in sorted(strats_to_run, key=lambda s: s == strat_mode):
+                        try:
+                            is_active = (s_name == strat_mode)
+                            tf_s = {'1m': 60, '5m': 300, '15m': 900, '30m': 1800,
+                                    '1h': 3600, '4h': 14400, '1d': 86400}.get(timeframe, 3600)
+                            
+                            s_inst = engines.get(s_name)
+                            if s_inst is None:
+                                continue        # never another strategy's engine
+                            live_mode = not rt.settings.get('paper_mode', True)
+                            # This account's own risk %, for the strategies
+                            # sized from it. None - always, for any other
+                            # strategy - leaves sizing on the strategy's own.
+                            user_risk = (getattr(rt, 'risk_percent', None)
+                                         if s_name in PER_USER_RISK_STRATEGIES else None)
+
+                            # If it's an old strategy, force can_enter=False so it only manages/closes
+                            # existing trades and never opens new ones.
+                            # Also enforce safety gate preconditions:
+                            run_can_enter = (is_active and bot_state != 'paused' and rt.can_enter
+                                             and rt.startup_preflight_complete and rt.health_status != 'SAFE')
+                            # A Pro-only strategy opens nothing for an account
+                            # that is not Pro right now (rt.pro is refreshed
+                            # every cycle and is False whenever it could not
+                            # be worked out). Entries only: what the account
+                            # already holds is still managed below.
+                            if run_can_enter and not strategy_allowed(s_name, getattr(rt, 'pro', False)):
+                                run_can_enter = False
+                            # Real-money entries of an opt-in strategy stay
+                            # off until it is switched on. Entries only, again.
+                            if (run_can_enter and live_mode and s_name in LIVE_OPT_IN_STRATEGIES
+                                    and s_name not in LIVE_ENABLED_STRATEGIES):
+                                run_can_enter = False
+
+                            if live_mode:
+                                # Market data is shared; an adapter that trades a
+                                # different market list (Gate.io) is only offered
+                                # the pairs it can actually trade.
+                                live_market = market_for(rt)
+                                if run_can_enter and s_name != ADAPTIVE and adaptive_live_pairs:
+                                    # run_live looks for entries on every pair
+                                    # it is handed, so a pair Adaptive holds is
+                                    # simply not handed over. A pair this
+                                    # strategy holds itself stays in: its own
+                                    # row is managed from that data, and is
+                                    # already closed to a second entry. A new
+                                    # dict - the shared one is never changed.
+                                    hidden = adaptive_live_pairs - {
+                                        t.pair for t in live_rows
+                                        if getattr(t, 'strategy', None) == s_name}
+                                    if hidden:
+                                        live_market = {p: m for p, m in live_market.items()
+                                                       if p not in hidden}
+                                res = sd_mod.run_live(
+                                    s_inst, uid, db, live_market, rt.exchange,
+                                    rt.wallet_balance, notifier=notifier,
+                                    max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                    min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                                    can_enter=run_can_enter,
+                                    max_margin_utilization_pct=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
+                                    max_margin_per_trade_pct=float(rt.config['risk'].get('max_margin_per_trade_pct', 10.0)),
+                                    margin_reserve_pct=float(rt.config['risk'].get('margin_reserve_pct', 5.0)),
+                                    strategy_name=s_name,
+                                    risk_percent=user_risk,
+                                    # Liquidation-distance buffer: the stop must
+                                    # sit inside this fraction of the estimated
+                                    # distance to liquidation (0.2 -> stop no
+                                    # further than 80% of the way to liq).
+                                    liq_stop_buffer=float(rt.config['risk'].get('liq_stop_buffer', 0.2)),
+                                    maintenance_margin_rate=float(rt.config['risk'].get('maintenance_margin_rate', 0.005)),
+                                    # Correlation guard: cap on open+pending
+                                    # positions on one side. None = derived
+                                    # (half the slots, min 2); 0 = off.
+                                    max_same_side_positions=rt.config['risk'].get('max_same_side_positions'),
+                                    # Owner rule 2026-10-28: every open position
+                                    # stopping out at once loses <= this % of equity.
+                                    max_total_stop_risk_pct=float(rt.config['risk'].get('max_total_stop_risk_pct', 10.0)),
+                                    # Asked again inside run_live, after it has
+                                    # booked this cycle's closes: a loss booked
+                                    # there is not visible to the check above.
+                                    entry_hold=lambda: rt.daily_loss_limit_reached(db))
+                                if res and res.get('safe_mode_trigger'):
+                                    trigger = res['safe_mode_trigger']
+                                    if rt.health_status != 'SAFE':
+                                        rt._trigger_safe_mode(trigger, f"Runtime triggered: {trigger}", notifier, db)
+
+                            else:
+                                sd_closed = sd_mod.manage_paper(
+                                    s_inst, uid, db, with_held(rt, market_for(rt), uid, s_name), notifier,
+                                    timeframe_s=tf_s, strategy_name=s_name,
+                                    report_r=(s_name in PAPER_BOOK_STRATEGIES),
+                                    breakeven_at_r=float(config.get('risk', {}).get('breakeven_at_r', 1.0)))
+                                    
+                                if run_can_enter:
+                                    equity = db.paper_momentum_equity(
+                                        uid, s_inst.paper_start_equity, strategy=s_name)
+                                    if equity <= 0:
+                                        logger.warning(f"[user {uid}][{s_name}] paper account busted")
+                                    else:
+                                        sd_mod.run_paper(
+                                            s_inst, uid, db, market_for(rt), equity, notifier=notifier,
+                                            timeframe_s=tf_s, closed=sd_closed,
+                                            max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                            min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                                            # Paper = live: the same total and
+                                            # per-trade margin caps run_live gets.
+                                            max_margin_usage_percent=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
+                                            max_margin_per_trade_pct=float(rt.config['risk'].get('max_margin_per_trade_pct', 10.0)),
+                                            max_total_stop_risk_pct=float(rt.config['risk'].get('max_total_stop_risk_pct', 10.0)),
+                                            strategy_name=s_name,
+                                            risk_percent=user_risk,
+                                            # Honest paper fills: an entry fills only
+                                            # once price trades through the level -
+                                            # the paper book then predicts the live one.
+                                            honest_fills=bool(config.get('paper', {}).get('honest_fills', True)),
+                                            fill_through_atr=float(config.get('paper', {}).get('fill_through_atr', 0.05)),
+                                            # Every strategy: margin at the leverage
+                                            # live uses, capped as live caps it.
+                                            margin_leverage=paper_margin_leverage(rt.exchange))
+                                if s_name in PAPER_BOOK_STRATEGIES:
+                                    # After the entries, and whether or not any
+                                    # were allowed: a fill whose own bar ran
+                                    # the stop is a loss, booked now.
+                                    settle_paper_fill_bar_stops(
+                                        s_inst, uid, db, market_for(rt), notifier, s_name,
+                                        timeframe_s=tf_s)
+                        except Exception as e:
+                            logger.error(f"[user {uid}][{s_name}] cycle failed: {e}")
+                            if notifier:
+                                import traceback
+                                notifier.notify_error_with_ai(f"User {uid} [{s_name}] cycle failed: {e}", traceback.format_exc(), db=db)
+                        
+                    if strat_mode in ('supply_demand',):
+                        continue
+
+                except Exception as e:
+                    # One user's failure must never stop the others trading
+                    logger.error(f"[user {uid}] cycle failed: {e}")
+                    if notifier:
+                        import traceback
+                        notifier.notify_error_with_ai(f"User {uid} cycle failed: {e}", traceback.format_exc(), db=db)
+                    continue
+
+            # Heartbeat for dashboard "last scan" indicator
+            _now = datetime.now(tz.utc).isoformat()
+            db.set_meta('last_cycle', _now)
+            db.set_meta('last_heartbeat', _now)
+            db.set_meta('last_market_update', _now)
+            db.set_meta('pair_count', str(len(trading_pairs)))
+            db.set_meta('dry_run', str(config.get('dry_run', True)))
+            # The dashboard is a separate process: publish this cycle's pair
+            # universe for /api/ticker and /api/available_pairs. Never raises.
+            publish_pair_snapshot(db, pair_manager, active_pairs)
+
+            if bot_state == 'paused':
+                logger.info("Bot is paused (Managing open positions only). Sleeping 60s...")
+
+            # Smart sleep: maintain consistent 60s cadence regardless of scan duration
+            elapsed = time.time() - cycle_start
+            sleep_time = max(0, 60 - elapsed)
+            if elapsed > 60:
+                logger.warning(f"Cycle took {elapsed:.1f}s (>60s). No sleep, starting next cycle immediately.")
+            else:
+                logger.info(f"Cycle finished in {elapsed:.1f}s. Sleeping for {sleep_time:.1f}s.")
+            time.sleep(sleep_time)
+
+        except Exception as e:
+            logger.error(f"Critical error in trading loop: {e}", exc_info=True)
+            if notifier:
+                import traceback
+                notifier.notify_error_with_ai(f"Critical error in trading loop: {e}", traceback.format_exc(), db=db)
+            time.sleep(60)
+
+def main():
+    logger.info("=" * 60)
+    logger.info("  Crypto Trading Bot v3.2 - Futures & Margin Safety")
+    logger.info("=" * 60)
+    config = load_config()
+
+    db = DBHandler(os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db'))
+    exchange = ExchangeHandler(config)
+    exchange.ensure_one_way_position_mode()     # engine-only; was inside the constructor
+    notifier = TelegramNotifier(config, exchange=exchange)
+
+    # The dashboard normally runs as its own gunicorn service (see wsgi.py and
+    # vizhi-edge-web.service). Set SERVE_DASHBOARD=1 to run it in-process for
+    # local development instead.
+    if os.environ.get('SERVE_DASHBOARD') == '1' and config['system'].get('dashboard_port'):
+        threading.Thread(
+            target=start_dashboard,
+            args=(config['system']['dashboard_port'], db, config['system'].get('dashboard_password', 'admin')),
+            kwargs={'exchange': exchange, 'notifier': notifier},
+            daemon=True
+        ).start()
+        logger.info("Dashboard served in-process (development mode).")
+
+    # Start Telegram background polling thread for instant responses
+    def telegram_poller():
+        while True:
+            try:
+                if notifier:
+                    notifier.poll_link_requests(db)
+            except Exception as e:
+                logger.error(f"Telegram poller error: {e}")
+            time.sleep(3)
+            
+    threading.Thread(target=telegram_poller, daemon=True, name="TelegramPoller").start()
+    logger.info("Telegram background polling started (3s interval).")
+
+    trading_loop(config, db, exchange, notifier)
+
+if __name__ == "__main__":
+    main()
+

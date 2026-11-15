@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+  <title>{{ title }} — {{ branding.site_name }}</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+</head>
+{#- Public legal documents. The text describes what this software actually
+    does (see dashboard/app.py, core/ai_analyst.py, core/supply_demand.py);
+    change LEGAL_VERSION in app.py whenever it changes. -#}
+<body class="bg-surface-dim font-sans text-body-md text-on-surface min-h-screen">
+  <main class="w-full px-screen-edge-padding py-space-md">
+    <article class="mx-auto" style="max-width:760px">
+
+      <nav class="flex flex-wrap items-center gap-4 font-mono text-code-sm text-outline mb-6" aria-label="Legal documents">
+        <a class="text-secondary hover:underline" href="{{ url_for('login') }}">← {{ branding.site_name }}</a>
+        {% for key, label in docs.items() %}
+          {% if key == doc %}<span class="text-on-surface">{{ label }}</span>
+          {% else %}<a class="hover:text-on-surface transition-colors" href="{{ url_for('legal_' + key) }}">{{ label }}</a>{% endif %}
+        {% endfor %}
+      </nav>
+
+      <h1 class="font-display text-headline-md text-on-surface font-semibold">{{ title }}</h1>
+      <p class="font-mono text-code-sm text-outline mt-1 mb-6">Version {{ legal_version }} · {{ branding.site_name }}</p>
+
+      <div class="space-y-4 text-body-md text-on-surface-variant leading-relaxed">
+
+{% if doc == 'terms' %}
+        <p>These terms apply to your use of {{ branding.site_name }} (“the service”), operated by KEETECH, Amman Kovil Road, Kurumanveli-12, Kaluwanchikudy, Batticaloa, Sri Lanka (“we”, “us”). By creating an account you agree to them. If you do not agree, do not use the service.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">1. What the service does</h2>
+        <p>The service is software that runs automated trading strategies. In <b class="text-on-surface">paper mode</b> it simulates trades without placing any order. In <b class="text-on-surface">live mode</b> it uses API keys that you provide to place, manage and cancel orders on <b class="text-on-surface">your own</b> Binance USDⓈ-M futures account: it sets leverage and isolated margin per pair, places limit entry orders, and places stop-loss and take-profit orders on the exchange.</p>
+        <p>It is a tool, not a broker, adviser or fund. We never hold your money. Nothing in the service is investment, financial, legal or tax advice, and no result — past, simulated or backtested — is a promise of future results.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">2. Who may use it</h2>
+        <p>You must be at least 18 and legally allowed to trade crypto-asset derivatives where you live. You are responsible for checking that. Do not use the service where it is not permitted.</p>
+        <p>The service is not offered to anyone located in, or ordinarily resident in, a country or region under comprehensive sanctions (for example Iran and North Korea). We hold no financial-services licence or registration: the service is software, not a regulated investment service.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">3. Your account and your API keys</h2>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Keep your password private. You are responsible for activity on your account.</li>
+          <li>The API key you connect must allow futures trading. <b class="text-on-surface">Do not enable withdrawals on that key</b> — the service never needs them.</li>
+          <li>You can stop your bot, close your positions from the dashboard, or disconnect your key at any time. You can also revoke the key on Binance directly.</li>
+          <li>You remain responsible for your exchange account, its settings, its funds and any tax on your trading.</li>
+        </ul>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">4. How the bot acts on your account</h2>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Strategies decide automatically when to enter and exit. You choose the strategy, the mode and your own risk limits; you do not approve individual trades.</li>
+          <li>Safety rules may stop the bot from opening new trades, for example when your margin limit is reached or a safety check fails. If a protective stop cannot be placed for an open position, the bot may close that position immediately at market price.</li>
+          <li>The platform operator can pause new trading for all accounts at any time. Open positions are still managed while trading is paused.</li>
+          <li>Orders depend on Binance being available and accepting them. They can fill at worse prices than intended, partially, or not at all.</li>
+        </ul>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">5. Subscription</h2>
+        <p>New accounts start with a free trial. After that, access needs an active subscription. The current price and how to pay are shown on the Billing page; payments are made by Binance Pay and are activated manually. Codes may add subscription days. For any billing question, email <a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> before paying.</p>
+        <p>Payments are not refundable. You can cancel at any time; access continues until the end of the period you have already paid for. No VAT, GST or sales tax is added to the price.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">6. Availability and changes</h2>
+        <p>We work to keep the service running but do not guarantee that it will be available, uninterrupted or error-free. Strategies, features and these terms may change; the version date at the top shows when this text last changed.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">7. Responsibility for losses</h2>
+        <p>Trading futures can lose money quickly. To the fullest extent the law allows, we are not liable for trading losses, missed trades, or losses caused by market conditions, exchange outages or errors, network problems, or the service being unavailable or acting on the strategy you selected. Read the <a class="text-secondary hover:underline" href="{{ url_for('legal_risk') }}">Risk Disclosure</a>.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">8. Suspension and closing your account</h2>
+        <p>We may suspend an account that breaks these terms, abuses the service or puts other users at risk; a suspended account's bot stops. You can ask us to close your account at any time by emailing <a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> from your account address. Stop your bot and close any positions you want closed first — positions on Binance are yours and stay there.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">9. Governing law</h2>
+        <p>These terms are governed by the laws of Sri Lanka. The courts of Batticaloa, Sri Lanka have jurisdiction over any dispute arising from them or from your use of the service.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">10. Contact</h2>
+        <p>KEETECH, Amman Kovil Road, Kurumanveli-12, Kaluwanchikudy, Batticaloa, Sri Lanka · <a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+
+{% elif doc == 'privacy' %}
+        <p>This policy explains what personal data {{ branding.site_name }} processes, why, and who else receives it. The data controller is KEETECH, Amman Kovil Road, Kurumanveli-12, Kaluwanchikudy, Batticaloa, Sri Lanka (“we”).</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">1. What we store</h2>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><b class="text-on-surface">Account:</b> your email address, the name you give, and your password stored only as a one-way hash.</li>
+          <li><b class="text-on-surface">Exchange keys:</b> the Binance API key and secret you connect, stored encrypted. They are decrypted only to talk to Binance for your account.</li>
+          <li><b class="text-on-surface">Trading data:</b> your settings and risk limits, the signals the bot evaluated for you, your trades and orders (paper and live), and account balances read from Binance.</li>
+          <li><b class="text-on-surface">Subscription:</b> plan, dates, amount and redeemed codes.</li>
+          <li><b class="text-on-surface">Telegram (only if you link it):</b> your Telegram chat ID and username.</li>
+          <li><b class="text-on-surface">Security records:</b> an audit log of account actions (for example sign-in, registration, accepting these documents, settings and key changes) with the IP address used, and short-lived counts of failed sign-ins and reset requests.</li>
+        </ul>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">2. Why we use it</h2>
+        <p>To run your account and your bot, show you your results, send the alerts you ask for, take payments, keep accounts secure, and answer support requests. We do not sell personal data and do not use it for advertising.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">3. Who else receives data</h2>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><b class="text-on-surface">Binance</b> — in live mode, requests made with your API key (balances, positions, orders). Binance's own privacy policy applies to your Binance account.</li>
+          <li><b class="text-on-surface">Telegram</b> — if you link Telegram, trade alerts and password-reset links are sent to your chat through Telegram.</li>
+          <li><b class="text-on-surface">Google (AI Analyst)</b> — the operator can run an AI analysis of platform performance. When it runs, the service sends Google's Gemini API: the most recent trades on the platform (up to 50, across accounts — trade number, strategy, pair, side, entry and exit price, profit or loss, and exit reason); up to 20 recent warning and error lines from the trading engine's log, which can include internal account numbers, trading pairs and order details; and whether platform trading is running or paused. It does not send names, email addresses, passwords or API keys. The analysis is run by the operator, not automatically for each user. It uses Gemini's free tier, under which Google may use the data sent to improve its products.</li>
+          <li><b class="text-on-surface">Tencent Cloud</b> — the service's servers and database are hosted by Tencent Cloud in Singapore, so your data is stored and processed there.</li>
+          <li><b class="text-on-surface">Cloudflare</b> — all traffic to this site passes through Cloudflare, which handles it to deliver and protect the site and may set its own security cookies.</li>
+          <li><b class="text-on-surface">Google Fonts and cdnjs</b> — your browser downloads fonts and a chart library from these services, which see your IP address.</li>
+          <li><b class="text-on-surface">TradingView</b> — only if you open the reference chart on the dashboard; your browser then loads TradingView's widget.</li>
+        </ul>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">4. Cookies</h2>
+        <p>We set one cookie: your sign-in session (secure, HTTP-only). We use no advertising or analytics cookies. Cloudflare may set its own security cookies.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">5. How long we keep it</h2>
+        <p>Account, trading and subscription records are kept while your account exists, so your history and reports stay available. If you close your account or ask us to delete it, we delete or anonymise your personal data — including your trade history and security records — within 30 days, except records we must keep to meet legal obligations or resolve disputes. Server logs are kept for up to 30 days, and backups are deleted within 30 days. Password-reset links expire after 15 minutes.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">6. Your choices</h2>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Disconnect your exchange key, unlink Telegram or change your password from the dashboard at any time.</li>
+          <li>Ask for a copy of your data, a correction, or deletion of your account by emailing <a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> from your account address.</li>
+        </ul>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">7. Security</h2>
+        <p>Passwords are hashed, exchange keys are encrypted at rest, the site is served over HTTPS, each account can see only its own data, and sign-in and reset requests are rate-limited. No system is perfectly secure: use a strong, unique password and never enable withdrawals on the API key you connect.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">8. Contact</h2>
+        <p><a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+
+{% elif doc == 'risk' %}
+        <p class="text-on-surface"><b>Trading crypto-asset futures is high risk. You can lose some or all of the money in your futures account, quickly. Only trade with money you can afford to lose.</b></p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Leverage and liquidation</h2>
+        <p>Futures use leverage: a small price move against a position produces a much larger loss on the margin behind it. Positions are opened with isolated margin, so each position can lose the margin allocated to it, and a fast move can liquidate it before any stop is reached.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Automated trading</h2>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>The bot trades automatically. It can lose several trades in a row, and a strategy that worked before can stop working.</li>
+          <li>Paper, simulated and backtested results do not include every real cost and do not predict live results.</li>
+          <li>Stop-loss orders limit losses only when they fill. Gaps, low liquidity and fast markets can fill them at much worse prices.</li>
+          <li>If a protective stop cannot be placed, the bot may close the position at market price, which can be worse than the planned stop.</li>
+          <li>Safety rules (for example the margin limit) and an operator pause can stop new trades. A skipped trade may have been profitable.</li>
+        </ul>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Technology and exchange risk</h2>
+        <p>Binance outages, API errors, rate limits, changed exchange rules, network problems or faults in this software can delay, prevent or duplicate orders, or leave positions open longer than intended. Check your Binance account directly — it is the record of what you actually hold.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Funding, fees and other costs</h2>
+        <p>Trading fees and funding payments reduce results, and funding can be charged while a position is open.</p>
+
+        <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Not advice</h2>
+        <p>Nothing in the service is investment, financial, legal or tax advice. You decide whether to use it and how much to risk, and you are responsible for any tax on your trading and for following the rules where you live.</p>
+{% endif %}
+
+      </div>
+    </article>
+  </main>
+</body>
+</html>

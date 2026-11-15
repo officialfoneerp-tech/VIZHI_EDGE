@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% set active_page = "lab" %}
+{% set show_controls = False %}
+
+{% block title %}Strategy Lab — {{ branding.site_name | default('VIZHI EDGE') }}{% endblock %}
+
+{% block page_class %}space-y-3 pb-24{% endblock %}
+
+{% block content %}
+
+  <div class="flex items-end justify-between gap-3">
+    <div class="min-w-0">
+      <span class="ve-label">Research</span>
+      <h1 class="text-xl font-display font-semibold text-fg tracking-tight mt-1">Strategy Lab</h1>
+    </div>
+  </div>
+
+  <div class="ve-alert ve-alert-info leading-relaxed">
+    <b class="text-fg">Paper tracks trade simulated money.</b> They exist to test a strategy forward on live prices without risking anything, and their equity is a notional $100 stake — not a balance you can withdraw. Only the row marked <span class="ve-pill ve-pill-loss">real</span> is actual money.<br><br>
+    Backtest figures below are <b class="text-fg">avg R per trade</b>, fee-net, measured over two separate 120-day windows. A strategy is only worth trading if <b class="text-fg">both</b> columns are positive: a good in-sample number on its own is usually the result of fitting the recent past.
+  </div>
+
+  <div id="tracks" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><div class="ve-card p-6 text-center text-ui-sm text-fg-muted">Loading…</div></div>
+
+  <h2 class="text-ui font-semibold text-fg mt-2">Backtest results</h2>
+  <div id="bt" class="ve-card overflow-hidden"><div class="p-6 text-center text-ui-sm text-fg-muted">Loading…</div></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+'use strict';
+var esc = VE.esc;
+
+function fmt(n, d) { d = d == null ? 2 : d; return (n === null || n === undefined) ? '—' : Number(n).toFixed(d); }
+function sign(n, d) {
+  d = d == null ? 3 : d;
+  if (n === null || n === undefined) return '<span class="text-fg-faint">—</span>';
+  var v = Number(n);
+  return '<span class="' + (v >= 0 ? 'text-profit' : 'text-loss') + '">' + (v >= 0 ? '+' : '') + v.toFixed(d) + '</span>';
+}
+
+function trackCard(t) {
+  var tag = !t.bot_enabled ? '<span class="ve-pill ve-pill-neutral">stopped</span>'
+          : t.paper ? '<span class="ve-pill ve-pill-paper">paper</span>'
+                    : '<span class="ve-pill ve-pill-loss">real money</span>';
+  var name = { supply_demand: 'Supply &amp; Demand'}[t.strategy] || esc(t.strategy);
+  var eq = t.paper
+    ? '<div class="ve-label">Paper equity</div><div class="font-mono text-ui font-semibold text-fg">$' + fmt(t.equity) +
+      ' <span class="' + (t.equity >= t.start_equity ? 'text-profit' : 'text-loss') + '">(' + (t.equity >= t.start_equity ? '+' : '') + fmt(t.equity - t.start_equity) + ')</span></div>'
+    : '<div class="ve-label">Realised P&amp;L</div><div class="font-mono text-ui font-semibold">' + sign(t.pnl, 4) + '</div>';
+  var open = t.open.length ? '<div class="ve-label mt-3">Open now (' + t.open.length + ')</div><table class="ve-table mt-1"><thead><tr><th>Pair</th><th>Side</th><th class="num">Entry</th><th class="num">Size</th></tr></thead><tbody>' +
+    t.open.map(function (o) { return '<tr><td class="font-medium text-fg">' + esc(o.pair) + '</td><td>' + esc(o.side) + '</td><td class="num">' + esc(o.entry) + '</td><td class="num">$' + fmt(o.notional) + '</td></tr>'; }).join('') + '</tbody></table>'
+    : '<div class="ve-label mt-3">No open positions</div>';
+  var recent = t.recent.length ? '<div class="ve-label mt-3">Last closed</div><table class="ve-table mt-1"><thead><tr><th>Pair</th><th class="num">P&amp;L</th><th class="num">R</th><th>Exit</th></tr></thead><tbody>' +
+    t.recent.slice(0, 6).map(function (r) { return '<tr><td class="font-medium text-fg">' + esc(r.pair) + '</td><td class="num">' + sign(r.pnl, 4) + '</td><td class="num">' + (r.r_multiple === null ? '<span class="text-fg-faint">—</span>' : sign(r.r_multiple, 2)) + '</td><td class="text-fg-muted">' + esc(r.exit_reason || '—') + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+  return '<div class="ve-card p-3"><h3 class="flex items-center gap-2 text-ui font-semibold text-fg">' + name + ' ' + tag + '</h3><div class="font-mono text-ui-xs text-fg-muted mt-1 truncate">user ' + esc(t.user_id) + ' · ' + esc(t.email) + (t.has_key ? '' : ' · no API key') + '</div><div class="mt-3 grid grid-cols-2 gap-px bg-line rounded-card overflow-hidden border border-line">' + '<div class="bg-panel-2 p-2.5">' + eq + '</div><div class="bg-panel-2 p-2.5"><div class="ve-label">Closed trades</div><div class="font-mono text-ui font-semibold text-fg">' + esc(t.closed) + '</div></div><div class="bg-panel-2 p-2.5 col-span-2"><div class="ve-label">Win rate</div><div class="font-mono text-ui font-semibold text-fg">' + (t.win_rate === null ? '<span class="text-fg-faint">—</span>' : fmt(t.win_rate, 1) + '%') + '</div></div></div>' + open + recent + '</div>';
+}
+
+function verdict(row) {
+  var i = row.in_sample, o = row.out_of_sample;
+  if (row.equity_from_100 !== undefined || (i.equity_from_100 !== undefined && i.equity_from_100 !== null)) {
+    var good = i.equity_from_100 > 100 && o.equity_from_100 > 100;
+    return good ? '<span class="ve-pill ve-pill-profit">both windows up</span>' : '<span class="ve-pill ve-pill-loss">fails a window</span>';
+  }
+  if (i.avg_r === null || o.avg_r === null) return '';
+  if (row.status === 'not tradeable') return '<span class="ve-pill ve-pill-loss">not tradeable</span>';
+  if (i.avg_r > 0.02 && o.avg_r > 0.02) return '<span class="ve-pill ve-pill-profit">passes both</span>';
+  if (i.avg_r > -0.02 && o.avg_r > -0.02) return '<span class="ve-pill ve-pill-neutral">flat</span>';
+  return '<span class="ve-pill ve-pill-loss">loses</span>';
+}
+
+function cell(w) {
+  if (w.equity_from_100 !== undefined && w.equity_from_100 !== null) {
+    var up = w.equity_from_100 >= 100;
+    return '<td class="num"><span class="' + (up ? 'text-profit' : 'text-loss') + '">$' + fmt(w.equity_from_100) + '</span></td><td class="num text-fg">' + esc(w.trades) + '</td><td class="num text-loss">-' + fmt(w.max_drawdown, 1) + '%</td>';
+  }
+  return '<td class="num">' + sign(w.avg_r, 3) + '</td><td class="num text-fg">' + esc(w.trades) + '</td><td class="num text-fg">' + (w.win === null ? '—' : fmt(w.win, 1) + '%') + '</td>';
+}
+
+fetch('/api/lab').then(function (r) { return r.json(); }).then(function (d) {
+  document.getElementById('tracks').innerHTML =
+    d.tracks.length ? d.tracks.map(trackCard).join('') : '<div class="ve-card p-6 text-center text-ui-sm text-fg-muted col-span-full">No strategy tracks running.</div>';
+  var b = d.backtest;
+  if (!b) {
+    document.getElementById('bt').innerHTML = '<div class="p-6 text-ui-sm text-fg-muted">No backtest stored yet. Run <code class="font-mono text-paper">lab.py report</code> on the server.</div>';
+    return;
+  }
+  document.getElementById('bt').innerHTML = '<div class="overflow-x-auto"><table class="ve-table min-w-[760px]">' +
+    '<thead><tr><th>Strategy</th><th class="num" colspan="3">In-sample (last ' + esc(b.days_per_window) + 'd)</th><th class="num" colspan="3">Out-of-sample (' + esc(b.days_per_window) + 'd before)</th><th></th></tr></thead>' +
+    '<tbody>' + b.rows.map(function (r) { return '<tr><td><div class="font-semibold text-fg">' + esc(r.name) + '</div><div class="text-ui-xs text-fg-muted leading-relaxed max-w-[420px]">' + esc(r.note || '') + '</div></td>' + cell(r.in_sample) + cell(r.out_of_sample) + '<td>' + verdict(r) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="px-3 py-2 border-t border-line font-mono text-ui-xs text-fg-faint leading-relaxed">' + esc(b.pairs) + ' pairs · ' + esc(b.timeframe) + ' candles · ' + fmt(b.fee_per_leg_pct, 3) + '% fee per leg · generated ' + esc(new Date(b.generated).toLocaleString()) + '<br>Momentum is a portfolio strategy, so its columns show compounded equity from $100, the number of rebalances, and the worst drawdown — not R per trade.</div>';
+});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# copytruncate: the engine and dashboard keep the log file open, so the file
+# is copied out and truncated in place instead of being renamed.
+__APP_DIR__/logs/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0644 __USER__ __USER__
+}

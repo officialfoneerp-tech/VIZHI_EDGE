@@ -1,0 +1,14 @@
+{
+  "name": "vizhi-edge-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tailwind CSS build for VIZHI EDGE dashboard",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/tailwind.css -o ./dashboard/static/style-tw.css --minify",
+    "watch:css": "tailwindcss -i ./src/tailwind.css -o ./dashboard/static/style-tw.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
+
