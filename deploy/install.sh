@@ -4,7 +4,8 @@
 #   git clone <repo> ~/vizhi-edge && cd ~/vizhi-edge
 #   bash deploy/install.sh          # 1st run: packages, venv, database, .env
 #   nano .env                       # set ADMIN_EMAIL and DASHBOARD_PASSWORD
-#   bash deploy/install.sh          # 2nd run: services, nginx, start, health check
+#   bash deploy/set_server_ip.sh <this server's public IP>
+#   bash deploy/install.sh          # 2nd run: preflight, services, nginx, start, health check
 #
 # Safe to re-run: it never overwrites .env, config.yaml or the database.
 # Hosts can be overridden: APP_HOST=app.example.com SITE_HOST=example.com bash deploy/install.sh
@@ -51,15 +52,15 @@ if [ -z "$(env_value ADMIN_EMAIL)" ] || [ -z "$(env_value DASHBOARD_PASSWORD)" ]
     exit 0
 fi
 
-say "Config check"
-venv/bin/python - <<'PY'
-import sys, yaml
-c = yaml.safe_load(open('config.yaml'))
-print('dry_run:', c.get('dry_run'), '| exchange:', c.get('exchange'), '| timeframe:', c.get('timeframe'))
-if str(c.get('server_ip', '')).startswith('NEW_VPS_IP'):
-    sys.exit("STOP: config.yaml still has server_ip: NEW_VPS_IP - put this server's public IP there "
-             "(users whitelist it on their exchange API key).")
-PY
+say "Preflight"
+# Read-only checks: exchange reachable from here, config, .env, database.
+# Any FAIL stops the install before a service is started.
+if ! bash deploy/preflight.sh; then
+    echo
+    echo "STOP: fix the FAIL lines above, then run this script again."
+    echo "      (server IP: bash deploy/set_server_ip.sh <public ip>)"
+    exit 1
+fi
 
 say "Public site"
 bash site/build.sh

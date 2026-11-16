@@ -14,7 +14,7 @@ paper (simulated money, live prices) with no key at all.
 |---|---|
 | Supply & Demand zones (`supply_demand`) | Resting limit orders at pivot-built zones, traded with the 4h trend. |
 | Supply & Demand V2 (`supply_demand_v2`) | Scores each zone (freshness, impulse, sweep, volume, structure) and takes only the high-scoring ones. |
-| Adaptive (`adaptive`, Pro plan) | Reads the market regime; trades liquidity sweeps and breakout retests when trend, structure, momentum and volume agree. |
+| Adaptive (`adaptive`, Pro plan) | Trades a breakout and its retest, and only while BTC's 4h trend is strong (ADX ≥ 35) and in BTC's direction (`adaptive.market_filter` in `config.yaml`). It can go weeks without a trade when the market is not trending. |
 
 Each user picks one. Strategy parameters live in `config.yaml`.
 
@@ -39,14 +39,19 @@ Ubuntu 22.04 or 24.04, logged in as a normal user with sudo.
 
 ```bash
 git clone <this repo> ~/vizhi-edge && cd ~/vizhi-edge
-bash deploy/install.sh     # packages, venv, MariaDB database, .env
-nano .env                  # set ADMIN_EMAIL and DASHBOARD_PASSWORD
-nano config.yaml           # set server_ip to this server's public IP
-bash deploy/install.sh     # services, nginx, start, health check
+bash deploy/install.sh                      # packages, venv, MariaDB database, .env
+nano .env                                   # set ADMIN_EMAIL and DASHBOARD_PASSWORD
+bash deploy/set_server_ip.sh <public ip>    # config.yaml + the public API guide
+bash deploy/install.sh                      # preflight, services, nginx, start, health check
 ```
 
-Later updates: `bash deploy/update.sh` (pulls, installs, restarts, health-checks).
-Health at any time: `bash deploy/health.sh`.
+| Script | What it does |
+|---|---|
+| `deploy/install.sh` | Fresh install. Safe to re-run; never overwrites `.env`, `config.yaml` or the database. |
+| `deploy/preflight.sh` | Read-only "is this server ready to trade?" check. `--tests` also runs the test suite. |
+| `deploy/set_server_ip.sh` | Puts the server's public IP in `config.yaml` and the API guide. |
+| `deploy/update.sh` | Later updates: pull, install, restart, health check. Prints the rollback commit. |
+| `deploy/health.sh` | Both services up and the dashboard answering. |
 
 ### Before the first deploy — checklist
 
@@ -56,17 +61,15 @@ Health at any time: `bash deploy/health.sh`.
    `APP_HOST=… SITE_HOST=… bash deploy/install.sh`).
 3. **HTTPS.** Put Cloudflare in front or run `sudo certbot --nginx`, then set
    `SESSION_COOKIE_SECURE=1` in `.env` and restart `vizhi-edge-web`.
-4. **`config.yaml` → `server_ip`.** Replace `NEW_VPS_IP` with the server's public
-   IP. The API guide shows it to users, who whitelist it on their exchange key.
-   Then rebuild the public pages that print it: replace `NEW_VPS_IP` in
-   `site/body/api-guide.html` and run `bash site/build.sh`.
+4. **Server IP.** `bash deploy/set_server_ip.sh <public ip>`. The API guide shows
+   it to users, who whitelist it on their exchange key.
 5. **`config.yaml` → `dry_run`.** `true` places no real orders anywhere. It ships
    as `false`: real orders are sent for any account switched to real money.
 6. **`.env`.** `ADMIN_EMAIL` + `DASHBOARD_PASSWORD` are the first admin login.
    Telegram and SMTP are optional (`.env.example` explains each).
 7. **Hosting line in the Privacy page.** `dashboard/templates/legal.html` names
    the hosting provider and country — update it if the new server differs.
-8. **Tests.** `venv/bin/pip install pytest && PYTHONPATH=.:tests venv/bin/python -m pytest tests -q`
+8. **Preflight.** `bash deploy/preflight.sh --tests` — every line must be OK or a WARN you accept.
 
 ### After the deploy
 
