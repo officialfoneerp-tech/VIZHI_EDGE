@@ -49,7 +49,10 @@ class FakeCcxtClient:
         return {'BTC/USDT:USDT': {'swap': True, 'linear': True, 'quote': 'USDT', 'active': True}}
 
     def set_leverage(self, leverage, symbol):
-        return {}
+        raise AssertionError('verifying a key must never change the account (set_leverage)')
+
+    def sapi_get_account_apirestrictions(self):
+        return {'enableReading': True, 'enableFutures': True, 'ipRestrict': True}
 
 
 class FakeCcxt:

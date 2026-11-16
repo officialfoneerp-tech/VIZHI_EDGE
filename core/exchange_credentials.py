@@ -284,6 +284,7 @@ def store(db, user_id, exchange, fingerprint, key_enc, secret_enc, *, stop_bot=F
                 'This API key was claimed by another account just now - nothing was stored.')
     current = active_connection(db, uid) or {}
     previous_fp = current.get('fingerprint')
+    previous_row = db.get_meta(cred_slot(uid)) or ''      # restored as-is on failure
     if not _put_json(db, cred_slot(uid),
                      {'x': exchange, 'fp': fingerprint, 'at': _utcnow().isoformat()}):
         release_key(db, fingerprint)
@@ -297,7 +298,10 @@ def store(db, user_id, exchange, fingerprint, key_enc, secret_enc, *, stop_bot=F
         release_key(db, fingerprint)
         if previous_fp:
             claim_key(db, uid, previous_fp)
-        db.set_meta(cred_slot(uid), '')
+        # The OLD row, not a blank one: the old key is still in user_settings,
+        # and a blank row made the account read as Binance while it held a
+        # Gate key - a Binance runtime built with a Gate credential.
+        db.set_meta(cred_slot(uid), previous_row)
         return ('storage_failed',
                 'Could not save the connection. Nothing was changed - try again.')
     if previous_fp and previous_fp != fingerprint:

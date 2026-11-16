@@ -25,7 +25,7 @@ from dashboard.auth import (login_required, admin_required,
                             login_blocked, record_login_failure, clear_login_failures,
                             reset_request_allowed, start_session, revoke_sessions)
 from dashboard import security
-from dashboard.security import public_error
+from dashboard.security import public_base_url, public_error
 from dashboard.reasons import plain_reason
 
 logger = logging.getLogger(__name__)
@@ -156,18 +156,8 @@ def _db():
 
 
 def _client_ip():
-    """Real visitor IP. Every request arrives via Cloudflare then nginx, so
-    remote_addr is always 127.0.0.1 — throttling on that would lock out the
-    whole world at once."""
-    for header in ('CF-Connecting-IP', 'X-Real-IP'):
-        val = request.headers.get(header)
-        if val:
-            return val.strip()
-    fwd = request.headers.get('X-Forwarded-For', '')
-    if fwd:
-        # The right-most IP is the one appended by the last trusted proxy
-        return fwd.split(',')[-1].strip()
-    return request.remote_addr or 'unknown'
+    """Real visitor IP - see security.client_ip()."""
+    return security.client_ip()
 
 
 def _init_secret_key():
@@ -339,7 +329,7 @@ def register():
             try:
                 token = acct.issue_email_token(db_instance, res['user_id'])
                 if token:
-                    base = request.host_url.rstrip('/')
+                    base = public_base_url()
                     link = f'{base}/verify-email/{res["user_id"]}/{token}'
                     mailer.send(res['user_id'] and db_instance.get_user(res['user_id'])['email'],
                                 'Confirm your email — VIZHI EDGE',
@@ -499,7 +489,7 @@ def _send_reset_via_telegram(email, ip):
     token = db_instance.generate_reset_token(uid)
     if not token:
         return
-    link = url_for('user_reset_password', token=token, _external=True)
+    link = public_base_url() + url_for('user_reset_password', token=token)
     try:
         notifier.send_message(
             f"Password reset for your {get_branding().get('site_name', 'VIZHI EDGE')} account.\n\n"
@@ -1635,12 +1625,10 @@ def api_resting_orders():
             if not ex:
                 out['order_margin_error'] = 'No exchange connected.'
             else:
-                info = (ex.exchange.fetch_balance() or {}).get('info') or {}
-                v = info.get('totalOpenOrderInitialMargin')
-                if v in (None, ''):
-                    out['order_margin_error'] = 'Binance did not report open-order margin.'
-                else:
-                    out['order_margin'] = float(v)
+                # The handler's own snapshot: the same figures the engine
+                # budgets with, read the right way for Binance AND Gate.io
+                # (the raw Binance field names never exist on a Gate reply).
+                out['order_margin'] = float(ex.get_margin_snapshot()['order_margin'])
         except Exception as e:
             logger.warning(f"[user {uid}] open-order margin read failed: {e}")
             out['order_margin_error'] = 'Could not read margin from the exchange.'
@@ -1701,15 +1689,10 @@ def api_margin_status():
         return jsonify(out)          # nothing connected: no live entries either way
     out['applies'] = True
     try:
-        info = (ex.exchange.fetch_balance() or {}).get('info') or {}
-        snap = {}
-        for key, field in (('wallet', 'totalWalletBalance'), ('available', 'availableBalance'),
-                           ('position_margin', 'totalPositionInitialMargin'),
-                           ('order_margin', 'totalOpenOrderInitialMargin')):
-            v = info.get(field)
-            if v in (None, ''):
-                raise ValueError(f'{field} missing from the balance reply')
-            snap[key] = float(v)
+        # The engine's own reading (run_live budgets on exactly this), so the
+        # panel and the engine can never disagree - and it works for Gate.io.
+        snap = {k: float(v) for k, v in ex.get_margin_snapshot().items()
+                if k in ('wallet', 'available', 'position_margin', 'order_margin')}
     except Exception as e:
         out['error'] = public_error(e, context='margin status', uid=uid)
         return jsonify(out)
@@ -1889,6 +1872,26 @@ def admin_terminal():
                            branding=get_branding(), user=g.user)
 
 
+def _manage_refusal(uid):
+    """None when the signed-in admin may act on account `uid`, else the 403
+    response. accounts.may_manage is the rule: nobody acts on their own
+    account or the platform owner's here, and only the owner manages another
+    admin. Without it any admin could suspend the owner, revoke the owner's
+    plan, or take a password-reset link for the owner's account."""
+    try:
+        target = db_instance.get_user(int(uid))
+    except (TypeError, ValueError):
+        target = None
+    if not target:
+        return jsonify({'success': False, 'error': 'No such user.'}), 404
+    why = acct.may_manage(db_instance, g.user, target)
+    if why:
+        db_instance.log_action(g.user['id'], 'admin_action_refused',
+                               f'user={target["id"]} {request.path}', _client_ip())
+        return jsonify({'success': False, 'error': why}), 403
+    return None
+
+
 @app.route('/admin/api/grant', methods=['POST'])
 @admin_required(_db)
 def admin_grant():
@@ -1912,6 +1915,9 @@ def admin_revoke():
     uid = (request.json or {}).get('user_id')
     if not uid:
         return jsonify({'success': False, 'error': 'Missing user.'}), 400
+    refused = _manage_refusal(uid)
+    if refused:
+        return refused
     ok = db_instance.revoke_subscriptions(uid)
     db_instance.log_action(g.user['id'], 'revoke_subscription', f'user={uid}', _client_ip())
     return jsonify({'success': ok})
@@ -1930,6 +1936,9 @@ def admin_set_status():
         return jsonify({'success': False, 'error': 'Invalid request.'}), 400
     if uid == g.user['id']:
         return jsonify({'success': False, 'error': 'You cannot suspend your own account.'}), 400
+    refused = _manage_refusal(uid)
+    if refused:
+        return refused
     ok = db_instance.set_user_status(uid, status)
     db_instance.log_action(g.user['id'], 'set_user_status', f'user={uid} -> {status}',
                            _client_ip())
@@ -2035,12 +2044,15 @@ def admin_reset_password():
     target = db_instance.get_user(uid)
     if not target:
         return jsonify({'success': False, 'error': 'No such user.'}), 404
+    refused = _manage_refusal(uid)
+    if refused:
+        return refused
 
     token = db_instance.generate_reset_token(uid)
     if not token:
         return jsonify({'success': False, 'error': 'Could not generate reset token.'}), 500
     
-    reset_link = url_for('user_reset_password', token=token, _external=True)
+    reset_link = public_base_url() + url_for('user_reset_password', token=token)
     db_instance.log_action(g.user['id'], 'admin_reset_password',
                            f"user={uid} ({target['email']})", _client_ip())
                            
@@ -2584,27 +2596,30 @@ def connect_exchange():
         else:
             wallet = float(bal.get('total', {}).get('USDT') or 0)
 
-        # Discover pairs to probe permissions on a REAL pair
-        markets = test.load_markets()
-        probe_pair = 'BTC/USDT'
-        for sym, m in markets.items():
-            if m.get('swap') and m.get('linear') and m.get('quote') == 'USDT' and m.get('active'):
-                probe_pair = sym
-                break
-
+        # Trading permission, read - never by writing to the account. The
+        # old probe called set_leverage(10) on a live pair, which silently
+        # changed the user's leverage on a symbol they might trade by hand.
+        # Binance reports a key's scopes at /sapi/v1/account/apiRestrictions.
         try:
-            # Probe trading scope
-            test.set_leverage(10, probe_pair)
+            try:
+                scopes = test.sapi_get_account_apirestrictions() if exchange_id == 'binance' else None
+            finally:
+                if hasattr(test, 'session') and test.session:
+                    test.session.close()
         except Exception as le:
             lmsg = str(le)
-            if '-2015' in lmsg or 'permissions' in lmsg.lower() or 'auth' in lmsg.lower():
+            if '-2015' in lmsg or '-2014' in lmsg or 'permission' in lmsg.lower():
                 raise PermissionError(
-                    'This key can read your account but cannot place trades. '
-                    f'In {exchange_label} open the key and turn ON "Enable Futures" / Trading.')
-        finally:
-            if hasattr(test, 'session') and test.session:
-                test.session.close()
-                
+                    f'{exchange_label} would not let this key read its own permissions. '
+                    f'Check the key is active and that this server\'s IP is on its allow list.')
+            scopes = None
+            logger.warning(f"[user {g.user['id']}] key scopes could not be read "
+                           f"({type(le).__name__}) - futures permission not confirmed here")
+        if isinstance(scopes, dict) and str(scopes.get('enableFutures')).lower() not in ('true', '1'):
+            raise PermissionError(
+                'This key can read your account but cannot trade futures. '
+                f'In {exchange_label} open the key and turn ON "Enable Futures".')
+
     except PermissionError as pe:
         logger.warning(f"[user {g.user['id']}] key rejected: trade scope missing")
         return jsonify({'success': False, 'error': str(pe)}), 400
@@ -2767,6 +2782,18 @@ def my_bot_control():
             if not paper and not st.get('api_key_enc'):
                 return jsonify({'success': False,
                                 'error': 'Connect your Binance API key first.'}), 400
+            if not paper:
+                # The same Live gate /api/set_mode applies. Without it a
+                # revoked approval or a lapsed paid plan could simply press
+                # Stop then Start and keep trading real money.
+                live = acct.live_state(db_instance, g.user)
+                if not live.get('allowed'):
+                    db_instance.log_action(uid, 'bot_start_refused_live',
+                                           str(live.get('status'))[:40], _client_ip())
+                    return jsonify({'success': False, 'code': 'live_approval_required',
+                                    'error': 'Live trading is not available on this account '
+                                             'any more. Switch to paper, or request Live on the '
+                                             'Billing page.'}), 403
         db_instance.update_user_settings(uid, bot_enabled=(action == 'start'))
         db_instance.log_action(uid, f'bot_{action}', ip=_client_ip())
         return jsonify({'success': True, 'bot_enabled': action == 'start'})

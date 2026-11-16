@@ -42,6 +42,9 @@ NON_PLATFORM_MARKET_WORKERS = 2
 # a live position or resting order of such a strategy is managed like any
 # other. Adaptive was switched on by the owner on 2026-10-17, with the
 # reversal modes off (core/adaptive_strategy.py, adaptive.disabled_modes).
+# What an account with no saved strategy runs - the dashboard's default too.
+DEFAULT_STRATEGY = 'supply_demand_v2'
+
 LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive'})
 
@@ -507,11 +510,12 @@ def trading_loop(config, db, exchange, notifier):
                     if rt.can_enter and rt.losing_streak_reached(db):
                         rt.can_enter = False
 
-                    # ---- supply & demand (the user's own strategy) ----
-                    # Paper only. It has never come out positive in a backtest
-                    # once fills had to trade past the order, so it is here to
-                    # let forward data settle that — not because it is proven.
-                    strat_mode = rt.settings.get('strategy_mode') or ''
+                    # ---- the user's own strategy ----
+                    # A new account has no strategy saved. The dashboard shows
+                    # it as Supply & Demand V2 (and refuses to "switch" to it,
+                    # since it already is), so the engine reads it the same way;
+                    # it used to run nothing for it and the bot never traded.
+                    strat_mode = rt.settings.get('strategy_mode') or DEFAULT_STRATEGY
                     
                     # 1. First, find all strategies this user has open positions for
                     user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)

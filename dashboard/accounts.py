@@ -404,10 +404,15 @@ def complete_verification(db, uid, actor_id=None, ip=None):
         by = f' by admin={actor_id}' if actor_id else ''
         db.log_action(actor_id or uid, 'email_verified', f'user={uid}{by}', ip)
     granted = False
-    if not _has_subscription_rows(db, uid):
-        granted = start_trial(db, uid, user['email'], ip)['granted']
-    else:
-        granted = _upgrade_auto_trial(db, uid, user['email'], ip)
+    # The trial is part of the FIRST verification only. Run on every call, a
+    # second manual verify re-claimed the same mailbox's trial (the claim is
+    # held by this very account, so it passed), cancelled the running plan -
+    # a paid one included - and granted 14 fresh days, as often as clicked.
+    if first:
+        if not _has_subscription_rows(db, uid):
+            granted = start_trial(db, uid, user['email'], ip)['granted']
+        else:
+            granted = _upgrade_auto_trial(db, uid, user['email'], ip)
     return {'verified': True, 'trial': granted}
 
 

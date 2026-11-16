@@ -95,6 +95,11 @@ if [ -f .env ]; then
         sqlite*) warn "DATABASE_URL is SQLite - fine for a trial, use MariaDB for real accounts" ;;
         *) ok "DATABASE_URL set" ;;
     esac
+    case "$(env_value PUBLIC_URL)" in
+        https://*) ok "PUBLIC_URL $(env_value PUBLIC_URL)" ;;
+        http://*) warn "PUBLIC_URL is plain http - reset links travel unencrypted" ;;
+        *) fail "PUBLIC_URL is not set - reset and verification links would use the request Host header" ;;
+    esac
     [ -n "$(env_value TELEGRAM_BOT_TOKEN)" ] && ok "Telegram alerts configured" || warn "no TELEGRAM_BOT_TOKEN - you will get no trade or SAFE-mode alerts"
     [ "$(env_value SESSION_COOKIE_SECURE)" = 1 ] && ok "SESSION_COOKIE_SECURE=1" || warn "SESSION_COOKIE_SECURE is not 1 - set it once the dashboard is on HTTPS"
     if [ -x "$PY" ] && [ -n "$db" ]; then

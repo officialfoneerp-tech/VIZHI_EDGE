@@ -144,3 +144,74 @@ def strategy_allowed(strategy, pro):
     if strategy not in PRO_STRATEGIES:
         return True
     return pro is True
+
+
+# ── Live (real-money) access ────────────────────────────────────────
+# The engine's copy of dashboard/accounts.py live_state(): an account may
+# OPEN real-money positions only if it is an admin, has confirmed paid access
+# that covers now while its subscription is live, or holds an admin-approved
+# Live request. Written out here for the same reason as Pro (core cannot
+# import the dashboard); a test pins the two equal.
+#
+# Only ever about OPENING. Revoking Live or a lapsed plan must never strand a
+# position: the runtime keeps managing what is open, it just takes nothing new.
+LIVE_APPROVED = 'APPROVED'
+
+
+def live_key(user_id):
+    return f'live:{int(user_id)}'
+
+
+def is_live_allowed(role, sub_active, paid_until, live_status, now=None):
+    if role == 'admin':
+        return True
+    until = _as_time(paid_until)
+    now = now or datetime.now(timezone.utc)
+    if until is not None and until > now and bool(sub_active):
+        return True
+    return live_status == LIVE_APPROVED
+
+
+def live_map(db, users, now=None):
+    """{user_id: may open real-money positions} with one read of the account
+    store. Fails closed: if the store cannot be read only admins may.
+    Never raises - this runs inside the engine cycle."""
+    import json
+    try:
+        rows = [u for u in (users or []) if isinstance(u, dict) and u.get('id') is not None]
+    except Exception:
+        return {}
+    store = None
+    try:
+        keys = []
+        for u in rows:
+            try:
+                keys += [paid_key(u['id']), live_key(u['id'])]
+            except (TypeError, ValueError):
+                pass
+        store = db.get_meta_many(keys) if keys else {}
+        if not isinstance(store, dict):
+            raise TypeError(f'unexpected reply {type(store).__name__}')
+    except Exception as e:
+        store = None
+        logger.warning(f"Live access could not be read ({type(e).__name__}) "
+                       f"- only admins may open real-money positions this cycle")
+    out = {}
+    for u in rows:
+        try:
+            uid = u['id']
+            if store is None:
+                out[uid] = u.get('role') == 'admin'
+                continue
+            status = None
+            raw = store.get(live_key(uid))
+            if raw:
+                try:
+                    status = (json.loads(raw) or {}).get('s')
+                except (TypeError, ValueError, AttributeError):
+                    status = None
+            out[uid] = is_live_allowed(u.get('role'), u.get('sub_active'),
+                                       store.get(paid_key(uid)), status, now)
+        except Exception:
+            continue
+    return out

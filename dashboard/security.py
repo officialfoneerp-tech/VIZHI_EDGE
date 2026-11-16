@@ -137,3 +137,45 @@ def public_error(e, *, context, uid=None, exchange='Binance'):
     else:
         msg = 'Something went wrong. It has been logged for support.'
     return msg + tail
+
+
+def public_base_url():
+    """The dashboard's own address for links sent by email or Telegram
+    (password reset, email verification).
+
+    PUBLIC_URL (e.g. https://app.vizhi.me) when it is set. Never the request's
+    Host header when it is: that header is chosen by whoever sends the request,
+    so a reset asked for with `Host: evil.example` would mail the victim a
+    working token on the attacker's domain. Without PUBLIC_URL the request
+    host is used, as before, and a warning is logged once.
+    """
+    import os
+    from flask import request
+    base = (os.environ.get('PUBLIC_URL') or '').strip().rstrip('/')
+    if base.startswith(('https://', 'http://')):
+        return base
+    global _PUBLIC_URL_WARNED
+    if not _PUBLIC_URL_WARNED:
+        _PUBLIC_URL_WARNED = True
+        logging.getLogger(__name__).warning(
+            'PUBLIC_URL is not set - emailed links use the request Host header. '
+            'Set PUBLIC_URL=https://<dashboard host> in .env.')
+    return request.host_url.rstrip('/')
+
+
+_PUBLIC_URL_WARNED = False
+
+
+def client_ip():
+    """The visitor's IP, for throttles and the audit log.
+
+    Only X-Real-IP is read: nginx sets it on every request from its own
+    $remote_addr, overwriting anything the client sent. Behind Cloudflare,
+    nginx's real-IP module (deploy/nginx.conf + install.sh) turns
+    $remote_addr into the visitor's address, and only for connections that
+    really come from Cloudflare. CF-Connecting-IP and X-Forwarded-For are NOT
+    read here: anyone can send them straight to the server, and they made
+    every per-IP limit bypassable.
+    """
+    val = (request.headers.get('X-Real-IP') or '').strip()
+    return val or request.remote_addr or 'unknown'

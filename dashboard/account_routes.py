@@ -14,6 +14,7 @@ from flask import (Blueprint, abort, jsonify, redirect, render_template,
 
 from dashboard import accounts
 from dashboard import mailer
+from dashboard.security import client_ip, public_base_url
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +86,7 @@ def _send_verification(db, user):
     if not token:
         return False, False
     db.set_meta(f'vtsent:{user["id"]}', str(_time.time()))
-    base = request.host_url.rstrip('/')
+    base = public_base_url()
     link = f'{base}/verify-email/{user["id"]}/{token}'
     sent = mailer.send(user['email'], 'Confirm your email — VIZHI EDGE',
                        'Open this link to confirm your email address. It works once '
@@ -157,8 +158,7 @@ def verify_email_link(uid, token):
                                sent=False, limited=False, invalid=True,
                                mail_ready=mailer.configured(),
                                support_email=SUPPORT_EMAIL), 400
-    res = accounts.complete_verification(db, uid, ip=request.headers.get('CF-Connecting-IP')
-                                         or request.headers.get('X-Real-IP'))
+    res = accounts.complete_verification(db, uid, ip=client_ip())
     return render_template('verify_email.html', branding=get_branding(),
                            user=db.get_user(uid) or {}, trial_days=accounts.TRIAL_DAYS,
                            sent=False, limited=False, invalid=False, done=True,
@@ -183,7 +183,7 @@ def api_submit_payment():
         payment_cfg = {}
     res = accounts.submit_payment(db, user['id'], d.get('method'), d.get('network'),
                                   d.get('reference'), payment_cfg,
-                                  ip=request.headers.get('CF-Connecting-IP'))
+                                  ip=client_ip())
     return (jsonify({'success': res['ok'], 'error': res.get('error'),
                      'payment_id': res.get('payment_id')}),
             200 if res['ok'] else 400)
@@ -197,7 +197,7 @@ def api_request_live():
     user = current_user(db)
     if not user:
         return jsonify({'error': 'auth_required'}), 401
-    res = accounts.request_live(db, user, ip=request.headers.get('CF-Connecting-IP'))
+    res = accounts.request_live(db, user, ip=client_ip())
     return (jsonify({'success': res['ok'], 'status': res.get('status'),
                      'error': res.get('error')}),
             200 if res['ok'] else 400)
@@ -215,7 +215,7 @@ def api_select_exchange():
     if not accounts.select_exchange(db, user['id'], ex):
         return jsonify({'success': False, 'error': 'Unknown exchange.'}), 400
     db.log_action(user['id'], 'exchange_selected', f'user={user["id"]} exchange={ex}',
-                  request.headers.get('CF-Connecting-IP'))
+                  client_ip())
     return jsonify({'success': True, 'exchange': ex})
 
 
@@ -252,7 +252,7 @@ def api_admin_decide():
     actor = _admin_or_403(db)
     d = request.get_json(silent=True) or {}
     kind, action = d.get('kind'), d.get('action')
-    ip = request.headers.get('CF-Connecting-IP')
+    ip = client_ip()
     try:
         if kind == 'payment':
             res = accounts.decide_payment(db, int(d.get('id')), action, actor['id'], ip)
@@ -285,5 +285,5 @@ def api_admin_verify_email():
     except (TypeError, ValueError):
         return jsonify({'success': False, 'error': 'Bad id.'}), 400
     res = accounts.complete_verification(db, uid, actor_id=actor['id'],
-                                         ip=request.headers.get('CF-Connecting-IP'))
+                                         ip=client_ip())
     return jsonify({'success': bool(res.get('verified')), 'trial': bool(res.get('trial'))})

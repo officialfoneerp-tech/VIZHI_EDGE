@@ -231,6 +231,23 @@ def test_a_failed_credential_write_rolls_the_registry_back(env, uid, monkeypatch
     assert not (env.db.get_user_settings(uid) or {}).get('api_key_enc')
 
 
+def test_a_failed_key_replacement_keeps_the_old_connection(env, uid, monkeypatch):
+    """Replacing a Gate key: if the new key cannot be saved, the account must
+    still read as Gate with its old key - not as Binance holding a Gate key."""
+    fp_old, fp_new = xcred.key_fingerprint('gateio', k('OLD')), xcred.key_fingerprint('gateio', k('NEW'))
+    assert xcred.store(env.db, uid, 'gateio', fp_old, enc('K_OLD'), enc('S'))[0] is None
+    before = env.db.get_meta(f'excred:{uid}')
+    monkeypatch.setattr(env.db, 'update_user_settings', lambda *a, **kw: False)
+    code, _ = xcred.store(env.db, uid, 'gateio', fp_new, enc('K_NEW'), enc('S'))
+    monkeypatch.undo()
+    assert code == 'storage_failed'
+    assert env.db.get_meta(f'excred:{uid}') == before
+    assert (xcred.active_connection(env.db, uid) or {}).get('exchange') == 'gateio'
+    assert (xcred.active_connection(env.db, uid) or {}).get('fingerprint') == fp_old
+    assert env.db.get_meta(xcred.key_slot(fp_old)) == str(uid)
+    assert env.db.get_meta(xcred.key_slot(fp_new)) in (None, '')
+
+
 def test_a_failed_registry_write_stores_no_credential(env, uid, monkeypatch):
     fp = xcred.key_fingerprint('gateio', k())
     monkeypatch.setattr(env.db, 'get_meta', lambda key: None)     # read-back always fails

@@ -6,7 +6,7 @@ from core.exchange_handler import ExchangeHandler
 from core.config_writer import ConfigWriter
 from core.exchange_factory import (has_execution_adapter, live_execution_enabled,
                                    user_exchange_id)
-from core.strategy_access import pro_map
+from core.strategy_access import live_map, pro_map
 from core.supply_demand import user_risk_percent
 
 logger = logging.getLogger(__name__)
@@ -474,10 +474,16 @@ class RuntimeRegistry:
         self._runtimes = {}
         self._cw = ConfigWriter()
 
-    def _can_enter(self, u):
+    def _can_enter(self, u, live_ok=None):
         if u['status'] != 'active' or not u['bot_enabled']:
             return False
         if not u.get('paper_mode') and not u['api_connected'] and u.get('role') != 'admin':
+            return False
+        # Real money needs Live access (admin, confirmed paid, or approved).
+        # The dashboard checks it when the mode is switched; the engine does
+        # not rely on that: a revoked approval or a lapsed paid plan stops new
+        # real-money entries here, while open positions are still managed.
+        if not u.get('paper_mode') and live_ok is not None and live_ok.get(u['id']) is not True:
             return False
         return bool(u['sub_active'] or u['role'] == 'admin')
 
@@ -513,6 +519,7 @@ class RuntimeRegistry:
         # skip one (unreadable settings, a failed rebuild) and leave it with
         # last cycle's answer.
         pro = pro_map(db, wanted.values())
+        live_ok = live_map(db, wanted.values())
         for uid, rt in self._runtimes.items():
             rt.pro = pro.get(uid, False)
 
@@ -533,7 +540,7 @@ class RuntimeRegistry:
             existing = self._runtimes.get(uid)
             if existing is not None:
                 if existing.fingerprint == settings_fingerprint(st):
-                    existing.can_enter = self._can_enter(u)
+                    existing.can_enter = self._can_enter(u, live_ok)
                     continue
                 logger.info(f'[user {uid}] settings changed — rebuilding runtime')
                 old_rt = self._runtimes.pop(uid, None)
@@ -570,7 +577,7 @@ class RuntimeRegistry:
                     continue
                 rt = UserRuntime(uid, u["email"], self.config, key, secret, st,
                                  exchange_id=exchange_id)
-                rt.can_enter = self._can_enter(u)
+                rt.can_enter = self._can_enter(u, live_ok)
                 rt.pro = pro.get(uid, False)
                 self._runtimes[uid] = rt
                 mode = 'trading' if rt.can_enter else 'managing open positions only'

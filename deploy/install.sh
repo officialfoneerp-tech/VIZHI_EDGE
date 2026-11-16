@@ -76,6 +76,25 @@ sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" deploy/logrotate \
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" deploy/nginx.conf \
     | sudo tee /etc/nginx/sites-available/vizhi-edge >/dev/null
 sudo ln -sf /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-edge
+# Our config has the default server; the stock one would clash with it.
+sudo rm -f /etc/nginx/sites-enabled/default
+# Cloudflare's published ranges: the only sources allowed to name the visitor
+# IP (CF-Connecting-IP). Without them nginx uses the connection's own address,
+# which nobody can forge.
+CF_CONF=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
+if v4="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v4)" \
+   && v6="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v6)" \
+   && [ -n "$v4" ] && [ -n "$v6" ]; then
+    { echo "# Cloudflare ranges, fetched $(date -u +%F) by deploy/install.sh"
+      for r in $v4 $v6; do
+          [[ "$r" =~ ^[0-9a-fA-F:.]+/[0-9]+$ ]] && echo "set_real_ip_from $r;"
+      done
+      echo "real_ip_header CF-Connecting-IP;"
+    } | sudo tee "$CF_CONF" >/dev/null
+    echo "Cloudflare visitor-IP ranges written to $CF_CONF"
+else
+    echo "WARN: could not fetch Cloudflare's IP ranges - visitor IPs are the connecting address"
+fi
 # nginx (www-data) must be able to read the static site
 chmod o+x "$HOME" "$APP_DIR" 2>/dev/null || true
 sudo nginx -t

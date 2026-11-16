@@ -290,11 +290,19 @@ def test_resting_orders_margin_comes_from_the_users_own_exchange(env, resting, c
 
     class FakeCcxt:
         def fetch_balance(self):
-            return {'info': {'totalOpenOrderInitialMargin': '3.3067'}}
+            return {'info': {'totalOpenOrderInitialMargin': '3.3067', 'totalWalletBalance': '50',
+                             'availableBalance': '40', 'totalPositionInitialMargin': '1'}}
+
+    from core.exchange_handler import ExchangeHandler
+
+    def handler(client):
+        h = types.SimpleNamespace(exchange=client, public_only=False)
+        h.get_margin_snapshot = lambda: ExchangeHandler.get_margin_snapshot(h)
+        return h
 
     def fake_user_exchange(uid):
         seen.append(uid)
-        return types.SimpleNamespace(exchange=FakeCcxt())
+        return handler(FakeCcxt())
     monkeypatch.setattr(env.mod, '_user_exchange', fake_user_exchange)
     data = client_for(resting.me).get('/api/resting_orders').get_json()
     assert data['order_margin'] == 3.3067 and data['order_margin_error'] is None
@@ -303,7 +311,7 @@ def test_resting_orders_margin_comes_from_the_users_own_exchange(env, resting, c
     class Broken:
         def fetch_balance(self):
             raise RuntimeError('binance says no: secret-ish detail')
-    monkeypatch.setattr(env.mod, '_user_exchange', lambda uid: types.SimpleNamespace(exchange=Broken()))
+    monkeypatch.setattr(env.mod, '_user_exchange', lambda uid: handler(Broken()))
     data = client_for(resting.me).get('/api/resting_orders').get_json()
     assert data['order_margin'] is None
     assert data['order_margin_error'] == 'Could not read margin from the exchange.'

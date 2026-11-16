@@ -87,6 +87,12 @@ class FakeExchange:
     def get_actual_balance(self):
         return float(self.info['availableBalance'])
 
+    public_only = False
+
+    def get_margin_snapshot(self):
+        from core.exchange_handler import ExchangeHandler
+        return ExchangeHandler.get_margin_snapshot(self)
+
 
 def balance(wallet, available, pos, orders):
     return {'totalWalletBalance': str(wallet), 'availableBalance': str(available),

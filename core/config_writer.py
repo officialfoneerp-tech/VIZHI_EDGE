@@ -55,7 +55,17 @@ class ConfigWriter:
         try:
             return self.fernet.decrypt(encrypted.encode()).decode()
         except Exception:
-            # If it's not encrypted (e.g., legacy plaintext), just return it
+            # A Fernet token that does not decrypt was written with ANOTHER
+            # key (the key file is missing or different on this host). Handing
+            # the token back made it the API key: every exchange call failed
+            # with an auth error and nothing said why. Nothing is returned
+            # instead, so the account reads as having no usable key.
+            if str(encrypted).startswith('gAAAAA'):
+                logger.error('A stored secret could not be decrypted with this host\'s '
+                             'encryption key - is .encryption.key (or '
+                             '/etc/tradingbot/encryption.key) the one it was saved with?')
+                return None
+            # Legacy plaintext (never encrypted): returned as it is.
             return encrypted
 
     def save_env_credentials(self, api_key: str, api_secret: str, exchange="binance"):
