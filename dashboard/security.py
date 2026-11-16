@@ -179,3 +179,22 @@ def client_ip():
     """
     val = (request.headers.get('X-Real-IP') or '').strip()
     return val or request.remote_addr or 'unknown'
+
+
+def safe_next(target, default='/'):
+    """A post-login redirect target that stays on this site.
+
+    Only a path on this host: it must start with one '/', and may not hold a
+    backslash or a control character. Browsers read '/\\evil.com' (and
+    '/\t/evil.com') as '//evil.com', so a plain startswith('/') and not '//'
+    check sent people to another site after they signed in.
+    """
+    from urllib.parse import urlsplit
+    t = target or ''
+    if (not t.startswith('/') or t.startswith('//') or '\\' in t
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in t)):
+        return default
+    parts = urlsplit(t)
+    if parts.scheme or parts.netloc:
+        return default
+    return t

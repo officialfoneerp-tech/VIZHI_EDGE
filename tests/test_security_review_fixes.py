@@ -210,3 +210,30 @@ def test_admins_still_manage_ordinary_users(env, client_for):
     r = client_for(env.admin_id).post('/admin/api/status', json={'user_id': u, 'status': 'suspended'})
     assert r.status_code == 200 and env.db.get_user(u)['status'] == 'suspended'
     env.db.set_user_status(u, 'active')
+
+
+# ------------------------------------------------ 10. post-login redirect
+@pytest.mark.parametrize('target,expected', [
+    ('/mybot', '/mybot'),
+    ('/reports?x=1', '/reports?x=1'),
+    ('//evil.example', '/'),
+    ('/\\evil.example', '/'),
+    ('/\\\\evil.example', '/'),
+    ('/\t/evil.example', '/'),
+    ('https://evil.example', '/'),
+    ('javascript:alert(1)', '/'),
+    ('', '/'),
+    (None, '/'),
+])
+def test_safe_next_only_allows_paths_on_this_site(target, expected):
+    from dashboard.security import safe_next
+    assert safe_next(target) == expected
+
+
+def test_login_does_not_redirect_off_site(env):
+    uid = new_user(env)
+    email = env.db.get_user(uid)['email']
+    r = env.app.test_client().post('/login?next=/%5Cevil.example',
+                                   data={'email': email, 'password': 'password-x1'})
+    assert r.status_code == 302
+    assert 'evil.example' not in r.headers['Location']

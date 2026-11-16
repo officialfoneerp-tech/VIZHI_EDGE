@@ -282,7 +282,7 @@ def login():
                 start_session(db_instance, res['id'])
                 db_instance.log_action(res['id'], 'login', ip=ip)
                 nxt = request.args.get('next') or request.form.get('next')
-                safe_next = nxt if nxt and nxt.startswith('/') and not nxt.startswith('//') else url_for('index')
+                safe_next = security.safe_next(nxt, url_for('index'))
                 return redirect(safe_next)
             else:
                 record_login_failure(email, ip)
@@ -429,9 +429,7 @@ def accept_terms():
     """One-time acceptance of the current Terms, Privacy Policy and Risk
     Disclosure for accounts created before they existed (or before a new
     version). Enforced server-side by _legal_gate; recorded in the audit log."""
-    nxt = request.args.get('next') or request.form.get('next') or '/'
-    if not (nxt.startswith('/') and not nxt.startswith('//')):
-        nxt = '/'
+    nxt = security.safe_next(request.args.get('next') or request.form.get('next') or '/')
     if g.user.get('role') == 'admin' or legal_accepted(g.user['id']):
         return redirect(nxt)
     error = None
