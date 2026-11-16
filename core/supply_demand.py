@@ -1735,7 +1735,7 @@ def _paper_r_text(t, pnl):
 
 
 def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strategy_name='supply_demand',
-                 report_r=False, breakeven_at_r=1.0):
+                 report_r=False, breakeven_at_r=0.0):
     """Close paper supply/demand positions whose stop or target has printed.
 
     The bar a trade was entered from must never be judged here. The engine

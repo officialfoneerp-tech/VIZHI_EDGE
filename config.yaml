@@ -36,8 +36,10 @@ risk:
   margin_reserve_pct: 5.0
   max_total_stop_risk_pct: 10.0
   max_resting_hours: 24
-  breakeven_activation_atr: 1.0
-  breakeven_buffer_atr: 0.1
+  # Paper only: move a paper position's stop to its entry once it has run
+  # this many R in favour. 0 = off, which is what live does - live never
+  # moves a stop - so the paper book predicts the live one.
+  breakeven_at_r: 0
   daily_loss_limit_percent: 10.0
   leverage:
     default: 10

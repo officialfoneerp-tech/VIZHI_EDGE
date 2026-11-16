@@ -250,3 +250,33 @@ def test_adaptive_is_the_only_ttl_only_strategy():
     assert AdaptiveStrategy.default_resting_hours == 24.0
     for cls in (SupplyDemand, SupplyDemandV2, SupplyDemandPro):
         assert getattr(cls, 'resting_orders_ttl_only', False) is False
+
+
+# ------------------------- 8. paper moves no stop unless asked (= live)
+def test_paper_break_even_is_off_by_default_like_live():
+    """Live never moves a stop, so by default paper does not either: the paper
+    book is meant to predict the live one."""
+    import inspect
+    import pathlib
+    import yaml
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert inspect.signature(sd_mod.manage_paper).parameters['breakeven_at_r'].default == 0.0
+    for f in ('config.yaml', 'config.example.yaml'):
+        assert yaml.safe_load((root / f).read_text())['risk']['breakeven_at_r'] == 0
+    assert "get('breakeven_at_r', 0.0)" in (root / 'main.py').read_text(encoding='utf-8')
+    # live records a stop only at the price it was placed at - it never moves it to the entry
+    live = inspect.getsource(sd_mod.run_live)
+    assert 'breakeven' not in live and 'update_stop_loss(t.id, t.entry_price)' not in live
+
+
+def test_with_break_even_off_a_winner_that_comes_back_is_a_full_loss():
+    db = paper_db()
+    t = types.SimpleNamespace(
+        id=902, pair='UB/USDT', side='LONG', amount=10.0, entry_price=100.0,
+        stop_loss=98.0, original_stop_loss=98.0, take_profit=110.0, is_paper=True,
+        entry_time=None, strategy='supply_demand_v2', zone_key=None, pnl=None)
+    db._paper_rows.append(t)
+    market = {'UB/USDT': {'df': frame([103.0, 100.5], [100.5, 97.5])}}   # +1.5R, then through the stop
+    closed = sd_mod.manage_paper(PaperSD(resting_sig()), 1, db, market, strategy_name='supply_demand_v2')
+    assert t.stop_loss == 98.0
+    assert closed and closed[0][1] == 'Stop Loss' and closed[0][2] < -19.0

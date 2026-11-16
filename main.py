@@ -666,7 +666,7 @@ def trading_loop(config, db, exchange, notifier):
                                     s_inst, uid, db, with_held(rt, market_for(rt), uid, s_name), notifier,
                                     timeframe_s=tf_s, strategy_name=s_name,
                                     report_r=(s_name in PAPER_BOOK_STRATEGIES),
-                                    breakeven_at_r=float(config.get('risk', {}).get('breakeven_at_r', 1.0)))
+                                    breakeven_at_r=float(config.get('risk', {}).get('breakeven_at_r', 0.0)))
                                     
                                 if run_can_enter:
                                     equity = db.paper_momentum_equity(
