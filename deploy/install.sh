@@ -3,7 +3,7 @@
 #
 #   git clone <repo> ~/vizhi-edge && cd ~/vizhi-edge
 #   bash deploy/install.sh          # 1st run: packages, venv, database, .env
-#   nano .env                       # set ADMIN_EMAIL and DASHBOARD_PASSWORD
+#   nano .env                       # optional: Telegram token etc. (admin login is generated if empty)
 #   bash deploy/set_server_ip.sh <this server's public IP>
 #   bash deploy/install.sh          # 2nd run: preflight, services, nginx, start, health check
 #
@@ -59,11 +59,30 @@ case "$(env_value DATABASE_URL)" in
     *) echo "DATABASE_URL already set in .env - database left as it is." ;;
 esac
 
-if [ -z "$(env_value ADMIN_EMAIL)" ] || [ -z "$(env_value DASHBOARD_PASSWORD)" ]; then
+# First admin login. Left empty in .env, it is made here: the owner's email
+# and a random password generated on this server (never a fixed default - the
+# repository is not a secret). Printed once at the end; change it later from
+# the dashboard. Values already in .env are kept as they are.
+set_env() {
+    if grep -qE "^$1=" .env; then
+        sed -i "s|^$1=.*|$1=$2|" .env
+    else
+        printf '\n%s=%s\n' "$1" "$2" >> .env
+    fi
+}
+NEW_ADMIN_PASSWORD=""
+if [ -z "$(env_value ADMIN_EMAIL)" ]; then
+    set_env ADMIN_EMAIL "sk@vizhi.me"
+    echo "ADMIN_EMAIL was empty - set to sk@vizhi.me"
+fi
+if [ -z "$(env_value DASHBOARD_PASSWORD)" ]; then
+    NEW_ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)"
+    set_env DASHBOARD_PASSWORD "$NEW_ADMIN_PASSWORD"
     echo
-    echo "STOP: open .env (nano .env) and fill in at least ADMIN_EMAIL, DASHBOARD_PASSWORD"
-    echo "      and PUBLIC_URL, then run this script again."
-    exit 0
+    echo "  New admin login - write it down now:"
+    echo "    Email:    $(env_value ADMIN_EMAIL)"
+    echo "    Password: $NEW_ADMIN_PASSWORD"
+    echo "  (also saved in .env as DASHBOARD_PASSWORD)"
 fi
 
 say "Preflight"
@@ -120,3 +139,16 @@ sudo systemctl restart vizhi-edge-web tradingbot
 
 say "Health check"
 bash deploy/health.sh
+
+echo
+echo "================ ADMIN LOGIN ================"
+echo "  URL:      $(env_value PUBLIC_URL)/login"
+echo "  Email:    $(env_value ADMIN_EMAIL)"
+if [ -n "$NEW_ADMIN_PASSWORD" ]; then
+    echo "  Password: $NEW_ADMIN_PASSWORD"
+else
+    echo "  Password: the DASHBOARD_PASSWORD line in .env  (grep DASHBOARD_PASSWORD .env)"
+fi
+echo "  The account is created on the dashboard's first start. Change the"
+echo "  password after signing in; .env is then no longer used for it."
+echo "============================================="

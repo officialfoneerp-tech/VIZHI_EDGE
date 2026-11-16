@@ -40,7 +40,7 @@ Ubuntu 22.04 or 24.04, logged in as a normal user with sudo.
 ```bash
 git clone <this repo> ~/vizhi-edge && cd ~/vizhi-edge
 bash deploy/install.sh                      # packages, venv, MariaDB database, .env
-nano .env                                   # set ADMIN_EMAIL and DASHBOARD_PASSWORD
+nano .env                                   # optional: Telegram token etc.
 bash deploy/set_server_ip.sh <public ip>    # config.yaml + the public API guide
 bash deploy/install.sh                      # preflight, services, nginx, start, health check
 ```
@@ -65,7 +65,9 @@ bash deploy/install.sh                      # preflight, services, nginx, start,
    it to users, who whitelist it on their exchange key.
 5. **`config.yaml` → `dry_run`.** `true` places no real orders anywhere. It ships
    as `false`: real orders are sent for any account switched to real money.
-6. **`.env`.** `ADMIN_EMAIL` + `DASHBOARD_PASSWORD` are the first admin login.
+6. **`.env`.** `ADMIN_EMAIL` + `DASHBOARD_PASSWORD` are the first admin login. Left empty,
+   install.sh sets the email to sk@vizhi.me, generates a random password and prints it
+   once - change it after the first sign-in.
    Telegram and SMTP are optional (`.env.example` explains each).
 7. **Hosting line in the Privacy page.** `dashboard/templates/legal.html` names
    the hosting provider and country — update it if the new server differs.
