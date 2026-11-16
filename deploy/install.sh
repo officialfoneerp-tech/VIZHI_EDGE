@@ -33,22 +33,36 @@ venv/bin/pip install --upgrade pip
 venv/bin/pip install -r requirements.txt
 
 say "Environment file"
+# .env may already exist (filled in by hand from .env.example) - it is never
+# overwritten. Only its database line is completed when it still holds the
+# example value: the database and its password are made here, on the server.
 if [ ! -f .env ]; then
-    DB_PASS="$(openssl rand -hex 24)"
-    sudo mysql -e "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-    sudo mysql -e "CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
-    sudo mysql -e "ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
-    sudo mysql -e "GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost'; FLUSH PRIVILEGES;"
-    ( umask 077
-      sed -e "s|^DATABASE_URL=.*|DATABASE_URL=mysql+pymysql://$DB_USER:$DB_PASS@127.0.0.1:3306/$DB_NAME|" .env.example > .env )
-    echo "Created .env with a new database and a generated database password."
+    ( umask 077; cp .env.example .env )
+    echo "Created .env from .env.example."
 fi
 chmod 600 .env
+case "$(env_value DATABASE_URL)" in
+    ""|*CHANGE_ME*)
+        DB_PASS="$(openssl rand -hex 24)"
+        sudo mysql -e "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+        sudo mysql -e "CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
+        sudo mysql -e "ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';"
+        sudo mysql -e "GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost'; FLUSH PRIVILEGES;"
+        URL="mysql+pymysql://$DB_USER:$DB_PASS@127.0.0.1:3306/$DB_NAME"
+        if grep -qE '^DATABASE_URL=' .env; then
+            sed -i "s|^DATABASE_URL=.*|DATABASE_URL=$URL|" .env
+        else
+            printf '\nDATABASE_URL=%s\n' "$URL" >> .env
+        fi
+        echo "Database $DB_NAME created; DATABASE_URL written to .env (password generated, not shown)."
+        ;;
+    *) echo "DATABASE_URL already set in .env - database left as it is." ;;
+esac
 
 if [ -z "$(env_value ADMIN_EMAIL)" ] || [ -z "$(env_value DASHBOARD_PASSWORD)" ]; then
     echo
-    echo "STOP: open .env and set ADMIN_EMAIL and DASHBOARD_PASSWORD (the first admin login),"
-    echo "      then run this script again."
+    echo "STOP: open .env (nano .env) and fill in at least ADMIN_EMAIL, DASHBOARD_PASSWORD"
+    echo "      and PUBLIC_URL, then run this script again."
     exit 0
 fi
 
