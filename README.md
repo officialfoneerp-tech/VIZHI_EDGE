@@ -104,6 +104,10 @@ web server is still running.
 - `bash deploy/health.sh` prints `HEALTH: OK`.
 - Log in at `https://app.vizhi.me/login` with the admin account.
 - Bot & Safety page: leave the account on **paper** first and watch a few cycles.
+- Telegram: every account links its own chat (Settings -> Open in Telegram). The
+  bot answers with button menus (`/menu`): status, today, open positions,
+  yesterday, and Resume after SAFE mode (asks first). Owner alerts:
+  `venv/bin/python tools/telegram_owner.py` (or the workflow task `telegram-owner`).
 - Scheduled jobs are installed by `install.sh` (crontab, marked `# vizhi-edge`):
   daily database backup to `~/db-backups` (30 days), audit-log purge, and a
   **watchdog every 5 minutes** that messages you on Telegram when a service stops,
@@ -120,7 +124,7 @@ sudo systemctl restart tradingbot vizhi-edge-web     # after changing code or co
 tail -f logs/bot.log                                 # engine log (UTC)
 journalctl -u vizhi-edge-web -n 100 --no-pager       # dashboard log
 venv/bin/python status.py                            # balances, positions and resting orders per account
-venv/bin/python setup_telegram.py                    # finish Telegram setup
+venv/bin/python tools/telegram_owner.py              # owner alerts to the admin's Telegram
 ```
 
 The engine and the dashboard are separate processes; restart both after

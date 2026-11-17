@@ -112,7 +112,7 @@ class TelegramNotifier:
             logger.info("✅ Telegram Notifications Enabled.")
             if not self.chat_id:
                 logger.warning("TELEGRAM_CHAT_ID is not set: owner alerts are off "
-                               "(message the bot, then run setup_telegram.py)")
+                               "(link the admin account, then run tools/telegram_owner.py)")
 
     # ------------------------------------------------------------------
     # transport

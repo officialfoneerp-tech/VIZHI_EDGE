@@ -4,6 +4,10 @@ Run this after sending any message to the bot. It finds the chat that spoke
 to it, writes TELEGRAM_CHAT_ID into .env, and sends a confirmation message.
 
 Usage: ./venv/bin/python setup_telegram.py
+
+Only before the engine runs: the running engine reads the same updates (long
+polling), so this would find none. On a running server use
+tools/telegram_owner.py, which takes the admin account's linked chat instead.
 """
 import os
 import re

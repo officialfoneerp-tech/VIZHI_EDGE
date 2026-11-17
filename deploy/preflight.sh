@@ -105,7 +105,7 @@ if [ -f .env ]; then
     esac
     [ -n "$(env_value TELEGRAM_BOT_TOKEN)" ] && ok "Telegram bot configured" || warn "no TELEGRAM_BOT_TOKEN - you will get no trade or SAFE-mode alerts"
     [ -z "$(env_value TELEGRAM_BOT_TOKEN)" ] || [ -n "$(env_value TELEGRAM_CHAT_ID)" ] \
-        || warn "no TELEGRAM_CHAT_ID - owner alerts (engine errors, watchdog) are off: message the bot, then run venv/bin/python setup_telegram.py"
+        || warn "no TELEGRAM_CHAT_ID - owner alerts (engine errors, watchdog) are off: venv/bin/python tools/telegram_owner.py"
     [ "$(env_value SESSION_COOKIE_SECURE)" = 1 ] && ok "SESSION_COOKIE_SECURE=1" || warn "SESSION_COOKIE_SECURE is not 1 - set it once the dashboard is on HTTPS"
     if [ -x "$PY" ] && [ -n "$db" ]; then
         if DATABASE_URL="$db" $PY -c 'import os, sqlalchemy as sa; sa.create_engine(os.environ["DATABASE_URL"]).connect().close()' 2>/dev/null; then
