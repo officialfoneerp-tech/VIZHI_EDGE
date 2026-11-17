@@ -135,8 +135,19 @@ update)
     exit "${PIPESTATUS[1]}"
     ;;
 status)
-    printf 'cd %q && bash deploy/health.sh; echo "== last engine lines"; tail -n 25 logs/bot.log 2>/dev/null | cut -c1-220\n' "$APP_DIR" \
-        | remote_app 2>&1 | scrub
+    {
+        printf 'cd %q && bash deploy/health.sh; echo "== last engine lines"; tail -n 25 logs/bot.log 2>/dev/null | cut -c1-220\n' "$APP_DIR"
+        cat <<'SH'
+echo "== Through nginx, the way a visitor arrives"
+pub="$(curl -s --max-time 5 http://metadata.tencentyun.com/latest/meta-data/public-ipv4 || true)"
+for ip in $(hostname -I | awk '{print $1}') $pub; do
+    for h in app.vizhi.me vizhi.me unknown.invalid; do
+        echo "  $h via $ip: HTTP $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Host: $h" "http://$ip/")"
+    done
+done
+echo "== nginx listen lines"; sudo grep -H -E '^[[:space:]]*listen' /etc/nginx/sites-enabled/* | sed 's/^/  /'
+SH
+    } | remote_app 2>&1 | scrub
     ;;
 *)
     echo "::error::unknown task $TASK"; exit 2 ;;
