@@ -142,10 +142,12 @@ echo "== Through nginx, the way a visitor arrives"
 pub="$(curl -s --max-time 5 http://metadata.tencentyun.com/latest/meta-data/public-ipv4 || true)"
 for ip in $(hostname -I | awk '{print $1}') $pub; do
     for h in app.vizhi.me vizhi.me unknown.invalid; do
-        echo "  $h via $ip: HTTP $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Host: $h" "http://$ip/")"
+        code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Host: $h" "http://$ip/")"; rc=$?
+        echo "  $h via $ip: HTTP $code (curl exit $rc: 0 ok, 7 refused, 28 timeout, 52 closed without answer)"
     done
 done
-echo "== nginx listen lines"; sudo grep -H -E '^[[:space:]]*listen' /etc/nginx/sites-enabled/* | sed 's/^/  /'
+echo "== nginx listen lines"; sudo sh -c "grep -H -E '^[[:space:]]*(listen|server_name|return)' /etc/nginx/sites-enabled/*" | sed 's/^/  /'
+echo "== /etc/nginx"; sudo stat -c '  %A %U %n' /etc/nginx
 SH
     } | remote_app 2>&1 | scrub
     ;;
