@@ -167,10 +167,12 @@ NGX_OURS="$NGX_SITE $NGX_LINK $CF_CONF /etc/nginx/sites-available/vizhi-edge /et
           /etc/nginx/conf.d/vizhi-cloudflare-ip.conf /etc/nginx/sites-enabled/default"
 NGX_SNAP=""
 ngx_have="$(for f in $NGX_OURS; do if sudo test -e "$f" -o -L "$f"; then echo "$f"; fi; done)"
-if [ -n "$ngx_have" ]; then NGX_SNAP="$(mktemp)"; sudo tar -cPf "$NGX_SNAP" $ngx_have; fi
+# Through a pipe: root may not open a file another user owns in /tmp
+# (fs.protected_regular), so this user's shell writes and reads the copy.
+if [ -n "$ngx_have" ]; then NGX_SNAP="$(mktemp)"; sudo tar -cPf - $ngx_have > "$NGX_SNAP"; fi
 ngx_restore() {
     sudo rm -f $NGX_OURS
-    if [ -n "$NGX_SNAP" ]; then sudo tar -xPf "$NGX_SNAP"; fi
+    if [ -n "$NGX_SNAP" ]; then sudo tar -xPf - < "$NGX_SNAP"; fi
 }
 ngx_give_up() {
     # Never leave nginx unable to reload: other sites on this server depend on it.

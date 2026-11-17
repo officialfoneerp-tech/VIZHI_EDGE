@@ -74,6 +74,10 @@ def test_install_reads_nginx_folders_with_sudo():
     part = src[src.index('# nginx. /etc/nginx may be closed'):src.index('sudo systemctl daemon-reload')]
     assert not re.search(r'\[ -[fe] [^]]*nginx|\[ -[fe] "\$(NGX|CF)', part)
     assert 'sudo test -e "$f"' in part and 'sudo sh -c "grep -lE' in part
+    # root may not open a file another user owns in /tmp (fs.protected_regular):
+    # the copy goes through this user's own redirection
+    assert 'sudo tar -cPf - $ngx_have > "$NGX_SNAP"' in part and 'sudo tar -xPf - < "$NGX_SNAP"' in part
+    assert not re.search(r'sudo (tar|cp|tee)[^|<>\n]*"\$(NGX_SNAP|NGX_NEW|NGX_PREV)', part)
 
 
 def test_dropping_our_catch_all_keeps_both_vizhi_hosts():
