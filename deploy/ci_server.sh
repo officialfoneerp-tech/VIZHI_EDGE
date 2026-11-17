@@ -96,6 +96,19 @@ echo "== Exchanges from this server"
 echo "  binance $(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://fapi.binance.com/fapi/v1/ping)"
 echo "  gate    $(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://api.gateio.ws/api/v4/futures/usdt/contracts/BTC_USDT)"
 echo "== Clock"; timedatectl show -p NTPSynchronized --value 2>/dev/null | sed 's/^/  NTP synchronised: /'
+echo "== nginx sites already here (install must not break them)"
+for f in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf; do
+    [ -e "$f" ] || continue
+    names="$(grep -hoE 'server_name[^;]*' "$f" 2>/dev/null | sed 's/server_name[[:space:]]*//' | sort -u | tr '\n' ' ')"
+    flag=""; grep -q default_server "$f" 2>/dev/null && flag=" [default_server]"
+    echo "  $f: ${names:--}$flag"
+done
+echo "== Docker containers"; docker ps -a --format '  {{.Names}} | {{.Image}} | {{.Status}} | {{.Ports}}' 2>/dev/null | head -20 || true
+echo "== Certificates"; ls /etc/letsencrypt/live 2>/dev/null | grep -v README | sed 's/^/  /' || true
+echo "== DNS"
+echo "  public IP of this server: $(curl -s --max-time 5 http://metadata.tencentyun.com/latest/meta-data/public-ipv4 || echo unknown)"
+for h in vizhi.me app.vizhi.me; do echo "  $h -> $(getent ahostsv4 "$h" | awk 'NR==1 {print $1}')"; done
+echo "== Scheduled jobs"; echo "  root crontab lines $(crontab -l 2>/dev/null | grep -cv '^#' || true), ubuntu crontab lines $(crontab -u ubuntu -l 2>/dev/null | grep -cv '^#' || true)"
 SH
     ;;
 retire-report|retire-apply)
