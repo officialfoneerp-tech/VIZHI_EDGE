@@ -11,9 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style-tw.css') }}?v={{ v }}">
   
-  <meta name="description" content="AI-powered trading intelligence platform.">
+  <meta name="description" content="Automated crypto futures trading bot for your own Binance or Gate.io account.">
   <meta property="og:title" content="VIZHI EDGE">
-  <meta property="og:description" content="AI-powered trading intelligence platform.">
+  <meta property="og:description" content="Automated crypto futures trading bot for your own Binance or Gate.io account.">
   <meta property="og:url" content="{{ request.url_root }}">
   <meta property="og:image" content="{{ url_for('static', filename='social/og-image.jpg', _external=True) }}">
   <meta name="twitter:card" content="summary_large_image">
@@ -57,7 +57,7 @@
         <div class="mb-space-lg">
           {% if mode_page == 'register' %}
           <h2 class="font-display text-display-lg text-on-surface font-semibold tracking-tight leading-none">Create account</h2>
-          <p class="text-body-md text-on-surface-variant mt-2">Starts with a 7-day free trial. No card required.</p>
+          <p class="text-body-md text-on-surface-variant mt-2">Starts with a {{ trial_days }}-day free trial. No card required.</p>
           {% else %}
           <h2 class="font-display text-display-lg text-on-surface font-semibold tracking-tight leading-none">Sign in</h2>
           <p class="text-body-md text-on-surface-variant mt-2">Welcome back.</p>

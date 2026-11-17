@@ -1551,19 +1551,17 @@ class DBHandler:
                 WHERE stop_loss IS NOT NULL AND take_profit IS NOT NULL {scope}
                 ORDER BY id DESC LIMIT {int(limit)}
             """), params).fetchall()
-            # A trailed stop is written back over `stop_loss`, so on older
-            # trailing-era trades the stored distance is the trailed one, not
-            # the original risk — that inflates the ratio to nonsense. The
-            # mean-reversion bracket is stop 1.5·ATR with the target clamped to
-            # 1.2–3.0·ATR, so any genuine ratio lies in [0.8, 2.0]; anything
-            # outside that came from a moved stop and is discarded.
+            # Nothing moves a stop any more, but older trailing-era rows hold a
+            # trailed stop and a nonsense ratio. Today's strategies set targets
+            # up to about 3R (structure targets further), so only ratios
+            # outside 0.3-6 are treated as such artefacts and dropped.
             ratios = []
             for entry, sl, tp in rows:
                 risk = abs(float(entry) - float(sl))
                 if risk <= 0:
                     continue
                 r = abs(float(tp) - float(entry)) / risk
-                if 0.5 <= r <= 2.5:
+                if 0.3 <= r <= 6.0:
                     ratios.append(r)
             return round(sum(ratios) / len(ratios), 2) if ratios else None
         finally:

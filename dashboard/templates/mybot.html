@@ -149,7 +149,7 @@
         </div>
       </div>
       <div class="ve-card-bd space-y-3">
-        <p class="text-ui-sm text-fg-muted leading-relaxed">It scans 50 pairs and places trades on your account when its conditions are met.</p>
+        <p class="text-ui-sm text-fg-muted leading-relaxed">It scans {% if pair_count and pair_count != '0' %}{{ pair_count }} pairs{% else %}the market's liquid USDT pairs{% endif %} every minute and places trades on your account when its conditions are met.</p>
         <div id="runMsg" class="hidden"></div>
         <div class="flex items-center gap-3 rounded-card border border-line bg-panel-2 px-3 py-3" id="runState">
           <span class="w-2 h-2 rounded-full bg-fg-faint shrink-0 dot"></span>

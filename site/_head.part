@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="__ROOT__style.css">
 
-<meta name="description" content="VIZHI EDGE is an AI-powered trading intelligence platform offering advanced market analysis, automated strategies, real-time insights, and smarter trading tools.">
+<meta name="description" content="VIZHI EDGE is an automated crypto futures trading bot for your own Binance or Gate.io account: rule-based strategies, exchange-side stop-losses and your own risk limits.">
 <link rel="canonical" href="https://vizhi.me/__CANONICAL__">
 <meta property="og:title" content="__TITLE__ | VIZHI EDGE">
-<meta property="og:description" content="AI-powered trading intelligence with advanced market analysis, automated strategies, and real-time insights.">
+<meta property="og:description" content="Automated crypto futures trading bot for your own Binance or Gate.io account, with exchange-side stop-losses and your own risk limits.">
 <meta property="og:url" content="https://vizhi.me/__CANONICAL__">
 <meta property="og:image" content="https://vizhi.me/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">

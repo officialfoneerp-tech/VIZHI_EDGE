@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=63fd0c88">
 
-<meta name="description" content="VIZHI EDGE is an AI-powered trading intelligence platform offering advanced market analysis, automated strategies, real-time insights, and smarter trading tools.">
+<meta name="description" content="VIZHI EDGE is an automated crypto futures trading bot for your own Binance or Gate.io account: rule-based strategies, exchange-side stop-losses and your own risk limits.">
 <link rel="canonical" href="https://vizhi.me/updates.html">
 <meta property="og:title" content="Updates | VIZHI EDGE">
-<meta property="og:description" content="AI-powered trading intelligence with advanced market analysis, automated strategies, and real-time insights.">
+<meta property="og:description" content="Automated crypto futures trading bot for your own Binance or Gate.io account, with exchange-side stop-losses and your own risk limits.">
 <meta property="og:url" content="https://vizhi.me/updates.html">
 <meta property="og:image" content="https://vizhi.me/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -53,6 +53,13 @@
 
     <div class="log">
       <div class="log-item">
+        <div class="log-date">17 Nov 2026</div>
+        <div class="log-body"><span class="tag">Strategy</span>
+          <h3>Current strategies, re-tested on 12 months of data</h3>
+          <p>Three strategies are offered: Supply &amp; Demand zones, Supply &amp; Demand V2, and Adaptive (Pro plan). Each was replayed on 12 months of 1-hour data across 35 USDT perpetuals with fees subtracted, judged separately on the first 8 months and the last 4. Adaptive now takes a setup only while Bitcoin's 4-hour trend is strong and only in that trend's direction: across the whole year its setups as a group barely broke even, while the ones taken under that rule held up in both periods. Targets were widened where the wider value won in both periods (Supply &amp; Demand to 2.5&times; volatility, Adaptive to 2.6&times; the risk). A stricter quality threshold for V2 was tested and did not win both periods, so V2 is unchanged. Replays assume orders fill at their price and leave out funding, so live results are expected to be weaker.</p>
+          <p>Paper trading no longer moves a stop to break-even: live trading never did, and the paper results should predict live ones. Binance API keys that can withdraw funds are now refused.</p></div>
+      </div>
+      <div class="log-item">
         <div class="log-date">15 Aug 2026</div>
         <div class="log-body"><span class="tag">Platform</span>
           <h3>Accounts, subscriptions and a new dashboard</h3>
@@ -62,7 +69,8 @@
         <div class="log-date">13 Aug 2026</div>
         <div class="log-body"><span class="tag">Strategy</span>
           <h3>v4.0 — mean-reversion replaces the crossover strategy</h3>
-          <p>The original EMA-crossover strategy was backtested over 120 days and lost money in every configuration tested, so it was retired. It was replaced by a mean-reversion strategy that fades RSI extremes in non-trending conditions, which stayed profitable net of fees both in-sample and on pairs it was never tuned on. The timeframe moved from 5-minute to 1-hour candles, because on 5-minute moves the exchange fees consumed too much of each trade.</p></div>
+          <p>The original EMA-crossover strategy was backtested over 120 days and lost money in every configuration tested, so it was retired. It was replaced by a mean-reversion strategy that fades RSI extremes in non-trending conditions, which looked profitable net of fees in the tests run at the time. The timeframe moved from 5-minute to 1-hour candles, because on 5-minute moves the exchange fees consumed too much of each trade.</p>
+          <p><strong>Correction:</strong> a later out-of-sample test found no edge (about &minus;0.16R a trade over 969 trades), and its live record agreed (11 trades, 1 win). Mean reversion has been retired.</p></div>
       </div>
       <div class="log-item">
         <div class="log-date">13 Aug 2026</div>
@@ -80,7 +88,7 @@
         <div class="log-date">29 Jul 2026</div>
         <div class="log-body"><span class="tag">Risk</span>
           <h3>Break-even stops and fee-accurate reporting</h3>
-          <p>Once a trade moves a full unit of volatility in profit, its stop moves to break-even, so a winner can no longer turn into a loser. Reported profit and loss now subtracts exchange fees, which made several previously "winning" trades correctly show as small losses.</p></div>
+          <p>Once a trade moves a full unit of volatility in profit, its stop moves to break-even, so a winner can no longer turn into a loser. <em>(Retired with mean reversion; today's strategies keep the stop where it was placed - see 17 Nov 2026.)</em> Reported profit and loss now subtracts exchange fees, which made several previously "winning" trades correctly show as small losses.</p></div>
       </div>
     </div>
   </div>

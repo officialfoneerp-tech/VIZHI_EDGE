@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIZHI EDGE | AI-Powered Trading Intelligence</title>
+<title>VIZHI EDGE | Automated Crypto Futures Trading</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=63fd0c88">
 
-<meta name="description" content="VIZHI EDGE is an AI-powered trading intelligence platform offering advanced market analysis, automated strategies, real-time insights, and smarter trading tools.">
+<meta name="description" content="VIZHI EDGE is an automated crypto futures trading bot for your own Binance or Gate.io account: rule-based strategies, exchange-side stop-losses and your own risk limits.">
 <link rel="canonical" href="https://vizhi.me/">
 
 <meta property="og:title" content="VIZHI EDGE | Smarter Moves. Sharper Results.">
-<meta property="og:description" content="AI-powered trading intelligence with advanced market analysis, automated strategies, and real-time insights.">
+<meta property="og:description" content="Automated crypto futures trading bot for your own Binance or Gate.io account, with exchange-side stop-losses and your own risk limits.">
 <meta property="og:url" content="https://vizhi.me/">
 <meta property="og:image" content="https://vizhi.me/og-image.jpg">
 <meta property="og:type" content="website">
@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://vizhi.me/twitter-image.jpg">
 <meta name="twitter:title" content="VIZHI EDGE | Smarter Moves. Sharper Results.">
-<meta name="twitter:description" content="AI-powered trading intelligence with advanced market analysis, automated strategies, and real-time insights.">
+<meta name="twitter:description" content="Automated crypto futures trading bot for your own Binance or Gate.io account, with exchange-side stop-losses and your own risk limits.">
 
 <!-- Favicon preparation -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -40,7 +40,7 @@
   "name": "VIZHI EDGE",
   "alternateName": "VIZHI",
   "url": "https://vizhi.me",
-  "description": "AI-powered trading intelligence platform providing market analysis, automated strategies, and real-time trading insights."
+  "description": "Automated crypto futures trading bot for your own Binance or Gate.io account, with exchange-side stop-losses and your own risk limits."
 }
 </script>
 
@@ -69,10 +69,10 @@
 <!-- HERO -->
 <section class="hero">
   <div class="wrap hero-inner">
-    <span class="eyebrow">Binance UVZT-M Futures · Fully automated</span>
-    <h1>AI-Powered Trading Intelligence</h1>
+    <span class="eyebrow">Binance &amp; Gate.io USDT-M Futures · Fully automated</span>
+    <h1>Automated crypto futures trading</h1>
     <p class="lead">
-      VIZHI EDGE is an AI-powered trading intelligence platform offering advanced market analysis, automated strategies, and real-time insights on your own Binance Futures account.
+      VIZHI EDGE trades rule-based strategies on your own Binance or Gate.io futures account, with a stop-loss placed on the exchange for every position and risk limits you set. Start on paper; move to real money only when you have seen enough.
     </p>
     <div class="hero-actions">
       <a href="#signup" class="btn btn-primary btn-lg">Create account</a>
@@ -82,14 +82,14 @@
 
     <div class="stats">
       <div class="stat">
-        <div class="k">Strategy validation</div>
-        <div class="v">120 days</div>
-        <div class="sub">Backtested before deployment</div>
+        <div class="k">Settings tested on</div>
+        <div class="v">12 months</div>
+        <div class="sub">of market data, 35 pairs</div>
       </div>
       <div class="stat">
-        <div class="k">Pairs monitored</div>
-        <div class="v">50</div>
-        <div class="sub">Scanned every 60 seconds</div>
+        <div class="k">Market scan</div>
+        <div class="v">60 s</div>
+        <div class="sub">Liquid USDT pairs, every minute</div>
       </div>
       <div class="stat">
         <div class="k">Stop-loss</div>
@@ -126,9 +126,9 @@
       <div class="step">
         <div class="step-n">2</div>
         <div>
-          <h3>Connect your Binance API key</h3>
-          <p>Create an API key in Binance with <strong style="color:var(--text)">Futures trading enabled and
-             withdrawals disabled</strong>, then paste it into your settings. It is encrypted before it is
+          <h3>Connect your Binance or Gate.io API key</h3>
+          <p>Create an API key with <strong style="color:var(--text)">Futures trading enabled and
+             withdrawals disabled</strong> (a Binance key that can withdraw is refused), then paste it into your settings. It is encrypted before it is
              stored. One exchange account per user.</p>
         </div>
       </div>
@@ -175,8 +175,9 @@
       <div class="card">
         <div class="ico">🔐</div>
         <h3>You keep your funds</h3>
-        <p>The bot connects with a trade-only API key. It cannot withdraw. Your money stays in your own
-           Binance account at all times.</p>
+        <p>You connect a key with trading on and withdrawals off, so the bot can place orders but cannot
+           move money out. Binance keys with withdrawal permission are refused. Your money stays in your
+           own exchange account.</p>
       </div>
       <div class="card">
         <div class="ico">📊</div>
@@ -187,7 +188,7 @@
       <div class="card">
         <div class="ico">⚙️</div>
         <h3>Your risk settings</h3>
-        <p>Risk per trade, maximum open positions and the pairs you want traded are yours to set and
+        <p>Risk per trade, maximum open positions and your daily loss limit are yours to set and
            change at any time.</p>
       </div>
       <div class="card">
@@ -207,17 +208,18 @@
       <span class="eyebrow">Results &amp; method</span>
       <h2>How the strategy was chosen.</h2>
       <p class="lead">
-        Nine strategy variants were tested across 120 days of real market data, on 30 trading pairs,
-        over multiple separate time windows — with exchange fees subtracted from every result.
+        Every setting is replayed on 12 months of real market data across 35 pairs, with exchange
+        fees subtracted, and judged separately on the first 8 months and the last 4.
       </p>
     </div>
 
     <div class="grid-3" style="margin-bottom:26px;">
       <div class="card">
         <div class="ico">🧪</div>
-        <h3>Tested, then re-tested</h3>
-        <p>A strategy only ships if it stays profitable on pairs and time periods it was never tuned
-           on. Several promising variants were rejected for failing exactly that test.</p>
+        <h3>Changed only on evidence</h3>
+        <p>A setting changes only if the new value beats the old one in both periods. Replays assume
+           orders fill at their price and leave out funding, so live results are usually weaker -
+           which is why every account starts on paper.</p>
       </div>
       <div class="card">
         <div class="ico">🧾</div>
@@ -258,8 +260,8 @@
       <div class="price-amt">$20</div>
       <div class="price-per">per month · cancel anytime</div>
       <ul class="price-list">
-        <li><span class="tick">✓</span><span>Automated trading on your own Binance account</span></li>
-        <li><span class="tick">✓</span><span>All 50 monitored pairs</span></li>
+        <li><span class="tick">✓</span><span>Automated trading on your own Binance or Gate.io account</span></li>
+        <li><span class="tick">✓</span><span>Paper trading with the same rules before real money</span></li>
         <li><span class="tick">✓</span><span>Live dashboard, reports and full trade history</span></li>
         <li><span class="tick">✓</span><span>Exchange-side stop-loss and daily loss limits</span></li>
         <li><span class="tick">✓</span><span>Strategy updates included</span></li>
@@ -275,7 +277,7 @@
   <div class="wrap signup-layout">
     <div class="sec-head" style="margin-bottom:0;">
       <span class="eyebrow">Create account</span>
-      <h2>Start with a 7-day free trial.</h2>
+      <h2>Start with a 14-day free trial.</h2>
       <p class="lead">
         No card required. Create your login here — you will be taken straight to your dashboard, where
         you connect your exchange key and start the bot.
@@ -323,7 +325,7 @@
 
     <details>
       <summary>Do you hold my money?</summary>
-      <p>No. Your funds stay in your own Binance account. You connect an API key with trading enabled
+      <p>No. Your funds stay in your own exchange account. You connect an API key with trading enabled
          and withdrawals disabled, so the bot can place orders but cannot move money out.</p>
     </details>
     <details>

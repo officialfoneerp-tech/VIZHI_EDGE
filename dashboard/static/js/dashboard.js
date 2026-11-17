@@ -133,16 +133,15 @@
       });
     } else {
       if (!S.trades) return null;
-      var slMult = S.status && isNum(S.status.stop_loss_atr_multiplier) ? Number(S.status.stop_loss_atr_multiplier) : null;
       rows = S.trades.filter(function (t) { return t.status === 'CLOSED'; }).map(function (t) {
-        // /api/trades has no original stop, so R is estimated from entry ATR
-        // x the configured stop multiple — flagged "≈" in the table.
+        // R from the stop the trade was opened with: pnl / (|entry - stop| x size).
+        var stop = isNum(t.original_stop_loss) ? Number(t.original_stop_loss) : (isNum(t.stop_loss) ? Number(t.stop_loss) : null);
         var r = null;
-        if (slMult && isNum(t.entry_atr) && isNum(t.amount) && isNum(t.pnl)) {
-          var risk = t.entry_atr * slMult * t.amount;
-          if (risk > 0) r = t.pnl / risk;
+        if (stop !== null && isNum(t.entry_price) && isNum(t.amount) && isNum(t.pnl)) {
+          var risk = Math.abs(Number(t.entry_price) - stop) * Number(t.amount);
+          if (risk > 0) r = Number(t.pnl) / risk;
         }
-        return { pair: t.pair, side: t.side, pnl: t.pnl, r: r, rApprox: true,
+        return { pair: t.pair, side: t.side, pnl: t.pnl, r: r, rApprox: false,
                  entry: t.entry_price, exit: t.exit_price, opened: t.entry_time, closed: t.exit_time, reason: t.exit_reason };
       });
     }
@@ -475,7 +474,8 @@
     if (st) {
       kv('Risk / reward', isNum(st.risk_reward) ? '1 : ' + fmt.num(st.risk_reward, 1) : DASH,
          st.risk_reward ? '' : 'Not measured yet');
-      kv('Trailing stop', st.use_trailing_stop ? fmt.num(st.trailing_stop_distance_atr, 1) + '× ATR' : 'Off');
+      // No current strategy trails or moves a stop: each stays where it was placed.
+      kv('Stop', 'Fixed at entry', 'Placed on the exchange; never moved');
     }
     setHTML('readyRules', rows.join(''));
 

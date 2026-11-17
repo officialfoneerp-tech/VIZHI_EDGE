@@ -408,7 +408,7 @@ class TelegramNotifier:
             uid = u.get('id')
             if not uid:
                 continue
-            strategy = u.get('strategy_mode') or 'mean_reversion'
+            strategy = u.get('strategy_mode') or 'supply_demand_v2'   # the default an unsaved account runs
             paper = bool(u.get('paper_mode'))
 
             # Every registered account is on the roster, most of them idle.
@@ -521,7 +521,7 @@ class TelegramNotifier:
 
         try:
             st = db.get_user_settings(user['id']) or {}
-            strategy = st.get('strategy_mode') or 'mean_reversion'
+            strategy = st.get('strategy_mode') or 'supply_demand_v2'   # the default an unsaved account runs
             paper = bool(st.get('paper_mode'))
 
             if cmd in ('today', 'pnl'):

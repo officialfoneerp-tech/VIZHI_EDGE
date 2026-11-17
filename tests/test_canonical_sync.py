@@ -52,7 +52,8 @@ class FakeCcxtClient:
         raise AssertionError('verifying a key must never change the account (set_leverage)')
 
     def sapi_get_account_apirestrictions(self):
-        return {'enableReading': True, 'enableFutures': True, 'ipRestrict': True}
+        return {'enableReading': True, 'enableFutures': True, 'enableWithdrawals': False,
+                'ipRestrict': True}
 
 
 class FakeCcxt:
@@ -97,6 +98,25 @@ def test_connect_exchange_saves_verified_keys_and_logs(env, client_for, monkeypa
     st = env.db.get_user_settings(uid)
     assert st['api_key_enc'] and st['api_secret_enc'] and st['api_verified']
     assert 'connect_exchange' in last_actions(env, uid)
+
+
+@pytest.mark.parametrize('scopes,needle', [
+    ({'enableFutures': True, 'enableWithdrawals': True}, 'WITHDRAW'),
+    ({'enableFutures': False, 'enableWithdrawals': False}, 'Enable Futures'),
+])
+def test_connect_refuses_a_key_that_can_withdraw_or_cannot_trade(env, client_for, monkeypatch, scopes, needle):
+    class Client(FakeCcxtClient):
+        def sapi_get_account_apirestrictions(self):
+            return dict(scopes)
+
+    class Ccxt:
+        binance = Client
+    monkeypatch.setattr(env.mod, 'ccxt', Ccxt)
+    uid = new_user(env)
+    r = client_for(uid).post('/api/connect_exchange', json={'exchange': 'binance', 'api_key': f'w{uid}' + 'k' * 20,
+                                                            'api_secret': 's' * 20})
+    assert r.status_code == 400 and needle in r.get_json()['error']
+    assert not (env.db.get_user_settings(uid) or {}).get('api_key_enc')
 
 
 def test_disconnect_exchange_clears_keys_stops_bot_and_logs(env, client_for):

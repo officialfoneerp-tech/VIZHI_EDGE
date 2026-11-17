@@ -3,14 +3,6 @@ dry_run: false
 exchange: binance
 htf_timeframe: 4h
 market_type: futures
-momentum:
-  basket_size: 2
-  hold_hours: 24
-  lookback_hours: 72
-  min_candidates: 30
-  paper_start_equity: 100.0
-  vol_lookback_hours: 72
-  weighting: inverse_volatility
 pair_filter:
   exclude:
     - PAXG/USDT
@@ -21,13 +13,10 @@ pair_filter:
   refresh_hours: 1
 payment:
   amount_usd: 20
-  binance_email: ''
   binance_name: KARIS_SK
   binance_pay_id: '422468771'
   method: binance
   network: USDT
-  support_contact: sk@vizhi.me
-  wallet_address: ''
 risk:
   # Owner margin policy 2026-10-28: trade from a $10 wallet, all stops at once
   # lose <= 10 % of equity, 10x. A trade too big for a cap is taken smaller.
@@ -54,37 +43,18 @@ risk:
   max_stop_loss_percent: 5.0
   min_trade_value: 5.0
   risk_per_trade_percent: 3.0
-  stop_loss_atr_multiplier: 1.5
-  take_profit_atr_multiplier: 3.0
-  taker_fee_percent: 0.05
-  trailing_stop_activation_atr: 2.0
-  trailing_stop_distance_atr: 1.0
-  use_trailing_stop: false
 server_ip: NEW_VPS_IP
 strategy:
   adx_period: 14
-  adx_threshold: 20
   atr_period: 14
-  cooldown_candles: 3
   ema_long_period: 21
   ema_short_period: 9
   ema_trend_period: 200
-  htf_ema_period: 50
   macd_fast: 12
   macd_signal: 9
   macd_slow: 26
-  max_atr_percent: 3.0
-  max_extension_atr: 1.0
-  require_confirmation_candle: true
-  rsi_long_max: 70
-  rsi_long_min: 40
   rsi_period: 14
-  rsi_short_max: 60
-  rsi_short_min: 30
-  strategy_mode: mean_reversion
-  use_htf_filter: true
   volume_ma_period: 20
-  volume_multiplier: 1.2
 # Adaptive (Pro). Only the market filter is set here; everything else keeps
 # the strategy's own defaults. The filter takes an Adaptive setup only while
 # the leader's higher-timeframe trend is strong (ADX at or above
@@ -153,9 +123,7 @@ supply_demand_v2:
   zone_height_atr: 1.0
   zone_ttl_bars: 200
 system:
-  dashboard_host: 0.0.0.0
   dashboard_port: 5000
-  log_level: INFO
 timeframe: 1h
 trading_pairs:
   - 1000BONK/USDT

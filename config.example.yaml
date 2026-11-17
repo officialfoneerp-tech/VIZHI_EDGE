@@ -1,22 +1,13 @@
-# Example config - contains NO secrets. Copy to config.yaml.
-# Secrets live in .env: DATABASE_URL, DASHBOARD_PASSWORD, TELEGRAM_BOT_TOKEN,
-# BINANCE_API_KEY / BINANCE_API_SECRET (or per-user keys via the dashboard).
+# Example config - the same as config.yaml except dry_run: true (no real orders).
+# Contains NO secrets: those live in .env (see .env.example).
 api_guide_url: https://vizhi.me/api-guide.html
 dry_run: true
 exchange: binance
 htf_timeframe: 4h
 market_type: futures
-momentum:
-  basket_size: 2
-  hold_hours: 24
-  lookback_hours: 72
-  min_candidates: 30
-  paper_start_equity: 100.0
-  vol_lookback_hours: 72
-  weighting: inverse_volatility
 pair_filter:
   exclude:
-  - PAXG/USDT
+    - PAXG/USDT
   max_pairs: 500
   min_rvol: 0.5
   min_volume_24h: 0
@@ -24,14 +15,18 @@ pair_filter:
   refresh_hours: 1
 payment:
   amount_usd: 20
-  binance_email: ''
   binance_name: KARIS_SK
   binance_pay_id: '422468771'
   method: binance
   network: USDT
-  support_contact: sk@vizhi.me
-  wallet_address: ''
 risk:
+  # Owner margin policy 2026-10-28: trade from a $10 wallet, all stops at once
+  # lose <= 10 % of equity, 10x. A trade too big for a cap is taken smaller.
+  max_margin_per_trade_pct: 30.0
+  max_margin_utilization_pct: 80.0
+  margin_reserve_pct: 5.0
+  max_total_stop_risk_pct: 10.0
+  max_resting_hours: 24
   # Paper only: move a paper position's stop to its entry once it has run
   # this many R in favour. 0 = off, which is what live does - live never
   # moves a stop - so the paper book predicts the live one.
@@ -41,46 +36,27 @@ risk:
     default: 10
     high_volatility: 10
     high_volatility_threshold: 1.8
-    low_volatility: 20
+    low_volatility: 10
     medium_volatility: 10
     medium_volatility_threshold: 0.9
   margin_mode: isolated
-  max_margin_usage_percent: 20.0
+  max_margin_usage_percent: 30.0
   max_open_trades: 5
   max_stop_loss_percent: 5.0
   min_trade_value: 5.0
   risk_per_trade_percent: 3.0
-  stop_loss_atr_multiplier: 1.5
-  take_profit_atr_multiplier: 3.0
-  taker_fee_percent: 0.05
-  trailing_stop_activation_atr: 2.0
-  trailing_stop_distance_atr: 1.0
-  use_trailing_stop: false
 server_ip: NEW_VPS_IP
 strategy:
   adx_period: 14
-  adx_threshold: 20
   atr_period: 14
-  cooldown_candles: 3
   ema_long_period: 21
   ema_short_period: 9
   ema_trend_period: 200
-  htf_ema_period: 50
   macd_fast: 12
   macd_signal: 9
   macd_slow: 26
-  max_atr_percent: 3.0
-  max_extension_atr: 1.0
-  require_confirmation_candle: true
-  rsi_long_max: 70
-  rsi_long_min: 40
   rsi_period: 14
-  rsi_short_max: 60
-  rsi_short_min: 30
-  strategy_mode: mean_reversion
-  use_htf_filter: true
   volume_ma_period: 20
-  volume_multiplier: 1.2
 # Adaptive (Pro). Only the market filter is set here; everything else keeps
 # the strategy's own defaults. The filter takes an Adaptive setup only while
 # the leader's higher-timeframe trend is strong (ADX at or above
@@ -149,80 +125,83 @@ supply_demand_v2:
   zone_height_atr: 1.0
   zone_ttl_bars: 200
 system:
-  # dashboard_password: set DASHBOARD_PASSWORD in .env instead (never commit it)
-  dashboard_host: 0.0.0.0
   dashboard_port: 5000
-  log_level: INFO
 timeframe: 1h
 trading_pairs:
-- 1000BONK/USDT
-- 1000PEPE/USDT
-- 1000RATS/USDT
-- AAVE/USDT
-- ACE/USDT
-- ADA/USDT
-- AKE/USDT
-- ALGO/USDT
-- ALPINE/USDT
-- APR/USDT
-- APT/USDT
-- ARB/USDT
-- ATOM/USDT
-- AVAX/USDT
-- BEAT/USDT
-- BNB/USDT
-- BTC/USDT
-- BTW/USDT
-- CLO/USDT
-- CRV/USDT
-- CYS/USDT
-- DOGE/USDT
-- DOT/USDT
-- DYDX/USDT
-- EDEN/USDT
-- ENA/USDT
-- ENS/USDT
-- ETC/USDT
-- ETH/USDT
-- FET/USDT
-- FIL/USDT
-- GALA/USDT
-- GPS/USDT
-- GRT/USDT
-- HBAR/USDT
-- HEMI/USDT
-- HYPE/USDT
-- IMX/USDT
-- INJ/USDT
-- JUP/USDT
-- LINK/USDT
-- LTC/USDT
-- MANA/USDT
-- NEAR/USDT
-- OP/USDT
-- ORDI/USDT
-- PAXG/USDT
-- POL/USDT
-- PUMP/USDT
-- RED/USDT
-- RENDER/USDT
-- RUNE/USDT
-- SAND/USDT
-- SEI/USDT
-- SNX/USDT
-- SOL/USDT
-- STX/USDT
-- SUI/USDT
-- TIA/USDT
-- TRIA/USDT
-- TRX/USDT
-- TUT/USDT
-- UNI/USDT
-- VELVET/USDT
-- VET/USDT
-- VVV/USDT
-- WIF/USDT
-- WLD/USDT
-- XRP/USDT
-- ZEC/USDT
+  - 1000BONK/USDT
+  - 1000PEPE/USDT
+  - 1000RATS/USDT
+  - AAVE/USDT
+  - ACE/USDT
+  - ADA/USDT
+  - AKE/USDT
+  - ALGO/USDT
+  - ALPINE/USDT
+  - APR/USDT
+  - APT/USDT
+  - ARB/USDT
+  - ATOM/USDT
+  - AVAX/USDT
+  - BEAT/USDT
+  - BNB/USDT
+  - BTC/USDT
+  - BTW/USDT
+  - CLO/USDT
+  - CRV/USDT
+  - CYS/USDT
+  - DOGE/USDT
+  - DOT/USDT
+  - DYDX/USDT
+  - EDEN/USDT
+  - ENA/USDT
+  - ENS/USDT
+  - ETC/USDT
+  - ETH/USDT
+  - FET/USDT
+  - FIL/USDT
+  - GALA/USDT
+  - GPS/USDT
+  - GRT/USDT
+  - HBAR/USDT
+  - HEMI/USDT
+  - HYPE/USDT
+  - IMX/USDT
+  - INJ/USDT
+  - JUP/USDT
+  - LINK/USDT
+  - LTC/USDT
+  - MANA/USDT
+  - NEAR/USDT
+  - OP/USDT
+  - ORDI/USDT
+  - PAXG/USDT
+  - POL/USDT
+  - PUMP/USDT
+  - RED/USDT
+  - RENDER/USDT
+  - RUNE/USDT
+  - SAND/USDT
+  - SEI/USDT
+  - SNX/USDT
+  - SOL/USDT
+  - STX/USDT
+  - SUI/USDT
+  - TIA/USDT
+  - TRIA/USDT
+  - TRX/USDT
+  - TUT/USDT
+  - UNI/USDT
+  - VELVET/USDT
+  - VET/USDT
+  - VVV/USDT
+  - WIF/USDT
+  - WLD/USDT
+  - XRP/USDT
+  - ZEC/USDT
 use_testnet: false
+# Gate.io execution is opt-in: core.exchange_factory.live_execution_enabled()
+# refuses real Gate orders until the exchange is named here. Binance is not
+# opt-in (it stays enabled either way) and MEXC has no execution adapter, so
+# naming gateio alone is the whole change. Enabled 20261003-081655 UTC.
+live_enabled_exchanges:
+  - gateio

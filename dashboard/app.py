@@ -184,6 +184,13 @@ def _init_secret_key():
 
 
 app.secret_key = _init_secret_key()
+
+
+@app.context_processor
+def _trial_days_context():
+    # The trial length the account code really grants - pages quote it, never a
+    # number of their own (they said 7 days while accounts gave 14).
+    return {'trial_days': acct.TRIAL_DAYS}
 app.permanent_session_lifetime = timedelta(days=14)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -568,6 +575,8 @@ def mybot():
                            # The stake the engine really sizes paper trades from
                            # (config), not a hard-coded "$100".
                            paper_start=paper_start_equity(strategy),
+                           # what the engine really scanned last cycle, not a fixed number
+                           pair_count=(db_instance.get_meta('pair_count') or '').strip(),
                            chart_engine=chart_engine, chart_pairs=chart_pairs)
 
 
@@ -678,20 +687,15 @@ def get_status():
         return jsonify({'error': 'DB not connected'})
     # Expose live risk config so the dashboard never shows stale hardcoded values
     cfg_all = _cached_config()
-    risk = cfg_all.get('risk', {})
-    sl = risk.get('stop_loss_atr_multiplier', 1.5)
-    tp = risk.get('take_profit_atr_multiplier', 3.0)
+    risk = cfg_all.get('risk', {}) or {}
     uid = _scope_uid()
     st = db_instance.get_user_settings(uid) if uid else {}
 
-    # In mean-reversion mode the target is placed at the mean, not at a fixed
-    # ATR multiple, so the configured ratio describes the retired crossover
-    # strategy rather than what is actually being traded. Measure it instead.
-    mode = (cfg_all.get('strategy', {}) or {}).get('strategy_mode')
-    rr = round(tp / sl, 1) if sl else None
-    if mode == 'smc':
-        measured = db_instance.measured_risk_reward(user_id=uid)
-        rr = measured if measured else None
+    # Every current strategy sets its own stop and target per trade, so the
+    # ratio is measured from this account's real trades. The old figure was
+    # risk.take_profit / stop_loss ATR multipliers from a retired strategy
+    # (always "1 : 2.0"), which nothing trades any more.
+    rr = db_instance.measured_risk_reward(user_id=uid)
 
     # `daily_pnl` here is REAL money and nothing else. Simulated results are
     # served only by /api/my_paper and rendered only in the paper view — one
@@ -714,10 +718,7 @@ def get_status():
         'max_open_trades': st.get('max_open_trades') or risk.get('max_open_trades', 5),
         'daily_loss_limit_percent': (st.get('daily_loss_limit_percent')
                                      or risk.get('daily_loss_limit_percent', 10.0)),
-        'use_trailing_stop': risk.get('use_trailing_stop', False),
-        'trailing_stop_distance_atr': risk.get('trailing_stop_distance_atr', 1.0),
         'risk_reward': rr,
-        'stop_loss_atr_multiplier': sl,
     })
 
 @app.route('/api/wallet_balance', methods=['GET'])
@@ -805,8 +806,6 @@ def save_settings():
             'max_open_trades': int,
             'daily_loss_limit_percent': float,
             'max_margin_usage_percent': float,
-            'stop_loss_atr_multiplier': float,
-            'take_profit_atr_multiplier': float
         }
         for k, t in risk_schema.items():
             if k in data['risk']:
@@ -1001,7 +1000,8 @@ STRATEGIES = {
     },
     'supply_demand_v2': {
         'label': 'Supply & Demand V2',
-        'blurb': 'Advanced V2 engine with selective zone quality scoring, structural alignment, and liquidity sweep detection. Highly selective.',
+        'blurb': 'Scores each zone (freshness, impulse, liquidity sweep, volume, structure) '
+                 'and trades only the high-scoring ones. Fewer trades than Supply & Demand.',
         'paper_only': False,
     },
     # Pro plan only (core.strategy_access) and, until it is switched on, paper
@@ -1011,8 +1011,8 @@ STRATEGIES = {
     'adaptive': {
         'label': 'Adaptive · Pro plan',
         'short': 'Adaptive',
-        'blurb': 'Reads the market regime and trades liquidity sweeps and breakout retests '
-                 'only when trend, structure, momentum and volume agree. Highly selective.',
+        'blurb': 'Trades a breakout and its retest, and only while Bitcoin is in a strong '
+                 'trend and in that trend\'s direction. Can go weeks without a trade.',
         'paper_only': False,
     },
 }
@@ -1570,6 +1570,7 @@ def get_trades():
             'exit_time': t.exit_time.isoformat() if t.exit_time else None,
             'current_price': current_price,
             'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
+            'original_stop_loss': getattr(t, 'original_stop_loss', None),
             'entry_atr': getattr(t, 'entry_atr', None),
             'exit_reason': getattr(t, 'exit_reason', None),
             'paper': bool(getattr(t, 'is_paper', False)),
@@ -2366,62 +2367,31 @@ def my_bot_status():
     risk_cfg = cfg.get('risk', {}) or {}
     min_trade = float(risk_cfg.get('min_trade_value', 5))
 
-    if strategy == 'momentum':
-        # Momentum is UNLEVERAGED by design — notional equals equity, as it was
-        # backtested — and it splits that equity across `basket_size` legs. So
-        # the floor is the exchange minimum times the number of legs, and the
-        # leverage formula below does not apply at all: it would quote $2.50
-        # for an account that cannot open anything under about $10, which is
-        # the UI promising something the engine then refuses.
-        mom_cfg = cfg.get('momentum', {}) or {}
-        basket = int(mom_cfg.get('basket_size', 2)) or 1
-        min_balance = min_trade * basket
-        if str(mom_cfg.get('weighting', 'equal')) == 'inverse_volatility':
-            # The legs are NOT equal under this weighting: the most volatile
-            # name takes the smallest share, and the engine refuses the whole
-            # basket if any single leg falls under the exchange minimum. A
-            # 1:3 split is ordinary, so the honest floor is roughly double
-            # the equal-weight one. Quoting the equal-weight number here
-            # would put an account in exactly the state this check exists to
-            # prevent: funded on paper, refused every rebalance in practice.
-            min_balance *= 2
-        min_balance = round(min_balance, 2)
-    else:
-        lev_cfg = risk_cfg.get('leverage', {}) or {}
-        # Quote the balance needed on the WORST case. Leverage is assigned per
-        # pair by volatility, so using the default here would tell a user they
-        # are funded while trades on high-volatility pairs are still being
-        # skipped silently.
-        leverage = float(min(v for v in (
-            lev_cfg.get('default', 10), lev_cfg.get('high_volatility', 5),
-            lev_cfg.get('medium_volatility', 10), lev_cfg.get('low_volatility', 20),
-        ) if isinstance(v, (int, float)) and v > 0))
-        margin_pct = float(risk_cfg.get('max_margin_usage_percent', 20)) / 100.0
-        min_balance = (round(min_trade / (leverage * margin_pct), 2)
-                       if leverage and margin_pct else min_trade)
+    lev_cfg = risk_cfg.get('leverage', {}) or {}
+    # Quote the balance needed on the WORST case. Leverage is assigned per
+    # pair by volatility, so using the default here would tell a user they
+    # are funded while trades on high-volatility pairs are still being
+    # skipped silently.
+    leverage = float(min(v for v in (
+        lev_cfg.get('default', 10), lev_cfg.get('high_volatility', 5),
+        lev_cfg.get('medium_volatility', 10), lev_cfg.get('low_volatility', 20),
+    ) if isinstance(v, (int, float)) and v > 0))
+    margin_pct = float(risk_cfg.get('max_margin_usage_percent', 20)) / 100.0
+    min_balance = (round(min_trade / (leverage * margin_pct), 2)
+                   if leverage and margin_pct else min_trade)
 
     blockers = []
     if not connected:
-        blockers.append('Connect your Binance API key.')
+        blockers.append('Connect your exchange API key (Binance or Gate.io).')
     elif out['balance_error']:
         blockers.append('Your API key is not responding — reconnect it.')
     elif (out['balance'] or 0) <= 0:
         blockers.append('Your futures wallet is empty. Deposit USDT into your '
                         'USDT-M Futures wallet to start trading.')
     elif (out['available'] or 0) < min_balance:
-        if strategy == 'momentum':
-            basket = int((cfg.get('momentum', {}) or {}).get('basket_size', 2)) or 1
-            blockers.append(
-                f'Balance too small for this strategy. Momentum splits your '
-                f'balance across {basket} positions with no leverage, sizes '
-                f'the calmer coin larger, and Binance will not accept an order '
-                f'under ${min_trade:g} — so you need at least ${min_balance}. '
-                f'Expensive coins have a larger minimum step again, so treat '
-                f'that as the floor, not the target.')
-        else:
-            blockers.append(
-                f'Balance is below the minimum order size. You need at least '
-                f'${min_balance} available (Binance minimum order is ${min_trade:g}).')
+        blockers.append(
+            f'Balance is below the minimum order size. You need at least '
+            f'${min_balance} available (the exchange minimum order is ${min_trade:g}).')
     if connected and not out['bot_enabled'] and (st.get('health_status') or 'READY') != 'SAFE':
         # Not while SAFE: Start is refused then, so "press Start" would be wrong.
         blockers.append('Your bot is stopped — press Start.')
@@ -2617,6 +2587,12 @@ def connect_exchange():
             raise PermissionError(
                 'This key can read your account but cannot trade futures. '
                 f'In {exchange_label} open the key and turn ON "Enable Futures".')
+        # The site promises the bot cannot withdraw. That is only true of a key
+        # without withdrawal permission, so a key that has it is refused.
+        if isinstance(scopes, dict) and str(scopes.get('enableWithdrawals')).lower() in ('true', '1'):
+            raise PermissionError(
+                'This key can WITHDRAW funds. The bot never needs that. '
+                f'In {exchange_label} edit the key, turn OFF "Enable Withdrawals", then connect it again.')
 
     except PermissionError as pe:
         logger.warning(f"[user {g.user['id']}] key rejected: trade scope missing")
