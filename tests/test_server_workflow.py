@@ -40,3 +40,83 @@ def test_scripts_parse():
     for f in ('deploy/ci_server.sh', 'deploy/retire_old.sh', 'deploy/update.sh', 'deploy/install.sh',
               'deploy/preflight.sh'):
         assert subprocess.run(['bash', '-n', str(ROOT / f)]).returncode == 0, f
+
+
+# The server already serves other sites (one of them nginx's default server).
+# install.sh must leave our catch-all out then, or nginx refuses to start and
+# every site on the box goes down with it.
+_OTHER_DEFAULT = 'server { listen 80 default_server; listen [::]:80 default_server; server_name _; return 444; }\n'
+_DEFAULT_RE = r'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server'
+
+
+def _ours(drop_catch_all):
+    conf = (ROOT / 'deploy/nginx.conf').read_text()
+    conf = conf.replace('__APP_DIR__', '/srv/x').replace('__APP_HOST__', 'app.vizhi.me') \
+               .replace('__SITE_HOST__', 'vizhi.me')
+    if drop_catch_all:
+        conf = subprocess.run(['sed', '/^# BEGIN catch-all/,/^# END catch-all/d'], input=conf,
+                              capture_output=True, text=True, check=True).stdout
+    return conf
+
+
+def test_install_spots_another_default_server_only_on_port_80():
+    hits = subprocess.run(['grep', '-cE', _DEFAULT_RE], capture_output=True, text=True,
+                          input='listen 80 default_server;\nlisten [::]:80 default_server;\n'
+                                'listen 443 ssl default_server;\nlisten 8080 default_server;\nlisten 80;\n').stdout
+    assert hits.strip() == '2'
+    assert _DEFAULT_RE in (ROOT / 'deploy/install.sh').read_text()
+
+
+def test_dropping_our_catch_all_keeps_both_vizhi_hosts():
+    conf = _ours(drop_catch_all=True)
+    assert 'default_server' not in conf and 'return 444' not in conf
+    assert 'server_name app.vizhi.me;' in conf and 'server_name vizhi.me;' in conf
+
+
+def _nginx_t(tmp_path, sites):
+    import shutil
+    import pytest
+    if not shutil.which('nginx'):
+        pytest.skip('nginx not installed')
+    (tmp_path / 'sites').mkdir()
+    for name, body in sites.items():
+        # nginx -t opens each listen socket; test machines may have no IPv6.
+        # The IPv4 lines carry the same default_server flags.
+        body = body.replace('listen [::]:80 default_server; ', '')
+        body = '\n'.join(l for l in body.splitlines() if '[::]' not in l) + '\n'
+        (tmp_path / 'sites' / name).write_text(body)
+    main = tmp_path / 'nginx.conf'
+    main.write_text(f'pid {tmp_path}/nginx.pid; error_log {tmp_path}/error.log;\n'
+                    'events {}\n'
+                    f'http {{ access_log off; client_body_temp_path {tmp_path}/b; proxy_temp_path {tmp_path}/p;'
+                    f' fastcgi_temp_path {tmp_path}/f; uwsgi_temp_path {tmp_path}/u; scgi_temp_path {tmp_path}/s;'
+                    f' include {tmp_path}/sites/*; }}\n')
+    return subprocess.run(['nginx', '-t', '-p', str(tmp_path), '-c', str(main)],
+                          capture_output=True, text=True)
+
+
+def test_two_default_servers_break_nginx_so_ours_must_go(tmp_path):
+    bad = _nginx_t(tmp_path, {'zz-unknown-host.conf': _OTHER_DEFAULT, 'vizhi-edge': _ours(False)})
+    assert bad.returncode != 0 and 'duplicate default server' in bad.stderr
+
+
+def test_our_config_without_the_catch_all_passes_next_to_another_default(tmp_path):
+    ok = _nginx_t(tmp_path, {'zz-unknown-host.conf': _OTHER_DEFAULT, 'vizhi-edge': _ours(True)})
+    assert ok.returncode == 0, ok.stderr
+
+
+def test_our_full_config_passes_on_a_server_with_no_other_site(tmp_path):
+    ok = _nginx_t(tmp_path, {'vizhi-edge': _ours(False)})
+    assert ok.returncode == 0, ok.stderr
+
+
+def test_a_failed_nginx_test_puts_the_old_config_back_before_stopping():
+    src = (ROOT / 'deploy/install.sh').read_text()
+    block = src[src.index('if ! sudo nginx -t; then'):src.index('sudo systemctl daemon-reload')]
+    assert 'exit 1' in block and 'sites-enabled/vizhi-edge' in block and '"$CF_HAD" = 1' in block
+    assert src.index('if ! sudo nginx -t') < src.index('sudo systemctl reload nginx')
+
+
+def test_retire_never_removes_a_site_just_for_being_the_default():
+    src = (ROOT / 'deploy/retire_old.sh').read_text()
+    assert 'grep -qE "blackmonster|signaldeck|127\\.0\\.0\\.1:5000" "$f"' in src

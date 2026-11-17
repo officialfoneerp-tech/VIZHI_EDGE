@@ -155,8 +155,20 @@ for unit in tradingbot vizhi-edge-web; do
 done
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" deploy/logrotate \
     | sudo tee /etc/logrotate.d/vizhi-edge >/dev/null
-sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" deploy/nginx.conf \
-    | sudo tee /etc/nginx/sites-available/vizhi-edge >/dev/null
+NGX_NEW="$(mktemp)"
+sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" deploy/nginx.conf > "$NGX_NEW"
+# Other sites on this server stay as they are. If one of them is already the
+# default server for port 80, ours is left out: two would stop nginx.
+other_default="$(grep -lE 'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server' \
+    /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf 2>/dev/null | grep -v '/vizhi-edge$' || true)"
+if [ -n "$other_default" ]; then
+    sed -i '/^# BEGIN catch-all/,/^# END catch-all/d' "$NGX_NEW"
+    echo "nginx: $(echo $other_default) is already the default server - kept; ours left out"
+fi
+NGX_PREV=""
+[ -f /etc/nginx/sites-available/vizhi-edge ] && NGX_PREV="$(mktemp)" && cp /etc/nginx/sites-available/vizhi-edge "$NGX_PREV"
+sudo install -m 644 "$NGX_NEW" /etc/nginx/sites-available/vizhi-edge
+rm -f "$NGX_NEW"
 sudo ln -sf /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-edge
 # Our config has the default server; the stock one would clash with it.
 sudo rm -f /etc/nginx/sites-enabled/default
@@ -164,6 +176,7 @@ sudo rm -f /etc/nginx/sites-enabled/default
 # IP (CF-Connecting-IP). Without them nginx uses the connection's own address,
 # which nobody can forge.
 CF_CONF=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
+CF_HAD=0; [ -f "$CF_CONF" ] && CF_HAD=1
 if v4="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v4)" \
    && v6="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v6)" \
    && [ -n "$v4" ] && [ -n "$v6" ]; then
@@ -179,7 +192,17 @@ else
 fi
 # nginx (www-data) must be able to read the static site
 chmod o+x "$HOME" "$APP_DIR" 2>/dev/null || true
-sudo nginx -t
+if ! sudo nginx -t; then
+    # Never leave nginx unable to reload: the other sites on this server
+    # depend on it. Our files go back to how they were, then we stop.
+    echo "FAIL: nginx rejected the new config - putting nginx back as it was."
+    if [ -n "$NGX_PREV" ]; then sudo install -m 644 "$NGX_PREV" /etc/nginx/sites-available/vizhi-edge
+    else sudo rm -f /etc/nginx/sites-enabled/vizhi-edge /etc/nginx/sites-available/vizhi-edge; fi
+    [ "$CF_HAD" = 1 ] || sudo rm -f "$CF_CONF"
+    sudo nginx -t && echo "nginx config is valid again; nothing was reloaded."
+    exit 1
+fi
+[ -n "$NGX_PREV" ] && rm -f "$NGX_PREV"
 sudo systemctl daemon-reload
 sudo systemctl enable --now mariadb nginx
 sudo systemctl reload nginx

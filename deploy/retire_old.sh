@@ -103,7 +103,7 @@ if [ -d "$NGINX_DIR/sites-enabled" ]; then
     for f in "$NGINX_DIR"/sites-enabled/*; do
         [ -e "$f" ] || continue
         [ "$(basename "$f")" = vizhi-edge ] && continue
-        if grep -qE "blackmonster|signaldeck|127\.0\.0\.1:5000|default_server" "$f" 2>/dev/null; then
+        if grep -qE "blackmonster|signaldeck|127\.0\.0\.1:5000" "$f" 2>/dev/null; then
             found=1
             say "  $(basename "$f"): $(grep -oE 'server_name[^;]*' "$f" | head -1)"
             act "remove $f from sites-enabled (sites-available copy kept)"
