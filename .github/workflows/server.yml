@@ -1,0 +1,86 @@
+# Run work on the live server from GitHub: check it, switch off the old
+# install, install, update, read its state. Started by hand (Actions tab ->
+# "Server" -> Run workflow) or through the GitHub API.
+#
+# Repository secrets it needs (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST           the server's IP, e.g. 43.134.185.193
+#   VPS_USER           the SSH login (root or ubuntu)
+#   VPS_PASSWORD       that login's password
+#   ADMIN_PASSWORD     the dashboard admin password to create on install (12+ chars)
+# Optional:
+#   VPS_PORT           SSH port if not 22
+#   ADMIN_EMAIL        the admin login email (default sk@vizhi.me)
+#   TELEGRAM_BOT_TOKEN Telegram alerts
+#
+# Secret values never appear in the log: GitHub masks them, and lines that
+# print a password are filtered out as well.
+name: Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do on the server
+        required: true
+        default: check
+        type: choice
+        options:
+          - check            # read-only: OS, memory, disk, old install, ports, exchanges reachable
+          - retire-report    # read-only: what of the old install is still running
+          - retire-apply     # stop and switch off the old install (deletes nothing)
+          - install          # copy the code and run deploy/install.sh
+          - update           # copy the code, reinstall packages, restart, health check
+          - status           # read-only: health, recent errors, last cycle
+      overwrite_config:
+        description: Also replace config.yaml on the server with the repository's (update only)
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: server
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_USER: ubuntu
+      APP_DIR: /home/ubuntu/vizhi-edge
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secrets present
+        env:
+          H: ${{ secrets.VPS_HOST }}
+          U: ${{ secrets.VPS_USER }}
+          P: ${{ secrets.VPS_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$H" ] || missing="$missing VPS_HOST"
+          [ -n "$U" ] || missing="$missing VPS_USER"
+          [ -n "$P" ] || missing="$missing VPS_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets first:$missing"
+            exit 1
+          fi
+
+      - name: SSH tools
+        run: sudo apt-get install -y -q sshpass rsync >/dev/null
+
+      - name: Run task
+        env:
+          TASK: ${{ inputs.task }}
+          OVERWRITE_CONFIG: ${{ inputs.overwrite_config }}
+          SSHPASS: ${{ secrets.VPS_PASSWORD }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: bash deploy/ci_server.sh

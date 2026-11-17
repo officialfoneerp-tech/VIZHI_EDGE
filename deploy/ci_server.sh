@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# The GitHub Actions side of .github/workflows/server.yml. Runs on the GitHub
+# runner and drives the server over SSH. Not for running by hand.
+set -uo pipefail
+
+: "${TASK:?}" "${VPS_HOST:?}" "${VPS_USER:?}" "${SSHPASS:?}"
+APP_USER="${APP_USER:-ubuntu}"
+APP_DIR="${APP_DIR:-/home/ubuntu/vizhi-edge}"
+export SSHPASS
+SSH_OPTS=(-p "${VPS_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ConnectTimeout=20)
+
+# Run a script on the server: as root when we log in as root, otherwise as
+# the login user (which then needs sudo for install steps).
+remote_root() { sshpass -e ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "sudo -n bash -s" ; }
+remote_app() {
+    if [ "$VPS_USER" = root ]; then
+        sshpass -e ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "sudo -u $APP_USER -H bash -s"
+    else
+        sshpass -e ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "bash -s"
+    fi
+}
+# Never let a password reach the log, even one GitHub does not know about.
+scrub() { sed -E 's/(Password:[[:space:]]*).*/\1(hidden - set by the ADMIN_PASSWORD secret)/; s/(DASHBOARD_PASSWORD=).*/\1(hidden)/; s#(mysql\+pymysql://[^:]+:)[^@]+@#\1(hidden)@#'; }
+
+copy_code() {
+    echo "== Copying the code to $APP_DIR"
+    printf 'set -e\nmkdir -p %q\nid -u %q >/dev/null\n' "$APP_DIR" "$APP_USER" | remote_root
+    printf 'command -v rsync >/dev/null || (apt-get update -q >/dev/null && apt-get install -y -q rsync >/dev/null)\nchown %q:%q %q\n' \
+        "$APP_USER" "$APP_USER" "$APP_DIR" | remote_root
+    local excludes=(--exclude .git/ --exclude .github/ --exclude node_modules/ --exclude venv/ --exclude logs/
+                    --exclude 'database/*.db*' --exclude .env --exclude .encryption.key --exclude .session_key
+                    --exclude '__pycache__/' --exclude config.yaml)
+    sshpass -e rsync -az --delete-after "${excludes[@]}" --rsync-path="sudo -n rsync" \
+        --chown="$APP_USER:$APP_USER" -e "ssh ${SSH_OPTS[*]}" ./ "$VPS_USER@$VPS_HOST:$APP_DIR/" || return 1
+    # config.yaml: the server's copy is kept (admin settings live there) unless
+    # asked to replace it; a first install gets the repository's.
+    local cfg_mode=(--ignore-existing)
+    [ "${OVERWRITE_CONFIG:-false}" = true ] && cfg_mode=()
+    sshpass -e rsync -az "${cfg_mode[@]}" --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
+        -e "ssh ${SSH_OPTS[*]}" config.yaml "$VPS_USER@$VPS_HOST:$APP_DIR/config.yaml" || return 1
+    echo "  done"
+}
+
+write_env_secrets() {
+    # Fills .env from the repository secrets, only where given; .env is
+    # created from .env.example if missing. Values travel on stdin, never on
+    # a command line.
+    {
+        printf 'cd %q\n' "$APP_DIR"
+        cat <<'SH'
+set -e
+[ -f .env ] || (umask 077; cp .env.example .env)
+chmod 600 .env
+set_env() {
+    python3 - "$1" "$2" <<'PY'
+import sys, re, pathlib
+key, val = sys.argv[1], sys.argv[2]
+p = pathlib.Path('.env'); s = p.read_text()
+line = f'{key}={val}'
+s, n = re.subn(rf'(?m)^{re.escape(key)}=.*$', lambda m: line, s)
+if not n:
+    s = s.rstrip('\n') + '\n' + line + '\n'
+p.write_text(s)
+PY
+}
+SH
+        [ -n "${ADMIN_EMAIL:-}" ] && printf 'set_env ADMIN_EMAIL %q\n' "$ADMIN_EMAIL"
+        [ -n "${ADMIN_PASSWORD:-}" ] && printf 'set_env DASHBOARD_PASSWORD %q\n' "$ADMIN_PASSWORD"
+        [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && printf 'set_env TELEGRAM_BOT_TOKEN %q\n' "$TELEGRAM_BOT_TOKEN"
+        cat <<'SH'
+printf '  .env: admin email %s, admin password %s, Telegram %s\n' \
+    "$(grep -q '^ADMIN_EMAIL=.' .env && echo set || echo default)" \
+    "$(grep -q '^DASHBOARD_PASSWORD=.' .env && echo set || echo MISSING)" \
+    "$(grep -q '^TELEGRAM_BOT_TOKEN=.' .env && echo set || echo 'not set')"
+SH
+    } | remote_app
+}
+
+case "$TASK" in
+check)
+    cat <<'SH' | remote_root
+echo "== Server"; hostname; hostname -I | awk '{print "  IP " $1}'; lsb_release -ds 2>/dev/null || head -1 /etc/os-release
+free -m | awk 'NR==2 {print "  memory " $2 " MB, used " $3 " MB"}'; swapon --noheadings | awk '{print "  swap " $3}'
+df -h / | awk 'NR==2 {print "  disk " $2 ", free " $4}'
+echo "== Login user for the app"; id ubuntu 2>/dev/null || echo "  no ubuntu user"; sudo -n -u ubuntu sudo -n true 2>/dev/null && echo "  ubuntu has passwordless sudo" || echo "  ubuntu has NO passwordless sudo"
+echo "== Services"; systemctl list-units --type=service --state=running --no-pager --plain | grep -E "tradingbot|signaldeck|vizhi|shadow|nginx|mariadb|mysql|clp-|docker|apache" | awk '{print "  " $1}'
+echo "== Ports"; ss -ltnp | awk 'NR>1 && ($4 ~ /:(80|443|5000|3306)$/) {print "  " $4 " " $NF}'
+echo "== Old install"; ls -d /home/ubuntu/trading-bot 2>/dev/null || echo "  none"; ls -d /home/ubuntu/vizhi-edge 2>/dev/null && echo "  (new install folder exists)"
+echo "== Exchanges from this server"
+echo "  binance $(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://fapi.binance.com/fapi/v1/ping)"
+echo "  gate    $(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://api.gateio.ws/api/v4/futures/usdt/contracts/BTC_USDT)"
+echo "== Clock"; timedatectl show -p NTPSynchronized --value 2>/dev/null | sed 's/^/  NTP synchronised: /'
+SH
+    ;;
+retire-report|retire-apply)
+    copy_code || exit 1
+    arg=""; [ "$TASK" = retire-apply ] && arg="--apply"
+    printf 'cd %q && bash deploy/retire_old.sh %s\n' "$APP_DIR" "$arg" | remote_app
+    ;;
+install)
+    copy_code || exit 1
+    if [ -z "${ADMIN_PASSWORD:-}" ]; then
+        echo "::error::Add the ADMIN_PASSWORD repository secret (12+ characters) before installing."
+        exit 1
+    fi
+    write_env_secrets || exit 1
+    printf 'cd %q && bash deploy/install.sh\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
+update)
+    copy_code || exit 1
+    write_env_secrets || exit 1
+    printf 'cd %q && bash deploy/update.sh --no-pull\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
+status)
+    printf 'cd %q && bash deploy/health.sh; echo "== last engine lines"; tail -n 25 logs/bot.log 2>/dev/null | cut -c1-220\n' "$APP_DIR" \
+        | remote_app 2>&1 | scrub
+    ;;
+*)
+    echo "::error::unknown task $TASK"; exit 2 ;;
+esac

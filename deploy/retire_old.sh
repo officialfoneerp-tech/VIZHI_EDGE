@@ -78,6 +78,8 @@ fi
 
 say "== Old services"
 for unit in $OLD_UNITS tradingbot; do
+    # Only units that exist on this server; anything else says nothing.
+    [ "$(systemctl show -p LoadState --value "$unit" 2>/dev/null)" = loaded ] || continue
     state="$(systemctl is-active "$unit" 2>/dev/null || true)"
     enabled="$(systemctl is-enabled "$unit" 2>/dev/null || true)"
     [ -z "$state$enabled" ] && continue
@@ -96,7 +98,7 @@ for unit in $OLD_UNITS tradingbot; do
     [ "$APPLY" = 1 ] && $SUDO systemctl disable --now "$unit" >/dev/null 2>&1
 done
 
-say "== Old nginx sites"
+say "== nginx sites that would clash with the new one"
 if [ -d "$NGINX_DIR/sites-enabled" ]; then
     for f in "$NGINX_DIR"/sites-enabled/*; do
         [ -e "$f" ] || continue

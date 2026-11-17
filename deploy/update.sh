@@ -5,7 +5,9 @@
 # fails, go back with:  git reset --hard <previous commit printed below> && bash deploy/update.sh --no-pull
 set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-echo "current commit: $(git rev-parse --short HEAD)   <- rollback point"
+if [ -d .git ]; then
+    echo "current commit: $(git rev-parse --short HEAD)   <- rollback point"
+fi
 if [ "${1:-}" != "--no-pull" ]; then
     # This server's own values: config.yaml (server_ip, hosting location and
     # anything changed from the admin Settings page). The public site pages
@@ -44,4 +46,4 @@ venv/bin/pip install -q -r requirements.txt
 bash site/build.sh
 sudo systemctl restart vizhi-edge-web tradingbot
 bash deploy/health.sh
-echo "now on commit: $(git rev-parse --short HEAD)"
+if [ -d .git ]; then echo "now on commit: $(git rev-parse --short HEAD)"; fi
