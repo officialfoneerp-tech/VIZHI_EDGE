@@ -3,6 +3,12 @@
 # runner and drives the server over SSH. Not for running by hand.
 set -uo pipefail
 
+# Secrets pasted into GitHub often carry a stray space or newline; a login
+# name of "ubuntu " is refused. Names are trimmed; the password loses only
+# a trailing line break (a password may contain spaces).
+trim() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; printf '%s' "${v%"${v##*[![:space:]]}"}"; }
+VPS_HOST="$(trim "${VPS_HOST:-}")"; VPS_USER="$(trim "${VPS_USER:-}")"; VPS_PORT="$(trim "${VPS_PORT:-}")"
+SSHPASS="${SSHPASS%$'\n'}"; SSHPASS="${SSHPASS%$'\r'}"
 : "${TASK:?}" "${VPS_HOST:?}" "${VPS_USER:?}" "${SSHPASS:?}"
 APP_USER="${APP_USER:-ubuntu}"
 APP_DIR="${APP_DIR:-/home/ubuntu/vizhi-edge}"

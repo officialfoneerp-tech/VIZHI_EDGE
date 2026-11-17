@@ -52,7 +52,7 @@ jobs:
       APP_USER: ubuntu
       APP_DIR: /home/ubuntu/vizhi-edge
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Secrets present
         env:
