@@ -15,7 +15,9 @@ OLD="$(grep -E '^server_ip:' config.yaml | head -1 | sed -E 's/^server_ip:[[:spa
 [ -n "$OLD" ] || { echo "config.yaml has no server_ip line"; exit 1; }
 sed -i -E "s|^server_ip:.*|server_ip: $IP|" config.yaml
 # the guide's source page; build.sh regenerates site/api-guide.html from it
-sed -i "s|$OLD|$IP|g" site/body/api-guide.html
+# The guide may hold the previous IP or, after a reset or an update, the
+# placeholder again: both become this server's IP.
+sed -i -e "s|$OLD|$IP|g" -e "s|NEW_VPS_IP|$IP|g" site/body/api-guide.html
 [ -f tools/pull_db_backup.ps1 ] && sed -i "s|ubuntu@$OLD|ubuntu@$IP|" tools/pull_db_backup.ps1
 bash site/build.sh >/dev/null
 echo "server_ip: $OLD -> $IP"

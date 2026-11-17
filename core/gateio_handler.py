@@ -422,7 +422,7 @@ class GateioHandler(ExchangeHandler):
             logger.error(f"Error fetching wallet balance: {self._safe(e)}")
             return 0.0
 
-    def get_margin_snapshot(self):
+    def get_margin_snapshot(self, require_positive=True):
         """The same structure the Binance handler returns:
         {wallet, available, position_margin, order_margin}. Raises (the caller
         then sends no entries) when a figure is missing or is not a finite
@@ -451,7 +451,7 @@ class GateioHandler(ExchangeHandler):
         for name, value in out.items():
             if not math.isfinite(value) or value < 0:
                 raise ValueError(f'{name} in the balance reply is not a finite number of zero or more')
-        if out['wallet'] <= 0:
+        if require_positive and out['wallet'] <= 0:
             raise ValueError('wallet balance is not positive')
         locked = out['wallet'] - out['available']
         if locked > out['position_margin'] + out['order_margin']:

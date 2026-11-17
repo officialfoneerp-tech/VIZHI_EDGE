@@ -61,31 +61,6 @@ def split_message(text, limit=TELEGRAM_MAX_CHARS):
     return [p for p in parts if p.strip()]
 
 
-_SCRUB = None
-
-
-def scrub_for_ai(text):
-    """Remove what must never leave for an outside AI service: email
-    addresses, request signatures, API keys and secrets, bearer tokens and
-    long hex/base64 runs that could be one. The Privacy Policy promises this.
-    """
-    import re
-    global _SCRUB
-    if _SCRUB is None:
-        _SCRUB = [
-            (re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+'), '<email>'),
-            (re.compile(r'(?i)(signature|sign|apikey|api_key|api-key|secret|token|passphrase|password|key)'
-                        r'(["\']?\s*[:=]\s*["\']?)[^\s&"\',}]+'), r'\1\2<redacted>'),
-            (re.compile(r'(?i)bearer\s+[\w.~+/=-]+'), 'Bearer <redacted>'),
-            (re.compile(r'\b[A-Fa-f0-9]{32,}\b'), '<hex>'),
-            (re.compile(r'\b[A-Za-z0-9+/_-]{40,}={0,2}'), '<redacted>'),
-        ]
-    out = str(text or '')
-    for pat, rep in _SCRUB:
-        out = pat.sub(rep, out)
-    return out
-
-
 class TelegramNotifier:
     def __init__(self, config=None, exchange=None):
         self.token = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -106,8 +81,11 @@ class TelegramNotifier:
     # ------------------------------------------------------------------
     # transport
     # ------------------------------------------------------------------
-    def send_message(self, message: str, chat_id=None):
-        """Sends to the owner by default, or to `chat_id` for a specific user."""
+    def send_message(self, message: str, chat_id=None, wait=False):
+        """Sends to the owner by default, or to `chat_id` for a specific user.
+
+        In the background by default (returns True once queued). wait=True
+        sends before returning and says whether Telegram accepted it."""
         if not self.enabled or not message:
             return False
         target = chat_id or self.chat_id
@@ -125,16 +103,24 @@ class TelegramNotifier:
             # Pieces go out in order from one thread, so a long report arrives
             # in sequence. A piece whose HTML broke at a cut is re-sent as
             # plain text: raw tags beat a missing report.
+            delivered = True
             for part in split_message(message):
                 try:
                     r = _post(part)
                     if not r.json().get('ok', False) and 'parse' in r.text.lower():
                         r = _post(part, html=False)
                     if not r.json().get('ok', False):
+                        delivered = False
                         logger.warning(f"Telegram rejected message to {target}: {r.text[:160]}")
                 except Exception as e:
+                    delivered = False
                     logger.error(f"Telegram notification failed: {e}")
+            return delivered
 
+        if wait:
+            # A short-lived process (the cron watchdog) must not exit before
+            # the message has gone: a daemon thread dies with the process.
+            return _send()
         import threading
         threading.Thread(target=_send, daemon=True).start()
         return True
@@ -310,42 +296,20 @@ class TelegramNotifier:
             self.notify_user(db, {'user_id': user_id}, msg)
         self.send_message(msg)
 
-    def notify_error_with_ai(self, exception_msg, traceback_str, db=None):
-        """Sends a critical live error to the admin, using Gemini to summarize it."""
-        def _analyze_and_send():
-            try:
-                msg = ""
-                # Try to get Gemini insights
-                if db:
-                    enc_key = db.get_meta('gemini_api_key')
-                    if enc_key:
-                        from core import config_writer as cw
-                        cw_inst = cw.ConfigWriter()
-                        api_key = cw_inst.decrypt_secret(enc_key)
-                        if api_key:
-                            from google import genai
-                            from google.genai import types
-                            client = genai.Client(api_key=api_key)
-                            exception_msg_ai = scrub_for_ai(exception_msg)
-                            traceback_ai = scrub_for_ai(traceback_str)
-                            prompt = f"You are an expert AI debugger for the VIZHI EDGE trading bot. The bot just crashed or caught a critical error in its live loop. Analyze the error and provide a 1-3 sentence summary of the root cause, and 1-2 bullet points on how to fix it. Keep it extremely brief for a Telegram alert.\n\nError Message: {exception_msg_ai}\n\nTraceback:\n{traceback_ai}"
-                            from core import ai_analyst
-                            model_name = ai_analyst.get_gemini_model(db, 'gemini-2.5-flash')
-                            res_text = ai_analyst.call_gemini_with_retry(client, model_name, prompt)
-                            msg = f"🚨 <b>LIVE BUG DETECTED</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n<b>🤖 AI Diagnosis:</b>\n{alerts.esc(res_text)}"
+    def notify_error(self, exception_msg, traceback_str, db=None):
+        """A critical engine error, to the owner's chat: the message and the
+        end of the trace. Sent from a thread so a slow Telegram never holds
+        up a trading cycle. `db` is accepted for the callers' convenience."""
+        msg = (f"🚨 <b>ENGINE ERROR</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n"
+               f"<pre>{alerts.esc((traceback_str or '')[-800:])}</pre>")
 
-                
-                # Fallback if Gemini fails or isn't configured
-                if not msg:
-                    msg = f"🚨 <b>LIVE BUG DETECTED</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n<pre>{alerts.esc(traceback_str[-800:])}</pre>"
-                
+        def _send():
+            try:
                 self.send_message(msg)
             except Exception as e:
-                logger.error(f"Failed to generate AI error report: {e}")
-                self.send_message(f"🚨 <b>LIVE BUG DETECTED</b> 🚨\n\n<b>Error:</b> {alerts.esc(exception_msg)}\n\n<pre>{alerts.esc(traceback_str[-800:])}</pre>")
-                
+                logger.error(f"Failed to send the error alert: {e}")
         import threading
-        threading.Thread(target=_analyze_and_send, daemon=True).start()
+        threading.Thread(target=_send, daemon=True).start()
 
     # ------------------------------------------------------------------
     # reports
@@ -408,14 +372,7 @@ class TelegramNotifier:
             label = datetime.strptime(yesterday, '%Y-%m-%d').strftime('%d %b %Y')
             sent = self._send_reports_for(db, yesterday, label, balances)
             logger.info(f"Telegram daily reports sent for {yesterday} ({sent} users)")
-            
-            # Also trigger Gemini AI Analysis for the admin
-            try:
-                from core.ai_analyst import trigger_ai_report_background
-                trigger_ai_report_background(db, self)
-            except Exception as ai_e:
-                logger.error(f"Failed to trigger AI report: {ai_e}")
-                
+
             return True
         except Exception as e:
             logger.warning(f"daily report scheduling failed: {e}")

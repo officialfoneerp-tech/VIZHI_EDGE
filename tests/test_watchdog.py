@@ -58,3 +58,43 @@ def test_dashboard_check():
     def down(u, timeout):
         raise ConnectionRefusedError()
     assert 'does not answer' in wd.dashboard_problem(opener=down)
+
+
+def test_heartbeat_is_read_without_creating_or_changing_anything(tmp_path):
+    import sqlite3
+    db = tmp_path / 'live.db'
+    con = sqlite3.connect(db)
+    con.execute('CREATE TABLE bot_state (key VARCHAR(64) PRIMARY KEY, value VARCHAR(255))')
+    con.execute("INSERT INTO bot_state VALUES ('last_cycle', '2026-11-17T12:00:00+00:00')")
+    con.commit()
+    con.close()
+    assert wd.read_last_cycle(f'sqlite:///{db}') == '2026-11-17T12:00:00+00:00'
+    tables = sqlite3.connect(db).execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+    assert tables == [('bot_state',)]                                  # no schema created
+
+
+def test_missing_database_url_is_reported_not_invented(tmp_path):
+    import pytest
+    with pytest.raises(RuntimeError, match='DATABASE_URL'):
+        wd.read_last_cycle(None)
+
+
+def test_the_alert_is_sent_before_the_process_exits(monkeypatch):
+    """send_message queues on a daemon thread, which dies with a short-lived
+    process; the watchdog must wait for the send."""
+    import inspect
+    src = inspect.getsource(wd.main)
+    assert 'send_message(msg, wait=True)' in src
+    from core.notifier import TelegramNotifier
+    n = TelegramNotifier.__new__(TelegramNotifier)
+    n.enabled, n.token, n.chat_id = True, 'T', '1'
+
+    class R:
+        text = '{"ok": true}'
+
+        def json(self):
+            return {'ok': True}
+    import core.notifier as cn
+    calls = []
+    monkeypatch.setattr(cn.requests, 'post', lambda *a, **k: calls.append(k['json']['text']) or R())
+    assert n.send_message('hello', wait=True) is True and calls == ['hello']

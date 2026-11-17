@@ -244,6 +244,20 @@ def admin_accounts_page():
                            admin_whatsapp=accounts.DEFAULT_ADMIN_WHATSAPP)
 
 
+def _manage_refusal(db, actor, uid):
+    """None when `actor` may act on account `uid`, else the 403/404 response
+    (accounts.may_manage: not yourself, not the owner, and only the owner
+    manages another admin)."""
+    target = db.get_user(uid)
+    if not target:
+        return jsonify({'success': False, 'error': 'No such user.'}), 404
+    why = accounts.may_manage(db, actor, target)
+    if why:
+        db.log_action(actor['id'], 'admin_action_refused', f'user={uid} {request.path}', client_ip())
+        return jsonify({'success': False, 'error': why}), 403
+    return None
+
+
 @bp.route('/api/admin/accounts/decide', methods=['POST'])
 def api_admin_decide():
     from flask import g
@@ -258,10 +272,16 @@ def api_admin_decide():
             res = accounts.decide_payment(db, int(d.get('id')), action, actor['id'], ip)
             ok = res['ok']
         elif kind == 'live':
+            refused = _manage_refusal(db, actor, int(d.get('id')))
+            if refused:
+                return refused
             res = accounts.decide_live(db, int(d.get('id')), action, actor['id'],
                                        note=d.get('note'), ip=ip)
             ok = res['ok']
         elif kind == 'trial':
+            refused = _manage_refusal(db, actor, int(d.get('id')))
+            if refused:
+                return refused
             res = accounts.admin_trial(db, int(d.get('id')), action, actor['id'], ip)
             ok = bool(res)
         else:
@@ -284,6 +304,9 @@ def api_admin_verify_email():
         uid = int(d.get('id'))
     except (TypeError, ValueError):
         return jsonify({'success': False, 'error': 'Bad id.'}), 400
+    refused = _manage_refusal(db, actor, uid)
+    if refused:
+        return refused
     res = accounts.complete_verification(db, uid, actor_id=actor['id'],
                                          ip=client_ip())
     return jsonify({'success': bool(res.get('verified')), 'trial': bool(res.get('trial'))})

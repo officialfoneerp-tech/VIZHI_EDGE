@@ -1,4 +1,4 @@
-"""2026-10-28 upgrades: transient startup errors, setup-bar RVOL metadata, AI report retry."""
+"""2026-10-28 upgrades: transient startup errors, setup-bar RVOL metadata."""
 import inspect
 import threading
 import unittest
@@ -6,7 +6,7 @@ from unittest import mock
 
 import ccxt
 
-from core import ai_analyst, supply_demand, supply_demand_pro
+from core import supply_demand, supply_demand_pro
 from core import user_runtime
 from core.user_runtime import STARTUP_TRANSIENT_RETRIES, UserRuntime
 
@@ -62,42 +62,3 @@ class SetupBarRvolKept(unittest.TestCase):
             src = inspect.getsource(fn)
             self.assertIn("if sig.get('rvol') is None:", src, fn.__qualname__)
 
-
-class _Inline:
-    def __init__(self, target, daemon=None):
-        self.target = target
-
-    def start(self):
-        self.target()
-
-
-class AiReportRetry(unittest.TestCase):
-    def test_retries_then_sends(self):
-        calls = {'n': 0}
-
-        def flaky(db):
-            calls['n'] += 1
-            if calls['n'] < 3:
-                raise RuntimeError('503 UNAVAILABLE')
-            return 'report body'
-        notifier = mock.Mock()
-        with mock.patch.object(ai_analyst, 'generate_insights', flaky), \
-             mock.patch.object(ai_analyst, 'AI_REPORT_RETRY_S', 0), \
-             mock.patch.object(ai_analyst.threading, 'Thread', _Inline):
-            ai_analyst.trigger_ai_report_background(None, notifier)
-        self.assertEqual(calls['n'], 3)
-        notifier.send_message.assert_called_once()
-        self.assertIn('report body', notifier.send_message.call_args[0][0])
-
-    def test_gives_up_after_last_attempt(self):
-        notifier = mock.Mock()
-        with mock.patch.object(ai_analyst, 'generate_insights', side_effect=RuntimeError('503')), \
-             mock.patch.object(ai_analyst, 'AI_REPORT_RETRY_S', 0), \
-             mock.patch.object(ai_analyst.threading, 'Thread', _Inline):
-            ai_analyst.trigger_ai_report_background(None, notifier)
-        notifier.send_message.assert_called_once()
-        self.assertIn('failed', notifier.send_message.call_args[0][0])
-
-
-if __name__ == '__main__':
-    unittest.main()

@@ -202,6 +202,7 @@ class AdaptiveStrategy(SupplyDemandPro):
         self.mf_require_direction = bool(mf.get("require_leader_direction", True))
         self.mf_direction_bars = int(mf.get("direction_lookback_bars", 168))
         self._market_state = {}      # user_id -> what prepare_market() last read
+        self._mf_adx_cache = {}      # (leader bar) -> ADX, shared by every account
         self._last_bar = {}
         self._zone_fills = {}
         self._cooldown = {}
@@ -699,10 +700,18 @@ class AdaptiveStrategy(SupplyDemandPro):
             elif df is None or len(df) <= self.mf_direction_bars:
                 state["why"] = f"{self.mf_leader} candles unavailable"
             else:
-                import ta
-                adx = float(ta.trend.ADXIndicator(
-                    htf["high"].astype(float), htf["low"].astype(float), htf["close"].astype(float),
-                    window=self.mf_adx_period).adx().iloc[-1])
+                # Every account on one exchange gets the same leader candles:
+                # the ADX is worked out once per closed bar, not per account.
+                ck = (len(htf), str(htf["timestamp"].iloc[-1]) if "timestamp" in htf else None,
+                      float(htf["close"].iloc[-1]), float(htf["high"].iloc[-1]),
+                      float(htf["low"].iloc[-1]), float(htf["close"].iloc[0]))
+                adx = self._mf_adx_cache.get(ck)
+                if adx is None:
+                    import ta
+                    adx = float(ta.trend.ADXIndicator(
+                        htf["high"].astype(float), htf["low"].astype(float), htf["close"].astype(float),
+                        window=self.mf_adx_period).adx().iloc[-1])
+                    self._mf_adx_cache = {ck: adx}          # only the latest bar is ever asked for
                 close = df["close"].astype(float)
                 now, then = float(close.iloc[-1]), float(close.iloc[-1 - self.mf_direction_bars])
                 if math.isfinite(adx) and adx > 0 and then > 0 and math.isfinite(now):

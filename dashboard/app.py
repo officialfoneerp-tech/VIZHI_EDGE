@@ -1633,7 +1633,7 @@ def api_resting_orders():
                 # The handler's own snapshot: the same figures the engine
                 # budgets with, read the right way for Binance AND Gate.io
                 # (the raw Binance field names never exist on a Gate reply).
-                out['order_margin'] = float(ex.get_margin_snapshot()['order_margin'])
+                out['order_margin'] = float(ex.get_margin_snapshot(require_positive=False)['order_margin'])
         except Exception as e:
             logger.warning(f"[user {uid}] open-order margin read failed: {e}")
             out['order_margin_error'] = 'Could not read margin from the exchange.'
@@ -1696,7 +1696,7 @@ def api_margin_status():
     try:
         # The engine's own reading (run_live budgets on exactly this), so the
         # panel and the engine can never disagree - and it works for Gate.io.
-        snap = {k: float(v) for k, v in ex.get_margin_snapshot().items()
+        snap = {k: float(v) for k, v in ex.get_margin_snapshot(require_positive=False).items()
                 if k in ('wallet', 'available', 'position_margin', 'order_margin')}
     except Exception as e:
         out['error'] = public_error(e, context='margin status', uid=uid)
@@ -1713,7 +1713,7 @@ def api_margin_status():
     out['snapshot'] = snap
     if w <= 0:
         out.update(entries_paused=True, reason_code='MARGIN_SNAPSHOT_UNAVAILABLE',
-                   reason_text='Binance reports no wallet balance, so the bot opens no new trades.')
+                   reason_text='Your exchange reports no futures wallet balance, so the bot opens no new trades. Deposit USDT into the USDT-M futures wallet.')
     elif snap['cap_left'] <= 0:
         out.update(entries_paused=True, reason_code='MARGIN_CAP',
                    reason_text=(f"Open positions and resting orders already use "
@@ -1722,7 +1722,7 @@ def api_margin_status():
                                 f"{limits['max_margin_utilization_pct']:.0f}%."))
     elif snap['spendable'] <= 0:
         out.update(entries_paused=True, reason_code='INSUFFICIENT_AVAILABLE_MARGIN',
-                   reason_text=(f"Binance shows too little free margin after the "
+                   reason_text=(f"Your exchange shows too little free margin after the "
                                 f"{limits['margin_reserve_pct']:.0f}% safety reserve the bot keeps."))
     return jsonify(out)
 
@@ -1857,13 +1857,11 @@ def api_lab():
 @app.route('/admin')
 @admin_required(_db)
 def admin():
-    ai_key = db_instance.get_meta('gemini_api_key')
     return render_template('admin.html', branding=get_branding(), mode=get_current_mode(),
                            user=g.user, stats=db_instance.platform_stats(),
                            users=db_instance.list_users(), plans=PLANS,
                            coupons=db_instance.list_coupons(),
                            redemptions=db_instance.coupon_redemptions(limit=15),
-                           ai_key_set=bool(ai_key),
                            platform_status=db_instance.get_bot_state())
 
 
@@ -1907,6 +1905,9 @@ def admin_grant():
     amount = float(data.get('amount') or PLANS.get(plan, {}).get('price', 0))
     if not uid:
         return jsonify({'success': False, 'error': 'Missing user.'}), 400
+    refused = _manage_refusal(uid)
+    if refused:
+        return refused
     ok = db_instance.grant_subscription(uid, plan, days, amount,
                                         notes=f'Granted by {g.user["email"]}')
     db_instance.log_action(g.user['id'], 'grant_subscription',
@@ -2026,6 +2027,9 @@ def admin_gift():
         return jsonify({'success': False, 'error': 'Enter a whole number of days.'}), 400
     if not uid or days < 1 or days > 3650:
         return jsonify({'success': False, 'error': 'Days must be between 1 and 3650.'}), 400
+    refused = _manage_refusal(uid)
+    if refused:
+        return refused
     note = (d.get('note') or '').strip() or 'Gift'
     ok = db_instance.grant_subscription(uid, d.get('plan', 'monthly'), days, 0.0,
                                         notes=f'{note} (by {g.user["email"]})')
@@ -2173,48 +2177,6 @@ def change_password():
     session['sv'] = revoke_sessions(db_instance, g.user['id'])
     db_instance.log_action(g.user['id'], 'change_password', 'other sessions signed out', _client_ip())
     return jsonify({'success': True})
-
-
-@app.route('/admin/api/gemini_key', methods=['POST'])
-@admin_required(_db)
-def admin_gemini_key():
-    data = request.json or {}
-    key = data.get('key', '').strip()
-    if not key:
-        return jsonify({'success': False, 'error': 'API key is required.'}), 400
-    cw = ConfigWriter()
-    enc_key = cw.encrypt_secret(key)
-    db_instance.set_meta('gemini_api_key', enc_key)
-    db_instance.log_action(g.user['id'], 'set_gemini_key', ip=_client_ip())
-    return jsonify({'success': True})
-
-
-@app.route('/admin/api/gemini_report', methods=['POST'])
-@admin_required(_db)
-def admin_gemini_report():
-    from core import ai_analyst
-    try:
-        report = ai_analyst.generate_insights(db_instance)
-        if not report:
-            return jsonify({'success': False, 'error': 'Report generation yielded empty result.'}), 500
-        return jsonify({'success': True, 'report': report})
-    except Exception as e:
-        err_str = str(e).lower()
-        if '429' in err_str or 'exhausted' in err_str or 'quota' in err_str:
-            safe_msg = 'Gemini quota exceeded or rate limited.'
-        elif '401' in err_str or 'api_key_invalid' in err_str:
-            safe_msg = 'Gemini API authentication failed. Invalid API key.'
-        elif 'missing' in err_str:
-            safe_msg = 'Gemini API key is not configured.'
-        elif '404' in err_str or 'unavailable' in err_str or 'model' in err_str:
-            safe_msg = 'Gemini model unavailable or not found.'
-        elif 'timeout' in err_str:
-            safe_msg = 'Gemini request timed out.'
-        else:
-            safe_msg = f'Gemini request failed: {str(e)}'
-        
-        logger.error(f"Admin AI Report failed: {e}")
-        return jsonify({'success': False, 'error': safe_msg}), 500
 
 
 @app.route('/admin/api/users', methods=['GET'])
@@ -2774,7 +2736,12 @@ def my_bot_control():
                                     'error': 'Live trading is not available on this account '
                                              'any more. Switch to paper, or request Live on the '
                                              'Billing page.'}), 403
-        db_instance.update_user_settings(uid, bot_enabled=(action == 'start'))
+        changes = {'bot_enabled': action == 'start'}
+        if action == 'start' and not st.get('strategy_mode'):
+            # The strategy the page shows as selected is the one started:
+            # recorded, so the engine runs a choice rather than a default.
+            changes['strategy_mode'] = 'supply_demand_v2'
+        db_instance.update_user_settings(uid, **changes)
         db_instance.log_action(uid, f'bot_{action}', ip=_client_ip())
         return jsonify({'success': True, 'bot_enabled': action == 'start'})
 

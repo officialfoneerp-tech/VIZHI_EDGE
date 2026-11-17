@@ -231,11 +231,10 @@ class ExchangeHandler:
 
     @staticmethod
     def _timeframe_seconds(timeframe):
-        """'1h' -> 3600. None for a timeframe this cannot read."""
+        """'1h' -> 3600, by ccxt's own parser. None for one it cannot read."""
         try:
-            unit = {'m': 60, 'h': 3600, 'd': 86400, 'w': 604800}[str(timeframe)[-1]]
-            return int(str(timeframe)[:-1]) * unit
-        except (KeyError, ValueError, IndexError):
+            return int(ccxt.Exchange.parse_timeframe(str(timeframe))) or None
+        except Exception:
             return None
 
     def fetch_ohlcv_cached(self, symbol, timeframe, limit=200, max_age_s=900):
@@ -248,9 +247,10 @@ class ExchangeHandler:
             otherwise judged against a 4h frame cached at 03:50, which does
             not hold the 4h bar that closed at the same moment;
           - when the refetch fails the old frame is still served ("stale
-            beats nothing"), but only while it is less than one bar old.
-            Older than that it is missing a closed candle, and prices, stops
-            and zones read from it are not the market's any more.
+            beats nothing"), but only if it was fetched inside the current
+            bar. One fetched before the boundary is missing the candle that
+            just closed, so prices, stops and zones read from it are not the
+            market's any more: nothing is returned and the pair sits out.
         """
         key = (symbol, timeframe)
         now = time.time()
@@ -264,8 +264,9 @@ class ExchangeHandler:
         with self._ohlcv_lock:
             if df is not None:
                 self._ohlcv_cache[key] = (now, df)
-            elif cached and (now - cached[0]) < (tf_s or max_age_s):
-                return cached[1]   # stale beats nothing, within one bar
+            elif cached and (int(cached[0] // tf_s) == int(now // tf_s) if tf_s
+                             else (now - cached[0]) < max_age_s):
+                return cached[1]   # stale beats nothing - but never across a bar close
         return df
 
     def fetch_positions_cached(self, max_age_s=30):
@@ -614,7 +615,7 @@ class ExchangeHandler:
             logger.error(f"[{symbol}] limit order UNKNOWN STATE (Exception): {e}")
             return {'error': 'unknown', 'message': str(e)}
 
-    def get_margin_snapshot(self):
+    def get_margin_snapshot(self, require_positive=True):
         """Account-level margin figures for the live margin budget, from ONE
         balance read: wallet, available, position margin, open-order margin.
 
@@ -633,7 +634,7 @@ class ExchangeHandler:
             if value in (None, ''):
                 raise ValueError(f'{field} missing from the balance reply')
             out[key] = float(value)
-        if out['wallet'] <= 0:
+        if require_positive and out['wallet'] <= 0:
             raise ValueError('wallet balance is not positive')
         return out
 

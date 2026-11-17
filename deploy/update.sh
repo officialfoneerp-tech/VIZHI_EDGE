@@ -7,18 +7,37 @@ set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 echo "current commit: $(git rev-parse --short HEAD)   <- rollback point"
 if [ "${1:-}" != "--no-pull" ]; then
-    # This server's own values live in tracked files (server_ip and the
-    # hosting location in config.yaml, the IP on the API guide). Set them
-    # aside for the pull and put them back on top of the new code.
+    # This server's own values: config.yaml (server_ip, hosting location and
+    # anything changed from the admin Settings page). The public site pages
+    # are generated, so they are rebuilt below rather than carried across.
+    OLD="$(git rev-parse HEAD)"
+    IP="$(sed -nE 's/^server_ip:[[:space:]]*//p' config.yaml | head -1 | tr -d '"')"
+    git checkout -q -- site/                     # generated; set_server_ip.sh rebuilds them
     stashed=0
-    if ! git diff --quiet; then
-        git stash push -q -m "vizhi-edge server values $(date -u +%F)" && stashed=1
+    if ! git diff --quiet -- config.yaml; then
+        git stash push -q -m "vizhi-edge config.yaml $(date -u +%F)" -- config.yaml && stashed=1
     fi
-    git pull --ff-only
-    if [ "$stashed" = 1 ] && ! git stash pop -q; then
-        echo "STOP: this server's own values clash with the new code. Nothing was restarted."
-        echo "      See: git status / git stash list   (your values are kept in the stash)"
+    restore_old() {
+        git reset -q --hard "$OLD"
+        [ "$stashed" = 1 ] && git stash pop -q
+        [ -n "$IP" ] && [ "$IP" != NEW_VPS_IP ] && bash deploy/set_server_ip.sh "$IP" >/dev/null
+    }
+    if ! git pull --ff-only; then
+        restore_old
+        echo "STOP: git pull failed. The server is back on $OLD with its own values. Nothing was restarted."
         exit 1
+    fi
+    if [ "$stashed" = 1 ] && ! git stash pop -q; then
+        # Never leave conflict markers in a file the running services read:
+        # drop the half-applied pop (the stash itself is kept) and go back.
+        git reset -q --hard
+        restore_old
+        echo "STOP: this server's config.yaml clashes with the new one. The server is back on"
+        echo "      $OLD with its own values. Nothing was restarted. Merge config.yaml by hand."
+        exit 1
+    fi
+    if [ -n "$IP" ] && [ "$IP" != NEW_VPS_IP ]; then
+        bash deploy/set_server_ip.sh "$IP" >/dev/null
     fi
 fi
 venv/bin/pip install -q -r requirements.txt

@@ -512,9 +512,11 @@ def trading_loop(config, db, exchange, notifier):
 
                     # ---- the user's own strategy ----
                     # A new account has no strategy saved. The dashboard shows
-                    # it as Supply & Demand V2 (and refuses to "switch" to it,
-                    # since it already is), so the engine reads it the same way;
-                    # it used to run nothing for it and the bot never traded.
+                    # it as Supply & Demand V2 and Start now saves that choice;
+                    # the engine reads an unsaved one the same way. On real
+                    # money, though, it opens nothing until a strategy has been
+                    # saved: real orders only for a strategy someone chose.
+                    strategy_saved = bool(rt.settings.get('strategy_mode'))
                     strat_mode = rt.settings.get('strategy_mode') or DEFAULT_STRATEGY
                     
                     # 1. First, find all strategies this user has open positions for
@@ -607,6 +609,12 @@ def trading_loop(config, db, exchange, notifier):
                             # off until it is switched on. Entries only, again.
                             if (run_can_enter and live_mode and s_name in LIVE_OPT_IN_STRATEGIES
                                     and s_name not in LIVE_ENABLED_STRATEGIES):
+                                run_can_enter = False
+                            if run_can_enter and live_mode and not strategy_saved:
+                                if (uid, 'unsaved') not in unknown_logged:
+                                    unknown_logged.add((uid, 'unsaved'))
+                                    logger.warning(f"[user {uid}] real-money account has no saved strategy - "
+                                                   f"no new entries until one is chosen (press Start or pick one)")
                                 run_can_enter = False
 
                             if live_mode:
@@ -705,7 +713,7 @@ def trading_loop(config, db, exchange, notifier):
                             logger.error(f"[user {uid}][{s_name}] cycle failed: {e}")
                             if notifier:
                                 import traceback
-                                notifier.notify_error_with_ai(f"User {uid} [{s_name}] cycle failed: {e}", traceback.format_exc(), db=db)
+                                notifier.notify_error(f"User {uid} [{s_name}] cycle failed: {e}", traceback.format_exc(), db=db)
                         
                     if strat_mode in ('supply_demand',):
                         continue
@@ -715,7 +723,7 @@ def trading_loop(config, db, exchange, notifier):
                     logger.error(f"[user {uid}] cycle failed: {e}")
                     if notifier:
                         import traceback
-                        notifier.notify_error_with_ai(f"User {uid} cycle failed: {e}", traceback.format_exc(), db=db)
+                        notifier.notify_error(f"User {uid} cycle failed: {e}", traceback.format_exc(), db=db)
                     continue
 
             # Heartbeat for dashboard "last scan" indicator
@@ -745,7 +753,7 @@ def trading_loop(config, db, exchange, notifier):
             logger.error(f"Critical error in trading loop: {e}", exc_info=True)
             if notifier:
                 import traceback
-                notifier.notify_error_with_ai(f"Critical error in trading loop: {e}", traceback.format_exc(), db=db)
+                notifier.notify_error(f"Critical error in trading loop: {e}", traceback.format_exc(), db=db)
             time.sleep(60)
 
 def main():

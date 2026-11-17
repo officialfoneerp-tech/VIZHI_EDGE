@@ -59,6 +59,23 @@ def heartbeat_problem(last_cycle, now=None):
     return None
 
 
+def read_last_cycle(url):
+    """bot_state.last_cycle, read-only. No schema work, no writes, and no
+    database is created: DBHandler would do all three every 5 minutes."""
+    if not url:
+        raise RuntimeError('DATABASE_URL is not set in .env')
+    from sqlalchemy import create_engine, text
+    engine = create_engine(url, pool_pre_ping=True)
+    try:
+        with engine.connect() as c:
+            row = c.execute(text("SELECT value FROM bot_state WHERE `key` = 'last_cycle'"
+                                 if engine.dialect.name in ('mysql', 'mariadb')
+                                 else "SELECT value FROM bot_state WHERE key = 'last_cycle'")).fetchone()
+        return row[0] if row else None
+    finally:
+        engine.dispose()
+
+
 def dashboard_problem(url='http://127.0.0.1:5000/login', opener=urllib.request.urlopen):
     try:
         with opener(url, timeout=10) as r:
@@ -92,9 +109,7 @@ def main():
 
     problems = service_problems()
     try:
-        from database.db_handler import DBHandler
-        db = DBHandler(os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db'))
-        p = heartbeat_problem(db.get_meta('last_cycle'))
+        p = heartbeat_problem(read_last_cycle(os.environ.get('DATABASE_URL')))
         if p:
             problems.append(p)
     except Exception as e:
@@ -110,7 +125,7 @@ def main():
     msg, new_state = decide(problems, state, time.time())
     if msg:
         from core.notifier import TelegramNotifier
-        sent = TelegramNotifier().send_message(msg)
+        sent = TelegramNotifier().send_message(msg, wait=True)    # before this process exits
         print(msg if sent else 'NOT SENT (Telegram not configured): ' + msg)
         if not sent and problems:
             new_state['alerted_at'] = 0          # try again next run

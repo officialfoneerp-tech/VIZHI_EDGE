@@ -89,9 +89,9 @@ class FakeExchange:
 
     public_only = False
 
-    def get_margin_snapshot(self):
+    def get_margin_snapshot(self, **kw):
         from core.exchange_handler import ExchangeHandler
-        return ExchangeHandler.get_margin_snapshot(self)
+        return ExchangeHandler.get_margin_snapshot(self, **kw)
 
 
 def balance(wallet, available, pos, orders):
@@ -247,15 +247,15 @@ def test_legal_pages_are_public(env, path, title):
     assert title in html and env.mod.LEGAL_VERSION in html
 
 
-def test_privacy_policy_discloses_the_ai_analyst_accurately(env):
+def test_nothing_is_sent_to_an_ai_service(env):
+    """The Gemini analyst was removed: no module, no package, no route, and
+    the Privacy Policy no longer lists Google as a recipient."""
     html = env.app.test_client().get('/privacy').get_data(as_text=True)
-    for phrase in ('Gemini', 'up to 50', 'warning and error lines', 'internal account numbers',
-                   'does not send names, email addresses, passwords or API keys',
-                   'run by the operator'):
-        assert phrase in html, phrase
-    # and it matches what core/ai_analyst.py actually gathers
-    src = (ROOT / 'core' / 'ai_analyst.py').read_text(encoding='utf-8')
-    assert 'limit_trades=50' in src and 'issues[-20:]' in src
+    assert 'Gemini' not in html and 'AI Analyst' not in html
+    assert not (ROOT / 'core' / 'ai_analyst.py').exists()
+    assert 'genai' not in (ROOT / 'requirements.txt').read_text(encoding='utf-8')
+    rules = {r.rule for r in env.app.url_map.iter_rules()}
+    assert not any('gemini' in r for r in rules)
 
 
 def test_register_page_requires_both_acknowledgements(env):
@@ -517,3 +517,12 @@ def test_margin_status_is_scoped_to_the_caller(env, client_for, monkeypatch):
 def test_dashboard_has_the_margin_banner_slot(env, client_for):
     html = client_for(new_user(env)).get('/').get_data(as_text=True)
     assert 'id="marginBanner"' in html
+
+
+def test_margin_status_for_an_empty_wallet_is_explained_not_an_error(env, client_for, monkeypatch):
+    uid = new_user(env)
+    monkeypatch.setattr(env.mod, '_user_exchange', lambda u: FakeExchange(info=balance(0, 0, 0, 0)))
+    d = _status(client_for, uid)
+    assert not d.get('error')
+    assert d['entries_paused'] is True and d['snapshot']['wallet'] == 0.0
+    assert 'no futures wallet balance' in d['reason_text']

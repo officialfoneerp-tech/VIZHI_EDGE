@@ -131,10 +131,13 @@ grep -q "NEW_VPS_IP" site/api-guide.html 2>/dev/null && warn "the public API gui
 if [ "${1:-}" = "--tests" ]; then
     echo "== Test suite"
     if $PY -c 'import pytest' 2>/dev/null || venv/bin/pip install -q pytest; then
-        if PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests $PY -m pytest tests -q -p no:cacheprovider 2>&1 | tail -1 | tee /tmp/.vizhi_tests | grep -q failed; then
-            fail "tests failed: $(cat /tmp/.vizhi_tests)"
+        # The exit code decides: import or collection errors and "no tests
+        # ran" end without the word "failed" but are not a pass.
+        if PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests $PY -m pytest tests -q -p no:cacheprovider \
+                > /tmp/.vizhi_tests 2>&1; then
+            ok "tests: $(tail -1 /tmp/.vizhi_tests)"
         else
-            ok "tests: $(cat /tmp/.vizhi_tests)"
+            fail "tests did not pass: $(tail -1 /tmp/.vizhi_tests)"
         fi
         rm -f /tmp/.vizhi_tests
     else

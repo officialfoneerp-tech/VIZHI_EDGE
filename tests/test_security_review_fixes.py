@@ -237,3 +237,36 @@ def test_login_does_not_redirect_off_site(env):
                                    data={'email': email, 'password': 'password-x1'})
     assert r.status_code == 302
     assert 'evil.example' not in r.headers['Location']
+
+
+# --------------------- 11. Start records the strategy it starts with
+def test_start_saves_the_shown_strategy_and_live_waits_for_a_saved_one(env, client_for):
+    uid = new_user(env)
+    env.db.update_user_settings(uid, paper_mode=True, bot_enabled=False)
+    assert not env.db.get_user_settings(uid).get('strategy_mode')
+    assert client_for(uid).post('/api/my_bot', json={'action': 'start'}).status_code == 200
+    assert env.db.get_user_settings(uid)['strategy_mode'] == 'supply_demand_v2'
+    import pathlib
+    src = (pathlib.Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
+    assert 'if run_can_enter and live_mode and not strategy_saved:' in src
+
+
+@pytest.mark.parametrize('path,body', [
+    ('/admin/api/grant', {'plan': 'monthly', 'days': 30}),
+    ('/admin/api/gift', {'days': 30}),
+])
+def test_no_admin_action_on_the_owner_from_another_admin(env, client_for, path, body):
+    other_admin = new_user(env, role='admin')
+    r = client_for(other_admin).post(path, json=dict(body, user_id=env.admin_id))
+    assert r.status_code == 403
+
+
+@pytest.mark.parametrize('path,body', [
+    ('/api/admin/accounts/decide', {'kind': 'trial', 'action': 'revoke'}),
+    ('/api/admin/accounts/decide', {'kind': 'live', 'action': 'revoke'}),
+    ('/api/admin/accounts/verify_email', {}),
+])
+def test_account_decisions_respect_the_owner(env, client_for, path, body):
+    other_admin = new_user(env, role='admin')
+    r = client_for(other_admin).post(path, json=dict(body, id=env.admin_id))
+    assert r.status_code == 403

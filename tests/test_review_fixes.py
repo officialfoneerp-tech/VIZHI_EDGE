@@ -296,3 +296,21 @@ def test_signal_event_with_a_string_candle_time_is_logged_and_deduplicated(env):
     assert env.db.has_signal_for_candle(uid, sym, 'supply_demand', 'SHORT', when) is True
     import pandas as pd
     assert env.db.has_signal_for_candle(uid, sym, 'supply_demand', 'SHORT', pd.Timestamp(when)) is True
+
+
+# --------- 10. a failed refetch after a bar close never serves the old bar
+def test_failed_refetch_after_a_bar_close_returns_nothing(monkeypatch):
+    import threading
+    import core.exchange_handler as xh
+    h = xh.ExchangeHandler.__new__(xh.ExchangeHandler)
+    h._ohlcv_cache, h._ohlcv_lock = {}, threading.Lock()
+    ok = [True]
+    h.fetch_ohlcv = lambda s, tf, limit=200: 'frame' if ok[0] else None
+    now = [4 * 3600 - 30.0]                                  # 03:59:30
+    monkeypatch.setattr(xh.time, 'time', lambda: now[0])
+    assert h.fetch_ohlcv_cached('BTC/USDT', '1h', max_age_s=55) == 'frame'
+    ok[0] = False
+    now[0] = 4 * 3600 + 30.0                                 # 04:00:30, refetch fails
+    assert h.fetch_ohlcv_cached('BTC/USDT', '1h', max_age_s=55) is None
+    assert xh.ExchangeHandler._timeframe_seconds('4h') == 14400
+    assert xh.ExchangeHandler._timeframe_seconds('nonsense') is None

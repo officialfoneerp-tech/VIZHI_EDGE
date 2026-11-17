@@ -211,24 +211,6 @@
   </section>
   {% endif %}
 
-  <!-- Gemini AI -->
-  <section class="ve-card">
-    <div class="ve-card-hd"><h2 class="ve-label">Gemini AI Analyst</h2></div>
-    <div class="ve-card-bd space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input class="ve-input font-mono" id="aiKey" type="password" placeholder="{{ '•••••••• (Key configured)' if ai_key_set else 'AI API key (starts with AIza...)' }}" data-pw-toggle="skip"/>
-        <div class="flex gap-2">
-          <button class="ve-btn ve-btn-ghost flex-1" type="button" onclick="saveAiKey()">Save Key</button>
-          <button class="ve-btn ve-btn-primary flex-1" type="button" onclick="generateAiReport()">Run AI</button>
-        </div>
-      </div>
-      <div id="aiReportContainer" class="hidden">
-        <div class="ve-label mb-2">AI Report</div>
-        <pre id="aiReportBox" class="rounded-card border border-line bg-panel-2 p-3 font-mono text-ui-xs text-fg-muted whitespace-pre-wrap break-words leading-relaxed max-h-[400px] overflow-auto"></pre>
-      </div>
-    </div>
-  </section>
-
 {% endblock %}
 
 {% block scripts %}
@@ -358,33 +340,5 @@
     const delCoupon = (id, code, btn) =>
       VE.confirm({ title: 'Delete coupon?', body: 'Delete coupon ' + VE.esc(code) + '? Its redemption history goes too.', confirmText: 'Delete', danger: true }).then(function (ok) { if (ok) post('/admin/api/coupon/delete', {id}, btn); });
 
-    async function saveAiKey() {
-      const key = document.getElementById('aiKey').value;
-      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-      const r = await fetch('/admin/api/gemini_key', {
-        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf},
-        body: JSON.stringify({key})
-      });
-      const d = await r.json().catch(() => ({}));
-      if (d.success) { VE.toast('Gemini API key saved.', 'success'); location.reload(); }
-      else { VE.toast(d.error || 'Failed to save key.', 'error'); }
-    }
-
-    async function generateAiReport() {
-      const btn = event.target;
-      btn.innerText = 'Generating...';
-      btn.disabled = true;
-      const _csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-      const r = await fetch('/admin/api/gemini_report', { method: 'POST', headers: {'X-CSRFToken': _csrf} });
-      const d = await r.json().catch(() => ({}));
-      btn.innerText = 'Run AI';
-      btn.disabled = false;
-      if (d.success) {
-        document.getElementById('aiReportContainer').classList.remove('hidden');
-        document.getElementById('aiReportBox').innerText = d.report || 'No report generated.';
-      } else {
-        VE.toast(d.error || 'Failed to generate report.', 'error');
-      }
-    }
   </script>
 {% endblock %}

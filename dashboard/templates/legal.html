@@ -12,7 +12,7 @@
   <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
 </head>
 {#- Public legal documents. The text describes what this software actually
-    does (see dashboard/app.py, core/ai_analyst.py, core/supply_demand.py);
+    does (see dashboard/app.py, core/notifier.py, core/supply_demand.py);
     change LEGAL_VERSION in app.py whenever it changes. -#}
 <body class="bg-surface-dim font-sans text-body-md text-on-surface min-h-screen">
   <main class="w-full px-screen-edge-padding py-space-md">
@@ -97,7 +97,6 @@
         <ul class="list-disc pl-4 space-y-1">
           <li><b class="text-on-surface">Your exchange (Binance or Gate.io)</b> — requests made with your API key (balances, positions, orders), and market prices for every account. That exchange's own privacy policy applies to your account there.</li>
           <li><b class="text-on-surface">Telegram</b> — if you link Telegram, trade alerts and password-reset links are sent to your chat through Telegram.</li>
-          <li><b class="text-on-surface">Google (AI Analyst)</b> — the operator can run an AI analysis of platform performance. When it runs, the service sends Google's Gemini API: the most recent trades on the platform (up to 50, across accounts — trade number, strategy, pair, side, entry and exit price, profit or loss, and exit reason); up to 20 recent warning and error lines from the trading engine's log, which can include internal account numbers, trading pairs and order details; and whether platform trading is running or paused. It does not send names, email addresses, passwords or API keys. The analysis is run by the operator, not automatically for each user. Separately, while the operator has Gemini connected, an error in the trading engine is sent to it automatically to diagnose the fault: the error message and the program trace, which can include internal account numbers, trading pairs and order details; email addresses and anything resembling a key or signature are removed first. It uses Gemini's free tier, under which Google may use the data sent to improve its products.</li>
           <li><b class="text-on-surface">{{ hosting.provider }}</b> — the service's servers and database are hosted by {{ hosting.provider }}{% if hosting.location %} in {{ hosting.location }}, so your data is stored and processed there{% endif %}.</li>
           {% if hosting.behind_cloudflare %}<li><b class="text-on-surface">Cloudflare</b> — all traffic to this site passes through Cloudflare, which handles it to deliver and protect the site and may set its own security cookies.</li>{% endif %}
           <li><b class="text-on-surface">Google Fonts and cdnjs</b> — your browser downloads fonts and a chart library from these services, which see your IP address.</li>

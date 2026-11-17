@@ -95,24 +95,10 @@ def test_refund_policy_is_the_same_everywhere():
         assert promise not in page and promise not in built, promise
 
 
-def test_text_sent_to_the_ai_service_is_scrubbed():
-    """The Privacy Policy says no email addresses, keys or signatures go to Google."""
-    from core.notifier import scrub_for_ai
-    raw = ('[user 7] owner@example.com - runtime started; binance GET https://fapi.binance.com/fapi/v1/order?'
-           'symbol=BTCUSDT&timestamp=1&signature=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 '
-           'apiKey="AbCdEf0123456789AbCdEf0123456789AbCdEf0123456789" secret: s3cr3tvalue '
-           'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def')
-    out = scrub_for_ai(raw)
-    for leak in ('owner@example.com', '9f86d081884c7d659a2feaa0c55ad015', 'AbCdEf0123456789', 's3cr3tvalue', 'eyJhbGci'):
-        assert leak not in out, leak
-    assert '[user 7]' in out and 'BTCUSDT' in out                       # what is disclosed stays readable
-
-
 def test_privacy_policy_describes_where_and_how_data_goes():
     terms = (ROOT / 'dashboard/templates/legal.html').read_text(encoding='utf-8')
     assert 'Tencent' not in terms                                         # the old host
     assert '{{ hosting.provider }}' in terms and 'hosting.behind_cloudflare' in terms
-    assert 'sent to it automatically' in terms                            # automatic error diagnosis disclosed
     assert 'Gate.io' in terms
 
 

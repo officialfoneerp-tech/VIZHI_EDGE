@@ -297,7 +297,7 @@ def test_resting_orders_margin_comes_from_the_users_own_exchange(env, resting, c
 
     def handler(client):
         h = types.SimpleNamespace(exchange=client, public_only=False)
-        h.get_margin_snapshot = lambda: ExchangeHandler.get_margin_snapshot(h)
+        h.get_margin_snapshot = lambda **kw: ExchangeHandler.get_margin_snapshot(h, **kw)
         return h
 
     def fake_user_exchange(uid):
