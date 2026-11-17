@@ -120,3 +120,22 @@ def test_a_failed_nginx_test_puts_the_old_config_back_before_stopping():
 def test_retire_never_removes_a_site_just_for_being_the_default():
     src = (ROOT / 'deploy/retire_old.sh').read_text()
     assert 'grep -qE "blackmonster|signaldeck|127\\.0\\.0\\.1:5000" "$f"' in src
+
+
+def test_cloudflare_ip_rules_reach_only_our_dashboard(tmp_path):
+    """In conf.d they applied to every site on the server (foneerp too)."""
+    src = (ROOT / 'deploy/install.sh').read_text()
+    assert 'CF_CONF=/etc/nginx/snippets/vizhi-cloudflare-ip.conf' in src
+    assert 'conf.d/vizhi-cloudflare-ip.conf' not in src.replace('CF_OLD=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf', '')
+    conf = _ours(False)
+    app = conf[conf.index('server_name app.vizhi.me;'):]
+    app = app[:app.index('\n}')]
+    assert 'include /etc/nginx/snippets/vizhi-cloudflare-ip*.conf;' in app
+    assert conf.count('vizhi-cloudflare-ip*.conf') == 1
+    # with the snippet present, the rules are valid inside a server block
+    snip = tmp_path / 'cf.conf'
+    snip.write_text('set_real_ip_from 173.245.48.0/20;\nset_real_ip_from 2400:cb00::/32;\n'
+                    'real_ip_header CF-Connecting-IP;\n')
+    body = _ours(False).replace('/etc/nginx/snippets/vizhi-cloudflare-ip*.conf', str(snip))
+    ok = _nginx_t(tmp_path, {'vizhi-edge': body})
+    assert ok.returncode == 0, ok.stderr

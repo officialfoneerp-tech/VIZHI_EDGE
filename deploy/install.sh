@@ -175,8 +175,17 @@ sudo rm -f /etc/nginx/sites-enabled/default
 # Cloudflare's published ranges: the only sources allowed to name the visitor
 # IP (CF-Connecting-IP). Without them nginx uses the connection's own address,
 # which nobody can forge.
-CF_CONF=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
+# Written as a snippet that only our dashboard block includes: in conf.d it
+# would change the visitor IP of every other site on this server too.
+sudo mkdir -p /etc/nginx/snippets
+CF_CONF=/etc/nginx/snippets/vizhi-cloudflare-ip.conf
 CF_HAD=0; [ -f "$CF_CONF" ] && CF_HAD=1
+# An earlier install put it in conf.d; set aside so it can come back on a failure.
+CF_OLD=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
+CF_OLD_BAK=""
+if [ -f "$CF_OLD" ]; then
+    CF_OLD_BAK="$(mktemp)"; sudo cp "$CF_OLD" "$CF_OLD_BAK"; sudo rm -f "$CF_OLD"
+fi
 if v4="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v4)" \
    && v6="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v6)" \
    && [ -n "$v4" ] && [ -n "$v6" ]; then
@@ -199,10 +208,12 @@ if ! sudo nginx -t; then
     if [ -n "$NGX_PREV" ]; then sudo install -m 644 "$NGX_PREV" /etc/nginx/sites-available/vizhi-edge
     else sudo rm -f /etc/nginx/sites-enabled/vizhi-edge /etc/nginx/sites-available/vizhi-edge; fi
     [ "$CF_HAD" = 1 ] || sudo rm -f "$CF_CONF"
+    [ -n "$CF_OLD_BAK" ] && sudo install -m 644 "$CF_OLD_BAK" "$CF_OLD"
     sudo nginx -t && echo "nginx config is valid again; nothing was reloaded."
     exit 1
 fi
 [ -n "$NGX_PREV" ] && rm -f "$NGX_PREV"
+[ -n "$CF_OLD_BAK" ] && rm -f "$CF_OLD_BAK"
 sudo systemctl daemon-reload
 sudo systemctl enable --now mariadb nginx
 sudo systemctl reload nginx
