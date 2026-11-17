@@ -159,14 +159,15 @@ NGX_NEW="$(mktemp)"
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" deploy/nginx.conf > "$NGX_NEW"
 # Other sites on this server stay as they are. If one of them is already the
 # default server for port 80, ours is left out: two would stop nginx.
-other_default="$(grep -lE 'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server' \
-    /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf 2>/dev/null | grep -v '/vizhi-edge$' || true)"
+# nginx's folders may not be readable by this user: look with sudo.
+other_default="$(sudo sh -c "grep -lE 'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server' \
+    /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf 2>/dev/null" | grep -v '/vizhi-edge$' || true)"
 if [ -n "$other_default" ]; then
     sed -i '/^# BEGIN catch-all/,/^# END catch-all/d' "$NGX_NEW"
     echo "nginx: $(echo $other_default) is already the default server - kept; ours left out"
 fi
 NGX_PREV=""
-[ -f /etc/nginx/sites-available/vizhi-edge ] && NGX_PREV="$(mktemp)" && cp /etc/nginx/sites-available/vizhi-edge "$NGX_PREV"
+sudo test -f /etc/nginx/sites-available/vizhi-edge && NGX_PREV="$(mktemp)" && sudo cp /etc/nginx/sites-available/vizhi-edge "$NGX_PREV"
 sudo install -m 644 "$NGX_NEW" /etc/nginx/sites-available/vizhi-edge
 rm -f "$NGX_NEW"
 sudo ln -sf /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-edge
@@ -179,11 +180,11 @@ sudo rm -f /etc/nginx/sites-enabled/default
 # would change the visitor IP of every other site on this server too.
 sudo mkdir -p /etc/nginx/snippets
 CF_CONF=/etc/nginx/snippets/vizhi-cloudflare-ip.conf
-CF_HAD=0; [ -f "$CF_CONF" ] && CF_HAD=1
+CF_HAD=0; sudo test -f "$CF_CONF" && CF_HAD=1
 # An earlier install put it in conf.d; set aside so it can come back on a failure.
 CF_OLD=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
 CF_OLD_BAK=""
-if [ -f "$CF_OLD" ]; then
+if sudo test -f "$CF_OLD"; then
     CF_OLD_BAK="$(mktemp)"; sudo cp "$CF_OLD" "$CF_OLD_BAK"; sudo rm -f "$CF_OLD"
     echo "Removed the global copy $CF_OLD (now a snippet for our dashboard only)"
 fi

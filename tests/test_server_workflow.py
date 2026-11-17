@@ -67,6 +67,15 @@ def test_install_spots_another_default_server_only_on_port_80():
     assert _DEFAULT_RE in (ROOT / 'deploy/install.sh').read_text()
 
 
+def test_install_reads_nginx_folders_with_sudo():
+    """On the live server the login user could not see into /etc/nginx/conf.d,
+    so a plain [ -f ] missed the old file and a plain grep missed sites."""
+    src = (ROOT / 'deploy/install.sh').read_text()
+    nginx_part = src[src.index('NGX_NEW="$(mktemp)"'):src.index('if ! sudo nginx -t')]
+    assert not re.search(r'\[ -f /etc/nginx|\[ -f "\$CF_', nginx_part)
+    assert 'sudo test -f "$CF_OLD"' in nginx_part and 'sudo sh -c "grep -lE' in nginx_part
+
+
 def test_dropping_our_catch_all_keeps_both_vizhi_hosts():
     conf = _ours(drop_catch_all=True)
     assert 'default_server' not in conf and 'return 444' not in conf
