@@ -80,3 +80,14 @@ def test_example_config_matches_the_real_one_except_dry_run():
     assert ex.pop('dry_run') is True
     real.pop('dry_run')
     assert ex == real
+
+
+def test_refund_policy_is_the_same_everywhere():
+    """The owner's policy is no refunds; the public page once promised several."""
+    page = (ROOT / 'site/body/legal-refund.html').read_text(encoding='utf-8')
+    built = (ROOT / 'site/legal/refund.html').read_text(encoding='utf-8')
+    terms = (ROOT / 'dashboard/templates/legal.html').read_text(encoding='utf-8')
+    assert 'Payments are not refundable' in page and 'Payments are not refundable' in built
+    assert 'Payments are not refundable' in terms
+    for promise in ('Within 7 days of your first payment', 'We refund it in full', 'refund that month'):
+        assert promise not in page and promise not in built, promise
