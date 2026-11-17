@@ -22,7 +22,7 @@ from sqlalchemy.engine import make_url
 
 RETENTION_DAYS = 30
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEST = pathlib.Path('/home/ubuntu/db-backups')
+DEST = pathlib.Path.home() / 'db-backups'
 logging.basicConfig(format='%(asctime)s [%(levelname)s] backup_db: %(message)s', level=logging.INFO)
 log = logging.getLogger()
 

@@ -52,6 +52,7 @@ bash deploy/install.sh                      # preflight, services, nginx, start,
 | `deploy/set_server_ip.sh` | Puts the server's public IP in `config.yaml` and the API guide. |
 | `deploy/update.sh` | Later updates: pull, install, restart, health check. Prints the rollback commit. |
 | `deploy/health.sh` | Both services up and the dashboard answering. |
+| `deploy/enable_https.sh` | Let's Encrypt HTTPS for both hosts, then `SESSION_COOKIE_SECURE=1`. Run once DNS points here. |
 
 ### Before the first deploy — checklist
 
@@ -78,12 +79,10 @@ bash deploy/install.sh                      # preflight, services, nginx, start,
 - `bash deploy/health.sh` prints `HEALTH: OK`.
 - Log in at `https://app.vizhi.me/login` with the admin account.
 - Bot & Safety page: leave the account on **paper** first and watch a few cycles.
-- Daily jobs (`crontab -e`):
-
-```
-15 3 * * * cd ~/vizhi-edge && venv/bin/python -B tools/purge_audit_log.py >> logs/purge_audit_log.log 2>&1
-30 3 * * * cd ~/vizhi-edge && venv/bin/python -B tools/backup_db.py >> logs/backup_db.log 2>&1
-```
+- Scheduled jobs are installed by `install.sh` (crontab, marked `# vizhi-edge`):
+  daily database backup to `~/db-backups` (30 days), audit-log purge, and a
+  **watchdog every 5 minutes** that messages you on Telegram when a service stops,
+  the engine stalls or the dashboard stops answering - and again when it recovers.
 
 - **Back up `.env` and `.encryption.key`** somewhere private. The key encrypts
   every user's stored API key; without it they must all reconnect.

@@ -25,7 +25,22 @@ env_value() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | sed -e 
 
 say "System packages"
 sudo apt-get update -y
-sudo apt-get install -y python3-venv python3-pip mariadb-server nginx openssl curl
+sudo apt-get install -y python3-venv python3-pip mariadb-server nginx openssl curl cron
+
+say "Server basics"
+# Exchanges reject signed requests from a drifting clock.
+sudo timedatectl set-ntp true || echo "WARN: could not switch on NTP time sync"
+# A 2 GB server runs the engine, the dashboard and MariaDB; without swap one
+# memory spike gets a process killed. Added once, only when there is none.
+if [ "$(swapon --noheadings | wc -l)" = 0 ] && [ ! -f /swapfile ]; then
+    mem_mb="$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)"
+    if [ "$mem_mb" -lt 4096 ]; then
+        sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile \
+            && sudo mkswap /swapfile >/dev/null && sudo swapon /swapfile \
+            && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null \
+            && echo "2 GB swap file added (${mem_mb} MB RAM)"
+    fi
+fi
 
 say "Python environment"
 [ -d venv ] || python3 -m venv venv
@@ -136,6 +151,18 @@ sudo systemctl enable --now mariadb nginx
 sudo systemctl reload nginx
 sudo systemctl enable vizhi-edge-web tradingbot
 sudo systemctl restart vizhi-edge-web tradingbot
+
+say "Scheduled jobs"
+# Daily database backup (kept 30 days), audit-log purge (30-day retention)
+# and a watchdog that tells you on Telegram when the bot stops. Replaces only
+# its own lines in the crontab, so anything else there is kept.
+MARK="# vizhi-edge"
+{ crontab -l 2>/dev/null | grep -v "$MARK" || true
+  echo "15 3 * * * cd $APP_DIR && venv/bin/python -B tools/purge_audit_log.py >> logs/purge_audit_log.log 2>&1 $MARK"
+  echo "30 3 * * * cd $APP_DIR && venv/bin/python -B tools/backup_db.py >> logs/backup_db.log 2>&1 $MARK"
+  echo "*/5 * * * * cd $APP_DIR && venv/bin/python -B tools/watchdog.py >> logs/watchdog.log 2>&1 $MARK"
+} | crontab -
+echo "crontab: backup 03:30, audit purge 03:15, watchdog every 5 min"
 
 say "Health check"
 bash deploy/health.sh
