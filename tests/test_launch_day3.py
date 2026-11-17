@@ -72,7 +72,7 @@ def engine_notifier():
     from core.notifier import TelegramNotifier
     n = TelegramNotifier.__new__(TelegramNotifier)
     n.token, n.chat_id, n.enabled, n.sent = 'TEST-TOKEN', '1', True, []
-    n.send_message = lambda msg, chat_id=None: n.sent.append((chat_id, msg))
+    n.send_message = lambda msg, chat_id=None, **kw: n.sent.append((chat_id, msg))
     return n
 
 

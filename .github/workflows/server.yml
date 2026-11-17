@@ -31,6 +31,7 @@ on:
           - install          # copy the code and run deploy/install.sh
           - update           # copy the code, reinstall packages, restart, health check
           - status           # read-only: health, recent errors, last cycle
+          - telegram-owner   # owner alerts to the admin's linked Telegram chat (prints a code until linked)
       overwrite_config:
         description: Also replace config.yaml on the server with the repository's (update only)
         required: false

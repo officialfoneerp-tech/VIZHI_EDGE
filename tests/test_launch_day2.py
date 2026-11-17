@@ -147,7 +147,8 @@ def test_csp_allows_every_external_origin_the_pages_load():
             found.add(urlparse(url).netloc)
         for url in re.findall(r'''\.src\s*=\s*['"](https://[^'"]+)['"]''', src):
             found.add(urlparse(url).netloc)
-    loaded = {h for h in found if h not in ('vizhi.me',)}   # og:url text, not a load
+    # og:url text and the one-tap Telegram link: pages the user follows, not loads
+    loaded = {h for h in found if h not in ('vizhi.me', 't.me')}
     assert loaded, 'no external origins found - the scan is broken'
     for host in loaded:
         if host == 'fonts.gstatic.com':
@@ -303,7 +304,7 @@ class FakeNotifier:
     def __init__(self):
         self.sent = []
 
-    def send_message(self, msg, chat_id=None):
+    def send_message(self, msg, chat_id=None, **kw):
         self.sent.append((chat_id, msg))
 
 

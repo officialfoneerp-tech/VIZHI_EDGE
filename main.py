@@ -282,8 +282,8 @@ def trading_loop(config, db, exchange, notifier):
             # Who should be trading this cycle
             runtimes = registry.sync(db)
 
-            # Pick up anyone who sent their link code to the Telegram bot, or
-            # asked it a question (/today, /open, /status).
+            # (Messages and button presses to the bot are read by the
+            # TelegramPoller thread, not here.)
             if notifier:
                 # Yesterday's card, once, after the UTC day rolls over. The
                 # last-sent date lives in the database, so neither a restart
@@ -779,18 +779,24 @@ def main():
         ).start()
         logger.info("Dashboard served in-process (development mode).")
 
-    # Start Telegram background polling thread for instant responses
+    # Telegram: long polling, so a command or a button press is answered at
+    # once (Telegram holds the request open until something arrives).
     def telegram_poller():
+        if notifier and notifier.enabled:
+            notifier.register_commands()
         while True:
             try:
-                if notifier:
-                    notifier.poll_link_requests(db)
+                if notifier and notifier.enabled:
+                    notifier.poll_link_requests(db, wait=25)
+                    time.sleep(0.2)
+                else:
+                    time.sleep(30)
             except Exception as e:
-                logger.error(f"Telegram poller error: {e}")
-            time.sleep(3)
-            
+                logger.error(f"Telegram poller error: {type(e).__name__}")
+                time.sleep(3)
+
     threading.Thread(target=telegram_poller, daemon=True, name="TelegramPoller").start()
-    logger.info("Telegram background polling started (3s interval).")
+    logger.info("Telegram background polling started (long polling).")
 
     trading_loop(config, db, exchange, notifier)
 

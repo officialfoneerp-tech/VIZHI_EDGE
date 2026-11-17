@@ -158,7 +158,7 @@ class RecordingNotifier(TelegramNotifier):
         self.chat_id = 'owner'
         self.sent = []
 
-    def send_message(self, message, chat_id=None):
+    def send_message(self, message, chat_id=None, **kw):
         self.sent.append((chat_id, message))
         return True
 

@@ -151,6 +151,15 @@ echo "== /etc/nginx"; sudo stat -c '  %A %U %n' /etc/nginx
 SH
     } | remote_app 2>&1 | scrub
     ;;
+telegram-owner)
+    # Copies the admin's linked chat into TELEGRAM_CHAT_ID and restarts; until
+    # the admin has linked, prints a one-time code to send to the bot.
+    printf 'cd %q && venv/bin/python -B tools/telegram_owner.py; rc=$?\n[ "$rc" = 0 ] || exit "$rc"\nsudo systemctl restart tradingbot vizhi-edge-web && bash deploy/health.sh\n' "$APP_DIR" \
+        | remote_app 2>&1 | scrub
+    rc="${PIPESTATUS[1]}"
+    [ "$rc" = 3 ] && { echo "::notice::Send the code above to the bot, then run this task again."; exit 0; }
+    exit "$rc"
+    ;;
 *)
     echo "::error::unknown task $TASK"; exit 2 ;;
 esac

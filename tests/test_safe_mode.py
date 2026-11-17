@@ -70,7 +70,7 @@ def test_resume_clears_safe_and_start_works_again(env, client_for, safe_user):
 
     sent = []
     bot = TelegramNotifier(config={})
-    bot.send_message = lambda msg, chat_id=None: sent.append(msg)
+    bot.send_message = lambda msg, chat_id=None, **kw: sent.append(msg)
 
     assert _start(client_for(safe_user)).status_code == 409
     bot._handle_command(db, chat_id, '/resume')

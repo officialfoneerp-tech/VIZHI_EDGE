@@ -14,7 +14,8 @@ def test_workflow_runs_only_by_hand_with_the_known_tasks():
     on = wf[True]                                   # YAML reads the key `on` as True
     assert list(on) == ['workflow_dispatch']        # never on push: a deploy is a decision
     tasks = on['workflow_dispatch']['inputs']['task']['options']
-    assert tasks == ['check', 'retire-report', 'retire-apply', 'install', 'update', 'status']
+    assert tasks == ['check', 'retire-report', 'retire-apply', 'install', 'update', 'status',
+                     'telegram-owner']
     assert wf['permissions'] == {'contents': 'read'}
 
 

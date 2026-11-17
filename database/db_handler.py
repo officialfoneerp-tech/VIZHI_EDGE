@@ -1382,7 +1382,9 @@ class DBHandler:
                      'entry_price': float(r[4]) if r[4] else None,
                      'stop_loss': float(r[5]) if r[5] else None,
                      'take_profit': float(r[6]) if r[6] else None,
-                     'entry_time': r[7].isoformat() if r[7] else None}
+                     # a raw SELECT gives a datetime on MariaDB, text on SQLite
+                     'entry_time': (r[7].isoformat() if hasattr(r[7], 'isoformat')
+                                    else str(r[7])) if r[7] else None}
                     for r in rows]
         except Exception as e:
             logger.error(f"open_positions_for failed for {user_id}/{strategy}: {e}")

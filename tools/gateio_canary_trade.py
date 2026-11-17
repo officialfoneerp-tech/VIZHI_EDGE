@@ -73,11 +73,11 @@ class Captured:
         self.sends = []          # (chat_id, message) actually handed to transport
         deliver = self.n.notify_user
 
-        def notify_user(db, trade, message):
+        def notify_user(db, trade, message, buttons=None):
             self.cards.append(message)
-            return deliver(db, trade, message)
+            return deliver(db, trade, message, buttons=buttons)
         self.n.notify_user = notify_user
-        self.n.send_message = lambda message, chat_id=None: (
+        self.n.send_message = lambda message, chat_id=None, **kw: (
             self.sends.append((chat_id, message)), True)[1]
 
     def __getattr__(self, name):

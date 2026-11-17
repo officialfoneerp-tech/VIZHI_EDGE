@@ -53,7 +53,8 @@
           <code class="font-mono text-[15px] font-semibold text-fg tracking-wide" id="tgCode">--</code>
           <button class="ve-btn ve-btn-ghost h-7 text-ui-xs" type="button" onclick="copyCode(this)">Copy</button>
         </div>
-        <p class="text-ui-sm text-fg-muted mt-2.5 leading-relaxed">Open Telegram → search <b class="text-fg" id="tgBot2">the bot</b> → send the code. It works once and expires when used.</p>
+        <a class="ve-btn ve-btn-primary mt-3" id="tgOpen" href="#" target="_blank" rel="noopener" style="display:none;">Open in Telegram</a>
+        <p class="text-ui-sm text-fg-muted mt-2.5 leading-relaxed">Tap <b class="text-fg">Open in Telegram</b> and press <b class="text-fg">Start</b> — that links this account in one step. Or open <b class="text-fg" id="tgBot2">the bot</b> and send the code yourself. It works once and expires when used.</p>
       </div>
       <button class="ve-btn ve-btn-ghost" id="tgBtn" type="button" onclick="getCode()">Get my link code</button>
     </div>
@@ -157,6 +158,12 @@
     if (d.success) {
       document.getElementById('tgCode').textContent = d.code;
       document.getElementById('tgCodeBox').style.display = '';
+      var open = document.getElementById('tgOpen');
+      if (open && d.bot && /^[A-Za-z0-9_]{5,32}$/.test(d.bot) && /^SD-[0-9A-F]{6}$/.test(d.code)) {
+        // t.me deep link: Telegram sends "/start <code>" for the user, and the bot links it.
+        open.href = 'https://t.me/' + d.bot + '?start=' + d.code;
+        open.style.display = '';
+      }
       msg('tgMsg', 'Send that code to @' + d.bot + ' on Telegram. This page updates once it links.', true);
       [20000, 45000, 70000].forEach(function (ms) { setTimeout(refreshTg, ms); });
     } else {
