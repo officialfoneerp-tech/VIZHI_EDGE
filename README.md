@@ -12,11 +12,21 @@ paper (simulated money, live prices) with no key at all.
 
 | Strategy | What it does |
 |---|---|
-| Supply & Demand zones (`supply_demand`) | Resting limit orders at pivot-built zones, traded with the 4h trend. |
+| Supply & Demand zones (`supply_demand`) | Resting limit orders at pivot-built zones, traded with the 4h trend; target 2.5 ATR. |
 | Supply & Demand V2 (`supply_demand_v2`) | Scores each zone (freshness, impulse, sweep, volume, structure) and takes only the high-scoring ones. |
-| Adaptive (`adaptive`, Pro plan) | Trades a breakout and its retest, and only while BTC's 4h trend is strong (ADX ≥ 35) and in BTC's direction (`adaptive.market_filter` in `config.yaml`). It can go weeks without a trade when the market is not trending. |
+| Adaptive (`adaptive`, Pro plan) | Trades a breakout and its retest, and only while BTC's 4h trend is strong (ADX ≥ 35) and in BTC's direction (`adaptive.market_filter` in `config.yaml`). Target 2.6R where no structure level sets one. It can go weeks without a trade when the market is not trending. |
 
 Each user picks one. Strategy parameters live in `config.yaml`.
+
+## How settings were chosen
+
+Strategy settings change only on evidence: a 12-month replay of 35 Gate.io
+USDT perpetuals (1h candles, paper fill rules, fees in R), split into the
+first 8 months and the last 4. A new value is adopted only if it beats the old
+one in both parts and its neighbour does too. The numbers behind each value
+are in comments next to it in `config.yaml`. Replays assume a resting order
+fills at its price and ignore funding, so they read better than live; treat
+them as a comparison between settings, not a forecast.
 
 ## Layout
 

@@ -280,3 +280,19 @@ def test_with_break_even_off_a_winner_that_comes_back_is_a_full_loss():
     closed = sd_mod.manage_paper(PaperSD(resting_sig()), 1, db, market, strategy_name='supply_demand_v2')
     assert t.stop_loss == 98.0
     assert closed and closed[0][1] == 'Stop Loss' and closed[0][2] < -19.0
+
+
+# ---------------- 9. signal log and duplicate check take a string candle time
+def test_signal_event_with_a_string_candle_time_is_logged_and_deduplicated(env):
+    import uuid as _uuid
+    sym = 'SIG%s/USDT' % _uuid.uuid4().hex[:6].upper()
+    uid = env.db.create_user('sig-%s@test.local' % _uuid.uuid4().hex[:8], 'password-x1', 'S')['user_id']
+    when = '2026-11-17 13:00:00'                       # str(pandas Timestamp), as run_paper passes it
+    assert env.db.has_signal_for_candle(uid, sym, 'supply_demand', 'SHORT', when) is False
+    res = env.db.log_signal_event({'user_id': uid, 'symbol': sym, 'side': 'SHORT', 'strategy': 'supply_demand',
+                                   'entry_price': 1.0, 'stop_loss': 1.1, 'take_profit': 0.8,
+                                   'source_candle_time': when})
+    assert res and res.get('id')
+    assert env.db.has_signal_for_candle(uid, sym, 'supply_demand', 'SHORT', when) is True
+    import pandas as pd
+    assert env.db.has_signal_for_candle(uid, sym, 'supply_demand', 'SHORT', pd.Timestamp(when)) is True

@@ -98,6 +98,10 @@ adaptive:
     min_leader_adx: 35
     require_leader_direction: true
     direction_lookback_bars: 168
+  # Target where no structure level sets one: 2.6R since 2026-11. The same
+  # replay (market filter on) beat 2.2R in both halves (+0.51R / +0.84R a
+  # trade vs +0.45R / +0.74R); 3.0R also beat it.
+  tp_r_multiple: 2.6
 supply_demand:
   cooldown_bars_after_exit: 3
   entry_at: mid
@@ -108,7 +112,10 @@ supply_demand:
   risk_percent: 2.0
   stop_buffer_atr: 1.0
   swing_len: 15
-  tp_atr_mult: 2.0
+  # 2.5 since 2026-11: a 12-month, 35-pair replay beat 2.0 in both the
+  # first 8 months (+0.28R vs +0.23R a trade) and the last 4 (+0.23R vs
+  # +0.21R); 3.0 was higher still, with a much deeper drawdown.
+  tp_atr_mult: 2.5
   trend_ema: 50
   trend_filter: true
   zone_height_atr: 1.0

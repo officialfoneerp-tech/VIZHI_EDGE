@@ -1643,14 +1643,29 @@ class DBHandler:
         finally:
             self.Session.remove()
 
+    @staticmethod
+    def _candle_dt(value):
+        """A candle time as a datetime, whatever form it arrives in (pandas
+        Timestamp, datetime, or the str() of either, as the paper path passes
+        it). MariaDB accepted the string; SQLite rejects it, so the signal log
+        and the duplicate-signal check both failed there."""
+        if value is None or value == '':
+            return None
+        if hasattr(value, 'to_pydatetime'):
+            return value.to_pydatetime()
+        if isinstance(value, datetime):
+            return value
+        try:
+            return datetime.fromisoformat(str(value).strip())
+        except ValueError:
+            return None
+
     def has_signal_for_candle(self, user_id: int, symbol: str, strategy: str, side: str, candle_time) -> bool:
         """Check if we already processed a signal for this precise hourly candle."""
         session = self.get_session()
         try:
             from database.models import SignalEvent
-            # If candle_time is a pandas Timestamp, convert it
-            if hasattr(candle_time, 'to_pydatetime'):
-                candle_time = candle_time.to_pydatetime()
+            candle_time = self._candle_dt(candle_time)
             exists = session.query(SignalEvent).filter_by(
                 user_id=user_id, symbol=symbol, strategy=strategy, 
                 side=side, source_candle_time=candle_time
@@ -1669,10 +1684,8 @@ class DBHandler:
         try:
             from database.models import SignalEvent
             
-            candle_time = data.get('source_candle_time')
-            if hasattr(candle_time, 'to_pydatetime'):
-                candle_time = candle_time.to_pydatetime()
-                
+            candle_time = self._candle_dt(data.get('source_candle_time'))
+
             evt = SignalEvent(
                 user_id=data['user_id'],
                 symbol=data['symbol'],
