@@ -116,6 +116,28 @@ else
     fail ".env not found - run deploy/install.sh first"
 fi
 
+echo "== This server (an earlier install, other web servers)"
+APP_DIR="$(pwd)"
+for unit in signaldeck-web tradingbot-watcher shadow-batch; do
+    if [ "$(systemctl is-active "$unit" 2>/dev/null)" = active ]; then
+        fail "old service $unit is running - switch the old install off: bash deploy/retire_old.sh"
+    fi
+done
+if [ "$(systemctl is-active tradingbot 2>/dev/null)" = active ]; then
+    wd="$(systemctl show -p WorkingDirectory --value tradingbot 2>/dev/null)"
+    if [ -n "$wd" ] && [ "$wd" != "$APP_DIR" ]; then
+        fail "an engine from $wd is running - two engines must never trade at once: bash deploy/retire_old.sh"
+    fi
+fi
+holder="$(ss -ltnp 2>/dev/null | awk '$4 ~ /:5000$/ {print $NF}' | head -1)"
+if [ -n "$holder" ] && [ "$(systemctl is-active vizhi-edge-web 2>/dev/null)" != active ]; then
+    fail "port 5000 is taken ($holder) - the dashboard needs it: bash deploy/retire_old.sh"
+fi
+if [ "$(systemctl is-active clp-nginx 2>/dev/null)" = active ]; then
+    fail "CloudPanel's web server (clp-nginx) is running and holds ports 80/443. If no other site on this server needs CloudPanel: sudo systemctl disable --now clp-nginx clp-php-fpm clp-agent"
+fi
+ok "no earlier install or other web server in the way"
+
 echo "== Keys and space"
 if [ -f .encryption.key ] || [ -f /etc/tradingbot/encryption.key ]; then
     ok "encryption key present - BACK IT UP with .env (users' API keys cannot be read without it)"

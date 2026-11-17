@@ -13,7 +13,7 @@
   Run by the "VIZHI EDGE DB backup pull" scheduled task; safe to run by hand.
 #>
 $ErrorActionPreference = 'Stop'
-$HostAlias = 'ubuntu@NEW_VPS_IP'
+$HostAlias = 'ubuntu@43.134.185.193'
 $Remote    = '/home/ubuntu/db-backups'
 $Dest      = 'D:\VIZHI EDGE\offsite-db-backups'
 $Keep      = 30

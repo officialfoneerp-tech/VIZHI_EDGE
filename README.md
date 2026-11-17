@@ -62,7 +62,22 @@ bash deploy/install.sh                      # preflight, services, nginx, start,
 | `deploy/set_server_ip.sh` | Puts the server's public IP in `config.yaml` and the API guide. |
 | `deploy/update.sh` | Later updates: pull, install, restart, health check. Prints the rollback commit. |
 | `deploy/health.sh` | Both services up and the dashboard answering. |
+| `deploy/retire_old.sh` | Switches off an earlier install on the same server (report first, `--apply` to act; deletes nothing). |
 | `deploy/enable_https.sh` | Let's Encrypt HTTPS for both hosts, then `SESSION_COOKIE_SECURE=1`. Run once DNS points here. |
+
+### On a server that ran the old bot (43.134.185.193)
+
+The old SignalDeck install may still be there. Before `install.sh`:
+
+```bash
+bash deploy/retire_old.sh            # report: what is still running from the old install
+bash deploy/retire_old.sh --apply    # stop and switch it off (deletes nothing)
+```
+
+It refuses while the old database still holds real-money positions or resting
+orders - close those first. `preflight.sh` (run by `install.sh`) stops the
+install if an old engine, the old dashboard on port 5000, or CloudPanel's
+web server is still running.
 
 ### Before the first deploy — checklist
 

@@ -359,7 +359,7 @@ def register():
 # Legal pages (public) and account recovery
 # ──────────────────────────────────────────────
 LEGAL_DOCS = {'terms': 'Terms of Service', 'privacy': 'Privacy Policy', 'risk': 'Risk Disclosure'}
-LEGAL_HOSTING_DEFAULT = {'provider': 'Amazon Web Services (AWS)', 'location': '', 'behind_cloudflare': False}
+LEGAL_HOSTING_DEFAULT = {'provider': 'Tencent Cloud', 'location': 'Singapore', 'behind_cloudflare': False}
 
 
 def _legal(doc):

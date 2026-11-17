@@ -97,12 +97,11 @@ def test_refund_policy_is_the_same_everywhere():
 
 def test_privacy_policy_describes_where_and_how_data_goes():
     terms = (ROOT / 'dashboard/templates/legal.html').read_text(encoding='utf-8')
-    assert 'Tencent' not in terms                                         # the old host
     assert '{{ hosting.provider }}' in terms and 'hosting.behind_cloudflare' in terms
     assert 'Gate.io' in terms
 
 
 def test_privacy_page_renders_the_configured_host(env):
     page = env.app.test_client().get('/privacy').get_data(as_text=True)
-    assert 'Amazon Web Services (AWS)' in page
+    assert 'Tencent Cloud' in page and 'Singapore' in page
     assert 'passes through Cloudflare' not in page                        # off unless configured
