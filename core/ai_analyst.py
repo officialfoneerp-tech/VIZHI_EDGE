@@ -36,7 +36,10 @@ def gather_system_context(db, limit_trades=50):
             lines = f.readlines()
             # filter for warnings and errors
             issues = [l.strip() for l in lines[-200:] if "ERROR" in l or "WARNING" in l]
-            context['recent_logs'] = "\n".join(issues[-20:]) if issues else "No recent errors in log."
+            # The Privacy Policy promises no email addresses or keys reach Google.
+            from core.notifier import scrub_for_ai
+            context['recent_logs'] = (scrub_for_ai("\n".join(issues[-20:])) if issues
+                                      else "No recent errors in log.")
     except Exception:
         context['recent_logs'] = "Log file not available."
 

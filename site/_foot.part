@@ -20,9 +20,9 @@
       </div>
       <div class="foot-col">
         <h4>Legal</h4>
-        <a href="__ROOT__legal/terms.html">Terms of Service</a>
-        <a href="__ROOT__legal/privacy.html">Privacy Policy</a>
-        <a href="__ROOT__legal/risk.html">Risk Disclosure</a>
+        <a href="https://app.vizhi.me/terms">Terms of Service</a>
+        <a href="https://app.vizhi.me/privacy">Privacy Policy</a>
+        <a href="https://app.vizhi.me/risk">Risk Disclosure</a>
         <a href="__ROOT__legal/refund.html">Refund Policy</a>
       </div>
     </div>

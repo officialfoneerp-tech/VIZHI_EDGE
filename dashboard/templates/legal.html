@@ -35,7 +35,7 @@
         <p>These terms apply to your use of {{ branding.site_name }} (“the service”), operated by KEETECH, Amman Kovil Road, Kurumanveli-12, Kaluwanchikudy, Batticaloa, Sri Lanka (“we”, “us”). By creating an account you agree to them. If you do not agree, do not use the service.</p>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">1. What the service does</h2>
-        <p>The service is software that runs automated trading strategies. In <b class="text-on-surface">paper mode</b> it simulates trades without placing any order. In <b class="text-on-surface">live mode</b> it uses API keys that you provide to place, manage and cancel orders on <b class="text-on-surface">your own</b> Binance USDⓈ-M futures account: it sets leverage and isolated margin per pair, places limit entry orders, and places stop-loss and take-profit orders on the exchange.</p>
+        <p>The service is software that runs automated trading strategies. In <b class="text-on-surface">paper mode</b> it simulates trades without placing any order. In <b class="text-on-surface">live mode</b> it uses API keys that you provide to place, manage and cancel orders on <b class="text-on-surface">your own</b> Binance or Gate.io USDT-margined futures account: it sets leverage and isolated margin per pair, places limit entry orders, and places stop-loss and take-profit orders on the exchange.</p>
         <p>It is a tool, not a broker, adviser or fund. We never hold your money. Nothing in the service is investment, financial, legal or tax advice, and no result — past, simulated or backtested — is a promise of future results.</p>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">2. Who may use it</h2>
@@ -46,7 +46,7 @@
         <ul class="list-disc pl-4 space-y-1">
           <li>Keep your password private. You are responsible for activity on your account.</li>
           <li>The API key you connect must allow futures trading. <b class="text-on-surface">Do not enable withdrawals on that key</b> — the service never needs them.</li>
-          <li>You can stop your bot, close your positions from the dashboard, or disconnect your key at any time. You can also revoke the key on Binance directly.</li>
+          <li>You can stop your bot, close your positions from the dashboard, or disconnect your key at any time. You can also revoke the key on your exchange directly.</li>
           <li>You remain responsible for your exchange account, its settings, its funds and any tax on your trading.</li>
         </ul>
 
@@ -55,7 +55,7 @@
           <li>Strategies decide automatically when to enter and exit. You choose the strategy, the mode and your own risk limits; you do not approve individual trades.</li>
           <li>Safety rules may stop the bot from opening new trades, for example when your margin limit is reached or a safety check fails. If a protective stop cannot be placed for an open position, the bot may close that position immediately at market price.</li>
           <li>The platform operator can pause new trading for all accounts at any time. Open positions are still managed while trading is paused.</li>
-          <li>Orders depend on Binance being available and accepting them. They can fill at worse prices than intended, partially, or not at all.</li>
+          <li>Orders depend on your exchange being available and accepting them. They can fill at worse prices than intended, partially, or not at all.</li>
         </ul>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">5. Subscription</h2>
@@ -69,7 +69,7 @@
         <p>Trading futures can lose money quickly. To the fullest extent the law allows, we are not liable for trading losses, missed trades, or losses caused by market conditions, exchange outages or errors, network problems, or the service being unavailable or acting on the strategy you selected. Read the <a class="text-secondary hover:underline" href="{{ url_for('legal_risk') }}">Risk Disclosure</a>.</p>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">8. Suspension and closing your account</h2>
-        <p>We may suspend an account that breaks these terms, abuses the service or puts other users at risk; a suspended account's bot stops. You can ask us to close your account at any time by emailing <a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> from your account address. Stop your bot and close any positions you want closed first — positions on Binance are yours and stay there.</p>
+        <p>We may suspend an account that breaks these terms, abuses the service or puts other users at risk; a suspended account's bot stops. You can ask us to close your account at any time by emailing <a class="text-secondary hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> from your account address. Stop your bot and close any positions you want closed first — positions on your exchange are yours and stay there.</p>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">9. Governing law</h2>
         <p>These terms are governed by the laws of Sri Lanka. The courts of Batticaloa, Sri Lanka have jurisdiction over any dispute arising from them or from your use of the service.</p>
@@ -83,8 +83,8 @@
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">1. What we store</h2>
         <ul class="list-disc pl-4 space-y-1">
           <li><b class="text-on-surface">Account:</b> your email address, the name you give, and your password stored only as a one-way hash.</li>
-          <li><b class="text-on-surface">Exchange keys:</b> the Binance API key and secret you connect, stored encrypted. They are decrypted only to talk to Binance for your account.</li>
-          <li><b class="text-on-surface">Trading data:</b> your settings and risk limits, the signals the bot evaluated for you, your trades and orders (paper and live), and account balances read from Binance.</li>
+          <li><b class="text-on-surface">Exchange keys:</b> the Binance or Gate.io API key and secret you connect, stored encrypted. They are decrypted only to talk to that exchange for your account.</li>
+          <li><b class="text-on-surface">Trading data:</b> your settings and risk limits, the signals the bot evaluated for you, your trades and orders (paper and live), and account balances read from your exchange.</li>
           <li><b class="text-on-surface">Subscription:</b> plan, dates, amount and redeemed codes.</li>
           <li><b class="text-on-surface">Telegram (only if you link it):</b> your Telegram chat ID and username.</li>
           <li><b class="text-on-surface">Security records:</b> an audit log of account actions (for example sign-in, registration, accepting these documents, settings and key changes) with the IP address used, and short-lived counts of failed sign-ins and reset requests.</li>
@@ -95,17 +95,17 @@
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">3. Who else receives data</h2>
         <ul class="list-disc pl-4 space-y-1">
-          <li><b class="text-on-surface">Binance</b> — in live mode, requests made with your API key (balances, positions, orders). Binance's own privacy policy applies to your Binance account.</li>
+          <li><b class="text-on-surface">Your exchange (Binance or Gate.io)</b> — requests made with your API key (balances, positions, orders), and market prices for every account. That exchange's own privacy policy applies to your account there.</li>
           <li><b class="text-on-surface">Telegram</b> — if you link Telegram, trade alerts and password-reset links are sent to your chat through Telegram.</li>
-          <li><b class="text-on-surface">Google (AI Analyst)</b> — the operator can run an AI analysis of platform performance. When it runs, the service sends Google's Gemini API: the most recent trades on the platform (up to 50, across accounts — trade number, strategy, pair, side, entry and exit price, profit or loss, and exit reason); up to 20 recent warning and error lines from the trading engine's log, which can include internal account numbers, trading pairs and order details; and whether platform trading is running or paused. It does not send names, email addresses, passwords or API keys. The analysis is run by the operator, not automatically for each user. It uses Gemini's free tier, under which Google may use the data sent to improve its products.</li>
-          <li><b class="text-on-surface">Tencent Cloud</b> — the service's servers and database are hosted by Tencent Cloud in Singapore, so your data is stored and processed there.</li>
-          <li><b class="text-on-surface">Cloudflare</b> — all traffic to this site passes through Cloudflare, which handles it to deliver and protect the site and may set its own security cookies.</li>
+          <li><b class="text-on-surface">Google (AI Analyst)</b> — the operator can run an AI analysis of platform performance. When it runs, the service sends Google's Gemini API: the most recent trades on the platform (up to 50, across accounts — trade number, strategy, pair, side, entry and exit price, profit or loss, and exit reason); up to 20 recent warning and error lines from the trading engine's log, which can include internal account numbers, trading pairs and order details; and whether platform trading is running or paused. It does not send names, email addresses, passwords or API keys. The analysis is run by the operator, not automatically for each user. Separately, while the operator has Gemini connected, an error in the trading engine is sent to it automatically to diagnose the fault: the error message and the program trace, which can include internal account numbers, trading pairs and order details; email addresses and anything resembling a key or signature are removed first. It uses Gemini's free tier, under which Google may use the data sent to improve its products.</li>
+          <li><b class="text-on-surface">{{ hosting.provider }}</b> — the service's servers and database are hosted by {{ hosting.provider }}{% if hosting.location %} in {{ hosting.location }}, so your data is stored and processed there{% endif %}.</li>
+          {% if hosting.behind_cloudflare %}<li><b class="text-on-surface">Cloudflare</b> — all traffic to this site passes through Cloudflare, which handles it to deliver and protect the site and may set its own security cookies.</li>{% endif %}
           <li><b class="text-on-surface">Google Fonts and cdnjs</b> — your browser downloads fonts and a chart library from these services, which see your IP address.</li>
           <li><b class="text-on-surface">TradingView</b> — only if you open the reference chart on the dashboard; your browser then loads TradingView's widget.</li>
         </ul>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">4. Cookies</h2>
-        <p>We set one cookie: your sign-in session (secure, HTTP-only). We use no advertising or analytics cookies. Cloudflare may set its own security cookies.</p>
+        <p>We set one cookie: your sign-in session (secure, HTTP-only). We use no advertising or analytics cookies.{% if hosting.behind_cloudflare %} Cloudflare may set its own security cookies.{% endif %}</p>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">5. How long we keep it</h2>
         <p>Account, trading and subscription records are kept while your account exists, so your history and reports stay available. If you close your account or ask us to delete it, we delete or anonymise your personal data — including your trade history and security records — within 30 days, except records we must keep to meet legal obligations or resolve disputes. Server logs are kept for up to 30 days, and backups are deleted within 30 days. Password-reset links expire after 15 minutes.</p>
@@ -138,7 +138,7 @@
         </ul>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Technology and exchange risk</h2>
-        <p>Binance outages, API errors, rate limits, changed exchange rules, network problems or faults in this software can delay, prevent or duplicate orders, or leave positions open longer than intended. Check your Binance account directly — it is the record of what you actually hold.</p>
+        <p>Exchange outages, API errors, rate limits, changed exchange rules, network problems or faults in this software can delay, prevent or duplicate orders, or leave positions open longer than intended. Check your exchange account directly — it is the record of what you actually hold.</p>
 
         <h2 class="font-display text-headline-sm text-on-surface font-semibold mt-6">Funding, fees and other costs</h2>
         <p>Trading fees and funding payments reduce results, and funding can be charged while a position is open.</p>

@@ -201,5 +201,12 @@ use_testnet: false
 # refuses real Gate orders until the exchange is named here. Binance is not
 # opt-in (it stays enabled either way) and MEXC has no execution adapter, so
 # naming gateio alone is the whole change. Enabled 20261003-081655 UTC.
+# What the Privacy Policy says about where the service runs. `location` is
+# written by deploy/install.sh from the server's own metadata (AWS region);
+# set behind_cloudflare: true only if Cloudflare's proxy is in front.
+hosting:
+  provider: Amazon Web Services (AWS)
+  location: ""
+  behind_cloudflare: false
 live_enabled_exchanges:
   - gateio

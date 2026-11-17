@@ -61,6 +61,31 @@ def split_message(text, limit=TELEGRAM_MAX_CHARS):
     return [p for p in parts if p.strip()]
 
 
+_SCRUB = None
+
+
+def scrub_for_ai(text):
+    """Remove what must never leave for an outside AI service: email
+    addresses, request signatures, API keys and secrets, bearer tokens and
+    long hex/base64 runs that could be one. The Privacy Policy promises this.
+    """
+    import re
+    global _SCRUB
+    if _SCRUB is None:
+        _SCRUB = [
+            (re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+'), '<email>'),
+            (re.compile(r'(?i)(signature|sign|apikey|api_key|api-key|secret|token|passphrase|password|key)'
+                        r'(["\']?\s*[:=]\s*["\']?)[^\s&"\',}]+'), r'\1\2<redacted>'),
+            (re.compile(r'(?i)bearer\s+[\w.~+/=-]+'), 'Bearer <redacted>'),
+            (re.compile(r'\b[A-Fa-f0-9]{32,}\b'), '<hex>'),
+            (re.compile(r'\b[A-Za-z0-9+/_-]{40,}={0,2}'), '<redacted>'),
+        ]
+    out = str(text or '')
+    for pat, rep in _SCRUB:
+        out = pat.sub(rep, out)
+    return out
+
+
 class TelegramNotifier:
     def __init__(self, config=None, exchange=None):
         self.token = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -301,7 +326,9 @@ class TelegramNotifier:
                             from google import genai
                             from google.genai import types
                             client = genai.Client(api_key=api_key)
-                            prompt = f"You are an expert AI debugger for the VIZHI EDGE trading bot. The bot just crashed or caught a critical error in its live loop. Analyze the error and provide a 1-3 sentence summary of the root cause, and 1-2 bullet points on how to fix it. Keep it extremely brief for a Telegram alert.\n\nError Message: {exception_msg}\n\nTraceback:\n{traceback_str}"
+                            exception_msg_ai = scrub_for_ai(exception_msg)
+                            traceback_ai = scrub_for_ai(traceback_str)
+                            prompt = f"You are an expert AI debugger for the VIZHI EDGE trading bot. The bot just crashed or caught a critical error in its live loop. Analyze the error and provide a 1-3 sentence summary of the root cause, and 1-2 bullet points on how to fix it. Keep it extremely brief for a Telegram alert.\n\nError Message: {exception_msg_ai}\n\nTraceback:\n{traceback_ai}"
                             from core import ai_analyst
                             model_name = ai_analyst.get_gemini_model(db, 'gemini-2.5-flash')
                             res_text = ai_analyst.call_gemini_with_retry(client, model_name, prompt)

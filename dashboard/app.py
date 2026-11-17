@@ -359,10 +359,16 @@ def register():
 # Legal pages (public) and account recovery
 # ──────────────────────────────────────────────
 LEGAL_DOCS = {'terms': 'Terms of Service', 'privacy': 'Privacy Policy', 'risk': 'Risk Disclosure'}
+LEGAL_HOSTING_DEFAULT = {'provider': 'Amazon Web Services (AWS)', 'location': '', 'behind_cloudflare': False}
 
 
 def _legal(doc):
+    # Where the service runs is a fact about THIS server: config.yaml `hosting`,
+    # with the location written at install from the server's own metadata.
+    host = dict(LEGAL_HOSTING_DEFAULT)
+    host.update({k: v for k, v in ((_cached_config().get('hosting') or {}).items()) if v not in (None, '')})
     return render_template('legal.html', doc=doc, docs=LEGAL_DOCS, title=LEGAL_DOCS[doc],
+                           hosting=host,
                            branding=get_branding(), legal_version=LEGAL_VERSION,
                            support_email=SUPPORT_EMAIL)
 

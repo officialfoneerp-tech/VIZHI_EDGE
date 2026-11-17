@@ -65,6 +65,9 @@ r = c.get('risk') or {}
 ok('risk: %s%% per trade, max %s open, daily loss limit %s%%, leverage %sx, margin %s' % (
     r.get('risk_per_trade_percent'), r.get('max_open_trades'), r.get('daily_loss_limit_percent'),
     (r.get('leverage') or {}).get('default'), r.get('margin_mode')))
+h = c.get('hosting') or {}
+(ok('Privacy Policy hosting: %s, %s' % (h.get('provider'), h.get('location'))) if h.get('location')
+ else warn('hosting.location is empty - the Privacy Policy will not say where data is stored'))
 mf = ((c.get('adaptive') or {}).get('market_filter') or {})
 ok('Adaptive market filter: %s (leader %s, ADX >= %s)' % (
     'on' if mf.get('enabled', True) else 'OFF', mf.get('leader', 'BTC/USDT'), mf.get('min_leader_adx', 35)))

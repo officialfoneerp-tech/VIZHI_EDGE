@@ -100,6 +100,40 @@ if [ -z "$(env_value DASHBOARD_PASSWORD)" ]; then
     echo "  (also saved in .env as DASHBOARD_PASSWORD)"
 fi
 
+say "Hosting facts for the Privacy Policy"
+# Where the data lives is read from the server itself (AWS instance metadata),
+# never guessed. Only filled when config.yaml leaves it empty.
+if grep -qE '^  location: ""' config.yaml; then
+    tok="$(curl -fsS -m 3 -X PUT http://169.254.169.254/latest/api/token \
+           -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' 2>/dev/null || true)"
+    region="$(curl -fsS -m 3 -H "X-aws-ec2-metadata-token: $tok" \
+              http://169.254.169.254/latest/meta-data/placement/region 2>/dev/null || true)"
+    case "$region" in
+        ap-southeast-1) loc="Singapore" ;;          ap-southeast-2) loc="Australia (Sydney)" ;;
+        ap-southeast-3) loc="Indonesia (Jakarta)" ;; ap-southeast-5) loc="Malaysia" ;;
+        ap-northeast-1) loc="Japan (Tokyo)" ;;      ap-northeast-2) loc="South Korea (Seoul)" ;;
+        ap-northeast-3) loc="Japan (Osaka)" ;;      ap-east-1) loc="Hong Kong" ;;
+        ap-south-1) loc="India (Mumbai)" ;;         ap-south-2) loc="India (Hyderabad)" ;;
+        me-central-1) loc="United Arab Emirates" ;; me-south-1) loc="Bahrain" ;;
+        eu-central-1) loc="Germany (Frankfurt)" ;;  eu-central-2) loc="Switzerland (Zurich)" ;;
+        eu-west-1) loc="Ireland" ;;                 eu-west-2) loc="United Kingdom (London)" ;;
+        eu-west-3) loc="France (Paris)" ;;          eu-north-1) loc="Sweden (Stockholm)" ;;
+        eu-south-1) loc="Italy (Milan)" ;;          eu-south-2) loc="Spain" ;;
+        ca-central-1) loc="Canada" ;;               sa-east-1) loc="Brazil (Sao Paulo)" ;;
+        us-*) loc="United States" ;;                af-south-1) loc="South Africa (Cape Town)" ;;
+        *) loc="" ;;
+    esac
+    if [ -n "$loc" ]; then
+        sed -i "s|^  location: \"\"|  location: \"$loc\"|" config.yaml
+        echo "Privacy Policy hosting location: $loc (AWS region $region)"
+    else
+        echo "WARN: AWS region not readable${region:+ ($region)} - set hosting.location in config.yaml by hand"
+    fi
+    case "$region" in
+        us-*) echo "WARN: AWS region $region is in the United States - Binance refuses US servers." ;;
+    esac
+fi
+
 say "Preflight"
 # Read-only checks: exchange reachable from here, config, .env, database.
 # Any FAIL stops the install before a service is started.
