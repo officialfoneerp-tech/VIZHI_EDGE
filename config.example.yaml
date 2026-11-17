@@ -1,5 +1,6 @@
 # Example config - the same as config.yaml except dry_run: true (no real orders).
-# Contains NO secrets: those live in .env (see .env.example).
+# Contains NO secrets: those live in .env (see .env.example) - DATABASE_URL,
+# DASHBOARD_PASSWORD, TELEGRAM_BOT_TOKEN; users' exchange keys are stored encrypted.
 api_guide_url: https://vizhi.me/api-guide.html
 dry_run: true
 exchange: binance
