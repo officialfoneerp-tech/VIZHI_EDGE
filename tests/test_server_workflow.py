@@ -68,12 +68,12 @@ def test_install_spots_another_default_server_only_on_port_80():
 
 
 def test_install_reads_nginx_folders_with_sudo():
-    """On the live server the login user could not see into /etc/nginx/conf.d,
-    so a plain [ -f ] missed the old file and a plain grep missed sites."""
+    """On the live server /etc/nginx is closed (drwx------): a plain [ -f ] or
+    grep by the login user sees nothing there."""
     src = (ROOT / 'deploy/install.sh').read_text()
-    nginx_part = src[src.index('NGX_NEW="$(mktemp)"'):src.index('if ! sudo nginx -t')]
-    assert not re.search(r'\[ -f /etc/nginx|\[ -f "\$CF_', nginx_part)
-    assert 'sudo test -f "$CF_OLD"' in nginx_part and 'sudo sh -c "grep -lE' in nginx_part
+    part = src[src.index('# nginx. /etc/nginx may be closed'):src.index('sudo systemctl daemon-reload')]
+    assert not re.search(r'\[ -[fe] [^]]*nginx|\[ -[fe] "\$(NGX|CF)', part)
+    assert 'sudo test -e "$f"' in part and 'sudo sh -c "grep -lE' in part
 
 
 def test_dropping_our_catch_all_keeps_both_vizhi_hosts():
@@ -119,11 +119,10 @@ def test_our_full_config_passes_on_a_server_with_no_other_site(tmp_path):
     assert ok.returncode == 0, ok.stderr
 
 
-def test_a_failed_nginx_test_puts_the_old_config_back_before_stopping():
+def test_nginx_is_checked_before_it_is_reloaded():
     src = (ROOT / 'deploy/install.sh').read_text()
-    block = src[src.index('if ! sudo nginx -t; then'):src.index('sudo systemctl daemon-reload')]
-    assert 'exit 1' in block and 'sites-enabled/vizhi-edge' in block and '"$CF_HAD" = 1' in block
-    assert src.index('if ! sudo nginx -t') < src.index('sudo systemctl reload nginx')
+    assert src.index('sudo nginx -t || ngx_give_up') < src.index('sudo systemctl reload nginx')
+    assert src.index('grep -qF "server_name $APP_HOST;"') < src.index('sudo systemctl reload nginx')
 
 
 def test_retire_never_removes_a_site_just_for_being_the_default():
@@ -135,7 +134,10 @@ def test_cloudflare_ip_rules_reach_only_our_dashboard(tmp_path):
     """In conf.d they applied to every site on the server (foneerp too)."""
     src = (ROOT / 'deploy/install.sh').read_text()
     assert 'CF_CONF=/etc/nginx/snippets/vizhi-cloudflare-ip.conf' in src
-    assert 'conf.d/vizhi-cloudflare-ip.conf' not in src.replace('CF_OLD=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf', '')
+    # the old global copy is only ever removed (or put back on a failure)
+    for line in src.splitlines():
+        if 'conf.d/vizhi-cloudflare-ip.conf' in line:
+            assert 'tee' not in line and '>' not in line, line
     conf = _ours(False)
     app = conf[conf.index('server_name app.vizhi.me;'):]
     app = app[:app.index('\n}')]
@@ -148,3 +150,53 @@ def test_cloudflare_ip_rules_reach_only_our_dashboard(tmp_path):
     body = _ours(False).replace('/etc/nginx/snippets/vizhi-cloudflare-ip*.conf', str(snip))
     ok = _nginx_t(tmp_path, {'vizhi-edge': body})
     assert ok.returncode == 0, ok.stderr
+
+
+
+# The whole nginx section of install.sh, run for real against a throwaway
+# nginx tree for each kind of server it can meet.
+def _sim(tmp_path, scenario):
+    import shutil
+    import pytest
+    if not shutil.which('nginx'):
+        pytest.skip('nginx not installed')
+    r = subprocess.run(['bash', str(ROOT / 'tests/nginx_sim.sh'), str(ROOT), str(tmp_path / 'w'), scenario],
+                       capture_output=True, text=True, timeout=60)
+    return r.stdout + r.stderr
+
+
+def _section(out, title):
+    return out.split(f'--- {title}:')[1].split('---')[0]
+
+
+def test_sim_live_server_loads_our_site_and_keeps_the_other_default(tmp_path):
+    out = _sim(tmp_path, 'live')
+    assert 'SECTION OK' in out and 'exit 0' in out
+    assert 'zz-unknown-host.conf is already the default server - kept; ours left out' in out
+    files = _section(out, 'files now')
+    assert './sites-enabled/vizhi-edge.conf' in files and './sites-enabled/zz-unknown-host.conf' in files
+    assert './sites-enabled/vizhi-edge\n' not in files and 'conf.d' not in files   # old names gone
+    loaded = _section(out, 'loaded server_names')
+    for name in ('app.vizhi.me', 'vizhi.me', 'foneerp.com', '_'):
+        assert f'1 server_name {name};' in loaded, name
+
+
+def test_sim_stock_server_gets_our_catch_all(tmp_path):
+    out = _sim(tmp_path, 'stock')
+    assert 'SECTION OK' in out and 'left out' not in out
+    assert './sites-enabled/default' not in _section(out, 'files now')
+    assert '1 server_name app.vizhi.me;' in _section(out, 'loaded server_names')
+
+
+def test_sim_rejected_config_puts_every_file_back(tmp_path):
+    out = _sim(tmp_path, 'broken')
+    assert 'FAIL: nginx rejected the new config' in out and 'exit 1' in out
+    files = _section(out, 'files now')
+    assert './sites-enabled/vizhi-edge\n' in files and './conf.d/vizhi-cloudflare-ip.conf' in files
+    assert 'vizhi-edge.conf' not in files and 'snippets' not in files
+
+
+def test_sim_config_nginx_never_reads_is_a_failure(tmp_path):
+    out = _sim(tmp_path, 'noload')
+    assert 'FAIL: nginx does not load' in out and 'exit 1' in out
+    assert 'vizhi-edge.conf' not in _section(out, 'files now')

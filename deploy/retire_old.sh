@@ -102,7 +102,7 @@ say "== nginx sites that would clash with the new one"
 if [ -d "$NGINX_DIR/sites-enabled" ]; then
     for f in "$NGINX_DIR"/sites-enabled/*; do
         [ -e "$f" ] || continue
-        [ "$(basename "$f")" = vizhi-edge ] && continue
+        case "$(basename "$f")" in vizhi-edge|vizhi-edge.conf) continue ;; esac
         if grep -qE "blackmonster|signaldeck|127\.0\.0\.1:5000" "$f" 2>/dev/null; then
             found=1
             say "  $(basename "$f"): $(grep -oE 'server_name[^;]*' "$f" | head -1)"

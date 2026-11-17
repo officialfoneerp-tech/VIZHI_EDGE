@@ -155,39 +155,53 @@ for unit in tradingbot vizhi-edge-web; do
 done
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" deploy/logrotate \
     | sudo tee /etc/logrotate.d/vizhi-edge >/dev/null
+# nginx. /etc/nginx may be closed to this user (it is on the live server),
+# so every look inside goes through sudo. The site file ends in .conf: some
+# servers load only sites-enabled/*.conf, and a file without it is ignored.
+NGX_SITE=/etc/nginx/sites-available/vizhi-edge.conf
+NGX_LINK=/etc/nginx/sites-enabled/vizhi-edge.conf
+CF_CONF=/etc/nginx/snippets/vizhi-cloudflare-ip.conf
+# Everything of ours nginx may hold (with names earlier installs used), and
+# the stock default site we remove: saved first, put back if nginx says no.
+NGX_OURS="$NGX_SITE $NGX_LINK $CF_CONF /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-edge
+          /etc/nginx/conf.d/vizhi-cloudflare-ip.conf /etc/nginx/sites-enabled/default"
+NGX_SNAP=""
+ngx_have="$(for f in $NGX_OURS; do if sudo test -e "$f" -o -L "$f"; then echo "$f"; fi; done)"
+if [ -n "$ngx_have" ]; then NGX_SNAP="$(mktemp)"; sudo tar -cPf "$NGX_SNAP" $ngx_have; fi
+ngx_restore() {
+    sudo rm -f $NGX_OURS
+    if [ -n "$NGX_SNAP" ]; then sudo tar -xPf "$NGX_SNAP"; fi
+}
+ngx_give_up() {
+    # Never leave nginx unable to reload: other sites on this server depend on it.
+    echo "FAIL: $1 - putting nginx back as it was."
+    ngx_restore
+    sudo nginx -t && echo "nginx config is valid again; nothing was reloaded."
+    exit 1
+}
+# Old names and the old global Cloudflare file (it changed every site's visitor IP).
+sudo rm -f /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-edge \
+           /etc/nginx/conf.d/vizhi-cloudflare-ip.conf
+# The stock site is a default server that would clash with ours.
+sudo rm -f /etc/nginx/sites-enabled/default
+
 NGX_NEW="$(mktemp)"
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" deploy/nginx.conf > "$NGX_NEW"
 # Other sites on this server stay as they are. If one of them is already the
 # default server for port 80, ours is left out: two would stop nginx.
-# nginx's folders may not be readable by this user: look with sudo.
 other_default="$(sudo sh -c "grep -lE 'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server' \
-    /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf 2>/dev/null" | grep -v '/vizhi-edge$' || true)"
+    /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf 2>/dev/null" | grep -vE '/vizhi-edge(\.conf)?$' || true)"
 if [ -n "$other_default" ]; then
     sed -i '/^# BEGIN catch-all/,/^# END catch-all/d' "$NGX_NEW"
     echo "nginx: $(echo $other_default) is already the default server - kept; ours left out"
 fi
-NGX_PREV=""
-sudo test -f /etc/nginx/sites-available/vizhi-edge && NGX_PREV="$(mktemp)" && sudo cp /etc/nginx/sites-available/vizhi-edge "$NGX_PREV"
-sudo install -m 644 "$NGX_NEW" /etc/nginx/sites-available/vizhi-edge
+sudo install -m 644 "$NGX_NEW" "$NGX_SITE"
 rm -f "$NGX_NEW"
-sudo ln -sf /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-edge
-# Our config has the default server; the stock one would clash with it.
-sudo rm -f /etc/nginx/sites-enabled/default
+sudo ln -sf "$NGX_SITE" "$NGX_LINK"
 # Cloudflare's published ranges: the only sources allowed to name the visitor
 # IP (CF-Connecting-IP). Without them nginx uses the connection's own address,
-# which nobody can forge.
-# Written as a snippet that only our dashboard block includes: in conf.d it
-# would change the visitor IP of every other site on this server too.
+# which nobody can forge. A snippet only our dashboard block includes.
 sudo mkdir -p /etc/nginx/snippets
-CF_CONF=/etc/nginx/snippets/vizhi-cloudflare-ip.conf
-CF_HAD=0; sudo test -f "$CF_CONF" && CF_HAD=1
-# An earlier install put it in conf.d; set aside so it can come back on a failure.
-CF_OLD=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
-CF_OLD_BAK=""
-if sudo test -f "$CF_OLD"; then
-    CF_OLD_BAK="$(mktemp)"; sudo cp "$CF_OLD" "$CF_OLD_BAK"; sudo rm -f "$CF_OLD"
-    echo "Removed the global copy $CF_OLD (now a snippet for our dashboard only)"
-fi
 if v4="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v4)" \
    && v6="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v6)" \
    && [ -n "$v4" ] && [ -n "$v6" ]; then
@@ -203,19 +217,14 @@ else
 fi
 # nginx (www-data) must be able to read the static site
 chmod o+x "$HOME" "$APP_DIR" 2>/dev/null || true
-if ! sudo nginx -t; then
-    # Never leave nginx unable to reload: the other sites on this server
-    # depend on it. Our files go back to how they were, then we stop.
-    echo "FAIL: nginx rejected the new config - putting nginx back as it was."
-    if [ -n "$NGX_PREV" ]; then sudo install -m 644 "$NGX_PREV" /etc/nginx/sites-available/vizhi-edge
-    else sudo rm -f /etc/nginx/sites-enabled/vizhi-edge /etc/nginx/sites-available/vizhi-edge; fi
-    [ "$CF_HAD" = 1 ] || sudo rm -f "$CF_CONF"
-    [ -n "$CF_OLD_BAK" ] && sudo install -m 644 "$CF_OLD_BAK" "$CF_OLD"
-    sudo nginx -t && echo "nginx config is valid again; nothing was reloaded."
-    exit 1
-fi
-[ -n "$NGX_PREV" ] && rm -f "$NGX_PREV"
-[ -n "$CF_OLD_BAK" ] && rm -f "$CF_OLD_BAK"
+sudo nginx -t || ngx_give_up "nginx rejected the new config"
+# A config nginx accepts but never reads (not matched by its include line)
+# would leave the site dark while every check passes.
+# (Read whole first: under pipefail, grep -q closing the pipe early would fail it.)
+ngx_dump="$(sudo nginx -T 2>/dev/null || true)"
+grep -qF "server_name $APP_HOST;" <<<"$ngx_dump" \
+    || ngx_give_up "nginx does not load $NGX_LINK (see the include lines in /etc/nginx/nginx.conf)"
+[ -z "$NGX_SNAP" ] || rm -f "$NGX_SNAP"
 sudo systemctl daemon-reload
 sudo systemctl enable --now mariadb nginx
 sudo systemctl reload nginx
