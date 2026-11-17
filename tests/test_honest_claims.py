@@ -89,5 +89,7 @@ def test_refund_policy_is_the_same_everywhere():
     terms = (ROOT / 'dashboard/templates/legal.html').read_text(encoding='utf-8')
     assert 'Payments are not refundable' in page and 'Payments are not refundable' in built
     assert 'Payments are not refundable' in terms
-    for promise in ('Within 7 days of your first payment', 'We refund it in full', 'refund that month'):
+    # the single exception the owner agreed, stated on both
+    assert 'charged twice for the same period' in page and 'taken twice for the same period' in terms
+    for promise in ('Within 7 days of your first payment', 'refund that month', 'Extended outage'):
         assert promise not in page and promise not in built, promise
