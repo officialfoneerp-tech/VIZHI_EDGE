@@ -185,6 +185,7 @@ CF_OLD=/etc/nginx/conf.d/vizhi-cloudflare-ip.conf
 CF_OLD_BAK=""
 if [ -f "$CF_OLD" ]; then
     CF_OLD_BAK="$(mktemp)"; sudo cp "$CF_OLD" "$CF_OLD_BAK"; sudo rm -f "$CF_OLD"
+    echo "Removed the global copy $CF_OLD (now a snippet for our dashboard only)"
 fi
 if v4="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v4)" \
    && v6="$(curl -fsS --max-time 15 https://www.cloudflare.com/ips-v6)" \

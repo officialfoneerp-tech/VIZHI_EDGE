@@ -103,6 +103,8 @@ for f in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf; do
     flag=""; grep -q default_server "$f" 2>/dev/null && flag=" [default_server]"
     echo "  $f: ${names:--}$flag"
 done
+echo "== Vizhi nginx files"; ls -l --time-style=+%F_%T /etc/nginx/conf.d/vizhi-* /etc/nginx/snippets/vizhi-* /etc/nginx/sites-enabled/vizhi-* 2>/dev/null | awk '{print "  " $6 " " $7 " " $8 " " $9 " " $10}'
+grep -rln "vizhi-cloudflare-ip" /etc/nginx 2>/dev/null | sed 's/^/  referenced in /'
 echo "== Docker containers"; docker ps -a --format '  {{.Names}} | {{.Image}} | {{.Status}} | {{.Ports}}' 2>/dev/null | head -20 || true
 echo "== Certificates"; ls /etc/letsencrypt/live 2>/dev/null | grep -v README | sed 's/^/  /' || true
 echo "== DNS"
