@@ -177,11 +177,6 @@ harden)
     # Nothing is deleted; the runner can be started again.
     cat <<'SH' | remote_root
 set -e
-echo "== gitlab-runner (left by an earlier project)"
-if systemctl cat gitlab-runner >/dev/null 2>&1; then
-    systemctl disable --now gitlab-runner >/dev/null 2>&1 || true
-fi
-echo "  $(systemctl is-active gitlab-runner 2>/dev/null | head -1), $(systemctl is-enabled gitlab-runner 2>/dev/null | head -1)"
 echo "== firewall"
 if ufw status | grep -q '^8433:8443/tcp'; then
     ufw --force delete allow 8433:8443/tcp >/dev/null && echo "  8433-8443 closed"
@@ -197,6 +192,15 @@ apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-conf
 after="$(apt list --upgradable 2>/dev/null | grep -c upgradable || true)"
 echo "  $before upgradable before, $after after (held back ones need a full upgrade)"
 echo "  reboot required: $([ -f /var/run/reboot-required ] && echo YES || echo no)"
+# After the upgrade, not before: upgrading the gitlab-runner package enables
+# its service again (it did on 2026-11-18). Held, so later upgrades - the
+# daily automatic ones too - cannot switch it back on.
+echo "== gitlab-runner (left by an earlier project)"
+if systemctl cat gitlab-runner >/dev/null 2>&1; then
+    systemctl disable --now gitlab-runner >/dev/null 2>&1 || true
+    dpkg -s gitlab-runner >/dev/null 2>&1 && apt-mark hold gitlab-runner >/dev/null && echo "  package held"
+fi
+echo "  $(systemctl is-active gitlab-runner 2>/dev/null | head -1), $(systemctl is-enabled gitlab-runner 2>/dev/null | head -1)"
 SH
     rc=$?
     printf 'cd %q && bash deploy/health.sh\n' "$APP_DIR" | remote_app 2>&1 | scrub
