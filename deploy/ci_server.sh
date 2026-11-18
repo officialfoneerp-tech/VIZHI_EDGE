@@ -354,8 +354,11 @@ SH
 admin-strategy)
     case "${STRATEGY:-}" in supply_demand|supply_demand_v2|adaptive) ;;
         *) echo "::error::unknown strategy '${STRATEGY:-}'"; exit 2 ;; esac
-    close=""; [ "${CLOSE_PAPER:-false}" = true ] && close="--close-paper-first"
-    printf 'cd %q && venv/bin/python -B tools/admin_strategy.py %q %s\n' "$APP_DIR" "$STRATEGY" "$close" | remote_app 2>&1 | scrub
+    extra=""; [ "${CLOSE_PAPER:-false}" = true ] && extra="--close-paper-first"
+    [ "${RESTART_REAL:-false}" = true ] && extra="$extra --restart-real"
+    acct=""; [ -n "${ACCOUNT:-}" ] && acct="--account $(printf '%q' "$ACCOUNT")"
+    printf 'cd %q && venv/bin/python -B tools/admin_strategy.py %q %s %s\n' "$APP_DIR" "$STRATEGY" "$acct" "$extra" \
+        | remote_app 2>&1 | scrub
     exit "${PIPESTATUS[1]}"
     ;;
 live-check|live-start)

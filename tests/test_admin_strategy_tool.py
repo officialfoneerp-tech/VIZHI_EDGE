@@ -2,6 +2,8 @@
 the dashboard's own endpoints, so the page's checks apply."""
 import uuid
 
+import pytest
+
 
 def _admin(env, monkeypatch, accepted=True, **settings):
     email = f'own{uuid.uuid4().hex[:8]}@test.local'
@@ -89,3 +91,60 @@ def test_close_paper_first_never_touches_a_real_money_account(env, monkeypatch, 
     assert 'never closed from here' in capsys.readouterr().out
     assert [t.pair for t in env.db.get_open_trades(uid)] == ['REAL/USDT']
     assert env.db.get_user_settings(uid)['strategy_mode'] == 'supply_demand_v2'
+
+
+# --------------------------------------------- another account, real money
+@pytest.fixture
+def live_account(env, monkeypatch):
+    import core.exchange_credentials as xcred
+    tag = uuid.uuid4().hex[:8]
+    uid = env.db.create_user(f'liv{tag}@test.local', 'password-x1', f'Live {tag}')['user_id']
+    env.db.set_meta(f'legal_accepted:{uid}', env.mod.LEGAL_VERSION)
+    env.db.grant_subscription(uid, 'monthly', 30, 0.0, 'test')
+    env.db.update_user_settings(uid, paper_mode=False, bot_enabled=True, strategy_mode='supply_demand_v2',
+                                api_key_enc='enc-k', api_secret_enc='enc-s', api_verified=True)
+    from dashboard import accounts as acct
+    assert acct.decide_live(env.db, uid, 'approve', None)['ok']          # Live approved, as Sri's is
+    monkeypatch.setattr(xcred, 'active_connection',
+                        lambda db, u, *a, **k: {'exchange': 'binance'} if u == uid else None)
+    return uid, tag
+
+
+def test_named_real_account_switches_and_restarts_when_told(env, live_account, capsys):
+    uid, tag = live_account
+    assert run(env, 'supply_demand', '--account', f'liv{tag}', '--restart-real') == 0
+    st = env.db.get_user_settings(uid)
+    assert st['strategy_mode'] == 'supply_demand' and not st['paper_mode'] and st['bot_enabled']
+    out = capsys.readouterr().out
+    assert 'bot started again on REAL MONEY' in out and f'liv{tag}@test.local' not in out   # email masked
+
+
+def test_named_real_account_stays_stopped_without_the_flag(env, live_account, capsys):
+    uid, tag = live_account
+    assert run(env, 'supply_demand', '--account', f'liv{tag}') == 0
+    assert not env.db.get_user_settings(uid)['bot_enabled']
+    assert 'left stopped' in capsys.readouterr().out
+
+
+def test_a_resting_real_order_of_the_current_strategy_blocks_the_switch(env, live_account, capsys):
+    uid, tag = live_account
+    env.db.create_pending({'user_id': uid, 'pair': 'RST/USDT', 'side': 'LONG', 'amount': 1.0, 'entry_price': 10.0,
+                           'stop_loss': 9.0, 'take_profit': 12.0, 'strategy': 'supply_demand_v2', 'is_paper': False})
+    assert run(env, 'supply_demand', '--account', f'liv{tag}', '--restart-real') == 1
+    assert 'resting real-money entry order' in capsys.readouterr().out
+    st = env.db.get_user_settings(uid)
+    assert st['strategy_mode'] == 'supply_demand_v2' and st['bot_enabled']
+
+
+def test_an_ambiguous_account_is_refused(env, live_account):
+    assert run(env, 'supply_demand', '--account', 'test.local') == 2
+
+
+def test_a_real_restart_still_obeys_the_live_gate(env, live_account, capsys):
+    """Without Live approval the Start is refused - the flag does not bypass it."""
+    uid, tag = live_account
+    from dashboard import accounts as acct
+    acct.decide_live(env.db, uid, 'revoke', None)
+    assert run(env, 'supply_demand', '--account', f'liv{tag}', '--restart-real') == 0
+    assert not env.db.get_user_settings(uid)['bot_enabled']
+    assert 'bot left stopped' in capsys.readouterr().out

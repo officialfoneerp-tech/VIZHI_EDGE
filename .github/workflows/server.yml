@@ -35,7 +35,7 @@ on:
           - telegram-owner   # owner alerts to the admin's linked Telegram chat (prints a code until linked)
           - https            # copy the code, refresh nginx (install.sh), then deploy/enable_https.sh
           - admin-login      # why the admin cannot sign in; sets the password to the ADMIN_PASSWORD secret
-          - admin-strategy   # switch the admin account to the strategy chosen below (same checks as the page)
+          - admin-strategy   # switch an account (default: the admin) to the strategy chosen below (same checks as the page)
           - live-check       # read-only: can the account below go to real money? (balance, key, strategy, approval)
           - live-start       # put the account below on real money and start its bot (stops on any blocker)
           - security         # read-only: SSH, firewall, fail2ban, open ports, secret files, updates
@@ -63,6 +63,11 @@ on:
         required: false
         default: ''
         type: string
+      restart_real:
+        description: admin-strategy only - start a real-money bot again after the switch (owner's decision)
+        required: false
+        default: false
+        type: boolean
       close_paper_positions:
         description: admin-strategy only - close the open PAPER positions first (never real ones)
         required: false
@@ -116,6 +121,7 @@ jobs:
           OVERWRITE_CONFIG: ${{ inputs.overwrite_config }}
           STRATEGY: ${{ inputs.strategy }}
           CLOSE_PAPER: ${{ inputs.close_paper_positions }}
+          RESTART_REAL: ${{ inputs.restart_real }}
           ACCOUNT: ${{ inputs.account }}
           PUBLIC_KEY: ${{ inputs.public_key }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
