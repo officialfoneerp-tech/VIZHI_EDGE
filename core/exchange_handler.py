@@ -34,6 +34,7 @@ class ExchangeHandler:
         self._leverage_cache = {}  # Tracks leverage set per symbol
         self._ohlcv_cache = {}     # (symbol, timeframe) -> (fetched_at, df)
         self._ohlcv_lock = threading.Lock()   # thread-safe cache access
+        self._ohlcv_paused_until = 0.0   # market data paused after a 429 (see fetch_ohlcv)
         self._positions_cache = None   # (fetched_at, [positions])
         self.public_only = False       # set below when credentials are refused
 
@@ -210,10 +211,47 @@ class ExchangeHandler:
     # ──────────────────────────────────────────────
     # Market Data
     # ──────────────────────────────────────────────
+    # After a rate-limit answer (429, or 418: already banned) market data
+    # pauses instead of firing the rest of the cycle's requests into it -
+    # Binance answers repeated 429s with an IP ban. Its Retry-After is used
+    # when given, within these bounds.
+    RATE_LIMIT_PAUSE_S = 60
+    RATE_LIMIT_PAUSE_BOUNDS = (10, 300)
+
+    def _pause_market_data(self, exc):
+        headers = getattr(self.exchange, 'last_response_headers', None) or {}
+        try:
+            wait = float(next((v for k, v in headers.items() if str(k).lower() == 'retry-after'), ''))
+        except (TypeError, ValueError):
+            wait = self.RATE_LIMIT_PAUSE_S
+        lo, hi = self.RATE_LIMIT_PAUSE_BOUNDS
+        wait = min(max(wait, lo), hi)
+        now = time.time()
+        if now >= getattr(self, '_ohlcv_paused_until', 0.0):
+            logger.warning(f"{self.exchange_id} rate limit reached - market data paused for {wait:.0f}s "
+                           f"({type(exc).__name__}: {str(exc)[:160]})")
+        self._ohlcv_paused_until = max(getattr(self, '_ohlcv_paused_until', 0.0), now + wait)
+
     def fetch_ohlcv(self, symbol, timeframe, limit=250):
+        """Closed candles as a DataFrame, or None. A rate-limit answer pauses
+        market data (see _pause_market_data); a timeout or dropped connection
+        is tried once more before it counts as a failure."""
+        if time.time() < getattr(self, '_ohlcv_paused_until', 0.0):
+            return None
         try:
             ex_sym = self.get_exchange_symbol(symbol)
-            ohlcv = self.exchange.fetch_ohlcv(ex_sym, timeframe, limit=limit + 1)
+            for attempt in (1, 2):
+                try:
+                    ohlcv = self.exchange.fetch_ohlcv(ex_sym, timeframe, limit=limit + 1)
+                    break
+                except (ccxt.RateLimitExceeded, ccxt.DDoSProtection) as e:
+                    self._pause_market_data(e)
+                    return None
+                except ccxt.NetworkError as e:
+                    if attempt == 2:
+                        raise
+                    logger.info(f"OHLCV for {symbol}: {type(e).__name__} - trying once more")
+                    time.sleep(1)
             if not ohlcv:
                 return None
             df = pd.DataFrame(ohlcv, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
@@ -226,7 +264,7 @@ class ExchangeHandler:
                 df[col] = pd.to_numeric(df[col], errors='coerce')
             return df
         except Exception as e:
-            logger.error(f"Error fetching OHLCV for {symbol}: {e}")
+            logger.error(f"Error fetching OHLCV for {symbol}: {type(e).__name__}: {e}")
             return None
 
     @staticmethod
