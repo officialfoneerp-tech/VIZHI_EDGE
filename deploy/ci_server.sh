@@ -282,6 +282,14 @@ tools-sync)
         --exclude '__pycache__/' -e "ssh ${SSH_OPTS[*]}" tools/ "$VPS_USER@$VPS_HOST:$APP_DIR/tools/" || exit 1
     echo "tools/ copied; services not restarted"
     ;;
+pair-check)
+    # Read-only. Copies tools/ first (as tools-sync: no restart), then reports
+    # the pairs whose candles fail - public market data, no key used.
+    "${LOGIN[@]}" rsync -az --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
+        --exclude '__pycache__/' -e "ssh ${SSH_OPTS[*]}" tools/ "$VPS_USER@$VPS_HOST:$APP_DIR/tools/" || exit 1
+    printf 'cd %q && venv/bin/python -B tools/pair_check.py\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
 fail2ban)
     # SSH is open to the internet for this workflow (GitHub's runners have no
     # fixed address). fail2ban bans an address after repeated failed logins;
