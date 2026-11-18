@@ -290,6 +290,15 @@ pair-check)
     printf 'cd %q && venv/bin/python -B tools/pair_check.py\n' "$APP_DIR" | remote_app 2>&1 | scrub
     exit "${PIPESTATUS[1]}"
     ;;
+trade-activity)
+    # Read-only: copies tools/ (no restart), then the account's recent trades
+    # and entry checks next to the admin's.
+    if [ -z "${ACCOUNT:-}" ]; then echo "::error::Fill in the account input (email or name)."; exit 2; fi
+    "${LOGIN[@]}" rsync -az --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
+        --exclude '__pycache__/' -e "ssh ${SSH_OPTS[*]}" tools/ "$VPS_USER@$VPS_HOST:$APP_DIR/tools/" || exit 1
+    printf 'cd %q && venv/bin/python -B tools/trade_activity.py --account %q\n' "$APP_DIR" "$ACCOUNT" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
 fail2ban)
     # SSH is open to the internet for this workflow (GitHub's runners have no
     # fixed address). fail2ban bans an address after repeated failed logins;

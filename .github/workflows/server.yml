@@ -46,6 +46,7 @@ on:
           - reboot           # reboot the server - refused while any real-money position or order is open
           - tools-sync       # copy only tools/ (operator scripts) - no restart, safe with open positions
           - pair-check       # read-only: why candles fail for some pairs (engine log + the exchange now)
+          - trade-activity   # read-only: the account below's trades and entry checks vs the admin's (last 72 h)
       strategy:
         description: Strategy for the admin account (admin-strategy only)
         required: false
@@ -56,7 +57,7 @@ on:
           - supply_demand_v2
           - adaptive
       account:
-        description: live-check / live-start - the account's email or name (one match)
+        description: live-check / live-start / trade-activity - the account's email or name (one match)
         required: false
         default: ''
         type: string
