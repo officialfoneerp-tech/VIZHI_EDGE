@@ -102,20 +102,29 @@ def main(argv=None, db=None):
         app.config['WTF_CSRF_ENABLED'] = csrf_was
 
 
-def _engine_lines(uid, path=None, n=15):
-    """The engine's latest log lines about this account (read-only)."""
+def _engine_lines(uid, path=None, n=15, exchange=None):
+    """The engine's latest log lines about this account, and about its
+    exchange's market data when it is not the platform's (read-only)."""
     import re
     log = pathlib.Path(path or ROOT / 'logs/bot.log')
     if not log.exists():
         return
-    rx = re.compile(rf'\[user {int(uid)}\]')
     with open(log, 'rb') as f:
         f.seek(0, 2)
-        f.seek(max(0, f.tell() - 2_000_000))
-        lines = [l for l in f.read().decode('utf-8', 'replace').splitlines() if rx.search(l)]
+        f.seek(max(0, f.tell() - 3_000_000))
+        text = f.read().decode('utf-8', 'replace').splitlines()
+    mine = re.compile(rf'\[user {int(uid)}\]')
+    lines = [l for l in text if mine.search(l)]
     print(f'== Engine log, last {min(n, len(lines))} line(s) for this account')
     for l in lines[-n:]:
         print('  ' + l[:220])
+    if exchange:
+        venue = re.compile(rf'(Universe|Market data) for {re.escape(exchange)}\b|{re.escape(exchange)}.*(WARNING|ERROR)|'
+                           rf'(WARNING|ERROR).*{re.escape(exchange)}', re.I)
+        vl = [l for l in text if venue.search(l)]
+        print(f'== Engine log, last {min(6, len(vl))} line(s) about {exchange} market data')
+        for l in vl[-6:]:
+            print('  ' + l[:220])
 
 
 def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
@@ -169,9 +178,12 @@ def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
         blockers.append(f'{len(paper_open)} open paper position(s) ({", ".join(sorted({t.pair for t in paper_open})[:5])}) '
                         '- close them before switching')
 
+    resting = [t for t in db.get_pending_trades(user_id=uid) if not getattr(t, 'is_paper', False)]
+    print(f'  resting live entry orders: {len(resting)}'
+          + (f' ({", ".join(sorted({t.pair for t in resting})[:5])})' if resting else ''))
     live = acct.live_state(db, user)
     print(f'  Live approval: {"allowed (" + live["reason"] + ")" if live["allowed"] else live["status"]}')
-    _engine_lines(uid)
+    _engine_lines(uid, exchange=(cred or {}).get('exchange'))
 
     print('== Verdict')
     if blockers:

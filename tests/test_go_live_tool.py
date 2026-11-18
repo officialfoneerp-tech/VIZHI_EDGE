@@ -98,3 +98,14 @@ def test_engine_lines_for_the_account_only(tmp_path, capsys):
     go_live._engine_lines(2, path=log)
     out = capsys.readouterr().out
     assert 'runtime started (LIVE)' in out and 'placed zone order' in out and 'other' not in out
+
+
+def test_engine_lines_include_the_venues_market_data(tmp_path, capsys):
+    from tools import go_live
+    log = tmp_path / 'bot.log'
+    log.write_text('a Universe for gateio: native ranking (420 listed -> 150 capped)\n'
+                   'b Market data for gateio: 149 of 150 pairs (470 tradable, capped at 150) in 6.2s\n'
+                   'c Market data for binance: whatever\n')
+    go_live._engine_lines(2, path=log, exchange='gateio')
+    out = capsys.readouterr().out
+    assert '149 of 150 pairs' in out and '420 listed' in out and 'binance' not in out
