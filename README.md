@@ -113,7 +113,9 @@ web server is still running.
   **watchdog every 5 minutes** that messages you on Telegram when a service stops,
   the engine stalls or the dashboard stops answering - and again when it recovers.
 
-- **Back up `.env` and `.encryption.key`** somewhere private. The key encrypts
+- **Back up `.env` and the encryption key** somewhere private. The app reads
+  `/etc/tradingbot/encryption.key` if it exists, else `.encryption.key` in the
+  app folder (`preflight.sh` prints which one). The key encrypts
   every user's stored API key; without it they must all reconnect.
 
 ## Running it

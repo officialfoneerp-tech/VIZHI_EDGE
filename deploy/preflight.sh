@@ -141,8 +141,10 @@ fi
 ok "no earlier install or other web server in the way"
 
 echo "== Keys and space"
-if [ -f .encryption.key ] || [ -f /etc/tradingbot/encryption.key ]; then
-    ok "encryption key present - BACK IT UP with .env (users' API keys cannot be read without it)"
+if [ -f /etc/tradingbot/encryption.key ] || [ -f .encryption.key ]; then
+    # the app reads /etc/tradingbot/encryption.key first (core/config_writer.py)
+    keyfile=/etc/tradingbot/encryption.key; [ -f "$keyfile" ] || keyfile="$PWD/.encryption.key"
+    ok "encryption key in use: $keyfile - BACK IT UP with .env (users' API keys cannot be read without it)"
 else
     warn "no encryption key yet - one is created on first start; back it up with .env straight after"
 fi
