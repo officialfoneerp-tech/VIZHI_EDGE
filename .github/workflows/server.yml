@@ -34,6 +34,16 @@ on:
           - telegram-owner   # owner alerts to the admin's linked Telegram chat (prints a code until linked)
           - https            # copy the code, refresh nginx (install.sh), then deploy/enable_https.sh
           - admin-login      # why the admin cannot sign in; sets the password to the ADMIN_PASSWORD secret
+          - admin-strategy   # switch the admin account to the strategy chosen below (same checks as the page)
+      strategy:
+        description: Strategy for the admin account (admin-strategy only)
+        required: false
+        default: supply_demand
+        type: choice
+        options:
+          - supply_demand
+          - supply_demand_v2
+          - adaptive
       overwrite_config:
         description: Also replace config.yaml on the server with the repository's (update only)
         required: false
@@ -79,6 +89,7 @@ jobs:
         env:
           TASK: ${{ inputs.task }}
           OVERWRITE_CONFIG: ${{ inputs.overwrite_config }}
+          STRATEGY: ${{ inputs.strategy }}
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}

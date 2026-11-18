@@ -180,6 +180,12 @@ SH
     } | remote_app 2>&1 | scrub
     exit "${PIPESTATUS[1]}"
     ;;
+admin-strategy)
+    case "${STRATEGY:-}" in supply_demand|supply_demand_v2|adaptive) ;;
+        *) echo "::error::unknown strategy '${STRATEGY:-}'"; exit 2 ;; esac
+    printf 'cd %q && venv/bin/python -B tools/admin_strategy.py %q\n' "$APP_DIR" "$STRATEGY" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
 telegram-owner)
     # Copies the admin's linked chat into TELEGRAM_CHAT_ID and restarts; until
     # the admin has linked, prints a one-time code to send to the bot.
