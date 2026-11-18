@@ -44,6 +44,11 @@ on:
           - supply_demand
           - supply_demand_v2
           - adaptive
+      close_paper_positions:
+        description: admin-strategy only - close the open PAPER positions first (never real ones)
+        required: false
+        default: false
+        type: boolean
       overwrite_config:
         description: Also replace config.yaml on the server with the repository's (update only)
         required: false
@@ -90,6 +95,7 @@ jobs:
           TASK: ${{ inputs.task }}
           OVERWRITE_CONFIG: ${{ inputs.overwrite_config }}
           STRATEGY: ${{ inputs.strategy }}
+          CLOSE_PAPER: ${{ inputs.close_paper_positions }}
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}

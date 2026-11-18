@@ -62,3 +62,30 @@ def test_terms_not_yet_accepted_is_reported_not_bypassed(env, monkeypatch, capsy
     assert env.db.get_meta(f'legal_accepted:{uid}') in ('', None)
     if rc != 0:
         assert 'REFUSED' in out
+
+
+
+def _open(env, uid, pair, paper=True):
+    return env.db.log_trade({'user_id': uid, 'pair': pair, 'side': 'LONG', 'amount': 1.0, 'entry_price': 10.0,
+                             'stop_loss': 9.0, 'take_profit': 12.0, 'strategy': 'supply_demand_v2',
+                             'is_paper': paper})
+
+
+def test_close_paper_first_closes_then_switches_and_restarts(env, monkeypatch, capsys):
+    uid = _admin(env, monkeypatch, paper_mode=True, strategy_mode='supply_demand_v2', bot_enabled=True)
+    _open(env, uid, 'CPA/USDT'); _open(env, uid, 'CPB/USDT')
+    assert run(env, 'supply_demand', '--close-paper-first') == 0
+    out = capsys.readouterr().out
+    assert 'closed 2 paper position(s) at market: CPA/USDT, CPB/USDT' in out
+    assert not env.db.open_positions_for(uid, 'supply_demand_v2', True)
+    st = env.db.get_user_settings(uid)
+    assert st['strategy_mode'] == 'supply_demand' and st['bot_enabled'] and st['paper_mode']
+
+
+def test_close_paper_first_never_touches_a_real_money_account(env, monkeypatch, capsys):
+    uid = _admin(env, monkeypatch, paper_mode=False, strategy_mode='supply_demand_v2', bot_enabled=False)
+    _open(env, uid, 'REAL/USDT', paper=False)
+    assert run(env, 'supply_demand', '--close-paper-first') == 1
+    assert 'never closed from here' in capsys.readouterr().out
+    assert [t.pair for t in env.db.get_open_trades(uid)] == ['REAL/USDT']
+    assert env.db.get_user_settings(uid)['strategy_mode'] == 'supply_demand_v2'
