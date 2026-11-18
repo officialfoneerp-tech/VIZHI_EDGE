@@ -25,24 +25,24 @@ ERROR = re.compile(r'^(\S+ \S+) \[ERROR\] Error fetching OHLCV for (\S+): (.*)$'
 NO_DELIVERY_MS = 4133404800000
 
 
-def log_errors(path, max_bytes=30_000_000):
-    """{pair: [count, first time, last time, last message]} from the engine log's tail."""
+def log_errors(path):
+    """{pair: [count, first time, last time, last message]} from the whole
+    engine log, read line by line (it can be large)."""
     log = pathlib.Path(path)
     if not log.exists():
         return {}
-    with open(log, 'rb') as f:
-        f.seek(0, 2)
-        f.seek(max(0, f.tell() - max_bytes))
-        lines = f.read().decode('utf-8', 'replace').splitlines()
     out = {}
-    for line in lines:
-        m = ERROR.match(line)
-        if not m:
-            continue
-        when, pair, msg = m.groups()
-        row = out.setdefault(pair, [0, when, when, msg])
-        row[0] += 1
-        row[2], row[3] = when, msg
+    with open(log, 'rb') as f:
+        for raw in f:
+            if b'Error fetching OHLCV' not in raw:
+                continue
+            m = ERROR.match(raw.decode('utf-8', 'replace').rstrip('\r\n'))
+            if not m:
+                continue
+            when, pair, msg = m.groups()
+            row = out.setdefault(pair, [0, when, when, msg])
+            row[0] += 1
+            row[2], row[3] = when, msg
     return out
 
 
@@ -78,8 +78,10 @@ def exchange_view(ex, pair):
 
 def main(argv=None, ex=None, log_path=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    errors = log_errors(log_path or ROOT / 'logs/bot.log')
-    print('== Candle errors in the engine log (newest part)')
+    log = pathlib.Path(log_path or ROOT / 'logs/bot.log')
+    errors = log_errors(log)
+    size = f'{log.stat().st_size / 1e6:.0f} MB' if log.exists() else 'missing'
+    print(f'== Candle errors in the engine log ({log.name}, {size})')
     if not errors:
         print('  none')
     for pair, (n, first, last, msg) in sorted(errors.items(), key=lambda kv: kv[1][2], reverse=True):
