@@ -141,7 +141,7 @@ def test_open_real_trades_show_whether_the_exchange_holds_their_stop(env, accoun
     b = env.db.log_trade({'user_id': uid, 'pair': 'NAK/USDT', 'side': 'LONG', 'amount': 1.0, 'entry_price': 5.0,
                           'stop_loss': 4.5, 'take_profit': 6.0, 'strategy': 'supply_demand', 'is_paper': False,
                           'stop_order_id': 'trg-9'})
-    fake = FakeGate(50.0, [{'symbol': 'PRO/USDT', 'contracts': 2.0}], ['trg-1', 'trg-2'])
+    fake = FakeGate(50.0, [{'symbol': 'PRO/USDT:USDT', 'contracts': 2.0}], ['trg-1', 'trg-2'])   # ccxt's swap name
     monkeypatch.setattr(env.mod, '_user_exchange', lambda u: fake)
     run(env, '--account', f'sri{account["tag"]}')
     out = capsys.readouterr().out

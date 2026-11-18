@@ -140,7 +140,8 @@ def _protection(dash, app, uid, trades):
     try:
         with app.app_context():
             ex = dash._user_exchange(uid)
-        positions = {p.get('symbol'): p for p in (ex.fetch_positions_cached(0) or [])}
+        # ccxt names a perpetual 'WLFI/USDT:USDT'; trade rows say 'WLFI/USDT'
+        positions = {str(p.get('symbol') or '').split(':')[0]: p for p in (ex.fetch_positions_cached(0) or [])}
         lister = getattr(ex, 'fetch_account_trigger_orders', None)
         triggers = {o.get('algoId') for o in (lister() or [])} if callable(lister) else None
     except Exception as e:
