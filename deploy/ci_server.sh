@@ -8,21 +8,37 @@ set -uo pipefail
 # a trailing line break (a password may contain spaces).
 trim() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; printf '%s' "${v%"${v##*[![:space:]]}"}"; }
 VPS_HOST="$(trim "${VPS_HOST:-}")"; VPS_USER="$(trim "${VPS_USER:-}")"; VPS_PORT="$(trim "${VPS_PORT:-}")"
-SSHPASS="${SSHPASS%$'\n'}"; SSHPASS="${SSHPASS%$'\r'}"
-: "${TASK:?}" "${VPS_HOST:?}" "${VPS_USER:?}" "${SSHPASS:?}"
+SSHPASS="${SSHPASS:-}"; SSHPASS="${SSHPASS%$'\n'}"; SSHPASS="${SSHPASS%$'\r'}"
+: "${TASK:?}" "${VPS_HOST:?}" "${VPS_USER:?}"
 APP_USER="${APP_USER:-ubuntu}"
 APP_DIR="${APP_DIR:-/home/ubuntu/vizhi-edge}"
 export SSHPASS
 SSH_OPTS=(-p "${VPS_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ConnectTimeout=20)
 
+# Log in with the VPS_SSH_KEY secret when it is set (key only - no password
+# is tried), else with the password secret.
+KEYFILE=""
+if [ -n "${VPS_SSH_KEY:-}" ]; then
+    KEYFILE="$(mktemp)"; chmod 600 "$KEYFILE"
+    printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$KEYFILE"
+    trap 'rm -f "$KEYFILE"' EXIT
+    SSH_OPTS+=(-i "$KEYFILE" -o IdentitiesOnly=yes -o PasswordAuthentication=no -o BatchMode=yes)
+    LOGIN=()
+    echo "login: SSH key"
+else
+    : "${SSHPASS:?Add the VPS_PASSWORD or VPS_SSH_KEY secret}"
+    LOGIN=(sshpass -e)
+    echo "login: password"
+fi
+
 # Run a script on the server: as root when we log in as root, otherwise as
 # the login user (which then needs sudo for install steps).
-remote_root() { sshpass -e ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "sudo -n bash -s" ; }
+remote_root() { "${LOGIN[@]}" ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "sudo -n bash -s" ; }
 remote_app() {
     if [ "$VPS_USER" = root ]; then
-        sshpass -e ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "sudo -u $APP_USER -H bash -s"
+        "${LOGIN[@]}" ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "sudo -u $APP_USER -H bash -s"
     else
-        sshpass -e ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "bash -s"
+        "${LOGIN[@]}" ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "bash -s"
     fi
 }
 # Never let a password reach the log, even one GitHub does not know about.
@@ -36,13 +52,13 @@ copy_code() {
     local excludes=(--exclude .git/ --exclude .github/ --exclude node_modules/ --exclude venv/ --exclude logs/
                     --exclude 'database/*.db*' --exclude .env --exclude .encryption.key --exclude .session_key
                     --exclude '__pycache__/' --exclude config.yaml)
-    sshpass -e rsync -az --delete-after "${excludes[@]}" --rsync-path="sudo -n rsync" \
+    "${LOGIN[@]}" rsync -az --delete-after "${excludes[@]}" --rsync-path="sudo -n rsync" \
         --chown="$APP_USER:$APP_USER" -e "ssh ${SSH_OPTS[*]}" ./ "$VPS_USER@$VPS_HOST:$APP_DIR/" || return 1
     # config.yaml: the server's copy is kept (admin settings live there) unless
     # asked to replace it; a first install gets the repository's.
     local cfg_mode=(--ignore-existing)
     [ "${OVERWRITE_CONFIG:-false}" = true ] && cfg_mode=()
-    sshpass -e rsync -az "${cfg_mode[@]}" --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
+    "${LOGIN[@]}" rsync -az "${cfg_mode[@]}" --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
         -e "ssh ${SSH_OPTS[*]}" config.yaml "$VPS_USER@$VPS_HOST:$APP_DIR/config.yaml" || return 1
     echo "  done"
 }
@@ -148,6 +164,87 @@ echo "== nginx"; echo "  version shown to visitors: $(nginx -T 2>/dev/null | gre
 echo "== sudo without password"; grep -rhE 'NOPASSWD' /etc/sudoers /etc/sudoers.d 2>/dev/null | grep -v '^#' | sed 's/^/  /'
 SH
     } | remote_root
+    ;;
+harden)
+    # The owner's go-ahead, 2026-11-18: switch off the old fone ERP GitLab
+    # runner, close the unused 8433-8443 range, install pending updates.
+    # Nothing is deleted; the runner can be started again.
+    cat <<'SH' | remote_root
+set -e
+echo "== gitlab-runner (left by an earlier project)"
+if systemctl cat gitlab-runner >/dev/null 2>&1; then
+    systemctl disable --now gitlab-runner >/dev/null 2>&1 || true
+fi
+echo "  $(systemctl is-active gitlab-runner 2>/dev/null | head -1), $(systemctl is-enabled gitlab-runner 2>/dev/null | head -1)"
+echo "== firewall"
+if ufw status | grep -q '^8433:8443/tcp'; then
+    ufw --force delete allow 8433:8443/tcp >/dev/null && echo "  8433-8443 closed"
+else
+    echo "  8433-8443 was not open"
+fi
+echo "== updates"
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+apt-get update -q >/dev/null
+before="$(apt list --upgradable 2>/dev/null | grep -c upgradable || true)"
+apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade >/tmp/vizhi-upgrade.log 2>&1 \
+    || { tail -20 /tmp/vizhi-upgrade.log; exit 1; }
+after="$(apt list --upgradable 2>/dev/null | grep -c upgradable || true)"
+echo "  $before upgradable before, $after after (held back ones need a full upgrade)"
+echo "  reboot required: $([ -f /var/run/reboot-required ] && echo YES || echo no)"
+SH
+    rc=$?
+    printf 'cd %q && bash deploy/health.sh\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    hc="${PIPESTATUS[1]}"
+    [ "$rc" = 0 ] || exit "$rc"
+    exit "$hc"
+    ;;
+ssh-key-install)
+    # Adds one PUBLIC key to the login user's authorized_keys (idempotent).
+    key="$(trim "${PUBLIC_KEY:-}")"
+    if ! [[ "$key" =~ ^ssh-ed25519\ AAAA[0-9A-Za-z+/=]+(\ [A-Za-z0-9@._-]+)?$ ]]; then
+        echo "::error::public_key must be one ssh-ed25519 public key line"; exit 2
+    fi
+    { printf 'key=%q\n' "$key"; cat <<'SH'
+set -e
+install -d -m 700 "$HOME/.ssh"
+touch "$HOME/.ssh/authorized_keys"; chmod 600 "$HOME/.ssh/authorized_keys"
+grep -qxF "$key" "$HOME/.ssh/authorized_keys" || printf '%s\n' "$key" >> "$HOME/.ssh/authorized_keys"
+printf '%s\n' "$key" | ssh-keygen -lf - | sed 's/^/  installed: /'
+SH
+    } | remote_app
+    ;;
+ssh-password-off)
+    # Only over a key login, so the switch cannot lock this workflow out. A
+    # timer puts the old setting back after 3 minutes unless a NEW key login
+    # gets in and stops it.
+    if [ -z "$KEYFILE" ]; then
+        echo "::error::Add the VPS_SSH_KEY secret first - password logins are only switched off over a key login."; exit 2
+    fi
+    cat <<'SH' | remote_root || exit 1
+set -e
+f=/etc/ssh/sshd_config.d/00-vizhi-hardening.conf
+printf '%s\n' '# written by vizhi-edge deploy/ci_server.sh (task ssh-password-off)' \
+    'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin prohibit-password' \
+    'X11Forwarding no' 'MaxAuthTries 3' > "$f.new"
+mv "$f.new" "$f"
+sshd -t || { rm -f "$f"; echo "FAIL: sshd rejected the setting - removed, nothing reloaded"; exit 1; }
+systemctl stop vizhi-ssh-revert.timer >/dev/null 2>&1 || true
+systemctl reset-failed vizhi-ssh-revert.service vizhi-ssh-revert.timer >/dev/null 2>&1 || true
+systemd-run --quiet --unit vizhi-ssh-revert --on-active=180 /bin/sh -c "rm -f $f; systemctl reload ssh || systemctl reload sshd"
+systemctl reload ssh || systemctl reload sshd
+echo "  set; reverts by itself in 3 minutes unless confirmed"
+SH
+    sleep 3
+    if printf 'systemctl stop vizhi-ssh-revert.timer\nsshd -T | grep -Ei "^(passwordauthentication|permitrootlogin|x11forwarding|maxauthtries) " | sed "s/^/  /"\n' | remote_root; then
+        echo "  new key login worked - confirmed, kept"
+    else
+        echo "::error::A new key login failed - the setting reverts by itself within 3 minutes."; exit 1
+    fi
+    if [ -n "${SSHPASS:-}" ] && sshpass -e ssh -p "${VPS_PORT:-22}" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+            -o PubkeyAuthentication=no -o PreferredAuthentications=password "$VPS_USER@$VPS_HOST" true 2>/dev/null; then
+        echo "::error::a password login still works"; exit 1
+    fi
+    echo "  password login refused: yes"
     ;;
 fail2ban)
     # SSH is open to the internet for this workflow (GitHub's runners have no

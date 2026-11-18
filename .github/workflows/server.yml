@@ -5,7 +5,8 @@
 # Repository secrets it needs (Settings -> Secrets and variables -> Actions):
 #   VPS_HOST           the server's IP, e.g. 43.134.185.193
 #   VPS_USER           the SSH login (root or ubuntu)
-#   VPS_PASSWORD       that login's password
+#   VPS_PASSWORD       that login's password (or VPS_SSH_KEY: a private key for it,
+#                      which is then used instead - see the ssh-* tasks)
 #   ADMIN_PASSWORD     the dashboard admin password to create on install (12+ chars)
 # Optional:
 #   VPS_PORT           SSH port if not 22
@@ -39,6 +40,9 @@ on:
           - live-start       # put the account below on real money and start its bot (stops on any blocker)
           - security         # read-only: SSH, firewall, fail2ban, open ports, secret files, updates
           - fail2ban         # install fail2ban: ban an address after 5 failed SSH logins (1 h, growing)
+          - harden           # switch off the old GitLab runner, close 8433-8443, install pending updates
+          - ssh-key-install  # add the public key below to the login user (for VPS_SSH_KEY)
+          - ssh-password-off # SSH: keys only (needs VPS_SSH_KEY; reverts itself unless a new key login works)
       strategy:
         description: Strategy for the admin account (admin-strategy only)
         required: false
@@ -50,6 +54,11 @@ on:
           - adaptive
       account:
         description: live-check / live-start - the account's email or name (one match)
+        required: false
+        default: ''
+        type: string
+      public_key:
+        description: ssh-key-install only - one ssh-ed25519 public key line
         required: false
         default: ''
         type: string
@@ -86,11 +95,12 @@ jobs:
           H: ${{ secrets.VPS_HOST }}
           U: ${{ secrets.VPS_USER }}
           P: ${{ secrets.VPS_PASSWORD }}
+          K: ${{ secrets.VPS_SSH_KEY }}
         run: |
           missing=""
           [ -n "$H" ] || missing="$missing VPS_HOST"
           [ -n "$U" ] || missing="$missing VPS_USER"
-          [ -n "$P" ] || missing="$missing VPS_PASSWORD"
+          [ -n "$P" ] || [ -n "$K" ] || missing="$missing VPS_PASSWORD-or-VPS_SSH_KEY"
           if [ -n "$missing" ]; then
             echo "::error::Add these repository secrets first:$missing"
             exit 1
@@ -106,6 +116,8 @@ jobs:
           STRATEGY: ${{ inputs.strategy }}
           CLOSE_PAPER: ${{ inputs.close_paper_positions }}
           ACCOUNT: ${{ inputs.account }}
+          PUBLIC_KEY: ${{ inputs.public_key }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
