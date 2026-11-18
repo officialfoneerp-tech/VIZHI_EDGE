@@ -157,7 +157,13 @@ for f in /etc/tradingbot/encryption.key "$APP/.encryption.key"; do
 stat -c '  %a %U:%G %n' /etc/tradingbot 2>/dev/null
 echo "== Accounts and services from other projects"
 for u in deploy gitlab-runner lighthouse; do id "$u" >/dev/null 2>&1 && echo "  user $u: shell $(getent passwd "$u" | cut -d: -f7)"; done
-for s in gitlab-runner docker; do echo "  $s: $(systemctl is-active "$s" 2>/dev/null | head -1)"; done
+for s in gitlab-runner docker; do echo "  $s: $(systemctl is-active "$s" 2>/dev/null | head -1), $(systemctl is-enabled "$s" 2>/dev/null | head -1)"; done
+if systemctl cat gitlab-runner >/dev/null 2>&1; then
+    systemctl show -p ActiveEnterTimestamp,TriggeredBy,WantedBy,UnitFileState gitlab-runner | sed 's/^/    /'
+fi
+echo "  root crontab (long tokens hidden):"
+crontab -l 2>/dev/null | grep -v '^#' | sed -E 's/[A-Za-z0-9_-]{24,}/<hidden>/g' | cut -c1-160 | sed 's/^/    /'
+[ -s /etc/rc.local ] && grep -v '^#' /etc/rc.local | sed -E 's/[A-Za-z0-9_-]{24,}/<hidden>/g' | sed 's/^/    rc.local: /' || true
 echo "== MariaDB"; ss -ltn | awk '$4 ~ /:3306$/ {print "  listening on " $4}'
 echo "  usable accounts with an empty password: $(mysql -N -e "SELECT IFNULL(GROUP_CONCAT(CONCAT(User,'@',Host)),'none') FROM mysql.global_priv WHERE JSON_VALUE(priv,'$.authentication_string')='' AND JSON_VALUE(priv,'$.plugin') IN ('mysql_native_password','') AND IFNULL(JSON_VALUE(priv,'$.account_locked'),'false') <> 'true'" 2>/dev/null || echo '?')"
 echo "== nginx"; echo "  version shown to visitors: $(nginx -T 2>/dev/null | grep -qE '^\s*server_tokens\s+off' && echo no || echo yes)"
