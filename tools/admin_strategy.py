@@ -155,7 +155,7 @@ def _switch(client, db, uid, email, want, session_version, close_first=False, re
         where = 'on REAL MONEY' if real else 'on paper'
         print(f'  bot started again {where}' if data.get('success') else
               f'  bot left stopped: {data.get("error") or f"HTTP {r.status_code}"}')
-    elif running and real:
+    elif running and real and not after.get('bot_enabled'):
         print('  real-money account: left stopped - press Start on My Bot when ready')
 
     final = db.get_user_settings(uid) or {}

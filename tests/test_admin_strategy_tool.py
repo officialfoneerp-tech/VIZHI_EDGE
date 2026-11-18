@@ -148,3 +148,12 @@ def test_a_real_restart_still_obeys_the_live_gate(env, live_account, capsys):
     assert run(env, 'supply_demand', '--account', f'liv{tag}', '--restart-real') == 0
     assert not env.db.get_user_settings(uid)['bot_enabled']
     assert 'bot left stopped' in capsys.readouterr().out
+
+
+def test_already_on_the_strategy_says_nothing_about_stopping(env, live_account, capsys):
+    uid, tag = live_account
+    env.db.update_user_settings(uid, strategy_mode='supply_demand')
+    assert run(env, 'supply_demand', '--account', f'liv{tag}') == 0
+    out = capsys.readouterr().out
+    assert 'Already on that strategy' in out and 'left stopped' not in out
+    assert env.db.get_user_settings(uid)['bot_enabled']
