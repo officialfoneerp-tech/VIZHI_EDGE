@@ -113,6 +113,35 @@ for h in vizhi.me app.vizhi.me; do echo "  $h -> $(getent ahostsv4 "$h" | awk 'N
 echo "== Scheduled jobs"; echo "  root crontab lines $(crontab -l 2>/dev/null | grep -cv '^#' || true), ubuntu crontab lines $(crontab -u ubuntu -l 2>/dev/null | grep -cv '^#' || true)"
 SH
     ;;
+security)
+    # Read-only: what an attacker on the internet meets, and how secrets sit.
+    { printf 'APP=%q\n' "$APP_DIR"; cat <<'SH'
+echo "== SSH (effective settings)"
+sshd -T 2>/dev/null | grep -Ei '^(port|permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|maxauthtries|x11forwarding) ' | sed 's/^/  /'
+echo "== SSH: users with a password and a login shell"
+awk -F: '($7 !~ /(nologin|false|sync)$/) {print $1}' /etc/passwd | while read u; do
+    st="$(passwd -S "$u" 2>/dev/null | awk '{print $2}')"; [ "$st" = P ] && echo "  $u"; done
+echo "== Failed SSH logins, last 24 h"
+n="$(journalctl -u ssh -u sshd --since '24 hours ago' --no-pager 2>/dev/null | grep -cE 'Failed password|Invalid user|authentication failure')"
+echo "  $n"
+journalctl -u ssh -u sshd --since '24 hours ago' --no-pager 2>/dev/null | grep -oE 'from [0-9a-f.:]+' | sort | uniq -c | sort -rn | head -5 | sed 's/^/  /'
+echo "== fail2ban"; echo "  $(systemctl is-active fail2ban 2>/dev/null || true)"
+echo "== Firewall (ufw)"; ufw status 2>/dev/null | head -8 | sed 's/^/  /'
+echo "== Listening on public interfaces"
+ss -ltnup 2>/dev/null | awk 'NR>1 && $5 !~ /^(127\.|\[::1\]|\[::ffff:127)/ {print "  " $1 " " $5 " " $NF}'
+echo "== Automatic security updates"; echo "  unattended-upgrades: $(systemctl is-enabled unattended-upgrades 2>/dev/null | head -1) / $(systemctl is-active unattended-upgrades 2>/dev/null | head -1)"
+echo "  upgradable packages: $(apt list --upgradable 2>/dev/null | grep -c upgradable) ($(apt list --upgradable 2>/dev/null | grep -ci security) from security)"
+echo "  reboot required: $([ -f /var/run/reboot-required ] && echo yes || echo no)"
+echo "== Secret files (mode owner name)"
+for f in "$APP/.env" "$APP/.encryption.key" "$APP/.session_key" "$APP/config.yaml"; do stat -c '  %a %U %n' "$f" 2>/dev/null; done
+echo "  backups: $(stat -c '%a %U' /home/ubuntu/db-backups 2>/dev/null || echo none yet)"
+echo "== MariaDB"; ss -ltn | awk '$4 ~ /:3306$/ {print "  listening on " $4}'
+echo "  accounts with no password: $(mysql -N -e "SELECT COUNT(*) FROM mysql.global_priv WHERE JSON_VALUE(priv,'$.authentication_string')='' AND JSON_VALUE(priv,'$.plugin') IN ('mysql_native_password','')" 2>/dev/null || echo '?')"
+echo "== nginx"; echo "  version shown to visitors: $(nginx -T 2>/dev/null | grep -qE '^\s*server_tokens\s+off' && echo no || echo yes)"
+echo "== sudo without password"; grep -rhE 'NOPASSWD' /etc/sudoers /etc/sudoers.d 2>/dev/null | grep -v '^#' | sed 's/^/  /'
+SH
+    } | remote_root
+    ;;
 retire-report|retire-apply)
     copy_code || exit 1
     arg=""; [ "$TASK" = retire-apply ] && arg="--apply"

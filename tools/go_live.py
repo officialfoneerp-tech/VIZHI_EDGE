@@ -102,6 +102,12 @@ def main(argv=None, db=None):
         app.config['WTF_CSRF_ENABLED'] = csrf_was
 
 
+def _mask_emails(line):
+    """The engine log names accounts by email; a workflow log is no place for one."""
+    import re
+    return re.sub(r'([A-Za-z0-9._%+-]{1,3})[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+)', r'\1…@\2', line)
+
+
 def _engine_lines(uid, path=None, n=15, exchange=None):
     """The engine's latest log lines about this account, and about its
     exchange's market data when it is not the platform's (read-only)."""
@@ -117,14 +123,14 @@ def _engine_lines(uid, path=None, n=15, exchange=None):
     lines = [l for l in text if mine.search(l)]
     print(f'== Engine log, last {min(n, len(lines))} line(s) for this account')
     for l in lines[-n:]:
-        print('  ' + l[:220])
+        print('  ' + _mask_emails(l)[:220])
     if exchange:
         venue = re.compile(rf'(Universe|Market data) for {re.escape(exchange)}\b|{re.escape(exchange)}.*(WARNING|ERROR)|'
                            rf'(WARNING|ERROR).*{re.escape(exchange)}', re.I)
         vl = [l for l in text if venue.search(l)]
         print(f'== Engine log, last {min(6, len(vl))} line(s) about {exchange} market data')
         for l in vl[-6:]:
-            print('  ' + l[:220])
+            print('  ' + _mask_emails(l)[:220])
 
 
 def _run(dash, acct, db, app, uid, email, name, admin_id, apply):

@@ -109,3 +109,12 @@ def test_engine_lines_include_the_venues_market_data(tmp_path, capsys):
     go_live._engine_lines(2, path=log, exchange='gateio')
     out = capsys.readouterr().out
     assert '149 of 150 pairs' in out and '420 listed' in out and 'binance' not in out
+
+
+def test_engine_lines_never_print_an_email(tmp_path, capsys):
+    from tools import go_live
+    log = tmp_path / 'bot.log'
+    log.write_text('x [user 2] someone.long@gmail.com — runtime started (trading)\n')
+    go_live._engine_lines(2, path=log)
+    out = capsys.readouterr().out
+    assert 'someone.long@gmail.com' not in out and 'som…@gmail.com' in out
