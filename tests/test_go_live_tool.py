@@ -1,0 +1,91 @@
+"""tools/go_live.py: an account goes to real money only when nothing blocks
+it, through the dashboard's own endpoints; a report run changes nothing."""
+import uuid
+
+import pytest
+
+
+class FakeEx:
+    def __init__(self, wallet):
+        self.wallet = wallet
+
+    def get_margin_snapshot(self, require_positive=True):
+        return {'wallet': self.wallet, 'available': self.wallet, 'position_margin': 0.0, 'order_margin': 0.0}
+
+
+@pytest.fixture
+def account(env, monkeypatch):
+    import core.exchange_credentials as xcred
+    tag = uuid.uuid4().hex[:8]
+    admin_email = f'own{tag}@test.local'
+    admin = env.db.create_user(admin_email, 'password-x1', 'Owner', role='admin')['user_id']
+    uid = env.db.create_user(f'sri{tag}@test.local', 'password-x1', f'Sri {tag}')['user_id']
+    for u in (admin, uid):
+        env.db.set_meta(f'legal_accepted:{u}', env.mod.LEGAL_VERSION)
+    env.db.grant_subscription(uid, 'monthly', 30, 0.0, 'test')
+    env.db.update_user_settings(uid, paper_mode=True, bot_enabled=True, strategy_mode='supply_demand',
+                                api_key_enc='enc-k', api_secret_enc='enc-s', api_verified=True,
+                                risk_per_trade_percent=1.0)
+    monkeypatch.setenv('ADMIN_EMAIL', admin_email)
+    monkeypatch.setattr(xcred, 'active_connection', lambda db, u, *a, **k: {'exchange': 'binance'} if u == uid else None)
+    wallet = {'v': 120.0}
+    monkeypatch.setattr(env.mod, '_user_exchange', lambda u: FakeEx(wallet['v']) if u == uid else None)
+    return {'uid': uid, 'tag': tag, 'wallet': wallet}
+
+
+def run(env, *args):
+    from tools import go_live
+    return go_live.main(list(args), db=env.db)
+
+
+def test_report_only_changes_nothing(env, account, capsys):
+    assert run(env, '--account', f'sri{account["tag"]}') == 0
+    out = capsys.readouterr().out
+    assert 'nothing blocks real money (report only - nothing changed)' in out
+    assert 'futures wallet 120.0 USDT' in out and '1.0% per trade' in out
+    st = env.db.get_user_settings(account['uid'])
+    assert st['paper_mode'] and st['bot_enabled']
+
+
+def test_apply_approves_switches_and_starts(env, account, capsys):
+    assert run(env, '--account', f'sri{account["tag"]}', '--apply') == 0
+    out = capsys.readouterr().out
+    assert 'Live approved by the admin' in out and 'switched to REAL MONEY' in out
+    st = env.db.get_user_settings(account['uid'])
+    assert not st['paper_mode'] and st['bot_enabled']
+    from dashboard import accounts as acct
+    assert acct.live_state(env.db, env.db.get_user(account['uid']))['allowed']
+
+
+def test_an_empty_wallet_blocks(env, account, capsys):
+    account['wallet']['v'] = 0.0
+    assert run(env, '--account', f'sri{account["tag"]}', '--apply') == 1
+    assert 'fund it first' in capsys.readouterr().out
+    assert env.db.get_user_settings(account['uid'])['paper_mode']
+
+
+def test_adaptive_never_goes_live(env, account, capsys):
+    env.db.update_user_settings(account['uid'], strategy_mode='adaptive')
+    assert run(env, '--account', f'sri{account["tag"]}', '--apply') == 1
+    assert 'BLOCKED: strategy' in capsys.readouterr().out
+    assert env.db.get_user_settings(account['uid'])['paper_mode']
+
+
+def test_open_paper_positions_block(env, account, capsys):
+    env.db.log_trade({'user_id': account['uid'], 'pair': 'PPR/USDT', 'side': 'LONG', 'amount': 1.0,
+                      'entry_price': 10.0, 'stop_loss': 9.0, 'take_profit': 12.0,
+                      'strategy': 'supply_demand', 'is_paper': True})
+    assert run(env, '--account', f'sri{account["tag"]}', '--apply') == 1
+    assert 'open paper position' in capsys.readouterr().out
+    assert env.db.get_user_settings(account['uid'])['paper_mode']
+
+
+def test_safe_mode_blocks(env, account, capsys):
+    env.db.set_user_health_status(account['uid'], 'SAFE', 'stop not verified')
+    assert run(env, '--account', f'sri{account["tag"]}', '--apply') == 1
+    assert 'SAFE mode' in capsys.readouterr().out
+
+
+def test_the_admin_and_ambiguous_names_are_refused(env, account):
+    assert run(env, '--account', 'own' + account['tag']) == 2
+    assert run(env, '--account', 'test.local') == 2

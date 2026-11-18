@@ -187,6 +187,13 @@ admin-strategy)
     printf 'cd %q && venv/bin/python -B tools/admin_strategy.py %q %s\n' "$APP_DIR" "$STRATEGY" "$close" | remote_app 2>&1 | scrub
     exit "${PIPESTATUS[1]}"
     ;;
+live-check|live-start)
+    if [ -z "${ACCOUNT:-}" ]; then echo "::error::Fill in the account input (email or name)."; exit 2; fi
+    apply=""; [ "$TASK" = live-start ] && apply="--apply"
+    printf 'cd %q && venv/bin/python -B tools/go_live.py --account %q %s\n' "$APP_DIR" "$ACCOUNT" "$apply" \
+        | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
 telegram-owner)
     # Copies the admin's linked chat into TELEGRAM_CHAT_ID and restarts; until
     # the admin has linked, prints a one-time code to send to the bot.
