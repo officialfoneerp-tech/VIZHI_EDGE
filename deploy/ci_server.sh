@@ -246,6 +246,24 @@ SH
     fi
     echo "  password login refused: yes"
     ;;
+reboot)
+    # Only with no real-money position or resting order on ANY account:
+    # nothing is left unwatched while the server is down. Services start
+    # again by themselves (systemd); run `status` a minute or two later.
+    printf 'cd %q && venv/bin/python -B - <<"PY"\n%s\nPY\n' "$APP_DIR" "$(cat <<'PY'
+import os, sys
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
+e = create_engine(dotenv_values('.env')['DATABASE_URL'])
+with e.connect() as c:
+    n = c.execute(text("SELECT COUNT(*) FROM trades WHERE status IN ('OPEN','PENDING') "
+                       "AND (is_paper = 0 OR is_paper IS NULL)")).scalar()
+print(f'real-money open positions / resting orders: {n}')
+sys.exit(0 if n == 0 else 3)
+PY
+)" | remote_app || { echo "::error::Not rebooting: real-money positions or orders are open."; exit 1; }
+    printf 'systemd-run --quiet --on-active=5 /bin/systemctl reboot && echo "rebooting in 5 seconds (reboot required: $([ -f /var/run/reboot-required ] && echo yes || echo no))"\n' | remote_root
+    ;;
 fail2ban)
     # SSH is open to the internet for this workflow (GitHub's runners have no
     # fixed address). fail2ban bans an address after repeated failed logins;

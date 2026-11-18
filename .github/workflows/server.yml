@@ -43,6 +43,7 @@ on:
           - harden           # switch off the old GitLab runner, close 8433-8443, install pending updates
           - ssh-key-install  # add the public key below to the login user (for VPS_SSH_KEY)
           - ssh-password-off # SSH: keys only (needs VPS_SSH_KEY; reverts itself unless a new key login works)
+          - reboot           # reboot the server - refused while any real-money position or order is open
       strategy:
         description: Strategy for the admin account (admin-strategy only)
         required: false
