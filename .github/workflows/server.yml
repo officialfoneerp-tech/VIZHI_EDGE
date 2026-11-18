@@ -38,6 +38,7 @@ on:
           - live-check       # read-only: can the account below go to real money? (balance, key, strategy, approval)
           - live-start       # put the account below on real money and start its bot (stops on any blocker)
           - security         # read-only: SSH, firewall, fail2ban, open ports, secret files, updates
+          - fail2ban         # install fail2ban: ban an address after 5 failed SSH logins (1 h, growing)
       strategy:
         description: Strategy for the admin account (admin-strategy only)
         required: false

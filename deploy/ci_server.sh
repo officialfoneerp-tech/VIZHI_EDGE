@@ -135,12 +135,39 @@ echo "  reboot required: $([ -f /var/run/reboot-required ] && echo yes || echo n
 echo "== Secret files (mode owner name)"
 for f in "$APP/.env" "$APP/.encryption.key" "$APP/.session_key" "$APP/config.yaml"; do stat -c '  %a %U %n' "$f" 2>/dev/null; done
 echo "  backups: $(stat -c '%a %U' /home/ubuntu/db-backups 2>/dev/null || echo none yet)"
+echo "== Encryption key the app uses (first one found wins)"
+for f in /etc/tradingbot/encryption.key "$APP/.encryption.key"; do
+    [ -e "$f" ] && stat -c '  %a %U:%G %n' "$f" && break; done
+stat -c '  %a %U:%G %n' /etc/tradingbot 2>/dev/null
+echo "== Accounts and services from other projects"
+for u in deploy gitlab-runner lighthouse; do id "$u" >/dev/null 2>&1 && echo "  user $u: shell $(getent passwd "$u" | cut -d: -f7)"; done
+for s in gitlab-runner docker; do echo "  $s: $(systemctl is-active "$s" 2>/dev/null | head -1)"; done
 echo "== MariaDB"; ss -ltn | awk '$4 ~ /:3306$/ {print "  listening on " $4}'
-echo "  accounts with no password: $(mysql -N -e "SELECT COUNT(*) FROM mysql.global_priv WHERE JSON_VALUE(priv,'$.authentication_string')='' AND JSON_VALUE(priv,'$.plugin') IN ('mysql_native_password','')" 2>/dev/null || echo '?')"
+echo "  usable accounts with an empty password: $(mysql -N -e "SELECT IFNULL(GROUP_CONCAT(CONCAT(User,'@',Host)),'none') FROM mysql.global_priv WHERE JSON_VALUE(priv,'$.authentication_string')='' AND JSON_VALUE(priv,'$.plugin') IN ('mysql_native_password','') AND IFNULL(JSON_VALUE(priv,'$.account_locked'),'false') <> 'true'" 2>/dev/null || echo '?')"
 echo "== nginx"; echo "  version shown to visitors: $(nginx -T 2>/dev/null | grep -qE '^\s*server_tokens\s+off' && echo no || echo yes)"
 echo "== sudo without password"; grep -rhE 'NOPASSWD' /etc/sudoers /etc/sudoers.d 2>/dev/null | grep -v '^#' | sed 's/^/  /'
 SH
     } | remote_root
+    ;;
+fail2ban)
+    # SSH is open to the internet for this workflow (GitHub's runners have no
+    # fixed address). fail2ban bans an address after repeated failed logins;
+    # this workflow logs in correctly, so it is never banned.
+    cat <<'SH' | remote_root
+set -e
+command -v fail2ban-client >/dev/null || (apt-get update -q >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -q fail2ban >/dev/null)
+# read sshd's log file where there is one, else the journal
+backend=auto; [ -f /var/log/auth.log ] || backend=systemd
+printf '%s\n' '# written by vizhi-edge deploy/ci_server.sh (task fail2ban)' '[sshd]' 'enabled  = true' \
+    "backend  = $backend" 'maxretry = 5' 'findtime = 10m' 'bantime  = 1h' 'bantime.increment = true' \
+    'bantime.maxtime = 1w' 'ignoreip = 127.0.0.1/8 ::1' > /etc/fail2ban/jail.d/vizhi-sshd.local
+fail2ban-client -t >/dev/null
+systemctl enable fail2ban >/dev/null 2>&1
+systemctl restart fail2ban
+sleep 3
+echo "fail2ban: $(systemctl is-active fail2ban)"
+fail2ban-client status sshd | sed 's/^/  /'
+SH
     ;;
 retire-report|retire-apply)
     copy_code || exit 1
