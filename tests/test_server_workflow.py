@@ -4,6 +4,7 @@ import pathlib
 import re
 import subprocess
 
+import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ def test_workflow_runs_only_by_hand_with_the_known_tasks():
     assert list(on) == ['workflow_dispatch']        # never on push: a deploy is a decision
     tasks = on['workflow_dispatch']['inputs']['task']['options']
     assert tasks == ['check', 'retire-report', 'retire-apply', 'install', 'update', 'status',
-                     'telegram-owner']
+                     'telegram-owner', 'https']
     assert wf['permissions'] == {'contents': 'read'}
 
 
@@ -205,3 +206,118 @@ def test_sim_config_nginx_never_reads_is_a_failure(tmp_path):
     out = _sim(tmp_path, 'noload')
     assert 'FAIL: nginx does not load' in out and 'exit 1' in out
     assert 'vizhi-edge.conf' not in _section(out, 'files now')
+
+
+# ------------------------------------------------------------------ HTTPS
+# deploy/enable_https.sh's snippets, served for real: nginx and a stand-in
+# backend run on high ports, and curl checks what a visitor and Cloudflare get.
+def _tls_snippet(host, cert, key):
+    src = ROOT / 'deploy/enable_https.sh'
+    fn = subprocess.run(['sed', '-n', '/^tls_snippet()/,/^}/p', str(src)],
+                        capture_output=True, text=True, check=True).stdout
+    return subprocess.run(['bash', '-c', fn + '\ntls_snippet "$@"', '_', host, cert, key, 'test'],
+                          capture_output=True, text=True, check=True).stdout
+
+
+def test_tls_snippet_is_valid_nginx_text():
+    s = _tls_snippet('app.vizhi.me', '/c.pem', '/k.pem')
+    assert 'listen 443 ssl;' in s and 'ssl_certificate     /c.pem;' in s
+    assert 'if ($uri ~ "^/\\.well-known/acme-challenge/") { set $vizhi_redirect 0; }' in s
+    assert 'return 301 https://$host$request_uri;' in s
+
+
+@pytest.fixture
+def live_nginx(tmp_path):
+    import os
+    import shutil
+    import socket
+    import time
+    for tool in ('nginx', 'openssl', 'curl'):
+        if not shutil.which(tool):
+            pytest.skip(f'{tool} not installed')
+    ports = {}
+    for name in ('http', 'https', 'backend'):
+        s = socket.socket(); s.bind(('127.0.0.1', 0)); ports[name] = s.getsockname()[1]; s.close()
+    w = tmp_path
+    (w / 'snip').mkdir(); (w / 'acme/.well-known/acme-challenge').mkdir(parents=True)
+    (w / 'acme/.well-known/acme-challenge/tok123').write_text('ACME-OK')
+    (w / 'app/site').mkdir(parents=True); (w / 'app/site/index.html').write_text('SITE-OK')
+    (w / 'backend').mkdir(); (w / 'backend/login').write_text('BACKEND-OK')
+    tls = {}
+    for tag, host in (('app', 'app.vizhi.me'), ('site', 'vizhi.me')):
+        crt, key = w / f'{host}.crt', w / f'{host}.key'
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
+                        '-subj', f'/CN={host}', '-keyout', str(key), '-out', str(crt)],
+                       capture_output=True, check=True)
+        snip = _tls_snippet(host, str(crt), str(key))
+        snip = '\n'.join(l for l in snip.splitlines() if '[::]' not in l)
+        (w / 'snip' / f'vizhi-edge-tls-{tag}.conf').write_text(snip.replace('listen 443 ', f"listen {ports['https']} "))
+    site = _ours(False).replace('/etc/nginx/snippets/', str(w / 'snip') + '/') \
+        .replace('/var/www/vizhi-acme', str(w / 'acme')).replace('/srv/x', str(w / 'app')) \
+        .replace('127.0.0.1:5000', f"127.0.0.1:{ports['backend']}")
+    site = '\n'.join(l for l in site.splitlines() if '[::]' not in l).replace('listen 80', f"listen {ports['http']}")
+    (w / 'site.conf').write_text(site)
+    user = 'user root;\n' if os.geteuid() == 0 else ''
+    (w / 'nginx.conf').write_text(
+        f"{user}pid {w}/nginx.pid; error_log {w}/error.log;\nevents {{}}\n"
+        f"http {{ access_log off; client_body_temp_path {w}/b; proxy_temp_path {w}/p; fastcgi_temp_path {w}/f;"
+        f" uwsgi_temp_path {w}/u; scgi_temp_path {w}/s; include {w}/site.conf; }}\n")
+    backend = subprocess.Popen(['python3', '-m', 'http.server', str(ports['backend']), '--bind', '127.0.0.1',
+                                '--directory', str(w / 'backend')],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    start = subprocess.run(['nginx', '-p', str(w), '-c', str(w / 'nginx.conf')], capture_output=True, text=True)
+    if start.returncode != 0:
+        backend.kill()
+        pytest.fail(start.stderr)
+    for _ in range(50):
+        try:
+            socket.create_connection(('127.0.0.1', ports['backend']), 0.2).close()
+            break
+        except OSError:
+            time.sleep(0.1)
+    yield ports
+    subprocess.run(['nginx', '-p', str(w), '-c', str(w / 'nginx.conf'), '-s', 'stop'], capture_output=True)
+    backend.kill()
+
+
+def _get(ports, scheme, host, path, *headers):
+    port = ports[scheme]
+    cmd = ['curl', '-sk', '-o', '-', '-w', '\n%{http_code} %{redirect_url}', '--max-time', '5',
+           '--noproxy', '*', '--resolve', f'{host}:{port}:127.0.0.1', f'{scheme}://{host}:{port}{path}']
+    for h in headers:
+        cmd += ['-H', h]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    body, _, status = r.stdout.rpartition('\n')
+    code, _, location = status.partition(' ')
+    return r.returncode, code, location, body
+
+
+def test_https_serves_both_hosts(live_nginx):
+    assert _get(live_nginx, 'https', 'app.vizhi.me', '/login')[1:4:2] == ('200', 'BACKEND-OK')
+    assert _get(live_nginx, 'https', 'vizhi.me', '/')[1:4:2] == ('200', 'SITE-OK')
+
+
+def test_plain_http_is_sent_to_https(live_nginx):
+    rc, code, location, _ = _get(live_nginx, 'http', 'app.vizhi.me', '/login?x=1')
+    assert code == '301' and location == 'https://app.vizhi.me/login?x=1'
+    assert _get(live_nginx, 'http', 'vizhi.me', '/')[1] == '301'
+    # Cloudflare "Full": an http visitor arrives on port 80 marked http -> redirected
+    assert _get(live_nginx, 'http', 'app.vizhi.me', '/login', 'X-Forwarded-Proto: http')[1] == '301'
+
+
+def test_cloudflare_flexible_is_never_redirected_into_a_loop(live_nginx):
+    """Flexible: an https visitor reaches us over plain http marked https."""
+    assert _get(live_nginx, 'http', 'app.vizhi.me', '/login', 'X-Forwarded-Proto: https')[1:4:2] == \
+        ('200', 'BACKEND-OK')
+
+
+def test_lets_encrypt_check_answers_on_http_and_https(live_nginx):
+    for scheme in ('http', 'https'):
+        for host in ('app.vizhi.me', 'vizhi.me'):
+            assert _get(live_nginx, scheme, host, '/.well-known/acme-challenge/tok123')[1:4:2] == \
+                ('200', 'ACME-OK'), (scheme, host)
+
+
+def test_unknown_host_still_gets_no_answer_on_http(live_nginx):
+    rc, code, _, _ = _get(live_nginx, 'http', 'scanner.invalid', '/')
+    assert code == '000' and rc == 52

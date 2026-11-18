@@ -36,7 +36,7 @@ security.install(app)        # security headers + public static allowlist
 
 # Date of the current Terms / Privacy / Risk Disclosure text. Recorded with
 # every acceptance in the audit log; change it when the documents change.
-LEGAL_VERSION = '2026-11-17'   # Terms: duplicate-charge refund exception
+LEGAL_VERSION = '2026-11-18'   # Privacy: traffic passes through Cloudflare
 
 import time
 APP_START_TIME = int(time.time())

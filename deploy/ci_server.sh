@@ -146,10 +146,20 @@ for ip in $(hostname -I | awk '{print $1}') $pub; do
         echo "  $h via $ip: HTTP $code (curl exit $rc: 0 ok, 7 refused, 28 timeout, 52 closed without answer)"
     done
 done
+for h in app.vizhi.me vizhi.me; do
+    code="$(curl -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$h:443:127.0.0.1" "https://$h/")"; rc=$?
+    echo "  https://$h on this server: HTTP $code (curl exit $rc)"
+done
+echo "== certificates"; sudo sh -c 'for f in /etc/nginx/snippets/vizhi-edge-tls-*.conf; do [ -e "$f" ] && head -1 "$f"; done' | sed 's/^# written by deploy\/enable_https.sh for /  /' 
 echo "== nginx listen lines"; sudo sh -c "grep -H -E '^[[:space:]]*(listen|server_name|return)' /etc/nginx/sites-enabled/*" | sed 's/^/  /'
 echo "== /etc/nginx"; sudo stat -c '  %A %U %n' /etc/nginx
 SH
     } | remote_app 2>&1 | scrub
+    ;;
+https)
+    copy_code || exit 1
+    printf 'cd %q && bash deploy/install.sh && bash deploy/enable_https.sh\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
     ;;
 telegram-owner)
     # Copies the admin's linked chat into TELEGRAM_CHAT_ID and restarts; until

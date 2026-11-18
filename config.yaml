@@ -203,11 +203,12 @@ use_testnet: false
 # naming gateio alone is the whole change. Enabled 20261003-081655 UTC.
 # What the Privacy Policy says about where the service runs. The live server
 # (43.134.185.193) is Tencent Cloud in Singapore, ap-singapore, as read from
-# its instance metadata on 2026-10-21. Set behind_cloudflare: true only if
-# Cloudflare's proxy is in front of the site.
+# its instance metadata on 2026-10-21. behind_cloudflare: Cloudflare's proxy
+# is in front of vizhi.me and app.vizhi.me (both resolve to Cloudflare,
+# checked 2026-11-18); set it back to false if the proxy is switched off.
 hosting:
   provider: Tencent Cloud
   location: Singapore
-  behind_cloudflare: false
+  behind_cloudflare: true
 live_enabled_exchanges:
   - gateio
