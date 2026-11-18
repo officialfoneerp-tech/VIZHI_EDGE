@@ -71,7 +71,7 @@ PY
 }
 SH
         [ -n "${ADMIN_EMAIL:-}" ] && printf 'set_env ADMIN_EMAIL %q\n' "$ADMIN_EMAIL"
-        [ -n "${ADMIN_PASSWORD:-}" ] && printf 'set_env DASHBOARD_PASSWORD %q\n' "$ADMIN_PASSWORD"
+        [ -n "${ADMIN_PASSWORD:-}" ] && printf 'set_env DASHBOARD_PASSWORD %q\n' "$(trim "$ADMIN_PASSWORD")"
         [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && printf 'set_env TELEGRAM_BOT_TOKEN %q\n' "$TELEGRAM_BOT_TOKEN"
         cat <<'SH'
 printf '  .env: admin email %s, admin password %s, Telegram %s\n' \
@@ -159,6 +159,25 @@ SH
 https)
     copy_code || exit 1
     printf 'cd %q && bash deploy/install.sh && bash deploy/enable_https.sh\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
+admin-login)
+    # Why the owner cannot sign in; makes the admin password the ADMIN_PASSWORD
+    # secret if it is not already. The password travels inside the script on
+    # stdin and reaches the tool on a pipe - never a command line or the log.
+    if [ -z "${ADMIN_PASSWORD:-}" ]; then
+        echo "::error::Add the ADMIN_PASSWORD repository secret first."; exit 1
+    fi
+    {
+        printf 'cd %q\npw=%q\n' "$APP_DIR" "$ADMIN_PASSWORD"
+        cat <<'SH'
+printf '%s' "$pw" | venv/bin/python -B tools/admin_login.py --set-from-stdin; rc=$?
+unset pw
+# a restart clears any sign-in lockout (kept in the dashboard's memory)
+[ "$rc" = 0 ] && sudo systemctl restart vizhi-edge-web && bash deploy/health.sh
+exit "$rc"
+SH
+    } | remote_app 2>&1 | scrub
     exit "${PIPESTATUS[1]}"
     ;;
 telegram-owner)

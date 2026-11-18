@@ -33,6 +33,7 @@ on:
           - status           # read-only: health, recent errors, last cycle
           - telegram-owner   # owner alerts to the admin's linked Telegram chat (prints a code until linked)
           - https            # copy the code, refresh nginx (install.sh), then deploy/enable_https.sh
+          - admin-login      # why the admin cannot sign in; sets the password to the ADMIN_PASSWORD secret
       overwrite_config:
         description: Also replace config.yaml on the server with the repository's (update only)
         required: false
