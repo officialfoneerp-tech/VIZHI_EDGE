@@ -495,7 +495,7 @@
     var out = '';
     if (x.safe) {
       out += bannerItem('warn', 'shield',
-        '<b class="font-semibold">Safety gate active</b> — ' + VE.esc(x.reason || 'review needed') + '.',
+        '<b class="font-semibold">Safety gate active</b> — ' + VE.esc(String(x.reason || 'review needed').replace(/[.\s]+$/, '')) + '.',
         { href: '/mybot', text: 'Review' });
     }
     if (x.run === 'PLATFORM_PAUSED') {

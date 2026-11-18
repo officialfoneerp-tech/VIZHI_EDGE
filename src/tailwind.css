@@ -160,8 +160,12 @@
   .ve-state .material-symbols-outlined { @apply text-[20px] text-fg-faint; }
 
   /* ---- Inline alert (replaces the per-page *Msg banners) ---- */
+  /* A block, not a flex row: an alert is usually a sentence with <b>, links
+     and <br> in it, and in a flex row each of those became its own column
+     (the API key instructions on My Bot ran off a phone screen). An alert
+     with an icon adds `flex items-start gap-2` itself. */
   .ve-alert {
-    @apply flex items-start gap-2 rounded-card border px-3 py-2 text-ui-sm;
+    @apply block rounded-card border px-3 py-2 text-ui-sm;
   }
   .ve-alert-info    { @apply border-line-strong bg-panel-2 text-fg; }
   .ve-alert-success { @apply border-profit/30 bg-profit/10 text-profit; }

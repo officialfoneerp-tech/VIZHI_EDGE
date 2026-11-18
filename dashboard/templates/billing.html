@@ -110,7 +110,7 @@
           <a class="text-paper hover:underline" href="mailto:{{ support_email }}">{{ support_email }}</a> to subscribe.
         </p>
         {% else %}
-        <div class="ve-alert ve-alert-warn">
+        <div class="ve-alert ve-alert-warn flex items-start gap-2">
           <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">warning</span>
           <span class="text-ui-sm leading-relaxed">Send exactly {{ currency }}{{ price }} in USDT, then submit the transaction ID below. An admin confirms it before the plan starts. A transfer to the wrong address cannot be reversed.</span>
         </div>

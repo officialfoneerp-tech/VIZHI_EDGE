@@ -87,12 +87,22 @@
             <div class="grid grid-cols-2 gap-2" id="exchangeChoices"></div>
             <p class="font-mono text-ui-xs text-fg-muted mt-2 leading-relaxed">One exchange per account — the bot trades on the one you connect here. To change it later, remove the connection first.</p>
           </div>
-          <div class="ve-alert ve-alert-info leading-relaxed">
-            In your Exchange go to <b class="text-fg">API Management</b> → <b class="text-fg">Create API</b>, then set permissions:<br>
-            <span class="text-profit font-semibold">ON</span> — Enable Reading, Enable Futures &nbsp;—&nbsp;
-            <span class="text-loss font-semibold">OFF</span> — Enable Withdrawals<br>
-            Never give withdrawal permission to any bot, including this one.
-            {% if api_guide_url %}<a href="{{ api_guide_url }}" target="_blank" rel="noopener" class="text-paper font-semibold underline">Full step-by-step guide →</a>{% endif %}
+          <div class="rounded-card border border-line bg-panel-2 px-3 py-3 space-y-3" id="apiSteps">
+            <div class="ve-label">Create the API key</div>
+            <p class="text-ui-sm text-fg-muted leading-relaxed">On your exchange open <b class="text-fg">API Management</b> → <b class="text-fg">Create API</b>, then set its permissions:</p>
+            <ul class="space-y-1.5" aria-label="API key permissions">
+              <li class="flex items-center justify-between gap-3 rounded-card border border-line bg-panel px-3 py-2">
+                <span class="text-ui-sm text-fg">Reading</span><span class="ve-pill ve-pill-profit shrink-0">ON</span>
+              </li>
+              <li class="flex items-center justify-between gap-3 rounded-card border border-line bg-panel px-3 py-2">
+                <span class="text-ui-sm text-fg">Futures trading</span><span class="ve-pill ve-pill-profit shrink-0">ON</span>
+              </li>
+              <li class="flex items-center justify-between gap-3 rounded-card border border-loss/30 bg-loss/10 px-3 py-2">
+                <span class="text-ui-sm text-fg">Withdrawals</span><span class="ve-pill ve-pill-loss shrink-0">OFF</span>
+              </li>
+            </ul>
+            <p class="text-ui-xs text-fg-muted leading-relaxed">Never give withdrawal permission to any bot, including this one. A key that can withdraw is refused.</p>
+            {% if api_guide_url %}<a href="{{ api_guide_url }}" target="_blank" rel="noopener" class="inline-block text-ui-sm text-paper font-semibold underline">Full step-by-step guide →</a>{% endif %}
           </div>
 
           {% if server_ip %}
@@ -158,7 +168,7 @@
             <div class="text-ui-sm text-fg-muted mt-0.5" id="runSub"></div>
           </div>
         </div>
-        <div id="blockers" style="display:none;" class="ve-alert ve-alert-warn flex-col">
+        <div id="blockers" style="display:none;" class="ve-alert ve-alert-warn flex flex-col">
           <div class="ve-label text-warn">Before it can place a trade</div>
           <ul class="list-disc pl-4 space-y-1 text-ui-sm text-fg-muted mt-1" id="blockerList"></ul>
         </div>
@@ -296,7 +306,8 @@ async function refresh() {
       document.getElementById('runSub').textContent = 'Retrying automatically. Your bot keeps running on the server either way.';
       document.getElementById('btnStart').disabled = true;
     }
-    show('runMsg', 'Could not refresh your bot status: ' + (data.error || 'request failed') + '.', false);
+    // the error usually ends in its own full stop - never print two
+    show('runMsg', 'Could not refresh your bot status: ' + String(data.error || 'request failed').replace(/[.\s]+$/, '') + '.', false);
     return;
   }
   loadedOnce = true;
