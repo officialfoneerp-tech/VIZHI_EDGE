@@ -102,6 +102,22 @@ def main(argv=None, db=None):
         app.config['WTF_CSRF_ENABLED'] = csrf_was
 
 
+def _engine_lines(uid, path=None, n=15):
+    """The engine's latest log lines about this account (read-only)."""
+    import re
+    log = pathlib.Path(path or ROOT / 'logs/bot.log')
+    if not log.exists():
+        return
+    rx = re.compile(rf'\[user {int(uid)}\]')
+    with open(log, 'rb') as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 2_000_000))
+        lines = [l for l in f.read().decode('utf-8', 'replace').splitlines() if rx.search(l)]
+    print(f'== Engine log, last {min(n, len(lines))} line(s) for this account')
+    for l in lines[-n:]:
+        print('  ' + l[:220])
+
+
 def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
     from core import exchange_credentials as xcred
     user = db.get_user(uid) or {'id': uid, 'role': 'user'}
@@ -155,6 +171,7 @@ def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
 
     live = acct.live_state(db, user)
     print(f'  Live approval: {"allowed (" + live["reason"] + ")" if live["allowed"] else live["status"]}')
+    _engine_lines(uid)
 
     print('== Verdict')
     if blockers:

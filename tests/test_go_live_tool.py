@@ -89,3 +89,12 @@ def test_safe_mode_blocks(env, account, capsys):
 def test_the_admin_and_ambiguous_names_are_refused(env, account):
     assert run(env, '--account', 'own' + account['tag']) == 2
     assert run(env, '--account', 'test.local') == 2
+
+
+def test_engine_lines_for_the_account_only(tmp_path, capsys):
+    from tools import go_live
+    log = tmp_path / 'bot.log'
+    log.write_text('x [user 2] runtime started (LIVE)\nx [user 12] other\nx [user 2] placed zone order\n')
+    go_live._engine_lines(2, path=log)
+    out = capsys.readouterr().out
+    assert 'runtime started (LIVE)' in out and 'placed zone order' in out and 'other' not in out
