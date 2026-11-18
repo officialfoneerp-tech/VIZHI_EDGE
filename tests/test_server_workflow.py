@@ -56,7 +56,8 @@ _DEFAULT_RE = r'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server'
 def _ours(drop_catch_all):
     conf = (ROOT / 'deploy/nginx.conf').read_text()
     conf = conf.replace('__APP_DIR__', '/srv/x').replace('__APP_HOST__', 'app.vizhi.me') \
-               .replace('__SITE_HOST__', 'vizhi.me')
+               .replace('__SITE_HOST__', 'vizhi.me') \
+               .replace('__WWW_HOST__', 'www.vizhi.me')
     if drop_catch_all:
         conf = subprocess.run(['sed', '/^# BEGIN catch-all/,/^# END catch-all/d'], input=conf,
                               capture_output=True, text=True, check=True).stdout
@@ -185,7 +186,7 @@ def test_sim_live_server_loads_our_site_and_keeps_the_other_default(tmp_path):
     assert './sites-enabled/vizhi-edge.conf' in files and './sites-enabled/zz-unknown-host.conf' in files
     assert './sites-enabled/vizhi-edge\n' not in files and 'conf.d' not in files   # old names gone
     loaded = _section(out, 'loaded server_names')
-    for name in ('app.vizhi.me', 'vizhi.me', 'foneerp.com', '_'):
+    for name in ('app.vizhi.me', 'vizhi.me', 'www.vizhi.me', 'foneerp.com', '_'):
         assert f'1 server_name {name};' in loaded, name
 
 
@@ -213,11 +214,11 @@ def test_sim_config_nginx_never_reads_is_a_failure(tmp_path):
 # ------------------------------------------------------------------ HTTPS
 # deploy/enable_https.sh's snippets, served for real: nginx and a stand-in
 # backend run on high ports, and curl checks what a visitor and Cloudflare get.
-def _tls_snippet(host, cert, key):
+def _tls_snippet(host, cert, key, to=''):
     src = ROOT / 'deploy/enable_https.sh'
     fn = subprocess.run(['sed', '-n', '/^tls_snippet()/,/^}/p', str(src)],
                         capture_output=True, text=True, check=True).stdout
-    return subprocess.run(['bash', '-c', fn + '\ntls_snippet "$@"', '_', host, cert, key, 'test'],
+    return subprocess.run(['bash', '-c', fn + '\ntls_snippet "$@"', '_', host, cert, key, 'test', to],
                           capture_output=True, text=True, check=True).stdout
 
 
@@ -226,6 +227,7 @@ def test_tls_snippet_is_valid_nginx_text():
     assert 'listen 443 ssl;' in s and 'ssl_certificate     /c.pem;' in s
     assert 'if ($uri ~ "^/\\.well-known/acme-challenge/") { set $vizhi_redirect 0; }' in s
     assert 'return 301 https://$host$request_uri;' in s
+    assert 'return 301 https://vizhi.me$request_uri;' in _tls_snippet('www.vizhi.me', '/c', '/k', 'vizhi.me')
 
 
 @pytest.fixture
@@ -246,12 +248,12 @@ def live_nginx(tmp_path):
     (w / 'app/site').mkdir(parents=True); (w / 'app/site/index.html').write_text('SITE-OK')
     (w / 'backend').mkdir(); (w / 'backend/login').write_text('BACKEND-OK')
     tls = {}
-    for tag, host in (('app', 'app.vizhi.me'), ('site', 'vizhi.me')):
+    for tag, host in (('app', 'app.vizhi.me'), ('site', 'vizhi.me'), ('www', 'www.vizhi.me')):
         crt, key = w / f'{host}.crt', w / f'{host}.key'
         subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
                         '-subj', f'/CN={host}', '-keyout', str(key), '-out', str(crt)],
                        capture_output=True, check=True)
-        snip = _tls_snippet(host, str(crt), str(key))
+        snip = _tls_snippet(host, str(crt), str(key), 'vizhi.me' if tag == 'www' else '')
         snip = '\n'.join(l for l in snip.splitlines() if '[::]' not in l)
         (w / 'snip' / f'vizhi-edge-tls-{tag}.conf').write_text(snip.replace('listen 443 ', f"listen {ports['https']} "))
     site = _ours(False).replace('/etc/nginx/snippets/', str(w / 'snip') + '/') \
@@ -318,6 +320,22 @@ def test_lets_encrypt_check_answers_on_http_and_https(live_nginx):
         for host in ('app.vizhi.me', 'vizhi.me'):
             assert _get(live_nginx, scheme, host, '/.well-known/acme-challenge/tok123')[1:4:2] == \
                 ('200', 'ACME-OK'), (scheme, host)
+
+
+def test_www_goes_to_the_site_in_one_step(live_nginx):
+    """www.vizhi.me (Cloudflare "Full (strict)" needs its own certificate):
+    plain http and https both land on https://vizhi.me, path kept."""
+    for scheme in ('http', 'https'):
+        rc, code, location, _ = _get(live_nginx, scheme, 'www.vizhi.me', '/updates.html?x=1')
+        assert (code, location) == ('301', 'https://vizhi.me/updates.html?x=1'), scheme
+    assert _get(live_nginx, 'http', 'www.vizhi.me', '/.well-known/acme-challenge/tok123')[1:4:2] == \
+        ('200', 'ACME-OK')
+
+
+def test_enable_https_skips_www_without_a_dns_record():
+    src = (ROOT / 'deploy/enable_https.sh').read_text()
+    assert 'for pair in "app:$APP_HOST" "site:$SITE_HOST" "www:$WWW_HOST"; do' in src
+    assert 'if [ "$tag" = www ] && ! getent ahostsv4 "$host" >/dev/null; then' in src
 
 
 def test_unknown_host_still_gets_no_answer_on_http(live_nginx):

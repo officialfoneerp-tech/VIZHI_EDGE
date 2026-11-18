@@ -9,6 +9,7 @@
 #
 # Safe to re-run: it never overwrites .env, config.yaml or the database.
 # Hosts can be overridden: APP_HOST=app.example.com SITE_HOST=example.com bash deploy/install.sh
+# (WWW_HOST defaults to www.$SITE_HOST - it redirects to $SITE_HOST)
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -188,7 +189,8 @@ sudo rm -f /etc/nginx/sites-available/vizhi-edge /etc/nginx/sites-enabled/vizhi-
 sudo rm -f /etc/nginx/sites-enabled/default
 
 NGX_NEW="$(mktemp)"
-sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" deploy/nginx.conf > "$NGX_NEW"
+sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__APP_HOST__|$APP_HOST|g" -e "s|__SITE_HOST__|$SITE_HOST|g" \
+    -e "s|__WWW_HOST__|${WWW_HOST:-www.$SITE_HOST}|g" deploy/nginx.conf > "$NGX_NEW"
 # Other sites on this server stay as they are. If one of them is already the
 # default server for port 80, ours is left out: two would stop nginx.
 other_default="$(sudo sh -c "grep -lE 'listen[[:space:]]+([^;]*:)?80[[:space:]][^;]*default_server' \

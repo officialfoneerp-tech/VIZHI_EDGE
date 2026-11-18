@@ -125,7 +125,7 @@ echo "== Docker containers"; docker ps -a --format '  {{.Names}} | {{.Image}} | 
 echo "== Certificates"; ls /etc/letsencrypt/live 2>/dev/null | grep -v README | sed 's/^/  /' || true
 echo "== DNS"
 echo "  public IP of this server: $(curl -s --max-time 5 http://metadata.tencentyun.com/latest/meta-data/public-ipv4 || echo unknown)"
-for h in vizhi.me app.vizhi.me; do echo "  $h -> $(getent ahostsv4 "$h" | awk 'NR==1 {print $1}')"; done
+for h in vizhi.me app.vizhi.me www.vizhi.me; do echo "  $h -> $(getent ahostsv4 "$h" | awk 'NR==1 {print $1}')"; done
 echo "== Scheduled jobs"; echo "  root crontab lines $(crontab -l 2>/dev/null | grep -cv '^#' || true), ubuntu crontab lines $(crontab -u ubuntu -l 2>/dev/null | grep -cv '^#' || true)"
 SH
     ;;
@@ -330,12 +330,12 @@ status)
 echo "== Through nginx, the way a visitor arrives"
 pub="$(curl -s --max-time 5 http://metadata.tencentyun.com/latest/meta-data/public-ipv4 || true)"
 for ip in $(hostname -I | awk '{print $1}') $pub; do
-    for h in app.vizhi.me vizhi.me unknown.invalid; do
+    for h in app.vizhi.me vizhi.me www.vizhi.me unknown.invalid; do
         code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Host: $h" "http://$ip/")"; rc=$?
         echo "  $h via $ip: HTTP $code (curl exit $rc: 0 ok, 7 refused, 28 timeout, 52 closed without answer)"
     done
 done
-for h in app.vizhi.me vizhi.me; do
+for h in app.vizhi.me vizhi.me www.vizhi.me; do
     code="$(curl -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$h:443:127.0.0.1" "https://$h/")"; rc=$?
     echo "  https://$h on this server: HTTP $code (curl exit $rc)"
 done
