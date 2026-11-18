@@ -42,6 +42,19 @@ def test_log_errors_counts_each_pair_and_keeps_the_newest_message(tmp_path):
     assert pair_check.log_errors(tmp_path / 'missing.log') == {}
 
 
+def test_log_errors_reads_the_rotated_copies_oldest_first(tmp_path):
+    """logrotate (daily, copytruncate, delaycompress) empties bot.log: an error
+    from before the rotation is in bot.log.1 or bot.log.2.gz."""
+    import gzip
+    with gzip.open(tmp_path / 'bot.log.2.gz', 'wt') as f:
+        f.write('2026-11-16 10:00:00,000 [ERROR] Error fetching OHLCV for EDEN/USDT: old\n')
+    (tmp_path / 'bot.log.1').write_text(LOG)
+    (tmp_path / 'bot.log').write_text('2026-11-18 16:00:00,000 [ERROR] Error fetching OHLCV for EDEN/USDT: newest\n')
+    got = pair_check.log_errors(tmp_path / 'bot.log')
+    assert got['EDEN/USDT'] == [3, '2026-11-16 10:00:00,000', '2026-11-18 16:00:00,000', 'newest']
+    assert got['POWR/USDT'][0] == 2
+
+
 def test_report_says_listed_status_delisting_date_and_candle_result(tmp_path, capsys):
     (tmp_path / 'bot.log').write_text(LOG)
     ccxt = _Ccxt({

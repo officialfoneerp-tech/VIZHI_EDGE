@@ -3,8 +3,8 @@
     venv/bin/python tools/pair_check.py               # pairs with candle errors in the engine log
     venv/bin/python tools/pair_check.py POWR/USDT ... # these pairs
 
-For each pair: how often and when the engine log shows "Error fetching
-OHLCV" (the newest error in full), and what the platform exchange says now:
+For each pair: how often and when the engine log (with its last two rotated
+copies) shows "Error fetching OHLCV" (the newest error in full), and what the platform exchange says now:
 is the contract still listed, its status, its delivery (delisting) date, and
 do its candles load. Public market data only - no key is used, nothing is
 changed.
@@ -25,24 +25,30 @@ ERROR = re.compile(r'^(\S+ \S+) \[ERROR\] Error fetching OHLCV for (\S+): (.*)$'
 NO_DELIVERY_MS = 4133404800000
 
 
+def log_files(log):
+    """The log and its latest rotated copies (deploy/logrotate: daily,
+    copytruncate, delaycompress), oldest first: .2.gz, .1, the log itself."""
+    log = pathlib.Path(log)
+    return [f for f in (log.with_name(log.name + '.2.gz'), log.with_name(log.name + '.1'), log) if f.exists()]
+
+
 def log_errors(path):
-    """{pair: [count, first time, last time, last message]} from the whole
-    engine log, read line by line (it can be large)."""
-    log = pathlib.Path(path)
-    if not log.exists():
-        return {}
+    """{pair: [count, first time, last time, last message]} from the engine
+    log and its last two rotated copies, read line by line (they can be large)."""
+    import gzip
     out = {}
-    with open(log, 'rb') as f:
-        for raw in f:
-            if b'Error fetching OHLCV' not in raw:
-                continue
-            m = ERROR.match(raw.decode('utf-8', 'replace').rstrip('\r\n'))
-            if not m:
-                continue
-            when, pair, msg = m.groups()
-            row = out.setdefault(pair, [0, when, when, msg])
-            row[0] += 1
-            row[2], row[3] = when, msg
+    for log in log_files(path):
+        with (gzip.open(log, 'rb') if log.suffix == '.gz' else open(log, 'rb')) as f:
+            for raw in f:
+                if b'Error fetching OHLCV' not in raw:
+                    continue
+                m = ERROR.match(raw.decode('utf-8', 'replace').rstrip('\r\n'))
+                if not m:
+                    continue
+                when, pair, msg = m.groups()
+                row = out.setdefault(pair, [0, when, when, msg])
+                row[0] += 1
+                row[2], row[3] = when, msg
     return out
 
 
@@ -80,8 +86,8 @@ def main(argv=None, ex=None, log_path=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     log = pathlib.Path(log_path or ROOT / 'logs/bot.log')
     errors = log_errors(log)
-    size = f'{log.stat().st_size / 1e6:.0f} MB' if log.exists() else 'missing'
-    print(f'== Candle errors in the engine log ({log.name}, {size})')
+    files = ', '.join(f'{f.name} {f.stat().st_size / 1e6:.1f} MB' for f in log_files(log)) or 'no log file'
+    print(f'== Candle errors in the engine log ({files})')
     if not errors:
         print('  none')
     for pair, (n, first, last, msg) in sorted(errors.items(), key=lambda kv: kv[1][2], reverse=True):
