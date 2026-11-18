@@ -2490,15 +2490,21 @@ def connect_exchange():
     if exchange_id == 'gateio':
         # Gate.io is verified through its own adapter, against Gate's real
         # authenticated endpoints: futures account access, one-way position
-        # mode, market access and trading scope - without placing or changing
-        # anything on the account.
+        # mode, market access and trading scope - without placing anything.
+        # The one change it may make, as the page says next to the button: an
+        # account in hedge mode with nothing open is switched to one-way.
         from core.gateio_handler import GateioHandler, GateVerificationError, gate_client_class
         probe = None
         try:
             probe = GateioHandler(dict(cfg, dry_run=False), api_key=api_key,
                                   api_secret=api_secret, user_id=uid,
                                   client_class=gate_client_class(ccxt))
-            wallet = float(probe.verify_connection()['wallet'])
+            checked = probe.verify_connection(switch_hedge=True)
+            wallet = float(checked['wallet'])
+            if checked.get('switched_mode'):
+                db_instance.log_action(uid, 'gateio_position_mode_switched',
+                                       f'user={uid} dual -> single (nothing open, on connect)',
+                                       _client_ip())
         except GateVerificationError as ge:
             db_instance.log_action(uid, 'connect_exchange_refused',
                                    f'user={uid} exchange=gateio check={ge.code}', _client_ip())
@@ -2511,8 +2517,14 @@ def connect_exchange():
         finally:
             if probe is not None:
                 probe.close()
-        return _store_exchange_connection(uid, cw, exchange_id, exchange_label,
+        resp = _store_exchange_connection(uid, cw, exchange_id, exchange_label,
                                           api_key, api_secret, fingerprint, wallet)
+        if checked.get('switched_mode') and getattr(resp, 'status_code', None) == 200:
+            body = resp.get_json() or {}
+            body['notice'] = ('Your Gate.io futures account was in hedge (dual) mode with nothing '
+                              'open, so it was switched to one-way mode - the mode the bot trades in.')
+            resp = jsonify(body)
+        return resp
     try:
         ex_class = getattr(ccxt, exchange_id)
         market_type = cfg.get('market_type', 'futures')

@@ -41,7 +41,8 @@ class TestConnection:
     def test_valid_credentials_are_verified_against_the_futures_account(self):
         h, sim = handler()
         out = h.verify_connection()
-        assert out == {'wallet': 1000.0, 'available': 900.0, 'markets': 7, 'trade_scope': 'confirmed'}
+        assert out == {'wallet': 1000.0, 'available': 900.0, 'markets': 7, 'trade_scope': 'confirmed',
+                       'switched_mode': False}
         assert sim.calls('GET', '/futures/usdt/accounts')          # the real authenticated endpoint
         # verification changed nothing: no order, no leverage, no position mode
         assert not sim.calls('POST')
@@ -77,10 +78,54 @@ class TestConnection:
         assert len(probes) == 1                                    # a cancel of a non-existent id
 
     def test_hedge_mode_account_is_refused(self):
-        h, _ = handler(gs.GateSim(dual_mode=True))
+        h, sim = handler(gs.GateSim(dual_mode=True))
         with pytest.raises(GateVerificationError) as e:
             h.verify_connection()
         assert e.value.code == 'hedge_mode'
+        assert not sim.calls('POST', '/dual_mode')          # never switched unless asked
+
+    def test_connect_switches_an_empty_hedge_account_to_one_way(self):
+        h, sim = handler(gs.GateSim(dual_mode=True))
+        out = h.verify_connection(switch_hedge=True)
+        assert out['switched_mode'] is True and sim.account['in_dual_mode'] is False
+        posts = sim.calls('POST', '/futures/usdt/dual_mode')
+        assert len(posts) == 1
+        sent = {**posts[0]['query'], **posts[0]['body']}
+        assert str(sent.get('dual_mode')).lower() == 'false'
+        assert sim.orders == {} and sim.price_orders == {}       # nothing placed
+
+    def test_an_account_already_one_way_is_left_alone(self):
+        h, sim = handler()
+        assert h.verify_connection(switch_hedge=True)['switched_mode'] is False
+        assert not sim.calls('POST', '/dual_mode')
+
+    def test_hedge_account_with_an_open_position_is_not_switched(self):
+        sim = gs.GateSim(dual_mode=True)
+        sim._position('BTC_USDT')['size'] = 5
+        h, _ = handler(sim)
+        with pytest.raises(GateVerificationError) as e:
+            h.verify_connection(switch_hedge=True)
+        assert e.value.code == 'hedge_mode_open' and 'BTC/USDT' in e.value.message
+        assert sim.account['in_dual_mode'] is True and not sim.calls('POST', '/dual_mode')
+
+    def test_hedge_account_with_an_open_order_is_not_switched(self):
+        sim = gs.GateSim(dual_mode=True)
+        sim.orders['1'] = {'id': '1', 'contract': 'BTC_USDT', 'status': 'open', 'size': 1, 'left': 1,
+                           'price': '50000', 'tif': 'gtc', 'reduce_only': False, 'is_close': False,
+                           'fill_price': '0', 'text': 't-x', 'create_time': 1, 'finish_as': ''}
+        h, _ = handler(sim)
+        with pytest.raises(GateVerificationError) as e:
+            h.verify_connection(switch_hedge=True)
+        assert e.value.code in ('hedge_mode_orders', 'hedge_mode')
+        assert sim.account['in_dual_mode'] is True and not sim.calls('POST', '/dual_mode')
+
+    def test_a_key_that_cannot_trade_gets_a_clear_message(self):
+        sim = gs.GateSim(dual_mode=True)
+        h, _ = handler(sim, key=gs.READONLY_KEY)
+        with pytest.raises(GateVerificationError) as e:
+            h.verify_connection(switch_hedge=True)
+        assert e.value.code == 'hedge_mode_switch' and 'one-way' in e.value.message
+        assert sim.account['in_dual_mode'] is True
 
     def test_temporary_network_error_is_not_reported_as_a_bad_key(self):
         h, sim = handler()

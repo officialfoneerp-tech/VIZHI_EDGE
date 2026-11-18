@@ -950,12 +950,17 @@ class GateioHandler(ExchangeHandler):
         return out
 
     # ── connection verification ─────────────────────────────────────
-    def verify_connection(self):
+    def verify_connection(self, switch_hedge=False):
         """Check a key against Gate's real authenticated endpoints: account
         access, the USDT futures account (futures permission), one-way mode,
-        market access and - without placing or changing anything - whether
-        the key may trade. Returns {'wallet', 'available', 'markets',
-        'trade_scope'}; raises GateVerificationError with a safe message."""
+        market access and - without placing anything - whether the key may
+        trade. Returns {'wallet', 'available', 'markets', 'trade_scope',
+        'switched_mode'}; raises GateVerificationError with a safe message.
+
+        switch_hedge=True (the account holder pressed Connect, and the page
+        says this happens): an account in dual (hedge) mode is switched to
+        one-way - only when it holds no position and no open order. The one
+        change this check can make; without it nothing is changed."""
         try:
             acct = self._futures_account()
             wallet = self._field(acct, 'total')
@@ -985,11 +990,14 @@ class GateioHandler(ExchangeHandler):
             raise GateVerificationError(
                 'unreadable', 'Gate.io did not return your futures account. Try again shortly.')
 
+        switched = False
         if acct.get('in_dual_mode') in (True, 'true', 'True'):
-            raise GateVerificationError(
-                'hedge_mode',
-                'Your Gate.io futures account is in dual (hedge) position mode. Switch it to '
-                'one-way (single) mode in Gate.io, then connect again.')
+            if not switch_hedge:
+                raise GateVerificationError(
+                    'hedge_mode',
+                    'Your Gate.io futures account is in dual (hedge) position mode. Switch it to '
+                    'one-way (single) mode in Gate.io, then connect again.')
+            switched = self.switch_to_one_way()
 
         try:
             markets = len(self.supported_pairs())
@@ -1002,7 +1010,58 @@ class GateioHandler(ExchangeHandler):
                 'no_markets', 'No Gate.io USDT perpetual markets are available to this key.')
 
         return {'wallet': wallet, 'available': available, 'markets': markets,
-                'trade_scope': self._probe_trade_scope()}
+                'trade_scope': self._probe_trade_scope(), 'switched_mode': switched}
+
+    def switch_to_one_way(self):
+        """Turn dual (hedge) position mode off on the USDT futures account.
+
+        Only with nothing open: Gate.io refuses the switch while a position or
+        an order is open, and a position opened in hedge mode is not one this
+        bot could manage - so it checks first and leaves the account as it
+        was. True once the account reads one-way; GateVerificationError
+        (safe message) otherwise."""
+        try:
+            raw = self._client.fetch_positions(None, {'type': 'swap', 'settle': SETTLE}) or []
+            held = sorted({p.get('symbol') or '?' for p in raw
+                           if _dec((p.get('info') or {}).get('size')) != 0})
+            orders = self.fetch_account_open_orders() + self.fetch_account_trigger_orders()
+        except Exception as e:
+            logger.warning(f"[user {self.user_id}] {LABEL} pre-switch read failed: {self._safe(e)}")
+            raise GateVerificationError(
+                'hedge_mode',
+                'Your Gate.io futures account is in dual (hedge) position mode and its positions '
+                'could not be read to switch it safely. Switch it to one-way (single) mode in '
+                'Gate.io, then connect again.')
+        if held:
+            raise GateVerificationError(
+                'hedge_mode_open',
+                'Your Gate.io futures account is in dual (hedge) position mode and has open '
+                f'positions ({", ".join(held[:5])}). Close them, or switch to one-way (single) '
+                'mode in Gate.io yourself, then connect again.')
+        if orders:
+            raise GateVerificationError(
+                'hedge_mode_orders',
+                'Your Gate.io futures account is in dual (hedge) position mode and has '
+                f'{len(orders)} open order(s). Cancel them, or switch to one-way (single) mode '
+                'in Gate.io yourself, then connect again.')
+        try:
+            self._client.set_position_mode(False, None, {'settle': SETTLE})
+            acct = self._futures_account()
+        except Exception as e:
+            logger.warning(f"[user {self.user_id}] {LABEL} position-mode switch failed: {self._safe(e)}")
+            raise GateVerificationError(
+                'hedge_mode_switch',
+                'Gate.io did not accept the switch to one-way mode (the key may lack trade '
+                'permission). Switch it to one-way (single) mode in Gate.io, then connect again.')
+        if acct.get('in_dual_mode') in (True, 'true', 'True'):
+            raise GateVerificationError(
+                'hedge_mode_switch',
+                'Gate.io still reports dual (hedge) mode. Switch it to one-way (single) mode in '
+                'Gate.io, then connect again.')
+        self._positions_cache = None
+        logger.info(f"[user {self.user_id}] {LABEL} futures account switched from hedge to one-way mode "
+                    f"(nothing was open)")
+        return True
 
     def _probe_trade_scope(self):
         """Whether the key may TRADE futures, found without placing or

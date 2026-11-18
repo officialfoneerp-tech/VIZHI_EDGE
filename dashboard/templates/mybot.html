@@ -102,6 +102,7 @@
               </li>
             </ul>
             <p class="text-ui-xs text-fg-muted leading-relaxed">Never give withdrawal permission to any bot, including this one. A key that can withdraw is refused.</p>
+            <p class="text-ui-xs text-fg-muted leading-relaxed"><b class="text-fg">Gate.io:</b> the bot trades in one-way position mode. If your futures account is in hedge (dual) mode and nothing is open, <b class="text-fg">Connect &amp; verify</b> switches it to one-way for you.</p>
             {% if api_guide_url %}<a href="{{ api_guide_url }}" target="_blank" rel="noopener" class="inline-block text-ui-sm text-paper font-semibold underline">Full step-by-step guide →</a>{% endif %}
           </div>
 
@@ -450,7 +451,8 @@ async function connect() {
   if (data.success) {
     document.getElementById('apiKey').value = '';
     document.getElementById('apiSecret').value = '';
-    show('apiMsg', 'Connected.' + (typeof data.balance === 'number' ? ' Futures wallet balance: $' + data.balance.toFixed(2) : ''), true);
+    show('apiMsg', 'Connected.' + (typeof data.balance === 'number' ? ' Futures wallet balance: $' + data.balance.toFixed(2) + '.' : '') +
+         (data.notice ? ' ' + data.notice : ''), true);
     refresh();
   } else {
     show('apiMsg', data.error || 'Could not connect.', false);

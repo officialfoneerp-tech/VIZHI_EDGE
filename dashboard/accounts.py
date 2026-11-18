@@ -103,7 +103,7 @@ EXCHANGE_GUIDE = {
         'Turn ON: Perpetual Futures (USDT) with Read and Trade permission.',
         'Keep OFF: Withdraw, and every permission you do not need.',
         'Keep your trading funds in the Gate.io USDT perpetual futures account.',
-        'Set the futures position mode to one-way (single), not dual / hedge mode.',
+        'Position mode: one-way (single). If it is dual / hedge and nothing is open, Connect switches it for you.',
         'If you restrict the key by IP address, allow the server address of this platform.',
     ],
 }

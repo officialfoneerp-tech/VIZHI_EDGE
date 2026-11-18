@@ -255,6 +255,20 @@ class GateSim:
         if path == '/futures/usdt/positions' and method == 'GET':
             return [self._position_row(n) for n in self.positions]
 
+        if path == '/futures/usdt/dual_mode' and method == 'POST':
+            # Gate.io: refused while any position or order is open.
+            want = str(query.get('dual_mode', data.get('dual_mode', ''))).lower() in ('true', '1')
+            busy = any(p['size'] for p in self.positions.values()) \
+                or any(o['status'] == 'open' for o in self.orders.values()) \
+                or any(o['status'] == 'open' for o in self.price_orders.values())
+            if busy:
+                self._error(client, url, method, headers, 'POSITION_NOT_EMPTY',
+                            'position or order exists, cannot change dual mode')
+            self.account['in_dual_mode'] = want
+            for pos in self.positions.values():
+                pos['mode'] = 'dual_long' if want else 'single'
+            return dict(self.account)
+
         m = re.fullmatch(r'/futures/usdt/positions/([A-Z0-9_]+)', path)
         if m and method == 'GET':
             return self._position_row(m.group(1))
