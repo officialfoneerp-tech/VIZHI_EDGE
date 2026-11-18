@@ -118,3 +118,32 @@ def test_engine_lines_never_print_an_email(tmp_path, capsys):
     go_live._engine_lines(2, path=log)
     out = capsys.readouterr().out
     assert 'someone.long@gmail.com' not in out and 'som…@gmail.com' in out
+
+
+
+class FakeGate(FakeEx):
+    def __init__(self, wallet, positions, triggers):
+        super().__init__(wallet)
+        self.positions, self.triggers = positions, triggers
+
+    def fetch_positions_cached(self, max_age_s=30):
+        return self.positions
+
+    def fetch_account_trigger_orders(self):
+        return [{'algoId': a} for a in self.triggers]
+
+
+def test_open_real_trades_show_whether_the_exchange_holds_their_stop(env, account, monkeypatch, capsys):
+    uid = account['uid']
+    a = env.db.log_trade({'user_id': uid, 'pair': 'PRO/USDT', 'side': 'SHORT', 'amount': 2.0, 'entry_price': 10.0,
+                          'stop_loss': 11.0, 'take_profit': 8.0, 'strategy': 'supply_demand', 'is_paper': False,
+                          'stop_order_id': 'trg-1', 'tp_order_id': 'trg-2'})
+    b = env.db.log_trade({'user_id': uid, 'pair': 'NAK/USDT', 'side': 'LONG', 'amount': 1.0, 'entry_price': 5.0,
+                          'stop_loss': 4.5, 'take_profit': 6.0, 'strategy': 'supply_demand', 'is_paper': False,
+                          'stop_order_id': 'trg-9'})
+    fake = FakeGate(50.0, [{'symbol': 'PRO/USDT', 'contracts': 2.0}], ['trg-1', 'trg-2'])
+    monkeypatch.setattr(env.mod, '_user_exchange', lambda u: fake)
+    run(env, '--account', f'sri{account["tag"]}')
+    out = capsys.readouterr().out
+    assert 'PRO/USDT SHORT 2.0 @ 10.0: stop 11.0 [on the exchange], target 8.0 [on the exchange], exchange position size 2.0' in out
+    assert 'NAK/USDT LONG 1.0 @ 5.0: stop 4.5 [MISSING on the exchange], target 6.0 [NOT SET], exchange position NOT FOUND' in out

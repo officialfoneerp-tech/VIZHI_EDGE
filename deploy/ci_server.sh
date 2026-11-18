@@ -264,6 +264,14 @@ PY
 )" | remote_app || { echo "::error::Not rebooting: real-money positions or orders are open."; exit 1; }
     printf 'systemd-run --quiet --on-active=5 /bin/systemctl reboot && echo "rebooting in 5 seconds (reboot required: $([ -f /var/run/reboot-required ] && echo yes || echo no))"\n' | remote_root
     ;;
+tools-sync)
+    # Only tools/ (operator scripts run by these tasks). The engine and the
+    # dashboard never import them, so nothing is restarted - safe while real
+    # positions are open.
+    "${LOGIN[@]}" rsync -az --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
+        --exclude '__pycache__/' -e "ssh ${SSH_OPTS[*]}" tools/ "$VPS_USER@$VPS_HOST:$APP_DIR/tools/" || exit 1
+    echo "tools/ copied; services not restarted"
+    ;;
 fail2ban)
     # SSH is open to the internet for this workflow (GitHub's runners have no
     # fixed address). fail2ban bans an address after repeated failed logins;

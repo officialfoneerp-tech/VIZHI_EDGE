@@ -133,6 +133,33 @@ def _engine_lines(uid, path=None, n=15, exchange=None):
             print('  ' + _mask_emails(l)[:220])
 
 
+def _protection(dash, app, uid, trades):
+    """Each real open trade: its stop and target as stored, and whether the
+    exchange really holds that stop / target order and the position - read
+    with the account's own key, nothing placed or changed."""
+    try:
+        with app.app_context():
+            ex = dash._user_exchange(uid)
+        positions = {p.get('symbol'): p for p in (ex.fetch_positions_cached(0) or [])}
+        lister = getattr(ex, 'fetch_account_trigger_orders', None)
+        triggers = {o.get('algoId') for o in (lister() or [])} if callable(lister) else None
+    except Exception as e:
+        print(f'  exchange protection check failed ({type(e).__name__}) - check it on the exchange')
+        return
+    for t in trades:
+        pos = positions.get(t.pair)
+        size = (pos or {}).get('contracts') or abs(float(((pos or {}).get('info') or {}).get('positionAmt') or 0))
+        def held(oid):
+            if not oid:
+                return 'NOT SET'
+            if triggers is None:
+                return 'set (not verifiable on this exchange from here)'
+            return 'on the exchange' if oid in triggers else 'MISSING on the exchange'
+        print(f'  {t.pair} {t.side} {t.amount} @ {t.entry_price}: stop {t.stop_loss} [{held(t.stop_order_id)}], '
+              f'target {t.take_profit} [{held(t.tp_order_id)}], exchange position '
+              f'{"size " + str(size) if pos else "NOT FOUND"}')
+
+
 def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
     from core import exchange_credentials as xcred
     user = db.get_user(uid) or {'id': uid, 'role': 'user'}
@@ -180,6 +207,8 @@ def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
     paper_open = [t for t in db.get_open_trades(uid, include_paper=True) if getattr(t, 'is_paper', False)]
     live_open = db.get_open_trades(uid)
     print(f'  open positions: {len(paper_open)} paper, {len(live_open)} real')
+    if live_open:
+        _protection(dash, app, uid, live_open)
     if paper_open and st.get('paper_mode'):
         blockers.append(f'{len(paper_open)} open paper position(s) ({", ".join(sorted({t.pair for t in paper_open})[:5])}) '
                         '- close them before switching')
