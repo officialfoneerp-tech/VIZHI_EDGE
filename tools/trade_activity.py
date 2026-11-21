@@ -64,7 +64,7 @@ def report(db, uid, label, since, counts):
         rows = c.execute(text(
             "SELECT entry_time, pair, side, strategy, is_paper, status, entry_price, exit_price, pnl, exit_reason "
             "FROM trades WHERE user_id = :u AND (entry_time >= :s OR status IN ('OPEN', 'PENDING')) "
-            "ORDER BY entry_time"), {'u': uid, 's': since}).fetchall()
+            "ORDER BY entry_time"), {'u': uid, 's': since.strftime('%Y-%m-%d %H:%M:%S')}).fetchall()
     mode = '-' if not st else f'{st[0]}, {"paper" if st[1] else "REAL MONEY"}, bot {"running" if st[2] else "stopped"}'
     print(f'== {label} (#{uid}): {mode}')
     for t in rows:

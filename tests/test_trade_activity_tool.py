@@ -15,7 +15,7 @@ def _trade(db, uid, hours_ago, pair, status, pnl=None, paper=False):
                        "is_paper, pnl, status, entry_time) VALUES (:u, :p, 'SHORT', 1, 2.0, :x, "
                        "'supply_demand', :paper, :pnl, :s, :t)"),
                   {'u': uid, 'p': pair, 'x': 1.9 if status == 'CLOSED' else None, 'paper': paper,
-                   'pnl': pnl, 's': status, 't': t})
+                   'pnl': pnl, 's': status, 't': t.strftime('%Y-%m-%d %H:%M:%S')})
 
 
 def test_report_lists_the_window_and_compares_with_the_admin(env, monkeypatch, tmp_path, capsys):

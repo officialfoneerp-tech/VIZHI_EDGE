@@ -118,6 +118,10 @@ class SupplyDemandV2:
 
         # ── Entry ──
         self.entry_mode     = str(c.get('entry_mode', 'dynamic'))  # dynamic|mid|near
+        # Entries fill when placed or are cancelled, live and on paper alike
+        # (run_live step 1 / run_paper; see core/supply_demand.py, 2026-11-21).
+        # On the 159-day Gate replay it took V2 from 100 -> 40 to 100 -> 67.
+        self.entry_fill_or_cancel = bool(c.get('entry_fill_or_cancel', True))
 
         # ── Stops & targets ──
         self.stop_buf_atr   = _get('stop_buffer_atr', 0.5)

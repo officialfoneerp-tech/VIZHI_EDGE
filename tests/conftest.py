@@ -95,3 +95,13 @@ def client_for(env):
             s['uid'] = uid
         return c
     return make
+
+
+@pytest.fixture
+def sd_live_switched_on(env, monkeypatch):
+    """Supply & Demand V1/V2 real money as an operator would switch it back on
+    (LIVE_ENABLED_STRATEGIES). Since 2026-11-21 it is off by default; tests
+    about the real-money flow itself (keys, approval, restarts) run with it
+    on, and tests/test_sd_real_money_gate.py covers the default."""
+    monkeypatch.setattr(env.mod, 'LIVE_ENABLED_STRATEGIES',
+                        env.mod.LIVE_ENABLED_STRATEGIES | {'supply_demand', 'supply_demand_v2'})

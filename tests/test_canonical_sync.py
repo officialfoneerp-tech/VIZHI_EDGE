@@ -286,7 +286,7 @@ def test_api_panel_is_shown_to_paper_users(env, client_for):
     assert "getElementById('panelApi').style.display = paper ? 'none'" not in html
 
 
-def test_going_live_requires_a_key_first(env, client_for):
+def test_going_live_requires_a_key_first(env, client_for, sd_live_switched_on):
     uid = new_user(env, paper_mode=True, strategy_mode='supply_demand')
     r = client_for(uid).post('/api/set_mode', json={'mode': 'real'})
     assert r.status_code == 400

@@ -86,7 +86,7 @@ def test_live_state_and_engine_agree(env):
         assert accounts.live_state(env.db, user)['allowed'] == engine[u], u
 
 
-def test_start_in_real_mode_needs_live_access(env, client_for):
+def test_start_in_real_mode_needs_live_access(env, client_for, sd_live_switched_on):
     uid = new_user(env)
     env.db.update_user_settings(uid, paper_mode=False, api_key_enc='enc', strategy_mode='supply_demand',
                                 bot_enabled=False)

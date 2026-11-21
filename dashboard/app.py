@@ -1000,8 +1000,8 @@ STRATEGIES = {
 
     'supply_demand': {
         'label': 'Supply & Demand zones',
-        'blurb': 'Resting limit orders at pivot-built zones, traded with the '
-                 '4h trend. Needs small size due to fill assumptions.',
+        'blurb': 'Limit entries at pivot-built zones, traded with the 4h trend. '
+                 'An entry that does not fill at once is cancelled, never left resting.',
         'paper_only': False,
     },
     'supply_demand_v2': {
@@ -1027,8 +1027,9 @@ STRATEGIES = {
 # on. The engine holds the same two sets (main.py) and is what actually
 # enforces them; these are here so the dashboard refuses what the engine would
 # only ignore. The web process cannot import the engine, so a test pins the two
-# equal. Adaptive was switched on by the owner on 2026-10-17.
-LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive'})
+# equal. Adaptive was switched on by the owner on 2026-10-17. Supply & Demand
+# V1 and V2 real money were switched off on 2026-11-21 (main.py says why).
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'supply_demand_v2'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive'})
 
 

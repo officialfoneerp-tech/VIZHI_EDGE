@@ -110,7 +110,7 @@ def live_account(env, monkeypatch):
     return uid, tag
 
 
-def test_named_real_account_switches_and_restarts_when_told(env, live_account, capsys):
+def test_named_real_account_switches_and_restarts_when_told(env, live_account, capsys, sd_live_switched_on):
     uid, tag = live_account
     assert run(env, 'supply_demand', '--account', f'liv{tag}', '--restart-real') == 0
     st = env.db.get_user_settings(uid)
@@ -119,7 +119,7 @@ def test_named_real_account_switches_and_restarts_when_told(env, live_account, c
     assert 'bot started again on REAL MONEY' in out and f'liv{tag}@test.local' not in out   # email masked
 
 
-def test_named_real_account_stays_stopped_without_the_flag(env, live_account, capsys):
+def test_named_real_account_stays_stopped_without_the_flag(env, live_account, capsys, sd_live_switched_on):
     uid, tag = live_account
     assert run(env, 'supply_demand', '--account', f'liv{tag}') == 0
     assert not env.db.get_user_settings(uid)['bot_enabled']
@@ -140,7 +140,7 @@ def test_an_ambiguous_account_is_refused(env, live_account):
     assert run(env, 'supply_demand', '--account', 'test.local') == 2
 
 
-def test_a_real_restart_still_obeys_the_live_gate(env, live_account, capsys):
+def test_a_real_restart_still_obeys_the_live_gate(env, live_account, capsys, sd_live_switched_on):
     """Without Live approval the Start is refused - the flag does not bypass it."""
     uid, tag = live_account
     from dashboard import accounts as acct

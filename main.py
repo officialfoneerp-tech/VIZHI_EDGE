@@ -42,10 +42,18 @@ NON_PLATFORM_MARKET_WORKERS = 2
 # a live position or resting order of such a strategy is managed like any
 # other. Adaptive was switched on by the owner on 2026-10-17, with the
 # reversal modes off (core/adaptive_strategy.py, adaptive.disabled_modes).
+# Supply & Demand V1 and V2 were switched OFF for real money on 2026-11-21,
+# on the owner's instruction to stop live losses: a 159-day replay of this
+# engine on 78 Gate.io pairs, at a 3-slot account's limits, lost with every
+# entry rule a live order can actually get (V1 100 USDT -> 12 as it traded,
+# -> 43 fill-or-cancel; V2 -> 40 / -> 67). Both keep running on paper, now
+# filled the way live would fill them, so the paper record is the evidence to
+# switch one back on with: add it to LIVE_ENABLED_STRATEGIES, here and in the
+# dashboard.
 # What an account with no saved strategy runs - the dashboard's default too.
 DEFAULT_STRATEGY = 'supply_demand_v2'
 
-LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive'})
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'supply_demand_v2'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive'})
 
 # Strategies whose entries are sized from the account's own "Risk per trade

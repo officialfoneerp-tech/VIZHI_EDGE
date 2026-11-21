@@ -38,7 +38,7 @@ def run(env, *args):
     return go_live.main(list(args), db=env.db)
 
 
-def test_report_only_changes_nothing(env, account, capsys):
+def test_report_only_changes_nothing(env, account, capsys, sd_live_switched_on):
     assert run(env, '--account', f'sri{account["tag"]}') == 0
     out = capsys.readouterr().out
     assert 'nothing blocks real money (report only - nothing changed)' in out
@@ -47,7 +47,7 @@ def test_report_only_changes_nothing(env, account, capsys):
     assert st['paper_mode'] and st['bot_enabled']
 
 
-def test_apply_approves_switches_and_starts(env, account, capsys):
+def test_apply_approves_switches_and_starts(env, account, capsys, sd_live_switched_on):
     assert run(env, '--account', f'sri{account["tag"]}', '--apply') == 0
     out = capsys.readouterr().out
     assert 'Live approved by the admin' in out and 'switched to REAL MONEY' in out

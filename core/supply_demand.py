@@ -25,6 +25,14 @@ chart annotation does:
                 same bar can run through the stop. The fill bar is therefore
                 checked for the stop, never for the target.
 
+Fill-or-cancel (2026-11-21): the limit goes out after the signal bar has
+closed, so it either fills at once (price still at or through the level) or
+is cancelled on the next cycle - it never rests for price to come back. A
+159-day replay of this engine on 78 Gate.io pairs put the whole live loss in
+those later fills (the second return to an already-touched zone). Paper
+takes entries the same way. Real money for this strategy is switched off
+(main.py LIVE_OPT_IN_STRATEGIES): even fill-or-cancel lost on that replay.
+
 Honest status: across ~39 configurations over two 120-day windows this did not
 come out positive once fills were required to trade past the order rather than
 graze it (best was roughly flat with a wide stop). It runs here in PAPER so
@@ -65,6 +73,9 @@ class SupplyDemand:
         # -0.173 out-of-sample against +0.068 for with-trend.
         self.trend_filter = bool(c.get('trend_filter', True))
         self.trend_ema = int(c.get('trend_ema', 50))
+        # Entries fill when placed or are cancelled (run_live step 1, and
+        # run_paper takes them the same way). Config can turn it off.
+        self.entry_fill_or_cancel = bool(c.get('entry_fill_or_cancel', True))
         # All per-user state is keyed by (user_id, ...). One SupplyDemand
         # instance is shared by the whole engine, so a bare `pair` key would
         # let the first user in the cycle consume the bar for everyone else.
@@ -1013,10 +1024,18 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 if (now_utc - t.entry_time).total_seconds() >= ttl_hours * 3600:
                     is_expired = True
 
+            # Fill-or-cancel strategies (SD V1 and V2 since 2026-11-21): an entry
+            # that did not fill when it was placed is not left to wait for
+            # price to come back. On a 159-day Gate replay those later fills
+            # - the second return to a zone that had already been touched -
+            # were the whole loss: 864 trades at -0.20R each, against +0.03R
+            # for the entries that filled on placement.
+            fill_or_cancel = getattr(sd, 'entry_fill_or_cancel', False) is True
+
             m = market.get(t.pair)
-            if m is not None or is_expired:
+            if m is not None or is_expired or fill_or_cancel:
                 try:
-                    should_cancel = is_expired
+                    should_cancel = is_expired or fill_or_cancel
                     if not should_cancel and m is not None and not ttl_only:
                         # The order's OWN zone must still be there: a zone of its
                         # side that still holds its entry price. Another zone on
@@ -1040,12 +1059,14 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         # entry) and the next cycle settles it.
                         if not exchange.cancel_entry_order(t.pair, t.entry_order_id):
                             logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} order {t.entry_order_id}: "
-                                           f"zone gone but cancel FAILED - row stays PENDING, retry next cycle")
+                                           f"cancel FAILED - row stays PENDING, retry next cycle")
                             errors.append(f'{t.pair}: zone-drop cancel failed - kept PENDING')
                         else:
                             c_status, _c_amt, _c_avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
                             if c_status == 'gone':
-                                cancel_reason = 'TTL Expired' if is_expired else 'Zone no longer valid'
+                                cancel_reason = ('TTL Expired' if is_expired else
+                                                 'Not filled on placement' if fill_or_cancel else
+                                                 'Zone no longer valid')
                                 db.cancel_pending(t.id, cancel_reason)
                                 dropped.append(t.pair)
                             else:
@@ -1945,7 +1966,31 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     # fill_through_atr of ATR; otherwise the live order would still be
     # resting, so paper waits with it.
     skipped_resting = 0
-    if honest_fills:
+    fill_or_cancel = getattr(sd, 'entry_fill_or_cancel', False) is True
+    if fill_or_cancel:
+        # Paper = live for a fill-or-cancel strategy. Live, the limit goes out
+        # after the signal bar has CLOSED and fills only if price is still at
+        # or through its level then - at the market, about that close - or it
+        # is cancelled. So paper takes the entry only when the bar closed at
+        # or through the level, at the close, and never when the bar already
+        # ran the stop (live never sends those). Size stays on the limit, as
+        # live sizes it; nothing rests.
+        kept = []
+        for pair, sig in candidates:
+            try:
+                last_bar = (market.get(pair) or {})['df'].iloc[-1]
+                close_b = float(last_bar['close'])
+                ep = float(sig['entry_price'])
+                through = (close_b <= ep) if sig['side'] == 'LONG' else (close_b >= ep)
+            except Exception:
+                through = False
+            if through and not sig.get('stopped_on_entry_bar'):
+                sig['fill_price'] = close_b
+                kept.append((pair, sig))
+            else:
+                skipped_resting += 1
+        candidates = kept
+    elif honest_fills:
         kept = []
         for pair, sig in candidates:
             try:
@@ -1964,8 +2009,9 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 kept.append((pair, sig))
         candidates = kept
     if skipped_resting:
-        logger.info(f"[user {user_id}][SD PAPER] {skipped_resting} candidate(s) left resting - "
-                    f"entry level not traded through yet")
+        logger.info(f"[user {user_id}][SD PAPER] {skipped_resting} candidate(s) not filled - "
+                    + ("bar did not close at or through the level (fill-or-cancel)" if fill_or_cancel
+                       else "entry level not traded through yet"))
     candidates.sort(key=lambda c: c[1]['reward'] / c[1]['risk'], reverse=True)
 
     # The account's own risk % when the caller passed a usable one, the
@@ -2093,7 +2139,8 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
 
         trade = db.log_trade({
             'user_id': user_id, 'pair': pair, 'side': sig['side'],
-            'amount': amount, 'entry_price': sig['entry_price'],
+            # the price the entry actually filled at (fill-or-cancel: the close)
+            'amount': amount, 'entry_price': sig.get('fill_price', sig['entry_price']),
             'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
             'entry_atr': sig['entry_atr'], 'zone_key': sig.get('zone_key'),
             'strategy': strategy_name, 'is_paper': True,
@@ -2122,7 +2169,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
         sd.record_fill(sig['zone_key'])
         opened.append(pair)
         logger.info(f"[user {user_id}][SD PAPER] {sig['side']} {pair} @ "
-                    f"{sig['entry_price']:.6g} sl {sig['stop_loss']:.6g} "
+                    f"{sig.get('fill_price', sig['entry_price']):.6g} sl {sig['stop_loss']:.6g} "
                     f"tp {sig['take_profit']:.6g} ({sig['zone']})")
 
         if margin is not None:

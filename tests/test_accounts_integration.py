@@ -153,7 +153,7 @@ class TestLiveGate:
         assert r.status_code == 400
         assert 'exchange' in r.get_json()['error'].lower()
 
-    def test_set_mode_real_blocked_without_live_decision(self, env, actors):
+    def test_set_mode_real_blocked_without_live_decision(self, env, actors, sd_live_switched_on):
         env.db.update_user_settings(env.bob_id, api_key_enc='x', api_verified=1)
         env.db.set_meta(f'exsel:{env.bob_id}', 'binance')
         actors.bob.post('/api/account/request_live', json={})  # becomes LIVE_REQUESTED
@@ -161,7 +161,7 @@ class TestLiveGate:
         assert r.status_code == 403, r.get_json()
         assert r.get_json().get('code') == 'live_approval_required'
 
-    def test_admin_approval_opens_set_mode(self, env, actors):
+    def test_admin_approval_opens_set_mode(self, env, actors, sd_live_switched_on):
         from dashboard import accounts
         res = accounts.decide_live(env.db, env.bob_id, 'approve', env.admin_id)
         assert res['ok']
@@ -172,7 +172,7 @@ class TestLiveGate:
         # leave bob safely on paper for any later test
         env.db.update_user_settings(env.bob_id, paper_mode=1, bot_enabled=0)
 
-    def test_admin_always_allowed(self, env, actors):
+    def test_admin_always_allowed(self, env, actors, sd_live_switched_on):
         env.db.update_user_settings(env.admin_id, api_key_enc='x', api_verified=1)
         r = actors.admin.post('/api/set_mode', json={'mode': 'real'})
         assert r.status_code == 200, r.get_json()
