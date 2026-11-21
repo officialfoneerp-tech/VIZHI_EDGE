@@ -32,6 +32,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+MIN_WALLET_USDT = 1.0
+
+
 def mask(email):
     name, _, dom = (email or '').partition('@')
     return f'{name[:3]}…@{dom}' if dom else (email or '-')
@@ -200,8 +203,10 @@ def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
             wallet = (snap or {}).get('wallet')
             avail = (snap or {}).get('available')
             print(f'  futures wallet {wallet} USDT, available {avail} USDT (read with the account\'s own key)')
-            if not snap or not wallet or float(wallet) <= 0:
-                blockers.append('the futures wallet reads as empty - fund it first')
+            # Dust is empty too: 1e-08 USDT left after a withdrawal is not a
+            # balance any order could be sized from.
+            if not snap or not wallet or float(wallet) < MIN_WALLET_USDT:
+                blockers.append(f'the futures wallet holds under {MIN_WALLET_USDT:g} USDT - fund it first')
         except Exception as e:
             blockers.append(f'could not read the balance with this key ({type(e).__name__})')
 

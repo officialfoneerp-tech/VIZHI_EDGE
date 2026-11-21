@@ -147,3 +147,10 @@ def test_open_real_trades_show_whether_the_exchange_holds_their_stop(env, accoun
     out = capsys.readouterr().out
     assert 'PRO/USDT SHORT 2.0 @ 10.0: stop 11.0 [on the exchange], target 8.0 [on the exchange], exchange position size 2.0' in out
     assert 'NAK/USDT LONG 1.0 @ 5.0: stop 4.5 [MISSING on the exchange], target 6.0 [NOT SET], exchange position NOT FOUND' in out
+
+
+def test_dust_left_after_a_withdrawal_blocks(env, account, capsys):
+    """Seen live: 9.648e-09 USDT after the owner moved the funds out."""
+    account['wallet']['v'] = 9.648e-09
+    assert run(env, '--account', f'sri{account["tag"]}') == 1
+    assert 'holds under 1 USDT - fund it first' in capsys.readouterr().out
