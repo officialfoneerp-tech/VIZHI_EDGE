@@ -700,6 +700,8 @@ def trading_loop(config, db, exchange, notifier):
                                             max_margin_usage_percent=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
                                             max_margin_per_trade_pct=float(rt.config['risk'].get('max_margin_per_trade_pct', 10.0)),
                                             max_total_stop_risk_pct=float(rt.config['risk'].get('max_total_stop_risk_pct', 10.0)),
+                                            # ... and the same one-side cap
+                                            max_same_side_positions=rt.config['risk'].get('max_same_side_positions'),
                                             strategy_name=s_name,
                                             risk_percent=user_risk,
                                             # Honest paper fills: an entry fills only

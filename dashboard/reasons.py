@@ -27,6 +27,8 @@ REASONS = {
     'MARGIN_SNAPSHOT_UNAVAILABLE': ('Skipped: the bot could not read your margin from Binance, '
                                     'so it placed nothing to stay safe.'),
     'MAX_OPEN': 'Skipped: the maximum number of open trades{arg_of} is already reached.',
+    'SAME_SIDE_CAP': ('Skipped: enough trades in this direction are already open{arg_of} - '
+                      'the bot spreads risk across longs and shorts.'),
     'MIN_NOTIONAL': 'Skipped: the trade would be smaller than the minimum order size.',
     'MIN_NOTIONAL_AFTER_MARGIN_CAP': ('Skipped: within the margin limit the trade would be '
                                       'smaller than the minimum order size.'),
@@ -74,7 +76,7 @@ def plain_reason(raw):
         return 'Skipped: this trade would need more margin than the per-trade margin limit allows.'
     needs_txt = f'${float(needs.group(1)):.2f} of margin' if needs else 'more margin'
     arg = None
-    if code == 'MAX_OPEN':
+    if code in ('MAX_OPEN', 'SAME_SIDE_CAP'):
         m = _PAREN.search(text)
         if m and m.group(1).strip().isdigit():
             arg = m.group(1).strip()

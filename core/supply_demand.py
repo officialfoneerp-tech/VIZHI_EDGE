@@ -1864,7 +1864,8 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
 def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
               timeframe_s=3600, closed=None, min_notional=5.0, max_margin_usage_percent=10.0, strategy_name='supply_demand',
               risk_percent=None, margin_leverage=None, honest_fills=True, fill_through_atr=0.05,
-              max_margin_per_trade_pct=None, max_total_stop_risk_pct=None):
+              max_margin_per_trade_pct=None, max_total_stop_risk_pct=None,
+              max_same_side_positions=None):
     """Open new supply/demand paper positions.
 
     Exits are NOT run here. `manage_paper` is called by the engine before its
@@ -2020,6 +2021,16 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
 
     opened = []
     live = len(held_pairs)
+    # Paper = live: the same one-side cap run_live applies (half the slots,
+    # at least 2; max_same_side_positions overrides, 0 or less turns it off).
+    # Without it the paper book could hold three shorts where live holds two.
+    same_side_cap = (max(2, (max_open + 1) // 2) if max_same_side_positions is None
+                     else int(max_same_side_positions))
+    side_counts = {'LONG': 0, 'SHORT': 0}
+    for t in held:
+        s_ = (getattr(t, 'side', '') or '').upper()
+        if s_ in side_counts:
+            side_counts[s_] += 1
     for pair, sig in candidates:
         # Log the signal event BEFORE any execution decisions
         sig_evt = None
@@ -2053,6 +2064,16 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             except Exception:
                 pass
             break
+
+        side_u = (sig.get('side') or '').upper()
+        if same_side_cap > 0 and side_counts.get(side_u, 0) >= same_side_cap:
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                           rejection_reason=f'SAME_SIDE_CAP ({same_side_cap})')
+            except Exception:
+                pass
+            continue
 
         risk_dollars = equity * (risk_pct / 100.0)
         risk_per_unit = abs(sig['entry_price'] - sig['stop_loss'])
@@ -2168,6 +2189,8 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
 
         sd.record_fill(sig['zone_key'])
         opened.append(pair)
+        if side_u in side_counts:
+            side_counts[side_u] += 1
         logger.info(f"[user {user_id}][SD PAPER] {sig['side']} {pair} @ "
                     f"{sig.get('fill_price', sig['entry_price']):.6g} sl {sig['stop_loss']:.6g} "
                     f"tp {sig['take_profit']:.6g} ({sig['zone']})")

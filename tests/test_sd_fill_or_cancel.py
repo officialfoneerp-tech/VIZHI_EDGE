@@ -141,3 +141,54 @@ class TestPaperIsLive:
         sd_mod.run_paper(PaperSD(resting_sig()), 1, db, m, 1000.0, notifier=None,
                          strategy_name='supply_demand_v2', max_margin_usage_percent=50.0)
         assert len(db._paper_rows) == 1 and db._paper_rows[0].entry_price == 100.0
+
+
+def _three(side):
+    """Three candidates of one side on three pairs."""
+    from test_paper_upgrades import resting_sig as rs
+    sigs = {}
+    for k, pair in enumerate(('AA/USDT', 'BB/USDT', 'CC/USDT')):
+        if side == 'SHORT':
+            sigs[pair] = dict(rs(side='SHORT', entry=100.0, stop=102.0, tp=95.0 - k), zone_key=f'z{k}')
+        else:
+            sigs[pair] = dict(rs(entry=100.0, stop=98.0, tp=105.0 + k), zone_key=f'z{k}')
+    return sigs
+
+
+class _ManySD(PaperSD):
+    def __init__(self, sigs):
+        self.sigs = sigs
+
+    def check_entry(self, uid, pair, df, htf_df=None, is_paper=False):
+        return dict(self.sigs[pair]) if pair in self.sigs else None
+
+
+def _paper_many(sigs, **kw):
+    db = paper_db()
+    m = {p: {'df': market_df([99.0], [100.6], [100.3])} for p in sigs}
+    sd_mod.run_paper(_ManySD(sigs), 1, db, m, 1000.0, notifier=None, strategy_name='supply_demand_v2',
+                     max_open=3, max_margin_usage_percent=90.0, honest_fills=False, **kw)
+    return db._paper_rows
+
+
+class TestPaperOneSideCap:
+    """Live caps one side of the book at half the slots (at least 2); paper
+    held three shorts where the live book could hold two."""
+
+    def test_three_slots_hold_at_most_two_of_one_side(self):
+        rows = _paper_many(_three('SHORT'))
+        assert len(rows) == 2 and {r.side for r in rows} == {'SHORT'}
+
+    def test_the_best_ranked_are_the_ones_taken(self):
+        rows = _paper_many(_three('LONG'))
+        assert sorted(r.pair for r in rows) == ['BB/USDT', 'CC/USDT']     # the higher reward/risk
+
+    def test_a_setting_overrides_and_zero_turns_it_off(self):
+        assert len(_paper_many(_three('SHORT'), max_same_side_positions=1)) == 1
+        assert len(_paper_many(_three('SHORT'), max_same_side_positions=0)) == 3
+
+    def test_the_rejection_has_a_sentence_for_subscribers(self):
+        from dashboard.reasons import plain_reason
+        assert plain_reason('SAME_SIDE_CAP (2)') == ('Skipped: enough trades in this direction are '
+                                                     'already open (2) - the bot spreads risk across '
+                                                     'longs and shorts.')
