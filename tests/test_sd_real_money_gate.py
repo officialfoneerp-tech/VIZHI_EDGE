@@ -1,4 +1,5 @@
-"""Supply & Demand V1 and V2: real money off by default (2026-11-21).
+"""Supply & Demand V1 and V2: real money off by default (2026-11-21); the
+owner switched V1 back on for a live test on 2026-11-23, V2 stays off.
 
 A 159-day replay of this engine on 78 Gate.io pairs, at a 3-slot account's
 limits, lost with every entry rule a live order can get. Until a strategy's
@@ -29,7 +30,8 @@ def test_engine_and_dashboard_hold_the_same_gate():
     engine, dash = _sets(ROOT / 'main.py'), _sets(ROOT / 'dashboard/app.py')
     assert engine == dash
     assert {'supply_demand', 'supply_demand_v2'} <= engine['LIVE_OPT_IN_STRATEGIES']
-    assert not {'supply_demand', 'supply_demand_v2'} & engine['LIVE_ENABLED_STRATEGIES']
+    assert 'supply_demand' in engine['LIVE_ENABLED_STRATEGIES']       # the owner's 2026-11-23 switch
+    assert 'supply_demand_v2' not in engine['LIVE_ENABLED_STRATEGIES']
     assert 'adaptive' in engine['LIVE_ENABLED_STRATEGIES']          # the owner's 2026-10-17 switch stays
 
 
@@ -46,12 +48,18 @@ def _paper_user(env, strategy):
     return uid
 
 
-def test_switching_to_real_money_is_refused_for_both(env, client_for):
-    for strategy in ('supply_demand', 'supply_demand_v2'):
-        uid = _paper_user(env, strategy)
-        r = client_for(uid).post('/api/set_mode', json={'mode': 'real'})
-        assert r.status_code == 409 and r.get_json()['code'] == 'strategy_paper_only', strategy
-        assert env.db.get_user_settings(uid)['paper_mode']
+def test_switching_v2_to_real_money_is_refused(env, client_for):
+    uid = _paper_user(env, 'supply_demand_v2')
+    r = client_for(uid).post('/api/set_mode', json={'mode': 'real'})
+    assert r.status_code == 409 and r.get_json()['code'] == 'strategy_paper_only'
+    assert env.db.get_user_settings(uid)['paper_mode']
+
+
+def test_v1_reaches_the_usual_real_money_checks(env, client_for):
+    uid = _paper_user(env, 'supply_demand')
+    r = client_for(uid).post('/api/set_mode', json={'mode': 'real'})
+    assert (r.get_json() or {}).get('code') != 'strategy_paper_only'
+    assert 'API key' in r.get_json()['error']                         # no key on this account
 
 
 def test_paper_is_unaffected(env, client_for):
@@ -61,7 +69,7 @@ def test_paper_is_unaffected(env, client_for):
 
 
 def test_switching_back_on_is_one_set(env, client_for, sd_live_switched_on):
-    uid = _paper_user(env, 'supply_demand')
+    uid = _paper_user(env, 'supply_demand_v2')
     r = client_for(uid).post('/api/set_mode', json={'mode': 'real'})
     assert (r.get_json() or {}).get('code') != 'strategy_paper_only'
 

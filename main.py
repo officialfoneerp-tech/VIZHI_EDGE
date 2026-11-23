@@ -49,12 +49,13 @@ NON_PLATFORM_MARKET_WORKERS = 2
 # -> 43 fill-or-cancel; V2 -> 40 / -> 67). Both keep running on paper, now
 # filled the way live would fill them, so the paper record is the evidence to
 # switch one back on with: add it to LIVE_ENABLED_STRATEGIES, here and in the
-# dashboard.
+# dashboard. On 2026-11-23 the owner switched Supply & Demand V1 back on for
+# a live test, knowing the replay (fill-or-cancel entries stay); V2 stays off.
 # What an account with no saved strategy runs - the dashboard's default too.
 DEFAULT_STRATEGY = 'supply_demand_v2'
 
 LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'supply_demand_v2'})
-LIVE_ENABLED_STRATEGIES = frozenset({'adaptive'})
+LIVE_ENABLED_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 
 # Strategies whose entries are sized from the account's own "Risk per trade
 # (%)" when it has a usable one. Named one by one: a strategy that is not here

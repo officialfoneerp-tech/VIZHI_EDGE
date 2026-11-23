@@ -30,8 +30,9 @@ closed, so it either fills at once (price still at or through the level) or
 is cancelled on the next cycle - it never rests for price to come back. A
 159-day replay of this engine on 78 Gate.io pairs put the whole live loss in
 those later fills (the second return to an already-touched zone). Paper
-takes entries the same way. Real money for this strategy is switched off
-(main.py LIVE_OPT_IN_STRATEGIES): even fill-or-cancel lost on that replay.
+takes entries the same way. Even fill-or-cancel lost on that replay, so real
+money was switched off (main.py LIVE_OPT_IN_STRATEGIES); the owner switched
+it back on for a live test on 2026-11-23.
 
 Honest status: across ~39 configurations over two 120-day windows this did not
 come out positive once fills were required to trade past the order rather than

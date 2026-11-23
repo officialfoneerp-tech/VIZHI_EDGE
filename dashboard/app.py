@@ -1028,9 +1028,10 @@ STRATEGIES = {
 # enforces them; these are here so the dashboard refuses what the engine would
 # only ignore. The web process cannot import the engine, so a test pins the two
 # equal. Adaptive was switched on by the owner on 2026-10-17. Supply & Demand
-# V1 and V2 real money were switched off on 2026-11-21 (main.py says why).
+# V1 and V2 real money were switched off on 2026-11-21 (main.py says why);
+# the owner switched V1 back on for a live test on 2026-11-23.
 LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'supply_demand_v2'})
-LIVE_ENABLED_STRATEGIES = frozenset({'adaptive'})
+LIVE_ENABLED_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 
 
 def _is_pro(user):
