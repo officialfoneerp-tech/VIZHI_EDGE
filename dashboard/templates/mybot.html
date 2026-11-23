@@ -61,6 +61,7 @@
             </div>
             <h3 class="mt-2.5 mb-1 text-ui font-semibold text-fg">Trade your own account</h3>
             <p class="text-ui-sm text-fg-muted leading-relaxed">Connect your exchange API key and the bot trades your real balance. Your funds stay in your own account at all times.</p>
+            <p id="realOffNote" class="mt-2.5 text-ui-sm text-warn leading-relaxed hidden"></p>
           </button>
         </div>
         <p class="font-mono text-ui-xs text-fg-muted leading-relaxed" id="modeNote"></p>
@@ -245,8 +246,18 @@ async function api(url, body) {
 }
 
 var loadedOnce = false;
+// The chosen strategy's name while its real money is switched off (the
+// server refuses the switch too); null when real money is open to it.
+var realOff = null;
 
 async function setMode(mode) {
+  if (mode === 'real' && realOff) {
+    var m = document.getElementById('modeMsg');
+    m.textContent = realOff + ' runs on paper only for now, so you stay on paper. '
+      + 'Keep the bot running here: real money for it opens once its paper results have proven it.';
+    m.className = 've-alert ve-alert-warn block';
+    return;
+  }
   const { data } = await api('/api/set_mode', { mode: mode });
   show('modeMsg', data.error || data.message, !data.error);
   refresh();
@@ -319,10 +330,19 @@ async function refresh() {
 
   const pc = document.getElementById('modePaper');
   const rc = document.getElementById('modeReal');
+  const cur = (data.strategies || []).filter(function (s) { return s.key === data.strategy_mode; })[0];
+  realOff = (paper && cur && cur.paper_only) ? cur.label : null;
   pc.className = 'text-left rounded-card border p-3 transition-colors w-full ' +
     (paper ? 'border-paper bg-paper/10' : 'border-line bg-panel-2 hover:border-paper/40');
   rc.className = 'text-left rounded-card border p-3 transition-colors w-full ' +
-    (!paper ? 'border-loss bg-loss/10' : 'border-line bg-panel-2 hover:border-loss/40');
+    (!paper ? 'border-loss bg-loss/10'
+            : realOff ? 'border-line bg-panel-2 opacity-60 cursor-not-allowed'
+                      : 'border-line bg-panel-2 hover:border-loss/40');
+  if (realOff) rc.setAttribute('aria-disabled', 'true'); else rc.removeAttribute('aria-disabled');
+  const offNote = document.getElementById('realOffNote');
+  offNote.textContent = realOff ? realOff + ' runs on paper only for now - real money for it opens '
+    + 'once its paper results have proven it.' : '';
+  offNote.className = 'mt-2.5 text-ui-sm text-warn leading-relaxed' + (realOff ? '' : ' hidden');
   document.getElementById('checkPaper').style.visibility = paper ? 'visible' : 'hidden';
   document.getElementById('checkReal').style.visibility = !paper ? 'visible' : 'hidden';
   document.getElementById('modeNote').textContent = paper

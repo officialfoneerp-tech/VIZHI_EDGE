@@ -81,3 +81,70 @@ const { chromium } = require('playwright');
     r = subprocess.run(['node', str(script), str(page)], capture_output=True, text=True, timeout=90)
     assert r.returncode == 0, r.stderr[-500:]
     assert r.stdout.strip() == '[]', f'past the right edge at 390 px: {r.stdout}'
+
+
+@pytest.mark.skipif(not _has_playwright(), reason='node + playwright not installed')
+def test_real_money_card_is_off_while_the_strategy_is_paper_only(env, client_for, tmp_path):
+    """Seen on a phone (2026-11-23): on paper with Supply & Demand, tapping
+    Real money showed a red refusal. The card now says up front that this
+    strategy is paper only, looks disabled, and a tap explains instead of
+    asking the server - which still refuses on its own."""
+    import json
+    import os
+    import socket
+    import threading
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    uid = env.db.create_user(f'ui{uuid.uuid4().hex[:8]}@test.local', 'password-x1', 'UI')['user_id']
+    env.db.update_user_settings(uid, paper_mode=True, strategy_mode='supply_demand', bot_enabled=False)
+    c = client_for(uid)
+    (tmp_path / 'mybot.html').write_text(c.get('/mybot').get_data(as_text=True), encoding='utf-8')
+    (tmp_path / 'api.json').write_text(c.get('/api/my_bot').get_data(as_text=True), encoding='utf-8')
+    os.symlink(ROOT / 'dashboard/static', tmp_path / 'static')
+    srv = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(tmp_path)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+    script = tmp_path / 'check.js'
+    script.write_text("""
+const { chromium } = require('playwright');
+const fs = require('fs');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const api = fs.readFileSync(process.argv[3], 'utf8');
+  let setModeCalls = 0;
+  await p.route('**/api/**', r => {
+    const u = r.request().url();
+    if (u.endsWith('/api/my_bot')) return r.fulfill({ contentType: 'application/json', body: api });
+    if (u.endsWith('/api/set_mode')) setModeCalls++;
+    return r.fulfill({ contentType: 'application/json', body: '{}' });
+  });
+  await p.goto(process.argv[2]);
+  await p.waitForFunction(() => document.getElementById('realOffNote').textContent.length > 0, null, { timeout: 15000 });
+  const before = await p.evaluate(() => {
+    const rc = document.getElementById('modeReal'), n = document.getElementById('realOffNote');
+    return { disabled: rc.getAttribute('aria-disabled'), dim: rc.className.includes('opacity-60'),
+             note: n.textContent, shown: !n.className.includes('hidden') };
+  });
+  // aria-disabled: Playwright waits for 'enabled'; a finger does not
+  await p.click('#modeReal', { force: true });
+  const after = await p.evaluate(() => {
+    const m = document.getElementById('modeMsg');
+    return { msg: m.textContent, warn: m.className.includes('ve-alert-warn') };
+  });
+  console.log(JSON.stringify({ before, after, setModeCalls }));
+  await b.close();
+})();
+""")
+    try:
+        r = subprocess.run(['node', str(script), f'http://127.0.0.1:{port}/mybot.html', str(tmp_path / 'api.json')],
+                           capture_output=True, text=True, timeout=90)
+    finally:
+        srv.shutdown()
+    assert r.returncode == 0, r.stderr[-800:]
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    assert out['before'] == {'disabled': 'true', 'dim': True, 'shown': True,
+                             'note': 'Supply & Demand zones runs on paper only for now - real money for it '
+                                     'opens once its paper results have proven it.'}
+    assert out['after']['warn'] and 'you stay on paper' in out['after']['msg']
+    assert out['setModeCalls'] == 0
