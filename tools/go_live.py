@@ -168,7 +168,7 @@ def _run(dash, acct, db, app, uid, email, name, admin_id, apply):
     from core import exchange_credentials as xcred
     user = db.get_user(uid) or {'id': uid, 'role': 'user'}
     st = db.get_user_settings(uid) or {}
-    strat = st.get('strategy_mode') or 'supply_demand_v2'
+    strat = st.get('strategy_mode') or 'supply_demand'
     blockers = []
 
     print(f'== Account #{uid} {mask(email)} ({name or "-"})')

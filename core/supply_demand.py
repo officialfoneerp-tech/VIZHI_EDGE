@@ -41,6 +41,7 @@ forward data gets a vote on that, at no risk. Do not switch it to real money
 on backtest evidence, because there isn't any.
 """
 import logging
+import math
 import pandas as pd
 from datetime import datetime, timezone
 
@@ -49,8 +50,119 @@ logger = logging.getLogger(__name__)
 TAKER_FEE = 0.0005
 
 
+def timeframe_hours(timeframe, default=1.0):
+    """A config timeframe ('1h', '4h', '15m', '1d') in hours. Unreadable or
+    missing -> `default`, the entry timeframe the engine runs."""
+    try:
+        t = str(timeframe).strip().lower()
+        if t.endswith('m'):
+            return float(t[:-1]) / 60.0
+        if t.endswith('h'):
+            return float(t[:-1])
+        if t.endswith('d'):
+            return float(t[:-1]) * 24.0
+    except (TypeError, ValueError):
+        pass
+    return float(default)
+
+
+def compute_adx(df, period=14):
+    """Wilder's ADX on the frame's LAST CLOSED bar, or None when it cannot be
+    read (too few bars or a non-finite value). `df` is the strategy's own
+    frame, which the engine already has the in-progress candle dropped from.
+
+    Computed here rather than read from `df['adx']`: the indicator pipeline
+    only adds that column when the frame has >= 200 bars (its longest EMA),
+    and this filter's rule is to fail CLOSED when there is no usable read -
+    never to fall back to trading everything. Same formula either way.
+    """
+    try:
+        p = int(period)
+        if p <= 0 or df is None or len(df) < 2 * p:
+            return None
+        high = df['high'].astype(float)
+        low = df['low'].astype(float)
+        close = df['close'].astype(float)
+        up = high.diff()
+        down = low.diff().mul(-1.0)
+        plus_dm = ((up > down) & (up > 0)).astype(float) * up
+        minus_dm = ((down > up) & (down > 0)).astype(float) * down
+        prev = close.shift()
+        tr = pd.concat([high - low,
+                        (high - prev).abs(),
+                        (low - prev).abs()], axis=1).max(axis=1)
+        alpha = 1.0 / p
+        atr = tr.ewm(alpha=alpha, adjust=False).mean()
+        plus = plus_dm.ewm(alpha=alpha, adjust=False).mean()
+        minus = minus_dm.ewm(alpha=alpha, adjust=False).mean()
+        denom = (plus + minus).replace(0.0, float('nan'))
+        dx = ((plus - minus).abs() / denom) * 100.0
+        adx = dx.ewm(alpha=alpha, adjust=False).mean()
+        out = float(adx.iloc[-1])
+        return out if math.isfinite(out) else None
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
+def _call_takes(check, name):
+    """Does this strategy's check_entry accept the optional keyword? V2 and
+    Adaptive share the same call site and must keep working unchanged."""
+    try:
+        import inspect
+        return name in inspect.signature(check).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+class _ZoneList(list):
+    """A plain list with the structure state attached, so `check_entry` can
+    hand V2's reused scorer the same structure object V2 builds. Only used
+    when the U2 gate is on; otherwise zones_for returns a plain list."""
+    structure = None
+
+
+def record_gate_rejection(db, user_id, pair, strategy_name, payload, reason,
+                          m=None, timeframe='1h'):
+    """Write a gate rejection (LOW_ZONE_SCORE / LOW_ADX) to `signal_events`
+    with the fields an accepted signal carries. Never raises: a telemetry
+    write cannot be allowed to break the cycle. Only called when the gate is
+    on, so the baseline writes exactly the events it always did."""
+    try:
+        df = (m or {}).get('df')
+        rvol = payload.get('rvol')
+        if rvol is None and df is not None and 'rvol' in getattr(df, 'columns', []):
+            v = df['rvol'].iloc[-1]
+            rvol = None if pd.isna(v) else float(v)
+        src = payload.get('source_candle_time')
+        if src is None and df is not None and 'timestamp' in getattr(df, 'columns', []):
+            src = str(df['timestamp'].iloc[-1])
+        db.log_signal_event({
+            'user_id': user_id, 'symbol': pair,
+            'side': payload.get('side') or 'LONG',
+            'strategy': strategy_name, 'timeframe': timeframe,
+            'entry_price': payload['entry_price'],
+            'stop_loss': payload['stop_loss'],
+            'take_profit': payload['take_profit'],
+            'rvol': rvol,
+            'volume_24h': (m or {}).get('volume_24h'),
+            'volume_rank': (m or {}).get('volume_rank'),
+            'pair_universe_size': (m or {}).get('pair_universe_size'),
+            'zone_low': payload.get('zone_low'),
+            'zone_high': payload.get('zone_high'),
+            'zone_info': payload.get('zone'),
+            'signal_score': payload.get('signal_score'),
+            'market_regime': payload.get('market_regime'),
+            'signal_status': 'REJECTED',
+            'rejection_reason': reason,
+            'source_candle_time': src,
+        })
+    except Exception as e:
+        logger.warning(f"[user {user_id}][{pair}] gate rejection log failed (continuing): {e}")
+
+
 class SupplyDemand:
     def __init__(self, config):
+        self._config = config or {}
         c = (config or {}).get('supply_demand', {}) or {}
         self.swing_len = int(c.get('swing_len', 15))
         self.min_zone_distance = int(c.get('min_zone_distance', 44))
@@ -77,12 +189,64 @@ class SupplyDemand:
         # Entries fill when placed or are cancelled (run_live step 1, and
         # run_paper takes them the same way). Config can turn it off.
         self.entry_fill_or_cancel = bool(c.get('entry_fill_or_cancel', True))
+        # ---- V1 upgrades (2026-11-26). All default OFF: with these unset the
+        # engine behaves exactly as it did before the upgrade.
+        # U1: a second, bar-based TTL. 0 = off; only meaningful with FOC off.
+        self.entry_ttl_bars = int(c.get('entry_ttl_bars', 0) or 0)
+        # Entry timeframe, so entry_ttl_bars can be turned into hours. The
+        # caller (main.py) runs the engine on config['timeframe'].
+        self.timeframe_hours = timeframe_hours(
+            (config or {}).get('timeframe', '1h'),
+            float(c.get('timeframe_hours', 1.0) or 1.0))
+        # U2: zone quality gate. 0 = off (no scoring, no extra cost).
+        self.min_zone_score = int(c.get('min_zone_score', 0) or 0)
+        # U3: chop filter on the entry timeframe. 0 = off.
+        self.min_adx = float(c.get('min_adx', 0) or 0)
+        self.adx_period = int(c.get('adx_period', 14) or 14)
+        # U5: recorded in the upgrade stamp only (Gate 0 stopped the feature
+        # before any code - see docs). Kept so a config can be stamped.
+        self.partial_tp_r = float(c.get('partial_tp_r', 0) or 0)
+        self.partial_tp_pct = float(c.get('partial_tp_pct', 50) or 50)
+        # U4's switch lives in risk (one source of truth, main.py passes it to
+        # paper; run_live reads it from the exchange config). Read here only
+        # so every trade can be stamped with the rule it was opened under.
+        self.break_even_r = float(risk_c.get('breakeven_at_r', 0) or 0)
+        self._scorer = None      # lazily-built V2 scorer, only when U2 is on
         # All per-user state is keyed by (user_id, ...). One SupplyDemand
         # instance is shared by the whole engine, so a bare `pair` key would
         # let the first user in the cycle consume the bar for everyone else.
         self._last_bar = {}      # (user_id, pair) -> ts of the last bar judged
         self._zone_fills = {}    # (user_id, pair, kind, born_ts) -> fill count
         self._cooldown = {}      # (user_id, pair) -> ts to stay out until
+
+    def _zone_scorer(self):
+        """V2's 0-100 zone scorer, reused as-is (never a second formula).
+        Built on first use, so with U2 off nothing from V2 is touched."""
+        if self._scorer is None:
+            from core.supply_demand_v2 import SupplyDemandV2
+            # The scorer only needs its config + scoring helpers. The full
+            # object is cheap and importing it here cannot create a cycle.
+            self._scorer = SupplyDemandV2(self._config)
+        return self._scorer
+
+    def upgrades_stamp(self):
+        """The new-rule flags active on this strategy, for `signal_metadata`.
+        Empty when every upgrade is off - the baseline rows carry no extra
+        key, so old and new trades stay separable (§3.4)."""
+        up = {}
+        if self.entry_at != 'mid':
+            up['entry_at'] = self.entry_at
+        if self.entry_ttl_bars > 0:
+            up['entry_ttl_bars'] = self.entry_ttl_bars
+        if self.min_zone_score > 0:
+            up['min_zone_score'] = self.min_zone_score
+        if self.min_adx > 0:
+            up['min_adx'] = self.min_adx
+        if self.break_even_r > 0:
+            up['be_r'] = self.break_even_r
+        if self.partial_tp_r > 0:
+            up['partial'] = [self.partial_tp_r, self.partial_tp_pct]
+        return up
 
     # ------------------------------------------------------------ zones
 
@@ -92,8 +256,15 @@ class SupplyDemand:
         Deliberately stateless: the engine hands us the same 250-bar window
         every cycle, so recomputing is cheap and cannot drift out of step with
         the data the way a long-lived cache would.
+
+        With the U2 zone-score gate ON, each zone also carries the metadata
+        V2's scorer reads (departure strength, volume surge, ATR expansion,
+        clean departure, sweep, touches) and the frame's structure state.
+        With the gate OFF none of that is computed: the baseline book and its
+        cost are unchanged.
         """
         n = len(df)
+        self._zone_meta_ok = True
         if n < self.swing_len * 2 + 30:
             return []
         high = df['high'].to_numpy(dtype=float)
@@ -105,6 +276,34 @@ class SupplyDemand:
             (df['high'] - prev_close).abs(), max).combine(
             (df['low'] - prev_close).abs(), max)
         atr20 = tr.ewm(alpha=1 / 20, adjust=False).mean().to_numpy(dtype=float)
+
+        scoring = self.min_zone_score > 0
+        scorer = None
+        open_px = volume = vol_ma = None
+        all_swing_highs, all_swing_lows = [], []
+        if scoring:
+            try:
+                import numpy as np
+                open_px = df['open'].to_numpy(dtype=float)
+                volume = (df['volume'].to_numpy(dtype=float)
+                          if 'volume' in df.columns else np.zeros(n))
+                vol_ma = np.empty(n)
+                vol_ma[:20] = volume[:20].mean() if volume[:20].sum() > 0 else 1.0
+                cumsum = np.cumsum(volume)
+                for k in range(20, n):
+                    vol_ma[k] = (cumsum[k] - cumsum[k - 20]) / 20.0
+                for j in range(self.swing_len, n - self.swing_len):
+                    wl2, wr2 = j - self.swing_len, j + self.swing_len + 1
+                    if high[j] == high[wl2:wr2].max():
+                        all_swing_highs.append((j, high[j]))
+                    if low[j] == low[wl2:wr2].min():
+                        all_swing_lows.append((j, low[j]))
+                scorer = self._zone_scorer()
+            except (KeyError, IndexError, ValueError, TypeError) as e:
+                # No scorer input, no scored trade: check_entry fails closed.
+                logger.warning(f"zone scoring unavailable: {type(e).__name__}: {e}")
+                self._zone_meta_ok = False
+                scoring = False
 
         zones = []
         last_bar = {'Supply': -10 ** 9, 'Demand': -10 ** 9}
@@ -124,21 +323,68 @@ class SupplyDemand:
                     mid = (high[p] + low[p]) / 2.0
                     h = a20 * self.zone_atr
                     ztop, zbot = mid + h / 2, mid - h / 2
+                    meta = {}
+                    if scoring:
+                        # Same inputs V2's zones_for computes, so the reused
+                        # scorer sees exactly what it would score in V2.
+                        check_end = min(p + sl + 1, n)
+                        if kind == 'Supply':
+                            departure_range = (high[p] - low[p:check_end].min()) / a20
+                        else:
+                            departure_range = (high[p:check_end].max() - low[p]) / a20
+                        vol_at_pivot = volume[p] if p < n else 0
+                        vol_avg = vol_ma[p] if p < n else 1.0
+                        atr_lb = max(0, p - 50)
+                        atr_median = float(pd.Series(atr20[atr_lb:p + 1]).median()) \
+                            if p > atr_lb else a20
+                        clean_departure = False
+                        if p + 1 < n:
+                            if kind == 'Supply':
+                                clean_departure = (close[p + 1] < open_px[p + 1]
+                                                   and close[p + 1] < zbot)
+                            else:
+                                clean_departure = (close[p + 1] > open_px[p + 1]
+                                                   and close[p + 1] > ztop)
+                        meta = {
+                            'departure_strength': departure_range,
+                            'volume_surge': (vol_at_pivot / vol_avg) if vol_avg > 0 else 0,
+                            'atr_expansion': (a20 / atr_median) if atr_median > 0 else 1.0,
+                            'clean_departure': clean_departure,
+                            'sweep': scorer._detect_sweep_at_pivot(
+                                kind, p, high, low, close, open_px,
+                                all_swing_highs if kind == 'Supply' else all_swing_lows),
+                            'touch_count': 0,
+                            'first_touch_bar': -1,
+                            'last_touch_bar': -1,
+                        }
                     merged = False
                     for z in reversed([z for z in zones if not z['broken']]):
                         if z['type'] == kind and not z['broken'] \
                                 and ztop >= z['bottom'] and zbot <= z['top']:
                             z['top'] = max(ztop, z['top'])
                             z['bottom'] = min(zbot, z['bottom'])
+                            if scoring:
+                                # Keep the stronger metadata, as V2 does.
+                                if meta['departure_strength'] > z.get('departure_strength', 0):
+                                    z['departure_strength'] = meta['departure_strength']
+                                if meta['sweep'] and not z.get('sweep'):
+                                    z['sweep'] = True
                             merged = True
                             break
                     if not merged:
                         # born_ts is a STABLE identity for the zone: the index
                         # shifts every cycle as the window slides, the bar's
                         # timestamp does not, so per-zone fill counts survive.
-                        zones.append({'top': ztop, 'bottom': zbot, 'type': kind,
-                                      'broken': False, 'born': i, 'atr20': a20,
-                                      'born_ts': df['timestamp'].iloc[i]})
+                        z = {'top': ztop, 'bottom': zbot, 'type': kind,
+                             'broken': False, 'born': i, 'atr20': a20,
+                             'born_ts': df['timestamp'].iloc[i],
+                             # The pivot bar the zone was confirmed from
+                             # (born = p + swing_len). Kept even with the gate
+                             # off: it is identity, not extra maths.
+                             'pivot_idx': p, 'born_bar': p}
+                        if scoring:
+                            z.update(meta)
+                        zones.append(z)
                         last_bar[kind] = p
                         if len([z for z in zones if not z['broken']]) > self.max_zones:
                             # Prune the oldest active zone to make room
@@ -154,9 +400,32 @@ class SupplyDemand:
                     z['broken'] = True
                 elif z['type'] == 'Demand' and close[i] < z['bottom']:
                     z['broken'] = True
+                elif scoring and z['born'] < i:
+                    # Touch tracking, exactly V2's rule.
+                    touched = False
+                    if z['type'] == 'Supply' and high[i] >= z['bottom'] and close[i] <= z['top']:
+                        touched = True
+                    elif z['type'] == 'Demand' and low[i] <= z['top'] and close[i] >= z['bottom']:
+                        touched = True
+                    if touched:
+                        if z['last_touch_bar'] < i - 1:
+                            z['touch_count'] += 1
+                            if z['first_touch_bar'] < 0:
+                                z['first_touch_bar'] = i
+                        z['last_touch_bar'] = i
 
-        return [z for z in zones
-                if not z['broken'] and (n - 1) - z['born'] <= self.zone_ttl]
+        active = [z for z in zones
+                  if not z['broken'] and (n - 1) - z['born'] <= self.zone_ttl]
+        if not scoring:
+            return active
+        out = _ZoneList(active)
+        try:
+            out.structure = scorer._analyze_structure(
+                all_swing_highs, all_swing_lows, n)
+        except Exception as e:
+            logger.warning(f"zone structure unavailable: {type(e).__name__}: {e}")
+            self._zone_meta_ok = False
+        return out
 
     # ------------------------------------------------------- trend
 
@@ -181,12 +450,19 @@ class SupplyDemand:
 
     # ------------------------------------------------------- entry check
 
-    def check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
+    def check_entry(self, user_id, pair, df, htf_df=None, is_paper=False,
+                    reject_cb=None):
         """Would a resting order at one of this pair's zones have filled on the
         last CLOSED bar? Returns a trade dict or None.
 
         Uses the last closed bar only ΓÇö the engine's dataframe already drops
         the bar in progress, so nothing here sees an unfinished candle.
+
+        `reject_cb(payload, reason)` is optional and used only by the upgrade
+        gates: it lets the caller record a gate rejection (LOW_ZONE_SCORE /
+        LOW_ADX) in `signal_events` with the same fields an accepted signal
+        carries. It can never change the decision - an exception in it is
+        swallowed.
         """
         zones = self.zones_for(df)
         if not zones:
@@ -222,6 +498,38 @@ class SupplyDemand:
             # NEGATIVE whenever the higher-timeframe data was thin.
             if trend not in ('UP', 'DOWN'):
                 return None
+
+        # ---- U3: ADX(14) on the entry timeframe, once per call ----
+        # Pair-level, not zone-level. Computed from the candles rather than
+        # read from df['adx'] (the indicator pipeline omits it on short
+        # frames); no usable read means no trade.
+        adx_value = None
+        adx_ok = True
+        if self.min_adx > 0:
+            adx_value = compute_adx(df, self.adx_period)
+            if adx_value is None:
+                logger.warning(f"[user {user_id}][{pair}] ADX_UNAVAILABLE "
+                               f"(period {self.adx_period}) - no trade")
+                return None
+            adx_ok = adx_value >= self.min_adx
+            if not adx_ok:
+                logger.info(f"[user {user_id}][{pair}] LOW_ADX ({adx_value:.2f} < "
+                            f"{self.min_adx:g}) - chop filter blocks the pair")
+
+        # ---- U2: the zone scorer is V2's, reused, never a second formula ----
+        scoring = self.min_zone_score > 0
+        if scoring and not getattr(self, '_zone_meta_ok', True):
+            logger.warning(f"[user {user_id}][{pair}] ZONE_SCORE_UNAVAILABLE - no trade")
+            return None
+        structure = getattr(zones, 'structure', None)
+
+        def _reject(payload, reason):
+            if reject_cb is None:
+                return
+            try:
+                reject_cb(payload, reason)
+            except Exception as e:
+                logger.debug(f"[user {user_id}][{pair}] rejection record failed: {e}")
 
         for z in zones:
             if z['born'] >= i:               # armed only after it was confirmed
@@ -264,6 +572,49 @@ class SupplyDemand:
             if risk / limit > self.max_sl_pct:
                 continue
 
+            zone_score = None
+            if scoring:
+                try:
+                    zone_score = int(self._zone_scorer()._score_zone(
+                        z, trend, structure, len(df))[0])
+                except Exception as e:
+                    # A scorer that cannot read this zone must not trade it.
+                    logger.warning(f"[user {user_id}][{pair}] zone score failed "
+                                   f"({type(e).__name__}) - zone skipped")
+                    continue
+                if zone_score < self.min_zone_score:
+                    _reject({'pair': pair, 'side': side, 'entry_price': limit,
+                             'stop_loss': stop, 'take_profit': target,
+                             'entry_atr': atr, 'risk': risk,
+                             'reward': abs(target - limit),
+                             'signal_score': zone_score, 'zone_score': zone_score,
+                             'zone': f"{z['type']} {z['bottom']:.6g}-{z['top']:.6g}",
+                             'zone_low': float(z['bottom']),
+                             'zone_high': float(z['top']),
+                             'market_regime': trend,
+                             'adx': adx_value,
+                             'source_candle_time': str(bar_ts),
+                             'upgrades': self.upgrades_stamp()},
+                            f'LOW_ZONE_SCORE ({zone_score})')
+                    continue
+
+            if not adx_ok:
+                # Every zone is blocked (ADX is pair-level), so one record is
+                # written for the first zone that would otherwise have traded.
+                _reject({'pair': pair, 'side': side, 'entry_price': limit,
+                         'stop_loss': stop, 'take_profit': target,
+                         'entry_atr': atr, 'risk': risk,
+                         'reward': abs(target - limit),
+                         'signal_score': zone_score,
+                         'zone': f"{z['type']} {z['bottom']:.6g}-{z['top']:.6g}",
+                         'zone_low': float(z['bottom']),
+                         'zone_high': float(z['top']),
+                         'market_regime': trend, 'adx': adx_value,
+                         'source_candle_time': str(bar_ts),
+                         'upgrades': self.upgrades_stamp()},
+                        f'LOW_ADX ({adx_value:.2f})')
+                return None
+
             # The fill happens mid-bar, so the remainder of this same bar can
             # take out the stop. Check it here ΓÇö but never the target, because
             # both levels sit inside one bar's range and price may have reached
@@ -271,22 +622,33 @@ class SupplyDemand:
             stopped = (side == 'SHORT' and hi >= stop) or \
                       (side == 'LONG' and lo <= stop)
 
-            return {'pair': pair, 'side': side, 'entry_price': limit,
-                    'stop_loss': stop, 'take_profit': target,
-                    'entry_atr': atr, 'stopped_on_entry_bar': stopped,
-                    'zone_key': zkey, 'reward': abs(target - limit),
-                    'risk': risk,
-                    'zone': f"{z['type']} {z['bottom']:.6g}-{z['top']:.6g}",
-                    # The bounds as numbers. The text above is for people: at
-                    # small prices it is written 1e-05-2e-05 and cannot be read back.
-                    'zone_low': float(z['bottom']), 'zone_high': float(z['top']),
-                    # V3.1 standardised metadata
-                    'signal_score': None,           # V1 has no scoring engine
-                    'entry_reason': (f"S&D {z['type']} zone "
-                                     f"{z['bottom']:.6g}-{z['top']:.6g}, "
-                                     f"HTF trend {trend or 'N/A'}"),
-                    'market_regime': trend,          # UP / DOWN from htf_trend()
-                    }
+            sig = {'pair': pair, 'side': side, 'entry_price': limit,
+                   'stop_loss': stop, 'take_profit': target,
+                   'entry_atr': atr, 'stopped_on_entry_bar': stopped,
+                   'zone_key': zkey, 'reward': abs(target - limit),
+                   'risk': risk,
+                   'zone': f"{z['type']} {z['bottom']:.6g}-{z['top']:.6g}",
+                   # The bounds as numbers. The text above is for people: at
+                   # small prices it is written 1e-05-2e-05 and cannot be read back.
+                   'zone_low': float(z['bottom']), 'zone_high': float(z['top']),
+                   # V3.1 standardised metadata. signal_score stays None unless
+                   # the U2 gate computed a score (so baseline rows are unchanged).
+                   'signal_score': zone_score,
+                   'entry_reason': (f"S&D {z['type']} zone "
+                                    f"{z['bottom']:.6g}-{z['top']:.6g}, "
+                                    f"HTF trend {trend or 'N/A'}"
+                                    + (f", zone score {zone_score}/100"
+                                       if zone_score is not None else "")),
+                   'market_regime': trend,          # UP / DOWN from htf_trend()
+                   }
+            # §3.4 stamping: only when a new rule is actually active, so the
+            # baseline metadata is byte-identical with every flag off.
+            upgrade_stamp = self.upgrades_stamp()
+            if upgrade_stamp:
+                sig['upgrades'] = upgrade_stamp
+            if adx_value is not None:
+                sig['adx'] = adx_value
+            return sig
         return None
 
     def record_fill(self, zone_key):
@@ -314,14 +676,15 @@ def _serialize_metadata(sig, strategy_name):
         
     exclude = {'pair', 'side', 'entry_price', 'stop_loss', 'take_profit', 
                'entry_atr', 'stopped_on_entry_bar', 'zone_key', 'reward', 'risk',
-               'signal_score', 'entry_reason', 'market_regime', 'rr'}
+               'signal_score', 'entry_reason', 'market_regime', 'rr', '_paper_rest'}
                
     meta = {
         "_schema_version": 1,
         "strategy": strategy_name
     }
     
-    for key in ['rvol', 'volume_24h', 'volume_rank', 'pair_universe_size', 'zone_low', 'zone_high']:
+    for key in ['rvol', 'volume_24h', 'volume_rank', 'pair_universe_size', 'zone_low', 'zone_high',
+                'adx', 'upgrades', 'zone_score']:
         if key in sig:
             meta[key] = sig[key]
             
@@ -520,7 +883,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
              max_margin_utilization_pct=50.0, max_margin_per_trade_pct=10.0,
              margin_reserve_pct=5.0, entry_hold=None, risk_percent=None,
              liq_stop_buffer=0.2, maintenance_margin_rate=0.005,
-             max_same_side_positions=None, max_total_stop_risk_pct=None):
+             max_same_side_positions=None, max_total_stop_risk_pct=None,
+             timeframe_s=3600):
     """Real-money Supply & Demand, on resting limit orders.
 
     The backtest models an order WAITING at the zone ΓÇö price either comes back
@@ -843,8 +1207,9 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                                             'LIVE', db=db, balance=equity,
                                             exchange=exchange, fee=fees, order_id=exit_oid)
             # Whichever half of the bracket did not fire is still resting and
-            # would trigger against the NEXT position on this symbol.
-            for oid in (t.stop_order_id, t.tp_order_id):
+            # would trigger against the NEXT position on this symbol. The
+            # break-even stop, if one was mid-swap, is in the same position.
+            for oid in (t.stop_order_id, t.tp_order_id, getattr(t, 'be_stop_order_id', None)):
                 if oid:
                     try:
                         exchange.cancel_order(oid, t.pair)
@@ -862,7 +1227,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         f"PnL ${gross - fees:+.4f}")
 
     # ---- 1. settle resting orders ----
-    pending = db.get_pending_trades(user_id=user_id, strategy=strategy_name)
+    pending = [t for t in db.get_pending_trades(user_id=user_id, strategy=strategy_name)
+               if not getattr(t, 'is_paper', False)]
     for t in pending:
         # By identity first. The order was sent carrying this row's own id
         # (entry_client_id), so the exchange can say whether it exists - open,
@@ -1019,6 +1385,19 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             ttl_only = getattr(sd, 'resting_orders_ttl_only', False) is True
             if ttl_only and ttl_hours <= 0:
                 ttl_hours = float(getattr(sd, 'default_resting_hours', 0) or 0)
+            # U1 (§3.2): ONE effective TTL - the smallest positive of the
+            # configured hours and entry_ttl_bars x the entry timeframe. Two
+            # independent TTLs would be two sources of truth; a cancel only
+            # ever states 'TTL Expired'.
+            bar_ttl_hours = 0.0
+            ttl_bars = int(getattr(sd, 'entry_ttl_bars', 0) or 0)
+            if ttl_bars > 0:
+                tf_hours = float(getattr(sd, 'timeframe_hours', 0) or 0)
+                if tf_hours <= 0:
+                    tf_hours = float(timeframe_s) / 3600.0
+                bar_ttl_hours = ttl_bars * tf_hours
+            positives = [h for h in (ttl_hours, bar_ttl_hours) if h and h > 0]
+            ttl_hours = min(positives) if positives else 0.0
             is_expired = False
             if ttl_hours > 0 and t.entry_time:
                 now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -1065,8 +1444,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         else:
                             c_status, _c_amt, _c_avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
                             if c_status == 'gone':
-                                cancel_reason = ('TTL Expired' if is_expired else
-                                                 'Not filled on placement' if fill_or_cancel else
+                                cancel_reason = ('Not filled on placement' if fill_or_cancel else
+                                                 'TTL Expired' if is_expired else
                                                  'Zone no longer valid')
                                 db.cancel_pending(t.id, cancel_reason)
                                 dropped.append(t.pair)
@@ -1143,6 +1522,13 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 errors.append(f'{t.pair}: stop re-size pending (filled {e_amt}, protected {t.amount})')
                 continue
             if t.stop_order_id:
+                if getattr(t, 'be_stop_order_id', None):
+                    try:
+                        exchange.cancel_entry_order(t.pair, t.be_stop_order_id)
+                    except Exception:
+                        pass
+                    db.set_be_stop_order_id(t.id, None)
+                    t.be_stop_order_id = None
                 db.clear_bracket_ids(t.id, clear_sl=True, clear_tp=False)
                 t.stop_order_id = None
             if t.tp_order_id:
@@ -1205,6 +1591,10 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         logger.info(f"[user {user_id}][SD LIVE] {t.pair} Size mismatch (DB {t.amount}, EXCH {exch_amt}). Realigning downward.")
                         db.update_open_amount(t.id, exch_amt)
                         t.amount = exch_amt
+                        if getattr(t, 'be_stop_order_id', None):
+                            if exchange.cancel_entry_order(t.pair, t.be_stop_order_id):
+                                db.set_be_stop_order_id(t.id, None)
+                                t.be_stop_order_id = None
                         if t.stop_order_id:
                             if exchange.cancel_entry_order(t.pair, t.stop_order_id):
                                 db.clear_bracket_ids(t.id, clear_sl=True, clear_tp=False)
@@ -1235,6 +1625,200 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                                        f"state could not be verified - id kept, no replacement, re-checked next cycle")
                         errors.append(f'{t.pair}: {b_type} {b_id} unverified - kept')
 
+    # ---- 1.6. break-even at 1R (U4), live ----
+    # One config key (risk.breakeven_at_r), read from the exchange config the
+    # same way the TTL is, so paper and live share a single source of truth.
+    # Inert at 0; shipped disabled.
+    #
+    # The new stop is PLACED AND VERIFIED before the old one is cancelled, so
+    # the position is never left unprotected. The new id is written down the
+    # moment the order exists; a crash before the swap is finished on the next
+    # cycle from that id. Every step is idempotent: once stop_order_id is the
+    # new stop and stop_loss is the entry, `needs_move` is False.
+    be_r = 0.0
+    try:
+        be_r = float((getattr(exchange, 'config', {}) or {}).get('risk', {}).get(
+            'breakeven_at_r', 0) or 0)
+    except (TypeError, ValueError):
+        be_r = 0.0
+    if (be_r > 0 and live_syms is not None
+            and strategy_name in ('supply_demand', 'supply_demand_v2')):
+        from datetime import timedelta
+
+        def _be_best_fav(df, t):
+            """Best favourable price since ENTRY, from candles - the entry bar
+            excluded, exactly as manage_paper does it. Returns None when no
+            bar after the entry has closed yet."""
+            et = getattr(t, 'entry_time', None)
+            if et is not None and et.tzinfo:
+                et = et.replace(tzinfo=None)
+            best = None
+            for j in range(len(df)):
+                bar_ts = df['timestamp'].iloc[j]
+                bar_close = bar_ts + timedelta(seconds=timeframe_s)
+                if getattr(bar_close, 'tzinfo', None) is not None:
+                    bar_close = bar_close.replace(tzinfo=None)
+                if et is not None and bar_close <= et:
+                    continue
+                hi = float(df['high'].iloc[j])
+                lo = float(df['low'].iloc[j])
+                if t.side == 'LONG':
+                    best = hi if best is None else max(best, hi)
+                else:
+                    best = lo if best is None else min(best, lo)
+            return best
+
+        def _be_finish(t, new_id, entry_px, old_stop_px):
+            """Verify the new stop, then retire the old one. Called in the same
+            cycle it was placed and again after a restart while be_stop_order_id
+            is still set."""
+            st = _bracket_status(new_id, t.pair)
+            if st == 'unknown':
+                # F7: a state that cannot be read is not a missing order. Keep
+                # BOTH ids; the old stop still protects and the new one is
+                # re-checked next cycle. No duplicate is placed.
+                logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} break-even stop "
+                               f"{new_id} could not be verified - old stop kept, re-checked next cycle")
+                errors.append(f'{t.pair}: break-even stop {new_id} unverified - kept both stops')
+                return
+            if st in ('stale', 'gone'):
+                # The new stop is not on the book. The old one still is; put
+                # the recorded stop price back and retry next cycle.
+                try:
+                    db.set_be_stop_order_id(t.id, None)
+                    db.update_stop_loss(t.id, old_stop_px, getattr(t, 'stop_order_id', None))
+                except Exception as e:
+                    errors.append(f'{t.pair}: break-even rollback failed - {type(e).__name__}')
+                t.be_stop_order_id = None
+                t.stop_loss = old_stop_px
+                logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} break-even stop "
+                               f"{new_id} is {st} - original stop kept, retried next cycle")
+                errors.append(f'{t.pair}: break-even stop {new_id} {st} - original stop kept')
+                return
+            old_id = getattr(t, 'stop_order_id', None)
+            if old_id and str(old_id) != str(new_id):
+                cancelled = False
+                try:
+                    cancelled = bool(exchange.cancel_order(old_id, t.pair))
+                except Exception as e:
+                    errors.append(f'{t.pair}: old stop cancel raised - {type(e).__name__}')
+                if not cancelled:
+                    logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair}: break-even stop is "
+                                   f"live but old stop {old_id} cancel FAILED - both kept, retried next cycle")
+                    errors.append(f'{t.pair}: break-even old stop {old_id} cancel failed - retried')
+                    return
+                old_st = _bracket_status(old_id, t.pair)
+                if old_st in ('open', 'unknown'):
+                    logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair}: old stop {old_id} "
+                                   f"state '{old_st}' after cancel - both kept, retried next cycle")
+                    errors.append(f'{t.pair}: break-even old stop {old_id} still {old_st}')
+                    return
+            # New stop verified open (or it fired, st == 'closed'), old stop
+            # confirmed gone. One transaction moves the row's stop to it.
+            try:
+                db.finalize_break_even(t.id, entry_px, new_id)
+            except Exception as e:
+                errors.append(f'{t.pair}: break-even finalize failed - {type(e).__name__}')
+                return
+            t.stop_loss = entry_px
+            t.stop_order_id = new_id
+            t.be_stop_order_id = None
+            logger.info(f"[user {user_id}][SD LIVE] {t.pair} stop moved to break-even @ {entry_px:.6g} "
+                        f"(new stop {new_id}, old {old_id} retired)")
+
+        for t in open_rows:
+            try:
+                if getattr(t, 'is_paper', False) or t.pair not in live_syms:
+                    continue
+                entry_px = float(t.entry_price)
+                old_stop_px = float(t.stop_loss) if t.stop_loss else None
+                stop0 = getattr(t, 'original_stop_loss', None) or t.stop_loss
+                if not stop0:
+                    continue
+                risk0 = abs(entry_px - float(stop0))
+                if not (risk0 > 0):
+                    continue
+
+                be_id = getattr(t, 'be_stop_order_id', None)
+                if be_id:
+                    # A previous cycle placed the new stop but did not finish
+                    # the swap (crash / unverified read): finish it now. If it
+                    # turns out to be gone, roll back to the ORIGINAL stop,
+                    # not the entry price recorded as the intent.
+                    _be_finish(t, be_id, entry_px, float(stop0))
+                    continue
+
+                if not getattr(t, 'stop_order_id', None):
+                    # Step 2 will put the original stop on. A break-even move
+                    # waits for the next cycle when the old stop is verified.
+                    continue
+                m = market.get(t.pair)
+                df = (m or {}).get('df')
+                if df is None or not len(df):
+                    continue
+                best = _be_best_fav(df, t)
+                if best is None:
+                    continue
+                fav_r = ((best - entry_px) if t.side == 'LONG'
+                         else (entry_px - best)) / risk0
+                needs_move = ((t.side == 'LONG' and float(t.stop_loss or 0) < entry_px) or
+                              (t.side == 'SHORT' and float(t.stop_loss or entry_px) > entry_px))
+                if fav_r < be_r or not needs_move:
+                    continue
+
+                # 1) Record the intent (new price) but keep the OLD stop id:
+                # the DB still points at the only verified protection.
+                db.update_stop_loss(t.id, entry_px)
+                # 2) Place the new stop at the entry price.
+                new_id = None
+                try:
+                    sl = exchange.place_stop_loss_order(t.pair, t.side, t.amount, entry_px)
+                    new_id = sl.get('id') if isinstance(sl, dict) else sl
+                except Exception as e:
+                    errors.append(f'{t.pair}: break-even stop placement raised - {type(e).__name__}')
+                if not new_id:
+                    # U4.7: the old stop is untouched and still protects. Put
+                    # the recorded price back and retry next cycle - NOT a
+                    # SAFE_MODE event.
+                    try:
+                        db.update_stop_loss(t.id, old_stop_px, getattr(t, 'stop_order_id', None))
+                    except Exception:
+                        pass
+                    if old_stop_px is not None:
+                        t.stop_loss = old_stop_px
+                    logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair}: break-even stop "
+                                   f"could not be placed - original stop kept, retried next cycle")
+                    errors.append(f'{t.pair}: break-even placement failed - original stop kept')
+                    continue
+                placed_now.add(str(new_id))
+                # 3) Write the new id down before touching the old stop.
+                stored = True
+                try:
+                    stored = db.set_be_stop_order_id(t.id, new_id)
+                except Exception:
+                    stored = False
+                if not stored:
+                    # Never leave an unrecorded live stop around: withdraw it
+                    # and keep the original.
+                    try:
+                        exchange.cancel_order(new_id, t.pair)
+                    except Exception:
+                        errors.append(f'{t.pair}: unrecorded break-even stop {new_id} could not be cancelled')
+                    try:
+                        db.update_stop_loss(t.id, old_stop_px, getattr(t, 'stop_order_id', None))
+                    except Exception:
+                        pass
+                    if old_stop_px is not None:
+                        t.stop_loss = old_stop_px
+                    errors.append(f'{t.pair}: break-even id not recorded - original stop kept')
+                    continue
+                t.be_stop_order_id = new_id
+                _be_finish(t, new_id, entry_px, old_stop_px if old_stop_px is not None else float(stop0))
+            except Exception as e:
+                errors.append(f'{t.pair}: break-even step failed - {type(e).__name__}: {str(e)[:120]}')
+                logger.warning(f"[user {user_id}][SD LIVE] trade #{getattr(t, 'id', '?')} break-even step "
+                               f"failed - {type(e).__name__}: {str(e)[:150]}")
+
     # ---- 2. any open position missing its stop ----
     open_rows = [t for t in db.get_open_trades(user_id=user_id)
                  if getattr(t, 'strategy', None) == strategy_name
@@ -1245,6 +1829,15 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         if t.id in flattened:
             logger.info(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} was emergency-flattened "
                         f"this cycle - no protection retry; step 0 settles it next cycle")
+            continue
+        if getattr(t, 'be_stop_order_id', None):
+            # A break-even swap is unresolved (new stop unverified). The old
+            # stop may be gone from the book, but placing a SECOND stop at the
+            # recorded price would duplicate the one that may still be live.
+            # The step above (1.6) owns this transition and resolves it next
+            # cycle; F7's rule is never to double-place on an unknown read.
+            logger.warning(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair} break-even swap "
+                           f"unresolved (stop {t.be_stop_order_id}) - no second stop placed")
             continue
         if (not t.stop_order_id and t.stop_loss) or (t.take_profit and not t.tp_order_id):
             protect({'id': t.id, 'pair': t.pair, 'side': t.side,
@@ -1290,7 +1883,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     import hashlib
 
     still_pending = [t for t in
-                     db.get_pending_trades(user_id=user_id, strategy=strategy_name)]
+                     db.get_pending_trades(user_id=user_id, strategy=strategy_name)
+                     if not getattr(t, 'is_paper', False)]
     busy = {t.pair for t in open_rows} | {t.pair for t in still_pending}
     room = max_open - len(busy)
 
@@ -1356,9 +1950,17 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         except Exception as e:
             logger.warning(f"[user {user_id}] market preparation failed: {type(e).__name__}: {e}")
     all_candidates = []
+    _takes_reject = _call_takes(sd.check_entry, 'reject_cb')
     for pair, m in market.items():
         try:
-            sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'))
+            if _takes_reject:
+                sig = sd.check_entry(
+                    user_id, pair, m['df'], htf_df=m.get('htf'),
+                    reject_cb=lambda payload, reason, _m=m, _p=pair:
+                        record_gate_rejection(db, user_id, _p, strategy_name,
+                                              payload, reason, m=_m))
+            else:
+                sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'))
         except Exception as e:
             errors.append(f'{pair}: entry check failed \u2014 {e}')
             continue
@@ -1756,8 +2358,105 @@ def _paper_r_text(t, pnl):
     return '' if r is None else f" ({r:+.2f}R)"
 
 
+def _settle_paper_entries(sd, user_id, db, market, timeframe_s=3600,
+                          fill_through_atr=0.05, strategy_name='supply_demand'):
+    """U1 for the paper book: resting paper entries fill on trade-through, or
+    expire after `entry_ttl_bars` bars - the same rule live's effective TTL
+    applies, with honest fills (no fill unless price traded THROUGH the level
+    by fill_through_atr of ATR). Inert unless entry_ttl_bars > 0.
+
+    Returns [(pair, reason)] for anything filled or expired this cycle.
+    """
+    ttl_bars = int(getattr(sd, 'entry_ttl_bars', 0) or 0)
+    if ttl_bars <= 0:
+        return []
+    out = []
+    from datetime import timedelta
+    try:
+        pending = [t for t in db.get_pending_trades(user_id=user_id,
+                                                    strategy=strategy_name)
+                   if getattr(t, 'is_paper', False)]
+    except Exception:
+        return []
+    for t in pending:
+        m = market.get(t.pair)
+        if not m or 'df' not in m:
+            continue
+        df = m['df']
+        if df is None or not len(df):
+            continue
+        et = getattr(t, 'entry_time', None)
+        if et is not None and getattr(et, 'tzinfo', None):
+            et = et.replace(tzinfo=None)
+        ep = float(t.entry_price)
+        side = (t.side or '').upper()
+        fill = None
+        stopped = False
+        for j in range(len(df)):
+            bar_ts = df['timestamp'].iloc[j]
+            bar_close = bar_ts + timedelta(seconds=timeframe_s)
+            if getattr(bar_close, 'tzinfo', None) is not None:
+                bar_close = bar_close.replace(tzinfo=None)
+            if et is not None and bar_close <= et:
+                continue                      # never judge the entry bar
+            atr_v = 0.0
+            try:
+                if 'atr' in df.columns and pd.notna(df['atr'].iloc[j]):
+                    atr_v = float(df['atr'].iloc[j])
+            except (KeyError, TypeError, ValueError):
+                atr_v = 0.0
+            buf = max(float(fill_through_atr) * atr_v, 0.0)
+            lo_b = float(df['low'].iloc[j])
+            hi_b = float(df['high'].iloc[j])
+            if side == 'LONG' and lo_b <= ep - buf:
+                fill = ep
+                stopped = bool(t.stop_loss) and lo_b <= float(t.stop_loss)
+                break
+            if side == 'SHORT' and hi_b >= ep + buf:
+                fill = ep
+                stopped = bool(t.stop_loss) and hi_b >= float(t.stop_loss)
+                break
+
+        if fill is not None:
+            row = db.promote_pending(t.id, fill, t.amount)
+            if not row:
+                continue
+            if stopped:
+                # The fill bar reached the stop too: book the loss now rather
+                # than letting manage_paper's entry-bar guard skip it (the
+                # same asymmetry live would pay).
+                d = 1.0 if side == 'LONG' else -1.0
+                exit_p = float(t.stop_loss)
+                gross = (exit_p - ep) * float(t.amount) * d
+                fees = (ep + exit_p) * float(t.amount) * TAKER_FEE
+                db.close_trade(t.id, exit_p, gross - fees, 'Stop Loss', fees=fees)
+                out.append((t.pair, 'Stop Loss'))
+                logger.info(f"[user {user_id}][SD PAPER] {t.pair} resting entry filled and "
+                            f"stopped on its fill bar @ {exit_p:.6g}")
+            else:
+                if t.zone_key:
+                    sd.record_fill(t.zone_key)
+                out.append((t.pair, 'filled'))
+                logger.info(f"[user {user_id}][SD PAPER] {t.pair} resting entry filled @ {ep:.6g}")
+            continue
+
+        # Expiry: count CLOSED bars after the row was written.
+        if et is None:
+            continue
+        try:
+            bars_after = int((df['timestamp'] > et).sum())
+        except Exception:
+            bars_after = 0
+        if bars_after >= ttl_bars:
+            db.cancel_pending(t.id, 'TTL Expired')
+            out.append((t.pair, 'TTL Expired'))
+            logger.info(f"[user {user_id}][SD PAPER] {t.pair} resting entry expired after "
+                        f"{bars_after} bars - cancelled")
+    return out
+
+
 def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strategy_name='supply_demand',
-                 report_r=False, breakeven_at_r=0.0):
+                 report_r=False, breakeven_at_r=0.0, fill_through_atr=0.05):
     """Close paper supply/demand positions whose stop or target has printed.
 
     The bar a trade was entered from must never be judged here. The engine
@@ -1772,6 +2471,11 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
     written, that candle IS the entry bar.
     """
     from datetime import timedelta
+    # U1: resting paper entries fill/expire before the open book is judged,
+    # so a fill made this cycle is then managed like any other position.
+    _settle_paper_entries(sd, user_id, db, market, timeframe_s=timeframe_s,
+                          fill_through_atr=fill_through_atr,
+                          strategy_name=strategy_name)
     closed = []
     for t in db.get_open_trades(user_id=user_id, include_paper=True):
         if getattr(t, 'strategy', None) != strategy_name or not getattr(t, 'is_paper', False):
@@ -1881,7 +2585,20 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     held = [t for t in db.get_open_trades(user_id=user_id, include_paper=True)
             if getattr(t, 'strategy', None) == strategy_name
             and getattr(t, 'is_paper', False)]
-    held_pairs = {t.pair for t in held}
+    # U1: a resting PAPER entry is an intention, exactly as a live resting
+    # order is - it holds its pair, its slot and its side. Only created when
+    # entry_ttl_bars > 0 with fill-or-cancel off, so the baseline book is
+    # unchanged.
+    pend_paper = []
+    if (int(getattr(sd, 'entry_ttl_bars', 0) or 0) > 0
+            and getattr(sd, 'entry_fill_or_cancel', False) is not True):
+        try:
+            pend_paper = [t for t in db.get_pending_trades(user_id=user_id,
+                                                           strategy=strategy_name)
+                          if getattr(t, 'is_paper', False)]
+        except Exception:
+            pend_paper = []
+    held_pairs = {t.pair for t in held} | {t.pair for t in pend_paper}
     # margin_leverage is given by the engine for every strategy (2026-10-28;
     # before, Adaptive only). Without it everything below is as it always was.
     # With it, the paper book follows the live margin rules:
@@ -1895,7 +2612,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     used_margin = 0.0
     if margin_leverage:
         used_margin = sum(float(t.amount) * float(t.entry_price) / margin_leverage * (1 + 2 * TAKER_FEE)
-                          for t in held)
+                          for t in list(held) + list(pend_paper))
 
     # Every pair is evaluated before any is taken. Opening as we walked the
     # dict meant capacity was always filled by whatever came first in
@@ -1907,6 +2624,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     # filter) is handed this account's own market first - its exchange's
     # candles, so a Gate account is judged on Gate's leader and a Binance
     # account on Binance's.
+    _takes_reject = _call_takes(sd.check_entry, 'reject_cb')
     _prepare = getattr(sd, 'prepare_market', None)
     if callable(_prepare):
         try:
@@ -1917,7 +2635,14 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
         if pair in held_pairs:
             continue
         try:
-            sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'), is_paper=True)
+            if _takes_reject:
+                sig = sd.check_entry(
+                    user_id, pair, m['df'], htf_df=m.get('htf'), is_paper=True,
+                    reject_cb=lambda payload, reason, _m=m, _p=pair:
+                        record_gate_rejection(db, user_id, _p, strategy_name,
+                                              payload, reason, m=_m))
+            else:
+                sig = sd.check_entry(user_id, pair, m['df'], htf_df=m.get('htf'), is_paper=True)
         except Exception as e:
             logger.error(f"[user {user_id}][SD] {pair} entry check failed: {e}")
             continue
@@ -1993,6 +2718,12 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 skipped_resting += 1
         candidates = kept
     elif honest_fills:
+        # U1: with entry_ttl_bars > 0 (and FOC off) a candidate that has not
+        # traded through yet is recorded as a RESTING paper entry and settled
+        # by _settle_paper_entries on later cycles, instead of being dropped
+        # on this bar. With the flag off (the baseline) nothing changes.
+        may_rest = (int(getattr(sd, 'entry_ttl_bars', 0) or 0) > 0
+                    and not fill_or_cancel)
         kept = []
         for pair, sig in candidates:
             try:
@@ -2004,6 +2735,9 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 ep = float(sig['entry_price'])
                 through = (lo_b <= ep - buf) if sig['side'] == 'LONG' else (hi_b >= ep + buf)
                 if through:
+                    kept.append((pair, sig))
+                elif may_rest:
+                    sig['_paper_rest'] = True
                     kept.append((pair, sig))
                 else:
                     skipped_resting += 1
@@ -2021,6 +2755,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     risk_pct = _sizing_risk_percent(sd, risk_percent)
 
     opened = []
+    resting = []
     live = len(held_pairs)
     # Paper = live: the same one-side cap run_live applies (half the slots,
     # at least 2; max_same_side_positions overrides, 0 or less turns it off).
@@ -2028,7 +2763,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
     same_side_cap = (max(2, (max_open + 1) // 2) if max_same_side_positions is None
                      else int(max_same_side_positions))
     side_counts = {'LONG': 0, 'SHORT': 0}
-    for t in held:
+    for t in list(held) + list(pend_paper):
         s_ = (getattr(t, 'side', '') or '').upper()
         if s_ in side_counts:
             side_counts[s_] += 1
@@ -2159,6 +2894,44 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 pass
             continue
 
+        if sig.get('_paper_rest'):
+            # U1: the level was not traded through on this bar, so the order
+            # rests (a PENDING paper row) instead of being dropped. It fills
+            # or expires in _settle_paper_entries.
+            rest = db.create_pending({
+                'user_id': user_id, 'pair': pair, 'side': sig['side'],
+                'amount': amount, 'entry_price': sig['entry_price'],
+                'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
+                'entry_atr': sig['entry_atr'], 'zone_key': sig.get('zone_key'),
+                'strategy': strategy_name, 'is_paper': True,
+                'signal_score': sig.get('signal_score'),
+                'entry_reason': sig.get('entry_reason'),
+                'market_regime': sig.get('market_regime'),
+                'signal_metadata': _serialize_metadata(sig, strategy_name),
+            })
+            if not rest:
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason='DB_CREATE_PENDING_FAILED')
+                except Exception:
+                    pass
+                continue
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'ACCEPTED', trade_id=rest['id'])
+            except Exception:
+                pass
+            resting.append(pair)
+            live += 1
+            if side_u in side_counts:
+                side_counts[side_u] += 1
+            if margin is not None:
+                used_margin += margin
+            logger.info(f"[user {user_id}][SD PAPER] resting {sig['side']} {pair} @ "
+                        f"{sig['entry_price']:.6g} (TTL {getattr(sd, 'entry_ttl_bars', 0)} bars)")
+            continue
+
         trade = db.log_trade({
             'user_id': user_id, 'pair': pair, 'side': sig['side'],
             # the price the entry actually filled at (fill-or-cancel: the close)
@@ -2205,5 +2978,5 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
         if notifier:
             notifier.notify_trade_open(trade, 'PAPER', db=db)
 
-    return {'opened': opened, 'closed': closed}
+    return {'opened': opened, 'closed': closed, 'resting': resting}
 

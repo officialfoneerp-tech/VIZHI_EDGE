@@ -564,7 +564,7 @@ def mybot():
     except Exception:
         cfg = {}
     st = db_instance.get_user_settings(g.user['id']) or {}
-    strategy = st.get('strategy_mode') or 'supply_demand_v2'
+    strategy = _strategy_of(st)
     # TradingView Lightweight Charts (UI V2): the account's own open and
     # resting pairs, so the chart draws the trade the user actually holds.
     # Flagged so the Chart.js pages stay a one-line revert.
@@ -1004,12 +1004,6 @@ STRATEGIES = {
                  'An entry that does not fill at once is cancelled, never left resting.',
         'paper_only': False,
     },
-    'supply_demand_v2': {
-        'label': 'Supply & Demand V2',
-        'blurb': 'Scores each zone (freshness, impulse, liquidity sweep, volume, structure) '
-                 'and trades only the high-scoring ones. Fewer trades than Supply & Demand.',
-        'paper_only': False,
-    },
     # Pro plan only (core.strategy_access) and, until it is switched on, paper
     # only. `paper_only` stays False here on purpose: that flag makes
     # /api/set_strategy move an account to paper by itself, and this strategy
@@ -1030,8 +1024,19 @@ STRATEGIES = {
 # equal. Adaptive was switched on by the owner on 2026-10-17. Supply & Demand
 # V1 and V2 real money were switched off on 2026-11-21 (main.py says why);
 # the owner switched V1 back on for a live test on 2026-11-23.
-LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'supply_demand_v2'})
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
+
+# 2026-11-26: Supply & Demand V2 was retired; V1 is the one S&D strategy. A
+# saved name that is no longer offered is read as the one that replaced it, so
+# an account that still has it saved keeps trading without a migration.
+STRATEGY_ALIASES = {'supply_demand_v2': 'supply_demand'}
+
+
+def _strategy_of(settings):
+    """The strategy this account runs. A retired name is read as its successor."""
+    name = (settings or {}).get('strategy_mode') or 'supply_demand'
+    return STRATEGY_ALIASES.get(name, name)
 
 
 def _is_pro(user):
@@ -1123,7 +1128,7 @@ def _strategy_state(user, uid, strategy, paper, pro):
     engine whether or not the account may open another."""
     block = _strategy_block(user, strategy, real_mode=not paper, pro=pro)
     rows = [t for t in db_instance.get_open_trades(uid, include_paper=True)
-            if (getattr(t, 'strategy', None) or 'supply_demand_v2') == strategy
+            if (getattr(t, 'strategy', None) or 'supply_demand') == strategy
             and bool(getattr(t, 'is_paper', False)) == bool(paper)]
     resting = [] if paper else [
         t for t in db_instance.get_pending_trades(user_id=uid, strategy=strategy)
@@ -1156,6 +1161,7 @@ def api_set_strategy():
     """
     uid = g.user['id']
     want = (request.json or {}).get('strategy')
+    want = STRATEGY_ALIASES.get(want, want)
     if want not in STRATEGIES:
         return jsonify({'success': False, 'error': 'Unknown strategy.'}), 400
 
@@ -1166,13 +1172,13 @@ def api_set_strategy():
         return refused
 
     st = db_instance.get_user_settings(uid) or {}
-    current = st.get('strategy_mode') or 'supply_demand_v2'
+    current = _strategy_of(st)
     if current == want:
         return jsonify({'success': True, 'strategy_mode': want,
                         'message': 'Already on that strategy.'})
 
     open_now = [t for t in db_instance.get_open_trades(uid, include_paper=True)
-                if (getattr(t, 'strategy', None) or 'supply_demand_v2') == current]
+                if (getattr(t, 'strategy', None) or 'supply_demand') == current]
     if open_now:
         pairs = ', '.join(sorted({t.pair for t in open_now})[:5])
         return jsonify({
@@ -1273,7 +1279,7 @@ def api_set_mode():
                          f'would leave them with nothing to place their stop.'}), 400
 
     if want_paper:
-        strat = st.get('strategy_mode') or 'supply_demand_v2'
+        strat = _strategy_of(st)
         if STRATEGIES.get(strat, {}).get('real_only'):
             return jsonify({
                 'success': False,
@@ -1282,7 +1288,7 @@ def api_set_mode():
                          f'anything. Pick a different strategy first.'}), 400
 
     if not want_paper:
-        strat = st.get('strategy_mode') or 'supply_demand_v2'
+        strat = _strategy_of(st)
         refused = _strategy_refusal(g.user, strat, real_mode=True, where='set_mode')
         if refused:
             return refused
@@ -1379,7 +1385,7 @@ def _viewer_paper_track(uid):
     if not db_instance or uid is None:
         return False, None
     st = db_instance.get_user_settings(uid) or {}
-    return bool(st.get('paper_mode')), (st.get('strategy_mode') or 'supply_demand_v2')
+    return bool(st.get('paper_mode')), (_strategy_of(st))
 
 
 @app.route('/api/my_paper', methods=['GET'])
@@ -1405,7 +1411,7 @@ def api_my_paper():
                     if (t['exit_time'] or '')[:10] == today)
     openrows = [t for t in db_instance.get_open_trades(user_id=uid,
                                                        include_paper=True)
-                if (getattr(t, 'strategy', None) or 'supply_demand_v2') == strategy
+                if (getattr(t, 'strategy', None) or 'supply_demand') == strategy
                 and getattr(t, 'is_paper', False)]
 
     # Running PnL on the open book. Prices come from the platform's PUBLIC
@@ -1536,7 +1542,7 @@ def _dashboard_trades(uid, paper, strategy):
                             and_(Trade.status == 'CLOSED',
                                  Trade.exit_time >= _start_of_today_utc()))).all()
         if paper:
-            rows = [t for t in rows if (t.strategy or 'supply_demand_v2') == strategy]
+            rows = [t for t in rows if (t.strategy or 'supply_demand') == strategy]
         rows.sort(key=lambda t: t.entry_time or datetime.min, reverse=True)
         return rows
     finally:
@@ -1813,12 +1819,12 @@ def api_lab():
     for u in db_instance.list_trading_roster():
         uid = u['id']
         st = db_instance.get_user_settings(uid) or {}
-        mode = st.get('strategy_mode') or 'supply_demand_v2'
+        mode = _strategy_of(st)
         paper = bool(st.get('paper_mode'))
 
         openrows = [t for t in db_instance.get_open_trades(
             user_id=uid, include_paper=True)
-            if (getattr(t, 'strategy', None) or 'supply_demand_v2') == mode]
+            if (getattr(t, 'strategy', None) or 'supply_demand') == mode]
         closed = db_instance.strategy_trades(uid, mode, paper, limit=200)
 
         pnl = sum(float(t['pnl'] or 0) for t in closed)
@@ -2250,7 +2256,7 @@ def my_bot_status():
     st = db_instance.get_user_settings(uid)
     connected = bool(st.get('api_key_enc'))
     paper = bool(st.get('paper_mode'))
-    strategy = st.get('strategy_mode') or 'supply_demand_v2'
+    strategy = _strategy_of(st)
     pro = _is_pro(g.user)
     access = _strategy_state(g.user, uid, strategy, paper, pro)
     out = {
@@ -2731,7 +2737,7 @@ def my_bot_control():
             # its plan, or not in this mode - is not started: the engine
             # would hold every entry and the page would show a running bot
             # that can never trade. Stopping is always allowed.
-            refused = _strategy_refusal(g.user, st.get('strategy_mode') or 'supply_demand_v2',
+            refused = _strategy_refusal(g.user, _strategy_of(st),
                                         real_mode=not paper, where='bot_start')
             if refused:
                 return refused
@@ -2754,7 +2760,7 @@ def my_bot_control():
         if action == 'start' and not st.get('strategy_mode'):
             # The strategy the page shows as selected is the one started:
             # recorded, so the engine runs a choice rather than a default.
-            changes['strategy_mode'] = 'supply_demand_v2'
+            changes['strategy_mode'] = 'supply_demand'
         db_instance.update_user_settings(uid, **changes)
         db_instance.log_action(uid, f'bot_{action}', ip=_client_ip())
         return jsonify({'success': True, 'bot_enabled': action == 'start'})

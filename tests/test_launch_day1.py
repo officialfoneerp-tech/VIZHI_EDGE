@@ -42,7 +42,7 @@ def add_trade(env, uid, pair, status, entry_time, exit_time=None, paper=False, *
         t = Trade(user_id=uid, pair=pair, side=kw.pop('side', 'LONG'),
                   amount=kw.pop('amount', 10.0), entry_price=kw.pop('entry_price', 1.0),
                   status=status, is_paper=paper, entry_time=entry_time, exit_time=exit_time,
-                  strategy=kw.pop('strategy', 'supply_demand_v2'), **kw)
+                  strategy=kw.pop('strategy', 'supply_demand'), **kw)
         s.add(t)
         s.commit()
         return t.id
@@ -217,7 +217,7 @@ def test_closed_today_is_chosen_by_exit_time(env, book, client_for):
 
 
 def test_paper_view_uses_exit_time_too_and_stays_paper(env, book, client_for):
-    env.db.update_user_settings(book.me, paper_mode=True, strategy_mode='supply_demand_v2')
+    env.db.update_user_settings(book.me, paper_mode=True, strategy_mode='supply_demand')
     try:
         got = _pairs(client_for(book.me).get('/api/trades'))
         assert got.get('D1PAPER/USDT') == 'CLOSED'

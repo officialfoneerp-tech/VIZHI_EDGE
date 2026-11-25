@@ -52,9 +52,18 @@ NON_PLATFORM_MARKET_WORKERS = 2
 # dashboard. On 2026-11-23 the owner switched Supply & Demand V1 back on for
 # a live test, knowing the replay (fill-or-cancel entries stay); V2 stays off.
 # What an account with no saved strategy runs - the dashboard's default too.
-DEFAULT_STRATEGY = 'supply_demand_v2'
+# 2026-11-26: one Supply & Demand strategy. V2 was retired on the owner's
+# instruction (it ran the same way and earned less per trade on paper); a
+# saved 'supply_demand_v2' is read as V1 below, and the V2 engine stays
+# registered ONLY so a row it already opened is still managed and closed.
+DEFAULT_STRATEGY = 'supply_demand'
 
-LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'supply_demand_v2'})
+# A saved strategy name that is no longer offered runs as the one that
+# replaced it. Applied where the active strategy is read, so nothing has to
+# be migrated in the database for an account to keep trading.
+STRATEGY_ALIASES = {'supply_demand_v2': 'supply_demand'}
+
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 
 # Strategies whose entries are sized from the account's own "Risk per trade
@@ -527,6 +536,7 @@ def trading_loop(config, db, exchange, notifier):
                     # saved: real orders only for a strategy someone chose.
                     strategy_saved = bool(rt.settings.get('strategy_mode'))
                     strat_mode = rt.settings.get('strategy_mode') or DEFAULT_STRATEGY
+                    strat_mode = STRATEGY_ALIASES.get(strat_mode, strat_mode)
                     
                     # 1. First, find all strategies this user has open positions for
                     user_open_trades = db.get_open_trades(user_id=uid, include_paper=True)
@@ -672,7 +682,10 @@ def trading_loop(config, db, exchange, notifier):
                                     # Asked again inside run_live, after it has
                                     # booked this cycle's closes: a loss booked
                                     # there is not visible to the check above.
-                                    entry_hold=lambda: rt.daily_loss_limit_reached(db))
+                                    entry_hold=lambda: rt.daily_loss_limit_reached(db),
+                                    # Entry timeframe: the break-even trigger
+                                    # excludes the entry bar, as paper does.
+                                    timeframe_s=tf_s)
                                 if res and res.get('safe_mode_trigger'):
                                     trigger = res['safe_mode_trigger']
                                     if rt.health_status != 'SAFE':
@@ -683,7 +696,15 @@ def trading_loop(config, db, exchange, notifier):
                                     s_inst, uid, db, with_held(rt, market_for(rt), uid, s_name), notifier,
                                     timeframe_s=tf_s, strategy_name=s_name,
                                     report_r=(s_name in PAPER_BOOK_STRATEGIES),
-                                    breakeven_at_r=float(config.get('risk', {}).get('breakeven_at_r', 0.0)))
+                                    # U4 is scoped to the S&D books, so
+                                    # enabling it cannot move an Adaptive
+                                    # paper/real stop by surprise.
+                                    breakeven_at_r=(float(config.get('risk', {}).get('breakeven_at_r', 0.0))
+                                                    if s_name in ('supply_demand', 'supply_demand_v2')
+                                                    else 0.0),
+                                    # Same trade-through rule resting paper
+                                    # entries fill by (U1).
+                                    fill_through_atr=float(config.get('paper', {}).get('fill_through_atr', 0.05)))
                                     
                                 if run_can_enter:
                                     equity = db.paper_momentum_equity(

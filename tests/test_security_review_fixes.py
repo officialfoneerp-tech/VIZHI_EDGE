@@ -109,10 +109,10 @@ def test_engine_default_strategy_is_the_dashboards():
     import pathlib
     import re
     src = (pathlib.Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
-    assert re.search(r"^DEFAULT_STRATEGY = 'supply_demand_v2'$", src, re.M)
+    assert re.search(r"^DEFAULT_STRATEGY = 'supply_demand'$", src, re.M)
     assert "rt.settings.get('strategy_mode') or DEFAULT_STRATEGY" in src
     app_src = (pathlib.Path(__file__).resolve().parents[1] / 'dashboard/app.py').read_text(encoding='utf-8')
-    assert "st.get('strategy_mode') or 'supply_demand_v2'" in app_src
+    assert "or 'supply_demand'" in app_src
 
 
 # --------------------------------------------- 3. links never use Host
@@ -245,7 +245,7 @@ def test_start_saves_the_shown_strategy_and_live_waits_for_a_saved_one(env, clie
     env.db.update_user_settings(uid, paper_mode=True, bot_enabled=False)
     assert not env.db.get_user_settings(uid).get('strategy_mode')
     assert client_for(uid).post('/api/my_bot', json={'action': 'start'}).status_code == 200
-    assert env.db.get_user_settings(uid)['strategy_mode'] == 'supply_demand_v2'
+    assert env.db.get_user_settings(uid)['strategy_mode'] == 'supply_demand'
     import pathlib
     src = (pathlib.Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
     assert 'if run_can_enter and live_mode and not strategy_saved:' in src

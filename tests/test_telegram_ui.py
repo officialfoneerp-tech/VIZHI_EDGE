@@ -89,7 +89,7 @@ def linked_user(env, chat_id, name='Tele User'):
 def open_trade(env, uid, pair):
     return env.db.log_trade({'user_id': uid, 'pair': pair, 'side': 'LONG', 'amount': 1.0,
                              'entry_price': 10.0, 'stop_loss': 9.0, 'take_profit': 12.0,
-                             'strategy': 'supply_demand_v2', 'is_paper': True})
+                             'strategy': 'supply_demand', 'is_paper': True})
 
 
 def buttons(markup):

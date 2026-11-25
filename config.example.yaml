@@ -28,9 +28,12 @@ risk:
   margin_reserve_pct: 5.0
   max_total_stop_risk_pct: 10.0
   max_resting_hours: 24
-  # Paper only: move a paper position's stop to its entry once it has run
-  # this many R in favour. 0 = off, which is what live does - live never
-  # moves a stop - so the paper book predicts the live one.
+  # U6 correlation guard: cap on open + resting positions on one side.
+  # null = the derived cap (half the slots, at least 2 = 3 today); 0 = off.
+  max_same_side_positions: null
+  # Paper AND live: move a position's stop to its entry once price has run
+  # this many R in favour. 0 = off (the shipped value); live's move is a
+  # place-then-cancel swap and is inert at 0, so the paper book predicts it.
   breakeven_at_r: 0
   daily_loss_limit_percent: 10.0
   leverage:
@@ -93,6 +96,14 @@ supply_demand:
   trend_filter: true
   zone_height_atr: 1.0
   zone_ttl_bars: 200
+  # ---- V1 upgrades 2026-11-26. Deploy state: every new rule OFF.
+  entry_fill_or_cancel: true
+  entry_ttl_bars: 0
+  min_zone_score: 0
+  min_adx: 0
+  adx_period: 14
+  partial_tp_r: 0
+  partial_tp_pct: 50
 supply_demand_v2:
   cooldown_bars_after_exit: 3
   entry_mode: dynamic

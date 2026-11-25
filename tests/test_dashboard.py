@@ -121,7 +121,7 @@ def test_my_paper_is_scoped(env, client_for):
     try:
         env.db.log_trade({'user_id': env.bob_id, 'pair': 'BPP/USDT', 'side': 'LONG', 'amount': 1.0,
                           'entry_price': 10.0, 'stop_loss': 9.0, 'take_profit': 12.0,
-                          'strategy': 'supply_demand_v2', 'is_paper': True})
+                          'strategy': 'supply_demand', 'is_paper': True})
         env.db.update_user_settings(env.alice_id, paper_mode=True)
         alice = client_for(env.alice_id).get('/api/my_paper').get_json()
         bob = client_for(env.bob_id).get('/api/my_paper').get_json()

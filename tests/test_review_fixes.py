@@ -254,8 +254,8 @@ def test_adaptive_is_the_only_ttl_only_strategy():
 
 # ------------------------- 8. paper moves no stop unless asked (= live)
 def test_paper_break_even_is_off_by_default_like_live():
-    """Live never moves a stop, so by default paper does not either: the paper
-    book is meant to predict the live one."""
+    """One key (risk.breakeven_at_r) drives both books. It is 0 by default, so
+    neither moves a stop; live only acts when it is > 0 (U4, 2026-11-26)."""
     import inspect
     import pathlib
     import yaml
@@ -264,9 +264,10 @@ def test_paper_break_even_is_off_by_default_like_live():
     for f in ('config.yaml', 'config.example.yaml'):
         assert yaml.safe_load((root / f).read_text())['risk']['breakeven_at_r'] == 0
     assert "get('breakeven_at_r', 0.0)" in (root / 'main.py').read_text(encoding='utf-8')
-    # live records a stop only at the price it was placed at - it never moves it to the entry
+    # live now shares the same key; the whole block is gated on be_r > 0, so
+    # at the shipped value it is inert.
     live = inspect.getsource(sd_mod.run_live)
-    assert 'breakeven' not in live and 'update_stop_loss(t.id, t.entry_price)' not in live
+    assert 'breakeven_at_r' in live and 'be_r > 0' in live
 
 
 def test_with_break_even_off_a_winner_that_comes_back_is_a_full_loss():

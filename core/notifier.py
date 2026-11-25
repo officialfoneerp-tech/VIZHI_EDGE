@@ -485,7 +485,7 @@ class TelegramNotifier:
             uid = u.get('id')
             if not uid:
                 continue
-            strategy = u.get('strategy_mode') or 'supply_demand_v2'   # the default an unsaved account runs
+            strategy = u.get('strategy_mode') or 'supply_demand'   # the default an unsaved account runs
             paper = bool(u.get('paper_mode'))
 
             # Every registered account is on the roster, most of them idle.
@@ -630,7 +630,7 @@ class TelegramNotifier:
     def _view(self, db, user, name, notice=None):
         """(text, buttons) for one screen of one account."""
         st = db.get_user_settings(user['id']) or {}
-        strategy = st.get('strategy_mode') or 'supply_demand_v2'   # the default an unsaved account runs
+        strategy = st.get('strategy_mode') or 'supply_demand'   # the default an unsaved account runs
         paper = bool(st.get('paper_mode'))
         nav = keyboard([('🔄 Refresh', name), ('🏠 Menu', 'menu')])
 

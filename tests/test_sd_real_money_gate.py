@@ -29,8 +29,11 @@ def _sets(path):
 def test_engine_and_dashboard_hold_the_same_gate():
     engine, dash = _sets(ROOT / 'main.py'), _sets(ROOT / 'dashboard/app.py')
     assert engine == dash
-    assert {'supply_demand', 'supply_demand_v2'} <= engine['LIVE_OPT_IN_STRATEGIES']
+    # One S&D strategy since 2026-11-26; V2 is retired (read as supply_demand)
+    # and must not be in either gate set.
+    assert {'supply_demand'} <= engine['LIVE_OPT_IN_STRATEGIES']
     assert 'supply_demand' in engine['LIVE_ENABLED_STRATEGIES']       # the owner's 2026-11-23 switch
+    assert 'supply_demand_v2' not in engine['LIVE_OPT_IN_STRATEGIES']
     assert 'supply_demand_v2' not in engine['LIVE_ENABLED_STRATEGIES']
     assert 'adaptive' in engine['LIVE_ENABLED_STRATEGIES']          # the owner's 2026-10-17 switch stays
 
@@ -48,10 +51,13 @@ def _paper_user(env, strategy):
     return uid
 
 
-def test_switching_v2_to_real_money_is_refused(env, client_for):
+def test_a_saved_v2_account_is_read_as_supply_demand(env, client_for):
+    """V2 is retired: a saved 'supply_demand_v2' runs V1, so switching it to
+    real money reaches the ordinary checks rather than a V2 paper-only stop."""
     uid = _paper_user(env, 'supply_demand_v2')
     r = client_for(uid).post('/api/set_mode', json={'mode': 'real'})
-    assert r.status_code == 409 and r.get_json()['code'] == 'strategy_paper_only'
+    assert (r.get_json() or {}).get('code') != 'strategy_paper_only'
+    assert 'API key' in r.get_json()['error']
     assert env.db.get_user_settings(uid)['paper_mode']
 
 

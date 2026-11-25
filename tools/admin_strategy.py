@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-STRATEGY_NAMES = {'supply_demand': 'Supply & Demand', 'supply_demand_v2': 'Supply & Demand V2',
+STRATEGY_NAMES = {'supply_demand': 'Supply & Demand',
                   'adaptive': 'Adaptive'}
 
 
@@ -112,14 +112,14 @@ def _switch(client, db, uid, email, want, session_version, close_first=False, re
         s['sv'] = session_version(db, uid)
 
     before = db.get_user_settings(uid) or {}
-    was = before.get('strategy_mode') or 'supply_demand_v2'
+    was = before.get('strategy_mode') or 'supply_demand'
     running, paper = bool(before.get('bot_enabled')), bool(before.get('paper_mode'))
     print(f'{email}: {STRATEGY_NAMES.get(was, was)}, {"paper" if paper else "REAL MONEY"}, '
           f'bot {"running" if running else "stopped"}')
 
     resting = [t for t in db.get_pending_trades(user_id=uid)
                if not getattr(t, 'is_paper', False)
-               and (getattr(t, 'strategy', None) or 'supply_demand_v2') == was]
+               and (getattr(t, 'strategy', None) or 'supply_demand') == was]
     if resting and was != want:
         print(f'REFUSED: {len(resting)} resting real-money entry order(s) from the current strategy '
               f'({", ".join(sorted({t.pair for t in resting})[:5])}) - only it can manage a fill.')

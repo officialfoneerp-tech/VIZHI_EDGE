@@ -76,6 +76,13 @@ class Trade(Base):
     take_profit = Column(Float, nullable=True)
     stop_order_id = Column(String(64), nullable=True)   # exchange-side resting stop order id
     tp_order_id = Column(String(64), nullable=True)     # exchange-side resting take-profit order id
+    # Break-even move in progress (2026-11-26): the NEW stop placed at the
+    # entry price while the OLD stop is still resting. Set the moment the new
+    # order exists and cleared only once the old one is confirmed cancelled
+    # and stop_order_id points at the new one. A restart can therefore finish
+    # a half-done move without placing a second stop or leaving the position
+    # unprotected.
+    be_stop_order_id = Column(String(64), nullable=True)
     # Resting ENTRY order, for strategies that wait at a price instead of
     # taking one. The row is written with status='PENDING' BEFORE the order is
     # placed, so if the bot dies between placing and filling, the intended
@@ -89,7 +96,7 @@ class Trade(Base):
     # Which strategy opened this row. Momentum positions are held to a
     # rebalance clock and carry no stop, so the mean-reversion stop/target
     # manager has to leave them alone.
-    strategy = Column(String(32), default='supply_demand_v2', index=True)
+    strategy = Column(String(32), default='supply_demand', index=True)
     # Paper rows are simulated fills — recorded so the strategy can be
     # measured, never sent to the exchange. Anything that reconciles against
     # real positions, or reports real money, must exclude them.

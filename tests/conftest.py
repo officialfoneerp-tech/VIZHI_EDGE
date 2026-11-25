@@ -33,7 +33,9 @@ trading_pairs:
   - BTC/USDT
   - ETH/USDT
 strategy:
-  strategy_mode: supply_demand_v2
+  strategy_mode: supply_demand
+supply_demand:
+  paper_start_equity: 250
 supply_demand_v2:
   paper_start_equity: 250
 risk:

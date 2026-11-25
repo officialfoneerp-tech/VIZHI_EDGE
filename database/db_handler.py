@@ -89,6 +89,7 @@ class DBHandler:
                 'signal_metadata': 'TEXT',
                 'original_stop_loss': 'FLOAT',
                 'fees': 'FLOAT',
+                'be_stop_order_id': varchar,
             },
             'user_settings': {
                 'strategy_mode': varchar,
@@ -1402,6 +1403,40 @@ class DBHandler:
                     trade.stop_order_id = new_stop_order_id
                 session.commit()
         except Exception as e: session.rollback(); logger.error(f"Error updating stop loss: {e}")
+        finally: self.Session.remove()
+
+    def set_be_stop_order_id(self, trade_id: int, order_id):
+        """Record the NEW stop of a break-even move before anything else is
+        touched. Written the moment the order exists, so a crash during the
+        swap leaves a row that says which stop is live at the entry price."""
+        session = self.get_session()
+        try:
+            t = session.query(Trade).filter_by(id=trade_id).first()
+            if t:
+                t.be_stop_order_id = str(order_id) if order_id is not None else None
+                session.commit()
+            return True
+        except Exception as e:
+            session.rollback(); logger.error(f"set_be_stop_order_id failed: {e}")
+            return False
+        finally: self.Session.remove()
+
+    def finalize_break_even(self, trade_id: int, stop_loss: float, stop_order_id):
+        """The break-even swap is complete: the new stop is the position's
+        stop and the old one is confirmed gone. One transaction, so a restart
+        never sees the price moved but the ids half-swapped."""
+        session = self.get_session()
+        try:
+            t = session.query(Trade).filter_by(id=trade_id).first()
+            if t:
+                t.stop_loss = float(stop_loss)
+                t.stop_order_id = str(stop_order_id) if stop_order_id is not None else None
+                t.be_stop_order_id = None
+                session.commit()
+            return True
+        except Exception as e:
+            session.rollback(); logger.error(f"finalize_break_even failed: {e}")
+            return False
         finally: self.Session.remove()
 
     def get_daily_reports(self, user_id=None):
