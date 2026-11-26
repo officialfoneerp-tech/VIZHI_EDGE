@@ -55,6 +55,19 @@ def filter_log(log):
     return reasons, per_user, newest
 
 
+def last_actions(db, uid):
+    """(when the account last switched to Adaptive, when its bot was last
+    started) from the audit log, as text; None where there is no record."""
+    from sqlalchemy import text
+    out = []
+    with db.engine.connect() as c:
+        for where in ("action = 'set_strategy' AND detail LIKE '%adaptive%'", "action = 'bot_start'"):
+            row = c.execute(text(f"SELECT created_at FROM audit_log WHERE user_id = :u AND {where} "
+                                 "ORDER BY id DESC LIMIT 1"), {'u': uid}).fetchone()
+            out.append(str(row[0])[:16] if row and row[0] else None)
+    return out
+
+
 def leader_reading(ex, cfg):
     """(adx, direction, min_adx) for the market filter's leader on this
     exchange, the way prepare_market reads it: ADX(period) of the closed 4h
@@ -118,6 +131,9 @@ def main(argv=None, db=None, log_path=None, exchanges=None, config=None):
               f'exchange {venue or "none (paper uses platform data)"}, '
               f'Pro {"yes" if is_pro else "NO - Adaptive opens nothing"}'
               + ('' if strategy_allowed('adaptive', is_pro) else ' [blocked: not Pro]'))
+        since_switch, since_start = last_actions(db, uid)
+        print(f'      on Adaptive since {since_switch or "before the audit log"}, '
+              f'bot last started {since_start or "-"} (UTC)')
     since = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
              - datetime.timedelta(days=14)).strftime('%Y-%m-%d %H:%M:%S')
     with db.engine.connect() as c:

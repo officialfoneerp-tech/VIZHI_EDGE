@@ -30,6 +30,8 @@ LOG = """2026-11-25 10:00:01,000 [INFO] [user 1][ADAPTIVE] ETH/USDT LONG setup n
 def test_report(env, tmp_path, capsys):
     uid = env.db.create_user(f'ad{uuid.uuid4().hex[:8]}@test.local', 'password-x1', 'Ad')['user_id']
     env.db.update_user_settings(uid, paper_mode=True, strategy_mode='adaptive', bot_enabled=True)
+    env.db.log_action(uid, 'set_strategy', 'switched to adaptive', None)
+    env.db.log_action(uid, 'bot_start', None, None)
     (tmp_path / 'bot.log').write_text(LOG)
     cfg = {'adaptive': {'market_filter': {'min_leader_adx': 35}}, 'timeframe': '1h', 'htf_timeframe': '4h'}
     assert adaptive_check.main([], db=env.db, log_path=tmp_path / 'bot.log',
@@ -37,6 +39,8 @@ def test_report(env, tmp_path, capsys):
     out = capsys.readouterr().out
     assert f'#{uid} ' in out and '@test.local' in out and f'ad{uid}' not in out
     assert 'Pro NO - Adaptive opens nothing [blocked: not Pro]' in out           # a user, not an admin
+    switched = next(l for l in out.splitlines() if 'on Adaptive since' in l)
+    assert 'before the audit log' not in switched and 'bot last started -' not in switched
     assert '2x BTC/USDT trend too weak (ADX # < #)' in out
     assert "1x against BTC/USDT's direction (LONG)" in out
     assert 'turned away (engine log): 3' in out
