@@ -1,0 +1,158 @@
+"""Gold / oil strategy lab — read-only research, no orders, no bot imports.
+
+Tests the 4h Donchian-20 breakout (EMA50/200 trend filter) with the owner's
+fixed SL 3% / TP 10% on Gate's tradable contracts, plus a 5-year gold token
+(PAXG/USDT spot) to cover regimes the new perps do not have.
+
+Run:
+    venv/bin/python tools/gold_oil_lab.py            # fetch + report
+    venv/bin/python tools/gold_oil_lab.py --cached   # reuse /tmp CSVs
+
+The rules being tested (exactly what the engine would run):
+  long   : close > highest high of the previous 20 bars AND ema50 > ema200
+  short  : close < lowest  low  of the previous 20 bars AND ema50 < ema200
+  entry  : next bar open after the signal bar closes
+  stop   : entry -/+ 3%       target: entry +/- 10%
+  same bar touches both -> stop wins (conservative)
+  fees   : 0.07% per side (0.05% taker + 0.02% slippage)
+"""
+import argparse
+import os
+import sys
+import time
+
+import ccxt
+import pandas as pd
+
+SL_PCT = 0.03
+TP_PCT = 0.10
+FEE = 0.0007
+START_BAR = 210
+CACHE = '/tmp'
+
+
+def fetch_paged(ex, symbol, timeframe, start_iso):
+    since = ex.parse8601(start_iso)
+    now = ex.milliseconds()
+    rows = {}
+    while True:
+        batch = ex.fetch_ohlcv(symbol, timeframe, since=since, limit=1000)
+        if not batch:
+            break
+        for b in batch:
+            rows[b[0]] = b
+        nxt = batch[-1][0] + ex.parse_timeframe(timeframe) * 1000
+        if nxt <= since or nxt >= now:
+            break
+        since = nxt
+        time.sleep(ex.rateLimit / 1000)
+    df = pd.DataFrame(sorted(rows.values()), columns=['ts', 'o', 'h', 'l', 'c', 'v'])
+    df['dt'] = pd.to_datetime(df['ts'], unit='ms', utc=True)
+    return df
+
+
+def resample(df, rule):
+    d = df.set_index('dt')
+    out = pd.DataFrame({
+        'o': d['o'].resample(rule).first(),
+        'h': d['h'].resample(rule).max(),
+        'l': d['l'].resample(rule).min(),
+        'c': d['c'].resample(rule).last(),
+        'v': d['v'].resample(rule).sum(),
+    }).dropna().reset_index()
+    out['ts'] = out['dt'].astype('int64') // 10 ** 6
+    return out
+
+
+def indicators(df):
+    df = df.copy()
+    df['ema50'] = df['c'].ewm(span=50, adjust=False).mean()
+    df['ema200'] = df['c'].ewm(span=200, adjust=False).mean()
+    df['dc20h'] = df['h'].rolling(20).max().shift(1)
+    df['dc20l'] = df['l'].rolling(20).min().shift(1)
+    return df
+
+
+def simulate(df):
+    up = df['ema50'] > df['ema200']
+    dn = df['ema50'] < df['ema200']
+    long_sig = up & (df['c'] > df['dc20h'])
+    short_sig = dn & (df['c'] < df['dc20l'])
+    n = len(df)
+    trades = []
+    i = START_BAR
+    while i < n - 1:
+        side = 1 if long_sig.iloc[i] else (-1 if short_sig.iloc[i] else 0)
+        if not side:
+            i += 1
+            continue
+        entry = df['o'].iloc[i + 1]
+        stop = entry * (1 - SL_PCT * side)
+        target = entry * (1 + TP_PCT * side)
+        exit_price = exit_i = None
+        for j in range(i + 1, n):
+            hi, lo = df['h'].iloc[j], df['l'].iloc[j]
+            if (lo <= stop) if side == 1 else (hi >= stop):
+                exit_price, exit_i = stop, j
+                break
+            if (hi >= target) if side == 1 else (lo <= target):
+                exit_price, exit_i = target, j
+                break
+        if exit_price is None:
+            exit_i = n - 1
+            exit_price = df['c'].iloc[exit_i]
+        r = (side * (exit_price - entry) / entry - 2 * FEE) / SL_PCT
+        trades.append({'dt': df['dt'].iloc[i + 1], 'side': side, 'r': r,
+                       'bars': exit_i - i})
+        i = exit_i + 1
+    return pd.DataFrame(trades)
+
+
+def report(name, t):
+    if not len(t):
+        print(f'{name:14} no trades')
+        return
+    wins = (t['r'] > 0).sum()
+    eq = t['r'].cumsum()
+    dd = (eq - eq.cummax()).min()
+    pf = t.loc[t.r > 0, 'r'].sum() / abs(t.loc[t.r < 0, 'r'].sum())
+    print(f"{name:14} n={len(t):3d} win={wins/len(t)*100:5.1f}% "
+          f"exp={t['r'].mean():+.3f}R tot={t['r'].sum():+7.1f}R "
+          f"pf={pf:4.2f} maxDD={dd:6.1f}R hold={t['bars'].mean():5.1f} bars")
+    if len(t) >= 40:
+        t = t.copy()
+        t['y'] = pd.to_datetime(t['dt'], utc=True).dt.year
+        for y, g in t.groupby('y'):
+            w = (g['r'] > 0).sum()
+            print(f"   {y}  n={len(g):3d} win={w/len(g)*100:5.1f}% "
+                  f"tot={g['r'].sum():+6.1f}R")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--cached', action='store_true')
+    args = ap.parse_args()
+
+    jobs = [
+        ('gate', 'XAU/USDT:USDT', 'XAU_gate_4h', '2026-01-14T00:00:00Z', '4h'),
+        ('gate', 'CL/USDT:USDT', 'CL_gate_4h', '2026-04-30T00:00:00Z', '4h'),
+        ('binance', 'PAXG/USDT', 'PAXG_bin_4h', '2021-01-01T00:00:00Z', '4h'),
+    ]
+    print(f'SL {SL_PCT*100:.0f}% / TP {TP_PCT*100:.0f}% / fee {FEE*100:.2f}% per side\n')
+    for venue, symbol, tag, start, tf in jobs:
+        path = os.path.join(CACHE, tag + '.csv')
+        if args.cached and os.path.exists(path):
+            df = pd.read_csv(path)
+            df['dt'] = pd.to_datetime(df['ts'], unit='ms', utc=True)
+        else:
+            ex = getattr(ccxt, venue)({'enableRateLimit': True, 'timeout': 30000})
+            ex.load_markets()
+            df = fetch_paged(ex, symbol, tf, start)
+            df.to_csv(path, index=False)
+        print(f'--- {symbol} ({len(df)} bars, {df.dt.iloc[0].date()} -> {df.dt.iloc[-1].date()}) ---')
+        report(symbol.split('/')[0], simulate(indicators(df)))
+        print()
+
+
+if __name__ == '__main__':
+    sys.exit(main())
