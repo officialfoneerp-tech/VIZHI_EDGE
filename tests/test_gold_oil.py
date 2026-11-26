@@ -262,3 +262,48 @@ def test_both_levels_in_one_bar_books_the_stop_first(env):
     closed = manage_paper(e, uid, env.db, ex)
     assert closed and closed[0][1] == 'Stop Loss'
     assert closed[0][2] == pytest.approx(-3.0 - (100 + 97) * 1.0 * 0.0005, rel=1e-6)
+
+
+# ---- the engine's own handlers (2026-11-26 engine error) -----------------
+
+class HandlerLikeExchange(FakeExchange):
+    """Answers the way ExchangeHandler.fetch_ohlcv does: a DataFrame of
+    closed bars, timestamps as naive UTC datetimes, forming bar dropped."""
+
+    def fetch_ohlcv(self, pair, timeframe='4h', limit=250):
+        self.calls += 1
+        df = pd.DataFrame(self.bars, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
+        df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
+        return df
+
+
+def test_a_handler_dataframe_reads_the_same_as_raw_rows():
+    """User 2's cycle failed with 'truth value of a DataFrame is ambiguous':
+    the live handlers answer with a DataFrame, not a list."""
+    bars = make_bars()
+    a = engine().candles(FakeExchange(bars), 'XAU/USDT')
+    b = engine().candles(HandlerLikeExchange(bars), 'XAU/USDT')
+    pd.testing.assert_frame_equal(a, b)
+    assert str(b['timestamp'].dt.tz) == 'UTC'
+
+
+def test_an_empty_or_missing_handler_answer_gives_no_candles():
+    class Empty(FakeExchange):
+        def fetch_ohlcv(self, pair, timeframe='4h', limit=250):
+            return pd.DataFrame(columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
+
+    class Nothing(FakeExchange):
+        def fetch_ohlcv(self, pair, timeframe='4h', limit=250):
+            return None
+
+    assert engine().candles(Empty([]), 'XAU/USDT') is None
+    assert engine().candles(Nothing([]), 'XAU/USDT') is None
+
+
+def test_run_paper_and_manage_work_on_handler_dataframes(env):
+    uid = _user(env, 'go')
+    e = engine()
+    ex = HandlerLikeExchange(make_bars(), user_id=uid)
+    res = run_paper(e, uid, env.db, ex, equity=1000.0, max_open=2)
+    assert res['opened'] == ['XAU/USDT', 'CL/USDT']
+    manage_paper(e, uid, env.db, ex)                      # must not raise

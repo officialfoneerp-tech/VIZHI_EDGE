@@ -82,10 +82,22 @@ class GoldOil:
         except Exception as e:
             logger.warning(f"[{pair}] gold/oil candles unavailable: {type(e).__name__}: {e}")
             return hit[1] if hit else None
-        if not raw:
-            return hit[1] if hit else None
-        df = pd.DataFrame(raw, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
-        df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms', utc=True)
+        # The engine's handlers answer with a DataFrame (timestamps as naive
+        # UTC datetimes); a raw ccxt client answers with a list of rows.
+        if isinstance(raw, pd.DataFrame):
+            if raw.empty:
+                return hit[1] if hit else None
+            df = raw[['timestamp', 'open', 'high', 'low', 'close', 'volume']].copy().reset_index(drop=True)
+            ts = df['timestamp']
+            df['timestamp'] = (pd.to_datetime(ts, unit='ms', utc=True) if pd.api.types.is_numeric_dtype(ts)
+                               else pd.to_datetime(ts, utc=True))
+        else:
+            if not raw:
+                return hit[1] if hit else None
+            df = pd.DataFrame(raw, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
+            df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms', utc=True)
+        for col in ('open', 'high', 'low', 'close', 'volume'):
+            df[col] = pd.to_numeric(df[col], errors='coerce')
         cutoff = pd.Timestamp.now(tz='UTC') - pd.Timedelta(seconds=self.tf_seconds)
         df = df[df['timestamp'] <= cutoff].reset_index(drop=True)
         if df.empty:
