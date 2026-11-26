@@ -6,6 +6,11 @@ market_type: futures
 pair_filter:
   exclude:
     - PAXG/USDT
+  # Always-kept symbols, whatever their class or 24h volume (Gate USDT perps).
+  # Gold/oil are the approved next instruments, but they stay OFF until their
+  # own strategy is tested and approved (SL 3% / TP 10% plan). Turn on with:
+  #   include: [XAU/USDT, CL/USDT]
+  include: []
   max_pairs: 500
   min_rvol: 0.5
   min_volume_24h: 0

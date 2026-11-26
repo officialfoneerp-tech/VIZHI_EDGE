@@ -9,6 +9,9 @@ market_type: futures
 pair_filter:
   exclude:
     - PAXG/USDT
+  # Always-kept symbols, whatever their class or 24h volume (Gate USDT perps).
+  # Empty by default: list e.g. XAU/USDT, CL/USDT to trade gold / oil.
+  include: []
   max_pairs: 500
   min_rvol: 0.5
   min_volume_24h: 0

@@ -218,6 +218,11 @@ def trading_loop(config, db, exchange, notifier):
     # the venue's load_markets + fetch_tickers run hourly, not per cycle.
     # Config: pair_filter.gate_native (default true; false = old behaviour).
     pair_filter_cfg = config.get('pair_filter', {})
+    # Owner-named instruments (gold/oil, later stocks). They must reach a venue
+    # even when the platform universe does not list them - Gate's CL/USDT has no
+    # Binance twin, so the platform-intersection alone would silently drop it.
+    included_pairs = [PairManager._norm(s)
+                      for s in (pair_filter_cfg.get('include') or [])]
     gate_native = bool(pair_filter_cfg.get('gate_native', True))
     venue_managers = {}
     
@@ -417,6 +422,18 @@ def trading_loop(config, db, exchange, notifier):
                         # second, so the cap keeps the best pairs the venue lists.
                         pairs = [p for p in trading_pairs
                                  if p in tradable][:NON_PLATFORM_MARKET_PAIR_CAP]
+                    # Owner-named instruments are added even when the platform
+                    # universe does not carry them. supports_symbol is the
+                    # venue's own fail-closed answer; no key from another
+                    # exchange is ever assumed.
+                    supports = getattr(rt.exchange, 'supports_symbol', None)
+                    for p in included_pairs:
+                        if p in pairs or len(pairs) >= NON_PLATFORM_MARKET_PAIR_CAP:
+                            continue
+                        ok = supports(p) if callable(supports) else (p in tradable)
+                        if ok:
+                            pairs.append(p)
+                            logger.info(f"Universe for {ex_id}: +{p} (owner include list)")
                     t0 = time.time()
                     market_cache[ex_id] = build_market(rt.exchange, pairs,
                                                        workers=NON_PLATFORM_MARKET_WORKERS)

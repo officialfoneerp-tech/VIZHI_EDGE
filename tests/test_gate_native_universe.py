@@ -29,6 +29,13 @@ class FakeGateClient:
             'DEAD/USDT:USDT': {'swap': True, 'linear': True, 'quote': 'USDT', 'active': False},
             'GOLD/USDT:USDT': {'swap': True, 'linear': True, 'quote': 'USDT', 'active': True,
                                'info': {'underlyingType': 'COMMODITY'}},
+            'AAPL/USDT:USDT': {'swap': True, 'linear': True, 'quote': 'USDT', 'active': True,
+                               'info': {'underlyingType': 'EQUITY'}},
+            # Gate-style classes: no underlyingType, class in contract_type.
+            'OIL/USDT:USDT': {'swap': True, 'linear': True, 'quote': 'USDT', 'active': True,
+                              'info': {'contract_type': 'commodities'}},
+            'HOTSTOCK/USDT:USDT': {'swap': True, 'linear': True, 'quote': 'USDT', 'active': True,
+                                   'info': {'contract_type': 'stocks'}},
             'SPOTONLY/USDT': {'swap': False, 'linear': True, 'quote': 'USDT', 'active': True},
         }
         self.tickers = {
@@ -39,6 +46,10 @@ class FakeGateClient:
             'SMALL/USDT:USDT': {'quoteVolume': 250_000_000, 'last': 0.42, 'percentage': 5.0},
             'DEAD/USDT:USDT': {'quoteVolume': 50_000_000, 'last': 1.0, 'percentage': 0.0},
             'GOLD/USDT:USDT': {'quoteVolume': 80_000_000, 'last': 2400, 'percentage': 0.1},
+            'AAPL/USDT:USDT': {'quoteVolume': 3_000_000, 'last': 356, 'percentage': 0.5},
+            'OIL/USDT:USDT': {'quoteVolume': 11_000_000, 'last': 84, 'percentage': -0.3},
+            # Bigger 24h volume than BTC: only the class keeps it out.
+            'HOTSTOCK/USDT:USDT': {'quoteVolume': 2_000_000_000, 'last': 50, 'percentage': 8.0},
             'SPOTONLY/USDT': {'quoteVolume': 10_000_000, 'last': 1.0, 'percentage': 0.0},
         }
         self.ticker_calls = 0
@@ -102,6 +113,53 @@ class TestGateNativeUniverse(unittest.TestCase):
         m = self._mgr({'max_pairs': 50, 'exclude': ['BTC/USDT']})
         symbols = [p['symbol'] for p in m.get_tradeable_pairs()]
         self.assertNotIn('BTC/USDT', symbols)
+
+    # --- always-kept instruments (gold / oil, later stocks) -------------
+
+    def test_include_promotes_tradfi_commodity(self):
+        m = self._mgr({'max_pairs': 50, 'include': ['GOLD/USDT']})
+        by = {p['symbol']: p for p in m.get_tradeable_pairs()}
+        self.assertIn('GOLD/USDT', by, 'a named commodity is never rejected as TradFi')
+        self.assertEqual(by['GOLD/USDT']['asset_class'], 'commodity')
+        self.assertTrue(by['GOLD/USDT']['included'])
+
+    def test_include_survives_the_cap(self):
+        m = self._mgr({'max_pairs': 1, 'include': ['GOLD/USDT']})
+        symbols = [p['symbol'] for p in m.get_tradeable_pairs()]
+        self.assertEqual(symbols, ['GOLD/USDT'],
+                         'named instruments are kept before the volume cap')
+
+    def test_include_still_obeys_exclude(self):
+        m = self._mgr({'max_pairs': 50, 'include': ['GOLD/USDT'],
+                       'exclude': ['GOLD/USDT']})
+        self.assertNotIn('GOLD/USDT',
+                         [p['symbol'] for p in m.get_tradeable_pairs()])
+
+    def test_include_can_add_a_stock(self):
+        m = self._mgr({'max_pairs': 50, 'include': ['AAPL/USDT:USDT']})
+        by = {p['symbol']: p for p in m.get_tradeable_pairs()}
+        self.assertIn('AAPL/USDT', by, 'the :USDT form in config is understood')
+        self.assertEqual(by['AAPL/USDT']['asset_class'], 'stock')
+
+    def test_unnamed_tradfi_stays_out(self):
+        m = self._mgr({'max_pairs': 50, 'include': ['GOLD/USDT']})
+        symbols = [p['symbol'] for p in m.get_tradeable_pairs()]
+        self.assertNotIn('AAPL/USDT', symbols,
+                         'only the named instrument is let in, not its whole class')
+
+    def test_gate_contract_type_is_read(self):
+        m = self._mgr({'max_pairs': 50, 'include': ['OIL/USDT']})
+        by = {p['symbol']: p for p in m.get_tradeable_pairs()}
+        self.assertIn('OIL/USDT', by)
+        self.assertEqual(by['OIL/USDT']['asset_class'], 'commodity',
+                         'Gate contract_type=commodities is a commodity')
+
+    def test_gate_stock_kept_out_even_with_huge_volume(self):
+        m = self._mgr({'max_pairs': 50, 'min_volume_24h': 0})
+        symbols = [p['symbol'] for p in m.get_tradeable_pairs()]
+        self.assertNotIn('HOTSTOCK/USDT', symbols,
+                         'a stock is not crypto just because its volume is high')
+        self.assertIn('BTC/USDT', symbols)
 
 
 if __name__ == '__main__':
