@@ -18,7 +18,7 @@ def test_workflow_runs_only_by_hand_with_the_known_tasks():
     assert tasks == ['check', 'retire-report', 'retire-apply', 'install', 'update', 'status',
                      'telegram-owner', 'https', 'admin-login', 'admin-strategy', 'live-check', 'live-start',
                      'security', 'fail2ban', 'harden', 'ssh-key-install', 'ssh-password-off',
-                     'reboot', 'tools-sync', 'pair-check', 'trade-activity', 'gate-universe']
+                     'reboot', 'tools-sync', 'pair-check', 'trade-activity', 'gate-universe', 'adaptive-check']
     assert wf['permissions'] == {'contents': 'read'}
 
 

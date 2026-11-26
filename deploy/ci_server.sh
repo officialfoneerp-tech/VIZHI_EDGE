@@ -290,6 +290,14 @@ pair-check)
     printf 'cd %q && venv/bin/python -B tools/pair_check.py\n' "$APP_DIR" | remote_app 2>&1 | scrub
     exit "${PIPESTATUS[1]}"
     ;;
+adaptive-check)
+    # Read-only: copies tools/ (no restart), then why Adaptive is or is not
+    # trading - the accounts on it, Pro, the market filter's reasons, BTC now.
+    "${LOGIN[@]}" rsync -az --rsync-path="sudo -n rsync" --chown="$APP_USER:$APP_USER" \
+        --exclude '__pycache__/' -e "ssh ${SSH_OPTS[*]}" tools/ "$VPS_USER@$VPS_HOST:$APP_DIR/tools/" || exit 1
+    printf 'cd %q && venv/bin/python -B tools/adaptive_check.py\n' "$APP_DIR" | remote_app 2>&1 | scrub
+    exit "${PIPESTATUS[1]}"
+    ;;
 gate-universe)
     # Read-only: copies tools/ (no restart), then the Gate ranking split into
     # the pairs scanned now and the Gate-only ones. Public data, no key.

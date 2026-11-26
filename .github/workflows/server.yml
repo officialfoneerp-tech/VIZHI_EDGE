@@ -48,6 +48,7 @@ on:
           - pair-check       # read-only: why candles fail for some pairs (engine log + the exchange now)
           - trade-activity   # read-only: the account below's trades and entry checks vs the admin's (last 72 h)
           - gate-universe    # read-only: Gate pairs scanned now vs Gate-only ones, and the S&D settings
+          - adaptive-check   # read-only: why Adaptive is (not) trading - accounts, Pro, filter, BTC ADX now
       strategy:
         description: Strategy for the admin account (admin-strategy only)
         required: false

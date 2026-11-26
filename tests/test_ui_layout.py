@@ -84,7 +84,7 @@ const { chromium } = require('playwright');
 
 
 @pytest.mark.skipif(not _has_playwright(), reason='node + playwright not installed')
-def test_real_money_card_is_off_while_the_strategy_is_paper_only(env, client_for, tmp_path):
+def test_real_money_card_is_off_while_the_strategy_is_paper_only(env, client_for, tmp_path, monkeypatch):
     """Seen on a phone (2026-11-23): on paper with a paper-only strategy, tapping
     Real money showed a red refusal. The card now says up front that this
     strategy is paper only, looks disabled, and a tap explains instead of
@@ -96,7 +96,10 @@ def test_real_money_card_is_off_while_the_strategy_is_paper_only(env, client_for
     from functools import partial
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
     uid = env.db.create_user(f'ui{uuid.uuid4().hex[:8]}@test.local', 'password-x1', 'UI')['user_id']
-    env.db.update_user_settings(uid, paper_mode=True, strategy_mode='supply_demand_v2', bot_enabled=False)
+    # Real money for Supply & Demand switched off, as an operator does it (V2,
+    # the paper-only strategy this used, was retired on 2026-11-26)
+    monkeypatch.setattr(env.mod, 'LIVE_ENABLED_STRATEGIES', env.mod.LIVE_ENABLED_STRATEGIES - {'supply_demand'})
+    env.db.update_user_settings(uid, paper_mode=True, strategy_mode='supply_demand', bot_enabled=False)
     c = client_for(uid)
     (tmp_path / 'mybot.html').write_text(c.get('/mybot').get_data(as_text=True), encoding='utf-8')
     (tmp_path / 'api.json').write_text(c.get('/api/my_bot').get_data(as_text=True), encoding='utf-8')
@@ -144,7 +147,7 @@ const fs = require('fs');
     assert r.returncode == 0, r.stderr[-800:]
     out = json.loads(r.stdout.strip().splitlines()[-1])
     assert out['before'] == {'disabled': 'true', 'dim': True, 'shown': True,
-                             'note': 'Supply & Demand V2 runs on paper only for now - real money for it '
+                             'note': 'Supply & Demand zones runs on paper only for now - real money for it '
                                      'opens once its paper results have proven it.'}
     assert out['after']['warn'] and 'you stay on paper' in out['after']['msg']
     assert out['setModeCalls'] == 0
