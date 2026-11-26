@@ -106,4 +106,4 @@ def sd_live_switched_on(env, monkeypatch):
     about the real-money flow itself (keys, approval, restarts) run with it
     on, and tests/test_sd_real_money_gate.py covers the default."""
     monkeypatch.setattr(env.mod, 'LIVE_ENABLED_STRATEGIES',
-                        env.mod.LIVE_ENABLED_STRATEGIES | {'supply_demand', 'supply_demand_v2'})
+                        env.mod.LIVE_ENABLED_STRATEGIES | {'supply_demand'})
