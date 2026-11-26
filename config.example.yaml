@@ -81,6 +81,22 @@ adaptive:
   # replay (market filter on) beat 2.2R in both halves (+0.51R / +0.84R a
   # trade vs +0.45R / +0.74R); 3.0R also beat it.
   tp_r_multiple: 2.6
+gold_oil:
+  # A strategy of its own: gold and oil only, 4h breakout, fixed SL 3% / TP 10%.
+  enabled: true
+  pairs: [XAU/USDT, CL/USDT]
+  timeframe: 4h
+  breakout_bars: 20
+  trend_ema_fast: 50
+  trend_ema_slow: 200
+  sl_pct: 3.0
+  tp_pct: 10.0
+  risk_per_trade_percent: 1.0
+  max_open_trades: 2
+  paper_start_equity: 100.0
+  cooldown_bars: 1
+  paper_only: true
+  live_enabled: false
 supply_demand:
   cooldown_bars_after_exit: 3
   entry_at: mid

@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 STRATEGY_NAMES = {'supply_demand': 'Supply & Demand',
+                  'gold_oil': 'Gold & Oil',
                   'adaptive': 'Adaptive'}
 
 

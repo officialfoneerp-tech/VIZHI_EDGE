@@ -82,6 +82,25 @@ adaptive:
   # replay (market filter on) beat 2.2R in both halves (+0.51R / +0.84R a
   # trade vs +0.45R / +0.74R); 3.0R also beat it.
   tp_r_multiple: 2.6
+gold_oil:
+  # Owner spec 2026-11-26: a strategy of its own (core/gold_oil.py), gold and
+  # oil only, fixed SL 3% / TP 10%. Paper only in this release.
+  enabled: true
+  pairs:
+    - XAU/USDT      # Gate USDT perp, ~$293M/24h
+    - CL/USDT       # Gate WTI perp, ~$11M/24h
+  timeframe: 4h
+  breakout_bars: 20
+  trend_ema_fast: 50
+  trend_ema_slow: 200
+  sl_pct: 3.0
+  tp_pct: 10.0
+  risk_per_trade_percent: 1.0
+  max_open_trades: 2
+  paper_start_equity: 100.0
+  cooldown_bars: 1
+  paper_only: true
+  live_enabled: false
 supply_demand:
   cooldown_bars_after_exit: 3
   entry_at: mid

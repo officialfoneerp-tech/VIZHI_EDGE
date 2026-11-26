@@ -1004,6 +1004,18 @@ STRATEGIES = {
                  'An entry that does not fill at once is cancelled, never left resting.',
         'paper_only': False,
     },
+    # Gold & Oil: a strategy of its own (core/gold_oil.py). Crypto pairs are
+    # never handed to it and gold/oil are never handed to Supply & Demand.
+    # Paper only until the owner switches it on; /api/set_strategy moves the
+    # account to paper when this is chosen.
+    'gold_oil': {
+        'label': 'Gold & Oil breakout',
+        'short': 'Gold & Oil',
+        'blurb': 'Trades 4h breakouts on gold (XAU/USDT) and WTI oil (CL/USDT) '
+                 'with the 50/200 EMA trend. Fixed 3% stop, 10% target. '
+                 'Paper only for now.',
+        'paper_only': True,
+    },
     # Pro plan only (core.strategy_access) and, until it is switched on, paper
     # only. `paper_only` stays False here on purpose: that flag makes
     # /api/set_strategy move an account to paper by itself, and this strategy
@@ -1024,7 +1036,7 @@ STRATEGIES = {
 # equal. Adaptive was switched on by the owner on 2026-10-17. Supply & Demand
 # V1 and V2 real money were switched off on 2026-11-21 (main.py says why);
 # the owner switched V1 back on for a live test on 2026-11-23.
-LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'gold_oil'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 
 # 2026-11-26: Supply & Demand V2 was retired; V1 is the one S&D strategy. A

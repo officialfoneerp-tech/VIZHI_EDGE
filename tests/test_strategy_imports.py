@@ -13,7 +13,7 @@ import importlib
 def test_strategy_modules_import():
     for mod in ('core.supply_demand', 'core.supply_demand_v2',
                 'core.supply_demand_pro', 'core.adaptive_strategy',
-                'core.strategy_access', 'core.pair_manager'):
+                'core.strategy_access', 'core.pair_manager', 'core.gold_oil'):
         importlib.import_module(mod)
 
 
@@ -30,5 +30,6 @@ def test_engine_registrations_match_selected_strategies():
     import types
     from pathlib import Path
     src = (Path(__file__).resolve().parent.parent / 'main.py').read_text(encoding='utf-8')
-    assert "engines = {'supply_demand': sd, 'supply_demand_v2': sd_v2, ADAPTIVE: adaptive}" in src
+    assert "engines = {'supply_demand': sd, 'supply_demand_v2': sd_v2, ADAPTIVE: adaptive," in src
+    assert "'gold_oil': gold_oil" in src
     assert 'supply_demand_pro' not in src, 'PRO must stay out of the engine'

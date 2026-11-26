@@ -36,6 +36,9 @@ def test_engine_and_dashboard_hold_the_same_gate():
     assert 'supply_demand_v2' not in engine['LIVE_OPT_IN_STRATEGIES']
     assert 'supply_demand_v2' not in engine['LIVE_ENABLED_STRATEGIES']
     assert 'adaptive' in engine['LIVE_ENABLED_STRATEGIES']          # the owner's 2026-10-17 switch stays
+    # Gold & Oil (2026-11-26): offered, but real money is off until switched on.
+    assert 'gold_oil' in engine['LIVE_OPT_IN_STRATEGIES']
+    assert 'gold_oil' not in engine['LIVE_ENABLED_STRATEGIES']
 
 
 def test_the_engine_skips_real_entries_of_a_switched_off_strategy():

@@ -63,7 +63,7 @@ DEFAULT_STRATEGY = 'supply_demand'
 # be migrated in the database for an account to keep trading.
 STRATEGY_ALIASES = {'supply_demand_v2': 'supply_demand'}
 
-LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
+LIVE_OPT_IN_STRATEGIES = frozenset({'adaptive', 'supply_demand', 'gold_oil'})
 LIVE_ENABLED_STRATEGIES = frozenset({'adaptive', 'supply_demand'})
 
 # Strategies whose entries are sized from the account's own "Risk per trade
@@ -207,6 +207,8 @@ def trading_loop(config, db, exchange, notifier):
     from core import supply_demand as sd_mod
     from core.supply_demand import SupplyDemand
     from core.supply_demand_v2 import SupplyDemandV2
+    from core.gold_oil import (GoldOil, run_paper as gold_oil_run_paper,
+                               manage_paper as gold_oil_manage_paper)
     from datetime import datetime, timezone as tz
     
     registry = RuntimeRegistry(config)
@@ -235,12 +237,35 @@ def trading_loop(config, db, exchange, notifier):
     from core.adaptive_strategy import AdaptiveStrategy, STRATEGY_NAME as ADAPTIVE
     from core.strategy_access import strategy_allowed
     adaptive = AdaptiveStrategy(config)
+    # Gold & Oil is a strategy of its own: its own engine, pairs and levels.
+    # It never receives crypto pairs and Supply & Demand never receives gold
+    # or oil. Paper only until the owner switches it on.
+    gold_oil = GoldOil(config)
+    if gold_oil.enabled:
+        logger.info(f"Gold & Oil engine enabled for {', '.join(gold_oil.pairs)} "
+                    f"({gold_oil.timeframe}, SL {gold_oil.sl_pct*100:g}% / "
+                    f"TP {gold_oil.tp_pct*100:g}%)")
+
+    gold_oil_pairs = set(gold_oil.pairs)
+
+    def strategy_market(market_data, s_name):
+        """Gold/oil candles go only to the gold/oil engine - and it takes
+        nothing else - so the two strategies can never trade one another's
+        pairs, whatever the shared universe contains. The same dict object is
+        returned when there is nothing to hide (the shared cache stays shared).
+        """
+        if s_name == 'gold_oil' or not gold_oil_pairs:
+            return market_data
+        if not any(p in market_data for p in gold_oil_pairs):
+            return market_data
+        return {p: m for p, m in market_data.items() if p not in gold_oil_pairs}
 
     # The ONE place a strategy name becomes the code that runs it. A name that
     # is not here runs nothing at all: it is never handed to another
     # strategy's engine, because that engine would manage - and could close -
     # positions it knows nothing about.
-    engines = {'supply_demand': sd, 'supply_demand_v2': sd_v2, ADAPTIVE: adaptive}
+    engines = {'supply_demand': sd, 'supply_demand_v2': sd_v2, ADAPTIVE: adaptive,
+               'gold_oil': gold_oil}
     unknown_logged = set()       # (user_id, name) already warned about
 
     logger.info("Hydrating zone fills from DB...")
@@ -653,11 +678,20 @@ def trading_loop(config, db, exchange, notifier):
                                                    f"no new entries until one is chosen (press Start or pick one)")
                                 run_can_enter = False
 
+                            if live_mode and s_name == 'gold_oil' and not gold_oil.live_enabled:
+                                # Paper-only release: this engine has no
+                                # real-money order path yet, so it is never
+                                # handed a live cycle.
+                                if (uid, 'gold_oil_live') not in unknown_logged:
+                                    unknown_logged.add((uid, 'gold_oil_live'))
+                                    logger.info(f"[user {uid}] gold_oil is paper only - "
+                                                f"no real-money entries")
+                                continue
                             if live_mode:
                                 # Market data is shared; an adapter that trades a
                                 # different market list (Gate.io) is only offered
                                 # the pairs it can actually trade.
-                                live_market = market_for(rt)
+                                live_market = strategy_market(market_for(rt), s_name)
                                 if run_can_enter and s_name != ADAPTIVE and adaptive_live_pairs:
                                     # run_live looks for entries on every pair
                                     # it is handed, so a pair Adaptive holds is
@@ -709,8 +743,28 @@ def trading_loop(config, db, exchange, notifier):
                                         rt._trigger_safe_mode(trigger, f"Runtime triggered: {trigger}", notifier, db)
 
                             else:
+                                if s_name == 'gold_oil':
+                                    gold_oil_manage_paper(
+                                        s_inst, uid, db, rt.exchange, notifier,
+                                        strategy_name=s_name)
+                                    if run_can_enter:
+                                        equity = db.paper_momentum_equity(
+                                            uid, s_inst.paper_start_equity, strategy=s_name)
+                                        if equity <= 0:
+                                            logger.warning(f"[user {uid}][{s_name}] paper account busted")
+                                        else:
+                                            gold_oil_run_paper(
+                                                s_inst, uid, db, rt.exchange, equity,
+                                                notifier=notifier,
+                                                max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                                risk_percent=user_risk,
+                                                min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
+                                                strategy_name=s_name,
+                                                max_margin_usage_percent=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
+                                                max_margin_per_trade_pct=float(rt.config['risk'].get('max_margin_per_trade_pct', 10.0)))
+                                    continue
                                 sd_closed = sd_mod.manage_paper(
-                                    s_inst, uid, db, with_held(rt, market_for(rt), uid, s_name), notifier,
+                                    s_inst, uid, db, with_held(rt, strategy_market(market_for(rt), s_name), uid, s_name), notifier,
                                     timeframe_s=tf_s, strategy_name=s_name,
                                     report_r=(s_name in PAPER_BOOK_STRATEGIES),
                                     # U4 is scoped to the S&D books, so
@@ -730,7 +784,7 @@ def trading_loop(config, db, exchange, notifier):
                                         logger.warning(f"[user {uid}][{s_name}] paper account busted")
                                     else:
                                         sd_mod.run_paper(
-                                            s_inst, uid, db, market_for(rt), equity, notifier=notifier,
+                                            s_inst, uid, db, strategy_market(market_for(rt), s_name), equity, notifier=notifier,
                                             timeframe_s=tf_s, closed=sd_closed,
                                             max_open=int(rt.config['risk'].get('max_open_trades', 3)),
                                             min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
@@ -756,7 +810,7 @@ def trading_loop(config, db, exchange, notifier):
                                     # were allowed: a fill whose own bar ran
                                     # the stop is a loss, booked now.
                                     settle_paper_fill_bar_stops(
-                                        s_inst, uid, db, market_for(rt), notifier, s_name,
+                                        s_inst, uid, db, strategy_market(market_for(rt), s_name), notifier, s_name,
                                         timeframe_s=tf_s)
                         except Exception as e:
                             logger.error(f"[user {uid}][{s_name}] cycle failed: {e}")
