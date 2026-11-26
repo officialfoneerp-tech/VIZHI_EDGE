@@ -73,14 +73,23 @@ class PairManager:
             eligible.sort(key=lambda x: -x['volume_24h'])
             kept = [p for p in eligible if p.get('included')]
             rest = [p for p in eligible if not p.get('included')]
-            self._cache = (kept + rest)[:self.max_pairs]
+            window = (kept + rest)[:self.max_pairs]
+            # Gate's class lives only in `contract_type`, so it is applied
+            # here - after the cap - to keep the ranked universe identical to
+            # the pre-classification one. A named instrument still passes.
+            self._cache = [p for p in window
+                           if p.get('included') or p.get('asset_class') == 'crypto']
+            dropped = len(window) - len(self._cache)
             self._last_refresh = time.time()
 
-            found = {p['symbol'] for p in kept}
+            found = {p['symbol'] for p in self._cache if p.get('included')}
             missing = sorted(self.include_pairs - found)
             if missing:
                 logger.warning(f"PairManager: included symbols not found as "
                                f"active USDT perpetuals: {', '.join(missing)}")
+            if dropped:
+                logger.info(f"PairManager: {dropped} non-crypto market(s) in the "
+                            f"ranked window left out (not in include)")
             
             logger.info(f"PairManager: Refreshed pairs. {len(self._cache)} eligible active pairs capped at {self.max_pairs}.")
         except Exception as e:
@@ -105,11 +114,13 @@ class PairManager:
                 
             info = m.get('info', {})
             klass = self._asset_class(m)
-            # Commodities, tokenized stocks and indices are TradFi: never part
-            # of the crypto scan, however much volume they print. Only a pair
-            # named in `include` is let in (Gate exposes the class as
-            # `contract_type`, Binance as `underlyingType`).
-            if (info.get('underlyingType') in TRADFI_SET or klass != 'crypto') and not wanted:
+            # Binance names the class in `underlyingType`; reject it before the
+            # cap, as always. Gate only names it in `contract_type`, and there
+            # the class is applied AFTER the volume cap (refresh()), so the
+            # ranked universe a Gate user sees is exactly the one it saw
+            # before classes were read. Only a pair named in `include` is let
+            # in regardless.
+            if info.get('underlyingType') in TRADFI_SET and not wanted:
                 rejected.append({'symbol': sym, 'reason': f"TradFi: {klass}"})
                 continue
 

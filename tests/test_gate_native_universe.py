@@ -87,10 +87,16 @@ class TestGateNativeUniverse(unittest.TestCase):
         self.assertNotIn('DEAD', symbols)
 
     def test_cap_keeps_best(self):
+        # The cap is applied to the venue's own ranked window, exactly as it
+        # was before classes were read; a non-crypto slot is then left out.
         m = self._mgr({'max_pairs': 2})
         symbols = [p['symbol'] for p in m.get_tradeable_pairs()]
+        self.assertEqual(symbols, ['BTC/USDT'],
+                         'the 2-pair window is HOTSTOCK + BTC; the stock is left out')
+        m = self._mgr({'max_pairs': 3})
+        symbols = [p['symbol'] for p in m.get_tradeable_pairs()]
         self.assertEqual(symbols, ['BTC/USDT', 'ETH/USDT'],
-                         'the 150-pair cap keeps the venue\'s best pairs')
+                         'the next crypto in the venue ranked window')
 
     def test_caches_within_refresh_window(self):
         m = self._mgr({'max_pairs': 50})
