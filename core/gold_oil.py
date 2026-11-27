@@ -59,6 +59,7 @@ class GoldOil:
         self._cache = {}
         self._last_bar = {}
         self._cooldown = {}
+        self.last_status = {}    # (user_id, pair) -> (bar_ts, why) for the last bar judged
 
     # ---- data -----------------------------------------------------------
 
@@ -147,7 +148,10 @@ class GoldOil:
         elif fast < slow and close < float(lo_prev):
             side, regime = 'SHORT', 'DOWN'
         if side is None:
+            self._log_no_signal(user_id, pair, bar_ts, close, fast, slow,
+                                float(hi_prev), float(lo_prev))
             return None
+        self.last_status[key] = (bar_ts, f"{side} breakout")
 
         if side == 'LONG':
             stop = close * (1 - self.sl_pct)
@@ -178,6 +182,24 @@ class GoldOil:
                              f"EMA{self.ema_slow}"),
             'source_candle_time': str(bar_ts),
         }
+
+    def _log_no_signal(self, user_id, pair, bar_ts, close, fast, slow, hi_prev, lo_prev):
+        """Why this closed bar opened nothing - once per bar, read-only.
+
+        The rules are untouched; this only says which half failed: no
+        breakout at all, or a breakout against the EMA trend.
+        """
+        trend = 'UP' if fast > slow else 'DOWN'
+        if close > hi_prev:
+            why = f"breakout UP but trend {trend} (EMA{self.ema_fast} < EMA{self.ema_slow})"
+        elif close < lo_prev:
+            why = f"breakout DOWN but trend {trend} (EMA{self.ema_fast} > EMA{self.ema_slow})"
+        else:
+            need = (f"close > {hi_prev:.6g}" if trend == 'UP' else f"close < {lo_prev:.6g}")
+            why = f"no breakout, trend {trend}: needs {need}"
+        self.last_status[(user_id, pair)] = (bar_ts, why)
+        logger.info(f"[user {user_id}][gold_oil] {pair} {self.timeframe} bar {bar_ts:%Y-%m-%d %H:%M} "
+                    f"close {close:.6g}: no trade - {why}")
 
     def start_cooldown(self, user_id, pair, df):
         if not len(df) or self.cooldown_bars <= 0:

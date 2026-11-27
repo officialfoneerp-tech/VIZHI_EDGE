@@ -151,6 +151,43 @@ def test_no_signal_without_enough_history():
     assert e.check_entry(3, 'XAU/USDT', e.candles(ex, 'XAU/USDT')) is None
 
 
+def _set_last_close(bars, close):
+    bars[-1] = [bars[-1][0], bars[-1][1], max(bars[-1][2], close), min(bars[-1][3], close),
+                close, bars[-1][5]]
+    return bars
+
+
+def test_a_bar_without_a_breakout_says_why_once(caplog):
+    e = engine()
+    bars = make_bars()
+    _set_last_close(bars, bars[-1][1] - 1.0)          # inside the 20-bar range
+    df = e.candles(FakeExchange(bars), 'XAU/USDT')
+    with caplog.at_level('INFO', logger='core.gold_oil'):
+        assert e.check_entry(7, 'XAU/USDT', df) is None
+        assert e.check_entry(7, 'XAU/USDT', df) is None   # same bar: no second line
+    lines = [r.getMessage() for r in caplog.records if 'no trade' in r.getMessage()]
+    assert len(lines) == 1
+    assert 'no breakout, trend UP: needs close >' in lines[0]
+    assert e.last_status[(7, 'XAU/USDT')][1].startswith('no breakout, trend UP')
+
+
+def test_a_breakout_against_the_trend_is_named(caplog):
+    e = engine()
+    bars = make_bars(step=-0.2)
+    _set_last_close(bars, bars[-1][1] + 6.0)          # above the 20-bar high, trend down
+    df = e.candles(FakeExchange(bars), 'CL/USDT')
+    with caplog.at_level('INFO', logger='core.gold_oil'):
+        assert e.check_entry(8, 'CL/USDT', df) is None
+    assert any('breakout UP but trend DOWN' in r.getMessage() for r in caplog.records)
+
+
+def test_a_signal_records_its_status():
+    e = engine()
+    df = e.candles(FakeExchange(make_bars()), 'XAU/USDT')
+    assert e.check_entry(9, 'XAU/USDT', df)
+    assert e.last_status[(9, 'XAU/USDT')][1] == 'LONG breakout'
+
+
 def test_the_same_closed_bar_is_judged_once():
     e = engine()
     ex = FakeExchange(make_bars())
