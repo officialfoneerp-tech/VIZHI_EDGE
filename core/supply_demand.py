@@ -836,9 +836,15 @@ def slots_within_total_risk(max_open, risk_pct, max_total_stop_risk_pct):
     try:
         if not max_total_stop_risk_pct or max_total_stop_risk_pct <= 0 or not risk_pct or risk_pct <= 0:
             return int(max_open)
+        # A NaN risk unit or cap would make the floor division NaN and
+        # int(NaN) raise, which used to fall back to the FULL slot count -
+        # i.e. a broken config silently disabled the exposure cap. Unusable
+        # numbers mean ONE slot, the strictest reading.
+        if not (math.isfinite(float(risk_pct)) and math.isfinite(float(max_total_stop_risk_pct))):
+            return 1
         return max(1, min(int(max_open), int(max_total_stop_risk_pct // risk_pct)))
     except (TypeError, ValueError):
-        return int(max_open)
+        return 1
 
 
 def fit_notional_to_margin(notional, leverage, margin_limit, min_notional):
@@ -848,7 +854,18 @@ def fit_notional_to_margin(notional, leverage, margin_limit, min_notional):
     rejected outright, so a small wallet ($10) could trade almost nothing. It
     is now taken SMALLER - the risk only goes down - as long as what is left
     still meets the exchange minimum."""
+    # Fail closed: an unusable input must never return a size, because the
+    # caller treats a number as "this is what you may trade". A NaN notional
+    # used to flow straight through, and a NaN minimum disabled the floor.
     if not (leverage and margin_limit and margin_limit > 0):
+        return None
+    for name, value in (('notional', notional), ('leverage', leverage),
+                        ('margin_limit', margin_limit),
+                        ('min_notional', min_notional)):
+        value = float(value)
+        if not math.isfinite(value):
+            return None
+    if notional <= 0:
         return None
     fit = margin_limit / (1 + 2 * TAKER_FEE) * leverage
     if not math.isfinite(fit) or fit < min_notional:

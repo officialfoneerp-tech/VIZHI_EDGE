@@ -953,6 +953,23 @@ class DBHandler:
         try:
             trade = session.query(Trade).filter_by(id=trade_id).first()
             if not trade: return None
+            # Financial guard (2026-12-05): a non-finite pnl or exit price must
+            # never be written as a CLOSED row. SQLite stores NaN as NULL, and
+            # every equity/drawdown query excludes NULL pnl - so a NaN close
+            # used to make the loss vanish and the book silently overstate its
+            # own equity. Refuse the close instead: the position stays OPEN,
+            # keeps being managed, and the failure is visible in the log.
+            import math as _math
+            for name, value in (('exit_price', exit_price), ('pnl', pnl)):
+                try:
+                    usable = value is not None and _math.isfinite(float(value))
+                except (TypeError, ValueError):
+                    usable = False
+                if not usable:
+                    logger.error(
+                        f"close_trade refused: trade {trade_id} has unusable "
+                        f"{name}={value!r} - left OPEN so the loss cannot vanish")
+                    return None
             trade.exit_price = exit_price
             trade.pnl = pnl
             trade.status = 'CLOSED'

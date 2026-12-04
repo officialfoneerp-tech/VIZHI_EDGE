@@ -6,6 +6,8 @@ that constraint explicit and testable; they do not place orders.
 """
 from __future__ import annotations
 
+import math
+
 
 def risk_notional(equity, risk_pct, stop_pct):
     """Notional that risks ``risk_pct`` of equity over a ``stop_pct`` move."""
@@ -99,7 +101,7 @@ def market_rules_from_ccxt(exchange, symbol):
     amount_lim = limits.get('amount') or {}
     cost_lim = limits.get('cost') or {}
     precision = market.get('precision') or {}
-    return {
+    rules = {
         'symbol': symbol,
         'amount_step': _step_from_precision(precision.get('amount')),
         'min_amount': float(amount_lim.get('min') or 0.0),
@@ -107,6 +109,18 @@ def market_rules_from_ccxt(exchange, symbol):
         'contract_size': float(market.get('contractSize') or 1.0),
         'active': market.get('active', True) is not False,
     }
+    # A venue that reports NaN where a number belongs cannot be trusted to
+    # bound the order: "rules unknown" is the only safe reading, and the caller
+    # refuses entries rather than paper-filling an unbounded size.
+    for key in ('amount_step', 'min_amount', 'min_cost', 'contract_size'):
+        value = float(rules[key])
+        if not math.isfinite(value):
+            return None
+        # A negative minimum or step is malformed, not "no constraint": treat
+        # it as absent so it cannot silently disable the check it belongs to.
+        if value < 0:
+            rules[key] = 0.0
+    return rules
 
 
 def apply_order_rules(amount, price, rules):
@@ -123,7 +137,11 @@ def apply_order_rules(amount, price, rules):
     reasons = []
     if amount <= 0 or price <= 0:
         return 0.0, False, ['non-positive order']
+    if not (math.isfinite(amount) and math.isfinite(price)):
+        return 0.0, False, ['non-finite order']
     step = float(rules.get('amount_step') or 0.0)
+    if not math.isfinite(step) or step < 0:
+        return 0.0, False, ['unusable venue amount step']
     if step > 0:
         # Guard against float dust: 0.3/0.1 = 2.9999999999999996 floors to 2.
         n = int((amount / step) + 1e-9)

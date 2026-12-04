@@ -25,6 +25,7 @@ Run:
 """
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -163,12 +164,27 @@ def funding_cost_r(side, entry, risk0, entry_ms, exit_ms, funding):
     """
     if not funding or not risk0 or entry <= 0:
         return 0.0
+    # A non-finite rate, entry or risk unit would poison the trade's R and,
+    # through it, the book's equity - a NaN loss later drops out of the equity
+    # curve entirely (SQLite stores NaN as NULL), so the book would silently
+    # overstate its own equity. Fail closed instead: the caller's funding
+    # audit already refuses implausible rates; this is the last line.
+    for name, value in (('entry', entry), ('risk0', risk0)):
+        value = float(value)
+        if not math.isfinite(value):
+            raise ValueError(f'funding_cost_r: unusable {name} {value!r}')
     total = 0.0
     for ts, rate in funding:
         if entry_ms < ts <= exit_ms:
-            total += float(rate)
+            rate = float(rate)
+            if not math.isfinite(rate):
+                raise ValueError(f'funding_cost_r: non-finite funding rate {rate!r}')
+            total += rate
     sign = 1.0 if str(side).upper() == 'LONG' else -1.0
-    return sign * entry * total / risk0
+    out = sign * entry * total / risk0
+    if not math.isfinite(out):
+        raise ValueError(f'funding_cost_r: non-finite result {out!r}')
+    return out
 
 
 def prepare(df, config):
