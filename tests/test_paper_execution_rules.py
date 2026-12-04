@@ -252,3 +252,28 @@ def test_cap_off_keeps_the_old_behaviour():
                          max_same_side_positions=3,
                          max_total_stop_risk_pct=0.0, max_margin_usage_percent=90.0)
     assert len(db._paper_rows) == 3
+
+
+# ------------------------------------------------ small-account refusals ----
+@pytest.mark.parametrize('equity,risk,stop,expect_open', [
+    # notional = equity x risk / stop. Binance BTC minimum cost is $50.
+    (10.0, 0.5, 2.0, False),    # $2.50 notional -> under every minimum
+    (25.0, 0.5, 2.0, False),    # $6.25 -> under the $50 BTC minimum
+    (100.0, 0.5, 2.0, False),   # $25.00 -> STILL under the $50 BTC minimum
+    (100.0, 3.0, 2.0, True),    # $150 -> over the minimum, opens at planned risk
+])
+def test_small_accounts_are_refused_not_bumped(equity, risk, stop, expect_open):
+    """A size under the venue minimum is dropped; risk is never inflated to
+    make the minimum. The entry price is 100, so stop% == stop points."""
+    db = paper_db()
+    sig = resting_sig(entry=100.0, stop=100.0 - stop)
+    sd_mod.run_paper(PaperSD(sig), 1, db, _market(100.0), equity, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=risk, min_notional=5.0,
+                     market_rules={'UB/USDT': {'amount_step': 0.0,
+                                               'min_amount': 0.0,
+                                               'min_cost': 50.0,
+                                               'contract_size': 1.0,
+                                               'active': True}},
+                     margin_leverage=10.0, max_margin_usage_percent=90.0)
+    assert bool(db._paper_rows) is expect_open

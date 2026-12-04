@@ -1176,6 +1176,11 @@ def api_set_strategy():
     """
     uid = g.user['id']
     want = (request.json or {}).get('strategy')
+    # The body is JSON, so `strategy` can be ANY JSON value. A dict or list is
+    # unhashable and used to raise TypeError inside the alias lookup - an
+    # unhandled 500. Anything that is not a strategy name is just unknown.
+    if not isinstance(want, str):
+        return jsonify({'success': False, 'error': 'Unknown strategy.'}), 400
     want = STRATEGY_ALIASES.get(want, want)
     if want not in STRATEGIES:
         return jsonify({'success': False, 'error': 'Unknown strategy.'}), 400

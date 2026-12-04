@@ -89,10 +89,11 @@ def _closed_before(trades, cutoff_ts):
     return out
 
 
-def _run_replay(model, df, htf, name='supply_demand_v2'):
+def _run_replay(model, df, htf, name='supply_demand_v2', leader_override=None):
     # Adaptive is handed the same series as its market leader: without a
     # leader it never signals, and a test that cannot signal proves nothing.
-    leader = df if name == 'adaptive' else None
+    leader = leader_override if leader_override is not None else (
+        df if name == 'adaptive' else None)
     return replay_pair(model, name, df, htf, leader, CFG, 0.0007,
                        pair='TEST/USDT:USDT')
 
@@ -155,3 +156,25 @@ def test_htf_resample_never_includes_the_forming_bar():
     last_4h = int(h['dt'].iloc[-1].timestamp() * 1000) if hasattr(h['dt'].iloc[-1], 'timestamp') else int(h['dt'].iloc[-1])
     # The newest 4h bucket may not start after the newest closed 1h bar.
     assert last_4h <= last_1h
+
+
+def test_adaptive_cannot_see_future_bars_through_the_leader():
+    """The BTC leader is joined by timestamp; poison ITS future instead.
+
+    A leader joined by row index would hand Adaptive another day's trend the
+    moment the two series differ in length. Poisoning the leader's future bars
+    - leaving the traded pair untouched - proves the join is causal too.
+    """
+    df = _real_bars()
+    cutoff_ts = pd.Timestamp(int(df['ts'].iloc[CUTOFF]), unit='ms', tz='UTC')
+    dirty_leader = _poison(df)
+
+    base = _run_replay(AdaptiveStrategy(CFG), df, _htf(df), 'adaptive')
+    dirty = _run_replay(AdaptiveStrategy(CFG), df, _htf(df), 'adaptive',
+                        leader_override=dirty_leader)
+    if not base:
+        pytest.skip('adaptive produced no setups on the synthetic series')
+    before = _closed_before(base, cutoff_ts)
+    assert before, 'no trade closed before the cutoff to compare'
+    assert before == _closed_before(dirty, cutoff_ts), (
+        'adaptive: a future LEADER bar changed a trade that closed before it')
