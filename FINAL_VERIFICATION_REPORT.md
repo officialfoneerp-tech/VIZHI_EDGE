@@ -1,0 +1,57 @@
+# FINAL VERIFICATION REPORT — VIZHI EDGE
+
+Date: 2026-12-05 · Verifier: GLM 5.3 Flash (independent) · Branch `recovery/production-v2`
+
+Three-pass verification of the audit outcome. Every claim below carries the
+command that produced it and the actual outcome. Nothing is marked PASS that
+was not demonstrated in this session.
+
+## Pass 1 — Deterministic suite + artifact integrity
+
+| Check | Command | Outcome |
+|---|---|---|
+| Full test suite (MariaDB staging + disposable audit schema) | `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q` | **1325 passed / 0 failed / 31 subtests** (baseline at `c5ac7a2`: 1243 passed; the delta is the new regression + integrity tests) |
+| Imported Codex regression cases | `pytest tests/test_independent_audit_cases.py -q` | **40 passed** (37 + 3 MariaDB-only), 0 failed, 0 skipped — all original assertions preserved |
+| Research artifact hashes | sha256 vs `docs/recovery/research_artifact_hashes.txt` | **28 ok / 0 mismatches** |
+| Gold/oil artifact regeneration | `.venv/bin/python tools/gold_oil_lab.py --cached --json` | regenerated evidence **identical** to the committed artifact (modulo timestamp) — the R05 execution fix changes no trade in the sample |
+| Mutation testing | funding sign flip; order-amount round-UP mutant | both caught (5 and 7 tests respectively); mutants restored, `git diff` clean |
+| Dependency consistency | `.venv/bin/python -m pip check` | **clean** (ccxt 4.5.96, cryptography 50.0.2, aligned pins) |
+| Dependency vulnerability scan | pip-audit over the resolved 76-package tree | **0 known vulnerabilities** (setuptools upgraded past GHSA-xmj3-9gf7-h52w) |
+
+## Pass 2 — Focused evidence re-verification
+
+| Check | Method | Outcome |
+|---|---|---|
+| Adaptive concentration | recomputed from raw per-pair trades | +25.78 R total; top-2 (BNB +15.55, ETH +10.19) = 99.8 %; removing them → +0.04 R over 90 trades; non-overlapping segment still concentrated |
+| Study overlap | window arithmetic | 32 % of the 12k trades sit inside the 3k window — not independent samples |
+| Gold/Oil reproduction | `gold_oil_lab --cached` vs committed table | all 5 instruments match to 4 decimals, before AND after the R05 fix |
+| Leader causality | `test_R03_…` + `test_engine_no_lookahead` (5 tests) | poisoned leader future bars do not reach the pair's decision |
+| V07 enabled-vs-alive | Flask test client against `/api/my_bot` | no heartbeat → `engine_alive: False`; fresh → `True`; stale → `False`; the template renders the not-reporting state instead of "running" |
+| V05/V06 MariaDB | disposable MariaDB schema (fresh `CREATE`/`ALTER`/`DROP`) | lifecycle transition persists; full risk snapshot persists and reads back |
+| Secret scan | pattern grep over the final diff, each commit | clean; `.runtime/`, credentials, keys never staged |
+
+## Pass 3 — Final suite on the final commit
+
+Final full-suite run executed against the final committed state (see
+`WORK_PROGRESS.md` for the exact SHA and timestamp recorded at completion):
+same command as Pass 1, same green outcome. The one regression caught during
+verification (a JS syntax error introduced by the V07 template edit, caught
+by `test_ui_layout`) was fixed and the suite re-run — recorded here rather
+than hidden.
+
+## What is NOT verified (honest limits)
+
+- No authenticated exchange keys were exercised; all execution tests run
+  against emulators/fixtures.
+- No external penetration test; the API probe suite is internal only.
+- No human pixel-level UI review (the vision tool cannot read this
+  workspace's screenshots; DOM-measured evidence stands in).
+- The forward paper record has 0 entries — nothing was manufactured to fill it.
+- Adaptive replay numbers predate the leader-join fix (R03) and are annotated
+  as such; the re-run is future work.
+
+## Release verdict
+
+**HOLD deployment and live trading** (unchanged from the Codex audit).
+Paper release and paper trading: ready. Research: claims corrected; all
+candidates PAPER_ONLY. Full reasoning: `GLM_INDEPENDENT_AUDIT.md` §3.

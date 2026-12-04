@@ -150,3 +150,10 @@ Severity: Critical · High · Medium · Low · Info
 | T141 | Paper-vs-live parity map | High | DONE | PAPER_LIVE_PARITY.md; two residual asymmetries named |
 | T142 | Final staging regression + artifact verification | Critical | DONE | 1243 passed / 0 skipped / 31 subtests; 0 hash mismatches |
 | T143 | Engine enforced the 10 % total stop-risk cap only as a static slot count | High | DONE | shared `concurrent_stop_risk_dollars()`; dynamic check in `run_live` + `run_paper`; fail closed on unmeasurable stops; 4 tests |
+| T144 | Integrate Codex independent audit; import its 40 regression cases | Critical | DONE | 37 failed initially → all 40 pass; IDs and assertions preserved |
+| T145 | Fix Codex F01–F20 (financial/execution) | Critical | DONE | 20/20 fixed and test-pinned; F12/F15 criticals fixed at engine + orchestrator layers |
+| T146 | Fix Codex R01–R11 (research integrity) | High | DONE | both replay loops, gold/oil lab + paper, leader join, funding canonicalisation, holdout bounds |
+| T147 | Fix Codex V01–V07 (verification/operations) | High | DONE | V05/V06 MariaDB TEXT migration; V03/V04 lifecycle/telemetry; V07 enabled-vs-alive |
+| T148 | Resolve dependency conflicts + scan resolved tree (V08/V09) | High | DONE | pip check clean; pip-audit: 0 known vulnerabilities (76 packages) |
+| T149 | Correct Gold/Oil + Adaptive + load-test evidence claims (R12/V10) | High | DONE | doc corrections + artifact re-verified identical; PARTIALLY_FIXED remainder stated in the register |
+| T150 | Three-pass final verification + handoff documents | Critical | DONE | 1325 passed / 0 failed / 31 subtests; 28/28 artifact hashes; FINAL_VERIFICATION_REPORT.md, FINAL_OWNER_HANDOFF.md |

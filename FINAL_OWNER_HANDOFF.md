@@ -1,0 +1,60 @@
+# FINAL OWNER HANDOFF — VIZHI EDGE
+
+Date: 2026-12-05 · From: GLM 5.3 Flash independent auditor · Branch `recovery/production-v2`
+
+## Where things stand
+
+- **Code**: every confirmed defect from both independent audits that could be
+  fixed has been fixed, on this branch, with regression tests pinning the
+  original acceptance (Codex IDs preserved). 42/42 Codex findings addressed
+  (39 fixed+verified, 3 partially fixed with the remainder stated openly);
+  7/7 of this auditor's own findings fixed and verified.
+- **Tests**: 1325 passed / 0 failed / 31 subtests with MariaDB staging and the
+  disposable audit schema. The 40 imported Codex regression cases all pass.
+- **Dependencies**: `pip check` clean; the resolved tree scans with 0 known
+  vulnerabilities.
+- **Evidence**: research claims corrected where the data did not support them
+  (Gold/Oil doubled-cost gate, Adaptive leader leakage, load-test scope).
+  Nothing is claimed beyond what the committed artifacts show.
+
+## Documents to read, in order
+
+1. `FINAL_VERIFICATION_REPORT.md` — what was verified, how, and what is not.
+2. `docs/recovery/GLM_INDEPENDENT_AUDIT.md` — the audit itself.
+3. `docs/recovery/GLM_DEFECT_REGISTER.md` — every finding, classified, with
+   the test or measurement that pins it.
+4. `docs/recovery/GOLD_OIL_EXTENDED_VALIDATION.md` (corrected claims),
+   `docs/recovery/ADAPTIVE_STABILITY_RESEARCH.md` §4b (leakage caveat),
+   `docs/recovery/LOAD_TEST_REPORT.md` (scope caveat).
+
+## What only you can decide / provide
+
+1. **Deployment** — the release verdict is HOLD. Deploying the paper stack to
+   the public host remains your authorization call.
+2. **Live trading** — stays off. The lifecycle registry holds no
+   `APPROVED_FOR_LIVE` strategy, and no authenticated production/testnet keys
+   have ever been exercised in any test on this branch.
+3. **Infrastructure** — VPS/SSH access, authenticated testnet keys, and an
+   external penetration test remain blocked and are prerequisites for any
+   live-trading readiness claim.
+4. **Adaptive re-run** — one command away but compute/provider dependent:
+   re-run the Adaptive source-data replay through the corrected leader join
+   to quantify (or clear) the R03 leakage before any Adaptive number is cited.
+
+## Safety posture preserved
+
+- Fail-closed everywhere: malformed financial inputs raise or refuse; an
+  unmeasurable stop blocks entry; an unverifiable restore fails loudly.
+- Paper and real books remain isolated; paper rows never own live symbols and
+  never affect live risk calculations.
+- The single native engine and memory store are unchanged; no second runtime
+  was created; OpenCode remains migration/rollback only.
+- All 13 production layers and their gates remain visible; `PARTIAL`,
+  `DEFERRED`, `BLOCKED` and `PASS` reflect demonstrated evidence only.
+
+## Forward paper runner
+
+Running on the fixed code (funding accounting, dynamic stop-risk cap,
+idempotent settlement included). Prior records preserved. Forward trades so
+far: **0** — deliberately not manufactured; the record will fill at the
+market's pace.

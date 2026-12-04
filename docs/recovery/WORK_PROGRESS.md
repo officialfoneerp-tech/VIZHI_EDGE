@@ -590,3 +590,52 @@ Date: 2026-12-05 · audit finding, fixed and tested
   drawdown case that the static cap cannot see, the unmeasurable-stop refusal,
   and cap-off preserving the old behaviour. Live-path regression green.
 - **Full suite:** 1266 passed / 2 skipped (staging URL unset) / 31 subtests.
+
+## 2026-12-05 (later) — GLM independent audit continued; Codex audit integrated
+
+- Fetched `audit/codex-independent-v1` (no merge) and imported all 40 of its
+  regression cases as `tests/test_independent_audit_cases.py` (Codex IDs and
+  assertions preserved). Initial run: 37 failed / 3 skipped.
+- Fixed every feasible confirmed finding. Financial settlement: idempotent
+  close (F01), atomic DailyStats upserts (F02), fill-quantity reconciliation
+  with VWAP exit (F03), outage-safe settlement (F04), lifecycle P&L from the
+  fills (F05), marked-equity drawdown (F06), TICK_SIZE precision (F07),
+  durable break-even trigger (F08), failed-close retry (F09), BE-order
+  ownership (F10), bracket id write verification (F11), signed funding in the
+  realized close (F13), idempotent payment grants (F16), base↔contract
+  conversion at the paper validator boundary (F17), fill-time stamping +
+  candle replay (F18), R from the original stop (F19), roster-outage entry
+  hold (F20). Criticals F12 (cross-strategy pair ownership for every
+  strategy at the engine boundary) and F15 (protect a confirmed fill whose
+  promotion fails) fixed at both the engine and orchestrator layers.
+- Research integrity: observable entry timestamps (R01), gap-through fills at
+  the open in both replay loops + gold/oil lab + gold/oil paper (R02/R05/R09),
+  leader window joined by closed timestamp (R03), funding settlement
+  canonicalisation (R04/R07), warmup forwarding (R08), two-ended holdout
+  (R11), day-rollover before settlements (R06), cache freshness (R10).
+- MariaDB-only defects: `bot_state.value` VARCHAR(255) → TEXT (V05/V06 —
+  SQLite silently accepted what MariaDB rejected).
+- Platform verification: risk telemetry for the primary strategy (V03),
+  fingerprints cover the shared risk code (V04), unverifiable restore raises
+  (V02), write probe asserts outcomes (V01), enabled-vs-alive split in
+  mybot (V07, verified via the Flask test client).
+- Dependencies: conflicts resolved (ccxt 4.5.96, cryptography 50.0.2,
+  aligned pins; `pip check` clean) and the resolved 76-package tree scanned:
+  0 known vulnerabilities (V08/V09).
+- Evidence corrections: GOLD_OIL_EXTENDED_VALIDATION.md doubled-cost claim
+  corrected (2/5 miss PF ≥ 1.5 under doubled fees; fees only), artifact
+  regenerated under the corrected semantics and confirmed identical;
+  ADAPTIVE_STABILITY_RESEARCH.md §4b leakage caveat; LOAD_TEST_REPORT.md
+  scope caveat.
+- One regression introduced and caught during verification (a JS syntax
+  error in the V07 template edit, caught by test_ui_layout) — fixed and
+  re-run; recorded rather than hidden.
+- **Final full suite: 1325 passed / 0 failed / 31 subtests** (MariaDB staging
+  + disposable audit schema). All 40 imported regression cases pass.
+- Documents: GLM_INDEPENDENT_AUDIT.md, GLM_DEFECT_REGISTER.md,
+  FINAL_VERIFICATION_REPORT.md, FINAL_OWNER_HANDOFF.md.
+- Verdicts: software release (paper) and paper trading READY; strategy
+  research claims corrected, all candidates PAPER_ONLY; live trading and
+  deployment HOLD (unchanged).
+- Commits: `7e4e550` (batch A/B), `850c0a2` (batch C), `e179f45` (docs/deps),
+  plus the docs commit recorded after this entry.
