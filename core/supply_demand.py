@@ -884,7 +884,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
              margin_reserve_pct=5.0, entry_hold=None, risk_percent=None,
              liq_stop_buffer=0.2, maintenance_margin_rate=0.005,
              max_same_side_positions=None, max_total_stop_risk_pct=None,
-             timeframe_s=3600):
+             timeframe_s=3600, cancel_pending_reason=None):
     """Real-money Supply & Demand, on resting limit orders.
 
     The backtest models an order WAITING at the zone ΓÇö price either comes back
@@ -1230,6 +1230,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
     pending = [t for t in db.get_pending_trades(user_id=user_id, strategy=strategy_name)
                if not getattr(t, 'is_paper', False)]
     for t in pending:
+        status = None
         # By identity first. The order was sent carrying this row's own id
         # (entry_client_id), so the exchange can say whether it exists - open,
         # filled or cancelled - without guessing from side, size and price.
@@ -1258,6 +1259,35 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     errors.append(f'{t.pair}: lost order lookup unverified - row stays PENDING')
                     continue
 
+        if cancel_pending_reason and t.entry_order_id:
+            # Lifecycle suspension/rejection: an entry is only an intention.
+            # Cancel and confirm it; never leave it resting to open a position
+            # after the strategy lost permission. A fill that landed first is
+            # promoted and protected like any other open position.
+            try:
+                requested = exchange.cancel_entry_order(t.pair, t.entry_order_id)
+            except Exception as e:
+                requested = False
+                errors.append(f'{t.pair}: suspension cancel raised {type(e).__name__}')
+            if requested:
+                c_status, c_amt, c_avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
+                if c_status == 'gone':
+                    db.cancel_pending(t.id, cancel_pending_reason)
+                    dropped.append(t.pair)
+                    logger.info(f"[user {user_id}][SD LIVE] {t.pair} pending entry "
+                                f"cancelled - {cancel_pending_reason}")
+                    continue
+                if c_status == 'closed' and c_amt > 0:
+                    # It filled before the cancel landed. Do not duplicate the
+                    # common promote/protect/notify path below.
+                    status, amt, avg = c_status, c_amt, c_avg
+                else:
+                    errors.append(f'{t.pair}: suspension cancel unconfirmed '
+                                  f'({c_status}) - kept PENDING')
+                    continue
+            else:
+                errors.append(f'{t.pair}: suspension cancel failed - kept PENDING')
+                continue
         if not t.entry_order_id:
             # V3.2.4: Fetch & Adopt (Search exchange for unknown/timeout orders)
             if live_syms is None:
@@ -1328,7 +1358,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             except Exception as e:
                 errors.append(f'{t.pair}: could not search exchange for lost order ΓÇö {e}')
                 continue
-        status, amt, avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
+        if status is None:
+            status, amt, avg = exchange.fetch_entry_order(t.pair, t.entry_order_id)
         if status == 'unknown':
             # The order could not be read (timeout, network, rate limit, auth,
             # malformed reply ...), so its real state is unknown. Settle

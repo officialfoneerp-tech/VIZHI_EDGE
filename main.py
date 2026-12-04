@@ -656,6 +656,7 @@ def trading_loop(config, db, exchange, notifier):
                             if s_inst is None:
                                 continue        # never another strategy's engine
                             live_mode = not rt.settings.get('paper_mode', True)
+                            pending_cancel_reason = None
                             # This account's own risk %, for the strategies
                             # sized from it. None - always, for any other
                             # strategy - leaves sizing on the strategy's own.
@@ -702,6 +703,9 @@ def trading_loop(config, db, exchange, notifier):
                                             f"{state}" + (f" ({lc_err})" if lc_err else "")
                                             + " - existing positions still managed")
                                     run_can_enter = False
+                                    pending_cancel_reason = (
+                                        f'Strategy {s_name} lifecycle {state} '
+                                        f'does not permit entries')
 
                             if live_mode and s_name == 'gold_oil' and not gold_oil.live_enabled:
                                 # Paper-only release: this engine has no
@@ -762,7 +766,8 @@ def trading_loop(config, db, exchange, notifier):
                                                        or rt.peak_drawdown_limit_reached(db)),
                                     # Entry timeframe: the break-even trigger
                                     # excludes the entry bar, as paper does.
-                                    timeframe_s=tf_s)
+                                    timeframe_s=tf_s,
+                                    cancel_pending_reason=pending_cancel_reason)
                                 if res and res.get('safe_mode_trigger'):
                                     trigger = res['safe_mode_trigger']
                                     if rt.health_status != 'SAFE':
@@ -873,6 +878,48 @@ def trading_loop(config, db, exchange, notifier):
                             db.set_meta(f'adaptive_market:{uid}', json.dumps(_ms, default=str))
                 except Exception as e:
                     logger.debug(f"[user {uid}] could not publish adaptive market state: {e}")
+
+                # Publish the risk-entry restrictions the engine actually
+                # evaluated, so status never reports RUNNING while a limit
+                # holds new entries.
+                try:
+                    _paper = bool(rt.settings.get('paper_mode'))
+                    _risk = {
+                        'daily_loss_limit_percent': rt.config.get('risk', {}).get(
+                            'daily_loss_limit_percent'),
+                        'max_drawdown_percent': rt.config.get('risk', {}).get(
+                            'max_drawdown_percent'),
+                        'max_open_trades': rt.config.get('risk', {}).get('max_open_trades'),
+                        'risk_per_trade_percent': getattr(rt, 'risk_percent', None),
+                        'daily_loss_limit_reached': False,
+                        'losing_streak_reached': False,
+                        'peak_drawdown_limit_reached': False,
+                    }
+                    if not _paper:
+                        _risk['daily_loss_limit_reached'] = bool(rt.daily_loss_limit_reached(db))
+                        _risk['losing_streak_reached'] = bool(rt.losing_streak_reached(db))
+                        _risk['peak_drawdown_limit_reached'] = bool(
+                            rt.peak_drawdown_limit_reached(db))
+                    else:
+                        _s_inst = engines.get(strat_mode)
+                        if _s_inst is not None:
+                            _eq = db.paper_momentum_equity(
+                                uid, _s_inst.paper_start_equity, strategy=strat_mode)
+                            _risk['peak_drawdown_limit_reached'] = bool(
+                                rt.peak_drawdown_limit_reached(
+                                    db, _s_inst.paper_start_equity, _eq,
+                                    strategy=strat_mode, paper=True))
+                    db.set_meta(f'entry_risk:{uid}', json.dumps(_risk, default=str))
+                except Exception as e:
+                    logger.debug(f"[user {uid}] could not publish entry risk state: {e}")
+                    try:
+                        db.set_meta(f'entry_risk:{uid}', json.dumps(
+                            {'error': f'risk check failed ({type(e).__name__})',
+                             'daily_loss_limit_reached': True,
+                             'losing_streak_reached': True,
+                             'peak_drawdown_limit_reached': True}, default=str))
+                    except Exception:
+                        pass
 
             # Heartbeat for dashboard "last scan" indicator
             _now = datetime.now(tz.utc).isoformat()

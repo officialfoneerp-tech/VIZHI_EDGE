@@ -854,6 +854,33 @@ class DBHandler:
             return row.value if row else None
         finally: self.Session.remove()
 
+    def compare_and_set_meta(self, key: str, old_value, new_value: str) -> bool:
+        """Atomically replace `key` only if it still holds `old_value`.
+
+        Used by the strategy-lifecycle registry so two admins/workers cannot
+        both load the same revision and silently overwrite each other's
+        transition. `old_value=None` means the key must not exist yet.
+        """
+        session = self.get_session()
+        try:
+            if old_value is None:
+                if session.query(BotState).filter_by(key=key).first():
+                    return False
+                session.add(BotState(key=key, value=new_value))
+                session.commit()
+                return True
+            result = session.query(BotState).filter(
+                BotState.key == key, BotState.value == old_value
+            ).update({BotState.value: new_value}, synchronize_session=False)
+            session.commit()
+            return result == 1
+        except Exception as e:
+            session.rollback()
+            logger.error(f"compare_and_set_meta {key} failed: {e}")
+            return False
+        finally:
+            self.Session.remove()
+
     def set_meta_many(self, items: dict):
         """Upsert several bot_state keys in ONE transaction (the engine
         publishes its pair snapshot this way every cycle)."""

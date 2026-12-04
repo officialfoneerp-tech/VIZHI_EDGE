@@ -55,9 +55,12 @@ readiness remains **FAIL / NOT VALIDATED** for V1 and V2; Adaptive remains a
   after; V1 +0.179 R then **−0.281 R**; V2 holdout **−0.245 R**.
 - Doubled cost Adaptive **+0.969 R/PF 3.06**, block-bootstrap p05 **+0.489**,
   P(exp≤0)=0.00, all four walk-forward folds positive.
-- Capital-constrained portfolio: Adaptive-only **+136.85 %/DD −5.96 %**; S&D
-  V1 **−55.97 %/DD −59.33 %**; all three **−1.02 %/DD −40.65 %**. Aggressive
-  5 % book **−30.24 %/DD −67.63 %** — defaults stay at 1–2 %.
+- Capital-constrained portfolio (corrected MTM/per-observation DD):
+  Adaptive-only **+139.56 %/DD −12.71 %**; S&D V1 **−18.20 %/DD −19.85 %**;
+  all three **+13.52 %/DD −18.27 %** with 267 drawdown-held signals.
+  Aggressive 5 % **+45.92 %/DD −16.81 %**, 10 % **+32.10 %/DD −21.12 %** —
+  defaults stay at 1–2 %. The earlier −30.24 %/−67.63 % figures came from the
+  pre-fix simulator and are superseded.
 - **Adaptive remains PAPER_ONLY**; no completed forward record. V1/V2 remain
   REJECTED. No rule or parameter was changed to improve a result. Verdict:
   **LIVE NOT APPROVED.**

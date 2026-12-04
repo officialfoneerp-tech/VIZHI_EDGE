@@ -61,3 +61,55 @@ def test_min_notional_or_margin_rejects_impossible_size():
                    max_margin_per_trade_pct=1.0, min_notional=5.0)
     assert out['closed'] == 0
     assert out['rejected']['margin'] == 1
+
+
+# ---------------------------------------------------------------- drawdown
+def _candles(closes, start='2026-01-01T00:00:00Z'):
+    import pandas as pd
+    times = pd.date_range(start, periods=len(closes), freq='1h', tz='UTC')
+    return pd.DataFrame({'timestamp': times, 'close': closes})
+
+
+def test_max_drawdown_uses_the_peak_at_each_observation_not_the_final_peak():
+    trades = [
+        t('A/USDT', 'LONG', '2026-01-01T00:00:00Z', '2026-01-01T01:00:00Z', r=10.0, risk0=1.0),
+        t('B/USDT', 'LONG', '2026-01-01T01:00:00Z', '2026-01-01T02:00:00Z', r=-5.0, risk0=1.0),
+        t('C/USDT', 'LONG', '2026-01-01T02:00:00Z', '2026-01-01T03:00:00Z', r=20.0, risk0=1.0),
+    ]
+    out = simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=1,
+                   max_total_stop_risk_pct=10.0, same_side=1,
+                   block_same_pair=False, max_drawdown_percent=0.0,
+                   daily_loss_limit_percent=0.0)
+    assert out['max_drawdown_pct'] == max(r['drawdown_pct'] for r in out['equity_curve'])
+    # The final peak is higher than the peak the loss was measured against.
+    assert out['peak_equity'] > 100.0 and out['max_drawdown_pct'] > 0.0
+
+
+def test_mark_to_market_equity_includes_unrealized_pnl():
+    trades = [t('A/USDT', 'LONG', '2026-01-01T00:00:00Z',
+                '2026-01-01T03:00:00Z', r=0.0, risk0=10.0)]
+    out = simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=1,
+                   max_total_stop_risk_pct=10.0, same_side=1,
+                   block_same_pair=False, candles={'A/USDT': _candles([100, 90, 80, 100])},
+                   max_drawdown_percent=0.0, daily_loss_limit_percent=0.0)
+    assert out['mtm'] is True
+    assert any(row['unrealized'] < 0 for row in out['equity_curve'])
+    assert out['max_drawdown_pct'] >= 4.0
+    assert out['unrealized_pnl'] == 0.0
+
+
+def test_simultaneous_exits_are_settled_before_the_next_entry():
+    trades = [
+        t('A/USDT', 'LONG', '2026-01-01T00:00:00Z', '2026-01-01T01:00:00Z', r=1.0),
+        t('B/USDT', 'LONG', '2026-01-01T00:00:00Z', '2026-01-01T01:00:00Z', r=-1.0),
+        t('C/USDT', 'LONG', '2026-01-01T01:00:00Z', '2026-01-01T02:00:00Z', r=1.0),
+    ]
+    out = simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=2,
+                   max_total_stop_risk_pct=10.0, same_side=2,
+                   block_same_pair=False, max_drawdown_percent=0.0,
+                   daily_loss_limit_percent=0.0)
+    assert out['closed'] == 3
+    assert {p['pair'] for p in out['trades']} == {'A/USDT', 'B/USDT', 'C/USDT'}
+    # Both exits are applied in one observation, after the peak and before C.
+    curve = out['equity_curve']
+    assert any(row['open'] == 0 and row['equity'] > 0 for row in curve)

@@ -11,18 +11,25 @@ Uses the real risk interfaces from `core.supply_demand`:
   $5 minimum notional.
 
 Input is the **funded** trade stream from
-`backtest_crypto_20pairs_funding.json`. Entries are processed chronologically;
-a trade is skipped when the book is full, same-side cap is reached, the pair is
-already open, or risk/margin sizing cannot produce a valid notional. Existing
-positions are never force-closed to make room. Equity compounds, and drawdown is
-measured on portfolio equity.
+`backtest_crypto_20pairs_funding.json`. Every entry and exit is a chronological
+event; all exits at one timestamp settle together before the next entry is
+judged. Mark-to-market mode marks each open position to the last closed candle
+and uses realized + floating equity for sizing and shared free margin. A trade
+is skipped when the book is full, same-side cap is reached, the pair is already
+open, a risk guard holds entries, or risk/margin sizing cannot produce a valid
+notional. Existing positions are never force-closed to make room.
+
+**Drawdown fix:** the maximum percentage is now
+`max((peak_t − equity_t) / peak_t)` over every observation. The old code
+divided the dollar drawdown by the *final* peak, which understated earlier
+drawdowns whenever equity later made a higher high.
 
 ## 2. Results
 | Portfolio | Closed | Final equity | Return | Max DD | Rejections |
 |---|---:|---:|---:|---:|---|
-| Adaptive only | 46 | **$236.85** | **+136.85 %** | **−5.96 %** | 22 same-side |
-| S&D V1 only | 155 | $44.03 | **−55.97 %** | −59.33 % | 22 same-side |
-| V1 + V2 + Adaptive | 193 | $98.98 | **−1.02 %** | −40.65 % | 79 same-side, 32 same-pair |
+| Adaptive only | 46 | **$239.56** | **+139.56 %** | **−12.71 %** | 22 same-side |
+| S&D V1 only | 16 | $81.80 | **−18.20 %** | **−19.85 %** | 2 same-side, 159 drawdown |
+| V1 + V2 + Adaptive | 23 | $113.52 | **+13.52 %** | **−18.27 %** | 12 same-side, 2 same-pair, 267 drawdown |
 
 Raw: `portfolio_adaptive.json`, `portfolio_all_strategies.json`.
 
@@ -53,14 +60,15 @@ Same funded signals, larger risk and more slots:
 
 | Book | Risk/trade | Max open | Final | Return | Max DD | Closed |
 |---|---:|---:|---:|---:|---:|---:|
-| V1+V2+Adaptive | 2 % (default) | 5 | $98.98 | −1.02 % | −40.65 % | 193 |
-| V1+V2+Adaptive | **5 %** | 8 | **$69.76** | **−30.24 %** | **−67.63 %** | 151 |
-| V1+V2+Adaptive | **10 %** | 10 | $115.19 | +15.19 % | −62.28 % | 89 |
-| Adaptive only | 2 % | 5 | $236.85 | +136.85 % | −5.96 % | 46 |
-| Adaptive only | 5 % | 8 | $361.35 | +261.35 % | −13.82 % | 35 |
-| Adaptive only | 10 % | 10 | $306.98 | +206.98 % | −15.22 % | 21 |
+| V1+V2+Adaptive | 2 % (default) | 5 | $113.52 | +13.52 % | **−18.27 %** | 23 |
+| V1+V2+Adaptive | **5 %** | 8 | **$145.92** | **+45.92 %** | **−16.81 %** | 14 |
+| V1+V2+Adaptive | **10 %** | 10 | $132.10 | +32.10 % | **−21.12 %** | 10 |
+| Adaptive only | 2 % | 5 | $239.56 | +139.56 % | **−12.71 %** | 46 |
+| Adaptive only | 5 % | 8 | $144.99 | +44.99 % | **−20.77 %** | 8 |
+| Adaptive only | 10 % | 10 | $139.32 | +39.32 % | **−21.12 %** | 4 |
 
-**Non-monotonic and sample-thin.** A 5 % book doubled the losing strategies'
-damage (−67.6 % DD) while Adaptive's headline improved mostly by taking fewer,
-larger trades. That is not evidence for aggressive defaults. **Recommendation:
-keep 1–2 % per trade and the 10 % total-stop-risk cap; do not raise defaults.**
+**Non-monotonic, drawdown-heavy and sample-thin.** Every aggressive book now
+shows a larger peak-to-trough drawdown than the 2 % default (16.8–21.1 % vs
+12.7–18.3 %), and Adaptive's closed-trade count collapses to 8/4. Higher risk
+did **not** improve risk-adjusted results. **Recommendation: keep 1–2 % per
+trade and the 10 % total-stop-risk cap; do not raise defaults.**

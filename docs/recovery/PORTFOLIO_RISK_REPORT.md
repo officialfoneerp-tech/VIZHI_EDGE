@@ -23,10 +23,12 @@ Date: 2026-12-04 · real-money entries disabled from this work
 
 ## 2. Capital-constrained portfolio simulation
 `tools/portfolio_sim.py` (real `slots_within_total_risk`, real
-`fit_notional_to_margin`, same-side cap, $10 start, 10x isolated). Results:
-Adaptive only **+136.85 % / DD −5.96 %**; S&D V1 only **−55.97 % / DD −59.33 %**;
-V1+V2+Adaptive **−1.02 % / DD −40.65 %**. Full evidence:
-`PORTFOLIO_SIMULATION_REPORT.md`. Adding V1/V2 to Adaptive destroys the edge.
+`fit_notional_to_margin`, same-side cap, $10 start, 10x isolated, mark-to-market
+equity and per-observation drawdown). Results: Adaptive only **+139.56 % /
+DD −12.71 %**; S&D V1 only **−18.20 % / DD −19.85 %**; V1+V2+Adaptive
+**+13.52 % / DD −18.27 %** but only 23 executed trades before the drawdown
+guard holds 267 signals. Full evidence: `PORTFOLIO_SIMULATION_REPORT.md`.
+Adding V1/V2 to Adaptive destroys the edge.
 
 ## 3. Load / concurrency
 250 accounts × 20 pairs on MariaDB staging: 34 s wall, p95 account cycle

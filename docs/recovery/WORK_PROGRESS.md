@@ -187,3 +187,44 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   names; bandit **0 HIGH** (the 17 MEDIUMs are dev temp dirs and constant SQL).
 - No strategy promoted, no main merge, no production deploy, no real-money
   order.
+
+## Milestone: independent source-review fixes
+
+Date: 2026-12-04 · branch `recovery/production-v2`
+
+- **Portfolio drawdown corrected:** each observation now compares equity to
+  the peak *at that observation*; the maximum percentage is no longer diluted
+  by a later, higher final peak. Simultaneous exits aggregate before the next
+  entry is judged.
+- **Mark-to-market portfolio:** open positions are marked to the last closed
+  1h candle; equity is realized + floating P&L; shared free margin and
+  per-trade sizing use marked equity. Realized-only mode is reported as
+  `mtm=False`.
+- **Drawdown guards:** `max_drawdown_percent` (15) and a sticky daily loss
+  limit (10) hold new entries in the simulator; rejected counts are reported.
+  Results recalculated:
+  - Adaptive **+139.56 % / DD −12.71 %** (46 closed)
+  - S&D V1 **−18.20 % / DD −19.85 %** (16 closed, 159 drawdown holds)
+  - All three **+13.52 % / DD −18.27 %** (23 closed, 267 drawdown holds)
+  - Aggressive 5 % **+45.92 % / DD −16.81 %**; 10 % **+32.10 % / DD −21.12 %**
+  The earlier `−30.24 %/−67.63 %` aggressive figures came from the pre-fix
+  simulator and are superseded.
+- **Runtime status hardened:** missing, unreadable and future heartbeats now
+  return `HEARTBEAT_MISSING`/`HEARTBEAT_INVALID`/`STALE` with entries blocked;
+  engine-published daily-loss, streak and peak-drawdown holds return
+  `BLOCKED_RISK`; the payload carries the actual limits. Unpublished live risk
+  state fails closed.
+- **Lifecycle strengthened:** promotion requires the platform owner, a
+  non-empty reason, `confirm == strategy`, and version-bound evidence with all
+  eight mandatory gates true. Writes use SQL compare-and-set; stale concurrent
+  writers retry and cannot overwrite.
+- **Suspension execution verified:** pending entries are cancelled and
+  confirmed gone; a fill that landed first is promoted/protected; a failed or
+  unconfirmed cancel keeps PENDING; open positions are still bracketed and
+  managed while `can_enter=False`; no new entries are sent.
+- **Regression:** `tests/test_portfolio_sim.py` (8),
+  `tests/test_runtime_status.py` (13), `tests/test_strategy_lifecycle.py` (11),
+  `tests/test_strategy_suspension.py` (4), plus the live-entry suite (87).
+- **Full suite:** **1127 passed / 0 skipped / 0 failed / 31 subtests** with
+  `STAGING_DATABASE_URL`.
+- No main merge, no production deploy, no real-money order.

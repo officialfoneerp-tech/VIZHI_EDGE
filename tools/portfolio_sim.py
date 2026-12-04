@@ -6,10 +6,19 @@ Uses the real risk interfaces from `core.supply_demand`:
   * same-side cap from the shipped rule (half slots, at least 2);
   * per-trade risk % and $10-style wallet from config.
 
-Input is the funded historical trade JSON produced by `strategy_matrix.py`
-(entry/exit timestamps, R, risk0, side, pair). A trade is skipped when the
-portfolio has no slot, no available margin for a valid size, or the same-side
-cap is full. Existing positions are never forced closed to make room.
+It processes every entry and every exit as a chronological event. Positions
+that close at the same timestamp are settled together before the next entry is
+judged, so equity, drawdown and the number of free slots are consistent.
+
+Mark-to-market mode (`candles={pair: DataFrame}`) marks every open position to
+the last CLOSED 1h bar before each event. Equity is realized cash plus floating
+P&L; shared free margin is equity minus mark-to-market initial margin; entries
+size from that marked equity, not the entry price alone. Without candles the
+simulator falls back to realized equity (clearly reported as mtm=False).
+
+Drawdown is measured with the peak AT EACH OBSERVATION, so the maximum
+percentage is `max((peak_t - equity_t) / peak_t)` and never divided by a later
+peak.
 
     .venv/bin/python tools/portfolio_sim.py \
       --trades docs/recovery/backtest_crypto_20pairs_funding.json \
@@ -17,89 +26,222 @@ cap is full. Existing positions are never forced closed to make room.
 """
 import argparse
 import json
+import math
 import os
 import sys
 from datetime import datetime, timezone
 
+import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
-from core.supply_demand import (fit_notional_to_margin, slots_within_total_risk)  # noqa: E402
-from strategy_matrix import metrics                                            # noqa: E402
+from core.supply_demand import (fit_notional_to_margin,                   # noqa: E402
+                                slots_within_total_risk)
+
+
+def _ts(value):
+    try:
+        t = pd.Timestamp(value)
+        return t.tz_localize('UTC') if t.tzinfo is None else t.tz_convert('UTC')
+    except Exception:
+        return pd.Timestamp('1970-01-01', tz='UTC')
+
+
+def _closes(candles):
+    """{pair: sorted [(utc_close_time, close_price)]} from candle frames."""
+    out = {}
+    for pair, df in (candles or {}).items():
+        if df is None or not len(df):
+            continue
+        if 'ts' in df.columns:
+            times = pd.to_datetime(df['ts'], unit='ms', utc=True)
+        elif 'timestamp' in df.columns:
+            times = pd.to_datetime(df['timestamp'], utc=True)
+        else:
+            continue
+        closes = pd.to_numeric(df['close'], errors='coerce')
+        rows = [(t, float(c)) for t, c in zip(times, closes)
+                if pd.notna(t) and pd.notna(c)]
+        rows.sort(key=lambda x: x[0])
+        out[pair] = rows
+    return out
+
+
+def _mark_price(series, now, fallback):
+    """Last closed candle at or before `now`; never a future candle."""
+    price = fallback
+    if not series:
+        return price
+    lo, hi = 0, len(series) - 1
+    idx = -1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if series[mid][0] <= now:
+            idx = mid
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    if idx >= 0:
+        p = series[idx][1]
+        if math.isfinite(p) and p > 0:
+            price = p
+    return price
+
+
+def _unrealized(p, mark):
+    direction = 1.0 if p['side'] == 'LONG' else -1.0
+    r_unreal = (mark - p['entry']) / p['risk0'] * direction
+    return r_unreal * p['risk_dollars'], r_unreal
 
 
 def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
              leverage=10.0, max_total_stop_risk_pct=10.0, max_margin_per_trade_pct=30.0,
-             min_notional=5.0, same_side=None, block_same_pair=True):
+             min_notional=5.0, same_side=None, block_same_pair=True,
+             candles=None, max_drawdown_percent=15.0,
+             daily_loss_limit_percent=10.0):
+    """Run the portfolio. `candles` turns on mark-to-market and margin marks."""
     slots = slots_within_total_risk(max_open, risk_pct, max_total_stop_risk_pct)
-    side_cap = (max(2, (slots + 1) // 2) if same_side is None
-                else int(same_side))
+    side_cap = (max(2, (slots + 1) // 2) if same_side is None else int(same_side))
     if side_cap <= 0:
         side_cap = slots
-    ev = sorted(trades, key=lambda t: (str(t['entry_dt']), str(t['pair'])))
-    open_pos, closed, rejected = [], [], {'slot': 0, 'margin': 0, 'same_side': 0,
-                                           'same_pair': 0, 'invalid': 0}
-    equity = float(start_equity)
-    peak = equity
-    maxdd = 0.0
+    marks = _closes(candles)
+    ev = sorted(trades, key=lambda t: (_ts(t['entry_dt']), str(t.get('pair'))))
+    timeline = {_ts(t['entry_dt']) for t in ev} | {_ts(t['dt']) for t in ev}
+    for rows in marks.values():
+        timeline |= {r[0] for r in rows}
+    timeline = sorted(timeline)
 
-    def close_until(ts):
-        nonlocal equity, peak, maxdd
-        still = []
+    open_pos, closed = [], []
+    rejected = {'slot': 0, 'margin': 0, 'same_side': 0, 'same_pair': 0,
+                'invalid': 0, 'drawdown': 0, 'daily_loss': 0}
+    realized = float(start_equity)
+    peak = realized
+    maxdd_dollars = 0.0
+    maxdd_pct = 0.0
+    equity_curve = []
+    last_day = None
+    day_start_equity = realized
+    day_low_equity = realized
+    day_loss_held = False
+    pending_entries = list(ev)
+
+    def mark_state(now):
+        unreal = 0.0
+        used_margin = 0.0
         for p in open_pos:
-            if str(p['exit_dt']) <= ts:
-                pnl = p['r'] * p['risk_dollars']
-                equity += pnl
-                peak = max(peak, equity)
-                maxdd = min(maxdd, equity - peak)
-                closed.append({**p, 'pnl': pnl, 'equity_after': equity})
-            else:
-                still.append(p)
-        open_pos[:] = still
+            mark = _mark_price(marks.get(p['pair'], ()), now, p['entry'])
+            u, _ = _unrealized(p, mark)
+            unreal += u
+            used_margin += abs(p['size'] * mark) / leverage
+        return realized + unreal, unreal, used_margin
 
-    for t in ev:
-        close_until(str(t['entry_dt']))
-        if len(open_pos) >= slots:
-            rejected['slot'] += 1
-            continue
-        side = str(t['side']).upper()
-        if side_cap and sum(1 for p in open_pos if p['side'] == side) >= side_cap:
-            rejected['same_side'] += 1
-            continue
-        if block_same_pair and any(p['pair'] == t['pair'] for p in open_pos):
-            rejected['same_pair'] += 1
-            continue
-        entry, risk0 = float(t['entry']), float(t['risk0'])
-        if not (entry > 0 and risk0 > 0):
-            rejected['invalid'] += 1
-            continue
-        risk_dollars = equity * risk_pct / 100.0
-        size = risk_dollars / risk0
-        notional = entry * size
-        used_margin = sum(p['notional'] / leverage for p in open_pos)
-        available = max(0.0, equity - used_margin)
-        margin_limit = available * max_margin_per_trade_pct / 100.0
-        fit = fit_notional_to_margin(notional, leverage, margin_limit, min_notional)
-        if fit is None:
-            rejected['margin'] += 1
-            continue
-        size *= fit / notional
-        risk_dollars = size * risk0
-        notional = fit
-        open_pos.append({'pair': t['pair'], 'strategy': t.get('strategy'),
-                         'side': side, 'entry': entry, 'exit_dt': str(t['dt']),
-                         'r': float(t['r']), 'risk_dollars': risk_dollars,
-                         'notional': notional, 'margin': notional / leverage})
-    close_until('9999')
-    m = metrics([{'r': p['pnl'] / p['risk_dollars'] if p['risk_dollars'] else 0.0,
-                  'side': p['side'], 'pair': p['pair'], 'dt': p['exit_dt'],
-                  'bars': 0, 'be': False, 'regime': None}
-                 for p in closed])
+    def observe(now):
+        nonlocal peak, maxdd_dollars, maxdd_pct, last_day, day_start_equity
+        nonlocal day_low_equity, day_loss_held
+        eq, unreal, _used = mark_state(now)
+        day = now.date()
+        if last_day != day:
+            last_day = day
+            day_start_equity = eq
+            day_low_equity = eq
+            day_loss_held = False
+        day_low_equity = min(day_low_equity, eq)
+        if daily_loss_limit_percent:
+            day_limit = abs(day_start_equity) * float(daily_loss_limit_percent) / 100.0
+            if day_limit > 0 and (day_start_equity - day_low_equity) >= day_limit:
+                day_loss_held = True
+        if eq > peak:
+            peak = eq
+        dd_dollars = peak - eq
+        dd_pct = dd_dollars / peak * 100.0 if peak > 0 else 0.0
+        if dd_dollars > maxdd_dollars:
+            maxdd_dollars = dd_dollars
+        if dd_pct > maxdd_pct:
+            maxdd_pct = dd_pct
+        equity_curve.append({'dt': now.isoformat(),
+                             'equity': round(eq, 4),
+                             'realized': round(realized, 4),
+                             'unrealized': round(unreal, 4),
+                             'peak': round(peak, 4),
+                             'drawdown_pct': round(dd_pct, 4),
+                             'open': len(open_pos)})
+        return eq, unreal, dd_pct, day_start_equity, day_loss_held
+
+    for now in timeline:
+        # All exits at this timestamp settle together, before one equity read.
+        due = [p for p in open_pos if _ts(p['exit_dt']) <= now]
+        for p in due:
+            pnl = p['r'] * p['risk_dollars']
+            realized += pnl
+            closed.append({**p, 'pnl': pnl, 'equity_after': realized})
+            open_pos.remove(p)
+
+        eq, unreal, dd_pct, day_start, day_held = observe(now)
+
+        # New entries due at this timestamp, after the mark and the guard.
+        while pending_entries and _ts(pending_entries[0]['entry_dt']) <= now:
+            t = pending_entries.pop(0)
+            if max_drawdown_percent and dd_pct >= float(max_drawdown_percent):
+                rejected['drawdown'] += 1
+                continue
+            if day_held:
+                rejected['daily_loss'] += 1
+                continue
+            if len(open_pos) >= slots:
+                rejected['slot'] += 1
+                continue
+            side = str(t['side']).upper()
+            if side not in ('LONG', 'SHORT'):
+                rejected['invalid'] += 1
+                continue
+            if side_cap and sum(1 for p in open_pos if p['side'] == side) >= side_cap:
+                rejected['same_side'] += 1
+                continue
+            if block_same_pair and any(p['pair'] == t['pair'] for p in open_pos):
+                rejected['same_pair'] += 1
+                continue
+            entry, risk0 = float(t['entry']), float(t['risk0'])
+            if not (entry > 0 and risk0 > 0):
+                rejected['invalid'] += 1
+                continue
+            # Shared stop-risk cap, in live-equity terms.
+            risk_dollars = eq * risk_pct / 100.0
+            open_stop_risk = sum(p['risk_dollars'] for p in open_pos)
+            cap = eq * float(max_total_stop_risk_pct) / 100.0
+            if open_stop_risk + risk_dollars > cap + 1e-9:
+                rejected['slot'] += 1
+                continue
+            size = risk_dollars / risk0
+            notional = entry * size
+            _eq2, _unreal2, used_margin = mark_state(now)
+            available = max(0.0, eq - used_margin)
+            margin_limit = available * float(max_margin_per_trade_pct) / 100.0
+            fit = fit_notional_to_margin(notional, leverage, margin_limit, min_notional)
+            if fit is None:
+                rejected['margin'] += 1
+                continue
+            size *= fit / notional
+            risk_dollars = size * risk0
+            open_pos.append({'pair': t['pair'], 'strategy': t.get('strategy'),
+                             'side': side, 'entry': entry, 'exit_dt': str(t['dt']),
+                             'r': float(t['r']), 'risk_dollars': risk_dollars,
+                             'risk0': risk0, 'size': size, 'notional': fit,
+                             'margin': fit / leverage})
+
+    # Anything still open is closed at its recorded exit (should already be done).
+    for p in list(open_pos):
+        pnl = p['r'] * p['risk_dollars']
+        realized += pnl
+        closed.append({**p, 'pnl': pnl, 'equity_after': realized})
+        open_pos.remove(p)
+    eq, unreal, _used = mark_state(pd.Timestamp('9999-01-01', tz='UTC'))
+    observe(pd.Timestamp(datetime.now(timezone.utc)))
+
     pnls = [p['pnl'] for p in closed]
     wins = [x for x in pnls if x > 0]
-    loss = -sum(x for x in pnls if x < 0)
+    losses = -sum(x for x in pnls if x < 0)
     max_streak = cur = 0
     for x in pnls:
         cur = cur + 1 if x < 0 else 0
@@ -107,18 +249,20 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
     dollar = {'n': len(pnls),
               'win_pct': round(100.0 * len(wins) / len(pnls), 3) if pnls else 0.0,
               'net_pnl': round(sum(pnls), 4),
-              'pf': round(sum(wins) / loss, 4) if loss else None,
+              'pf': round(sum(wins) / losses, 4) if losses else None,
               'avg_win': round(sum(wins) / len(wins), 4) if wins else None,
-              'avg_loss': round(-loss / (len(pnls) - len(wins)), 4)
+              'avg_loss': round(-losses / (len(pnls) - len(wins)), 4)
               if len(pnls) > len(wins) else None,
               'max_consecutive_losses': max_streak}
-    return {'start_equity': start_equity, 'final_equity': round(equity, 4),
-            'return_pct': round((equity / start_equity - 1) * 100, 3),
-            'max_drawdown_pct': round(maxdd / peak * 100, 3) if peak else 0.0,
-            'maxdd_dollars': round(maxdd, 4), 'slots': slots, 'side_cap': side_cap,
-            'closed': len(closed), 'rejected': rejected, 'metrics_r': m,
-            'dollar_metrics': dollar,
-            'trades': closed}
+    return {'start_equity': start_equity, 'final_equity': round(eq, 4),
+            'peak_equity': round(peak, 4),
+            'return_pct': round((eq / start_equity - 1) * 100, 3),
+            'max_drawdown_pct': round(maxdd_pct, 3),
+            'maxdd_dollars': round(maxdd_dollars, 4),
+            'unrealized_pnl': round(unreal, 4), 'mtm': bool(marks),
+            'slots': slots, 'side_cap': side_cap, 'closed': len(closed),
+            'rejected': rejected, 'dollar_metrics': dollar,
+            'equity_curve': equity_curve, 'trades': closed}
 
 
 def main():
@@ -134,6 +278,11 @@ def main():
     ap.add_argument('--min-notional', type=float, default=5.0)
     ap.add_argument('--same-side', type=int, default=None)
     ap.add_argument('--allow-same-pair', action='store_true')
+    ap.add_argument('--max-drawdown-percent', type=float, default=15.0)
+    ap.add_argument('--daily-loss-limit-percent', type=float, default=10.0)
+    ap.add_argument('--no-mtm', action='store_true')
+    ap.add_argument('--bars', type=int, default=None)
+    ap.add_argument('--refresh', action='store_true')
     ap.add_argument('--json', default='/tmp/ve/portfolio.json')
     args = ap.parse_args()
     d = json.load(open(args.trades))
@@ -146,25 +295,37 @@ def main():
             continue
         for t in v['trades']:
             all_tr.append({**t, 'strategy': n})
-    print(f'{len(all_tr)} trades from {names}')
+    candles = {}
+    if not args.no_mtm and all_tr:
+        from strategy_replay import load_cached
+        bars = args.bars or int(d.get('bars') or 3000)
+        pairs = sorted({t['pair'] for t in all_tr})
+        for p in pairs:
+            try:
+                candles[p] = load_cached(p, '1h', bars, refresh=args.refresh)
+            except Exception as e:
+                print(f'{p}: candles unavailable ({type(e).__name__}) - realized-only')
     out = simulate(all_tr, args.start_equity, args.risk_percent, args.max_open,
                    args.leverage, args.max_total_stop_risk_pct,
                    args.max_margin_per_trade_pct, args.min_notional,
-                   args.same_side, not args.allow_same_pair)
+                   args.same_side, not args.allow_same_pair, candles=candles,
+                   max_drawdown_percent=args.max_drawdown_percent,
+                   daily_loss_limit_percent=args.daily_loss_limit_percent)
     out.update({'generated': datetime.now(timezone.utc).isoformat(),
                 'source': args.trades, 'strategies': names,
                 'config': {'risk_pct': args.risk_percent, 'max_open': args.max_open,
                            'leverage': args.leverage,
                            'max_total_stop_risk_pct': args.max_total_stop_risk_pct,
                            'max_margin_per_trade_pct': args.max_margin_per_trade_pct,
-                           'min_notional': args.min_notional}})
+                           'min_notional': args.min_notional,
+                           'max_drawdown_percent': args.max_drawdown_percent,
+                           'daily_loss_limit_percent': args.daily_loss_limit_percent}})
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(out, open(args.json, 'w'), indent=2, default=str)
-    summary = {k: v for k, v in out.items() if k not in ('trades',)}
-    print(json.dumps(summary, indent=2))
+    print(f'{len(all_tr)} trades from {names}')
     print(f"PORTFOLIO {','.join(names)}: final={out['final_equity']:.2f} "
           f"return={out['return_pct']:+.2f}% maxDD={out['max_drawdown_pct']:.2f}% "
-          f"trades={out['closed']} rejected={out['rejected']}")
+          f"trades={out['closed']} mtm={out['mtm']} rejected={out['rejected']}")
     return 0
 
 

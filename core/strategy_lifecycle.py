@@ -21,6 +21,14 @@ logger = logging.getLogger(__name__)
 
 KEY = 'strategy_lifecycle_v1'
 
+# A promotion to real money is not a click: it needs a version-bound evidence
+# pack and every mandatory gate explicitly completed. The gates are about the
+# strategy, not the software release.
+MANDATORY_GATES = ('backtest_positive', 'costs_and_funding', 'doubled_costs',
+                   'walk_forward', 'holdout', 'forward_record', 'risk_limits',
+                   'security')
+OWNER_META_KEY = 'owner_user_id'
+
 RESEARCH = 'RESEARCH'
 VALIDATION = 'VALIDATION'
 PAPER_TEST = 'PAPER_TEST'
@@ -87,21 +95,14 @@ def defaults():
     return out
 
 
-def load(db):
-    """(registry, error). Never raises; falls back to defaults on bad data."""
-    try:
-        raw = db.get_meta(KEY)
-    except Exception as e:
-        logger.warning(f'strategy lifecycle could not be read - defaults used: {e}')
-        return defaults(), f'unreadable: {type(e).__name__}'
+def _parse(raw):
+    """(registry, error) from stored text. Shared by load() and transition()."""
     if not raw:
         return defaults(), None
     try:
         data = json.loads(raw)
         if not isinstance(data, dict):
             raise TypeError('not an object')
-        # A partial registry is completed with conservative defaults rather
-        # than leaving a strategy ungoverned.
         base = defaults()
         for name, row in data.items():
             if not isinstance(name, str) or not isinstance(row, dict):
@@ -120,6 +121,18 @@ def load(db):
     except Exception as e:
         logger.warning(f'strategy lifecycle invalid - defaults used: {e}')
         return defaults(), f'invalid: {type(e).__name__}'
+
+
+def load(db):
+    """(registry, error). Never raises; falls back to defaults on bad data."""
+    try:
+        raw = db.get_meta(KEY)
+    except Exception as e:
+        logger.warning(f'strategy lifecycle could not be read - defaults used: {e}')
+        return defaults(), f'unreadable: {type(e).__name__}'
+    # A partial registry is completed with conservative defaults rather than
+    # leaving a strategy ungoverned.
+    return _parse(raw)
 
 
 def save(db, registry):
@@ -143,12 +156,99 @@ def live_entries_allowed(registry, strategy):
     return state_of(registry, strategy) == APPROVED_FOR_LIVE
 
 
+def _normalise_evidence(evidence):
+    """(dict|None, error). API may send a JSON object or a JSON string."""
+    if evidence is None:
+        return None, 'version-bound validation evidence is required'
+    if isinstance(evidence, str):
+        try:
+            evidence = json.loads(evidence)
+        except Exception:
+            return None, 'evidence must be a JSON object or JSON string'
+    if not isinstance(evidence, dict):
+        return None, 'evidence must be an object'
+    return evidence, None
+
+
+def _check_promotion_evidence(strategy, row, evidence):
+    """(dict|None, error). Version-bound, all mandatory gates complete."""
+    evidence, err = _normalise_evidence(evidence)
+    if err:
+        return None, err
+    if str(evidence.get('strategy') or '') != strategy:
+        return None, 'evidence.strategy must name this strategy'
+    row_version = row.get('version')
+    if not row_version:
+        return None, 'registry has no version to bind evidence to'
+    if str(evidence.get('version') or '') != str(row_version):
+        return None, f"evidence.version must equal registry version {row_version}"
+    gates = evidence.get('gates')
+    if not isinstance(gates, dict):
+        return None, 'evidence.gates must be an object'
+    missing = [g for g in MANDATORY_GATES if gates.get(g) is not True]
+    if missing:
+        return None, 'mandatory gates not completed: ' + ', '.join(missing)
+    return evidence, None
+
+
+def _owner_id(db):
+    try:
+        raw = db.get_meta(OWNER_META_KEY)
+        return int(raw) if raw not in (None, '') else None
+    except Exception:
+        return None
+
+
+def _persist_transition(db, strategy, new_state, actor, reason, evidence):
+    """CAS loop: reload the raw registry, build the transition, write only if
+    nobody else changed it first. Five attempts, then fail closed."""
+    for _attempt in range(5):
+        raw = db.get_meta(KEY)
+        registry, err = _parse(raw)
+        if err:
+            return False, registry, f'registry unavailable ({err})'
+        old = state_of(registry, strategy)
+        if strategy not in registry:
+            registry[strategy] = {**DEFAULTS.get(strategy, {}),
+                                  'state': PAPER_TEST, 'updated_at': None,
+                                  'updated_by': None, 'history': []}
+            old = PAPER_TEST
+        if new_state not in TRANSITIONS.get(old, set()):
+            return False, registry, f'illegal transition {old} -> {new_state}'
+        if new_state == APPROVED_FOR_LIVE:
+            check, err = _check_promotion_evidence(strategy, registry[strategy],
+                                                   evidence)
+            if err:
+                return False, registry, err
+            evidence = check
+        entry = {'at': _now(), 'from': old, 'to': new_state,
+                 'by': actor.get('email') or actor.get('id'),
+                 'reason': reason, 'evidence': evidence}
+        row = registry[strategy]
+        row.update({'state': new_state, 'reason': reason,
+                    'evidence': evidence or row.get('evidence'),
+                    'updated_at': entry['at'],
+                    'updated_by': entry['by']})
+        row['history'] = (list(row.get('history') or []) + [entry])[-20:]
+        new_raw = json.dumps(registry, sort_keys=True)
+        if db.compare_and_set_meta(KEY, raw, new_raw):
+            logger.warning(f"[lifecycle] {strategy} {old} -> {new_state} by "
+                           f"{entry['by']}: {reason}")
+            return True, registry, f'{old} -> {new_state}'
+        # Another writer won. Re-read and retry; never blindly overwrite.
+    return False, registry, 'concurrent update detected; retry the transition'
+
+
 def transition(db, strategy, new_state, actor, reason, evidence=None,
-               confirm=None):
+               confirm=None, owner_id=None):
     """Move one strategy to `new_state`; returns (ok, registry, message).
 
-    Promotion to APPROVED_FOR_LIVE requires actor role admin, a non-empty
-    reason, and confirm == strategy. No other transition can promote.
+    Promotion to APPROVED_FOR_LIVE requires:
+      * admin actor whose id is the platform owner;
+      * a non-empty reason and confirm == strategy name;
+      * version-bound evidence with every mandatory gate true.
+    Writes use compare-and-set, so concurrent transitions cannot overwrite
+    each other. Missing/invalid registry fails closed.
     """
     new_state = str(new_state or '').upper()
     if new_state not in STATES:
@@ -158,31 +258,23 @@ def transition(db, strategy, new_state, actor, reason, evidence=None,
     reason = str(reason or '').strip()
     if not reason:
         return False, None, 'a reason is required'
-    if new_state == APPROVED_FOR_LIVE and str(confirm or '') != strategy:
-        return False, None, 'promotion requires confirm == strategy name'
-    registry, err = load(db)
-    if err:
-        return False, registry, f'registry unavailable ({err})'
-    old = state_of(registry, strategy)
-    if strategy not in registry:
-        registry[strategy] = {**DEFAULTS.get(strategy, {}), 'state': PAPER_TEST,
-                              'updated_at': None, 'updated_by': None,
-                              'history': []}
-        old = PAPER_TEST
-    allowed = TRANSITIONS.get(old, set())
-    if new_state not in allowed:
-        return False, registry, f'illegal transition {old} -> {new_state}'
-    entry = {'at': _now(), 'from': old, 'to': new_state,
-             'by': actor.get('email') or actor.get('id'),
-             'reason': reason, 'evidence': evidence}
-    row = registry[strategy]
-    row.update({'state': new_state, 'reason': reason,
-                'evidence': evidence or row.get('evidence'),
-                'updated_at': entry['at'],
-                'updated_by': entry['by']})
-    row['history'] = (list(row.get('history') or []) + [entry])[-20:]
-    if not save(db, registry):
-        return False, registry, 'registry could not be saved'
-    logger.warning(f"[lifecycle] {strategy} {old} -> {new_state} by "
-                   f"{entry['by']}: {reason}")
-    return True, registry, f'{old} -> {new_state}'
+    if new_state == APPROVED_FOR_LIVE:
+        owner = owner_id if owner_id is not None else _owner_id(db)
+        if owner is None:
+            return False, None, 'owner authorization unavailable'
+        try:
+            if int(actor.get('id')) != int(owner):
+                return False, None, 'explicit owner authorization required'
+        except (TypeError, ValueError):
+            return False, None, 'owner authorization unavailable'
+        if str(confirm or '') != strategy:
+            return False, None, 'promotion requires confirm == strategy name'
+        registry, err = _parse(db.get_meta(KEY))
+        if err:
+            return False, registry, f'registry unavailable ({err})'
+        row = registry.get(strategy) or {}
+        _evidence, err = _check_promotion_evidence(strategy, row, evidence)
+        if err:
+            return False, registry, err
+        evidence = _evidence
+    return _persist_transition(db, strategy, new_state, actor, reason, evidence)

@@ -218,6 +218,7 @@ def bootstrap_admin():
             logger.error(f"Admin bootstrap failed: {res['error']}")
             return
         uid = res['user_id']
+        db_instance.set_meta('owner_user_id', str(uid))
         db_instance.grant_subscription(uid, 'yearly', 3650, 0.0, 'Platform owner')
         db_instance.update_user_settings(uid, bot_enabled=True, api_verified=True)
         # Existing trades belong to the owner
@@ -3041,10 +3042,13 @@ def api_strategy_lifecycle_transition():
     """Admin-only lifecycle transition. Promotion needs confirm == name."""
     data = request.get_json(silent=True) or {}
     user = current_user(_db()) or {}
+    from dashboard.accounts import super_admin_id
+    owner_id = super_admin_id(_db())
     ok, registry, msg = lifecycle.transition(
         _db(), str(data.get('strategy') or ''),
         data.get('state'), user, data.get('reason'),
-        evidence=data.get('evidence'), confirm=data.get('confirm'))
+        evidence=data.get('evidence'), confirm=data.get('confirm'),
+        owner_id=owner_id)
     return jsonify({'ok': ok, 'message': msg, 'registry': registry,
                     'states': sorted(lifecycle.STATES)}), (200 if ok else 400)
 
@@ -3076,12 +3080,26 @@ def api_runtime_status():
         mf = json.loads(raw_mf) if raw_mf else None
     except (TypeError, ValueError):
         mf = None
+    entry_risk = {}
+    try:
+        raw_risk = db.get_meta(f'entry_risk:{uid}') if uid else None
+        entry_risk = json.loads(raw_risk) if raw_risk else {}
+    except (TypeError, ValueError):
+        entry_risk = {}
+    try:
+        entry_risk['kill_switch'] = db.get_bot_state() == 'paused'
+    except Exception:
+        entry_risk['kill_switch'] = True
+    if not entry_risk and not (st or {}).get('paper_mode'):
+        entry_risk['error'] = 'engine has not published risk-entry state'
     out = runtime_status.describe(st or {}, reg, heartbeat=hb,
                                   open_count=len(open_rows or []),
                                   pending_count=len(pending or []),
-                                  connected=connected, market_filter=mf)
+                                  connected=connected, market_filter=mf,
+                                  risk=entry_risk)
     out['lifecycle_error'] = lc_err
     out['market_filter'] = mf
+    out['entry_risk'] = entry_risk
     out['strategy'] = (st or {}).get('strategy_mode')
     out['paper_mode'] = bool((st or {}).get('paper_mode'))
     out['heartbeat'] = hb.isoformat() if hb else None

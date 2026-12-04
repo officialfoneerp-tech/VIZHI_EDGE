@@ -13,11 +13,18 @@ The registry stores `state`, `version`, `evidence`, `reason`, `updated_at`,
 - Unreadable/invalid registry → built-in conservative defaults.
 - Strategy missing from registry → `PAPER_TEST`, never live.
 - **Only `APPROVED_FOR_LIVE` allows new real-money entries.**
-- Promotion requires an admin actor, a non-empty reason, and
-  `confirm == strategy name`.
+- Promotion requires **the platform owner** (not any admin), a non-empty
+  reason, `confirm == strategy name`, and **version-bound evidence** whose
+  `strategy` and `version` match the registry row and whose gates contain all
+  of: `backtest_positive`, `costs_and_funding`, `doubled_costs`,
+  `walk_forward`, `holdout`, `forward_record`, `risk_limits`, `security` — each
+  exactly `true`.
 - Illegal transitions are refused.
+- Registry writes use compare-and-set on the raw JSON; a concurrent writer
+  gets a retry, never a blind overwrite.
 - Blocking entries never closes or strands an existing position: management
-  runs before the entry gate and is unaffected.
+  runs before the entry gate and is unaffected. A resting entry is cancelled
+  and confirmed gone; a fill that landed first is promoted and protected.
 
 ## 3. Current registry
 | Strategy | State | Why |
@@ -39,9 +46,12 @@ The registry stores `state`, `version`, `evidence`, `reason`, `updated_at`,
 
 ## 5. Tests
 - `tests/test_strategy_lifecycle.py` — persistence, illegal transitions,
-  admin/reason/confirm requirements, invalid JSON fallback, unknown strategy,
-  API permission and engine gate source.
-- **8 passed.**
+  admin/reason/confirm requirements, owner-only authorization, version-bound
+  evidence, all mandatory gates, evidence-as-JSON, CAS concurrency, invalid JSON
+  fallback, unknown strategy, API permission and engine gate source.
+- `tests/test_strategy_suspension.py` — pending cancel, cancel failure keeps
+  PENDING, open position still bracketed, no new entries while suspended.
+- **11 lifecycle + 4 suspension passed.**
 
 ## 6. Limitation
 There is no dashboard form for transitions yet; the admin API is the control

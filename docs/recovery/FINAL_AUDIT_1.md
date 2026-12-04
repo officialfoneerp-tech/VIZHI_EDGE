@@ -44,7 +44,7 @@ work only).
 
 ## Addendum — second pass, 2026-12-04 (release-candidate re-audit)
 Re-ran the full suite after the lifecycle/runtime/portfolio work:
-**1112 passed / 0 skipped / 0 failed / 31 subtests** with
+**1127 passed / 0 skipped / 0 failed / 31 subtests** with
 `STAGING_DATABASE_URL`. Code review of the new surfaces found and fixed:
 - `main.py` heartbeat block read `uid` outside the per-account loop → moved
   inside; regression covered by the engine-loop tests.
