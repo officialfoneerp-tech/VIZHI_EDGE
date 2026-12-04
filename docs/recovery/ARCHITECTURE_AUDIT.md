@@ -104,7 +104,7 @@ suite and browser rendering.
 
 | # | Layer | Verdict | Evidence |
 |---|---|---|---|
-| 1 | UI & UX | PARTIAL | 28 rendered pages, desktop/mobile, no overflow; content loads async; no manual visual pass possible (vision API 403) — DOM checks only. |
+| 1 | UI & UX | PARTIAL | 26 rendered pages, desktop/mobile, no overflow; content loads async; no manual visual pass possible (vision API 403) — DOM checks only. |
 | 2 | Backend & API | PASS | 1043 tests pass; route scoping and status APIs covered. |
 | 3 | Database & financial integrity | PASS | One-transaction closes, REAL_ONLY, measured R, SQLite/MySQL datetime fix, restore tests. |
 | 4 | Auth & account isolation | PASS | Role/subscription decorators, session versioning, cross-user tests. |
