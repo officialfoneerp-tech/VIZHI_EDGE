@@ -135,3 +135,52 @@ def apply_order_rules(amount, price, rules):
         'cost': {'min': rules.get('min_cost')}}, rules.get('contract_size', 1.0))
     reasons.extend(why)
     return amount, not reasons, reasons
+
+
+def stop_vs_liquidation(entry, stop, side, leverage, mmr=0.005, buffer=0.2):
+    """``(ok, reason)``: does the stop fire before the liquidation price?
+
+    Isolated one-way estimate: ``entry - liq = entry * (1/L - mmr)`` for a LONG
+    (mirrored for a SHORT). The stop must sit inside a buffer of that distance
+    (``buffer`` 0.2 means "no further than 80 % of the way to liquidation").
+
+    Skipped - and therefore ``ok`` - when leverage is 1x or less (the estimate
+    degenerates) or the buffer is turned off with 0, exactly as the live path
+    has always behaved. Anything unusable (non-finite, non-positive distance)
+    fails closed: a stop that cannot be PROVEN to fire first is not placed.
+
+    This is the single implementation used by both the live and paper entry
+    paths; two copies of this arithmetic is how a paper book ends up taking a
+    trade the live account would refuse.
+    """
+    try:
+        entry = float(entry)
+        stop = float(stop)
+        lev = float(leverage)
+        buf = float(buffer)
+        mmr = float(mmr if mmr is not None else 0.005)
+    except (TypeError, ValueError):
+        return False, 'unusable liquidation inputs'
+    import math
+    if not all(math.isfinite(x) for x in (entry, stop, lev, buf, mmr)):
+        return False, 'unusable liquidation inputs'
+    if lev <= 1.0 or buf <= 0:
+        return True, None
+    side = str(side).upper()
+    liq_dist = entry * (1.0 / lev - mmr)
+    if side == 'LONG':
+        stop_dist = entry - stop
+    elif side == 'SHORT':
+        stop_dist = stop - entry
+    else:
+        return False, f'unknown side {side!r}'
+    # liq_dist <= 0 puts liquidation at or past the entry, so every stop is
+    # inside the buffer and the entry must be held.
+    if liq_dist <= 0:
+        return False, 'liquidation at or past entry'
+    if stop_dist <= 0:
+        return False, 'stop on the wrong side of entry'
+    if stop_dist > (1.0 - buf) * liq_dist:
+        return False, (f'stop {stop_dist:.6g} > {1.0 - buf:.0%} of liquidation '
+                       f'distance {liq_dist:.6g} at {lev:g}x')
+    return True, None

@@ -133,3 +133,5 @@ Severity: Critical · High · Medium · Low · Info
 | T124 | Sync recovery reports + GLM review handoff | High | DONE | WORK_PROGRESS, TRIAL_LEDGER, VALIDATION_MATRIX, ROOT_CAUSE, RISK_PROFILES, MIN_ORDER, SD_REJECTION, HOLDOUT §6, hashes |
 | T125 | Reconcile both sessions' uncommitted V3.1 work | Critical | DONE | invariants verified by inspection; full suite 1226 passed / 0 skipped |
 | T126 | `--warmup` silently ignored in walk-forward | High | DONE | `warm = int(args.warmup)`; dead index bounds removed |
+| T127 | Paper path ignored `LIQ_TOO_CLOSE` (live enforced it) | Critical | DONE | shared `stop_vs_liquidation()` used by `run_live` + `run_paper`; 6 tests |
+| T128 | Empirical no-lookahead proof for real engines + carry | High | DONE | `test_engine_no_lookahead.py`: future-bar poisoning, 4 passed |

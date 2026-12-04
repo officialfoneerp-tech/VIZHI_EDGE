@@ -43,3 +43,29 @@ def test_contract_size_is_part_of_notional():
 
 def test_required_margin_is_notional_over_leverage():
     assert required_margin(30, 10) == 3
+
+
+def test_stop_vs_liquidation_matches_live_behaviour():
+    from core.order_constraints import stop_vs_liquidation
+
+    # 10x, 0.5 % maintenance: liq distance is ~9.5 %, buffer 20 % -> 7.6 %.
+    ok, why = stop_vs_liquidation(100.0, 90.0, 'LONG', 10.0)
+    assert not ok and 'liquidation distance' in why
+    ok, why = stop_vs_liquidation(100.0, 95.0, 'LONG', 10.0)
+    assert ok and why is None
+    # Below 2x the estimate degenerates and the rule is skipped, as live does.
+    assert stop_vs_liquidation(100.0, 99.0, 'LONG', 1.0) == (True, None)
+    # A configured-off buffer disables it.
+    assert stop_vs_liquidation(100.0, 99.0, 'LONG', 10.0, buffer=0) == (True, None)
+
+
+def test_stop_vs_liquidation_mirrors_for_shorts_and_fails_closed():
+    from core.order_constraints import stop_vs_liquidation
+
+    assert stop_vs_liquidation(100.0, 105.0, 'SHORT', 10.0)[0] is True
+    # A SHORT stop below entry is on the wrong side: never place it.
+    assert stop_vs_liquidation(100.0, 91.0, 'SHORT', 10.0)[0] is False
+    assert stop_vs_liquidation(100.0, 90.0, 'SIDEWAYS', 10.0)[0] is False
+    assert stop_vs_liquidation(float('nan'), 90.0, 'LONG', 10.0)[0] is False
+    # Leverage high enough to eat the maintenance margin -> everything is too close.
+    assert stop_vs_liquidation(100.0, 99.9, 'LONG', 300.0)[0] is False

@@ -135,7 +135,9 @@ def main():
         max_margin_usage_percent=float(risk_cfg.get('max_margin_utilization_pct', 80.0)),
         max_margin_per_trade_pct=float(risk_cfg.get('max_margin_per_trade_pct', 30.0)),
         honest_fills=bool(paper_cfg.get('honest_fills', True)),
-        fill_through_atr=float(paper_cfg.get('fill_through_atr', 0.05)))
+        fill_through_atr=float(paper_cfg.get('fill_through_atr', 0.05)),
+        liq_stop_buffer=float(risk_cfg.get('liq_stop_buffer', 0.2)),
+        maintenance_margin_rate=float(risk_cfg.get('maintenance_margin_rate', 0.005)))
     # Independent, versioned profiles. Same market data, separate paper books
     # and separate strategy scopes: attribution cannot leak between them.
     profiles = [

@@ -45,7 +45,7 @@ import math
 import pandas as pd
 from datetime import datetime, timezone
 
-from core.order_constraints import apply_order_rules
+from core.order_constraints import apply_order_rules, stop_vs_liquidation
 
 logger = logging.getLogger(__name__)
 
@@ -2266,15 +2266,12 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 mmr = maintenance_margin_rate if (
                     isinstance(maintenance_margin_rate, (int, float))
                     and math.isfinite(maintenance_margin_rate) and maintenance_margin_rate >= 0) else 0.005
-                liq_dist = sig['entry_price'] * (1.0 / liq_lev - mmr)
-                stop_dist = (sig['entry_price'] - sig['stop_loss']) if sig['side'] == 'LONG' \
-                    else (sig['stop_loss'] - sig['entry_price'])
-                # liq_dist <= 0 means the estimate puts liquidation at or past
-                # the entry (leverage so high it eats the maintenance margin):
-                # every stop is too close, so the entry is held.
-                if liq_dist <= 0 or stop_dist > (1.0 - liq_stop_buffer) * liq_dist:
+                ok_liq, liq_why = stop_vs_liquidation(
+                    sig['entry_price'], sig['stop_loss'], sig['side'], liq_lev,
+                    mmr=mmr, buffer=liq_stop_buffer)
+                if not ok_liq:
                         _create_shadow(pair, sig, 'LIQ_TOO_CLOSE')
-                        errors.append(f'{pair}: stop within the liquidation buffer - not placed')
+                        errors.append(f'{pair}: stop within the liquidation buffer - not placed ({liq_why})')
                         try:
                             if sig_evt:
                                 db.update_signal_event(sig_evt['id'], 'REJECTED',
@@ -2625,7 +2622,8 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
               timeframe_s=3600, closed=None, min_notional=5.0, max_margin_usage_percent=10.0, strategy_name='supply_demand',
               risk_percent=None, margin_leverage=None, honest_fills=True, fill_through_atr=0.05,
               max_margin_per_trade_pct=None, max_total_stop_risk_pct=None,
-              max_same_side_positions=None, market_rules=None):
+              max_same_side_positions=None, market_rules=None,
+              liq_stop_buffer=0.2, maintenance_margin_rate=0.005):
     """Open new supply/demand paper positions.
 
     Exits are NOT run here. `manage_paper` is called by the engine before its
@@ -2989,6 +2987,26 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                     except Exception:
                         pass
                     continue
+
+        # Liquidation distance (2026-12-04): live refuses a stop that sits
+        # inside the liquidation buffer. Paper did not, so with 10x and a wide
+        # stop it could open a position the live account would have refused -
+        # the exact class of paper-vs-live divergence this book exists to avoid.
+        # Same helper, same defaults; skipped below 2x exactly as live is.
+        if margin_leverage and liq_stop_buffer and liq_stop_buffer > 0:
+            ok_liq, liq_why = stop_vs_liquidation(
+                sig['entry_price'], sig['stop_loss'], sig['side'],
+                margin_leverage, mmr=maintenance_margin_rate,
+                buffer=liq_stop_buffer)
+            if not ok_liq:
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason='LIQ_TOO_CLOSE')
+                except Exception:
+                    pass
+                logger.info(f"[user {user_id}][SD PAPER] {pair} not taken: {liq_why}")
+                continue
 
         if sig.get('_paper_rest'):
             # U1: the level was not traded through on this bar, so the order

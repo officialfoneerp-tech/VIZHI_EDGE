@@ -135,3 +135,34 @@ def test_apply_order_rules_floors_without_dust(amount, step, expected):
                                    {'amount_step': step, 'min_amount': 0.0,
                                     'min_cost': 0.0, 'contract_size': 1.0})
     assert ok and got == pytest.approx(expected)
+
+
+def test_paper_refuses_a_stop_inside_the_liquidation_buffer():
+    """Live refuses this trade; paper must too (10x, 12 % stop)."""
+    db = paper_db()
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=88.0)), 1, db,
+                     _market(), 1000.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0,
+                     margin_leverage=10.0, max_margin_usage_percent=90.0)
+    assert db._paper_rows == []
+
+
+def test_paper_allows_a_stop_well_inside_the_buffer_at_ten_x():
+    db = paper_db()
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=95.0)), 1, db,
+                     _market(), 1000.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0,
+                     margin_leverage=10.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 1
+
+
+def test_paper_liquidation_check_is_skipped_without_leverage():
+    """No leverage figure -> the old behaviour, so nothing silently changes."""
+    db = paper_db()
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=88.0)), 1, db,
+                     _market(), 1000.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0)
+    assert len(db._paper_rows) == 1

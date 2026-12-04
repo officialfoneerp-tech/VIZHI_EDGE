@@ -482,3 +482,30 @@ rather than against the earlier reports.
   real MariaDB 10.11 staging URL (throwaway credential created and dropped;
   the existing staging grant untouched).
 - No production change, no merge, no deployment, no real-money order.
+
+## Overnight defect: paper path ignored the liquidation buffer
+
+Date: 2026-12-05 · found by inspecting the live path against the paper path
+
+- **Defect.** `run_live` refuses an entry whose stop sits inside
+  `risk.liq_stop_buffer` of the estimated liquidation distance
+  (`LIQ_TOO_CLOSE`). `run_paper` had **no such check**, so at the 10x the
+  paper books actually run, a wide stop could open a paper position the live
+  account would have refused — precisely the paper-vs-live divergence the
+  book exists to measure.
+- **Fix.** The arithmetic was extracted into one tested helper,
+  `core/order_constraints.stop_vs_liquidation()` (isolated one-way estimate,
+  `entry*(1/L - mmr)`, buffer 0.2 = "no further than 80 % of the way to liq",
+  skipped at <=1x or buffer 0, fails closed on unusable input). `run_live` now
+  calls it instead of the inline copy, and `run_paper` calls the same helper
+  when `margin_leverage` is supplied. `tools/paper_forward.py` passes
+  `liq_stop_buffer`/`maintenance_margin_rate` from the live config, so the two
+  can never disagree about the rule.
+- **Tests:** 6 new (helper formula, short mirroring, fail-closed cases, paper
+  refuses/applies/skips-when-no-leverage). Live regression unchanged.
+- Also added `tests/test_engine_no_lookahead.py`: both real engines and the
+  funding-carry lab are re-run with every bar after a cutoff violently
+  changed, and every trade closed before that cutoff must be bit-identical.
+  4 tests, all pass, plus the htf "never includes the forming bar" check.
+- **Full suite: 1233 passed / 2 skipped (MariaDB staging, URL unset) /
+  0 failed / 31 subtests.**
