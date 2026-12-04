@@ -43,3 +43,4 @@ Severity: Critical · High · Medium · Low · Info
 | T35 | Real concurrency/load test | High | DONE | 250 accounts × 20 pairs, 0 errors; `LOAD_TEST_REPORT.md` |
 | T36 | Adaptive paper forward book | High | DONE (short run) | S&D V1 + Adaptive runner; ~3 adaptive cycles, 0 trades |
 | T37 | Re-run final suite after load-test work | High | DONE | 1080 passed / 0 skipped / 0 failed |
+| T38 | Fresh OSV dependency re-audit | High | DONE | 14 pinned packages, 0 advisories (`osv_result.json`) |
