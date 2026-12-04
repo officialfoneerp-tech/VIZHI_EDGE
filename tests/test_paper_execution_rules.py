@@ -68,19 +68,24 @@ def test_under_minimum_amount_is_refused_not_bumped():
     assert db._paper_rows == []
 
 
-def test_minimum_cost_uses_contract_size():
-    """One contract = 0.01 units here, so 10 units is $10 not $1000."""
+def test_minimum_cost_uses_base_notional():
+    """min_cost is the venue's minimum order value in quote currency.
+
+    The paper book sizes in BASE units and converts to the venue's CONTRACTS
+    at the validator boundary (and back), so the floor is checked against the
+    order's true base notional - 10 units at $100 is $1000 of exposure, not
+    the $10 the old contract-units arithmetic read off it."""
     db = paper_db()
     _open_once(db, {'UB/USDT': {'amount_step': 0.0, 'min_amount': 0.0,
-                                'min_cost': 50.0, 'contract_size': 0.01,
+                                'min_cost': 5000.0, 'contract_size': 0.01,
                                 'active': True}})
-    assert db._paper_rows == []          # $10 notional < $50 minimum
+    assert db._paper_rows == []          # $1000 notional < $5000 minimum
 
     db2 = paper_db()
     _open_once(db2, {'UB/USDT': {'amount_step': 0.0, 'min_amount': 0.0,
-                                 'min_cost': 5.0, 'contract_size': 0.01,
+                                 'min_cost': 500.0, 'contract_size': 0.01,
                                  'active': True}})
-    assert len(db2._paper_rows) == 1     # $10 notional >= $5 minimum
+    assert len(db2._paper_rows) == 1     # $1000 notional >= $500 minimum
 
 
 def test_unknown_market_refuses_the_entry():

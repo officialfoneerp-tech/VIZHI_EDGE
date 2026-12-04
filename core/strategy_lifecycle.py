@@ -33,10 +33,16 @@ OWNER_META_KEY = 'owner_user_id'
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARTIFACT_ROOT = REPO_ROOT
 SOURCE_FILES = {
-    'supply_demand': ('core/supply_demand.py',),
-    'supply_demand_v2': ('core/supply_demand_v2.py',),
-    'adaptive': ('core/adaptive_strategy.py', 'core/supply_demand.py'),
-    'gold_oil': ('core/gold_oil.py', 'core/supply_demand.py'),
+    # core/order_constraints.py is the SHARED risk implementation (order
+    # rules, liquidation-stop check, concurrent stop-risk cap) that every
+    # entry path calls: an approval fingerprint that skipped it would stay
+    # valid after a change to the very code the approval vouches for.
+    'supply_demand': ('core/supply_demand.py', 'core/order_constraints.py'),
+    'supply_demand_v2': ('core/supply_demand_v2.py', 'core/order_constraints.py'),
+    'adaptive': ('core/adaptive_strategy.py', 'core/supply_demand.py',
+                 'core/order_constraints.py'),
+    'gold_oil': ('core/gold_oil.py', 'core/supply_demand.py',
+                 'core/order_constraints.py'),
 }
 
 RESEARCH = 'RESEARCH'

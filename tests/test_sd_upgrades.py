@@ -294,12 +294,13 @@ class PaperDB:
     def get_pending_trades(self, user_id=None, strategy=None):
         return [r for r in self.rows.values() if r.status == 'PENDING']
 
-    def promote_pending(self, tid, entry_price, amount):
+    def promote_pending(self, tid, entry_price, amount, entry_time=None):
         r = self.rows[tid]
         if r.status != 'PENDING':
             return None
         r.status, r.entry_price, r.amount = 'OPEN', float(entry_price), float(amount)
-        r.entry_time = datetime.now(timezone.utc).replace(tzinfo=None)
+        r.entry_time = (entry_time if entry_time is not None
+                        else datetime.now(timezone.utc).replace(tzinfo=None))
         return {'id': r.id, 'pair': r.pair, 'side': r.side, 'amount': r.amount,
                 'entry_price': r.entry_price, 'stop_loss': r.stop_loss,
                 'take_profit': r.take_profit, 'zone_key': r.zone_key}

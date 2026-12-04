@@ -263,16 +263,17 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             used_margin += abs(p['size'] * mark) / leverage
         return realized + unreal, unreal, used_margin
 
-    def observe(now):
+    def observe(now, roll=True):
         nonlocal peak, maxdd_dollars, maxdd_pct, last_day, day_start_equity
         nonlocal day_low_equity, day_loss_held
         eq, unreal, _used = mark_state(now)
-        day = now.date()
-        if last_day != day:
-            last_day = day
-            day_start_equity = eq
-            day_low_equity = eq
-            day_loss_held = False
+        if roll:
+            day = now.date()
+            if last_day != day:
+                last_day = day
+                day_start_equity = eq
+                day_low_equity = eq
+                day_loss_held = False
         day_low_equity = min(day_low_equity, eq)
         if daily_loss_limit_percent:
             day_limit = abs(day_start_equity) * float(daily_loss_limit_percent) / 100.0
@@ -296,6 +297,17 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
         return eq, unreal, dd_pct, day_start_equity, day_loss_held
 
     for now in timeline:
+        # Roll the day BEFORE this timestamp's settlements: the first
+        # settlement of a UTC day belongs to THAT day's loss. Rolling after
+        # the settle folded the midnight loss into the new day's starting
+        # equity and the daily-loss brake never saw it.
+        day = now.date()
+        if last_day != day:
+            last_day = day
+            pre_eq, _pre_unreal, _pre_used = mark_state(now)
+            day_start_equity = pre_eq
+            day_low_equity = pre_eq
+            day_loss_held = False
         # All exits at this timestamp settle together, before one equity read.
         due = [p for p in open_pos if _ts(p.get('exit_available_dt', p['exit_dt'])) <= now]
         for p in due:
@@ -304,7 +316,7 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             closed.append({**p, 'pnl': pnl, 'equity_after': realized})
             open_pos.remove(p)
 
-        eq, unreal, dd_pct, day_start, day_held = observe(now)
+        eq, unreal, dd_pct, day_start, day_held = observe(now, roll=False)
 
         # New entries due at this timestamp, after the mark and the guard.
         while pending_entries and _ts(pending_entries[0]['entry_dt']) <= now:

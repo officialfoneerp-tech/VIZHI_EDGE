@@ -610,6 +610,11 @@ class RuntimeRegistry:
             # as before, so everything already open is still managed.
             for rt in self._runtimes.values():
                 rt.pro = False
+                # Hold entries too: the entitlement read is what says this
+                # account may trade at all. Keeping can_enter True on an
+                # unreadable roster let a lapsed or blocked account keep
+                # opening positions for as long as the outage lasted.
+                rt.can_enter = False
             return list(self._runtimes.values())
 
         wanted = {u['id']: u for u in users if self._needs_runtime(u, with_open)}

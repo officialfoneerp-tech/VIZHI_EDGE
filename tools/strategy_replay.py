@@ -330,7 +330,12 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
         # Sizing is not modelled in R; the risk distance is the denominator.
         open_pos = {'pair': 'PAIR', 'side': sig['side'], 'entry': entry,
                     'stop': stop0, 'stop0': stop0, 'tp': float(sig['take_profit']),
-                    'risk0': risk0, 'entry_i': i, 'entry_dt': bar['timestamp'],
+                    'risk0': risk0, 'entry_i': i,
+                    # The entry fills on THIS bar's close, which is only
+                    # observable when the bar closes - label it then, or
+                    # every downstream window (funding, attribution)
+                    # silently starts an hour early.
+                    'entry_dt': bar['timestamp'] + pd.Timedelta(seconds=tf_s),
                     'best': None,
                     'regime': regimes[i],
                     'be_moved': False, 'be_pending': False}

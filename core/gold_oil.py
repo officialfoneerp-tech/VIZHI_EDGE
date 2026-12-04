@@ -82,19 +82,23 @@ class GoldOil:
             raw = exchange.fetch_ohlcv(pair, self.timeframe, limit=self.history_bars)
         except Exception as e:
             logger.warning(f"[{pair}] gold/oil candles unavailable: {type(e).__name__}: {e}")
-            return hit[1] if hit else None
+            # A cache hit that needed a refresh is EXPIRED: serving it turns
+            # "data unavailable" into "data is minutes old", and a breakout
+            # judged on stale bars is judged on a market that no longer
+            # exists. Only a still-fresh hit may be served.
+            return hit[1] if hit and now - hit[0] < self.cache_seconds else None
         # The engine's handlers answer with a DataFrame (timestamps as naive
         # UTC datetimes); a raw ccxt client answers with a list of rows.
         if isinstance(raw, pd.DataFrame):
             if raw.empty:
-                return hit[1] if hit else None
+                return hit[1] if hit and now - hit[0] < self.cache_seconds else None
             df = raw[['timestamp', 'open', 'high', 'low', 'close', 'volume']].copy().reset_index(drop=True)
             ts = df['timestamp']
             df['timestamp'] = (pd.to_datetime(ts, unit='ms', utc=True) if pd.api.types.is_numeric_dtype(ts)
                                else pd.to_datetime(ts, utc=True))
         else:
             if not raw:
-                return hit[1] if hit else None
+                return hit[1] if hit and now - hit[0] < self.cache_seconds else None
             df = pd.DataFrame(raw, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
             df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms', utc=True)
         for col in ('open', 'high', 'low', 'close', 'volume'):
@@ -369,16 +373,32 @@ def manage_paper(engine, user_id, db, exchange, notifier=None, strategy_name=STR
             if et is not None and bar_close <= pd.Timestamp(et):
                 continue                        # the entry bar itself is never judged
             hi, lo = float(df['high'].iloc[j]), float(df['low'].iloc[j])
+            op = float(df['open'].iloc[j])
+            stop = float(t.stop_loss) if t.stop_loss else None
+            tp = float(t.take_profit) if t.take_profit else None
+            # Events known at the OPEN print come first: a stop gapped
+            # through fills at the open, never at a better stop price, and a
+            # target gapped through fills at the open before any later
+            # intrabar move can reach the stop. Then intrabar levels, stop
+            # before target (the ambiguous-bar rule).
             if t.side == 'LONG':
-                if t.stop_loss and lo <= float(t.stop_loss):
-                    exit_p, reason = float(t.stop_loss), 'Stop Loss'
-                elif t.take_profit and hi >= float(t.take_profit):
-                    exit_p, reason = float(t.take_profit), 'Take Profit'
+                if stop and op <= stop:
+                    exit_p, reason = op, 'Stop Loss'
+                elif tp and op >= tp:
+                    exit_p, reason = op, 'Take Profit'
+                elif stop and lo <= stop:
+                    exit_p, reason = stop, 'Stop Loss'
+                elif tp and hi >= tp:
+                    exit_p, reason = tp, 'Take Profit'
             else:
-                if t.stop_loss and hi >= float(t.stop_loss):
-                    exit_p, reason = float(t.stop_loss), 'Stop Loss'
-                elif t.take_profit and lo <= float(t.take_profit):
-                    exit_p, reason = float(t.take_profit), 'Take Profit'
+                if stop and op >= stop:
+                    exit_p, reason = op, 'Stop Loss'
+                elif tp and op <= tp:
+                    exit_p, reason = op, 'Take Profit'
+                elif stop and hi >= stop:
+                    exit_p, reason = stop, 'Stop Loss'
+                elif tp and lo <= tp:
+                    exit_p, reason = tp, 'Take Profit'
             if exit_p is not None:
                 break
         if exit_p is None:

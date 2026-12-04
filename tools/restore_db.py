@@ -103,6 +103,15 @@ def restore(path, database_url, yes=False, run=subprocess.run):
                 err = err.decode(errors='replace')
             raise RuntimeError(f'mysql exited {p.returncode}: {str(err)[:400]}')
         after = _count(cnf, database, run=run)
+        if after is None:
+            # An import whose row count cannot be VERIFIED is not a verified
+            # restore: the mysql client exits 0 on a truncated or failed
+            # script just as it does on a complete one. Reporting success on
+            # an unverifiable import is how a half-restored book gets called
+            # whole. Fail loudly; the dump is still on disk.
+            raise RuntimeError(
+                f'restore could not verify the post-import row count of '
+                f'{target} - treat the database as unverified')
         log.info(f'restore complete: trades rows now {after}')
         return {'target': target, 'before': before, 'after': after}
     finally:

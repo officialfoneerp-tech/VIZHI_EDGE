@@ -130,7 +130,11 @@ class Trade(Base):
 class BotState(Base):
     __tablename__ = 'bot_state'
     key = Column(String(64), primary_key=True)
-    value = Column(String(255), nullable=False)
+    # TEXT, not VARCHAR(255): the lifecycle registry and the full risk
+    # snapshot are JSON documents. SQLite never enforced the length, so the
+    # same writes MariaDB rejected had been "passing" on the dev database -
+    # a divergence that only surfaced on the real engine.
+    value = Column(Text, nullable=False)
 
 
 class Coupon(Base):

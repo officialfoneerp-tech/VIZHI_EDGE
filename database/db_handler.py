@@ -121,6 +121,23 @@ class DBHandler:
         }
 
         inspector = inspect(self.engine)
+        # bot_state.value outgrew VARCHAR(255): the lifecycle registry and
+        # the full risk-status snapshot are JSON documents that SQLite
+        # silently stored in a VARCHAR(255) while MariaDB rejected them
+        # outright ("Data too long"). Widen it on engines that enforce the
+        # length; SQLite's VARCHAR is unenforced and needs no change.
+        if not is_sqlite and 'bot_state' in inspector.get_table_names():
+            vcol = next((c for c in inspector.get_columns('bot_state')
+                         if c['name'] == 'value'), None)
+            if vcol is not None and 'TEXT' not in str(vcol['type']).upper():
+                try:
+                    with self.engine.connect() as conn:
+                        conn.execute(text(
+                            'ALTER TABLE bot_state MODIFY `value` TEXT NOT NULL'))
+                        conn.commit()
+                    logger.info('DB migrated: bot_state.value widened to TEXT')
+                except Exception as e:
+                    logger.error(f'DB migration failed for bot_state.value: {e}')
         for table, cols in migrations.items():
             if table not in inspector.get_table_names():
                 continue
@@ -1243,7 +1260,8 @@ class DBHandler:
         finally:
             self.Session.remove()
 
-    def promote_pending(self, trade_id: int, entry_price: float, amount: float):
+    def promote_pending(self, trade_id: int, entry_price: float, amount: float,
+                        entry_time=None):
         """A resting order filled: the row becomes a real open position.
 
         Entry price and size come from the FILL, not from what was intended —
@@ -1258,7 +1276,11 @@ class DBHandler:
             t.entry_price = float(entry_price)
             t.amount = float(amount)
             t.status = 'OPEN'
-            t.entry_time = datetime.now(timezone.utc)
+            # The EFFECTIVE fill time, not the discovery time: a paper entry
+            # recovered after an outage filled on a historical candle, and
+            # stamping "now" made every candle up to the restart invisible to
+            # the stop/target scan. Live callers keep discovery time.
+            t.entry_time = entry_time if entry_time is not None else datetime.now(timezone.utc)
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
                     'amount': t.amount, 'entry_price': t.entry_price,

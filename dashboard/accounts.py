@@ -643,8 +643,25 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
         db.log_action(actor_id, 'payment_rejected', detail, ip)
         return {'ok': True, 'error': None, 'user_id': uid}
     if not grant_paid(db, uid, f'Payment #{payment_id} confirmed'):
-        return {'ok': False, 'error': 'Payment marked confirmed, but the plan could not be '
-                                      'started. Grant it manually.', 'user_id': uid}
+        # Provisioning failed AFTER the confirmation committed. Leave the row
+        # pending again so a legitimate retry - once the grant service
+        # recovers - can complete it; refusing the retry left a customer who
+        # paid with no entitlement and no way to fix it but manual repair.
+        try:
+            session = db.get_session()
+            try:
+                r = session.query(Subscription).filter_by(id=payment_id).first()
+                if r is not None and r.status == 'confirmed':
+                    r.status = 'pending'
+                    session.commit()
+            finally:
+                db.Session.remove()
+        except Exception as e:
+            logger.error(f'decide_payment: could not restore pending state '
+                         f'for payment {payment_id}: {e}')
+        return {'ok': False, 'error': 'Payment not confirmed - the plan grant failed. '
+                                      'The payment is pending again and the confirmation '
+                                      'can be retried.', 'user_id': uid}
     db.log_action(actor_id, 'payment_confirmed', detail, ip)
     return {'ok': True, 'error': None, 'user_id': uid}
 

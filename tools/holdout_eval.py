@@ -43,8 +43,18 @@ def main():
             starts = [pd.Timestamp(t['entry_dt']) for t in tr]
             start = min(starts).tz_convert(timezone.utc) if min(starts).tzinfo else min(starts).tz_localize('UTC')
         end = start + pd.Timedelta(hours=args.holdout_hours)
-        hold = [t for t in tr if pd.Timestamp(t['entry_dt']).tz_localize(None) < end.tz_localize(None)]
-        post = [t for t in tr if t not in hold]
+
+        def _naive(ts):
+            ts = pd.Timestamp(ts)
+            return ts.tz_localize(None) if ts.tzinfo is not None else ts
+        start_n, end_n = _naive(start), _naive(end)
+        # Both ends bound the holdout: a start-only filter pulled trades
+        # from BEFORE the window into the holdout slice, so the "frozen
+        # strategy" evidence included data the freeze had not seen.
+        hold, post = [], []
+        for t in tr:
+            e = _naive(t['entry_dt'])
+            (hold if start_n <= e < end_n else post).append(t)
         per[name] = {'window': f'{start.date()} -> {end.date()}',
                      'holdout': metrics(hold), 'after': metrics(post)}
         m = per[name]['holdout']; a = per[name]['after']

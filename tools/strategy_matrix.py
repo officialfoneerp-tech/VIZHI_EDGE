@@ -87,6 +87,15 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
         lh_ts = pd.to_datetime(lhtf['timestamp'], utc=True).astype('int64')
         lh_step = int(pd.Timedelta(hours=TF_HOURS.get(
             str(config.get('htf_timeframe', '4h')), 4)).total_seconds() * 1e9)
+        # The 1h leader window must be clipped by TIME like the htf one:
+        # position indices assume the leader's bars line up with the pair's,
+        # which breaks the moment the leader series is offset, gapped or
+        # listed later - the window would then hand the model leader bars
+        # that close AFTER the decision being made.
+        l_ts_ns = pd.to_datetime(ldf['timestamp'], utc=True).astype('int64') \
+            if 'timestamp' in ldf.columns else \
+            pd.to_datetime(pd.to_datetime(ldf['ts'], unit='ms', utc=True)).astype('int64')
+        l_step_ns = int(pd.Timedelta(seconds=bar_seconds).value)
 
     reg = regime_series(df)
     be_r = float((config.get('risk') or {}).get('breakeven_at_r', 0) or 0)
@@ -167,7 +176,8 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
         if leader is not None:
             # Causal fixed-length leader windows: long enough for the 168-bar
             # direction lookback and the ADX warm-up.
-            lw = ldf.iloc[max(0, i - 299):i + 1].reset_index(drop=True)
+            lw = ldf[(l_ts_ns + l_step_ns <= int(cut.value))]
+            lw = lw.iloc[max(0, len(lw) - 300):].reset_index(drop=True)
             lhw = lhtf[lh_ts + lh_step <= int(cut.value)].tail(300).reset_index(drop=True)
             model.prepare_market(1, {'BTC/USDT': {'df': lw, 'htf': lhw}})
         try:
@@ -190,7 +200,13 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
             continue
         pos = {'side': sig['side'], 'entry': entry, 'stop': stop0,
                'tp': float(sig['take_profit']), 'risk0': risk0,
-               'entry_i': i, 'entry_dt': bar['timestamp'], 'best': None,
+               'entry_i': i,
+               # The entry fills on THIS bar's close, which is only
+               # observable when the bar closes - label it then, or
+               # every downstream window (funding, attribution)
+               # silently starts an hour early.
+               'entry_dt': bar['timestamp'] + pd.Timedelta(seconds=bar_seconds),
+               'best': None,
                'be_moved': False, 'be_pending': False, 'regime': reg[i]}
     return trades
 

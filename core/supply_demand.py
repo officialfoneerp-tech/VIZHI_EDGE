@@ -2680,6 +2680,7 @@ def _settle_paper_entries(sd, user_id, db, market, timeframe_s=3600,
         ep = float(t.entry_price)
         side = (t.side or '').upper()
         fill = None
+        fill_bar_close = None
         stopped = False
         for j in range(len(df)):
             bar_ts = df['timestamp'].iloc[j]
@@ -2698,16 +2699,20 @@ def _settle_paper_entries(sd, user_id, db, market, timeframe_s=3600,
             lo_b = float(df['low'].iloc[j])
             hi_b = float(df['high'].iloc[j])
             if side == 'LONG' and lo_b <= ep - buf:
-                fill = ep
+                fill, fill_bar_close = ep, bar_close
                 stopped = bool(t.stop_loss) and lo_b <= float(t.stop_loss)
                 break
             if side == 'SHORT' and hi_b >= ep + buf:
-                fill = ep
+                fill, fill_bar_close = ep, bar_close
                 stopped = bool(t.stop_loss) and hi_b >= float(t.stop_loss)
                 break
 
         if fill is not None:
-            row = db.promote_pending(t.id, fill, t.amount)
+            # The fill is effective when its bar CLOSED - the moment the
+            # trade-through was observable - so the candles after it are
+            # replayed in order instead of being skipped as pre-entry.
+            row = db.promote_pending(t.id, fill, t.amount,
+                                     entry_time=fill_bar_close)
             if not row:
                 continue
             if stopped:
@@ -3360,8 +3365,18 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 except Exception:
                     pass
                 continue
-            amount, rules_ok, rules_why = apply_order_rules(
-                amount, sig['entry_price'], rules)
+            # The sizing above is in BASE units; the venue's step/minimum
+            # are in CONTRACTS (one Gate BTC contract is 0.0001 BTC).
+            # Validating a base amount against contract rules rejected valid
+            # orders (0.4 base = 4 contracts of 0.1 read as "0 contracts").
+            # Convert at the validator boundary in both directions.
+            contract_size = float(rules.get('contract_size') or 1.0)
+            if not math.isfinite(contract_size) or contract_size <= 0:
+                contract_size = 1.0
+            amount_c, rules_ok, rules_why = apply_order_rules(
+                amount / contract_size, sig['entry_price'], rules)
+            if rules_ok:
+                amount = amount_c * contract_size
             if not rules_ok:
                 try:
                     if sig_evt:

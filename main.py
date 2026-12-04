@@ -861,9 +861,6 @@ def trading_loop(config, db, exchange, notifier):
                                 import traceback
                                 notifier.notify_error(f"User {uid} [{s_name}] cycle failed: {e}", traceback.format_exc(), db=db)
                         
-                    if strat_mode in ('supply_demand',):
-                        continue
-
                 except Exception as e:
                     # One user's failure must never stop the others trading
                     logger.error(f"[user {uid}] cycle failed: {e}")
@@ -928,6 +925,11 @@ def trading_loop(config, db, exchange, notifier):
                              'peak_drawdown_limit_reached': True}, default=str))
                     except Exception:
                         pass
+
+                    # The legacy engine publishes its own status surfaces;
+                    # everything above already ran for it this cycle.
+                    if strat_mode in ('supply_demand',):
+                        continue
 
             # Heartbeat for dashboard "last scan" indicator
             _now = datetime.now(tz.utc).isoformat()
