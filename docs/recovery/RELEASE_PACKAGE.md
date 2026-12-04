@@ -1,10 +1,10 @@
 # RELEASE PACKAGE
 
-Commit: `45bf499` (branch `recovery/production-v2`)
+Commit: `bf4326c` (branch `recovery/production-v2`)
 
 | Artifact | Path | SHA-256 |
 |---|---|---|
-| Source archive | `dist/vizhi-edge-recovery-45bf499.tar.gz` | `f5cd76be3068549e604fe6a15f6939ab67fda6b32672fce0a51a6a844cc53afb` |
+| Source archive | `dist/vizhi-edge-recovery-bf4326c.tar.gz` | `d8c81017e74752de72de67e806fa7933331524132f13514f7059eaa26ed5e055` |
 
 The archive is `git archive HEAD`: tracked source, tests, tools and
 `docs/recovery/` (including screenshots and JSON evidence) only. It contains
@@ -15,7 +15,7 @@ included on purpose.
 Build/verify:
 ```
 cd ~/edge
-sha=45bf499
+sha=bf4326c
 sha256sum -c dist/vizhi-edge-recovery-$sha.tar.gz.sha256
 tar -tzf dist/vizhi-edge-recovery-$sha.tar.gz | head
 ```
