@@ -80,4 +80,4 @@ staging and public real-client verification are complete.
 - `SD_UNIFIED_FAILURE_ANALYSIS.md` — down-regime redesign rejected.
 - `extended_dataset_manifest.json` — 20 Binance × 12,005 and 20 Gate × 9,005
   bars, 0 gaps/duplicates, onboarding dates, survivorship limitation.
-- Full suite **1144 passed / 0 skipped / 0 failed / 31 subtests**.
+- Full suite **1147 passed / 0 skipped / 0 failed / 31 subtests**.

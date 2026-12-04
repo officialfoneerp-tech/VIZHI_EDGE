@@ -110,7 +110,7 @@ Branch: `recovery/production-v2`
   `exit_research_summary.json`.
 
 ## Evidence (short)
-- Full suite: **1144 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1147 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;

@@ -116,3 +116,12 @@ def test_raw_span_uses_millisecond_candles_not_nanoseconds():
     assert first == int(d['ts'].iloc[0])
     assert last == int(d['ts'].iloc[-1])
     assert last > first
+
+
+def test_momentum_exits_are_only_available_at_candle_close():
+    frames = {'AAA/USDT:USDT': M._frame(_raw(n=520, slope=1.0))}
+    trades = M.m1(frames)
+    assert trades
+    for t in trades[:20]:
+        assert pd.Timestamp(t['exit_available_dt']) == \
+            pd.Timestamp(t['dt']) + pd.Timedelta(hours=1)

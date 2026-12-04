@@ -32,34 +32,37 @@ without ever executing a stop. This run fixes that:
 ### Gate.io 8 pairs × 3,000 × 1h, 0.07 %/side + funding
 | Strategy | Raw n | Raw exp R | Raw PF | Portfolio n | Port return | Port max DD |
 |---|---:|---:|---:|---:|---:|---:|
-| M1 time-series | 19,322 | +0.1126 | 1.185 | 36 | **−17.10 %** | −18.32 % |
-| M2 cross-sectional | 68 | −0.2483 | 0.730 | 16 | **−15.58 %** | −16.82 % |
-| M3 rank + trend | 43 | −0.0349 | 0.922 | 43 | **−3.91 %** | −13.86 % |
-| H4 range reversion | 185 | +0.0052 | 1.009 | 43 | **−3.06 %** | −16.89 % |
-| H5 vol expansion | 631 | +0.0003 | 1.001 | 17 | **−15.04 %** | −15.51 % |
-| Benchmark always-long | 136 | +0.3330 | 1.344 | 18 | **+14.19 %** | −20.52 % |
-| Adaptive baseline | 30 | +0.8421 | 2.678 | 28 | **+67.05 %** | −11.13 % |
+| M1 time-series | 19,322 | +0.1128 | 1.185 | 54 | **−12.90 %** | −15.86 % |
+| M2 cross-sectional | 68 | −0.2485 | 0.730 | 15 | **−14.04 %** | −15.29 % |
+| M3 rank + trend | 43 | −0.0351 | 0.922 | 43 | **−3.93 %** | −13.60 % |
+| H4 range reversion | 185 | +0.0053 | 1.009 | 40 | **−5.32 %** | −16.24 % |
+| H5 vol expansion | 631 | +0.0001 | 1.000 | 16 | **−13.19 %** | −15.02 % |
+| Benchmark always-long | 136 | +0.3324 | 1.343 | 16 | **+14.43 %** | −15.56 % |
+| Adaptive baseline | 30 | +0.8421 | 2.679 | 28 | **+67.05 %** | −11.13 % |
 
-### Binance 8 pairs × 12,000 × 1h, 0.07 %/side + funding
+### Binance 8 pairs × 3,000 × 1h, 0.07 %/side + funding
 | Strategy | Raw n | Raw exp R | Raw PF | Portfolio n | Port return | Port max DD |
 |---|---:|---:|---:|---:|---:|---:|
-| M1 time-series | 79,116 | −0.0224 | 0.965 | 18 | **−5.93 %** | −18.84 % |
-| M2 cross-sectional | 284 | +0.0036 | 1.004 | 24 | **+14.42 %** | −17.22 % |
-| M3 rank + trend | 176 | +0.1102 | 1.258 | 52 | **+7.37 %** | −17.27 % |
-| H4 range reversion | 939 | −0.1171 | 0.805 | 60 | **−6.41 %** | −15.23 % |
-| H5 vol expansion | 2,812 | −0.1464 | 0.761 | 15 | **−5.91 %** | −16.56 % |
-| Benchmark always-long | 568 | −0.2974 | 0.669 | 12 | **−18.97 %** | −20.43 % |
-| Adaptive baseline | 126 | +0.2045 | 1.293 | 7 | **−14.57 %** | −15.70 % |
+| M1 time-series | 19,328 | +0.1211 | 1.200 | 54 | **−11.73 %** | −17.25 % |
+| M2 cross-sectional | 68 | −0.4889 | 0.472 | 14 | **−16.51 %** | −17.97 % |
+| M3 rank + trend | 44 | −0.1427 | 0.690 | 22 | **−14.10 %** | −15.38 % |
+| H4 range reversion | 175 | +0.0009 | 1.002 | 36 | **+3.99 %** | −16.39 % |
+| H5 vol expansion | 591 | −0.0008 | 0.999 | 15 | **−15.99 %** | −16.30 % |
+| Benchmark always-long | 136 | −0.5287 | 0.473 | 14 | **+53.51 %** | −19.95 % |
+| Adaptive baseline | 40 | +0.3526 | 1.538 | 35 | **+43.52 %** | −15.43 % |
 
-Buy-and-hold equal-weight returns: Gate **−15.09 %**, Binance **−65.0 %**.
+Buy-and-hold equal-weight returns: Gate **−15.09 %**, Binance **−16.59 %**.
 
 ## 3. Interpretation
-- Gate M1 has a positive raw expectancy but the portfolio is −17.10 % after
-  shared ownership; the same rule is negative raw on Binance. It does not
-  survive execution constraints or venue changes.
-- M2 is positive portfolio-only on Binance, negative on Gate. M3 is negative
-  on Gate, positive on Binance. H4/H5 are near zero raw and negative
-  portfolio. Nothing is stable across independent datasets.
+- M1 has a positive raw expectancy on both venues but both portfolios are
+  negative under shared ownership. The raw signal is not executable at the
+  measured risk budget.
+- M2 and M3 are negative raw on both identical windows. H4 is barely positive
+  raw and only positive portfolio on Binance. H5 is negative. Nothing is
+  stable across independent datasets.
+- The benchmark and Adaptive lines show that a simple long/short book can
+  outperform these candidates; no candidate beats the benchmark consistently.
+  The benchmark is not a promotion recommendation.
 - The always-long benchmark is not a strategy recommendation; it shows how
   much of any apparent edge could be beta. M1/M2/M3/H4/H5 do not beat a robust
   baseline consistently.
@@ -73,7 +76,7 @@ Buy-and-hold equal-weight returns: Gate **−15.09 %**, Binance **−65.0 %**.
   gapped candle spans.
 - Actual-stop regressions: gap fill at open, stop-before-target, time exit,
   signal-time ATR, funding missing/gap audit.
-- Full suite after these changes: **1144 passed / 0 skipped / 0 failed /
+- Full suite after these changes: **1147 passed / 0 skipped / 0 failed /
   31 subtests**.
 
 ## 5. Decision
@@ -97,8 +100,8 @@ PYTHONPATH=.venv/lib/python3.12/site-packages .venv/bin/python \
   --json /tmp/ve/momentum_exit_gate_8x3000.json
 PYTHONPATH=.venv/lib/python3.12/site-packages .venv/bin/python \
   tools/momentum_lab.py --pairs 8 --source extended --exchange binance \
-  --bars 12000 --manifest /tmp/ve-extended/manifest.json \
-  --json /tmp/ve/momentum_exit_binance_8x12000.json
+  --bars 3000 --manifest /tmp/ve-extended/manifest.json \
+  --json /tmp/ve/momentum_exit_binance_8x3000.json
 
 # Adaptive / Adaptive-Pro family
 PYTHONPATH=.venv/lib/python3.12/site-packages .venv/bin/python \

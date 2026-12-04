@@ -78,7 +78,7 @@ def main():
             continue
         for t in tr:
             ent = int(pd.Timestamp(t['entry_dt']).timestamp() * 1000)
-            ext = int(pd.Timestamp(t['dt']).timestamp() * 1000)
+            ext = int(pd.Timestamp(t.get('exit_available_dt', t['dt'])).timestamp() * 1000)
             fr = funding_cost_r(t['side'], float(t['entry']), float(t['risk0']),
                                 ent, ext, funding[pair])
             t['funding_r'] = fr

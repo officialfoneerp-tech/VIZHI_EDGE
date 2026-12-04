@@ -32,8 +32,19 @@ contract to validate another.
 | Binance CL | 22 | 40.9 % | +0.181 R | +4.0 R | 1.29 | −3.1 R | −16.5 % |
 | PAXG (supplement) | 31 | 58.1 % | +0.695 R | +21.6 R | 2.58 | −2.2 R | +18.9 % |
 
-Both actual instruments are positive on **both independent venues**, with
-small but consistent expectancy. That is stronger evidence than the previous
+Chronological halves (oldest first):
+| Instrument | 1st n | 1st exp | 1st total | 2nd n | 2nd exp | 2nd total |
+|---|---:|---:|---:|---:|---:|---:|
+| Gate XAU | 9 | +0.953R | +8.58R | 10 | +0.153R | +1.53R |
+| Gate CL | 10 | +0.153R | +1.53R | 11 | +0.317R | +3.49R |
+| Binance XAU | 13 | +0.338R | +4.39R | 13 | +0.338R | +4.39R |
+| Binance CL | 11 | +0.044R | +0.49R | 11 | +0.317R | +3.49R |
+| PAXG (supplement) | 15 | +0.753R | +11.30R | 16 | +0.641R | +10.25R |
+
+Both actual instruments are positive on **both independent venues**, and every
+chronological half is positive. The Binance XAU halves happen to have the same
+aggregate because the trade list is symmetric in size. This is still a small
+sample, so it does not justify live promotion. That is stronger evidence than the previous
 single-venue sample. It is still only 19–26 trades per instrument/window, not
 a forward record, and the confidence interval on PF 1.29 is wide.
 

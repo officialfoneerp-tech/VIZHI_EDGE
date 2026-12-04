@@ -140,3 +140,17 @@ def test_incomplete_candles_are_not_fully_validated():
     assert out['validation_ok'] is False
     assert out['data_integrity']['B/USDT']['complete'] is False
     assert any('B/USDT' in e for e in out['data_errors'])
+
+
+def test_exit_capital_is_not_released_until_the_exit_candle_closes():
+    a = t('A/USDT', 'LONG', '2026-01-01T00:00:00Z', '2026-01-01T01:00:00Z')
+    a['exit_available_dt'] = '2026-01-01T02:00:00Z'
+    b = t('B/USDT', 'LONG', '2026-01-01T01:00:00Z', '2026-01-01T03:00:00Z')
+    out = simulate([a, b], start_equity=100.0, risk_pct=2.0, max_open=1,
+                   max_total_stop_risk_pct=10.0, same_side=1,
+                   block_same_pair=False, max_drawdown_percent=0.0,
+                   daily_loss_limit_percent=0.0)
+    # The first trade hit its exit intrabar at 01:00 but the bar closes at
+    # 02:00, so B cannot occupy the same capital at 01:00.
+    assert out['closed'] == 1
+    assert out['rejected']['slot'] == 1

@@ -26,13 +26,13 @@ See `EXIT_RESEARCH.md` for the full independent-venue table. Summary:
 
 | Candidate | Gate result |
 |---|---|
-| M1 time-series | Positive raw on Gate but portfolio −17.10 %; negative raw on Binance; REJECT |
-| M2 cross-sectional | Portfolio −15.58 % Gate / +14.42 % Binance; unstable; REJECT |
-| M3 rank + trend | Portfolio −3.91 % Gate / +7.37 % Binance; unstable; REJECT |
-| H4 range reversion | Portfolio negative on both; raw sign flips; REJECT |
-| H5 volatility expansion | Portfolio negative on both; REJECT |
-| Always-long benchmark | Portfolio +14.19 % Gate / −18.97 % Binance; benchmark only |
-| Adaptive frozen baseline | +67.05 % Gate / −14.57 % Binance; PAPER_ONLY |
+| M1 time-series | Positive raw on both, but portfolio −12.90 % Gate / −11.73 % Binance; REJECT |
+| M2 cross-sectional | Raw −0.248R Gate / −0.489R Binance; portfolio −14.04 % / −16.51 %; REJECT |
+| M3 rank + trend | Raw −0.035R Gate / −0.143R Binance; portfolio −3.93 % / −14.10 %; REJECT |
+| H4 range reversion | Raw +0.005R Gate / +0.001R Binance; portfolio −5.32 % / +3.99 %; REJECT |
+| H5 volatility expansion | Raw +0.0001R Gate / −0.0008R Binance; portfolio negative both; REJECT |
+| Always-long benchmark | Portfolio +14.43 % Gate / +53.51 % Binance; benchmark only |
+| Adaptive frozen baseline | +67.05 % Gate / +43.52 % Binance on identical 3k; still PAPER_ONLY |
 
 ## Decision
 **All five candidates are rejected.** No candidate beat a simple benchmark

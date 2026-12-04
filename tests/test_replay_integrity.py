@@ -110,3 +110,18 @@ def test_stop_is_taken_before_target_in_the_same_bar():
     assert trades
     assert trades[0]['reason'] == 'Stop Loss'
     assert trades[0]['exit'] == pytest.approx(99.0)
+
+
+def test_exit_availability_is_the_close_of_the_exit_bar():
+    df = make()
+    cfg = {**CFG, 'supply_demand': {}, 'risk': {'breakeven_at_r': 0}}
+    htf = pd.DataFrame({'dt': df['timestamp'], 'open': df['open'],
+                        'high': df['high'], 'low': df['low'],
+                        'close': df['close'], 'volume': df['volume']})
+    trades = replay_pair(StubStrategy(), 'supply_demand', df, htf,
+                         None, cfg, fee=0.0007, pair='T')
+    assert trades
+    t = trades[0]
+    assert pd.Timestamp(t['exit_available_dt']) == \
+        pd.Timestamp(t['dt']) + pd.Timedelta(hours=1)
+    assert t['exit_bar_dt'] == str(t['dt'])

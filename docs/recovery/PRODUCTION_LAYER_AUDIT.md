@@ -8,7 +8,7 @@ confirmed release-blocking defect — none remained at the end of this cycle.
 | # | Layer | Verdict | Evidence |
 |---|---|---|---|
 | 1 | **UI & UX** | **PARTIAL** | 26 rendered pages desktop/mobile, 0 horizontal overflow, 0 placeholder leakage, real DB figures on the dashboard; 2 expected 503s only for the quote feed without an exchange; vision API 403 blocked a pixel-level pass. See `UI_TEST_REPORT.md`. |
-| 2 | **Backend & API** | **PASS** | Full suite **1144 passed / 0 skipped / 0 failed** with `STAGING_DATABASE_URL` (2 conditional skips without it) after fixes; every route auth-scoped; status/trading/report/admin APIs covered by tests. |
+| 2 | **Backend & API** | **PASS** | Full suite **1147 passed / 0 skipped / 0 failed** with `STAGING_DATABASE_URL` (2 conditional skips without it) after fixes; every route auth-scoped; status/trading/report/admin APIs covered by tests. |
 | 3 | **Database & financial integrity** | **PASS** | Trade close + `DailyStats` in one transaction; `REAL_ONLY` on every real-money query; measured R from the entry stop; SQLite/MariaDB datetime handling fixed and tested; restore integrity gate. |
 | 4 | **Authentication & account isolation** | **PASS** | Hashed passwords, session versions, step-up Live gate, CSRF; cross-user/admin tests pass (`test_security_scoping`, `test_accounts_integration`). |
 | 5 | **Hosting & deployment** | **PARTIAL** | Install/update/preflight/health/HTTPS/retire/rollback scripts reviewed and `bash -n` clean; nginx simulation tests pass; no VPS/SSH in this workspace, so no real install. |

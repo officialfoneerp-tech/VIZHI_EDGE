@@ -44,3 +44,16 @@ net performance and no guard breach is still required.
 
 Artifacts: `adaptive_binance_8x12000.json`, `adaptive_gate_8x3000.json`,
 `docs/recovery/exit_research_summary.json`.
+
+## 6. Root-cause follow-up (identical 3k window)
+On identical 8-instrument, last-3,000-bar windows both venues were positive:
+Binance +43.52 %/DD 15.43 %, Gate +67.05 %/DD 11.13 %. The earlier Binance
+−14.57 % came from the longer 12,000-bar window: raw +0.205R/PF 1.29, first
+drawdown breach 2025-08-22 at 15.71 %, then **118 later raw signals averaging
++0.2925R** were held by the 15 % drawdown guard. The guard is correct; the
+2 % risk unit is too large for the early loss cluster.
+
+Conservative diagnostic (not live defaults): 0.5 % risk / 3 slots gives
+**+10.84 % / DD 8.34 %** on the 12k window; 1 % risk / 3 slots is −15.22 % /
+DD 16.11 %. The 0.5 % configuration is a paper-forward candidate, not a
+promotion. Full details: `ADAPTIVE_ROOT_CAUSE.md`.

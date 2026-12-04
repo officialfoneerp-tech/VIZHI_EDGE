@@ -113,7 +113,10 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None):
             exit_i = n - 1
             exit_price = df['c'].iloc[exit_i]
         r = (side * (exit_price - entry) / entry - 2 * fee) / sl_pct
-        trades.append({'dt': df['dt'].iloc[i + 1], 'side': side, 'r': r,
+        trades.append({'dt': df['dt'].iloc[exit_i], 'side': side, 'r': r,
+                       'exit_available_dt': str(df['dt'].iloc[exit_i] +
+                                                pd.Timedelta(hours=4)),
+                       'exit_bar_dt': str(df['dt'].iloc[exit_i]),
                        'bars': exit_i - i})
         i = exit_i + 1
     return pd.DataFrame(trades)
@@ -184,6 +187,17 @@ def main():
         tr = simulate(d, sl_pct=args.sl, tp_pct=args.tp)
         if len(tr):
             neg = abs(tr.loc[tr.r < 0, 'r'].sum())
+            halves = []
+            for part in (tr.iloc[:len(tr) // 2], tr.iloc[len(tr) // 2:]):
+                if not len(part):
+                    continue
+                pneg = abs(part.loc[part.r < 0, 'r'].sum())
+                halves.append({'n': len(part),
+                               'win_pct': round(float((part.r > 0).mean() * 100), 3),
+                               'exp_r': round(float(part.r.mean()), 4),
+                               'tot_r': round(float(part.r.sum()), 4),
+                               'pf': round(float(part.loc[part.r > 0, 'r'].sum() / pneg), 4)
+                                     if pneg else None})
             evidence['instruments'].append({
                 'venue': venue, 'symbol': symbol, 'bars': len(df),
                 'first': str(df.dt.iloc[0]), 'last': str(df.dt.iloc[-1]),
@@ -195,7 +209,8 @@ def main():
                 'pf': round(float(tr.loc[tr.r > 0, 'r'].sum() / neg), 4)
                       if neg else None,
                 'maxdd_r': round(float((tr.r.cumsum() -
-                                        tr.r.cumsum().cummax()).min()), 4)})
+                                        tr.r.cumsum().cummax()).min()), 4),
+                'halves': halves})
         if args.sweep:
             # One line per TP, all three instruments, so the tuning choice is
             # reproducible from the same cached bars the report used.

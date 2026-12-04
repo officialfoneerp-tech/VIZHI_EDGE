@@ -119,7 +119,10 @@ def _simulate_position(d, signal_i, entry_i, side, policy, fee=FEE, pair='PAIR')
         t = {'side': side, 'entry': ent, 'exit': float(px),
              'r': (gross - fees) / risk0, 'risk0': risk0,
              'entry_dt': str(erow['timestamp']),
-             'dt': str(d.iloc[j]['timestamp']), 'bars': int(j - entry_i),
+             'dt': str(d.iloc[j]['timestamp']),
+             'exit_available_dt': str(pd.Timestamp(d.iloc[j]['timestamp']) +
+                                      pd.Timedelta(seconds=3600)),
+             'exit_bar_dt': str(d.iloc[j]['timestamp']), 'bars': int(j - entry_i),
              'reason': why, 'pair': pair, 'signal_i': int(signal_i),
              'entry_i': int(entry_i), 'stop0': stop0, 'stop_final': stop,
              'be': False, 'funding_r': 0.0}
@@ -405,7 +408,7 @@ def _load_frames(args):
                 print(f'{p}: not in extended {ext} dataset')
                 continue
             try:
-                raws[p] = pd.read_csv(d['path'])
+                raws[p] = pd.read_csv(d['path']).tail(args.bars).reset_index(drop=True)
                 frames[p] = _frame(raws[p])
             except Exception as e:
                 print(f'{p}: extended load failed ({type(e).__name__})')
@@ -455,7 +458,7 @@ def _summary(trades):
 def _apply_funding(tr, funding_by_pair):
     for t in tr:
         entry_ms = int(pd.Timestamp(t['entry_dt']).timestamp() * 1000)
-        exit_ms = int(pd.Timestamp(t['dt']).timestamp() * 1000)
+        exit_ms = int(pd.Timestamp(t.get('exit_available_dt', t['dt'])).timestamp() * 1000)
         fr = funding_cost_r(t['side'], float(t['entry']), float(t['risk0']),
                             entry_ms, exit_ms, funding_by_pair.get(t['pair'], []))
         t['funding_r'] = fr
@@ -531,7 +534,7 @@ def main():
                 by_pair.setdefault(t['pair'], []).append(t)
             for pair, rows in by_pair.items():
                 first = min(int(pd.Timestamp(t['entry_dt']).timestamp() * 1000) for t in rows)
-                last = max(int(pd.Timestamp(t['dt']).timestamp() * 1000) for t in rows)
+                last = max(int(pd.Timestamp(t.get('exit_available_dt', t['dt'])).timestamp() * 1000) for t in rows)
                 audit = audit_funding(pair, funding_by_pair.get(pair, []), first, last,
                                       venue='binance' if args.exchange == 'binance' else 'gateio')
                 out['funding_audit'][f'{name}:{pair}'] = audit

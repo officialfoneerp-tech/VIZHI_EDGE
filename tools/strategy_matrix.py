@@ -74,6 +74,7 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
     htf_close_ns = pd.to_datetime(ht, utc=True).astype('int64')
     step = int(pd.Timedelta(hours=TF_HOURS.get(str(config.get('htf_timeframe', '4h')), 4))
                .total_seconds() * 1e9)
+    bar_seconds = int(TF_HOURS.get(str(config.get('timeframe', '1h')), 1) * 3600)
 
     # Leader series for Adaptive's market filter, prepared once.
     ldf = None
@@ -122,7 +123,10 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
                 trades.append({'pair': pair, 'side': p['side'],
                                'r': (gross - fees) / p['risk0'],
                                'reason': why, 'bars': i - p['entry_i'],
-                               'dt': bar['timestamp'], 'be': p['be_moved'],
+                               'dt': bar['timestamp'],
+                               'exit_available_dt': str(bar['timestamp'] +
+                                                        pd.Timedelta(seconds=bar_seconds)),
+                               'exit_bar_dt': str(bar['timestamp']), 'be': p['be_moved'],
                                'regime': p['regime'], 'entry': p['entry'],
                                'exit': ex, 'risk0': p['risk0'],
                                'entry_dt': p['entry_dt']})
@@ -235,7 +239,8 @@ def run(args):
                         fr = funding_cost_r(
                             t['side'], float(t['entry']), float(t['risk0']),
                             int(pd.Timestamp(t['entry_dt']).timestamp() * 1000),
-                            int(pd.Timestamp(t['dt']).timestamp() * 1000), funding)
+                            int(pd.Timestamp(t.get('exit_available_dt', t['dt'])).timestamp() * 1000),
+                            funding)
                         t['r'] = float(t['r']) - fr
                         t['funding_r'] = fr
             except Exception as e:

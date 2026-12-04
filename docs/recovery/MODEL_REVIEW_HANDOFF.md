@@ -36,7 +36,7 @@ STAGING_DATABASE_URL='mysql+pymysql://vizhi_stage:***@127.0.0.1:3306/vizhi_edge_
 PYTHONPATH=.venv/lib/python3.12/site-packages .venv/bin/python tools/portfolio_sim.py \
   --strategies adaptive --json /tmp/ve/portfolio_adaptive_review.json
 ```
-Expected current: **1144 passed / 0 skipped / 0 failed / 31 subtests**.
+Expected current: **1147 passed / 0 skipped / 0 failed / 31 subtests**.
 Current evidence: all momentum/H4/H5 rejected; Adaptive/Pro paper-only;
 Gold/Oil actual instruments positive but paper-only; Unified redesign rejected.
 

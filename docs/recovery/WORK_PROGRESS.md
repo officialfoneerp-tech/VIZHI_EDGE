@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1144 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1147 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -225,7 +225,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Regression:** `tests/test_portfolio_sim.py` (8),
   `tests/test_runtime_status.py` (13), `tests/test_strategy_lifecycle.py` (11),
   `tests/test_strategy_suspension.py` (4), plus the live-entry suite (87).
-- **Full suite:** **1144 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1147 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No main merge, no production deploy, no real-money order.
 
@@ -258,7 +258,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   staging tests **2 passed**.
 - **Forward paper:** **259 cycles / 15,878 s (~4 h 25 m)**, 0 entries, equity
   100.0. Still not a forward record.
-- **Full suite:** **1144 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1147 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No production change, no main merge, no real-money order.
 
@@ -283,7 +283,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   and future risk state returns `BLOCKED_RISK`. Tested.
 - **Portfolio integrity:** MTM marks use open time + bar; incomplete pair data
   returns `validation_ok=False` and the CLI exits 2. Data hashes recorded in
-  `DATASET_MANIFEST.md`; full suite **1144 passed / 0 skipped / 0 failed /
+  `DATASET_MANIFEST.md`; full suite **1147 passed / 0 skipped / 0 failed /
   31 subtests**.
 - UI audit re-run (26 pages, 0 layout problems), MariaDB staging 2 passed,
   paper forward continuing (latest checkpoint 259 cycles / ~4h25m, 0 entries).
@@ -318,7 +318,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   `vizhi-release-verification`, `vizhi-paper-forward`.
 - `EXTENDED_RESEARCH.md` records the exact run, independent windows, costs and
   limitations.
-- **Full suite:** **1144 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1147 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No production change, no main merge, no deployment, no real-money order.
 
@@ -342,7 +342,12 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   consistently; all **REJECTED**.
 - **Adaptive / Adaptive Pro family:** Binance 8p×12k raw +0.205 R/PF 1.29 but
   portfolio **−14.57 %/DD 15.70 %** (drawdown hold); Gate 8p×3k raw +0.842
-  R/PF 2.68 and portfolio +67.05 %/DD 11.13 %. Venue-unstable → **PAPER_ONLY**.
+  R/PF 2.68 and portfolio +67.05 %/DD 11.13 %. On identical 3k windows both
+  are positive (Binance +43.52 %/DD15.43 %). Root cause: early 2025 drawdown
+  cluster at 2 % risk; 118 later signals averaged +0.2925R but were correctly
+  held. Diagnostic only: 0.5 % risk / 3 slots +10.84 %/DD8.34 % on 12k.
+  Venue/window-unstable → **PAPER_ONLY**, no live default change.
+  `ADAPTIVE_ROOT_CAUSE.md`.
 - **Gold/Oil actual instruments:** Gate and Binance XAU/CL perps both positive:
   XAU +0.532R Gate / +0.338R Binance; CL +0.239R / +0.181R. Small samples →
   **PAPER_ONLY**.
@@ -355,5 +360,5 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Persistent forward paper:** process alive, **390 cycles / 23,907 s
   (~6 h 38 m)**, 0 entries, equity 100.0 for S&D V1 and Adaptive. Still not a
   forward record.
-- **Full suite:** **1144 passed / 0 skipped / 0 failed / 31 subtests**.
+- **Full suite:** **1147 passed / 0 skipped / 0 failed / 31 subtests**.
 - No production change, no main merge, no deployment, no real-money order.

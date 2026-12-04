@@ -238,15 +238,19 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
             if exit_px is not None:
                 gross = (exit_px - p['entry']) * d
                 fees = (p['entry'] + exit_px) * fee
+                exit_avail = pd.Timestamp(bar['timestamp']) + pd.Timedelta(seconds=tf_s)
                 funding_r = funding_cost_r(
                     p['side'], p['entry'], p['risk0'],
                     int(pd.Timestamp(p['entry_dt']).timestamp() * 1000),
-                    int(pd.Timestamp(bar['timestamp']).timestamp() * 1000),
+                    int(exit_avail.timestamp() * 1000),
                     funding)
                 r = (gross - fees) / p['risk0'] - funding_r
                 trades.append({'pair': p['pair'], 'side': p['side'], 'r': r,
                                'reason': reason, 'bars': i - p['entry_i'],
-                               'dt': bar['timestamp'], 'entry_dt': p['entry_dt'],
+                               'dt': bar['timestamp'],
+                               'exit_available_dt': str(exit_avail),
+                               'exit_bar_dt': str(bar['timestamp']),
+                               'entry_dt': p['entry_dt'],
                                'funding_r': funding_r,
                                'be': p['be_moved'], 'regime': p['regime'],
                                'entry': p['entry'], 'exit': exit_px})

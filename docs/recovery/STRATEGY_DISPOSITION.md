@@ -38,8 +38,9 @@ Admin API: `GET/POST /api/strategy_lifecycle`. Details:
 ## Extended exit / validation evidence (2026-12-04)
 - `docs/recovery/EXIT_RESEARCH.md` — actual OHLC stops, strategy-specific
   exits, strict completeness, funding audit, benchmarks, independent venues.
-- `docs/recovery/ADAPTIVE_EXTENDED_VALIDATION.md` — Adaptive / Adaptive Pro
-  family paper-only, venue-unstable.
+- `docs/recovery/ADAPTIVE_EXTENDED_VALIDATION.md` + `ADAPTIVE_ROOT_CAUSE.md` —
+  Adaptive / Adaptive Pro family paper-only; early risk cluster at 2 % risk,
+  0.5 % / 3 slots is a paper-forward candidate only.
 - `docs/recovery/GOLD_OIL_RESEARCH.md` — actual Gate and Binance XAU/CL.
 - `docs/recovery/SD_UNIFIED_FAILURE_ANALYSIS.md` — down-regime redesign
   rejected on independent data.

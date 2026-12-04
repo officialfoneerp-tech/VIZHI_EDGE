@@ -122,7 +122,9 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
         side_cap = slots
     marks = _closes(candles, bar_seconds=bar_seconds)
     ev = sorted(trades, key=lambda t: (_ts(t['entry_dt']), str(t.get('pair'))))
-    timeline = {_ts(t['entry_dt']) for t in ev} | {_ts(t['dt']) for t in ev}
+    def exit_time(t):
+        return _ts(t.get('exit_available_dt', t['dt']))
+    timeline = {_ts(t['entry_dt']) for t in ev} | {exit_time(t) for t in ev}
     for rows in marks.values():
         timeline |= {r[0] for r in rows}
     timeline = sorted(timeline)
@@ -136,10 +138,10 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
         for t in ev:
             item = by_pair.setdefault(t['pair'], [t, t])
             item[0] = t if _ts(t['entry_dt']) < _ts(item[0]['entry_dt']) else item[0]
-            item[1] = t if _ts(t['dt']) > _ts(item[1]['dt']) else item[1]
+            item[1] = t if exit_time(t) > exit_time(item[1]) else item[1]
         for pair, (first, last) in by_pair.items():
             rows = marks.get(pair, ())
-            start, end = _ts(first['entry_dt']), _ts(last['dt'])
+            start, end = _ts(first['entry_dt']), exit_time(last)
             gaps = []
             if not rows:
                 data_errors.append(f'{pair}: no candles')
@@ -226,7 +228,7 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
 
     for now in timeline:
         # All exits at this timestamp settle together, before one equity read.
-        due = [p for p in open_pos if _ts(p['exit_dt']) <= now]
+        due = [p for p in open_pos if _ts(p.get('exit_available_dt', p['exit_dt'])) <= now]
         for p in due:
             pnl = p['r'] * p['risk_dollars']
             realized += pnl
@@ -281,6 +283,7 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             risk_dollars = size * risk0
             open_pos.append({'pair': t['pair'], 'strategy': t.get('strategy'),
                              'side': side, 'entry': entry, 'exit_dt': str(t['dt']),
+                             'exit_available_dt': str(t.get('exit_available_dt', t['dt'])),
                              'r': float(t['r']), 'risk_dollars': risk_dollars,
                              'risk0': risk0, 'size': size, 'notional': fit,
                              'margin': fit / leverage,

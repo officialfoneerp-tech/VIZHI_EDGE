@@ -96,7 +96,7 @@ Severity: Critical · High · Medium · Low · Info
 | T87 | H4 range reversion + H5 volatility expansion bounded tests | High | DONE | both REJECTED; `EXTENDED_RESEARCH.md` |
 | T88 | Remove/rotate staging credentials | Critical | DONE | docs redacted; live MariaDB staging password rotated; tests pass |
 | T89 | Reusable project skills | High | DONE | `.agents/skills/vizhi-research`, `vizhi-release-verification`, `vizhi-paper-forward` |
-| T90 | Final full regression after extended research | High | DONE | 1144 passed / 0 failed / 0 skipped / 31 subtests |
+| T90 | Final full regression after extended research | High | DONE | 1147 passed / 0 failed / 0 skipped / 31 subtests |
 | T91 | Commit/push extended-research milestone | High | DONE | `2b33eb3` on `recovery/production-v2`; no merge/deploy |
 | T92 | Final package after extended research | High | DONE | `git archive` source only; SHA-256 sidecar; no secrets/DBs/venv |
 | T93 | Implement real OHLC stop-loss execution in momentum lab | Critical | DONE | gap fills at open, stop-before-target, entry-bar stop; tests |
@@ -111,5 +111,11 @@ Severity: Critical · High · Medium · Low · Info
 | T102 | SD Unified failure analysis + down-regime redesign test | High | DONE | independent 8p3k both venues; down-only worse; REJECTED |
 | T103 | Correct dataset docs/hashes and preserve research summary | High | DONE | `DATASET_MANIFEST.md`, `exit_research_summary.json`, hash file |
 | T104 | Persistent forward paper status verification | High | DONE | process alive, 390 cycles / 23,907 s, 0 entries, equity 100.0 |
-| T105 | Full regression after exit/data/validation work | High | DONE | 1144 passed / 0 skipped / 0 failed / 31 subtests |
+| T105 | Full regression after exit/data/validation work | High | DONE | 1147 passed / 0 skipped / 0 failed / 31 subtests |
 | T106 | Commit/push verified milestone | High | DONE | branch only; no merge/deploy |
+| T107 | Candle-close exit availability + no same-bar capital reuse | Critical | DONE | `exit_available_dt` threaded through replay, momentum, matrix, portfolio; regression test |
+| T108 | Adaptive/Adaptive Pro root-cause + conservative scenario study | High | DONE | `ADAPTIVE_ROOT_CAUSE.md`, `adaptive_root_cause.py`; 12k/3k identical venue tests; defaults unchanged |
+| T109 | Re-run momentum after timestamp fix on identical 3k windows | High | DONE | M1 raw positive both but portfolio −12.90/−11.73; all rejected; `EXIT_RESEARCH.md` |
+| T110 | Update dataset hashes and preserve research artifacts | High | DONE | `exit_research_summary.json`, `research_artifact_hashes.txt` |
+| T111 | Final regression after root-cause/timestamp work | High | DONE | 1147 passed / 0 skipped / 0 failed / 31 subtests |
+| T112 | Commit/push verified milestone | High | DONE | commit + push on recovery branch; no merge/deploy |
