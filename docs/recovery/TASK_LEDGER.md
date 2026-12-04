@@ -97,4 +97,5 @@ Severity: Critical · High · Medium · Low · Info
 | T88 | Remove/rotate staging credentials | Critical | DONE | docs redacted; live MariaDB staging password rotated; tests pass |
 | T89 | Reusable project skills | High | DONE | `.agents/skills/vizhi-research`, `vizhi-release-verification`, `vizhi-paper-forward` |
 | T90 | Final full regression after extended research | High | DONE | 1138 passed / 0 failed / 0 skipped / 31 subtests |
-| T91 | Commit/push extended-research milestone | High | TODO | branch only; no merge/deploy |
+| T91 | Commit/push extended-research milestone | High | DONE | `2b33eb3` on `recovery/production-v2`; no merge/deploy |
+| T92 | Final package after extended research | High | DONE | `git archive` source only; SHA-256 sidecar; no secrets/DBs/venv |
