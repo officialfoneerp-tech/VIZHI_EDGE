@@ -100,3 +100,34 @@ secret exposure was found. Security **PASS** for the code and tests reviewed;
 **PARTIAL** overall because no external pen test and no authenticated exchange
 run were possible. The top release action is keeping `SESSION_COOKIE_SECURE=1`
 and HTTPS in production.
+
+## Overnight re-scan (2026-12-05)
+
+`bandit -r core tools database dashboard main.py -ll` on the reconciled tree:
+
+- **0 HIGH findings.**
+- **41 MEDIUM**, all triaged to three benign classes:
+  1. **B108 hard-coded `/tmp` paths (32)** — research/ops tool defaults
+     (`/tmp/ve-extended`, `/tmp/ve-forward`, `/tmp/ve`). These are local
+     research artifacts, never production paths and never executed on client
+     request.
+  2. **B608 string-built SQL (8)** — every flagged statement binds its values
+     (`text(... {'uid': ..., 'd': ...})`); what is interpolated is a module
+     constant or a dialect helper (`REAL_ONLY`,
+     `_date_trunc_sql('exit_time')`, and in `purge_audit_log` an integer
+     retention constant). No user input reaches the SQL string.
+  3. **B113 requests without timeout (1)** — `notifier.py:529`,
+     **false positive**: the call spans two lines and carries
+     `timeout=int(wait) + 10` on the continuation. Bandit only inspects the
+     first line of the call.
+- No new secret is present in the diff (scanned for key/token/password
+  assignments); the MariaDB staging credential used for the 0-skip suite run
+  was generated per run, never written to disk, and its user dropped
+  afterwards.
+- Residual, unchanged: no external penetration test, and the CSP still allows
+  inline scripts on the dashboard.
+
+Secret hygiene note: `docs/recovery/BACKUP_RESTORE.md` and
+`MODEL_REVIEW_HANDOFF.md` contain the staging URL shape with the password
+redacted (`***`), which is why the suite can be re-run from the docs without
+leaking a usable credential.

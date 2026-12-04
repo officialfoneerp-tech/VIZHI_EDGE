@@ -41,11 +41,11 @@ them as a comparison between settings, not a forecast.
 |---|---|
 | `main.py` | The trading engine: one loop, every 60 s, for all users. |
 | `wsgi.py`, `gunicorn.conf.py` | The dashboard web process (separate from the engine). |
-| `core/` | Strategies, exchange adapters (Binance via ccxt, Gate.io), risk guards, Telegram alerts. |
+| `core/` | Strategies, exchange adapters (Binance via ccxt, Gate.io), risk guards (`risk_profiles.py` for the versioned budgets, `paper_risk.py` for the per-book paper brakes, `order_constraints.py` for venue minimums/precision/liquidation), Telegram alerts. |
 | `dashboard/` | Flask app, templates, static files. |
 | `database/` | SQLAlchemy models and queries (MariaDB in production, SQLite for tests). |
 | `site/` | Public marketing site. `bash site/build.sh` assembles the pages. |
-| `tools/` | Daily DB backup, audit-log purge, Gate.io admin/canary tools. |
+| `tools/` | Daily DB backup, audit-log purge, Gate.io admin/canary tools, and the research labs (`walkforward_audit.py`, `adaptive_walkforward.py`, `fold1_diagnosis.py`, `derisk_study.py`, `correlation_study.py`, `funding_carry_lab.py`, `min_order_audit.py`, `gold_oil_lab.py`). Research tools never touch a real account. |
 | `deploy/` | Install, update and health-check scripts; systemd, nginx and logrotate templates. |
 | `tests/` | Test suite (fake exchanges, throwaway SQLite — never touches a real account). |
 | `config.yaml` | All non-secret settings. Secrets go in `.env` (see `.env.example`). |

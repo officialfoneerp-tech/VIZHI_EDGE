@@ -46,3 +46,15 @@ book, and the paper engine that mirrors them forward.
 - A book can pass every check here and still lose money; these are integrity
   checks, not profitability evidence. Profitability verdicts live in
   `STRATEGY_VALIDATION_MATRIX.md` and none of the V3 candidates is promoted.
+
+## 4. Correlated positions — PARTIAL, now measured
+
+The book caps same-direction count but not covariance. A correlation guard was
+built and measured (`CORRELATION_CONTROL_RESEARCH.md`): refusing a
+same-direction position correlated ≥0.8 with an open one. It is **off by
+default** because it worsens both return and drawdown for the 2 % and 3 % books.
+For the 0.5 %/3-slot book it cuts worst drawdown 11.24 % → 8.59 % for a 2.7 %
+relative return cost, which is the first control to improve that book's
+risk-adjusted result. Row stays **PARTIAL** until a forward paper comparison
+exists; the mechanism (blocking co-moving duplicates) is now tested and
+available rather than assumed.

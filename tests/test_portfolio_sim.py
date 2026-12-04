@@ -1,4 +1,6 @@
 """Capital-constrained portfolio simulator: slots, side cap, margin, exits."""
+import pandas as pd
+
 from tools.portfolio_sim import simulate
 
 
@@ -208,3 +210,69 @@ def test_derisk_schedule_reduces_drawdown_not_trade_count():
                     derisk_schedule=[(2.0, 0.5), (5.0, 0.25)])
     assert soft['max_drawdown_pct'] <= base['max_drawdown_pct']
     assert soft['closed'] == base['closed']
+
+
+def _correlated_book():
+    """Pairs with engineered return correlation, entered on the same bar."""
+    import numpy as np
+    import pandas as pd
+    n = 400
+    rng = np.random.default_rng(11)
+    r = rng.normal(0, 0.005, n)
+    r[0] = 0.0
+
+    def path(returns):
+        close = 100 * np.cumprod(1 + returns)
+        ts = pd.to_datetime('2026-01-01') + pd.to_timedelta(np.arange(n), unit='h')
+        return pd.DataFrame({'ts': (ts.view('int64') // 10 ** 6), 'open': close,
+                             'high': close, 'low': close, 'close': close,
+                             'volume': 1.0})
+
+    same = path(r)                 # B moves exactly with A -> rho = 1
+    opposite = path(-r)            # C moves exactly against A -> rho = -1
+    candles = {'A/USDT': path(r), 'B/USDT': same, 'C/USDT': opposite}
+    # Enter after 120 bars so a 120-bar correlation window is fully populated.
+    d0 = pd.Timestamp('2026-01-06')
+    trades = [t('A/USDT', 'LONG', d0, d0 + pd.Timedelta(hours=5), r=1.0, risk0=1.0),
+              t('B/USDT', 'LONG', d0, d0 + pd.Timedelta(hours=5), r=1.0, risk0=1.0)]
+    return trades, candles
+
+
+def test_correlation_guard_rejects_a_second_co_moving_position():
+    from tools.portfolio_sim import simulate
+
+    trades, candles = _correlated_book()
+    free = simulate(trades, risk_pct=1.0, max_open=5, candles=candles)
+    guarded = simulate(trades, risk_pct=1.0, max_open=5, candles=candles,
+                       correlation_limit=0.8)
+    assert free['closed'] == 2
+    assert guarded['closed'] == 1
+    assert guarded['rejected']['correlated'] == 1
+
+
+def test_correlation_guard_is_off_by_default_and_bounded():
+    from tools.portfolio_sim import simulate
+
+    trades, candles = _correlated_book()
+    base = simulate(trades, risk_pct=1.0, max_open=5, candles=candles)
+    assert base['rejected']['correlated'] == 0
+    # An anti-correlated pair is NOT blocked by a same-direction guard.
+    d0 = pd.Timestamp('2026-01-06')
+    anti = [trades[0],
+            t('C/USDT', 'LONG', d0, d0 + pd.Timedelta(hours=5), r=1.0, risk0=1.0)]
+    out = simulate(anti, risk_pct=1.0, max_open=5, candles=candles,
+                   correlation_limit=0.8)
+    assert out['rejected']['correlated'] == 0
+
+
+def test_correlation_never_uses_future_bars():
+    from tools.portfolio_sim import _correlation
+    import pandas as pd
+
+    now = pd.Timestamp('2026-01-01 10:00')
+    a = [(pd.Timestamp('2026-01-01 09:00'), 0.01)] * 40
+    b = [(pd.Timestamp('2026-01-01 09:00'), 0.01)] * 40
+    # Bars after `now` must not change the answer.
+    a_future = a + [(pd.Timestamp('2026-01-01 20:00'), -0.5)]
+    assert (_correlation(a, b, 30, now)
+            == _correlation(a_future, b, 30, now))

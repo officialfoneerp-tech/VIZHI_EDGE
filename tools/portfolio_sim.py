@@ -41,6 +41,51 @@ from core.supply_demand import (fit_notional_to_margin,                   # noqa
                                 slots_within_total_risk)
 
 
+def _returns(series, bar_zone):
+    """[(availability_time, simple_return)] for a mark series."""
+    out = []
+    prev = None
+    for t, c in series or []:
+        if prev is not None and prev > 0:
+            out.append((t, (c - prev) / prev))
+        prev = c
+    return out
+
+
+def _correlation(a, b, window, now):
+    """Pearson correlation of the last ``window`` returns known by ``now``.
+
+    Both series are already keyed by CANDLE AVAILABILITY, so only bars that had
+    closed by ``now`` can enter the computation: a correlation cannot be built
+    from the future. Returns ``None`` when there is not enough overlap, and the
+    caller treats that as "not proven correlated" (no silent rejection).
+    """
+    import math
+    av = [(t, r) for t, r in a if t <= now][-window:]
+    bv = [(t, r) for t, r in b if t <= now][-window:]
+    if len(av) < max(30, window // 2) or len(bv) < max(30, window // 2):
+        return None
+    da = dict(av)
+    db = dict(bv)
+    common = sorted(set(da) & set(db))
+    if len(common) < max(30, window // 2):
+        return None
+    xa = [da[t] for t in common]
+    xb = [db[t] for t in common]
+    n = len(xa)
+    ma = sum(xa) / n
+    mb = sum(xb) / n
+    va = sum((x - ma) ** 2 for x in xa)
+    vb = sum((x - mb) ** 2 for x in xb)
+    if va <= 0 or vb <= 0:
+        return None
+    cov = sum((x - ma) * (y - mb) for x, y in zip(xa, xb))
+    rho = cov / math.sqrt(va * vb)
+    if not math.isfinite(rho):
+        return None
+    return max(-1.0, min(1.0, rho))
+
+
 def _ts(value):
     try:
         t = pd.Timestamp(value)
@@ -127,7 +172,8 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
              min_notional=5.0, same_side=None, block_same_pair=True,
              candles=None, max_drawdown_percent=15.0,
              daily_loss_limit_percent=10.0, bar_seconds=3600,
-             require_complete_data=True, derisk_schedule=None):
+             require_complete_data=True, derisk_schedule=None,
+             correlation_limit=None, correlation_window=120):
     """Run the portfolio. `candles` turns on mark-to-market and margin marks.
 
     Candle marks use open-time + one bar, never the still-forming bar. When
@@ -141,6 +187,9 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
     if side_cap <= 0:
         side_cap = slots
     marks = _closes(candles, bar_seconds=bar_seconds)
+    # Per-pair return series for the correlation guard (only when asked for).
+    corr_series = {p: _returns(v, None) for p, v in marks.items()} \
+        if correlation_limit else {}
     ev = sorted(trades, key=lambda t: (_ts(t['entry_dt']), str(t.get('pair'))))
     def exit_time(t):
         return _ts(t.get('exit_available_dt', t['dt']))
@@ -192,7 +241,7 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
 
     open_pos, closed = [], []
     rejected = {'slot': 0, 'margin': 0, 'same_side': 0, 'same_pair': 0,
-                'invalid': 0, 'drawdown': 0, 'daily_loss': 0}
+                'invalid': 0, 'drawdown': 0, 'daily_loss': 0, 'correlated': 0}
     realized = float(start_equity)
     peak = realized
     maxdd_dollars = 0.0
@@ -279,6 +328,28 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             if block_same_pair and any(p['pair'] == t['pair'] for p in open_pos):
                 rejected['same_pair'] += 1
                 continue
+            if correlation_limit:
+                # Two same-direction positions whose returns move TOGETHER are
+                # one bet in two tickets: their stops would fire together, so
+                # the book's real risk is twice the per-trade figure. Only
+                # positive correlation counts - a long that is strongly
+                # ANTI-correlated with another long is a hedge, not extra risk,
+                # and blocking it would reject the diversifying trade.
+                too_similar = False
+                mine = corr_series.get(t['pair'])
+                if mine:
+                    for p in open_pos:
+                        if p['side'] != side:
+                            continue
+                        rho = _correlation(mine, corr_series.get(p['pair'],
+                                                                 []),
+                                           int(correlation_window), now)
+                        if rho is not None and rho >= float(correlation_limit):
+                            too_similar = True
+                            break
+                if too_similar:
+                    rejected['correlated'] += 1
+                    continue
             entry, risk0 = float(t['entry']), float(t['risk0'])
             if not (entry > 0 and risk0 > 0):
                 rejected['invalid'] += 1
