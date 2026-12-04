@@ -545,3 +545,25 @@ Single-owner pass over the reconciled tree. Four commits: `f2ee59b`,
 - **Full suite:** **1243 passed / 0 skipped / 0 failed / 31 subtests** on real
   MariaDB 10.11 staging (temporary credential created and dropped).
 - No production change, no merge to `main`, no deploy, no real-money order.
+
+### Overnight pass — additional research (after the first report)
+
+- **Adaptive edge concentration (descriptive, existing evidence):** BNB + ETH
+  are **99.8 %** of the +25.78 R on the 12k window; removing both leaves
+  **+0.04 R** over 90 signals. Reproduced on Binance 3k (top-2 = 102.7 %) and
+  Gate 3k (80.9 %); BNB is the top contributor in all three windows and BTC is
+  negative in all three. Recorded as a fragility finding, **not** as licence to
+  drop pairs — that would be universe selection on the evidence that produced
+  the verdict. `ADAPTIVE_STABILITY_RESEARCH.md`.
+- **H10 cross-asset book:** Adaptive + gold/oil on one risk budget, all arms
+  restricted to the window both books cover. Combined +16.61 %/DD 5.84
+  (R/DD 2.84) vs metals alone +12.45 %/DD 4.11 (**R/DD 3.03**) → the
+  pre-registered criterion fails. `COMBINED_NOT_BETTER`.
+  `CROSS_ASSET_PORTFOLIO.md`.
+- **Paper-vs-live parity map:** every shared gate, every deliberate live-only
+  gate, and the two honest residual asymmetries (no lifecycle gate and no
+  funding charge in the paper runner). `PAPER_LIVE_PARITY.md`.
+- **Final partition:** **1243 passed / 0 skipped / 0 failed / 31 subtests** on
+  real MariaDB 10.11 staging after the last code change; 26+ artifact hashes
+  verified with 0 mismatches; one paper runner alive, heartbeat < 1 s, disk
+  65 % with 35 GB free.

@@ -43,6 +43,8 @@ first job of this pass was therefore reconciliation, not new work.
 | H9 correlation guard (≥0.8) | hurts 2 %/3 % books; **conservative book improves: DD 11.24→8.59 %, fold 1 −10.93→−8.21 %** | **NOT ENABLED**; recorded for a forward test |
 | Gold/Oil extended | all five instruments positive (PF 1.57–2.88), doubled cost survives, 4/5 both halves positive | **PAPER_ONLY** (n = 9–23) |
 | Fold-1 root cause | loss cluster + hard brake that then holds +0.29 R signals; alignment/warm-up proven **not** the cause | documented |
+| Adaptive stability / concentration | BNB+ETH are **99.8 %** of the 12k edge; removing both leaves +0.04 R. Reproduced on both venues: BNB best every window, BTC negative every window | descriptive; **PAPER_ONLY** unchanged |
+| H10 cross-asset book (Adaptive + gold/oil) | conservatively: combined +16.61 %/DD 5.84 (R/DD 2.84) vs metals alone +12.45 %/DD 4.11 (**R/DD 3.03**); every arm restricted to the shared window | **COMBINED_NOT_BETTER** |
 
 ### Priority 3 — financial integrity
 `FINANCIAL_INTEGRITY_AUDIT.md`: 15 checks, each naming the test that proves it.
@@ -102,8 +104,8 @@ by forward evidence (Adaptive) or sample size (Gold/Oil).
 - **Historical:** see `STRATEGY_VALIDATION_MATRIX.md`. Adaptive is the only
   crypto family with positive replay, positive holdout and surviving doubled
   cost — and it still fails one of four walk-forward folds.
-- **Forward:** 77 cycles / 1.3 h on the fixed runner, three books at equity
-  100.0, **0 entries**. This is not a forward record yet and is not claimed as
+- **Forward:** 86 cycles / 1.46 h on the fixed runner, three books at equity
+  100.0, **0 entries**, heartbeat < 1 s at the final check. This is not a forward record yet and is not claimed as
   one. The 8h carrier (previous runner) reached 165 cycles / 2.8 h with 0
   entries; its records were preserved.
 
@@ -146,15 +148,18 @@ inside a different workspace root.
 ## 9. Final regression
 
 - **With real MariaDB 10.11 staging: 1243 passed / 0 skipped / 0 failed /
-  31 subtests** (`pytest tests`).
+  31 subtests** (`pytest tests`), re-run after the final code change.
 - Without a staging URL: 1241 passed / 2 conditionally skipped.
 - 77 net new tests since `76141eb` (parity, brakes, isolation, no-lookahead,
-  walk-forward audit/alignment, carry, de-risk, correlation).
+  walk-forward audit/alignment, carry, de-risk, correlation, restart
+  persistence).
 
 ## 10. Latest verified commit
 
-`19713e3` (then the report commit). Each was pushed and verified against
-`origin/recovery/production-v2`.
+`c37bad6` (then this consolidation commit). Each was pushed and verified
+against `origin/recovery/production-v2`. Seven commits this pass:
+`f2ee59b`, `864de7b`, `590f376`, `19713e3`, `a160fb8`, `a646b02`, `969d837`,
+`c37bad6`.
 
 ## 11. Resume checkpoint
 

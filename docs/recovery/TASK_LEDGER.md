@@ -145,3 +145,7 @@ Severity: Critical · High · Medium · Low · Info
 | T136 | Security re-scan + triage | Medium | DONE | 0 HIGH; 41 MEDIUM triaged in SECURITY_AUDIT.md |
 | T137 | Artifact hash verification | Medium | DONE | 26 artifacts, 0 mismatches |
 | T138 | Overnight report + GLM Flash handoff | High | DONE | OVERNIGHT_REPORT.md, MODEL_REVIEW_HANDOFF §7 |
+| T139 | Adaptive edge concentration analysis | High | DONE | BNB+ETH = 99.8 % of 12k edge; BTC negative in all 3 windows; descriptive only |
+| T140 | H10 cross-asset portfolio study | High | DONE | combined R/DD 2.84 < metals 3.03 → COMBINED_NOT_BETTER |
+| T141 | Paper-vs-live parity map | High | DONE | PAPER_LIVE_PARITY.md; two residual asymmetries named |
+| T142 | Final staging regression + artifact verification | Critical | DONE | 1243 passed / 0 skipped / 31 subtests; 0 hash mismatches |
