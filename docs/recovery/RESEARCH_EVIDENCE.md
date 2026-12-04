@@ -47,8 +47,12 @@ positive expectancy did so on one phase and reversed out of sample.
 - Wilder, *New Concepts in Technical Trading Systems* (ADX/ATR, 1978).
 
 ## 5. Uncertainty
-- 3,000 bars ≈ 3.5 months; 5,000 bars ≈ 7 months. This is enough to reject
-  V1/V2 and the trend candidate, not enough to certify Adaptive for real money.
+- Datasets: 3,000 bars ≈ 3.5 months; 5,000 bars ≈ 7 months; 9,000 bars plus a
+  frozen 2,000-hour untouched holdout. V1/V2 and the trend candidate are
+  rejected. Adaptive survives the holdout (+0.545 R/PF 1.90, n=20), but 20
+  trades and zero forward entries are not enough to certify it for real money.
 - Funding is now charged, but borrow/liquidation/partial-fill paths are not
   fully modelled in the replay.
 - The forward book has no completed trades. Replay is not a forward record.
+- Holdout is the oldest window, not a recent regime; there is no second
+  independent recent holdout.

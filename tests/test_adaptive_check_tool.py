@@ -28,7 +28,9 @@ LOG = """2026-11-25 10:00:01,000 [INFO] [user 1][ADAPTIVE] ETH/USDT LONG setup n
 
 
 def test_report(env, tmp_path, capsys):
-    uid = env.db.create_user(f'ad{uuid.uuid4().hex[:8]}@test.local', 'password-x1', 'Ad')['user_id']
+    tag = uuid.uuid4().hex[:8]
+    email = f'ad{tag}@test.local'
+    uid = env.db.create_user(email, 'password-x1', 'Ad')['user_id']
     env.db.update_user_settings(uid, paper_mode=True, strategy_mode='adaptive', bot_enabled=True)
     env.db.log_action(uid, 'set_strategy', 'switched to adaptive', None)
     env.db.log_action(uid, 'bot_start', None, None)
@@ -37,7 +39,7 @@ def test_report(env, tmp_path, capsys):
     assert adaptive_check.main([], db=env.db, log_path=tmp_path / 'bot.log',
                                exchanges={'binance': _Ex(trend=0.5)}, config=cfg) == 0
     out = capsys.readouterr().out
-    assert f'#{uid} ' in out and '@test.local' in out and f'ad{uid}' not in out
+    assert f'#{uid} ' in out and '@test.local' in out and email not in out
     assert 'Pro NO - Adaptive opens nothing [blocked: not Pro]' in out           # a user, not an admin
     switched = next(l for l in out.splitlines() if 'on Adaptive since' in l)
     assert 'before the audit log' not in switched and 'bot last started -' not in switched

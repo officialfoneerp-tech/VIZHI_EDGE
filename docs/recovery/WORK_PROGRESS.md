@@ -153,3 +153,37 @@ Verified tree: current HEAD (release package filename encodes the commit)
    real install checks. MariaDB staging is done.
 4. Approve or reject merge/deploy; nothing was merged, deployed or switched
    to live by this work.
+
+## Milestone: real implementation of all 11 outstanding items
+
+Date: 2026-12-04 · branch `recovery/production-v2`
+
+- **Capital-constrained portfolio simulator** (`tools/portfolio_sim.py`) built
+  on the real `slots_within_total_risk` / `fit_notional_to_margin` interfaces,
+  same-side cap, chronological entries. Adaptive-only **+136.85 % / DD
+  −5.96 %**; S&D V1 **−55.97 % / DD −59.33 %**; all three **−1.02 % / DD
+  −40.65 %**. Aggressive 5 % book **−30.24 % / DD −67.63 %**; 10 % book
+  +15.19 % / DD −62.28 % but non-monotonic. **Defaults not raised.**
+- **9,000-bar history + untouched holdout:** added ~4,000 older hours; froze all
+  rules; read oldest 2,000 h once. Adaptive holdout **+0.545 R/PF 1.90 (n=20)**
+  then +0.771 R; S&D V1 +0.179 R then −0.281 R; V2 holdout **−0.245 R**. No
+  rule changed. `HOLDOUT_REPORT.md`.
+- **Adaptive stress:** doubled costs +0.969 R/PF 3.06; 1,000 block
+  bootstraps p05 +0.489, P(exp≤0)=0.00; all four walk-forward folds positive.
+- **Regime/routing research:** no routing rule adopted. `REGIME_RESEARCH.md`.
+- **Persistent lifecycle registry:** `core/strategy_lifecycle.py` (DB
+  `meta.strategy_lifecycle_v1`, 8 tests), admin GET/POST API, forced real-entry
+  gate in `main.py`, existing positions still managed. Defaults: V1/V2
+  REJECTED, Adaptive/gold-oil PAPER_TEST. `STRATEGY_LIFECYCLE.md`.
+- **Legacy V2→V1 routing:** alias and engine-set regressions in
+  `tests/test_legacy_strategy_attribution.py`; history never relabelled.
+- **Honest runtime status:** `core/runtime_status.py` + `/api/runtime_status`
+  + My Bot banner (8 tests); engine publishes Adaptive leader ADX so
+  WAITING_MARKET_FILTER is real, not guessed.
+- **Regression found and fixed:** holdout evaluator crashed on an empty
+  "after" window; caught by `tests/test_holdout_eval.py` before release.
+- Full suite: **1112 passed / 0 skipped / 0 failed / 31 subtests** with
+  `STAGING_DATABASE_URL`. `compileall` clean; pyflakes has no new undefined
+  names; bandit **0 HIGH** (the 17 MEDIUMs are dev temp dirs and constant SQL).
+- No strategy promoted, no main merge, no production deploy, no real-money
+  order.

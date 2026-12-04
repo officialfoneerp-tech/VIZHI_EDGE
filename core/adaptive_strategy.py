@@ -723,6 +723,10 @@ class AdaptiveStrategy(SupplyDemandPro):
             state["why"] = f"{self.mf_leader} could not be read ({type(e).__name__})"
         self._market_state[user_id] = state
 
+    def market_state(self, user_id):
+        """(dict) the leader reading this account was last judged on."""
+        return dict(self._market_state.get(user_id) or {})
+
     def market_allows(self, user_id, side):
         """(allowed, reason). True for every side when the filter is off."""
         if not self.mf_enabled:

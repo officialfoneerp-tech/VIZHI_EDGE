@@ -13,6 +13,8 @@ import ccxt
 from core.config_writer import ConfigWriter
 from core import strategy_access
 from core.strategy_access import PRO_STRATEGIES, pro_map, strategy_allowed
+from core import strategy_lifecycle as lifecycle
+from core import runtime_status as runtime_status
 # The ONE active exchange connection per account: the registry the engine
 # reads (core.exchange_factory.user_exchange_id) and the guards that decide
 # when it may change. Shared with tools/gateio_admin_connect.py.
@@ -2991,8 +2993,13 @@ def api_bot_health():
     db = _db()
     uid = _scope_uid()
     st = db.get_user_settings(uid) if uid else {}
+    reg, lc_err = lifecycle.load(db)
+    lc_name = (st or {}).get('strategy_mode')
     return jsonify({
         'status': 'RUNNING' if db.get_meta('last_heartbeat') else 'UNKNOWN',
+        'lifecycle': {'strategy': lc_name,
+                      'state': lifecycle.state_of(reg, lc_name) if lc_name else None,
+                      'error': lc_err},
         'dry_run': db.get_meta('dry_run') or 'True',
         'last_heartbeat': db.get_meta('last_heartbeat'),
         'last_market_update': db.get_meta('last_market_update'),
@@ -3018,6 +3025,68 @@ def _adaptive_monitor(uid, st):
     out.update(selected=True, entries_blocked=state['entries_blocked'], code=state['code'],
                blocker=state['blocker'], managed=state['managed'])
     return out
+
+@app.route('/api/strategy_lifecycle')
+@admin_required(_db)
+def api_strategy_lifecycle():
+    """Current lifecycle registry plus the transitions the UI may offer."""
+    registry, err = lifecycle.load(_db())
+    return jsonify({'ok': err is None, 'error': err, 'registry': registry,
+                    'states': sorted(lifecycle.STATES)})
+
+
+@app.route('/api/strategy_lifecycle', methods=['POST'])
+@admin_required(_db)
+def api_strategy_lifecycle_transition():
+    """Admin-only lifecycle transition. Promotion needs confirm == name."""
+    data = request.get_json(silent=True) or {}
+    user = current_user(_db()) or {}
+    ok, registry, msg = lifecycle.transition(
+        _db(), str(data.get('strategy') or ''),
+        data.get('state'), user, data.get('reason'),
+        evidence=data.get('evidence'), confirm=data.get('confirm'))
+    return jsonify({'ok': ok, 'message': msg, 'registry': registry,
+                    'states': sorted(lifecycle.STATES)}), (200 if ok else 400)
+
+
+@app.route('/api/runtime_status')
+@login_required(_db)
+def api_runtime_status():
+    """One honest account status: running, waiting, blocked or stale."""
+    db = _db()
+    uid = _scope_uid()
+    st = db.get_user_settings(uid) if uid else {}
+    reg, lc_err = lifecycle.load(db)
+    hb = None
+    try:
+        raw = db.get_meta('last_heartbeat')
+        hb = datetime.fromisoformat(raw) if raw else None
+        if hb and hb.tzinfo is None:
+            hb = hb.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        hb = None
+    open_rows = db.get_open_trades(user_id=uid, include_paper=True) if uid else []
+    pending = db.get_pending_trades(user_id=uid) if uid else []
+    connected = True
+    if not (st or {}).get('paper_mode'):
+        connected = bool((st or {}).get('api_key_enc'))
+    mf = None
+    try:
+        raw_mf = db.get_meta(f'adaptive_market:{uid}') if uid else None
+        mf = json.loads(raw_mf) if raw_mf else None
+    except (TypeError, ValueError):
+        mf = None
+    out = runtime_status.describe(st or {}, reg, heartbeat=hb,
+                                  open_count=len(open_rows or []),
+                                  pending_count=len(pending or []),
+                                  connected=connected, market_filter=mf)
+    out['lifecycle_error'] = lc_err
+    out['market_filter'] = mf
+    out['strategy'] = (st or {}).get('strategy_mode')
+    out['paper_mode'] = bool((st or {}).get('paper_mode'))
+    out['heartbeat'] = hb.isoformat() if hb else None
+    return jsonify(out)
+
 
 @app.route('/api/signals')
 @login_required(_db)

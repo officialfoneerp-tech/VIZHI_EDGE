@@ -50,18 +50,38 @@ Branch: `recovery/production-v2`
   throwaway SQLite book, never a private client.
 - `tests/test_mariadb_staging.py` — real MariaDB migrations, report and
   `mysqldump`/restore round trip (skips unless `STAGING_DATABASE_URL` is set).
+- `tools/holdout_eval.py`, `docs/recovery/HOLDOUT_REPORT.md` — frozen
+  9,000-bar run with a one-read 2,000-hour untouched holdout.
+- `tools/portfolio_sim.py`, `docs/recovery/PORTFOLIO_SIMULATION_REPORT.md` —
+  capital-constrained portfolio + aggressive-risk stress on real risk code.
+- `tools/regime_research.py`, `docs/recovery/REGIME_RESEARCH.md` — ATR/volume
+  bucket research; no routing rule adopted.
+- `core/strategy_lifecycle.py` + admin API — persistent per-strategy
+  approval/suspension/rejection registry; only APPROVED_FOR_LIVE opens real
+  money, existing positions still managed.
+- `core/runtime_status.py` + `/api/runtime_status` + My Bot banner — one
+  honest RUNNING / PAPER_RUNNING / WAITING_SIGNAL / WAITING_MARKET_FILTER /
+  BLOCKED_LIFECYCLE / BLOCKED_SAFE / STOPPED / STALE state.
 - `docs/recovery/STRATEGY_MATRIX.md` — the required comparison table.
 - `docs/recovery/` — full audit, evidence, layer status, checklist and report.
 
 ## Evidence (short)
-- Full suite: **1086 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1112 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;
   S&D V2 59 trades, −0.159 R, PF 0.77, DD −14.4 R;
   Adaptive 68 trades, +1.046 R, PF 3.38, DD −5.3 R, both halves positive.
+- Adaptive holdout: **+0.545 R / PF 1.90 / n=20** in the untouched oldest
+  2,000 h and +0.771 R after it; full 9,000 bars +0.718 R/PF 2.32/n=86.
+  V1 holdout +0.179 R then −0.281 R; V2 holdout −0.245 R.
+- Adaptive stress: doubled costs +0.969 R/PF 3.06; 1,000 block-bootstrap p05
+  +0.489, P(exp≤0)=0.00; all four walk-forward folds positive.
 - Adaptive A/B: shipped mode filter +0.845 R / PF 2.69 / DD −4.35 R vs all
   modes +0.555 R / PF 1.93 / DD −4.89 R (8 pairs).
+- Capital-constrained portfolio: Adaptive +136.85 %/DD −5.96 %; S&D V1
+  −55.97 %/DD −59.33 %; all three −1.02 %/DD −40.65 %. Aggressive 5 % book
+  −30.24 %/DD −67.63 % → defaults unchanged.
 - Gold/oil 4h breakout: XAU +10.1 R, CL +5.0 R, PAXG +36.3 R at shipped TP 6 %.
 - Real public clients: 17 PASS / 0 FAIL.
 - UI: 26 rendered pages, 0 overflow, 0 placeholder leakage.

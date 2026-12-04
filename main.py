@@ -1,3 +1,4 @@
+import json
 import os
 import time
 import yaml
@@ -236,6 +237,7 @@ def trading_loop(config, db, exchange, notifier):
         logger.info("Supply & Demand V2 engine enabled")
     from core.adaptive_strategy import AdaptiveStrategy, STRATEGY_NAME as ADAPTIVE
     from core.strategy_access import strategy_allowed
+    from core.strategy_lifecycle import load as load_lifecycle, live_entries_allowed
     adaptive = AdaptiveStrategy(config)
     # Gold & Oil is a strategy of its own: its own engine, pairs and levels.
     # It never receives crypto pairs and Supply & Demand never receives gold
@@ -684,6 +686,23 @@ def trading_loop(config, db, exchange, notifier):
                                                    f"no new entries until one is chosen (press Start or pick one)")
                                 run_can_enter = False
 
+                            # Persistent lifecycle: only an explicitly approved
+                            # strategy may OPEN a real-money position. Rejected,
+                            # suspended, validation and paper-test strategies
+                            # keep managing what they already hold.
+                            if run_can_enter and live_mode:
+                                registry, lc_err = load_lifecycle(db)
+                                if not live_entries_allowed(registry, s_name):
+                                    state = (registry.get(s_name) or {}).get('state', 'PAPER_TEST')
+                                    if (uid, s_name, 'lifecycle') not in unknown_logged:
+                                        unknown_logged.add((uid, s_name, 'lifecycle'))
+                                        logger.warning(
+                                            f"[user {uid}] real-money entries for "
+                                            f"'{s_name}' blocked by lifecycle state "
+                                            f"{state}" + (f" ({lc_err})" if lc_err else "")
+                                            + " - existing positions still managed")
+                                    run_can_enter = False
+
                             if live_mode and s_name == 'gold_oil' and not gold_oil.live_enabled:
                                 # Paper-only release: this engine has no
                                 # real-money order path yet, so it is never
@@ -843,6 +862,17 @@ def trading_loop(config, db, exchange, notifier):
                         import traceback
                         notifier.notify_error(f"User {uid} cycle failed: {e}", traceback.format_exc(), db=db)
                     continue
+
+                # Publish this account's Adaptive leader reading so the
+                # dashboard can say "blocked by market filter" instead of
+                # guessing RUNNING.
+                try:
+                    if adaptive.mf_enabled:
+                        _ms = adaptive.market_state(uid)
+                        if _ms:
+                            db.set_meta(f'adaptive_market:{uid}', json.dumps(_ms, default=str))
+                except Exception as e:
+                    logger.debug(f"[user {uid}] could not publish adaptive market state: {e}")
 
             # Heartbeat for dashboard "last scan" indicator
             _now = datetime.now(tz.utc).isoformat()

@@ -17,6 +17,16 @@
     </div>
   </div>
 
+  <section class="ve-card" id="runtimeStatusCard">
+    <div class="ve-card-bd py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="ve-label" id="runtimeStatusLabel">Checking runtime…</div>
+        <p class="text-ui-sm text-fg-muted mt-1" id="runtimeStatusDetail"></p>
+      </div>
+      <span class="ve-pill ve-pill-paper shrink-0" id="runtimeStatusPill">…</span>
+    </div>
+  </section>
+
   <div class="lg:grid lg:grid-cols-2 lg:gap-3 space-y-3 lg:space-y-0 lg:items-start">
 
     {# 1. Strategy #}
@@ -574,6 +584,21 @@ VE.poll(refresh, 20000, { immediate: false });
   pairSel.addEventListener('change', function () { drawLines(); load(); });
   tfSel.addEventListener('change', load);
   load();
+  fetch('/api/runtime_status').then(function (r) { return r.json(); }).then(function (d) {
+    var label = document.getElementById('runtimeStatusLabel');
+    var detail = document.getElementById('runtimeStatusDetail');
+    var pill = document.getElementById('runtimeStatusPill');
+    if (!label || !d) return;
+    label.textContent = d.label || d.state || 'Unknown';
+    detail.textContent = (d.blockers && d.blockers.length)
+      ? d.blockers.join(' · ') + (d.action ? ' — ' + d.action : '')
+      : (d.action || '');
+    pill.textContent = d.entries_allowed ? 'Eligible' : 'Not entering';
+    pill.className = 've-pill shrink-0 ' + (d.entries_allowed ? 've-pill-paper' : 've-pill-loss');
+  }).catch(function () {
+    var label = document.getElementById('runtimeStatusLabel');
+    if (label) label.textContent = 'Status unavailable';
+  });
   window.addEventListener('resize', function () { chart.applyOptions({ width: panel.clientWidth }); });
   chart.applyOptions({ width: panel.clientWidth });
 })();

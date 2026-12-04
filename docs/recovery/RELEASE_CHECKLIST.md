@@ -14,7 +14,7 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1086 passed, 0 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1112 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
@@ -27,6 +27,12 @@ keys, orders or positions.
       `STRATEGY_MATRIX.md`.
 - [x] Replay causality: full history vs cut at 2,400 bars produces identical
       trades closed before the cut (`causal=True`).
+- [x] 9,000-bar extension + oldest-2,000-hour untouched holdout, rules frozen
+      before reading: Adaptive **+0.545 R/PF 1.90 (n=20)** then +0.771 R;
+      V1 +0.179 R then −0.281 R; V2 **−0.245 R**. `HOLDOUT_REPORT.md`.
+- [x] Capital-constrained portfolio on real risk interfaces; aggressive-risk
+      stress says **do not raise defaults**.
+- [x] Regime/volume routing research; no rule adopted (`REGIME_RESEARCH.md`).
 - [x] Gold/oil 4h breakout replay + TP sweep (shipped TP 6).
 - [x] Config drift fixed (gold TP 6 in config, example and test).
 - [x] Paper break-even parity bug fixed and tested.
@@ -42,6 +48,11 @@ keys, orders or positions.
 - [x] Per-trade risk, margin caps, slot cap, total-stop-risk cap, same-side
       cap, daily loss, losing streak reviewed and tested.
 - [x] Disabling entries never blocks management of existing positions.
+- [x] Persistent lifecycle registry: only `APPROVED_FOR_LIVE` opens real
+      money; V1/V2 REJECTED, Adaptive/gold-oil PAPER_TEST; admin + reason +
+      `confirm == strategy` required. 8 tests, `STRATEGY_LIFECYCLE.md`.
+- [x] Honest runtime status API + My Bot banner; WAITING_MARKET_FILTER uses
+      the published leader ADX. 8 tests.
 - [x] Bracket placed and verified; failure → flatten + SAFE.
 - [x] Break-even never leaves the position unprotected.
 - [x] Duplicate order / adoption / ambiguity paths tested against the emulator.

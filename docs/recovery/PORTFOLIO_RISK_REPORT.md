@@ -21,20 +21,29 @@ Date: 2026-12-04 · real-money entries disabled from this work
 | Restart | rows written before orders; fills/cooldowns hydrated; half-finished BE finished next cycle | restart/incident tests |
 | Isolation | every real query `REAL_ONLY`; cross-user tests | `test_security_scoping` |
 
-## 2. Load / concurrency
+## 2. Capital-constrained portfolio simulation
+`tools/portfolio_sim.py` (real `slots_within_total_risk`, real
+`fit_notional_to_margin`, same-side cap, $10 start, 10x isolated). Results:
+Adaptive only **+136.85 % / DD −5.96 %**; S&D V1 only **−55.97 % / DD −59.33 %**;
+V1+V2+Adaptive **−1.02 % / DD −40.65 %**. Full evidence:
+`PORTFOLIO_SIMULATION_REPORT.md`. Adding V1/V2 to Adaptive destroys the edge.
+
+## 3. Load / concurrency
 250 accounts × 20 pairs on MariaDB staging: 34 s wall, p95 account cycle
 6.87 s, 0 scan errors, 0 failed writes. Practical limit **250 accounts/process**;
 shard beyond. See `LOAD_TEST_REPORT.md`.
 
-## 3. Portfolio evidence still missing
+## 4. Portfolio evidence still missing
 - No combined historical portfolio run of Adaptive + gold/oil with correlated
-  exposure and shared margin. Strategy evidence is per-strategy, not a portfolio.
+  exposure and shared margin. The crypto portfolio simulator covers V1/V2/
+  Adaptive, not gold/oil.
+- No cross-exchange shared-margin model.
 - No value-at-risk, correlation matrix or simultaneous-shock backtest.
 - Drawdown guard is tested in isolation, not yet with deposits/withdrawals and
   multiple open books in one historical run.
 - Same-side cap and total-stop-risk cap are unit/integration tested, not
   stress-tested with real multi-exchange fills.
 
-## 4. Verdict
+## 5. Verdict
 **Per-account risk controls: PASS** (tests cited). **Portfolio-level
 optimization: PARTIAL / NOT COMPLETE.** No real-money promotion.

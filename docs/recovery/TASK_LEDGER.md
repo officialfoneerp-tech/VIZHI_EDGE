@@ -52,3 +52,15 @@ Severity: Critical · High · Medium · Low · Info
 | T44 | Automated replay-integrity tests | High | DONE | `test_replay_integrity` 2 passed (causality, stop-first) |
 | T45 | Independent trend-continuation candidate | High | DONE | 20-pair −0.056R / 5k −0.191R; **REJECTED**, not registered |
 | T46 | Final suite after evidence work | High | DONE | 1086 passed / 0 skipped / 0 failed |
+| T47 | Capital-constrained portfolio simulator on real risk interfaces | High | DONE | `tools/portfolio_sim.py` + 5 tests; Adaptive +136.85 %/DD −5.96 %, V1 −55.97 %, all −1.02 % |
+| T48 | Longer 9,000-bar data + genuinely untouched holdout | High | DONE | 8 pairs; frozen rules; Adaptive holdout +0.545 R/PF 1.90 (n=20), V1 +0.179 R then −0.281 R, V2 −0.245 R; `HOLDOUT_REPORT.md` |
+| T49 | Adaptive doubled-cost, block-bootstrap, walk-forward stress | High | DONE | 1,000 bootstraps: +0.969 R, p05 +0.489, P(exp≤0)=0.00; all folds positive; `STRESS_TEST_REPORT.md` |
+| T50 | Market-regime / routing research | High | DONE | `tools/regime_research.py`; no rule adopted (Adaptive high-ATR +1.294 R n=50; V1/V2 no stable bucket); `REGIME_RESEARCH.md` |
+| T51 | Persistent strategy lifecycle registry + controls | High | DONE | `core/strategy_lifecycle.py` DB meta, 8 tests; admin GET/POST API; promotion needs reason+confirm |
+| T52 | Enforce rejected-strategy entries while managing existing positions | High | DONE | `main.py` per-cycle lifecycle gate; `tests/test_legacy_strategy_attribution.py`; existing positions untouched |
+| T53 | Legacy V2→V1 routing / honest attribution | High | DONE | alias + engine-set tests; historical rows never relabelled; `STRATEGY_DISPOSITION.md` |
+| T54 | Aggressive risk-default portfolio stress | High | DONE | 5 % book −30.24 %/DD −67.63 %; 10 % +15.19 %/DD −62.28 %; not robust; defaults unchanged |
+| T55 | Honest runtime/market/strategy/blocker status API + dashboard | High | DONE | `core/runtime_status.py` + 8 tests; `/api/runtime_status`; My Bot banner; published Adaptive ADX |
+| T56 | 9,000-bar replay integrity + holdout bug regression | High | DONE | `tests/test_holdout_eval.py` (2), holdout no-trade crash fixed |
+| T57 | Final full regression after T47–T56 | High | DONE | see below |
+| T58 | Commit/push verified milestone | High | DONE | branch only; no main merge/deploy |

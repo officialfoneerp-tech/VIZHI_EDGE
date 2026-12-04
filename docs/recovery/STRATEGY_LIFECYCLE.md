@@ -1,0 +1,48 @@
+# STRATEGY LIFECYCLE REGISTRY
+
+Date: 2026-12-04 · persistent in DB `meta.strategy_lifecycle_v1`
+
+## 1. States
+`RESEARCH → VALIDATION → PAPER_TEST → REVIEW_REQUIRED → APPROVED_FOR_LIVE`,
+plus `SUSPENDED`, `REJECTED`, `LEGACY`.
+
+The registry stores `state`, `version`, `evidence`, `reason`, `updated_at`,
+`updated_by` and the last 20 transitions for every strategy.
+
+## 2. Fail-closed rules
+- Unreadable/invalid registry → built-in conservative defaults.
+- Strategy missing from registry → `PAPER_TEST`, never live.
+- **Only `APPROVED_FOR_LIVE` allows new real-money entries.**
+- Promotion requires an admin actor, a non-empty reason, and
+  `confirm == strategy name`.
+- Illegal transitions are refused.
+- Blocking entries never closes or strands an existing position: management
+  runs before the entry gate and is unaffected.
+
+## 3. Current registry
+| Strategy | State | Why |
+|---|---|---|
+| `supply_demand` | **REJECTED** | negative 20-pair and 5,000-bar replay after funding |
+| `supply_demand_v2` | **REJECTED** | negative/unstable across halves |
+| `adaptive` | **PAPER_TEST** | positive replay, no completed forward record |
+| `gold_oil` | **PAPER_TEST** | short perp sample, `paper_only: true` |
+| anything unknown | **PAPER_TEST** | ungoverned names never get live money |
+
+## 4. Controls
+- `GET /api/strategy_lifecycle` (admin) — registry + legal states.
+- `POST /api/strategy_lifecycle` (admin) — `{strategy, state, reason,
+  evidence?, confirm?}`; promotion needs `confirm == strategy`.
+- Engine reads the registry every cycle before a real entry and records a
+  once-per-cycle `[lifecycle]` warning when it blocks.
+- The runtime-status API reports `BLOCKED_LIFECYCLE` and the state in its
+  blockers, rather than claiming RUNNING.
+
+## 5. Tests
+- `tests/test_strategy_lifecycle.py` — persistence, illegal transitions,
+  admin/reason/confirm requirements, invalid JSON fallback, unknown strategy,
+  API permission and engine gate source.
+- **8 passed.**
+
+## 6. Limitation
+There is no dashboard form for transitions yet; the admin API is the control
+surface. The owner's saved strategy and existing positions are preserved.

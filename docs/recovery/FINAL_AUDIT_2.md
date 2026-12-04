@@ -48,3 +48,16 @@ judge code style or hosting; that is Audit 1.
 **Strategy/evidence integrity: PASS for the claims made.** Live-strategy
 readiness remains **FAIL / NOT VALIDATED** for V1 and V2; Adaptive remains a
 **paper-only candidate** until a real forward record exists.
+
+## Addendum — strategy/risk pass, 2026-12-04
+- Extended data to 9,000 × 1h per pair and read the oldest 2,000 h once as a
+  frozen holdout. Adaptive **+0.545 R/PF 1.90 (n=20)** holdout, **+0.771 R**
+  after; V1 +0.179 R then **−0.281 R**; V2 holdout **−0.245 R**.
+- Doubled cost Adaptive **+0.969 R/PF 3.06**, block-bootstrap p05 **+0.489**,
+  P(exp≤0)=0.00, all four walk-forward folds positive.
+- Capital-constrained portfolio: Adaptive-only **+136.85 %/DD −5.96 %**; S&D
+  V1 **−55.97 %/DD −59.33 %**; all three **−1.02 %/DD −40.65 %**. Aggressive
+  5 % book **−30.24 %/DD −67.63 %** — defaults stay at 1–2 %.
+- **Adaptive remains PAPER_ONLY**; no completed forward record. V1/V2 remain
+  REJECTED. No rule or parameter was changed to improve a result. Verdict:
+  **LIVE NOT APPROVED.**

@@ -97,6 +97,10 @@ invented**. The replay is the substitute evidence and is marked as such.
 - **Longer 8-pair × 5,000-bar extension:** V1 −0.211 R (both halves negative),
   V2 +0.025 R (first half −0.280 R, second +0.329 R — unstable), Adaptive
   +0.983 R (first +1.476 R, second +0.509 R — both positive).
+- **9,000-bar extension + untouched 2,000-hour holdout:** V1 −0.180 R
+  (holdout +0.179 R then after −0.281 R), V2 −0.181 R (holdout −0.245 R),
+  Adaptive **+0.718 R/PF 2.32** (holdout **+0.545 R/PF 1.90**, after +0.771 R).
+  Rules were frozen before the holdout read. `HOLDOUT_REPORT.md`.
 - **S&D repair experiments:** entry-at-near, TP 1.5/3.0, stop 0.5, ADX 20,
   zone-score 65, trend EMA 100, long-only and combinations. The only positive
   full-window variants reverse in the second half; none is robust. **No rule
@@ -109,18 +113,34 @@ invented**. The replay is the substitute evidence and is marked as such.
 - V1 is negative across both halves and every regime; the 20-pair replay has
   177 trades, −37.5 R, −43.0 R max drawdown, 15 consecutive losses.
 - V2 is negative overall and unstable between halves.
-- Adaptive is positive in replay but has only 68 trades in a 3.5-month window;
-  the live forward record has zero Adaptive trades in a short (~5 cycle) run,
-  because BTC ADX 32.9 < 35. Not proven.
+- Adaptive is positive in replay (86 trades over 9,000 bars, +0.718 R/PF 2.32)
+  and in the frozen holdout (+0.545 R/PF 1.90, n=20), but 20 holdout trades is
+  a small sample and the live forward record has zero entries in the short run
+  because BTC ADX 32.9 < 35. Not proven live.
 - The gold/oil sample is short (19–21 trades on the new perps).
 - Paper results are still not live fills; funding is now modelled from
   Gate.io settled rates.
 - The owner’s real-money switches for V1/Adaptive are unchanged by this work.
 
-## 6. Test counts (executed here)
+## 6. Lifecycle + status controls (new)
+- `core/strategy_lifecycle.py` persists per-strategy state in DB
+  `meta.strategy_lifecycle_v1`; only `APPROVED_FOR_LIVE` permits new real-money
+  entries. Engine checks every cycle; existing positions are still managed.
+- Admin `GET/POST /api/strategy_lifecycle`; promotion requires reason +
+  `confirm == strategy`.
+- `core/runtime_status.py` + `/api/runtime_status` exposes one honest state
+  (`RUNNING`, `PAPER_RUNNING`, `WAITING_SIGNAL`, `WAITING_MARKET_FILTER`,
+  `BLOCKED_LIFECYCLE`, `BLOCKED_SAFE`, `STOPPED`, `STALE`, ...). The My Bot page
+  shows it; it no longer equates heartbeat with RUNNING.
+- Capital-constrained portfolio simulator: Adaptive **+136.85 % / DD −5.96 %**;
+  S&D V1 **−55.97 % / DD −59.33 %**; all three **−1.02 % / DD −40.65 %**.
+- Regime research: no routing rule adopted (Adaptive high-ATR +1.294 R but n=50,
+  small sample; V1/V2 have no stable bucket).
+
+## 7. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1086** |
+| PASS | **1112** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
@@ -140,7 +160,7 @@ Blocked (not executed, not counted as passed):
 - exact historical loss reconstruction from production fills
 - pixel-level visual review (vision API returned 403)
 
-## 7. Emulator and real-client results
+## 8. Emulator and real-client results
 - **Emulator:** 336 passed / 31 subtests. Real engine against a simulated
   Gate.io APIv4 REST server through a real `ccxt.gateio` parse/sign path:
   partial fills, stops/targets, cancellation, rejection, rate limits, timeouts,
@@ -163,7 +183,7 @@ Blocked (not executed, not counted as passed):
   failed writes; practical limit **250 accounts/process**. See
   `LOAD_TEST_REPORT.md`.
 
-## 8. Thirteen production layers
+## 9. Thirteen production layers
 | # | Layer | Verdict |
 |---|---|---|
 | 1 | UI & UX | PARTIAL (26 pages render, no overflow; no pixel review) |
@@ -180,7 +200,7 @@ Blocked (not executed, not counted as passed):
 | 12 | Monitoring & logging | PASS |
 | 13 | Backup, DR & rollback | PASS/PARTIAL (tools + real MariaDB round trip tested; VPS and key escrow owner action) |
 
-## 9. Remaining owner actions
+## 10. Remaining owner actions
 1. **Switch Supply & Demand V1 and V2 to paper-only** — the 20-pair replay
    rejects both. Keep Adaptive paper-only too until its forward record has
    enough elapsed time and trades; do not treat this replay as live proof.
@@ -195,7 +215,7 @@ Blocked (not executed, not counted as passed):
 6. Approve (or reject) the merge/deploy — this recovery did **not** push,
    merge or deploy.
 
-## 10. Release readiness verdict
+## 11. Release readiness verdict
 **Software release candidate: PASS with documented PARTIAL/BLOCKED layers.**
 The application builds, the suite is green, account isolation and risk
 controls are tested, the emulator and public real-client checks pass, and

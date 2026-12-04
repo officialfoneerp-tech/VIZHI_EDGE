@@ -19,13 +19,19 @@ Read in this order:
 9. `RESEARCH_EVIDENCE.md`, `STRATEGY_DISPOSITION.md`,
    `BACKTEST_INTEGRITY_AUDIT.md`, `ADAPTIVE_ENGINE_DESIGN.md`,
    `STRATEGY_VALIDATION_MATRIX.md`, `PORTFOLIO_RISK_REPORT.md`,
-   `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md`.
+   `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md`,
+   `STRATEGY_LIFECYCLE.md`, `PORTFOLIO_SIMULATION_REPORT.md`,
+   `STRESS_TEST_REPORT.md`, `REGIME_RESEARCH.md`, `HOLDOUT_REPORT.md`.
 10. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
 
 Artifacts:
 - `backtest_crypto_8pairs.json`, `backtest_crypto_20pairs_funding.json`,
   `backtest_crypto_8pairs_5000_funding.json`, `adaptive_adx_ab.json`,
-  `sd_v1_sweep.json`, `sd_v2_sweep.json`, `backtest_gold_oil_sweep.txt`
+  `sd_v1_sweep.json`, `sd_v2_sweep.json`, `backtest_gold_oil_sweep.txt`,
+  `portfolio_adaptive.json`, `portfolio_all_strategies.json`,
+  `stress_validation.json`, `regime_research.json`, `holdout_eval.json`,
+  `backtest_8x9000_all.json`, `portfolio_aggressive_5pct.json`,
+  `portfolio_aggressive_10pct.json`
 - `real_client_verify.json`, `screenshots/` (desktop + mobile PNGs)
 
 Nothing in this pack contains an API key, password, encryption key, customer

@@ -41,3 +41,17 @@ approve live trading; see `FINAL_AUDIT_2.md`.
 
 `UNINTENDED CHANGES = 0` (working-tree diff empty; base→HEAD diff is recovery
 work only).
+
+## Addendum — second pass, 2026-12-04 (release-candidate re-audit)
+Re-ran the full suite after the lifecycle/runtime/portfolio work:
+**1112 passed / 0 skipped / 0 failed / 31 subtests** with
+`STAGING_DATABASE_URL`. Code review of the new surfaces found and fixed:
+- `main.py` heartbeat block read `uid` outside the per-account loop → moved
+  inside; regression covered by the engine-loop tests.
+- `tools/holdout_eval.py` crashed when a holdout consumed every trade → fixed
+  and covered by `tests/test_holdout_eval.py`.
+- A runtime-status test promoted the shared lifecycle registry and left user
+  settings changed → tests now restore both in `finally`.
+- No production action, no secrets, no live order. Verdict unchanged:
+  **software release PASS with documented PARTIAL/BLOCKED; live strategy NOT
+  approved.**

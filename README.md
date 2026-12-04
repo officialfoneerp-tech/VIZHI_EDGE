@@ -18,6 +18,13 @@ paper (simulated money, live prices) with no key at all.
 
 Each user picks one. Strategy parameters live in `config.yaml`.
 
+**Real money is allowed only for a strategy an admin has promoted to
+`APPROVED_FOR_LIVE`** in the persistent lifecycle registry
+(`core/strategy_lifecycle.py`, DB `meta.strategy_lifecycle_v1`). Rejected,
+suspended, validation and paper-test strategies keep managing positions they
+already hold but cannot open new ones. Current defaults: S&D V1/V2 `REJECTED`,
+Adaptive/gold-oil `PAPER_TEST`. See `docs/recovery/STRATEGY_LIFECYCLE.md`.
+
 ## How settings were chosen
 
 Strategy settings change only on evidence: a 12-month replay of 35 Gate.io
