@@ -102,12 +102,32 @@ def _unrealized(p, mark):
     return r_unreal * p['risk_dollars'], r_unreal
 
 
+def derisk_multiplier(schedule, drawdown_pct):
+    """Risk multiplier for the current drawdown, from a (dd, mult) schedule.
+
+    ``schedule`` is a list of ``(drawdown_percent, multiplier)`` pairs. The
+    multiplier of the DEEPEST threshold reached applies; below the first
+    threshold the multiplier is 1.0. A schedule of ``None`` or ``[]`` is a
+    no-op, so every existing caller keeps its exact behaviour.
+
+    This is allocation, not entry selection: it changes how much is risked, not
+    which trades are taken.
+    """
+    if not schedule:
+        return 1.0
+    m = 1.0
+    for threshold, mult in sorted(schedule, key=lambda x: float(x[0])):
+        if drawdown_pct + 1e-12 >= float(threshold):
+            m = float(mult)
+    return max(0.0, m)
+
+
 def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
              leverage=10.0, max_total_stop_risk_pct=10.0, max_margin_per_trade_pct=30.0,
              min_notional=5.0, same_side=None, block_same_pair=True,
              candles=None, max_drawdown_percent=15.0,
              daily_loss_limit_percent=10.0, bar_seconds=3600,
-             require_complete_data=True):
+             require_complete_data=True, derisk_schedule=None):
     """Run the portfolio. `candles` turns on mark-to-market and margin marks.
 
     Candle marks use open-time + one bar, never the still-forming bar. When
@@ -263,8 +283,14 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             if not (entry > 0 and risk0 > 0):
                 rejected['invalid'] += 1
                 continue
-            # Shared stop-risk cap, in live-equity terms.
-            risk_dollars = eq * risk_pct / 100.0
+            # Shared stop-risk cap, in live-equity terms. An optional
+            # de-risking schedule scales the risk down with the current
+            # drawdown (never up), before the stop-risk cap is applied.
+            risk_mult = derisk_multiplier(derisk_schedule, dd_pct)
+            risk_dollars = eq * risk_pct / 100.0 * risk_mult
+            if risk_mult <= 0:
+                rejected['slot'] += 1
+                continue
             open_stop_risk = sum(p['risk_dollars'] for p in open_pos)
             cap = eq * float(max_total_stop_risk_pct) / 100.0
             if open_stop_risk + risk_dollars > cap + 1e-9:

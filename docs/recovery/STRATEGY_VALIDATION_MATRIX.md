@@ -71,3 +71,18 @@ funding audits (`validation_ok=True`). `HOLDOUT_REPORT.md` §6.
 Requirement is a positive result in every fold; no profile meets it. Adaptive
 stays **PAPER_ONLY**, the conservative profile stays a paper candidate, and no
 default changed.
+
+## V3.2 research (2026-12-05)
+
+| Candidate | Universe / window | n | Net expectancy | PF | Gate that fails | Decision |
+|---|---|---:|---:|---:|---|---|
+| H6 funding carry, 8h hold | Binance + Gate | thousands | ≈ −0.03 % / −0.09 % per trade | 0.76–1.03 | fees exceed one settlement | **REJECT** |
+| H7 funding carry, 168h hold | Binance 20p × 12k | 769 | **−0.0729 R** | 0.912 | expectancy, PF, halves, doubled cost, unseen universe (−0.0877 R) | **REJECT** |
+| H8 progressive de-risk | 4 unseen-pair folds | 137 | see below | — | fold improvement 1/4 in every profile | **REJECT** (sizing, not edge) |
+| Gold/Oil extended | Gate + Binance XAU/CL + PAXG | 9–23 each | +0.378 to +1.026 R | 1.57–2.88 | **sample size only**; doubled cost passes | **PAPER_ONLY** |
+
+H8 detail: de-risking improves fold 1 in all three profiles (−16.04→−15.11,
+−10.93→−9.91, −15.18→−13.74 %) and lowers worst drawdown, but mean return falls
+for baseline (34.20→30.79 %) and production (27.66→19.41 %). It converts tail
+loss into larger foregone gains; the conservative book is the only one net
+positive (+3.63→+3.88 %). `DRAWDOWN_CONTROL_RESEARCH.md`.

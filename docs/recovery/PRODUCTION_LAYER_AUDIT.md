@@ -43,3 +43,31 @@ confirmed release-blocking defect — none remained at the end of this cycle.
 **Live-strategy release: FAIL / NOT VALIDATED** — do not enable real money for
 Supply & Demand V1/V2; Adaptive is paper-only until forward-proven. See
 `STRATEGY_MATRIX.md`.
+
+## Overnight re-verification (2026-12-05)
+
+Re-run against the reconciled tree, after the dual-session merge.
+
+| # | Layer | Verdict now | Fresh evidence |
+|---|---|---|---|
+| 1 | UI & UX | **PARTIAL** | `tools/ui_audit.py` re-run: **26 pages, 0 layout problems**, 2 expected 503s (quote feed without an exchange). Pixel-level vision review remains blocked: the image-reading tool only accepts files inside a different workspace root, so `docs/recovery/screenshots/*.png` cannot be inspected here. DOM overflow/alignment checks did run. |
+| 2 | Backend & API | **PASS** | Full suite **1233 passed / 2 skipped / 0 failed / 31 subtests**; with a real MariaDB 10.11 staging URL **1226 passed / 0 skipped / 0 failed** (throwaway DB credential created and dropped). |
+| 3 | Database & financial integrity | **PASS** | `FINANCIAL_INTEGRITY_AUDIT.md` — 15 checks with the test that proves each; 4 defects found and fixed this cycle. |
+| 4 | Auth & isolation | **PASS** | Unchanged and green in the same suite; paper books additionally proven isolated per strategy (`test_paper_book_isolation.py`). |
+| 5 | Hosting & deployment | **PARTIAL** | Unchanged: no VPS/SSH in this workspace. No deployment attempted. |
+| 6 | Engine & background jobs | **PARTIAL** | Paper runner restarted on the fixed code and verified live: 3 isolated books, 10x leverage, venue rules 8/8, per-profile brakes armed, 0 trades (not forced). Strategy edge still unproven forward. |
+| 7 | CI/CD & testing | **PASS** | Suite reproducible; new no-lookahead, parity and isolation tests added (58 net new tests since the last audit). |
+| 8 | Security & privacy | **PASS/PARTIAL** | No new secret in any changed file (scanned); staging credential handled without recording it. External pen test still unavailable. |
+| 9 | Rate limiting & exchange reliability | **PASS** | Unchanged; liquidation-distance rule now shared by live and paper so the two cannot disagree. |
+| 10 | Caching & market-data integrity | **PASS** | Plus a new proof that the 4h frame never contains a forming bucket. |
+| 11 | Scaling & performance | **PASS up to measured limit** | Unchanged (250 accounts/process from the earlier load drill); not re-run tonight. |
+| 12 | Monitoring & logging | **PASS** | Paper `status.json` now carries per-profile equity, open, pending, leverage, venue-rule count and brake state with a fresh heartbeat. |
+| 13 | Backup, DR & rollback | **PASS/PARTIAL** | Staging dump/restore round trip re-ran green in the 0-skip suite. |
+
+### Release-blocking findings raised and closed tonight
+| Layer | Defect | Fix |
+|---|---|---|
+| 3 / 6 | Paper path never enforced `LIQ_TOO_CLOSE` while live did | one shared `stop_vs_liquidation()` used by both paths |
+| 6 | Paper books enforced neither daily-loss nor drawdown, and read one shared config | `PaperRiskBook` per book with its own profile limits |
+| 3 | `production_profile` substituted 2 %/15 %/10 % when config was missing | `RiskConfigError`, fail closed |
+| 7 | `--warmup` parsed then ignored in the walk-forward | `warm = int(args.warmup)` |

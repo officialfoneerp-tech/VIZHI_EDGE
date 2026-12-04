@@ -142,6 +142,17 @@ def report(name, t):
                   f"tot={g['r'].sum():+6.1f}R")
 
 
+def _doubled(tr, df, args):
+    """Does the same rule survive twice the fee? Acceptance gate, not a knob."""
+    d2 = simulate(df, sl_pct=args.sl, tp_pct=args.tp, fee=FEE * 2)
+    if not len(d2):
+        return None
+    neg = abs(d2.loc[d2.r < 0, 'r'].sum())
+    return {'n': len(d2), 'exp_r': round(float(d2.r.mean()), 4),
+            'tot_r': round(float(d2.r.sum()), 4),
+            'pf': round(float(d2.loc[d2.r > 0, 'r'].sum() / neg), 4) if neg else None}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cached', action='store_true')
@@ -218,7 +229,10 @@ def main():
                                         tr.r.cumsum().cummax()).min()), 4),
                 'halves': halves, 'quarters': quarters,
                 'positive_quarters': sum(1 for q in quarters if q['tot_r'] > 0),
-                'quarter_count': len(quarters)})
+                'quarter_count': len(quarters),
+                'doubled_cost': _doubled(tr, d, args),
+                'positive_halves': sum(1 for h in halves if h['tot_r'] > 0),
+                'half_count': len(halves)})
         if args.sweep:
             # One line per TP, all three instruments, so the tuning choice is
             # reproducible from the same cached bars the report used.

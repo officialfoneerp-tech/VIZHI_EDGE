@@ -154,3 +154,57 @@ def test_exit_capital_is_not_released_until_the_exit_candle_closes():
     # 02:00, so B cannot occupy the same capital at 01:00.
     assert out['closed'] == 1
     assert out['rejected']['slot'] == 1
+
+
+def test_derisk_multiplier_picks_the_deepest_threshold():
+    from tools.portfolio_sim import derisk_multiplier
+
+    sched = [(8.0, 0.5), (12.0, 0.25)]
+    assert derisk_multiplier(sched, 0.0) == 1.0
+    assert derisk_multiplier(sched, 7.99) == 1.0
+    assert derisk_multiplier(sched, 8.0) == 0.5
+    assert derisk_multiplier(sched, 11.9) == 0.5
+    assert derisk_multiplier(sched, 12.0) == 0.25
+    assert derisk_multiplier(sched, 40.0) == 0.25
+    # Order of the list must not matter.
+    assert derisk_multiplier([(12.0, 0.25), (8.0, 0.5)], 13.0) == 0.25
+    assert derisk_multiplier(None, 50.0) == 1.0
+    assert derisk_multiplier([], 50.0) == 1.0
+
+
+def test_derisk_schedule_never_increases_risk():
+    from tools.portfolio_sim import derisk_multiplier
+    for dd in (0, 5, 10, 20, 50):
+        assert derisk_multiplier([(5.0, 0.5)], dd) <= 1.0
+
+
+def _losing_book():
+    """A book that loses steadily, so a drawdown exists to de-risk against."""
+    import pandas as pd
+    out = []
+    for i in range(12):
+        d0 = pd.Timestamp('2026-01-01') + pd.Timedelta(hours=24 * i)
+        out.append(t('BTC/USDT', 'LONG', d0, d0 + pd.Timedelta(hours=12),
+                     r=-1.0, risk0=1.0))
+    return out
+
+
+def test_no_schedule_is_bit_identical_to_the_old_behaviour():
+    from tools.portfolio_sim import simulate
+
+    trades = _losing_book()
+    a = simulate(trades, risk_pct=2.0, max_open=5)
+    b = simulate(trades, risk_pct=2.0, max_open=5, derisk_schedule=None)
+    for k in ('return_pct', 'max_drawdown_pct', 'closed'):
+        assert a[k] == b[k]
+
+
+def test_derisk_schedule_reduces_drawdown_not_trade_count():
+    from tools.portfolio_sim import simulate
+
+    trades = _losing_book()
+    base = simulate(trades, risk_pct=2.0, max_open=5, max_drawdown_percent=0.0)
+    soft = simulate(trades, risk_pct=2.0, max_open=5, max_drawdown_percent=0.0,
+                    derisk_schedule=[(2.0, 0.5), (5.0, 0.25)])
+    assert soft['max_drawdown_pct'] <= base['max_drawdown_pct']
+    assert soft['closed'] == base['closed']

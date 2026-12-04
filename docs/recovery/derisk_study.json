@@ -1,0 +1,258 @@
+{
+  "generated": "2026-12-04T18:54:23.413958+00:00",
+  "exchange": "binance",
+  "bars": 12000,
+  "unseen_pairs": [
+    "AVAX/USDT:USDT",
+    "LINK/USDT:USDT",
+    "DOT/USDT:USDT",
+    "BCH/USDT:USDT",
+    "TRX/USDT:USDT",
+    "NEAR/USDT:USDT",
+    "APT/USDT:USDT",
+    "ARB/USDT:USDT",
+    "OP/USDT:USDT",
+    "SUI/USDT:USDT",
+    "INJ/USDT:USDT",
+    "ATOM/USDT:USDT"
+  ],
+  "fee_per_side": 0.0007,
+  "warmup": 250,
+  "pre_registered_derisk": [
+    [
+      8.0,
+      0.5
+    ],
+    [
+      12.0,
+      0.25
+    ]
+  ],
+  "hard_hold_in_both_arms": true,
+  "folds": [
+    {
+      "fold": 1,
+      "start": "2025-08-02 02:00:00+00:00",
+      "end": "2025-12-02 10:59:59.999000+00:00",
+      "trades": 48,
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "current": {
+            "return_pct": -16.041,
+            "max_drawdown_pct": 16.733,
+            "closed": 8,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": -15.109,
+            "max_drawdown_pct": 15.81,
+            "closed": 12,
+            "validation_ok": true
+          }
+        },
+        "adaptive_conservative_v1": {
+          "current": {
+            "return_pct": -10.932,
+            "max_drawdown_pct": 11.241,
+            "closed": 35,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": -9.915,
+            "max_drawdown_pct": 10.228,
+            "closed": 35,
+            "validation_ok": true
+          }
+        },
+        "production": {
+          "current": {
+            "return_pct": -15.177,
+            "max_drawdown_pct": 16.605,
+            "closed": 5,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": -13.736,
+            "max_drawdown_pct": 15.188,
+            "closed": 6,
+            "validation_ok": true
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "start": "2025-12-02 11:00:00+00:00",
+      "end": "2026-04-03 19:59:59.999000+00:00",
+      "trades": 25,
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "current": {
+            "return_pct": 17.244,
+            "max_drawdown_pct": 9.553,
+            "closed": 21,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 14.411,
+            "max_drawdown_pct": 9.999,
+            "closed": 21,
+            "validation_ok": true
+          }
+        },
+        "adaptive_conservative_v1": {
+          "current": {
+            "return_pct": 2.532,
+            "max_drawdown_pct": 2.385,
+            "closed": 18,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 2.532,
+            "max_drawdown_pct": 2.385,
+            "closed": 18,
+            "validation_ok": true
+          }
+        },
+        "production": {
+          "current": {
+            "return_pct": 11.828,
+            "max_drawdown_pct": 12.054,
+            "closed": 18,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 7.869,
+            "max_drawdown_pct": 12.054,
+            "closed": 18,
+            "validation_ok": true
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "start": "2026-04-03 20:00:00+00:00",
+      "end": "2026-08-04 05:59:59.999000+00:00",
+      "trades": 23,
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "current": {
+            "return_pct": 57.816,
+            "max_drawdown_pct": 12.326,
+            "closed": 23,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 57.547,
+            "max_drawdown_pct": 10.334,
+            "closed": 23,
+            "validation_ok": true
+          }
+        },
+        "adaptive_conservative_v1": {
+          "current": {
+            "return_pct": 10.84,
+            "max_drawdown_pct": 2.162,
+            "closed": 20,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 10.84,
+            "max_drawdown_pct": 2.162,
+            "closed": 20,
+            "validation_ok": true
+          }
+        },
+        "production": {
+          "current": {
+            "return_pct": 66.602,
+            "max_drawdown_pct": 12.514,
+            "closed": 20,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 41.592,
+            "max_drawdown_pct": 12.514,
+            "closed": 20,
+            "validation_ok": true
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "start": "2026-08-04 06:00:00+00:00",
+      "end": "2026-12-04 14:59:59.999000+00:00",
+      "trades": 41,
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "current": {
+            "return_pct": 77.769,
+            "max_drawdown_pct": 15.673,
+            "closed": 37,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 66.322,
+            "max_drawdown_pct": 15.672,
+            "closed": 37,
+            "validation_ok": true
+          }
+        },
+        "adaptive_conservative_v1": {
+          "current": {
+            "return_pct": 12.078,
+            "max_drawdown_pct": 3.767,
+            "closed": 32,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 12.078,
+            "max_drawdown_pct": 3.767,
+            "closed": 32,
+            "validation_ok": true
+          }
+        },
+        "production": {
+          "current": {
+            "return_pct": 47.378,
+            "max_drawdown_pct": 15.129,
+            "closed": 16,
+            "validation_ok": true
+          },
+          "derisk": {
+            "return_pct": 41.912,
+            "max_drawdown_pct": 15.611,
+            "closed": 24,
+            "validation_ok": true
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "adaptive_baseline_v1": {
+      "current_mean_return": 34.197,
+      "derisk_mean_return": 30.793,
+      "current_worst_dd": 16.733,
+      "derisk_worst_dd": 15.81,
+      "folds_improved": 1
+    },
+    "adaptive_conservative_v1": {
+      "current_mean_return": 3.629,
+      "derisk_mean_return": 3.884,
+      "current_worst_dd": 11.241,
+      "derisk_worst_dd": 10.228,
+      "folds_improved": 1
+    },
+    "production": {
+      "current_mean_return": 27.658,
+      "derisk_mean_return": 19.409,
+      "current_worst_dd": 16.605,
+      "derisk_worst_dd": 15.611,
+      "folds_improved": 1
+    }
+  },
+  "verdict": "DERISK_NOT_SUPPORTED"
+}
