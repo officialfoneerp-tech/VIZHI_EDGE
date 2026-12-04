@@ -366,6 +366,18 @@ def audit_funding(pair, events, first_ms, last_ms, venue='gateio'):
     if not ev:
         return {'pair': pair, 'n': 0, 'complete': False,
                 'errors': ['no funding history']}
+    # A repeated settlement timestamp is either a duplicated row (double
+    # debit/credit when summed) or two conflicting records for one settlement.
+    # Either way the series cannot be called complete.
+    seen = {}
+    for ts, rate in ev:
+        if ts in seen and seen[ts] != rate:
+            errors.append(f'conflicting funding rates at {ts}')
+            break
+        if ts in seen:
+            errors.append(f'duplicate funding settlement at {ts}')
+            break
+        seen[ts] = rate
     diffs = [(b[0] - a[0]) / 3600000.0 for a, b in zip(ev, ev[1:])]
     interval = float(pd.Series(diffs).median()) if diffs else 0.0
     max_gap = max(diffs) if diffs else 0.0

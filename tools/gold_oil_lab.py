@@ -97,16 +97,18 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None, pair_tag='GOLD/OIL'):
         exit_price = exit_i = None
         for j in range(i + 1, n):
             op, hi, lo = float(df['o'].iloc[j]), float(df['h'].iloc[j]), float(df['l'].iloc[j])
-            # Gap through the stop fills at the open, never at a better stop.
+            # Events known at the OPEN print come first: a resting target
+            # limit fills at the open the moment price opens through it, before
+            # any later intrabar move can reach the stop. Then intrabar levels,
+            # stop before target (the ambiguous-bar rule).
             if (op <= stop) if side == 1 else (op >= stop):
+                exit_price, exit_i = op, j
+                break
+            if (op >= target) if side == 1 else (op <= target):
                 exit_price, exit_i = op, j
                 break
             if (lo <= stop) if side == 1 else (hi >= stop):
                 exit_price, exit_i = stop, j
-                break
-            # A gap through the target fills at the open; stop above wins.
-            if (op >= target) if side == 1 else (op <= target):
-                exit_price, exit_i = op, j
                 break
             if (hi >= target) if side == 1 else (lo <= target):
                 exit_price, exit_i = target, j

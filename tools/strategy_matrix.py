@@ -110,8 +110,15 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
                 p['stop'] = p['entry']
                 p['be_moved'], p['be_pending'] = True, False
             d = 1.0 if p['side'] == 'LONG' else -1.0
+            op = float(bar['open'])
             ex = why = None
-            if (p['side'] == 'LONG' and lo <= p['stop']) or \
+            # A stop already crossed at the OPEN fills at the open, not at the
+            # stop: the print the venue would have executed is the opening
+            # price, and booking the stop price turns a -20R gap into -1R.
+            if (p['side'] == 'LONG' and op <= p['stop']) or \
+                    (p['side'] == 'SHORT' and op >= p['stop']):
+                ex, why = op, 'Stop Loss'
+            elif (p['side'] == 'LONG' and lo <= p['stop']) or \
                     (p['side'] == 'SHORT' and hi >= p['stop']):
                 ex, why = p['stop'], 'Stop Loss'
             elif (p['side'] == 'LONG' and hi >= p['tp']) or \

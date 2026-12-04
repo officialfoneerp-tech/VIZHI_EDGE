@@ -215,7 +215,12 @@ class UserRuntime:
             b['sides'].add(t.side)
             b['amount'] += float(t.amount or 0)
             for oid in (getattr(t, 'entry_order_id', None), getattr(t, 'stop_order_id', None),
-                        getattr(t, 'tp_order_id', None)):
+                        getattr(t, 'tp_order_id', None),
+                        # The break-even swap's replacement stop is a live
+                        # exchange order the row owns: forgetting it made the
+                        # resume sweep see the position's own protection as an
+                        # orphan and cancel it.
+                        getattr(t, 'be_stop_order_id', None)):
                 if oid:
                     known_ids.add(str(oid))
         for t in live_pending:
@@ -517,8 +522,16 @@ class UserRuntime:
                 current = float(current_equity if current_equity is not None
                                 else start + sum(curve))
             else:
-                current = float(self.wallet_balance)
-                start = current - sum(curve)
+                # Realized money anchors the curve; the CURRENT equity must
+                # include the open positions' mark loss (the caller passes
+                # wallet + floating). Measuring the drawdown from the wallet
+                # alone hid exactly the open loss a drawdown brake exists to
+                # catch: a book could sit 20% under water with no realized
+                # closes and never trip.
+                wallet = float(self.wallet_balance)
+                current = (float(current_equity)
+                           if current_equity is not None else wallet)
+                start = wallet - sum(curve)
             if not (math.isfinite(start) and math.isfinite(current)) or start <= 0:
                 raise ValueError(f'unusable equity start/current ({start!r}/{current!r})')
             peak = start

@@ -629,14 +629,23 @@ def trading_loop(config, db, exchange, notifier):
                     # cycle, so it empties itself when they are gone.
                     live_rows = [t for t in list(user_open_trades) + live_pending
                                  if not getattr(t, 'is_paper', False)]
-                    if ADAPTIVE in strats_to_run:
-                        adaptive.set_blocked_pairs(uid, {
+                    # Cross-strategy pair ownership, for EVERY strategy (2026-12-05).
+                    # The exchange nets a symbol in one-way mode, so no strategy
+                    # may open on a pair another strategy already holds live or
+                    # has resting. This used to be special-cased for Adaptive
+                    # only, which left every other pair of strategies free to
+                    # collide on the same symbol. run_live also enforces this at
+                    # the engine boundary; hiding the pairs here just saves the
+                    # cycle from evaluating entries it must refuse.
+                    foreign_owned = {}
+                    for s_name in strats_to_run:
+                        foreign_owned[s_name] = {
                             t.pair for t in live_rows
-                            if getattr(t, 'strategy', None) != ADAPTIVE})
-                    # ...and the same the other way round: the pairs Adaptive
-                    # holds live, which the other strategies must not enter.
-                    adaptive_live_pairs = {t.pair for t in live_rows
-                                           if getattr(t, 'strategy', None) == ADAPTIVE}
+                            if getattr(t, 'strategy', None) != s_name}
+                    if ADAPTIVE in strats_to_run:
+                        # Defense in depth: Adaptive also refuses them inside
+                        # its own entry path.
+                        adaptive.set_blocked_pairs(uid, foreign_owned.get(ADAPTIVE, set()))
 
                     # The active strategy runs LAST. strats_to_run is a set, so
                     # the order used to vary from one engine start to the next;
@@ -718,17 +727,15 @@ def trading_loop(config, db, exchange, notifier):
                                 # different market list (Gate.io) is only offered
                                 # the pairs it can actually trade.
                                 live_market = strategy_market(market_for(rt), s_name)
-                                if run_can_enter and s_name != ADAPTIVE and adaptive_live_pairs:
+                                hidden = foreign_owned.get(s_name, set()) if run_can_enter else set()
+                                if hidden:
                                     # run_live looks for entries on every pair
-                                    # it is handed, so a pair Adaptive holds is
-                                    # simply not handed over. A pair this
-                                    # strategy holds itself stays in: its own
-                                    # row is managed from that data, and is
+                                    # it is handed, so a pair ANOTHER strategy
+                                    # owns is simply not handed over. A pair
+                                    # this strategy holds itself stays in: its
+                                    # own row is managed from that data and is
                                     # already closed to a second entry. A new
                                     # dict - the shared one is never changed.
-                                    hidden = adaptive_live_pairs - {
-                                        t.pair for t in live_rows
-                                        if getattr(t, 'strategy', None) == s_name}
                                     if hidden:
                                         live_market = {p: m for p, m in live_market.items()
                                                        if p not in hidden}

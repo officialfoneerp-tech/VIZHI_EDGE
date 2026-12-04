@@ -6,6 +6,7 @@ from database.models import (Base, Trade, BotState, DailyStats, User,
                              SignalEvent, PaperFunding)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
+import json
 import logging
 import math
 import secrets
@@ -151,7 +152,12 @@ class DBHandler:
         Funding applied through the paper_funding ledger is part of the book's
         equity: a position that paid funding has less equity than one that did
         not, and the brakes must see that. `include_funding=False` reproduces
-        the pre-ledger figure for comparison."""
+        the pre-ledger figure for comparison.
+
+        Raises on a database error instead of returning the starting stake: a
+        silent start-equity fallback during a read outage would let the book
+        size new entries off money it no longer has. Callers hold sizing and
+        keep managing exits when this raises."""
         session = self.get_session()
         try:
             realised = session.query(Trade).filter(
@@ -165,9 +171,6 @@ class DBHandler:
                 if funding is not None:
                     pnl += funding
             return float(start_equity) + pnl
-        except Exception as e:
-            logger.error(f"paper equity failed for {user_id}/{strategy}: {e}")
-            return float(start_equity)
         finally:
             self.Session.remove()
 
@@ -982,6 +985,33 @@ class DBHandler:
                         f"close_trade refused: trade {trade_id} has unusable "
                         f"{name}={value!r} - left OPEN so the loss cannot vanish")
                     return None
+            # Idempotent settlement (2026-12-05): a close is a CONDITIONAL
+            # transition, not an overwrite. A retry - a lost response, a
+            # duplicated cycle, an operator re-run - used to post the P&L a
+            # second time and double-count it in DailyStats. Lock the row,
+            # refuse a second settlement, and return the existing close so the
+            # caller reports the trade it already booked.
+            if trade.status == 'CLOSED':
+                logger.warning(
+                    f"close_trade: trade {trade_id} is already CLOSED "
+                    f"(exit {trade.exit_price}, pnl {trade.pnl}) - second "
+                    "settlement refused")
+                return {
+                    'id': trade.id, 'user_id': trade.user_id,
+                    'pair': trade.pair, 'side': trade.side,
+                    'amount': trade.amount, 'entry_price': trade.entry_price,
+                    'exit_price': trade.exit_price,
+                    'stop_loss': trade.stop_loss,
+                    'take_profit': trade.take_profit, 'pnl': trade.pnl,
+                    'status': trade.status, 'exit_reason': trade.exit_reason,
+                    'strategy': trade.strategy,
+                    'is_paper': bool(trade.is_paper),
+                    'entry_time': (trade.entry_time.isoformat()
+                                   if trade.entry_time else None),
+                    'exit_time': (trade.exit_time.isoformat()
+                                  if trade.exit_time else None),
+                    'already_closed': True,
+                }
             trade.exit_price = exit_price
             trade.pnl = pnl
             trade.status = 'CLOSED'
@@ -998,16 +1028,32 @@ class DBHandler:
             # separate commits, so a DailyStats failure left a closed trade
             # without a matching aggregate row and vice versa.
             if not trade.is_paper:
+                # DailyStats is a counter, so it is updated with one atomic
+                # statement. A read-modify-write let two concurrent closes
+                # that read the same aggregate overwrite each other's
+                # contribution - the platform books understate exactly the
+                # losses that arrive together.
                 today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-                stats = session.query(DailyStats).filter_by(date=today).first()
-                if not stats:
-                    stats = DailyStats(date=today, total_trades=0, winning_trades=0,
-                                       losing_trades=0, daily_pnl=0.0)
-                    session.add(stats)
-                stats.total_trades += 1
-                if pnl > 0: stats.winning_trades += 1
-                elif pnl < 0: stats.losing_trades += 1
-                stats.daily_pnl += pnl
+                wins = 1 if pnl > 0 else 0
+                losses = 1 if pnl < 0 else 0
+                if self.engine.url.drivername.startswith('sqlite'):
+                    session.execute(text(
+                        "INSERT INTO daily_stats (date, total_trades, winning_trades, "
+                        "losing_trades, daily_pnl) VALUES (:d, 1, :w, :l, :p) "
+                        "ON CONFLICT(date) DO UPDATE SET total_trades = total_trades + 1, "
+                        "winning_trades = winning_trades + :w, "
+                        "losing_trades = losing_trades + :l, "
+                        "daily_pnl = daily_pnl + :p"),
+                        {'d': today, 'w': wins, 'l': losses, 'p': float(pnl)})
+                else:
+                    session.execute(text(
+                        "INSERT INTO daily_stats (date, total_trades, winning_trades, "
+                        "losing_trades, daily_pnl) VALUES (:d, 1, :w, :l, :p) "
+                        "ON DUPLICATE KEY UPDATE total_trades = total_trades + 1, "
+                        "winning_trades = winning_trades + :w, "
+                        "losing_trades = losing_trades + :l, "
+                        "daily_pnl = daily_pnl + :p"),
+                        {'d': today, 'w': wins, 'l': losses, 'p': float(pnl)})
 
             session.commit()
 
@@ -1041,7 +1087,8 @@ class DBHandler:
             rows = session.execute(text("""
                 SELECT id, pair, side, amount, entry_price, exit_price,
                        stop_loss, take_profit, pnl, exit_reason,
-                       entry_time, exit_time
+                       entry_time, exit_time,
+                       COALESCE(original_stop_loss, stop_loss) AS initial_stop
                 FROM trades
                 WHERE user_id = :uid AND status = 'CLOSED'
                   AND COALESCE(strategy, 'mean_reversion') = :st
@@ -1052,7 +1099,13 @@ class DBHandler:
                    'paper': 1 if paper else 0, 'lim': int(limit)}).fetchall()
             out = []
             for r in rows:
-                entry, sl = float(r[4]), (float(r[6]) if r[6] else None)
+                entry = float(r[4])
+                # R is measured against the risk the trade was SIZED with -
+                # the original stop. The mutable stop moves to break-even or
+                # trails, which would shrink R and make trailed winners look
+                # smaller (or vanish) than they were.
+                sl = float(r[12]) if r[12] is not None else (
+                    float(r[6]) if r[6] else None)
                 risk = abs(entry - sl) * float(r[3]) if sl else None
                 pnl = float(r[8]) if r[8] is not None else None
                 out.append({
@@ -1658,7 +1711,8 @@ class DBHandler:
         finally:
             self.Session.remove()
 
-    def update_stop_loss(self, trade_id: int, new_stop_loss: float, new_stop_order_id: str = None):
+    def update_stop_loss(self, trade_id: int, new_stop_loss: float,
+                         new_stop_order_id: str = None, be_trigger_ms: int = None):
         session = self.get_session()
         try:
             trade = session.query(Trade).filter_by(id=trade_id).first()
@@ -1666,6 +1720,22 @@ class DBHandler:
                 trade.stop_loss = new_stop_loss
                 if new_stop_order_id is not None:
                     trade.stop_order_id = new_stop_order_id
+                if be_trigger_ms is not None:
+                    # When the stop moved to break-even, record WHEN it
+                    # became effective (the trigger bar's close, as epoch ms
+                    # UTC). A restart re-derives the paper lifecycle from
+                    # candles; without this stamp it cannot tell the bar that
+                    # created the break-even stop from the bars it protects,
+                    # and re-judges the trigger bar against the level it
+                    # created - a loss the live account never took.
+                    try:
+                        meta = (json.loads(trade.signal_metadata)
+                                if isinstance(trade.signal_metadata, str)
+                                else (trade.signal_metadata or {}))
+                    except (ValueError, TypeError):
+                        meta = {}
+                    meta['be_trigger_close_ms'] = int(be_trigger_ms)
+                    trade.signal_metadata = json.dumps(meta)
                 session.commit()
         except Exception as e: session.rollback(); logger.error(f"Error updating stop loss: {e}")
         finally: self.Session.remove()

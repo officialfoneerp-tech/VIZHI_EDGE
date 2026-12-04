@@ -43,7 +43,7 @@ on backtest evidence, because there isn't any.
 import logging
 import math
 import pandas as pd
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from core.order_constraints import (apply_order_rules, concurrent_stop_risk_dollars,
                                     stop_vs_liquidation)
@@ -1079,6 +1079,14 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # target is sent. A crash or a failure while the target is placed
             # must not leave a live stop the bot has no record of.
             db.update_stop_loss(trade_row['id'], trade_row['stop_loss'], sl_id)
+            # update_stop_loss swallows write failures by design, so "sent"
+            # is not "recorded". Read the id back: a stop the book cannot
+            # name is a stop the book cannot manage, renew or cancel - it
+            # must be treated exactly like a stop that failed to place.
+            read_ok, stored_id = _persisted_stop_order_id(db, trade_row['id'])
+            if sl_id and read_ok and stored_id != str(sl_id):
+                raise Exception(
+                    f"stop order id {sl_id} could not be persisted to the book")
 
             tp_id = existing_tp
             if not tp_id:
@@ -1202,28 +1210,139 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # Gone from the exchange: work out where it actually left, rather
             # than assuming the stop price ΓÇö a market stop can slip.
             exit_px, reason = t.stop_loss, 'Stop Loss'
+            fees = None
+            d = 1.0 if t.side == 'LONG' else -1.0
+            fills_gross = fills_fees = None
             try:
                 fills = exchange.exchange.fetch_my_trades(t.pair, limit=20) or []
                 closing = 'sell' if t.side == 'LONG' else 'buy'
                 outs = [f for f in fills if f.get('side') == closing]
                 if outs:
-                    exit_px = float(outs[-1]['price'])
+                    # A position can leave in several fills at different
+                    # prices. The LAST fill's price is not the position's
+                    # exit: the realised exit is the volume-weighted average
+                    # of the closing fills, and the realised cost is the fees
+                    # those fills actually charged - not an estimate.
+                    amounts = [float(f.get('amount') or 0.0) for f in outs]
+                    total = sum(amounts)
+                    if len(outs) == 1:
+                        exit_px = float(outs[0]['price'])
+                    elif total > 0:
+                        exit_px = sum(float(f['price']) * a
+                                      for f, a in zip(outs, amounts)) / total
+                    # The closing fills are the ledger's evidence: the
+                    # lifecycle P&L is booked from what the fills say closed,
+                    # not from the row's (possibly reduced) amount. Fees are
+                    # the round-trip taker estimate over the FILLS' own
+                    # quantities - a row whose amount was reduced during its
+                    # life (partial management) must not shrink the lifecycle
+                    # P&L or its fee basis.
+                    fills_gross = sum((float(f['price']) - float(t.entry_price))
+                                      * a for f, a in zip(outs, amounts)) * d
+                    close_notional = sum(float(f['price']) * a
+                                         for f, a in zip(outs, amounts))
+                    fills_fees = (float(t.entry_price) * total
+                                  + close_notional) * TAKER_FEE
             except Exception as e:
-                errors.append(f'{t.pair}: could not read the closing fill ΓÇö {e}')
+                # A history outage must not finalise the P&L on a guessed
+                # price: the row stays OPEN and the read is retried next
+                # cycle, when the exchange can answer again.
+                errors.append(f'{t.pair}: could not read the closing fill - '
+                              f'{e}; row stays OPEN, retried next cycle')
+                continue
             if t.take_profit and t.stop_loss:
                 # Name it by which level it landed nearer.
                 reason = ('Take Profit'
                           if abs(exit_px - t.take_profit) < abs(exit_px - t.stop_loss)
                           else 'Stop Loss')
-            d = 1.0 if t.side == 'LONG' else -1.0
-            gross = (exit_px - t.entry_price) * t.amount * d
-            fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
-            closed_row = db.close_trade(t.id, exit_px, gross - fees, reason, fees=fees)
+            if fills_gross is not None:
+                # The closing fills are the ledger's evidence: book what they
+                # actually did, not what the (possibly reduced) row claims.
+                gross, fees = fills_gross, fills_fees
+            else:
+                gross = (exit_px - t.entry_price) * t.amount * d
+                fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
+            # Settled funding belongs to the trade's realized result: the
+            # wallet already paid it, so a ledger that books only price and
+            # fees overstates every carrying cost's absence. Signed amounts
+            # (negative = paid) are imported once per event id, scoped to the
+            # trade's symbol, quote currency and entry window.
+            funding_cash = 0.0
+            fetch_funding = (getattr(exchange, 'fetch_funding_history', None)
+                             or getattr(getattr(exchange, 'exchange', None),
+                                        'fetch_funding_history', None))
+            if fetch_funding is not None:
+                try:
+                    events = fetch_funding() or []
+                except Exception as e:
+                    # Best effort: a venue whose funding endpoint cannot be
+                    # read must still settle - stranding an exchange-closed
+                    # position on a supplementary cashflow read would leave
+                    # its remaining bracket resting for ever. The omission is
+                    # logged loudly every time it happens.
+                    errors.append(f'{t.pair}: funding history unreadable '
+                                  f'({type(e).__name__}) - booked without '
+                                  'funding cashflow')
+                    events = []
+                quote = t.pair.split('/')[-1] if '/' in t.pair else None
+                entry_ms = None
+                entry_time = getattr(t, 'entry_time', None)
+                if entry_time is not None:
+                    dt = entry_time
+                    if getattr(dt, 'tzinfo', None) is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                    entry_ms = int(dt.timestamp() * 1000)
+                seen_ids = set()
+                for ev in events:
+                    if not isinstance(ev, dict):
+                        continue
+                    if ev.get('symbol') and ev['symbol'] != t.pair:
+                        continue
+                    if ev.get('currency') and quote and ev['currency'] != quote:
+                        continue
+                    eid = ev.get('id')
+                    if eid is not None:
+                        if eid in seen_ids:
+                            continue
+                        seen_ids.add(eid)
+                    ts = ev.get('timestamp')
+                    if ts is not None and entry_ms is not None and int(ts) < entry_ms:
+                        continue
+                    amt = ev.get('amount')
+                    if amt is None:
+                        continue
+                    amt = float(amt)
+                    if not math.isfinite(amt):
+                        errors.append(f'{t.pair}: non-finite funding event '
+                                      'ignored - row stays OPEN, retried next cycle')
+                        funding_cash = None
+                        break
+                    funding_cash += amt
+                if funding_cash is None:
+                    continue
+            realized = gross - fees + funding_cash
+            # The close is the destructive bookkeeping step: everything after
+            # it (cancelling the surviving bracket half, cooldown) must only
+            # run once the close is actually recorded. If it fails, the row
+            # stays OPEN and is RETRIED next cycle - cancelling the stop on a
+            # failed close would leave the position's protection gone and its
+            # record still open, with no way back.
+            try:
+                closed_row = db.close_trade(t.id, exit_px, realized, reason,
+                                        fees=fees)
+            except Exception as e:
+                errors.append(f'{t.pair}: close failed ({type(e).__name__}) - '
+                              'row stays OPEN, retried next cycle')
+                continue
+            if not closed_row:
+                errors.append(f'{t.pair}: close did not record - row stays OPEN, '
+                              'retried next cycle')
+                continue
             if notifier and closed_row:
                 # The protective order that fired is the closing order, so it
                 # is the id worth reporting; a close from anywhere else has none.
                 exit_oid = t.stop_order_id if reason == 'Stop Loss' else t.tp_order_id
-                _notify(notifier.notify_trade_close, closed_row, gross - fees, reason,
+                _notify(notifier.notify_trade_close, closed_row, realized, reason,
                                             'LIVE', db=db, balance=equity,
                                             exchange=exchange, fee=fees, order_id=exit_oid)
             # Whichever half of the bracket did not fire is still resting and
@@ -1243,8 +1362,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                               (market.get(t.pair) or {}).get('df'))
             reconciled.append(t.pair)
             logger.info(f"[user {user_id}][SD LIVE] {t.pair} closed on the "
-                        f"exchange ΓÇö {reason} @ {exit_px:.6g}, "
-                        f"PnL ${gross - fees:+.4f}")
+                        f"exchange - {reason} @ {exit_px:.6g}, "
+                        f"PnL ${realized:+.4f} (funding {funding_cash:+.4f})")
 
     # ---- 1. settle resting orders ----
     pending = [t for t in db.get_pending_trades(user_id=user_id, strategy=strategy_name)
@@ -1399,6 +1518,33 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 
         if status == 'closed' and amt > 0:
             row = db.promote_pending(t.id, avg or t.entry_price, amt)
+            if not row:
+                # CRITICAL (2026-12-05): the exchange position exists with no
+                # stop and the DB could not record it. Protect the exposure
+                # from the pending row's own intent instead of leaving it
+                # naked until the DB recovers; the row stays PENDING and the
+                # normal promote/reconcile path finishes the bookkeeping when
+                # the database is back.
+                intent_row = {'id': t.id, 'pair': t.pair, 'side': t.side,
+                              'amount': amt,
+                              'entry_price': avg or t.entry_price,
+                              'stop_loss': t.stop_loss,
+                              'take_profit': t.take_profit}
+                if not intent_row['stop_loss']:
+                    try:
+                        exchange.close_position(t.pair, t.side, amt)
+                        errors.append(f'{t.pair}: promotion failed with no stop '
+                                      'on the row - position emergency-closed')
+                        _flag_safe('PROMOTION_FAILED_NO_STOP')
+                    except Exception as e:
+                        errors.append(f'{t.pair}: promotion failed, no stop on row, '
+                                      f'emergency close failed ({type(e).__name__})')
+                        _flag_safe('PROMOTION_FAILED_UNPROTECTED')
+                else:
+                    guard = protect(intent_row)
+                    errors.append(f'{t.pair}: filled but promotion failed - exposure '
+                                  f'protected from the row intent (guard={guard}); '
+                                  'reconciles when the DB recovers')
             if row:
                 promoted_now.add(t.id)
                 filled_now.append(t.pair)
@@ -2001,8 +2147,40 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         except Exception as e:
             logger.warning(f"[user {user_id}] market preparation failed: {type(e).__name__}: {e}")
     all_candidates = []
+    # Cross-strategy pair ownership (2026-12-05): the exchange nets a symbol
+    # in one-way mode, so an order here against ANOTHER strategy's live
+    # position or resting entry on the same account+pair would shrink, flip or
+    # duplicate that exposure instead of opening its own. This is enforced at
+    # the engine boundary for EVERY strategy, not arranged pairwise by the
+    # orchestrator: a special case for one strategy left every other pair of
+    # strategies free to collide. Pending rows count - a resting entry is an
+    # intention that holds the pair.
+    foreign_owned = set()
+    try:
+        for t in db.get_open_trades(user_id=user_id, include_paper=False):
+            if getattr(t, 'strategy', None) != strategy_name:
+                foreign_owned.add(t.pair)
+        for t in db.get_pending_trades(user_id=user_id):
+            # Paper rows are a separate book: they do not touch the exchange,
+            # so they cannot own a live symbol.
+            if (getattr(t, 'strategy', None) != strategy_name
+                    and not getattr(t, 'is_paper', False)):
+                foreign_owned.add(t.pair)
+    except Exception as e:
+        # Cannot read what the account already holds: nothing is added to it.
+        logger.warning(f"[user {user_id}][SD LIVE] open/pending rows unreadable "
+                       f"({type(e).__name__}) - no new entries this cycle")
+        foreign_owned = None
+    if foreign_owned is None:
+        return {'placed': [], 'filled': filled_now, 'bracketed': bracketed,
+                'dropped': dropped, 'reconciled': reconciled, 'errors': errors,
+                'safe_mode_trigger': safe_mode_trigger}
     _takes_reject = _call_takes(sd.check_entry, 'reject_cb')
     for pair, m in market.items():
+        if pair in foreign_owned:
+            logger.info(f"[user {user_id}][SD LIVE] {pair} owned by another "
+                        "strategy on this account - entry refused")
+            continue
         try:
             if _takes_reject:
                 sig = sd.check_entry(
@@ -2123,7 +2301,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                                f"no new entries this cycle: {budget['error']}")
         return budget
 
-    def _settle_fresh_entry(trade_id, pair, entry_price, order_id):
+    def _settle_fresh_entry(trade_id, pair, entry_price, order_id, intent=None):
         """An entry priced through the market fills the moment it is placed.
         Settle it now - the same promote + protect as step 1 - instead of
         leaving the position without a stop until the next cycle. Anything
@@ -2138,7 +2316,37 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             return
         row = db.promote_pending(trade_id, avg or entry_price, amt)
         if not row:
-            errors.append(f'{pair}: filled on placement but could not be promoted - settled next cycle')
+            # CRITICAL (2026-12-05): the exchange position EXISTS now, with no
+            # stop, and the database could not record it. 'Settled next cycle'
+            # used to leave it naked for as long as the DB stayed down. The
+            # intent (side, size, stop, target) is already in hand, so protect
+            # the exposure directly: bracket() places the stop on the exchange,
+            # and if even that fails protect() emergency-closes and latches
+            # SAFE. The row stays PENDING; when the DB recovers, step 1
+            # promotes it and step 0 reconciles it against the real position.
+            intent_row = {'id': trade_id, 'pair': pair,
+                          'side': (intent or {}).get('side'),
+                          'amount': amt,
+                          'entry_price': avg or entry_price,
+                          'stop_loss': (intent or {}).get('stop_loss'),
+                          'take_profit': (intent or {}).get('take_profit')}
+            if not intent_row['stop_loss']:
+                # No stop in the intent either: the only safe action is to
+                # remove the exposure and hold the rest of the cycle.
+                try:
+                    exchange.close_position(pair, intent_row['side'], amt)
+                    errors.append(f'{pair}: promotion failed with no stop in the '
+                                  'intent - position emergency-closed')
+                    _flag_safe('PROMOTION_FAILED_NO_STOP')
+                except Exception as e:
+                    errors.append(f'{pair}: promotion failed, no stop in intent, '
+                                  f'emergency close failed ({type(e).__name__})')
+                    _flag_safe('PROMOTION_FAILED_UNPROTECTED')
+                return
+            guard = protect(intent_row)
+            errors.append(f'{pair}: filled on placement but promotion failed - '
+                          f'exchange exposure protected from the intent '
+                          f'(guard={guard}); reconciles when the DB recovers')
             return
         filled_now.append(pair)
         if pair in placed:
@@ -2404,7 +2612,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     f"(${notional:.2f}) sl {sig['stop_loss']:.6g} "
                     f"tp {sig['take_profit']:.6g} — {sig['zone']}")
 
-        _settle_fresh_entry(row['id'], pair, sig['entry_price'], order.get('id'))
+        _settle_fresh_entry(row['id'], pair, sig['entry_price'], order.get('id'),
+                            intent=row)
 
     if errors:
         logger.warning(f"[user {user_id}][SD LIVE] problems: {errors}")
@@ -2535,6 +2744,59 @@ def _settle_paper_entries(sd, user_id, db, market, timeframe_s=3600,
     return out
 
 
+def _persisted_stop_order_id(db, trade_id):
+    """(read_ok, id) for the stop order id stored on the trade row.
+
+    Read straight from the engine, bypassing any swallowed write error, so a
+    bracket can verify the id it just tried to record is really on the row.
+    read_ok False means the store could not be read at all (a test double, or
+    a database outage) - the caller then cannot verify and must not treat
+    that as a failed write.
+    """
+    try:
+        # Only a real SQLAlchemy engine can answer. Test doubles expose a
+        # recorder for any attribute, so an isinstance gate keeps the check
+        # honest where it can be, and absent where it cannot.
+        from sqlalchemy.engine import Engine
+        engine = getattr(db, 'engine', None)
+        if not isinstance(engine, Engine):
+            return False, None
+        from sqlalchemy import text as _text
+        with engine.begin() as conn:
+            row = conn.execute(_text(
+                'SELECT stop_order_id FROM trades WHERE id = :i'),
+                {'i': trade_id}).fetchone()
+        return True, (str(row[0]) if row and row[0] is not None else None)
+    except Exception:
+        return False, None
+
+
+def _be_trigger_from_row(t):
+    """When the break-even stop became effective, as a naive UTC datetime.
+
+    Read from the stamp written when the move was first recorded
+    (signal_metadata.be_trigger_close_ms), or from the in-memory attribute a
+    previous cycle in this process set. None when the row carries no stamp -
+    the caller then falls back to recomputing the trigger from the visible
+    bars.
+    """
+    close = getattr(t, 'be_trigger_close', None)
+    if close is not None:
+        return close
+    meta = getattr(t, 'signal_metadata', None)
+    if isinstance(meta, str):
+        try:
+            meta = json.loads(meta)
+        except ValueError:
+            return None
+    if not isinstance(meta, dict):
+        return None
+    ms = meta.get('be_trigger_close_ms')
+    if not isinstance(ms, (int, float)) or not math.isfinite(ms):
+        return None
+    return datetime(1970, 1, 1) + timedelta(milliseconds=int(ms))
+
+
 def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strategy_name='supply_demand',
                  report_r=False, breakeven_at_r=0.0, fill_through_atr=0.05):
     """Close paper supply/demand positions whose stop or target has printed.
@@ -2584,11 +2846,28 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
         # full win, while live - whose exchange stop had already moved to
         # entry - was stopped out at about 0R. That is the paper book reading
         # better than the book it is meant to predict.
-        stop_cur = float(t.stop_loss) if t.stop_loss else None
         stop0 = getattr(t, 'original_stop_loss', None) or t.stop_loss
         risk0 = (abs(float(t.entry_price) - float(stop0))
                  if stop0 and t.entry_price else 0.0)
-        be_moved, be_pending = False, False
+        already_at_be = (t.stop_loss is not None and t.entry_price is not None
+                         and float(t.stop_loss) == float(t.entry_price))
+        # Break-even (2026-10-28): once a bar CLOSE having moved
+        # breakeven_at_r in the trade's favour, the stop moves to the entry
+        # price. The trigger is recomputed deterministically from the bars
+        # every cycle instead of being carried in memory: the moved stop is
+        # live only from the trigger bar's CLOSE - the same moment the live
+        # bot amends the exchange stop - so the trigger bar itself can never
+        # be stopped by the level it created, on this cycle or on a resumed
+        # one. (Carrying the state in memory made a restart re-judge the
+        # trigger bar against the moved stop and book a loss the live account
+        # never took.) 0 disables.
+        # The trigger is known two ways: recomputed from the bars in this
+        # cycle's window (exact while the trigger bar is still visible), or
+        # read back from the stamp written when the move was first recorded
+        # (exact after a restart, when the trigger bar may have scrolled out
+        # of the window).
+        candidate_close = None
+        best_fav = None
         for j in range(len(df)):
             bar_ts = df['timestamp'].iloc[j]
             bar_close = bar_ts + timedelta(seconds=timeframe_s)
@@ -2599,14 +2878,62 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
             # that candle IS the entry bar.
             if et is not None and bar_close <= et:
                 continue
-
             hi = float(df['high'].iloc[j])
             lo = float(df['low'].iloc[j])
-            # A break-even decided on an earlier bar's close is live from this
-            # bar's first tick.
-            if be_pending:
+            fav = hi if t.side == 'LONG' else lo
+            best_fav = fav if best_fav is None else (
+                max(best_fav, fav) if t.side == 'LONG' else min(best_fav, fav))
+            if (candidate_close is None and breakeven_at_r > 0 and risk0 > 0
+                    and best_fav is not None):
+                fav_r = ((best_fav - float(t.entry_price)) if t.side == 'LONG'
+                         else (float(t.entry_price) - best_fav)) / risk0
+                if fav_r >= breakeven_at_r:
+                    candidate_close = bar_close
+        persisted_close = _be_trigger_from_row(t)
+        if persisted_close is not None:
+            trigger_close = persisted_close
+        elif candidate_close is not None:
+            trigger_close = candidate_close
+        else:
+            trigger_close = None
+        # The stop is already at entry but no trigger bar is visible: the
+        # move happened before this window, so every bar in it is judged
+        # against the moved stop.
+        moved_everywhere = already_at_be and trigger_close is None
+        for j in range(len(df)):
+            bar_ts = df['timestamp'].iloc[j]
+            bar_close = bar_ts + timedelta(seconds=timeframe_s)
+            if getattr(bar_close, 'tzinfo', None) is not None:
+                bar_close = bar_close.replace(tzinfo=None)
+            if et is not None and bar_close <= et:
+                continue
+            hi = float(df['high'].iloc[j])
+            lo = float(df['low'].iloc[j])
+            # The stop this bar is judged against: the moved entry stop from
+            # the tick after the trigger bar's close, the pre-move stop
+            # before it. The trigger bar itself keeps the pre-move stop -
+            # reaching the threshold on a bar is what moved the stop at that
+            # bar's CLOSE, and a restart must not re-judge that bar against
+            # the level it created.
+            crossed_here = False
+            if trigger_close is not None and bar_close == trigger_close:
+                fav = hi if t.side == 'LONG' else lo
+                run_fav = fav if best_fav is None else (
+                    max(best_fav, fav) if t.side == 'LONG' else min(best_fav, fav))
+                # best_fav is the whole-window extreme; a bar at the trigger
+                # close that itself reached the threshold is the trigger bar.
+                crossed_here = ((run_fav - float(t.entry_price)
+                                 if t.side == 'LONG'
+                                 else float(t.entry_price) - run_fav) / risk0
+                                >= breakeven_at_r) if risk0 > 0 else False
+            if (moved_everywhere
+                    or (trigger_close is not None
+                        and (bar_close > trigger_close
+                             or (bar_close == trigger_close and not crossed_here)))):
                 stop_cur = float(t.entry_price)
-                be_moved, be_pending = True, False
+            else:
+                stop_cur = (float(stop0) if stop0
+                            else (float(t.stop_loss) if t.stop_loss else None))
             # The stop is checked before the target, as it always is: both can
             # print in one bar and the stop is the conservative assumption.
             if t.side == 'LONG':
@@ -2621,29 +2948,15 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
                     exit_p, reason = t.take_profit, 'Take Profit'
             if exit_p is not None:
                 break
-            if t.side == 'LONG':
-                best_fav = hi if best_fav is None else max(best_fav, hi)
-            else:
-                best_fav = lo if best_fav is None else min(best_fav, lo)
-            # Break-even (2026-10-28): once price has moved breakeven_at_r in
-            # the trade's favour since entry, the stop moves to the entry
-            # price. Every winner it protects turns a full -1R into about 0;
-            # it costs the rare trade that touches 1R, returns to entry and
-            # then runs. 0 disables.
-            if (breakeven_at_r > 0 and risk0 > 0 and not be_moved
-                    and best_fav is not None):
-                fav_r = ((best_fav - float(t.entry_price)) if t.side == 'LONG'
-                         else (float(t.entry_price) - best_fav)) / risk0
-                if fav_r >= breakeven_at_r:
-                    be_pending = True
-        if exit_p is None and be_pending:
-            # The trigger was the last bar read: record the moved stop now so
-            # the next cycle starts with it, even if no later bar printed.
-            stop_cur = float(t.entry_price)
-            be_moved, be_pending = True, False
-        if be_moved and exit_p is None:
-            db.update_stop_loss(t.id, t.entry_price)
+        if trigger_close is not None and not already_at_be and exit_p is None:
+            # Record the moved stop now so the row matches what live would
+            # hold, even if no later bar printed yet - and stamp WHEN it
+            # became effective, so a restart cannot re-judge the trigger bar.
+            trigger_ms = int((trigger_close - datetime(1970, 1, 1))
+                             .total_seconds() * 1000)
+            db.update_stop_loss(t.id, t.entry_price, be_trigger_ms=trigger_ms)
             t.stop_loss = t.entry_price
+            t.be_trigger_close = trigger_close
             logger.info(f"[user {user_id}][SD PAPER] {t.pair} stop moved to break-even")
         if exit_p is None:
             continue

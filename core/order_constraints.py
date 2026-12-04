@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import math
 
+from ccxt import TICK_SIZE
+
 
 def risk_notional(equity, risk_pct, stop_pct):
     """Notional that risks ``risk_pct`` of equity over a ``stop_pct`` move."""
@@ -62,8 +64,16 @@ def affordable_risk_pct(equity, price, limits, stop_pct, leverage=10.0,
     return 100.0 * max_notional * (float(stop_pct) / 100.0) / float(equity)
 
 
-def _step_from_precision(precision):
-    """ccxt ``precision.amount`` is either digit count or an explicit step."""
+def _step_from_precision(precision, tick_size_mode=False):
+    """ccxt ``precision.amount`` is either digit count or an explicit step.
+
+    Which one it is depends on the exchange's ``precisionMode``: in TICK_SIZE
+    mode the value IS the step (a step of 1.0 means whole contracts), while in
+    the default DECIMAL_PLACES mode a value >= 1 is a digit count (3 -> 0.001).
+    Reading a TICK_SIZE market with the digit-count heuristic turned a
+    whole-contract step into a 0.1 step - orders 10x the intended size, all
+    passing every minimum check because the minimum was read the same way.
+    """
     if precision is None:
         return 0.0
     try:
@@ -72,6 +82,8 @@ def _step_from_precision(precision):
         return 0.0
     if p <= 0:
         return 0.0
+    if tick_size_mode:
+        return p
     if p >= 1:
         # A digit count (e.g. 3 -> 0.001). Large counts are not steps.
         return 10.0 ** (-int(p)) if int(p) <= 12 else 0.0
@@ -101,9 +113,11 @@ def market_rules_from_ccxt(exchange, symbol):
     amount_lim = limits.get('amount') or {}
     cost_lim = limits.get('cost') or {}
     precision = market.get('precision') or {}
+    tick_mode = str(getattr(exchange, 'precisionMode', '')) == str(TICK_SIZE)
     rules = {
         'symbol': symbol,
-        'amount_step': _step_from_precision(precision.get('amount')),
+        'amount_step': _step_from_precision(precision.get('amount'),
+                                            tick_size_mode=tick_mode),
         'min_amount': float(amount_lim.get('min') or 0.0),
         'min_cost': float(cost_lim.get('min') or 0.0),
         'contract_size': float(market.get('contractSize') or 1.0),

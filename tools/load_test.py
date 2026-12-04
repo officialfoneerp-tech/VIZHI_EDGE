@@ -83,7 +83,12 @@ def write_probe(db, uid):
                       'strategy': 'supply_demand', 'is_paper': True,
                       'entry_atr': 600.0, 'entry_reason': 'load probe',
                       'zone_key': f'load-{uid}'})
-    db.close_trade(t['id'], 64500.0, 0.5, 'Take Profit', fees=0.1)
+    # A write probe that swallows a failed close measures nothing: it reports
+    # the same latency as a healthy write, so an outage looks like a fast one.
+    # A probe exists to surface failure - raise it.
+    closed = db.close_trade(t['id'], 64500.0, 0.5, 'Take Profit', fees=0.1)
+    if closed is None:
+        raise Exception('write probe: close_trade failed')
     return time.perf_counter() - t0
 
 

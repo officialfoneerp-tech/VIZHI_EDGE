@@ -173,13 +173,22 @@ def funding_cost_r(side, entry, risk0, entry_ms, exit_ms, funding):
         value = float(value)
         if not math.isfinite(value):
             raise ValueError(f'funding_cost_r: unusable {name} {value!r}')
-    total = 0.0
+    # Canonicalise by settlement timestamp: a duplicated row would be summed
+    # twice (double debit or credit), and two different rates for one
+    # settlement mean the series itself is untrustworthy.
+    canonical = {}
     for ts, rate in funding:
+        rate = float(rate)
+        if not math.isfinite(rate):
+            raise ValueError(f'funding_cost_r: non-finite funding rate {rate!r}')
+        if ts in canonical and canonical[ts] != rate:
+            raise ValueError(
+                f'funding_cost_r: conflicting rates at settlement {ts}')
+        canonical[ts] = rate
+    total = 0.0
+    for ts in canonical:
         if entry_ms < ts <= exit_ms:
-            rate = float(rate)
-            if not math.isfinite(rate):
-                raise ValueError(f'funding_cost_r: non-finite funding rate {rate!r}')
-            total += rate
+            total += canonical[ts]
     sign = 1.0 if str(side).upper() == 'LONG' else -1.0
     out = sign * entry * total / risk0
     if not math.isfinite(out):
@@ -244,8 +253,13 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
                 p['stop'] = p['entry']
                 p['be_moved'], p['be_pending'] = True, False
             d = 1.0 if p['side'] == 'LONG' else -1.0
+            op = float(bar['open'])
             exit_px = reason = None
-            if (p['side'] == 'LONG' and lo <= p['stop']) or \
+            # Gap-at-open fills at the open (see strategy_matrix.replay_pair).
+            if (p['side'] == 'LONG' and op <= p['stop']) or \
+                    (p['side'] == 'SHORT' and op >= p['stop']):
+                exit_px, reason = op, 'Stop Loss'
+            elif (p['side'] == 'LONG' and lo <= p['stop']) or \
                     (p['side'] == 'SHORT' and hi >= p['stop']):
                 exit_px, reason = p['stop'], 'Stop Loss'
             elif (p['side'] == 'LONG' and hi >= p['tp']) or \

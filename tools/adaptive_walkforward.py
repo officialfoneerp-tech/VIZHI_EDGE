@@ -71,7 +71,8 @@ def _fold_trades(model, cfg, pair, raw, htf, leader, funding, fee,
         lead = pd.merge_asof(
             window[['ts']], leader.sort_values('ts'),
             on='ts', direction='backward')
-    tr = replay_pair(model, 'adaptive', window, htf, lead, cfg, fee, pair=pair)
+    tr = replay_pair(model, 'adaptive', window, htf, lead, cfg, fee,
+                     pair=pair, warm=warm)
     start = pd.Timestamp(int(raw['ts'].iloc[lo]), unit='ms', tz='UTC')
     end = pd.Timestamp(int(raw['ts'].iloc[hi - 1]), unit='ms', tz='UTC')
     kept = []

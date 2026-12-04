@@ -132,9 +132,13 @@ class BeDB:
     def get_pending_trades(self, user_id=None, strategy=None):
         return []
 
-    def update_stop_loss(self, tid, sl, oid=None):
+    def update_stop_loss(self, tid, sl, oid=None, be_trigger_ms=None):
         self.calls.append(('update_stop_loss', tid, float(sl), oid))
         self.rows[tid].stop_loss = float(sl)
+        if be_trigger_ms is not None:
+            from datetime import datetime, timedelta
+            self.rows[tid].be_trigger_close = (
+                datetime(1970, 1, 1) + timedelta(milliseconds=int(be_trigger_ms)))
         if oid is not None:
             self.rows[tid].stop_order_id = oid
 
@@ -204,8 +208,12 @@ class PaperDB:
     def get_pending_trades(self, user_id=None, strategy=None):
         return []
 
-    def update_stop_loss(self, tid, sl, oid=None):
+    def update_stop_loss(self, tid, sl, oid=None, be_trigger_ms=None):
         self.row.stop_loss = float(sl)
+        if be_trigger_ms is not None:
+            from datetime import datetime, timedelta
+            self.row.be_trigger_close = (
+                datetime(1970, 1, 1) + timedelta(milliseconds=int(be_trigger_ms)))
 
     def close_trade(self, tid, exit_price, pnl, reason=None, fees=None):
         self.row.status = 'CLOSED'
