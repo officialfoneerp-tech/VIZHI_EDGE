@@ -1246,6 +1246,33 @@ class DBHandler:
             return float(row[0] or 0.0)
         finally: self.Session.remove()
 
+    def realized_pnl_curve(self, user_id: int, strategy: str = None,
+                           paper: bool = False):
+        """Realised PnLs of this account's closed trades, oldest first.
+
+        Feeds the peak-to-trough drawdown hold. Scoped by strategy for the
+        paper books, which each start from their own stake; for real money
+        every closed real trade counts (one account, one equity curve).
+        """
+        session = self.get_session()
+        try:
+            args = {'uid': user_id, 'paper': 1 if paper else 0}
+            scope = "" if paper else REAL_ONLY
+            if paper and strategy:
+                scope = "AND COALESCE(strategy, 'mean_reversion') = :st"
+                args['st'] = strategy
+            rows = session.execute(text(
+                "SELECT pnl FROM trades "
+                "WHERE user_id = :uid AND status = 'CLOSED' AND pnl IS NOT NULL "
+                "AND COALESCE(is_paper, 0) = :paper " + scope +
+                " ORDER BY exit_time ASC, id ASC"), args).fetchall()
+            return [float(r[0]) for r in rows if r[0] is not None]
+        except Exception as e:
+            logger.error(f"realized_pnl_curve failed for {user_id}/{strategy}: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
     def get_recent_real_close_pnls(self, user_id: int, limit: int = 5):
         """The `limit` most recent realized real-money PnLs, newest first.
 

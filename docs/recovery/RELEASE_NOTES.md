@@ -27,6 +27,10 @@ Branch: `recovery/production-v2`
    (GHSA-68rp-wp8r-4726 / PYSEC-2026-2151), python-dotenv 1.0.1 → **1.2.4**
    (GHSA-mf9w-mj56-hr94 / PYSEC-2026-2270), cryptography 49.0.0 → **51.0.1**
    (GHSA-g6cj-pr64-35w5 / PYSEC-2026-3552). OSV re-audit: 0 advisories.
+6. **No peak-to-trough drawdown hold** — only a same-day loss limit existed,
+   so a month of small losses was invisible. Added
+   `risk.max_drawdown_percent: 15` (entries only, fails closed) to real and
+   paper books, with 5 regression tests.
 
 ## Added
 - `tools/strategy_replay.py` — drives the real S&D signal code on historical
@@ -38,12 +42,26 @@ Branch: `recovery/production-v2`
 - `tests/test_backup_db.py`, `tests/test_restore_db.py` — 9 backup/restore tests.
 - `tools/ui_audit.py` — isolated SQLite UI seed + Playwright screenshots.
 - `tools/gold_oil_lab.py` — `--sl/--tp/--sweep` parameter sweep.
+- `tools/strategy_matrix.py` — 20-pair S&D V1/V2/Adaptive replay on identical
+  candles, costs, fills and exits; per-pair/regime/monthly/half JSON.
+- `tools/adaptive_ab.py` — shipped mode filter versus all modes on the same
+  candles and execution assumptions.
+- `tools/paper_forward.py` — persistent paper runner on real public feeds,
+  throwaway SQLite book, never a private client.
+- `tests/test_mariadb_staging.py` — real MariaDB migrations, report and
+  `mysqldump`/restore round trip (skips unless `STAGING_DATABASE_URL` is set).
+- `docs/recovery/STRATEGY_MATRIX.md` — the required comparison table.
 - `docs/recovery/` — full audit, evidence, layer status, checklist and report.
 
 ## Evidence (short)
-- Full suite: **1052 passed, 17 skipped, 0 failed**.
-- Crypto replay: 83 trades, 30.1 % win, **−0.272 R / trade**, PF 0.66,
-  max DD −25.5 R (2026-08-14 → 2026-12-02, 8 Gate pairs).
+- Full suite: **1074 passed, 2 skipped, 0 failed, 31 subtests**.
+- MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
+- 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
+  S&D V1 177 trades, −0.212 R, PF 0.73, DD −42.0 R;
+  S&D V2 59 trades, −0.159 R, PF 0.77, DD −20.9 R;
+  Adaptive 68 trades, +1.046 R, PF 3.38, DD −3.2 R, both halves positive.
+- Adaptive A/B: shipped mode filter +0.845 R / PF 2.69 / DD −3.18 R vs all
+  modes +0.555 R / PF 1.93 / DD −5.56 R (8 pairs).
 - Gold/oil 4h breakout: XAU +10.1 R, CL +5.0 R, PAXG +36.3 R at shipped TP 6 %.
 - Real public clients: 17 PASS / 0 FAIL.
 - UI: 26 rendered pages, 0 overflow, 0 placeholder leakage.
@@ -52,7 +70,8 @@ Branch: `recovery/production-v2`
 - No strategy rule or parameter was tuned to make the replay positive.
 - No `main` merge, no production deploy, no real-money order.
 - `supply_demand` real-money switch and Adaptive’s Live switch remain as the
-  owner left them; the evidence recommends paper-only for V1.
+  owner left them; the evidence recommends paper-only for V1/V2 and for
+  Adaptive until a forward record exists.
 
 ## Upgrade notes
 ```
@@ -67,6 +86,10 @@ to it and re-run with `--no-pull`. Restore procedure: `docs/recovery/BACKUP_REST
 ## Known limitations
 - No production fills → exact historical loss reconstruction incomplete.
 - No testnet keys → authenticated order/stop/partial-fill/reconcile BLOCKED.
-- No MariaDB here → real dump/restore BLOCKED.
+- No VPS → production install/update and production restore drill BLOCKED;
+  staging MariaDB passed.
 - No external pen test; CSP still allows inline scripts.
 - Single-process, 60 s engine cadence; no load test.
+- Paper forward time is ~41 minutes / 41 cycles / 0 trades — not a long-term
+  forward record.
+- V1/V2 rejected for real money; Adaptive is paper-only until forward-proven.

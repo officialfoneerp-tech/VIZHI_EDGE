@@ -42,6 +42,10 @@ bleed.
 4. **Duplicate take-profit method** — dead copy shadowed by the live one.
 5. **Dependency advisories** — Flask, python-dotenv, cryptography bumped to
    fixed versions; OSV re-audit 0.
+6. **No account-level drawdown hold** — the daily loss limit could not see a
+   slow month-long bleed. Added `risk.max_drawdown_percent: 15` (peak-to-
+   trough, entries only, fails closed). Wired into both real live entry checks
+   and all paper books; 5 regression tests.
 
 ### Historical reconstruction — INCOMPLETE
 No production fills, dumps or trade exports exist in this workspace. The exact
@@ -62,6 +66,11 @@ invented**. The replay is the substitute evidence and is marked as such.
 | Backup/restore tests | `tests/test_backup_db.py`, `tests/test_restore_db.py` |
 | Browser UI audit + screenshots | `tools/ui_audit.py`, `docs/recovery/screenshots/` |
 | Gold/oil parameter sweep | `tools/gold_oil_lab.py` |
+| Strategy comparison matrix (20 pairs) | `tools/strategy_matrix.py`, `STRATEGY_MATRIX.md` |
+| Adaptive mode A/B | `tools/adaptive_ab.py` |
+| Persistent paper forward runner | `tools/paper_forward.py` |
+| MariaDB staging integration tests | `tests/test_mariadb_staging.py` |
+| Peak-to-trough drawdown hold | `core/user_runtime.py`, `main.py`, configs |
 
 ## 4. Before-versus-after strategy performance
 - **Supply & Demand crypto:** the parity fix does not change results at
@@ -74,10 +83,22 @@ invented**. The replay is the substitute evidence and is marked as such.
   CL +9.3 R → **+5.0 R** (37.5 % → 42.9 %),
   PAXG +30.1 R → **+36.3 R** (37.0 % → 50.0 %).
   Better totals on gold/PAXG, worse on oil; sample is small (9–80 trades).
-- **Adaptive:** not independently replayed in this session; no claim made.
+- **Adaptive (20 pairs, same costs):** 68 trades, **58.8 % win**, **+1.046 R**,
+  +71.1 R, PF **3.38**, max DD **−3.2 R**; first half +39.0 R, second +32.1 R;
+  up +39.4 R, down +31.7 R. The shipped entry-mode filter is a measured
+  improvement over all-modes on the same 8 pairs (30 trades, +0.845 R, PF 2.69,
+  DD −3.18 R vs 39 trades, +0.555 R, PF 1.93, DD −5.56 R). This is replay
+  evidence, **not** a live or long-term forward result.
+- **S&D V2 (20 pairs):** 59 trades, 37.3 % win, **−0.159 R**, PF 0.77, DD
+  −20.9 R; first half +0.5 R, second −9.9 R. Rejected for real money.
+- Full table: `docs/recovery/STRATEGY_MATRIX.md`.
 
 ## 5. Remaining strategy risks
-- V1 is negative across both halves and every regime; 58 of 83 exits are stops.
+- V1 is negative across both halves and every regime; the 20-pair replay has
+  177 trades, −37.5 R, 15 consecutive losses.
+- V2 is negative overall and unstable between halves.
+- Adaptive is positive in replay but has only 68 trades in a 3.5-month window;
+  the live forward record is zero trades and ~41 minutes. Not proven.
 - The gold/oil sample is short (19–21 trades on the new perps).
 - Paper results are still not live fills; funding is not modelled in the
   crypto replay.
@@ -86,19 +107,21 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 6. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1052** |
+| PASS | **1074** |
 | FAIL | **0** |
-| SKIP | **17** (documented conditionals, e.g. MariaDB-only) |
+| SKIP | **2** (MariaDB staging tests, skipped only when `STAGING_DATABASE_URL` is unset) |
 | Subtests | 31 passed |
 | Emulator scenario suite | 336 passed / 31 subtests |
 | Security/account suite | 104 passed |
 | Backup/restore | 9 passed |
+| MariaDB staging integration | 2 passed against real MariaDB 10.11 |
+| Drawdown guard | 5 passed |
 | Compile / pyflakes / bandit | clean / no undefined names / 0 HIGH |
 
 Blocked (not executed, not counted as passed):
 - 8 authenticated testnet checks (Binance + Gate order placement, SL/TP,
   partial fill + cancel, position reconciliation)
-- real MariaDB dump/restore and real VPS install/update
+- real VPS install/update
 - exact historical loss reconstruction from production fills
 - pixel-level visual review (vision API returned 403)
 
@@ -111,6 +134,14 @@ Blocked (not executed, not counted as passed):
   candles, closed-bar discipline, metadata, precision, min size/notional,
   clock skew (57–63 ms), rate limits.
 - **Real clients (authenticated):** **8 BLOCKED** — no testnet keys. Not faked.
+- **MariaDB 10.11 staging:** installed, isolated `vizhi_edge_staging`
+  database; migrations, users/settings/trades/signals, `strategy_trades`,
+  `get_full_report`, paper equity, real `mysqldump` → restore round trip:
+  **2 passed**. Credentials only in a temporary 0600 defaults file.
+- **Persistent paper forward:** `tools/paper_forward.py` on live Gate/Binance
+  public feeds with a throwaway SQLite book; ~41 cycles / ~41 minutes at the
+  time of writing, no entries, equity 100.0. Duration is reported honestly;
+  it is not a long-term forward test.
 
 ## 8. Thirteen production layers
 | # | Layer | Verdict |
@@ -127,12 +158,12 @@ Blocked (not executed, not counted as passed):
 | 10 | Caching & market-data integrity | PASS |
 | 11 | Scaling & performance | PARTIAL (no load test) |
 | 12 | Monitoring & logging | PASS |
-| 13 | Backup, DR & rollback | PARTIAL (tools tested; MariaDB drill BLOCKED) |
+| 13 | Backup, DR & rollback | PASS/PARTIAL (tools + real MariaDB round trip tested; VPS and key escrow owner action) |
 
 ## 9. Remaining owner actions
-1. **Switch Supply & Demand V1 to paper-only** until a positive forward paper
-   record exists after costs. The evidence does not support its current
-   real-money test. (Do not enable Adaptive LIVE; it is already owner-enabled.)
+1. **Switch Supply & Demand V1 and V2 to paper-only** — the 20-pair replay
+   rejects both. Keep Adaptive paper-only too until its forward record has
+   enough elapsed time and trades; do not treat this replay as live proof.
 2. Supply **sanitized production trade exports** so the exact loss window can
    be reconstructed and the software-vs-market split measured.
 3. Provide **testnet keys + a staging MariaDB** to clear the 8 BLOCKED client
@@ -151,9 +182,11 @@ controls are tested, the emulator and public real-client checks pass, and
 deployment/restore/rollback are documented.
 
 **Live-strategy release: FAIL / NOT VALIDATED.**
-Supply & Demand V1 loses after costs in independent replay; Adaptive was not
-independently validated here. A functioning application is not proof of a
-profitable strategy. Keep real money off until a forward record proves it.
+Supply & Demand V1 and V2 lose after costs in the 20-pair independent replay.
+Adaptive is positive in replay (+1.046 R/trade, PF 3.38, both halves positive),
+but 68 trades in a 3.5-month window and ~41 minutes of forward time are not
+proof. A functioning application is not proof of a profitable strategy. Keep
+real money off until a forward record proves it.
 
 `UNINTENDED CHANGES = 0` on the reviewed diff; every change is listed in
 `RELEASE_NOTES.md` and `WORK_PROGRESS.md`.

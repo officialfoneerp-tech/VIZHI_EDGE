@@ -14,7 +14,7 @@ Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1052 passed, 0 failed, 17 skipped, 31 subtests passed** after all fixes.
+- Final: **1074 passed, 0 failed, 2 skipped, 31 subtests passed** after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -35,6 +35,29 @@ Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
   verification (OHLCV, clock skew, metadata, precision, min size, rate limit).
   Result: **17 PASS, 0 FAIL public; 8 BLOCKED authenticated/testnet checks**
   (no testnet keys — reported, never faked).
+
+## Milestone: full strategy matrix, drawdown guard, MariaDB staging
+
+- **20-pair independent replay (real `check_entry()`, identical costs/exits):**
+  - S&D V1: 177 trades, 30.5 % win, **−0.212 R**, −37.5 R, PF 0.73, max DD
+    −42.0 R, 15 consecutive losses. Both halves negative.
+  - S&D V2: 59 trades, 37.3 % win, **−0.159 R**, −9.4 R, PF 0.77, DD −20.9 R.
+    First half +0.5 R, second −9.9 R.
+  - Adaptive: 68 trades, **58.8 % win**, **+1.046 R**, +71.1 R, PF 3.38, DD
+    −3.2 R. Both halves (+39.0 R / +32.1 R) and both regimes positive.
+- **Adaptive mode-filter A/B (8 pairs, same candles/costs):** filter on 30
+  trades, +0.845 R, PF 2.69, DD −3.18 R; all modes 39 trades, +0.555 R, PF
+  1.93, DD −5.56 R. The shipped filter is an evidence-backed improvement.
+- Added `risk.max_drawdown_percent: 15` peak-to-trough entry hold (real and
+  paper), `realized_pnl_curve()`, `peak_drawdown_limit_reached()`, 5 tests.
+- Installed isolated MariaDB 10.11 staging, added `test_mariadb_staging.py`:
+  migrations + users/settings/trades/signals + report + real
+  `mysqldump`/restore round trip → **2 passed**.
+- Started persistent paper forward runner on real public feeds; ~41 minutes,
+  41 cycles, 0 entries at time of writing. Honest short duration.
+- Full suite: **1074 passed / 2 skipped / 0 failed / 31 subtests**.
+- New evidence: `STRATEGY_MATRIX.md`, `/tmp/ve/matrix20_final.json`,
+  `/tmp/ve/adaptive_ab.json`, `/tmp/ve/forward_session.log`.
 
 ## Remaining work
 - Owner decision: take Supply & Demand V1 off real money.
@@ -63,7 +86,8 @@ Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
 ## Test results
 - Targeted: `tests/test_review_fixes.py tests/test_paper_upgrades.py tests/test_gold_oil.py` → 44 passed.
 - Full suite before fixes: 1037 passed / 3 failed / 18 skipped.
-- Full suite after fixes: see `docs/recovery/MASTER_PLAN.md` (run pending).
+- Full suite after fixes: **1074 passed / 2 skipped / 0 failed / 31 subtests**.
+- MariaDB staging integration: **2 passed** (real dump/restore).
 
 ## Blockers
 - No real historical trade exports in the workspace → live-loss root cause
@@ -73,10 +97,13 @@ Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
   verification **BLOCKED**.
 
 ## Latest verified commit
-- `5ecad9b` on `recovery/production-v2` (code in `45bf499`), full suite green:
-  1052 passed / 17 skipped / 0 failed.
+- Prior verified commit `5ecad9b`; this milestone is uncommitted in the working
+  tree and must be committed/packaged after the final two audits.
 
 ## Exact next action
-1. Owner reviews `FINAL_REPORT.md` and decides on V1 real money.
-2. Supply testnet keys + staging server to clear the BLOCKED checks.
-3. Approve merge/deploy separately.
+1. Owner reviews `FINAL_REPORT.md` and `STRATEGY_MATRIX.md`; keep V1/V2 off
+   real money and Adaptive on paper until its forward record is proven.
+2. Supply testnet keys + a VPS/staging host to clear the remaining BLOCKED
+   checks (authenticated orders, real install).
+3. Commit the new matrix/drawdown/MariaDB work, produce a new package, run the
+   two independent final audits, then approve or reject merge/deploy.

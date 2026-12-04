@@ -45,9 +45,14 @@ def test_error_text_never_ends_in_two_full_stops():
     assert "replace(/[.\\s]+$/, '')" in line
 
 
+def _node_env():
+    import os
+    return dict(os.environ, NODE_PATH=str(ROOT / 'node_modules'))
+
 def _has_playwright():
     node = shutil.which('node')
-    return node and subprocess.run([node, '-e', "require('playwright')"], capture_output=True).returncode == 0
+    return node and subprocess.run([node, '-e', "require('playwright')"],
+                                   capture_output=True, env=_node_env()).returncode == 0
 
 
 @pytest.mark.skipif(not _has_playwright(), reason='node + playwright not installed')
@@ -78,7 +83,8 @@ const { chromium } = require('playwright');
   await b.close();
 })();
 """)
-    r = subprocess.run(['node', str(script), str(page)], capture_output=True, text=True, timeout=90)
+    r = subprocess.run(['node', str(script), str(page)], capture_output=True, text=True, timeout=90,
+                           env=_node_env())
     assert r.returncode == 0, r.stderr[-500:]
     assert r.stdout.strip() == '[]', f'past the right edge at 390 px: {r.stdout}'
 
@@ -141,7 +147,7 @@ const fs = require('fs');
 """)
     try:
         r = subprocess.run(['node', str(script), f'http://127.0.0.1:{port}/mybot.html', str(tmp_path / 'api.json')],
-                           capture_output=True, text=True, timeout=90)
+                           capture_output=True, text=True, timeout=90, env=_node_env())
     finally:
         srv.shutdown()
     assert r.returncode == 0, r.stderr[-800:]

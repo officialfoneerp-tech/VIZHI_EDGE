@@ -34,11 +34,24 @@ Credentials are written to a 0600 temporary `--defaults-extra-file` and removed
 in a `finally`; they never appear on the command line.
 
 ## 3. What was tested in this workspace
+Unit/stub tests:
 ```
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_backup_db.py tests/test_restore_db.py -q
 # 9 passed
 ```
-Covered, with a stub `mysqldump`/`mysql` and **no real database**:
+Real MariaDB 10.11 staging (isolated database, no production data):
+```
+sudo mysql -e "CREATE DATABASE vizhi_edge_staging; ..."
+STAGING_DATABASE_URL='mysql+pymysql://vizhi_stage:***@127.0.0.1:3306/vizhi_edge_staging' \
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_mariadb_staging.py -q
+# 2 passed
+```
+The integration test runs real `mysqldump --single-transaction --routines
+--triggers`, verifies the gzip and `CREATE TABLE \`trades\``, restores the dump
+through the `--yes` gate, and confirms the marker account and trade survived.
+The staging password is disposable and not stored in the repo.
+
+Stub coverage (no real database):
 - complete dump kept, readable, 0600;
 - incomplete dump raises and leaves no `.sql.gz` or `.part`;
 - dumps older than 30 days deleted, fresh one kept;
@@ -49,9 +62,9 @@ Covered, with a stub `mysqldump`/`mysql` and **no real database**:
 - an `mysql` failure is reported, not swallowed.
 
 ## 4. Not tested — BLOCKED
-- An actual MariaDB dump and restore on a real server. MariaDB/mysqldump are
-  not installed in this workspace and no production database may be touched.
-  **BLOCKED** on a staging server with MariaDB.
+- An actual dump/restore on the **production** server. The workspace staging
+  drill passed, but production is untouched and must not be used for drills.
+  **BLOCKED** on owner approval of a staging host.
 - Restore while the engine is writing (the procedure says stop writers first;
   the tool does not lock the database).
 - Disaster recovery of the encryption key: there is no key-escrow mechanism;
@@ -71,5 +84,5 @@ bash deploy/health.sh
 deletes data and refuses while the old database holds real positions or orders.
 
 ## 6. Verdict
-Backup/restore **software + tests: PASS**. A real MariaDB restore and the
-encryption-key escrow: **BLOCKED** / owner action.
+Backup/restore **software + real MariaDB staging round trip: PASS**. A
+production restore drill and the encryption-key escrow remain owner actions.

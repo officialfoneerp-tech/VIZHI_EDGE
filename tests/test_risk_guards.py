@@ -14,7 +14,6 @@ Covers, without network, credentials or real orders:
 
 Run from the project root: venv/bin/python -m unittest tests.test_risk_guards -v
 """
-import math
 import types
 import unittest
 
@@ -107,8 +106,7 @@ class EntrySD:
 def entry_sig(side='LONG', entry=100.0, stop=95.0, tp=115.0):
     return {'side': side, 'entry_price': entry, 'stop_loss': stop,
             'take_profit': tp, 'risk': abs(entry - stop), 'reward': abs(tp - entry),
-            'entry_atr': 1.0, 'zone_key': 'k', 'stopped_on_entry_bar': False,
-            'reward': abs(tp - entry)}
+            'entry_atr': 1.0, 'zone_key': 'k', 'stopped_on_entry_bar': False}
 
 
 class QuoteInner:

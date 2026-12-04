@@ -34,8 +34,13 @@ fi
 # extract the section, point it at the fake tree, no IPv6 here
 sec="$(sed -n '/^# nginx. \/etc\/nginx may be closed/,/^\[ -z "\$NGX_SNAP" \] || rm -f "\$NGX_SNAP"/p' "$REPO/deploy/install.sh")"
 mkdir -p "$W/deploy"; grep -v '\[::\]' "$REPO/deploy/nginx.conf" > "$W/deploy/nginx.conf"
-sudo() { "$@"; }
-nginx() { command nginx -p "$W" -c "$R/nginx.conf" "$@"; }
+if [ "$(id -u)" = 0 ]; then
+  sudo() { "$@"; }
+  nginx() { command nginx -p "$W" -c "$R/nginx.conf" "$@"; }
+else
+  sudo() { if [ "$1" = nginx ]; then shift; nginx "$@"; else command sudo -n "$@"; fi; }
+  nginx() { command sudo -n nginx -p "$W" -c "$R/nginx.conf" "$@"; }
+fi
 curl() { case "$*" in *cloudflare.com/ips-v4*) echo 173.245.48.0/20 ;; *ips-v6*) echo 2400:cb00::/32 ;; *) command curl "$@" ;; esac; }
 APP_DIR="$W/app"; APP_HOST=app.vizhi.me; SITE_HOST=vizhi.me; HOME="$W"
 cd "$W"

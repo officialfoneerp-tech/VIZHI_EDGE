@@ -39,6 +39,9 @@ risk:
   # place-then-cancel swap and is inert at 0, so the paper book predicts it.
   breakeven_at_r: 0
   daily_loss_limit_percent: 10.0
+  # Peak-to-trough realised equity hold (0 = off). The
+  # daily limit catches one bad day; this catches a month of small losses.
+  max_drawdown_percent: 15.0
   leverage:
     default: 10
     high_volatility: 10

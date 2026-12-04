@@ -14,19 +14,23 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1052 passed, 17 skipped, 0 failed**.
+      Recorded result: **1074 passed, 2 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
-- [ ] MariaDB-specific suite (not available here) — BLOCKED.
+- [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
+      **2 passed** (`STAGING_DATABASE_URL` set).
 
 ## B. Strategy evidence
-- [x] Crypto replay, actual strategy code, 8 pairs × 3,000 × 1h, real costs.
-      Result: 83 trades, 30.1 % win, **−0.272 R / trade, PF 0.66**.
+- [x] Crypto replay, actual strategy code, 20 pairs × 3,000 × 1h, real costs:
+      V1 177 trades, **−0.212 R, PF 0.73**; V2 59 trades, **−0.159 R, PF 0.77**;
+      Adaptive 68 trades, **+1.046 R, PF 3.38**, both halves positive.
+      Full table: `STRATEGY_MATRIX.md`.
 - [x] Gold/oil 4h breakout replay + TP sweep (shipped TP 6).
 - [x] Config drift fixed (gold TP 6 in config, example and test).
 - [x] Paper break-even parity bug fixed and tested.
 - [ ] Production fill exports / exact historical loss reconstruction — BLOCKED
       (no data in workspace).
-- [ ] Positive post-fix forward paper record — **not yet**.
+- [x] Peak-to-trough drawdown hold added (`max_drawdown_percent: 15`).
+- [ ] Positive post-fix forward paper record — **not yet** (~41 min, 0 trades).
 
 ## C. Risk & execution
 - [x] Per-trade risk, margin caps, slot cap, total-stop-risk cap, same-side

@@ -458,6 +458,75 @@ class UserRuntime:
         self._losing_streak_held = reached
         return reached
 
+    def peak_drawdown_limit_reached(self, db, start_equity=None,
+                                    current_equity=None, strategy=None,
+                                    paper=None):
+        """True when NEW entries must be held for a peak-to-trough drawdown.
+
+        This is the slow-bleed brake the daily loss limit cannot provide: a
+        book that loses 2% a day never trips a 10% daily limit but is still
+        30% down a month later. `risk.max_drawdown_percent` is measured from
+        the highest equity the book has reached, not from its starting stake.
+
+        Real money: realized closes give the equity curve; the curve is
+        anchored at (wallet now - realized total) so it is in account
+        currency, and current equity is the wallet including floating PnL.
+        Paper: the book's own start equity and the caller's current equity
+        (which includes open paper PnL), scoped to that strategy.
+
+        - limit unset or 0 -> False
+        - too little history to compute -> False (nothing to protect yet)
+        - anything unreadable -> True: safety gate, fail closed
+        Only an entry hold; positions and resting entries are managed.
+        """
+        try:
+            raw = self.config['risk'].get('max_drawdown_percent')
+            if raw is None:
+                return False
+            limit = float(raw)
+            if not math.isfinite(limit) or limit < 0:
+                raise ValueError(f'unusable max_drawdown_percent {raw!r}')
+            if limit == 0:
+                return False
+            is_paper = self.paper if paper is None else bool(paper)
+            curve = db.realized_pnl_curve(self.user_id, strategy=strategy,
+                                          paper=is_paper)
+            if curve is None:
+                raise ValueError('realized equity curve unreadable')
+            if is_paper:
+                if start_equity is None:
+                    raise ValueError('paper start equity missing')
+                start = float(start_equity)
+                current = float(current_equity if current_equity is not None
+                                else start + sum(curve))
+            else:
+                current = float(self.wallet_balance)
+                start = current - sum(curve)
+            if not (math.isfinite(start) and math.isfinite(current)) or start <= 0:
+                raise ValueError(f'unusable equity start/current ({start!r}/{current!r})')
+            peak = start
+            equity = start
+            for pnl in curve:
+                if not math.isfinite(pnl):
+                    raise ValueError(f'unusable realized pnl {pnl!r}')
+                equity += pnl
+                peak = max(peak, equity)
+            # Current equity can be below the last realized point while
+            # trades are open; that floating loss belongs in the drawdown.
+            if current < equity:
+                peak = max(peak, equity)
+            dd = (peak - current) / peak * 100.0 if peak > 0 else 0.0
+            reached = dd >= limit
+        except Exception as e:
+            logger.warning(f"[user {self.user_id}] peak drawdown could not be checked "
+                           f"- new entries held this cycle: {str(e)[:200]}")
+            return True
+        if reached and not getattr(self, '_drawdown_held', False):
+            logger.warning(f"[user {self.user_id}] peak drawdown {dd:.1f}% reached "
+                           f"limit {limit:g}% - new entries held, open positions still managed")
+        self._drawdown_held = reached
+        return reached
+
     def refresh_balances(self):
         if self.credentialless:
             return

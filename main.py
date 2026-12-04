@@ -570,6 +570,12 @@ def trading_loop(config, db, exchange, notifier):
                     if rt.can_enter and rt.losing_streak_reached(db):
                         rt.can_enter = False
 
+                    # Peak-to-trough drawdown hold: catches a slow bleed that
+                    # never trips the same-day limit. Entries only; management
+                    # below still runs. Config: risk.max_drawdown_percent.
+                    if rt.can_enter and rt.peak_drawdown_limit_reached(db):
+                        rt.can_enter = False
+
                     # ---- the user's own strategy ----
                     # A new account has no strategy saved. The dashboard shows
                     # it as Supply & Demand V2 and Start now saves that choice;
@@ -733,7 +739,8 @@ def trading_loop(config, db, exchange, notifier):
                                     # Asked again inside run_live, after it has
                                     # booked this cycle's closes: a loss booked
                                     # there is not visible to the check above.
-                                    entry_hold=lambda: rt.daily_loss_limit_reached(db),
+                                    entry_hold=lambda: (rt.daily_loss_limit_reached(db)
+                                                       or rt.peak_drawdown_limit_reached(db)),
                                     # Entry timeframe: the break-even trigger
                                     # excludes the entry bar, as paper does.
                                     timeframe_s=tf_s)
@@ -752,6 +759,10 @@ def trading_loop(config, db, exchange, notifier):
                                             uid, s_inst.paper_start_equity, strategy=s_name)
                                         if equity <= 0:
                                             logger.warning(f"[user {uid}][{s_name}] paper account busted")
+                                        elif rt.peak_drawdown_limit_reached(
+                                                db, s_inst.paper_start_equity, equity,
+                                                strategy=s_name, paper=True):
+                                            logger.warning(f"[user {uid}][{s_name}] paper drawdown hold")
                                         else:
                                             gold_oil_run_paper(
                                                 s_inst, uid, db, rt.exchange, equity,
@@ -782,6 +793,10 @@ def trading_loop(config, db, exchange, notifier):
                                         uid, s_inst.paper_start_equity, strategy=s_name)
                                     if equity <= 0:
                                         logger.warning(f"[user {uid}][{s_name}] paper account busted")
+                                    elif rt.peak_drawdown_limit_reached(
+                                            db, s_inst.paper_start_equity, equity,
+                                            strategy=s_name, paper=True):
+                                        logger.warning(f"[user {uid}][{s_name}] paper drawdown hold")
                                     else:
                                         sd_mod.run_paper(
                                             s_inst, uid, db, strategy_market(market_for(rt), s_name), equity, notifier=notifier,

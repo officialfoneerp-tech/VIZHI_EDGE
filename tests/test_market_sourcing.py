@@ -117,6 +117,9 @@ class FakeRuntime:
     def losing_streak_reached(self, db):
         return False
 
+    def peak_drawdown_limit_reached(self, *a, **k):
+        return False
+
 
 class InlineExecutor:
     """Runs each fetch inline so the test sees exactly what was submitted,

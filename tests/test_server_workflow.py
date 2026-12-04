@@ -109,8 +109,17 @@ def _nginx_t(tmp_path, sites):
                     f'http {{ access_log off; client_body_temp_path {tmp_path}/b; proxy_temp_path {tmp_path}/p;'
                     f' fastcgi_temp_path {tmp_path}/f; uwsgi_temp_path {tmp_path}/u; scgi_temp_path {tmp_path}/s;'
                     f' include {tmp_path}/sites/*; }}\n')
-    return subprocess.run(['nginx', '-t', '-p', str(tmp_path), '-c', str(main)],
-                          capture_output=True, text=True)
+    import os
+    cmd = ['nginx', '-t', '-p', str(tmp_path), '-c', str(main)]
+    if os.geteuid() != 0:
+        # Binding :80 needs root. If passwordless sudo is available use it;
+        # otherwise skip (a config that cannot bind says nothing about syntax).
+        r = subprocess.run(['sudo', '-n'] + cmd, capture_output=True, text=True)
+        if r.returncode == 0 or 'a password is required' not in r.stderr:
+            return r
+        import pytest
+        pytest.skip('nginx needs root to bind port 80 (no passwordless sudo)')
+    return subprocess.run(cmd, capture_output=True, text=True)
 
 
 def test_two_default_servers_break_nginx_so_ours_must_go(tmp_path):
@@ -171,7 +180,11 @@ def _sim(tmp_path, scenario):
         pytest.skip('nginx not installed')
     r = subprocess.run(['bash', str(ROOT / 'tests/nginx_sim.sh'), str(ROOT), str(tmp_path / 'w'), scenario],
                        capture_output=True, text=True, timeout=60)
-    return r.stdout + r.stderr
+    out = r.stdout + r.stderr
+    if 'a password is required' in out:
+        import pytest
+        pytest.skip('nginx needs root to bind port 80 (no passwordless sudo)')
+    return out
 
 
 def _section(out, title):

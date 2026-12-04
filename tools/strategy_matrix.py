@@ -1,0 +1,250 @@
+"""Strategy matrix — S&D V1, S&D V2 and Adaptive on the same candles.
+
+The point is a like-for-like comparison: one universe, one data window, one
+cost model, one exit rule, and each strategy's REAL `check_entry()` code. Nothing
+is fitted on the tested period.
+
+Execution assumptions (identical for every strategy):
+  * the entry is only taken when the strategy returns it on the bar being
+    judged; V1/V2 use the shipped fill-or-cancel close-through rule, Adaptive
+    uses its own resting-fill replay (`_paper_fill`) and enters at the setup
+    level it reports;
+  * the stop is checked before the target inside a bar;
+  * break-even (`risk.breakeven_at_r`) is chronological;
+  * 0.07 % per side (0.05 % Gate taker + 0.02 % slippage), results in R.
+
+Data: Gate.io USDT perpetual 1h candles, cached under /tmp/ve-replay.
+
+Run:
+    .venv/bin/python tools/strategy_matrix.py --pairs 20 --bars 3000
+    .venv/bin/python tools/strategy_matrix.py --pairs 20 --bars 3000 --cached
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+
+from core.adaptive_strategy import AdaptiveStrategy        # noqa: E402
+from core.indicators import Indicators                     # noqa: E402
+from core.supply_demand import SupplyDemand                # noqa: E402
+from core.supply_demand_v2 import SupplyDemandV2           # noqa: E402
+from strategy_replay import DEFAULT_PAIRS, htf_frame, load_cached, metrics  # noqa: E402
+
+TF_HOURS = {'1m': 1/60, '5m': 1/12, '15m': 0.25, '30m': 0.5,
+            '1h': 1, '4h': 4, '1d': 24}
+
+
+def prepare(df, config):
+    d = df.copy()
+    d['timestamp'] = pd.to_datetime(d['ts'], unit='ms', utc=True)
+    return Indicators.add_all_indicators(d, config['strategy'])
+
+
+def regime_series(df):
+    e = df['close'].ewm(span=200, adjust=False).mean()
+    up = (df['close'] > e) & (e >= e.shift(50))
+    dn = (df['close'] < e) & (e <= e.shift(50))
+    return ['up' if u else ('down' if d else 'flat') for u, d in zip(up, dn)]
+
+
+def _legacy_fill_ok(model, sig, close):
+    """V1/V2 shipped fill-or-cancel: only a close at/through the level."""
+    ep = float(sig['entry_price'])
+    return (close <= ep) if sig['side'] == 'LONG' else (close >= ep)
+
+
+def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
+                pair='PAIR'):
+    """Replay one pair with one model. Returns closed trades."""
+    df = prepare(df, config)
+    htf = htf.copy()
+    htf['timestamp'] = pd.to_datetime(htf['dt'], utc=True)
+    htf = Indicators.add_all_indicators(htf, config['strategy'])
+    ht = htf['timestamp']
+    htf_close_ns = pd.to_datetime(ht, utc=True).astype('int64')
+    step = int(pd.Timedelta(hours=TF_HOURS.get(str(config.get('htf_timeframe', '4h')), 4))
+               .total_seconds() * 1e9)
+
+    # Leader series for Adaptive's market filter, prepared once.
+    ldf = None
+    lhtf = None
+    if leader is not None:
+        ldf = prepare(leader, config)
+        lh = htf_frame(leader, config.get('htf_timeframe', '4h'))
+        lh['timestamp'] = pd.to_datetime(lh['dt'], utc=True)
+        lhtf = Indicators.add_all_indicators(lh, config['strategy'])
+        lh_ts = pd.to_datetime(lhtf['timestamp'], utc=True).astype('int64')
+        lh_step = int(pd.Timedelta(hours=TF_HOURS.get(
+            str(config.get('htf_timeframe', '4h')), 4)).total_seconds() * 1e9)
+
+    reg = regime_series(df)
+    be_r = float((config.get('risk') or {}).get('breakeven_at_r', 0) or 0)
+    n = len(df)
+    if n <= warm + 20:
+        return []
+    model._last_bar.clear()
+    model._zone_fills.clear()
+    model._cooldown.clear()
+    if hasattr(model, '_blocked'):
+        model._blocked.clear()
+
+    trades, pos, cool = [], None, -1
+    for i in range(warm, n):
+        bar = df.iloc[i]
+        close, hi, lo = float(bar['close']), float(bar['high']), float(bar['low'])
+
+        if pos is not None:
+            p = pos
+            if p['be_pending']:
+                p['stop'] = p['entry']
+                p['be_moved'], p['be_pending'] = True, False
+            d = 1.0 if p['side'] == 'LONG' else -1.0
+            ex = why = None
+            if (p['side'] == 'LONG' and lo <= p['stop']) or \
+                    (p['side'] == 'SHORT' and hi >= p['stop']):
+                ex, why = p['stop'], 'Stop Loss'
+            elif (p['side'] == 'LONG' and hi >= p['tp']) or \
+                    (p['side'] == 'SHORT' and lo <= p['tp']):
+                ex, why = p['tp'], 'Take Profit'
+            if ex is not None:
+                gross = (ex - p['entry']) * d
+                fees = (p['entry'] + ex) * fee
+                trades.append({'pair': pair, 'side': p['side'],
+                               'r': (gross - fees) / p['risk0'],
+                               'reason': why, 'bars': i - p['entry_i'],
+                               'dt': bar['timestamp'], 'be': p['be_moved'],
+                               'regime': p['regime'], 'entry': p['entry'],
+                               'exit': ex})
+                cool = i + int((config.get(name) or {}).get('cooldown_bars_after_exit', 3))
+                pos = None
+                continue
+            p['best'] = hi if p['side'] == 'LONG' else lo
+            if p['best'] is None:
+                p['best'] = hi if p['side'] == 'LONG' else lo
+            elif p['side'] == 'LONG':
+                p['best'] = max(p['best'], hi)
+            else:
+                p['best'] = min(p['best'], lo)
+            if be_r > 0 and not p['be_moved'] and p['risk0'] > 0:
+                fav = ((p['best'] - p['entry']) if p['side'] == 'LONG'
+                       else (p['entry'] - p['best'])) / p['risk0']
+                if fav >= be_r:
+                    p['be_pending'] = True
+            continue
+
+        if i <= cool:
+            continue
+
+        window = df.iloc[max(0, i - warm + 1):i + 1].reset_index(drop=True)
+        cut = bar['timestamp'] + pd.Timedelta(hours=TF_HOURS.get(
+            str(config.get('timeframe', '1h')), 1))
+        h = htf[htf_close_ns + step <= int(cut.value)]
+        if not len(h):
+            continue
+        hh = h.copy()
+        if leader is not None:
+            # Causal fixed-length leader windows: long enough for the 168-bar
+            # direction lookback and the ADX warm-up.
+            lw = ldf.iloc[max(0, i - 299):i + 1].reset_index(drop=True)
+            lhw = lhtf[lh_ts + lh_step <= int(cut.value)].tail(300).reset_index(drop=True)
+            model.prepare_market(1, {'BTC/USDT': {'df': lw, 'htf': lhw}})
+        try:
+            sig = model.check_entry(1, 'PAIR', window, htf_df=hh, is_paper=True)
+        except Exception:
+            sig = None
+        if not sig:
+            continue
+        if name == 'adaptive':
+            entry = float(sig['entry_price'])
+        else:
+            if not _legacy_fill_ok(model, sig, close):
+                continue
+            entry = close
+        if sig.get('stopped_on_entry_bar'):
+            continue
+        stop0 = float(sig['stop_loss'])
+        risk0 = abs(entry - stop0)
+        if risk0 <= 0:
+            continue
+        pos = {'side': sig['side'], 'entry': entry, 'stop': stop0,
+               'tp': float(sig['take_profit']), 'risk0': risk0,
+               'entry_i': i, 'best': None, 'be_moved': False,
+               'be_pending': False, 'regime': reg[i]}
+    return trades
+
+
+def run(args):
+    cfg = __import__('yaml').safe_load(open(os.path.join(ROOT, 'config.yaml')))
+    pairs = DEFAULT_PAIRS[:args.pairs]
+    models = {
+        'supply_demand': SupplyDemand(cfg),
+        'supply_demand_v2': SupplyDemandV2(cfg),
+        'adaptive': AdaptiveStrategy(cfg),
+    }
+    out = {'generated': datetime.now(timezone.utc).isoformat(),
+           'bars': args.bars, 'fee_per_side': args.fee, 'pairs': pairs,
+           'strategies': {}}
+    data = {}
+    for p in pairs:
+        try:
+            data[p] = (load_cached(p, '1h', args.bars, refresh=not args.cached), None)
+        except Exception as e:
+            print(f'{p:20} data unavailable: {type(e).__name__}: {str(e)[:80]}')
+    leader_pair = 'BTC/USDT:USDT'
+    if leader_pair not in data:
+        try:
+            data[leader_pair] = (load_cached(leader_pair, '1h', args.bars, refresh=not args.cached), None)
+        except Exception:
+            pass
+
+    for name, model in models.items():
+        all_tr = []
+        print(f'\n=== {name} ===')
+        for p in pairs:
+            if p not in data:
+                continue
+            raw, _ = data[p]
+            htf = htf_frame(raw, cfg.get('htf_timeframe', '4h'))
+            leader = data.get(leader_pair, (None,))[0] if name == 'adaptive' else None
+            t0 = time.time()
+            try:
+                tr = replay_pair(model, name, raw, htf, leader, cfg, args.fee, pair=p)
+            except Exception as e:
+                print(f'{p:20} replay failed: {type(e).__name__}: {str(e)[:120]}')
+                continue
+            m = metrics(tr)
+            if m:
+                print(f"{p:20} {m['n']:3d} win={m['win']:5.1f}% exp={m['exp']:+.3f}R "
+                      f"tot={m['tot']:+7.1f}R pf={m['pf']:4.2f} ({time.time()-t0:.1f}s)")
+                all_tr.extend(tr)
+            else:
+                print(f'{p:20} no trades ({time.time()-t0:.1f}s)')
+        m = metrics(all_tr)
+        print(f"  POOLED: {m}" if m else '  POOLED: no trades')
+        out['strategies'][name] = {'pooled': m, 'trades': all_tr}
+    if args.json:
+        json.dump(out, open(args.json, 'w'), default=str, indent=2)
+        print('written:', args.json)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--pairs', type=int, default=20)
+    ap.add_argument('--bars', type=int, default=3000)
+    ap.add_argument('--fee', type=float, default=0.0007)
+    ap.add_argument('--cached', action='store_true')
+    ap.add_argument('--json', default=None)
+    return 0 if run(ap.parse_args()) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

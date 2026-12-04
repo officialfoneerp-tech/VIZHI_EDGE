@@ -25,12 +25,17 @@ Severity: Critical · High · Medium · Low · Info
 | T17 | Pixel-level visual review | Medium | BLOCKED | vision API 403 |
 | T18 | Security audit + static analysis | High | DONE | `SECURITY_AUDIT.md`, bandit 0 HIGH |
 | T19 | Backup/restore tools + tests | High | DONE | 9 tests |
-| T20 | Real MariaDB restore drill | High | BLOCKED | MariaDB absent |
+| T20 | Real MariaDB restore drill | High | DONE | MariaDB 10.11 staging + real dump/restore (2 tests) |
 | T21 | Deployment/rollback scripts review | High | DONE | `bash -n`, nginx sim tests |
 | T22 | Real VPS install/update | High | BLOCKED | no VPS/SSH |
 | T23 | Historical trade-export reconstruction | High | BLOCKED | no fills in workspace |
-| T24 | V1 real-money live decision | Critical | OPEN | replay negative; owner must switch off |
-| T25 | Final full regression | High | DONE | 1052 passed / 17 skipped / 0 failed |
+| T24 | V1/V2 real-money live decision | Critical | OPEN | 20-pair replay negative; owner must switch off |
+| T25 | Final full regression | High | DONE | 1074 passed / 2 skipped / 0 failed / 31 subtests |
 | T26 | Release package + docs | High | DONE | `docs/recovery/*`, JSON, screenshots |
 | T27 | Commit verified changes | High | DONE | see `WORK_PROGRESS.md` |
 | T28 | Push / merge / production deploy | Critical | BLOCKED | requires owner approval |
+| T29 | 20-pair strategy matrix vs original baselines | High | DONE | `STRATEGY_MATRIX.md`; V1/V2 reject, Adaptive paper candidate |
+| T30 | Adaptive mode-filter A/B | High | DONE | 8-pair A/B; +0.845R vs +0.555R, DD −3.18R vs −5.56R |
+| T31 | Peak-to-trough drawdown hold | High | DONE | `risk.max_drawdown_percent` + 5 tests |
+| T32 | Persistent paper forward runner | High | DOING | live public feeds, ~41 min / 41 cycles, 0 trades |
+| T33 | Two independent final audits | High | TODO | after all changes, before package |
