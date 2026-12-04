@@ -10,7 +10,8 @@ Read in this order:
 4. `PRODUCTION_LAYER_AUDIT.md` — all thirteen layers and their status.
 5. `REAL_CLIENT_TEST_REPORT.md` / `EMULATOR_TEST_REPORT.md` — client and
    emulator verification, including what is BLOCKED.
-6. `UI_TEST_REPORT.md` / `SECURITY_AUDIT.md` / `RISK_AUDIT.md`.
+6. `UI_TEST_REPORT.md` / `SECURITY_AUDIT.md` / `RISK_AUDIT.md` /
+   `LOAD_TEST_REPORT.md`.
 7. `BACKUP_RESTORE.md` — restore and rollback procedure.
 8. `RELEASE_CHECKLIST.md` / `RELEASE_NOTES.md` / `RELEASE_PACKAGE.md`.
    `FINAL_AUDIT_1.md` (release) and `FINAL_AUDIT_2.md` (strategy/risk) are the

@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1076 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1080 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -53,9 +53,10 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Installed isolated MariaDB 10.11 staging, added `test_mariadb_staging.py`:
   migrations + users/settings/trades/signals + report + real
   `mysqldump`/restore round trip → **2 passed**.
-- Started persistent paper forward runner on real public feeds; ~41 minutes,
-  41 cycles, 0 entries at time of writing. Honest short duration.
-- Full suite: **1076 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
+- Started persistent paper forward runner on real public feeds: S&D V1 plus
+  Adaptive. Short run (~53 S&D cycles, ~3 Adaptive cycles), 0 entries. Honest
+  short duration; Adaptive is currently filtered by BTC ADX < 35.
+- Full suite: **1080 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
 - New evidence: `STRATEGY_MATRIX.md`, `/tmp/ve/matrix20_final.json`,
   `/tmp/ve/adaptive_ab.json`, `/tmp/ve/forward_session.log`.
 
@@ -86,7 +87,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 ## Test results
 - Targeted: `tests/test_review_fixes.py tests/test_paper_upgrades.py tests/test_gold_oil.py` → 44 passed.
 - Full suite before fixes: 1037 passed / 3 failed / 18 skipped.
-- Full suite after fixes: **1076 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
+- Full suite after fixes: **1080 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
 - MariaDB staging integration: **2 passed** (real dump/restore).
 
 ## Blockers
@@ -99,7 +100,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 ## Latest verified commit
 - The release package filename encodes the commit it was built from
   (`dist/vizhi-edge-recovery-<commit>.tar.gz`); `git log -1` is the same
-  commit. Full suite on that tree: **1076 passed / 0 skipped / 0 failed /
+  commit. Full suite on that tree: **1080 passed / 0 skipped / 0 failed /
   31 subtests** with `STAGING_DATABASE_URL`. No push, merge or deploy.
 
 ## Exact next action

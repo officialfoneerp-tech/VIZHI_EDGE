@@ -54,7 +54,7 @@ Branch: `recovery/production-v2`
 - `docs/recovery/` — full audit, evidence, layer status, checklist and report.
 
 ## Evidence (short)
-- Full suite: **1076 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1080 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;
@@ -90,6 +90,9 @@ to it and re-run with `--no-pull`. Restore procedure: `docs/recovery/BACKUP_REST
   staging MariaDB passed.
 - No external pen test; CSP still allows inline scripts.
 - Single-process, 60 s engine cadence; no load test.
-- Paper forward time is ~41 minutes / 41 cycles / 0 trades — not a long-term
-  forward record.
+- Paper forward now runs S&D V1 + Adaptive and has ~53 minutes / 53 cycles /
+  0 trades — not a long-term forward record. Adaptive is currently filtered
+  out by BTC ADX 32.9 < 35.
+- Load test: 250 accounts × 20 pairs = 34 s wall, p95 6.9 s, 0 errors;
+  practical limit is 250 accounts/process.
 - V1/V2 rejected for real money; Adaptive is paper-only until forward-proven.

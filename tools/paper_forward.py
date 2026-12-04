@@ -33,6 +33,7 @@ from core.exchange_handler import ExchangeHandler          # noqa: E402
 from core.indicators import Indicators                     # noqa: E402
 from core import supply_demand as sd_mod                   # noqa: E402
 from core.supply_demand import SupplyDemand                # noqa: E402
+from core.adaptive_strategy import AdaptiveStrategy        # noqa: E402
 from database.db_handler import DBHandler                  # noqa: E402
 from strategy_replay import DEFAULT_PAIRS, htf_frame       # noqa: E402
 
@@ -63,8 +64,12 @@ def market_for(ex, pairs):
                 CONFIG.get('htf_timeframe', '4h'))
             htf['timestamp'] = pd.to_datetime(htf['dt'], utc=True)
             htf = Indicators.add_all_indicators(htf, CONFIG['strategy'])
-            out[pair] = {'df': df, 'htf': htf, 'volume_24h': 0, 'volume_rank': 0,
-                         'pair_universe_size': len(pairs)}
+            # The live engine keys the market by bot symbol (BTC/USDT), not the
+            # ccxt settlement form (BTC/USDT:USDT). Adaptive's leader lookup
+            # needs the bot symbol, so normalize here.
+            out[pair.split(':')[0]] = {'df': df, 'htf': htf, 'volume_24h': 0,
+                                       'volume_rank': 0,
+                                       'pair_universe_size': len(pairs)}
         except Exception as e:
             log(f'{pair}: market data failed {type(e).__name__}: {str(e)[:100]}')
     return out
@@ -86,7 +91,9 @@ def main():
     cfg['dry_run'] = True
     ex = ExchangeHandler(cfg, allow_env_fallback=False)
     sd = SupplyDemand(CONFIG)
-    log(f'start paper forward: {len(pairs)} pairs, 1h, trend_filter={getattr(sd, "trend_filter", None)}')
+    ad = AdaptiveStrategy(CONFIG)
+    log(f'start paper forward (S&D V1 + Adaptive): {len(pairs)} pairs, 1h, '
+        f'trend_filter={getattr(sd, "trend_filter", None)}')
 
     start = time.time()
     cycles = 0
@@ -116,15 +123,45 @@ def main():
             log(f'cycle failed {type(e).__name__}: {str(e)[:160]}')
             opened = {'opened': []}
             closed = []
+        # Adaptive: the only replay-positive crypto strategy. Same market,
+        # same paper book, separate strategy scope. Still no private client.
+        try:
+            ad_closed = sd_mod.manage_paper(
+                ad, 1, db, market, None, timeframe_s=3600,
+                strategy_name='adaptive', breakeven_at_r=0.0,
+                fill_through_atr=float((CONFIG.get('paper') or {}).get('fill_through_atr', 0.05)))
+            ad_equity = db.paper_momentum_equity(1, ad.paper_start_equity,
+                                                 strategy='adaptive')
+            ad_opened = sd_mod.run_paper(
+                ad, 1, db, market, ad_equity, notifier=None, timeframe_s=3600,
+                closed=ad_closed,
+                max_open=int(CONFIG['risk'].get('max_open_trades', 5)),
+                min_notional=float(CONFIG['risk'].get('min_trade_value', 5.0)),
+                max_margin_usage_percent=float(CONFIG['risk'].get('max_margin_utilization_pct', 50.0)),
+                max_margin_per_trade_pct=float(CONFIG['risk'].get('max_margin_per_trade_pct', 10.0)),
+                max_total_stop_risk_pct=float(CONFIG['risk'].get('max_total_stop_risk_pct', 10.0)),
+                strategy_name='adaptive',
+                risk_percent=float(CONFIG['risk'].get('risk_per_trade_percent', 2.0)),
+                honest_fills=bool((CONFIG.get('paper') or {}).get('honest_fills', True)),
+                fill_through_atr=float((CONFIG.get('paper') or {}).get('fill_through_atr', 0.05))) \
+                if ad_equity > 0 else {'opened': []}
+        except Exception as e:
+            log(f'adaptive cycle failed {type(e).__name__}: {str(e)[:160]}')
+            ad_opened, ad_closed = {'opened': []}, []
         equity = db.paper_momentum_equity(1, sd.paper_start_equity, strategy='supply_demand')
+        ad_equity = db.paper_momentum_equity(1, ad.paper_start_equity, strategy='adaptive')
         status = {'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                   'elapsed_seconds': round(time.time() - start, 1), 'cycles': cycles,
                   'pairs': pairs, 'open': len(db.get_open_trades(user_id=1, include_paper=True)),
                   'equity': round(equity, 2), 'opened': opened.get('opened', []),
-                  'closed': closed, 'scan_seconds': round(time.time() - t0, 2)}
+                  'closed': closed, 'adaptive_equity': round(ad_equity, 2),
+                  'adaptive_opened': ad_opened.get('opened', []),
+                  'adaptive_closed': ad_closed,
+                  'scan_seconds': round(time.time() - t0, 2)}
         json.dump(status, open(os.path.join(STATE, 'status.json'), 'w'), indent=2, default=str)
         log(f"cycle {cycles}: open={status['open']} equity={status['equity']} "
-            f"opened={status['opened']} closed={closed}")
+            f"opened={status['opened']} closed={closed} adaptive_eq={status['adaptive_equity']} "
+            f"adaptive_opened={status['adaptive_opened']}")
         time.sleep(max(5, args.seconds))
 
 

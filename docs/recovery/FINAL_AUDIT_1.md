@@ -14,7 +14,7 @@ out of scope here and is audited separately in `FINAL_AUDIT_2.md`.
 |---|---|---|---|
 | 1 | Branch / clean tree | `git branch --show-current`, `git status --short` | `recovery/production-v2`; only untracked release `dist/` |
 | 2 | Unintended changes | `git diff --stat 2f95934..HEAD` | Every file is recovery work (code, tests, tools, docs, screenshots, JSON); `git diff --stat` (working tree) empty |
-| 3 | Complete regression suite | `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q -p no:cacheprovider -rs` | **1076 passed, 0 skipped, 0 failed, 31 subtests** (155 s) |
+| 3 | Complete regression suite | `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q -p no:cacheprovider -rs` | **1080 passed, 0 skipped, 0 failed, 31 subtests** (155 s) |
 | 4 | Skips investigated | skipped-test inventory | Only 2 MariaDB staging tests, skipped **by condition** when `STAGING_DATABASE_URL` is unset. With a real MariaDB 10.11 staging URL they pass (2/2). No unconditional skip remains. |
 | 5 | Compile | `python -m compileall -q . -x '(.venv\|node_modules\|dist\|.git)'` | clean |
 | 6 | Static undefined names | `pyflakes main.py core tests tools database dashboard` | no undefined names; test-harness duplicate key and unused import found and removed |

@@ -14,7 +14,7 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1076 passed, 0 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1080 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
@@ -33,7 +33,7 @@ keys, orders or positions.
 - [ ] Production fill exports / exact historical loss reconstruction — BLOCKED
       (no data in workspace).
 - [x] Peak-to-trough drawdown hold added (`max_drawdown_percent: 15`).
-- [ ] Positive post-fix forward paper record — **not yet** (~41 min, 0 trades).
+- [ ] Positive post-fix forward paper record — **not yet** (short run, 0 trades).
 
 ## C. Risk & execution
 - [x] Per-trade risk, margin caps, slot cap, total-stop-risk cap, same-side
@@ -84,7 +84,9 @@ keys, orders or positions.
 - [x] `STRATEGY_MATRIX.md`, `FINAL_AUDIT_1.md`, `FINAL_AUDIT_2.md`
 - [x] Screenshots and machine-readable replay/client JSON
 - [x] Persistent paper forward runner started on public feeds (`paper_forward.py`); ~53 min, 0 trades at audit time — **not** a long-term record
-- [ ] Push/merge/deploy — **requires owner approval**
+- [x] Push recovery branch to GitHub — `recovery/production-v2`, no secrets
+- [x] Load/concurrency: 250 accounts × 20 pairs, MariaDB staging, 0 errors
+- [ ] Merge/deploy — **requires owner approval**
 
 ## I. Verdict
 | Question | Answer |

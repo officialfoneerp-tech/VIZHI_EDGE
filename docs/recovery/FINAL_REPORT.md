@@ -98,7 +98,7 @@ invented**. The replay is the substitute evidence and is marked as such.
   177 trades, −37.5 R, −43.0 R max drawdown, 15 consecutive losses.
 - V2 is negative overall and unstable between halves.
 - Adaptive is positive in replay but has only 68 trades in a 3.5-month window;
-  the live forward record is zero trades and ~41 minutes. Not proven.
+  the live forward record is zero Adaptive trades in a short forward run. Not proven.
 - The gold/oil sample is short (19–21 trades on the new perps).
 - Paper results are still not live fills; funding is not modelled in the
   crypto replay.
@@ -107,7 +107,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 6. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1076** |
+| PASS | **1080** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
@@ -116,6 +116,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 | Backup/restore | 9 passed |
 | MariaDB staging integration | 2 passed against real MariaDB 10.11 |
 | Drawdown guard | 5 passed |
+| Load-test guard | 4 passed |
 | Compile / pyflakes / bandit | clean / no undefined names / 0 HIGH |
 
 Blocked (not executed, not counted as passed):
@@ -139,9 +140,14 @@ Blocked (not executed, not counted as passed):
   `get_full_report`, paper equity, real `mysqldump` → restore round trip:
   **2 passed**. Credentials only in a temporary 0600 defaults file.
 - **Persistent paper forward:** `tools/paper_forward.py` on live Gate/Binance
-  public feeds with a throwaway SQLite book; ~41 cycles / ~41 minutes at the
-  time of writing, no entries, equity 100.0. Duration is reported honestly;
-  it is not a long-term forward test.
+  public feeds with a throwaway SQLite book, now running **both S&D V1 and
+  Adaptive**. At audit time ~53 cycles / ~53 minutes, no entries, equity 100.0
+  for both books. Adaptive is currently filtered out by BTC ADX 32.9 < 35.
+  Duration is reported honestly; it is not a long-term forward test.
+- **Load/concurrency:** 100 accounts × 20 pairs: 10.1 s wall, p95 scan 2.57 s,
+  0 errors. 250 accounts × 20 pairs: 34.0 s wall, p95 6.87 s, 0 errors, 0
+  failed writes; practical limit **250 accounts/process**. See
+  `LOAD_TEST_REPORT.md`.
 
 ## 8. Thirteen production layers
 | # | Layer | Verdict |
@@ -156,7 +162,7 @@ Blocked (not executed, not counted as passed):
 | 8 | Security & privacy | PASS/PARTIAL (no external pen test) |
 | 9 | Rate limiting & exchange reliability | PASS |
 | 10 | Caching & market-data integrity | PASS |
-| 11 | Scaling & performance | PARTIAL (no load test) |
+| 11 | Scaling & performance | PASS up to 250 accounts/process (measured, MariaDB staging) |
 | 12 | Monitoring & logging | PASS |
 | 13 | Backup, DR & rollback | PASS/PARTIAL (tools + real MariaDB round trip tested; VPS and key escrow owner action) |
 
@@ -184,8 +190,8 @@ deployment/restore/rollback are documented.
 **Live-strategy release: FAIL / NOT VALIDATED.**
 Supply & Demand V1 and V2 lose after costs in the 20-pair independent replay.
 Adaptive is positive in replay (+1.046 R/trade, PF 3.38, both halves positive),
-but 68 trades in a 3.5-month window and ~41 minutes of forward time are not
-proof. A functioning application is not proof of a profitable strategy. Keep
+but 68 trades in a 3.5-month window and a short, trade-free forward run are
+not proof. A functioning application is not proof of a profitable strategy. Keep
 real money off until a forward record proves it.
 
 `UNINTENDED CHANGES = 0` on the reviewed diff; every change is listed in
