@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1080 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1084 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -56,9 +56,33 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Started persistent paper forward runner on real public feeds: S&D V1 plus
   Adaptive. Short run (~53 S&D cycles, ~3 Adaptive cycles), 0 entries. Honest
   short duration; Adaptive is currently filtered by BTC ADX < 35.
-- Full suite: **1080 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
+- Full suite: **1084 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
 - New evidence: `STRATEGY_MATRIX.md`, `/tmp/ve/matrix20_final.json`,
   `/tmp/ve/adaptive_ab.json`, `/tmp/ve/forward_session.log`.
+
+## Milestone: funding, 5,000-bar extension, live-rule sweep, Adaptive frequency
+
+- **Funding costs added** to `tools/strategy_replay.py` (Gate.io settled rates,
+  charged after entry and at/before exit). 375 settlements per pair over the
+  3,000-bar window; aggregate +0.043 R on V1, +0.056 R on V2, +0.405 R on
+  Adaptive.
+- **3,000-bar funded replay (20 pairs):** V1 −0.2119 R / PF 0.727 / DD
+  −42.89 R; V2 −0.1597 R / PF 0.772 / DD −14.40 R; Adaptive +1.0401 R /
+  PF 3.350 / DD −5.38 R.
+- **5,000-bar funded extension (8 pairs):** V1 −0.2110 R (both halves
+  −0.211); V2 +0.0246 R but halves −0.280/+0.329; Adaptive +0.9826 R, halves
+  +1.476/+0.509, all regimes positive.
+- **S&D V1/V2 sweep:** entry-at-near, TP 1.5/3.0, stop 0.5/1.0/1.5, ADX 20,
+  zone score 65, trend EMA 100, long-only, and combinations. Every S&D
+  variant that went positive on the full window reversed in the second half.
+  **No live rule or parameter was changed.**
+- **Adaptive low frequency quantified:** 80 raw setups in 11,000 bars; 55
+  blocked by leader ADX, 1 by direction, 24 allowed. ADX 35 shipped beats
+  30/25 on expectancy/PF (+0.845/2.69 vs +0.668/2.20, +0.640/2.12).
+- Added `tests/test_funding_costs.py` (4 tests), `tools/sd_sweep.py`,
+  `tools/adaptive_frequency.py`; `strategy_matrix.py` now includes funding.
+- Full suite after changes: **1084 passed / 0 skipped / 0 failed / 31
+  subtests** with MariaDB staging.
 
 ## Remaining work
 - Owner decision: take Supply & Demand V1 off real money.
@@ -87,7 +111,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 ## Test results
 - Targeted: `tests/test_review_fixes.py tests/test_paper_upgrades.py tests/test_gold_oil.py` → 44 passed.
 - Full suite before fixes: 1037 passed / 3 failed / 18 skipped.
-- Full suite after fixes: **1080 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
+- Full suite after fixes: **1084 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
 - MariaDB staging integration: **2 passed** (real dump/restore).
 
 ## Blockers
@@ -100,13 +124,15 @@ Verified tree: current HEAD (release package filename encodes the commit)
 ## Latest verified commit
 - The release package filename encodes the commit it was built from
   (`dist/vizhi-edge-recovery-<commit>.tar.gz`); `git log -1` is the same
-  commit. Full suite on that tree: **1080 passed / 0 skipped / 0 failed /
+  commit. Full suite on that tree: **1084 passed / 0 skipped / 0 failed /
   31 subtests** with `STAGING_DATABASE_URL`. No push, merge or deploy.
 
 ## Exact next action
-1. Owner reviews `FINAL_REPORT.md` and `STRATEGY_MATRIX.md`; keep V1/V2 off
-   real money and Adaptive on paper until its forward record is proven.
-2. Supply testnet keys + a VPS/staging host to clear the remaining BLOCKED
-   checks (authenticated orders, real install).
-3. Approve or reject merge/deploy; the code, evidence, two final audits and
-   release package are complete and untouched in production.
+1. Owner decision: retire V1/V2 from real money (evidence says they are not
+   repaired) or explicitly authorize a different strategy direction.
+2. Keep Adaptive paper-only until a forward record with enough elapsed time
+   and trades exists; the current forward book has no entries.
+3. Supply testnet keys + a VPS host to clear authenticated order/stop and
+   real install checks. MariaDB staging is done.
+4. Approve or reject merge/deploy; nothing was merged, deployed or switched
+   to live by this work.

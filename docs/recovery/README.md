@@ -5,7 +5,7 @@ Read in this order:
 1. `FINAL_REPORT.md` — verdict, root causes, test counts, owner actions.
 2. `ROOT_CAUSE_ANALYSIS.md` — why the bot profits briefly then bleeds; what is
    proven and what is not.
-3. `BACKTEST_RESULTS.md` / `STRATEGY_MATRIX.md` — reproducible crypto,
+3. `BACKTEST_RESULTS.md` / `STRATEGY_MATRIX.md` / `STRATEGY_ENGINEERING.md` — reproducible crypto,
    gold/oil and the required strategy comparison table.
 4. `PRODUCTION_LAYER_AUDIT.md` — all thirteen layers and their status.
 5. `REAL_CLIENT_TEST_REPORT.md` / `EMULATOR_TEST_REPORT.md` — client and
@@ -19,7 +19,9 @@ Read in this order:
 9. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
 
 Artifacts:
-- `backtest_crypto_8pairs.json`, `backtest_gold_oil_sweep.txt`
+- `backtest_crypto_8pairs.json`, `backtest_crypto_20pairs_funding.json`,
+  `backtest_crypto_8pairs_5000_funding.json`, `adaptive_adx_ab.json`,
+  `sd_v1_sweep.json`, `sd_v2_sweep.json`, `backtest_gold_oil_sweep.txt`
 - `real_client_verify.json`, `screenshots/` (desktop + mobile PNGs)
 
 Nothing in this pack contains an API key, password, encryption key, customer

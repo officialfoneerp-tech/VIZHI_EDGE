@@ -35,10 +35,19 @@ def run(cfg, pairs, bars, cached):
             print(f'{p:20} data unavailable: {type(e).__name__}: {str(e)[:80]}')
     leader = data.get('BTC/USDT:USDT')
     books = {}
-    for label, kwargs in (('baseline', {}),
-                          ('all_modes', {'disabled_modes': []})):
+    variants = (
+        ('baseline', {}),
+        ('all_modes', {'disabled_modes': []}),
+        ('adx_30', {'market_filter': {'min_leader_adx': 30}}),
+        ('adx_25', {'market_filter': {'min_leader_adx': 25}}),
+    )
+    for label, kwargs in variants:
         c = copy.deepcopy(cfg)
-        c.setdefault('adaptive', {}).update(kwargs)
+        for k, v in kwargs.items():
+            if isinstance(v, dict) and isinstance(c.setdefault('adaptive', {}).get(k), dict):
+                c['adaptive'][k].update(v)
+            else:
+                c.setdefault('adaptive', {})[k] = v
         model = AdaptiveStrategy(c)
         trades = []
         for p, raw in data.items():

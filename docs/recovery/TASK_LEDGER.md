@@ -30,7 +30,7 @@ Severity: Critical · High · Medium · Low · Info
 | T22 | Real VPS install/update | High | BLOCKED | no VPS/SSH |
 | T23 | Historical trade-export reconstruction | High | BLOCKED | no fills in workspace |
 | T24 | V1/V2 real-money live decision | Critical | OPEN | 20-pair replay negative; owner must switch off |
-| T25 | Final full regression | High | DONE | 1080 passed / 0 skipped / 0 failed / 31 subtests with `STAGING_DATABASE_URL` |
+| T25 | Final full regression | High | DONE | 1084 passed / 0 skipped / 0 failed / 31 subtests with `STAGING_DATABASE_URL` |
 | T26 | Release package + docs | High | DONE | `docs/recovery/*`, JSON, screenshots |
 | T27 | Commit verified changes | High | DONE | see `WORK_PROGRESS.md` |
 | T28 | Push / merge / production deploy | Critical | BLOCKED | requires owner approval |
@@ -42,5 +42,9 @@ Severity: Critical · High · Medium · Low · Info
 | T34 | Push recovery branch to GitHub | High | DONE | `recovery/production-v2`, secret scan clean |
 | T35 | Real concurrency/load test | High | DONE | 250 accounts × 20 pairs, 0 errors; `LOAD_TEST_REPORT.md` |
 | T36 | Adaptive paper forward book | High | DONE (short run) | S&D V1 + Adaptive runner; ~3 adaptive cycles, 0 trades |
-| T37 | Re-run final suite after load-test work | High | DONE | 1080 passed / 0 skipped / 0 failed |
+| T37 | Re-run final suite after load-test work | High | DONE | 1084 passed / 0 skipped / 0 failed |
 | T38 | Fresh OSV dependency re-audit | High | DONE | 14 pinned packages, 0 advisories (`osv_result.json`) |
+| T39 | Include funding costs in replay | High | DONE | `load_funding`/`funding_cost_r` + 4 tests; 375 events/pair |
+| T40 | 5,000-bar extension | High | DONE | 8 pairs: V1 −0.211R, V2 +0.025R unstable, Adaptive +0.983R both halves |
+| T41 | S&D V1/V2 live-rule sweep | High | DONE | `sd_sweep.py`; no robust positive variant, nothing adopted |
+| T42 | Adaptive low-frequency diagnosis | High | DONE | 80 setups, 55 ADX-blocked, 24 allowed; ADX 35 best expectancy/PF |

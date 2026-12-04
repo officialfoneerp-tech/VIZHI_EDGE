@@ -18,6 +18,8 @@ Reproduce:
 - Fill rule: shipped fill-or-cancel (only a close at/through the level enters,
   at that close; a bar that already ran the stop is skipped).
 - Exit rule: stop first, then target, conservative.
+- Costs: 0.07 %/side **plus Gate.io settled funding** (added after the first
+  report; see `STRATEGY_ENGINEERING.md`).
 
 | Metric | All | First half | Second half |
 |---|---|---|---|
@@ -51,6 +53,10 @@ up −3.6 R (34.5 % win), down −10.2 R (30.3 %), flat −8.7 R (23.8 %).
 is not there; the recent market did not create a one-off bad patch.
 
 Full machine-readable output: `docs/recovery/backtest_crypto_8pairs.json`.
+The funded 20-pair run and the 8-pair 5,000-bar extension are
+`backtest_crypto_20pairs_funding.json` and
+`backtest_crypto_8pairs_5000_funding.json`; the V1/V2 sweeps and Adaptive
+frequency analysis are in `STRATEGY_ENGINEERING.md`.
 
 ## 2. Gold & Oil — 4h Donchian-20 breakout, SL 3 %
 

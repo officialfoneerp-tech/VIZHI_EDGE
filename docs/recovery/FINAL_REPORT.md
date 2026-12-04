@@ -91,23 +91,36 @@ invented**. The replay is the substitute evidence and is marked as such.
   evidence, **not** a live or long-term forward result.
 - **S&D V2 (20 pairs):** 59 trades, 37.3 % win, **−0.159 R**, PF 0.77, DD
   −14.4 R; first half +0.5 R, second −9.9 R. Rejected for real money.
-- Full table: `docs/recovery/STRATEGY_MATRIX.md`.
+- **Funding costs are now charged per trade** from Gate.io settled rates.
+  Over V1's 177 trades funding is +0.043 R in aggregate; it does not rescue
+  any row.
+- **Longer 8-pair × 5,000-bar extension:** V1 −0.211 R (both halves negative),
+  V2 +0.025 R (first half −0.280 R, second +0.329 R — unstable), Adaptive
+  +0.983 R (first +1.476 R, second +0.509 R — both positive).
+- **S&D repair experiments:** entry-at-near, TP 1.5/3.0, stop 0.5, ADX 20,
+  zone-score 65, trend EMA 100, long-only and combinations. The only positive
+  full-window variants reverse in the second half; none is robust. **No rule
+  was adopted.** Adaptive's ADX threshold 35 beats 30 and 25 on expectancy/PF,
+  so the low frequency is the filter working as designed.
+- Full table: `docs/recovery/STRATEGY_MATRIX.md`; experiments:
+  `STRATEGY_ENGINEERING.md`.
 
 ## 5. Remaining strategy risks
 - V1 is negative across both halves and every regime; the 20-pair replay has
   177 trades, −37.5 R, −43.0 R max drawdown, 15 consecutive losses.
 - V2 is negative overall and unstable between halves.
 - Adaptive is positive in replay but has only 68 trades in a 3.5-month window;
-  the live forward record is zero Adaptive trades in a short forward run. Not proven.
+  the live forward record has zero Adaptive trades in a short (~5 cycle) run,
+  because BTC ADX 32.9 < 35. Not proven.
 - The gold/oil sample is short (19–21 trades on the new perps).
-- Paper results are still not live fills; funding is not modelled in the
-  crypto replay.
+- Paper results are still not live fills; funding is now modelled from
+  Gate.io settled rates.
 - The owner’s real-money switches for V1/Adaptive are unchanged by this work.
 
 ## 6. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1080** |
+| PASS | **1084** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
@@ -117,6 +130,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 | MariaDB staging integration | 2 passed against real MariaDB 10.11 |
 | Drawdown guard | 5 passed |
 | Load-test guard | 4 passed |
+| Funding-cost guard | 4 passed |
 | Compile / pyflakes / bandit | clean / no undefined names / 0 HIGH |
 
 Blocked (not executed, not counted as passed):
@@ -188,10 +202,10 @@ controls are tested, the emulator and public real-client checks pass, and
 deployment/restore/rollback are documented.
 
 **Live-strategy release: FAIL / NOT VALIDATED.**
-Supply & Demand V1 and V2 lose after costs in the 20-pair independent replay.
-Adaptive is positive in replay (+1.046 R/trade, PF 3.38, both halves positive),
-but 68 trades in a 3.5-month window and a short, trade-free forward run are
-not proof. A functioning application is not proof of a profitable strategy. Keep
+Supply & Demand V1 and V2 are not repaired: V1 is negative in every robust
+cut, V2 is unstable across halves/regimes. Adaptive is positive in replay
+(+1.040 R, PF 3.35 on 20 pairs; +0.983 R on the 5,000-bar extension, both
+halves positive), but a short, trade-free forward run is not proof. A functioning application is not proof of a profitable strategy. Keep
 real money off until a forward record proves it.
 
 `UNINTENDED CHANGES = 0` on the reviewed diff; every change is listed in

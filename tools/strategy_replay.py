@@ -11,7 +11,9 @@ Fills follow the shipped rule (`entry_fill_or_cancel`):
   * break-even is applied chronologically, from the bar AFTER the one that
     reached `risk.breakeven_at_r` (the parity bug fixed 2026-12).
 
-Costs: `--fee` per side (default 0.07% = 0.05% Gate taker + 0.02% slippage).
+Costs: `--fee` per side (default 0.07% = 0.05% Gate taker + 0.02% slippage)
+plus every 8h funding settlement the trade was held across (`--no-funding`
+turns that off for a like-for-like comparison with the earlier runs).
 Results are in R, where R = |entry - original stop| * size.
 
 Data: Gate.io public futures candles (no key), cached under /tmp/ve-replay.
@@ -104,6 +106,69 @@ def htf_frame(df1h, timeframe):
     return o.iloc[:-1].reset_index()
 
 
+def load_funding(pair, since_ms, until_ms, refresh=False):
+    """Funding events for a perp between two times, cached beside the candles.
+
+    Gate.io publishes the settled rate every 8h. Returns a sorted list of
+    (timestamp_ms, rate) or [] when the venue has no history. Funding is a
+    real cost the earlier replay omitted; the caller subtracts it per trade.
+    """
+    os.makedirs(CACHE, exist_ok=True)
+    tag = f"funding_{pair.replace('/', '_').replace(':', '-')}.csv"
+    path = os.path.join(CACHE, tag)
+    if os.path.exists(path) and not refresh:
+        try:
+            f = pd.read_csv(path)
+            rows = [(int(r.ts), float(r.rate)) for r in f.itertuples()
+                    if since_ms <= int(r.ts) <= until_ms]
+            if rows:
+                return sorted(rows)
+        except Exception:
+            pass
+    rows = {}
+    try:
+        Ex = getattr(ccxt, 'gateio', None) or ccxt.gate
+        ex = Ex({'enableRateLimit': True, 'timeout': 30000})
+        ex.load_markets()
+        since = int(since_ms)
+        while since < until_ms:
+            batch = ex.fetch_funding_rate_history(pair, since=since, limit=1000)
+            if not batch:
+                break
+            for r in batch:
+                ts = int(r['timestamp'])
+                if since_ms <= ts <= until_ms and r.get('fundingRate') is not None:
+                    rows[ts] = float(r['fundingRate'])
+            nxt = int(batch[-1]['timestamp']) + 1
+            if nxt <= since:
+                break
+            since = nxt
+            time.sleep(ex.rateLimit / 1000.0)
+        if rows:
+            pd.DataFrame(sorted(rows.items()), columns=['ts', 'rate']).to_csv(
+                path, index=False)
+    except Exception as e:
+        print(f'funding data unavailable for {pair}: {type(e).__name__}: {str(e)[:100]}')
+    return sorted(rows.items())
+
+
+def funding_cost_r(side, entry, risk0, entry_ms, exit_ms, funding):
+    """Funding paid/received, in R, for a trade held across settlements.
+
+    Positive rate: longs pay, shorts receive. A row exactly at entry or exit
+    belongs to the trade only if it settles strictly after entry and no later
+    than exit, matching the engine's fill-at-close convention.
+    """
+    if not funding or not risk0 or entry <= 0:
+        return 0.0
+    total = 0.0
+    for ts, rate in funding:
+        if entry_ms < ts <= exit_ms:
+            total += float(rate)
+    sign = 1.0 if str(side).upper() == 'LONG' else -1.0
+    return sign * entry * total / risk0
+
+
 def prepare(df, config):
     """Indicators once over the whole series. EMAs/ATRs are causal, so the
     value at bar i is the one the engine would compute at that bar."""
@@ -114,7 +179,7 @@ def prepare(df, config):
 
 
 def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
-                  fill_through_atr=0.05, verbose=False):
+                  fill_through_atr=0.05, verbose=False, funding=None):
     """Replay one pair. Returns (closed trades, still-open count)."""
     sd.entry_at = config['supply_demand'].get('entry_at', 'mid')
     sd.stop_buf_atr = float(config['supply_demand'].get('stop_buffer_atr', 1.0))
@@ -171,10 +236,16 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
             if exit_px is not None:
                 gross = (exit_px - p['entry']) * d
                 fees = (p['entry'] + exit_px) * fee
-                r = (gross - fees) / p['risk0']
+                funding_r = funding_cost_r(
+                    p['side'], p['entry'], p['risk0'],
+                    int(pd.Timestamp(p['entry_dt']).timestamp() * 1000),
+                    int(pd.Timestamp(bar['timestamp']).timestamp() * 1000),
+                    funding)
+                r = (gross - fees) / p['risk0'] - funding_r
                 trades.append({'pair': p['pair'], 'side': p['side'], 'r': r,
                                'reason': reason, 'bars': i - p['entry_i'],
-                               'dt': bar['timestamp'],
+                               'dt': bar['timestamp'], 'entry_dt': p['entry_dt'],
+                               'funding_r': funding_r,
                                'be': p['be_moved'], 'regime': p['regime'],
                                'entry': p['entry'], 'exit': exit_px})
                 cooldown_until = i + int(
@@ -223,7 +294,8 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
         # Sizing is not modelled in R; the risk distance is the denominator.
         open_pos = {'pair': 'PAIR', 'side': sig['side'], 'entry': entry,
                     'stop': stop0, 'stop0': stop0, 'tp': float(sig['take_profit']),
-                    'risk0': risk0, 'entry_i': i, 'best': None,
+                    'risk0': risk0, 'entry_i': i, 'entry_dt': bar['timestamp'],
+                    'best': None,
                     'regime': regimes[i],
                     'be_moved': False, 'be_pending': False}
     return trades, (0 if open_pos is None else 1)
@@ -276,6 +348,8 @@ def main():
     ap.add_argument('--bars', type=int, default=4000,
                     help='1h candles per pair (default 4000 ~ 166 days)')
     ap.add_argument('--fee', type=float, default=0.0007, help='per side')
+    ap.add_argument('--no-funding', action='store_true',
+                    help='omit funding settlements (default: include them)')
     ap.add_argument('--cached', action='store_true')
     ap.add_argument('--refresh', action='store_true')
     ap.add_argument('--json', default=None, help='write the full result JSON here')
@@ -304,8 +378,13 @@ def main():
         try:
             d = prepare(df, config)
             htf = htf_frame(df, config.get('htf_timeframe', '4h'))
+            funding = [] if args.no_funding else load_funding(
+                pair, int(pd.Timestamp(d['timestamp'].iloc[0]).timestamp() * 1000),
+                int(pd.Timestamp(d['timestamp'].iloc[-1]).timestamp() * 1000),
+                refresh=args.refresh)
             t0 = time.time()
-            trades, still_open = simulate_pair(sd, d, htf, config, args.fee)
+            trades, still_open = simulate_pair(sd, d, htf, config, args.fee,
+                                               funding=funding)
         except Exception as e:
             print(f'{pair:18} replay failed: {type(e).__name__}: {str(e)[:100]}')
             continue
@@ -344,6 +423,7 @@ def main():
         with open(args.json, 'w') as f:
             json.dump({'generated': datetime.now(timezone.utc).isoformat(),
                        'config': {'bars': args.bars, 'fee': args.fee,
+                                  'funding': not args.no_funding,
                                   'pairs': pairs},
                        'results': results, 'pooled': m}, f, default=str)
         print(f"\nwritten: {args.json}")

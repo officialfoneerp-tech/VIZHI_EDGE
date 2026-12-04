@@ -23,6 +23,10 @@ judge code style or hosting; that is Audit 1.
 | 10 | Drawdown guard fails safe | Unit cases: limit 0/None off, no history, unreadable curve, bad equity, recovery below threshold, other strategy isolated | 5/5 pass; unreadable book → hold (fail closed) |
 | 11 | Forward paper is real and honest | `tools/paper_forward.py`, public feeds only, throwaway SQLite | 53 cycles / ~53 min at audit time, equity 100.0, **0 entries**; no private client, no orders |
 | 12 | Live-money safety | Reviewed config and switches | V1/V2 rejected; Adaptive still paper-only; gold/oil `paper_only: true`; no real-money order was placed by this work |
+| 13 | Funding included | Gate.io settled rates charged per trade; 375 events/pair | V1 −0.2119R, V2 −0.1597R, Adaptive +1.0401R (20 pairs, 3,000 bars) |
+| 14 | Longer window | 8 pairs × 5,000 bars, same costs/fills/exits | V1 −0.2110R (both halves −0.211); V2 +0.0246R but halves −0.280/+0.329; Adaptive +0.9826R, halves +1.476/+0.509 |
+| 15 | Repair sweep | 12 V1 variants, 5 V2 variants | No variant positive in both halves; nothing adopted |
+| 16 | Adaptive frequency | 11,000 bars, real setup+filter counts | 80 setups → 24 allowed; 55 blocked by ADX; ADX 35 beats 30/25 on expectancy/PF |
 
 ## Corrections made by this audit
 - Chronological pooled max drawdown replaced the per-pair-order figure.

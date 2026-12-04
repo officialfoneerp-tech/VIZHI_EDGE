@@ -2,6 +2,10 @@
 
 Date: 2026-12-04 · Branch `recovery/production-v2` · Production untouched
 
+The 3,000-bar figures below include **funding settlements** as well as
+0.07 %/side. The 8-pair 5,000-bar extension is in `STRATEGY_ENGINEERING.md`
+(V1 −0.211 R, V2 +0.025 R, Adaptive +0.983 R).
+
 All crypto figures are **in R** (risk = |entry − original stop|), after
 **0.07 % per side** (0.05 % Gate taker + 0.02 % slippage), with the shipped
 fill-or-cancel rule, **stop checked before target inside a bar**, and
@@ -24,9 +28,9 @@ Reproduce:
 
 | Strategy | Baseline trades | Improved / shipped trades | Expectancy | Net P&L | PF | Max DD | Win rate | Max consecutive losses | Monthly performance | Regime performance | Out-of-sample (chronological halves) | Forward test | Final readiness |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|---|---|
-| **S&D V1** (shipped, unchanged) | 177 | 177 | **−0.212 R** | **−37.5 R** | **0.73** | **−43.0 R** | **30.5 %** | **15** | Aug −7.6R, Sep −3.3R, Oct −10.4R, Nov −15.7R, Dec −0.4R | up −0.6R (37.1 %), down −25.3R (27.3 %), flat −11.5R (26.3 %) | first −5.0R / second −32.4R — **both negative** | S&D+Adaptive paper, 0 trades | **FAIL — paper only** |
+| **S&D V1** (shipped, unchanged) | 177 | 177 | **−0.212 R** | **−37.5 R** | **0.73** | **−42.9 R** | **30.5 %** | **15** | Aug −7.6R, Sep −3.3R, Oct −10.4R, Nov −15.7R, Dec −0.4R | up −0.6R (37.1 %), down −25.3R (27.3 %), flat −11.5R (26.3 %) | first −5.0R / second −32.4R — **both negative** | S&D+Adaptive paper, 0 trades | **FAIL — paper only** |
 | **S&D V2** (shipped, unchanged) | 59 | 59 | **−0.159 R** | **−9.4 R** | **0.77** | **−14.4 R** | **37.3 %** | **10** | Aug +2.7R, Sep +0.4R, Oct −6.3R, Nov −6.2R | up +2.3R (45.0 %), down −8.5R (37.5 %), flat −3.2R (14.3 %) | first +0.5R / second −9.9R — **unstable** | S&D+Adaptive paper, 0 trades | **REJECT — paper only** |
-| **Adaptive** (mode filter on = shipped) | 39 (all modes, 8-pair A/B) | **30** | **+0.845 R** (A/B) · **+1.046 R** (20-pair) | **+25.4 R** (A/B) · **+71.1 R** (20-pair) | **2.69** · **3.38** | **−4.35 R** · **−5.34 R** | **53.3 %** · **58.8 %** | **5** | Aug +27.3R, Sep +12.1R, Nov +31.7R (no Oct trades) | up +39.4R (70.4 %), down +31.7R (51.2 %) | first +39.0R / second +32.1R — **both positive** | S&D+Adaptive paper, 0 trades | **PAPER — positive replay, not forward-proven** |
+| **Adaptive** (mode filter on = shipped) | 39 (all modes, 8-pair A/B) | **30** | **+0.845 R** (A/B) · **+1.040 R** (20-pair, funding) | **+25.4 R** (A/B) · **+70.7 R** (20-pair) | **2.69** · **3.35** | **−4.35 R** · **−5.38 R** | **53.3 %** · **58.8 %** | **5** | Aug +27.3R, Sep +12.1R, Nov +31.7R (no Oct trades) | up +39.4R (70.4 %), down +31.7R (51.2 %) | first +39.0R / second +32.1R — **both positive** | S&D+Adaptive paper, 0 trades | **PAPER — positive replay, not forward-proven** |
 | **Adaptive all modes** (control) | 39 | 39 | +0.555 R | +21.7 R | 1.93 | −4.89 R | 46.2 % | — | not separately bucketed (8-pair A/B) | — | — | — | **REJECT control** |
 | **Gold XAU** (TP 6 shipped) | 19 (TP 10: +7.9R, 44.4 %) | 19 | +0.532 R | **+10.1 R** | 2.07 | −2.2 R | **52.6 %** | — | short sample, not bucketed | 4h breakout | 1,943 bars, single window | not forward-run | **PAPER only** (`paper_only: true`) |
 | **Oil CL** (TP 6 shipped) | 21 (TP 10: +9.3R, 37.5 %) | 21 | +0.239 R | **+5.0 R** | 1.40 | −3.1 R | **42.9 %** | — | short sample, not bucketed | 4h breakout | 1,308 bars, single window | not forward-run | **PAPER only** (`paper_only: true`) |
@@ -62,10 +66,11 @@ control that shows why it is kept (expectancy +0.845R vs +0.555R, PF 2.69 vs
 - No production trade exports/fills exist in this workspace, so the owner’s
   exact “+2 days, −30 days” history is **not reconstructed**. This matrix is
   independent substitute evidence, not a replay of those fills.
-- Funding is not modelled. At 0.01 %/8 h it is small against a 3–5 % stop but
-  not zero; live results would be slightly worse than these figures.
-- The 20-pair window is ~3.5 months. It is enough to reject V1/V2, not enough
-  to promote Adaptive to real money.
+- Funding **is** now modelled per trade from Gate.io settled rates. It is
+  small (aggregate +0.04 R over V1's 177 trades) but no longer omitted.
+- The 20-pair window is ~3.5 months; the extension is 8 pairs × ~7 months.
+  Both reject V1 and V2. Adaptive is positive in both, but neither is a live
+  forward record.
 - The forward paper runner has only a short elapsed wall-clock time (~53
   S&D cycles, ~3 Adaptive cycles) and no trades. That is **not** a long-term
   forward test.

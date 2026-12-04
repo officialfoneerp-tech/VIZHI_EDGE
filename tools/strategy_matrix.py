@@ -36,7 +36,8 @@ from core.adaptive_strategy import AdaptiveStrategy        # noqa: E402
 from core.indicators import Indicators                     # noqa: E402
 from core.supply_demand import SupplyDemand                # noqa: E402
 from core.supply_demand_v2 import SupplyDemandV2           # noqa: E402
-from strategy_replay import DEFAULT_PAIRS, htf_frame, load_cached, metrics  # noqa: E402
+from strategy_replay import (DEFAULT_PAIRS, htf_frame, load_cached, metrics,
+                             load_funding, funding_cost_r)  # noqa: E402
 
 TF_HOURS = {'1m': 1/60, '5m': 1/12, '15m': 0.25, '30m': 0.5,
             '1h': 1, '4h': 4, '1d': 24}
@@ -122,7 +123,8 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
                                'reason': why, 'bars': i - p['entry_i'],
                                'dt': bar['timestamp'], 'be': p['be_moved'],
                                'regime': p['regime'], 'entry': p['entry'],
-                               'exit': ex})
+                               'exit': ex, 'risk0': p['risk0'],
+                               'entry_dt': p['entry_dt']})
                 cool = i + int((config.get(name) or {}).get('cooldown_bars_after_exit', 3))
                 pos = None
                 continue
@@ -176,8 +178,8 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
             continue
         pos = {'side': sig['side'], 'entry': entry, 'stop': stop0,
                'tp': float(sig['take_profit']), 'risk0': risk0,
-               'entry_i': i, 'best': None, 'be_moved': False,
-               'be_pending': False, 'regime': reg[i]}
+               'entry_i': i, 'entry_dt': bar['timestamp'], 'best': None,
+               'be_moved': False, 'be_pending': False, 'regime': reg[i]}
     return trades
 
 
@@ -190,7 +192,8 @@ def run(args):
         'adaptive': AdaptiveStrategy(cfg),
     }
     out = {'generated': datetime.now(timezone.utc).isoformat(),
-           'bars': args.bars, 'fee_per_side': args.fee, 'pairs': pairs,
+           'bars': args.bars, 'fee_per_side': args.fee,
+           'funding': not args.no_funding, 'pairs': pairs,
            'strategies': {}}
     data = {}
     for p in pairs:
@@ -214,9 +217,20 @@ def run(args):
             raw, _ = data[p]
             htf = htf_frame(raw, cfg.get('htf_timeframe', '4h'))
             leader = data.get(leader_pair, (None,))[0] if name == 'adaptive' else None
+            funding = [] if args.no_funding else load_funding(
+                p, int(pd.Timestamp(raw['ts'].iloc[0], unit='ms', tz='UTC').timestamp() * 1000),
+                int(pd.Timestamp(raw['ts'].iloc[-1], unit='ms', tz='UTC').timestamp() * 1000))
             t0 = time.time()
             try:
                 tr = replay_pair(model, name, raw, htf, leader, cfg, args.fee, pair=p)
+                if funding:
+                    for t in tr:
+                        fr = funding_cost_r(
+                            t['side'], float(t['entry']), float(t['risk0']),
+                            int(pd.Timestamp(t['entry_dt']).timestamp() * 1000),
+                            int(pd.Timestamp(t['dt']).timestamp() * 1000), funding)
+                        t['r'] = float(t['r']) - fr
+                        t['funding_r'] = fr
             except Exception as e:
                 print(f'{p:20} replay failed: {type(e).__name__}: {str(e)[:120]}')
                 continue
@@ -244,6 +258,8 @@ def main():
     ap.add_argument('--fee', type=float, default=0.0007)
     ap.add_argument('--cached', action='store_true')
     ap.add_argument('--json', default=None)
+    ap.add_argument('--no-funding', action='store_true',
+                    help='omit funding settlements (default: include them)')
     return 0 if run(ap.parse_args()) else 1
 
 

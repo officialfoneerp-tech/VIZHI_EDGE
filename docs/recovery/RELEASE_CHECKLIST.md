@@ -14,7 +14,7 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1080 passed, 0 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1084 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
@@ -33,6 +33,9 @@ keys, orders or positions.
 - [ ] Production fill exports / exact historical loss reconstruction — BLOCKED
       (no data in workspace).
 - [x] Peak-to-trough drawdown hold added (`max_drawdown_percent: 15`).
+- [x] Funding settlements charged per trade; S&D V1/V2 repair sweep and the
+      8-pair 5,000-bar extension are recorded in `STRATEGY_ENGINEERING.md`.
+      No variant was robust enough to adopt.
 - [ ] Positive post-fix forward paper record — **not yet** (short run, 0 trades).
 
 ## C. Risk & execution
