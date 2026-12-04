@@ -2341,6 +2341,20 @@ def my_bot_status():
         out['blockers'] = blockers
         out['can_trade'] = not blockers
         out['min_balance'] = 0
+        # Same enabled-vs-alive distinction as the live branch below (V07).
+        hb_raw = db_instance.get_meta('last_heartbeat')
+        alive = False
+        if hb_raw:
+            try:
+                hb = datetime.fromisoformat(str(hb_raw))
+                if hb.tzinfo is None:
+                    hb = hb.replace(tzinfo=timezone.utc)
+                age = (datetime.now(timezone.utc) - hb).total_seconds()
+                alive = (-runtime_status.HEARTBEAT_FUTURE_TOLERANCE_S <= age
+                         <= runtime_status.HEARTBEAT_MAX_AGE_S)
+            except (ValueError, TypeError):
+                alive = False
+        out['engine_alive'] = alive
         return jsonify(out)
 
     if connected:
@@ -2409,6 +2423,23 @@ def my_bot_status():
     out['blockers'] = blockers
     out['can_trade'] = not blockers
     out['min_balance'] = min_balance
+    # Enabled is a CONFIG flag; alive is a RUNTIME fact (a fresh engine
+    # heartbeat). The page must not say "running" for a bot whose engine has
+    # stopped reporting - that is how "Bot is running" sat next to "no
+    # heartbeat" in the same panel (independent audit V07).
+    hb_raw = db_instance.get_meta('last_heartbeat')
+    alive = False
+    if hb_raw:
+        try:
+            from datetime import datetime as _dt
+            hb = _dt.fromisoformat(str(hb_raw))
+            if hb.tzinfo is None:
+                hb = hb.replace(tzinfo=timezone.utc)
+            age = (datetime.now(timezone.utc) - hb).total_seconds()
+            alive = -runtime_status.HEARTBEAT_FUTURE_TOLERANCE_S <= age <= runtime_status.HEARTBEAT_MAX_AGE_S
+        except (ValueError, TypeError):
+            alive = False
+    out['engine_alive'] = alive
     return jsonify(out)
 
 

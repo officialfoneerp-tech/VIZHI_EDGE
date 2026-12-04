@@ -19,6 +19,15 @@ phase performs concurrent trade insert + close against MariaDB.
 Machine-readable: `load_test_100accounts.json`, `load_test_250accounts.json`.
 
 ## Reading
+- **Scope caveat (independent audit V10, 2026-12-05): the benchmark scans
+  accounts in a thread pool (`--workers`), while the production engine
+  iterates accounts serially (`main.py` runs one runtime after another). The
+  wall/p95 numbers below therefore measure the SCAN cost, not the production
+  cycle shape — an independent 250-account synthetic run measured 60.18 s
+  scan wall / 12.71 s p95 under the benchmark's own parallelism. Production
+  per-account serial latency is bounded by the same per-account work but
+  without the concurrency; the 60 s cycle budget must be re-measured against
+  the serial loop before any scale claim is acted on.**
 - At 100 accounts × 20 pairs the full per-account scan finishes in ~10 s wall,
   p95 2.6 s — far inside the 60 s cycle.
 - At 250 accounts × 20 pairs the p95 account cycle is **6.9 s**, still inside

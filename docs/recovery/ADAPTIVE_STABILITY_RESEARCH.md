@@ -67,6 +67,25 @@ test on **new history that did not select the filter**:
 
 Until then the current universe stands, and Adaptive remains **PAPER_ONLY**.
 
+## 4b. Leader-context leakage caveat (independent audit R03, 2026-12-05)
+
+The replay fed Adaptive its BTC leader window by ROW POSITION, not by decision
+time. If a pair's and the leader's histories are offset, gapped or listed at
+different dates, the model could see leader bars that close AFTER the decision
+being made. The join is now clipped by closed timestamp
+(`strategy_matrix.replay_pair`), and a causality probe
+(`test_R03_leader_context_never_extends_past_decision`) pins it.
+
+Consequence, stated honestly: every committed Adaptive replay number on this
+page (including the +25.78 R headline and the per-pair table) was produced by
+the row-position join and therefore carries an UNQUANTIFIED degree of leader
+leakage until it is re-run through the corrected join. The concentration
+finding itself (top-2 pairs ≈ 100 % of the profit, reproduced independently
+from raw trades) does not depend on the leader join, but the absolute
+expectancies do. No stored Adaptive result may be cited as leakage-free
+evidence until the source-data replay is re-run; the forward paper record is
+unaffected because it runs on live data through the real engine.
+
 ## 5. Consequence for the paper books
 
 No change. The paper runner keeps all eight pairs and both Adaptive profiles,

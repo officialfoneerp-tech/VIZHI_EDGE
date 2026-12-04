@@ -394,22 +394,26 @@ async function refresh() {
   }
 
   const on = data.bot_enabled;
+  const alive = data.engine_alive === true;
   const blockers = data.blockers || [];
   const blocked = on && blockers.length > 0;
 
   var rs = document.getElementById('runState');
   var dot = rs.querySelector('.dot');
   dot.className = 'w-2 h-2 rounded-full shrink-0 dot ' +
-    (on ? (blocked ? 'bg-warn' : 'bg-profit ve-dot-pulse') : 'bg-fg-faint');
+    (on ? (blocked || !alive ? 'bg-warn' : 'bg-profit ve-dot-pulse') : 'bg-fg-faint');
 
   document.getElementById('runTitle').textContent = on
-    ? (blocked ? 'Bot is on, but not trading yet'
-               : (paper ? 'Bot is running — paper mode' : 'Bot is running — real money'))
+    ? (!alive ? 'Bot is enabled, but the engine is not reporting'
+              : (blocked ? 'Bot is on, but not trading yet'
+                         : (paper ? 'Bot is running — paper mode'
+                                  : 'Bot is running — real money')))
     : 'Bot is stopped';
   document.getElementById('runSub').textContent = on
-    ? (blocked ? 'It will start placing trades as soon as the item below is sorted.'
+    ? (!alive ? 'No fresh engine heartbeat. Start the engine or check the host.'
+              : (blocked ? 'It will start placing trades as soon as the item below is sorted.'
                : (paper ? 'Simulating trades on live prices. Nothing is sent to any exchange.'
-                        : 'Scanning the market. Trades are placed on your Binance account.'))
+                        : 'Scanning the market. Trades are placed on your Binance account.')))
     : (paper ? 'Press start to begin the simulation.'
              : (linked ? 'Press start when you are ready.'
                        : 'Connect your exchange to get started.'));

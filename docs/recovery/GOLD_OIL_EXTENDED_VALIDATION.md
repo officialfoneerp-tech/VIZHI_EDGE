@@ -32,11 +32,21 @@ toward the sample.
 | Binance XAU | +1.34 R | +4.63 R | 3 / 4 | +0.351 R / 1.48 |
 | Binance CL | **−0.75 R** | +7.94 R | 3 / 3 | +0.332 R / 1.48 |
 
-- **Doubled cost: all five survive** (PF 1.48–2.72), which is the gate that
-  killed the momentum and carry candidates.
-- Both halves positive in 4 of 5; Binance CL is negative in its first half.
+- **Doubled cost (fees only — funding and slippage are NOT modelled):
+  expectancy stays positive for all five** (+0.33 R to +0.98 R), but the
+  PF >= 1.5 gate is **missed by two**: Binance XAU 1.4817 and Binance CL
+  1.4794. "All five survive" was an overstatement of the committed data and
+  is corrected here (independent audit R12, 2026-12-05).
+- Both halves positive in 4 of 5; Binance CL is negative in its first half
+  (−0.75 R over 9 trades).
 - Every instrument has at least 3 positive quarters, but the windows are only
   3–7 quarters long.
+
+Re-verified 2026-12-05 after the replay fix R05 (a target gapped through at
+the opening print now fills at the open): the regenerated artifact
+(`gold_oil_halves.json`, generated 2026-12-04T22:48Z) is identical to the
+committed one — no trade in this sample crossed a level at an opening print —
+so every number above is confirmed under the corrected execution semantics.
 
 ## 3. What still blocks promotion
 
@@ -53,7 +63,9 @@ Residual, unchanged:
 
 ## 4. Verdict
 
-**PAPER_ONLY — strengthened but not promoted.** The candidate now passes the
-doubled-cost gate and is positive on two independent venues and for both
-instruments, which is more than any crypto candidate achieved. It cannot be
-promoted on 9–23 trades, and no parameter was changed to increase the sample.
+**PAPER_ONLY — strengthened but not promoted.** Positive expectancy on two
+independent venues and both instruments, surviving doubled FEES — but the
+doubled-cost PF gate (>= 1.5) is missed by two of the five instruments
+(1.4817, 1.4794), doubled cost does not include funding or slippage, and
+9–23 trades cannot distinguish an edge from luck. It cannot be promoted, and
+no parameter was changed to increase the sample.
