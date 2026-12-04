@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1084 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1086 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -54,9 +54,9 @@ Verified tree: current HEAD (release package filename encodes the commit)
   migrations + users/settings/trades/signals + report + real
   `mysqldump`/restore round trip → **2 passed**.
 - Started persistent paper forward runner on real public feeds: S&D V1 plus
-  Adaptive. Short run (~53 S&D cycles, ~3 Adaptive cycles), 0 entries. Honest
-  short duration; Adaptive is currently filtered by BTC ADX < 35.
-- Full suite: **1084 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
+  Adaptive. Latest checkpoint 122 cycles / ~2 h 4 m, 0 entries. Honest
+  short duration; Adaptive is filtered by BTC ADX 32.9 < 35.
+- Full suite: **1086 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
 - New evidence: `STRATEGY_MATRIX.md`, `/tmp/ve/matrix20_final.json`,
   `/tmp/ve/adaptive_ab.json`, `/tmp/ve/forward_session.log`.
 
@@ -81,8 +81,25 @@ Verified tree: current HEAD (release package filename encodes the commit)
   30/25 on expectancy/PF (+0.845/2.69 vs +0.668/2.20, +0.640/2.12).
 - Added `tests/test_funding_costs.py` (4 tests), `tools/sd_sweep.py`,
   `tools/adaptive_frequency.py`; `strategy_matrix.py` now includes funding.
-- Full suite after changes: **1084 passed / 0 skipped / 0 failed / 31
+- Full suite after changes: **1086 passed / 0 skipped / 0 failed / 31
   subtests** with MariaDB staging.
+
+## Milestone: evidence pack, integrity tests, trend candidate
+
+- Added `RESEARCH_EVIDENCE.md`, `STRATEGY_DISPOSITION.md`,
+  `BACKTEST_INTEGRITY_AUDIT.md`, `ADAPTIVE_ENGINE_DESIGN.md`,
+  `STRATEGY_VALIDATION_MATRIX.md`, `PORTFOLIO_RISK_REPORT.md`,
+  `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md`.
+- Added `tools/trend_candidate.py`: EMA-pullback trend continuation tested on
+  the same candles/costs. 20 pairs × 3,000: **551 trades, −0.056 R, PF 0.92,
+  DD −70.5 R**; 8 pairs × 5,000: **−0.191 R**, both halves negative.
+  **REJECTED**, not registered.
+- Added `tests/test_replay_integrity.py`: future bars do not change past
+  trades; stop is taken before target in a bar printing both. **2 passed**.
+- Full suite after all changes: **1086 passed / 0 skipped / 0 failed / 31
+  subtests** with MariaDB staging.
+- Documentation now separates SOFTWARE_RELEASE_READY from
+  STRATEGY_RESEARCH_VALIDATED / PAPER_TRADING_READY / LIVE approval.
 
 ## Remaining work
 - Owner decision: take Supply & Demand V1 off real money.
@@ -111,7 +128,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 ## Test results
 - Targeted: `tests/test_review_fixes.py tests/test_paper_upgrades.py tests/test_gold_oil.py` → 44 passed.
 - Full suite before fixes: 1037 passed / 3 failed / 18 skipped.
-- Full suite after fixes: **1084 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
+- Full suite after fixes: **1086 passed / 0 skipped / 0 failed / 31 subtests** with `STAGING_DATABASE_URL` (2 conditional skips only when it is unset).
 - MariaDB staging integration: **2 passed** (real dump/restore).
 
 ## Blockers
@@ -124,7 +141,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 ## Latest verified commit
 - The release package filename encodes the commit it was built from
   (`dist/vizhi-edge-recovery-<commit>.tar.gz`); `git log -1` is the same
-  commit. Full suite on that tree: **1084 passed / 0 skipped / 0 failed /
+  commit. Full suite on that tree: **1086 passed / 0 skipped / 0 failed /
   31 subtests** with `STAGING_DATABASE_URL`. No push, merge or deploy.
 
 ## Exact next action

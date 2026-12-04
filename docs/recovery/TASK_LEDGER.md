@@ -48,3 +48,7 @@ Severity: Critical · High · Medium · Low · Info
 | T40 | 5,000-bar extension | High | DONE | 8 pairs: V1 −0.211R, V2 +0.025R unstable, Adaptive +0.983R both halves |
 | T41 | S&D V1/V2 live-rule sweep | High | DONE | `sd_sweep.py`; no robust positive variant, nothing adopted |
 | T42 | Adaptive low-frequency diagnosis | High | DONE | 80 setups, 55 ADX-blocked, 24 allowed; ADX 35 best expectancy/PF |
+| T43 | Research evidence pack | High | DONE | `RESEARCH_EVIDENCE.md`, `STRATEGY_DISPOSITION.md`, `STRATEGY_VALIDATION_MATRIX.md`, `ADAPTIVE_ENGINE_DESIGN.md`, `PORTFOLIO_RISK_REPORT.md`, `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md` |
+| T44 | Automated replay-integrity tests | High | DONE | `test_replay_integrity` 2 passed (causality, stop-first) |
+| T45 | Independent trend-continuation candidate | High | DONE | 20-pair −0.056R / 5k −0.191R; **REJECTED**, not registered |
+| T46 | Final suite after evidence work | High | DONE | 1086 passed / 0 skipped / 0 failed |

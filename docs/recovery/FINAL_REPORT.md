@@ -120,7 +120,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 6. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1084** |
+| PASS | **1086** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
@@ -155,9 +155,9 @@ Blocked (not executed, not counted as passed):
   **2 passed**. Credentials only in a temporary 0600 defaults file.
 - **Persistent paper forward:** `tools/paper_forward.py` on live Gate/Binance
   public feeds with a throwaway SQLite book, now running **both S&D V1 and
-  Adaptive**. At audit time ~53 cycles / ~53 minutes, no entries, equity 100.0
-  for both books. Adaptive is currently filtered out by BTC ADX 32.9 < 35.
-  Duration is reported honestly; it is not a long-term forward test.
+  Adaptive**. Latest checkpoint **122 cycles / ~2 h 4 m**, no entries, equity 100.0 for both
+  books. Adaptive is currently filtered out by BTC ADX 32.9 < 35. Duration is
+  reported honestly; it is not a long-term forward test.
 - **Load/concurrency:** 100 accounts × 20 pairs: 10.1 s wall, p95 scan 2.57 s,
   0 errors. 250 accounts × 20 pairs: 34.0 s wall, p95 6.87 s, 0 errors, 0
   failed writes; practical limit **250 accounts/process**. See

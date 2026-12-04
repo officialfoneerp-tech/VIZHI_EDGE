@@ -12,7 +12,8 @@ judge code style or hosting; that is Audit 1.
 | # | Check | Method | Result |
 |---|---|---|---|
 | 1 | Portfolio metrics not trusted blindly | Re-read every raw `r` from `/tmp/ve/matrix20_final.json`, recomputed expectancy, PF, max DD and consecutive losses independently of `metrics()` | Matches: V1 n=177 exp −0.211633 DD −42.953854 PF 0.727146; V2 n=59 exp −0.158731 DD −14.433602 PF 0.773670; Adaptive n=68 exp **+1.046108** DD −5.343529 PF 3.377709 |
-| 2 | Drawdown order bug found by this audit | Pooled DD was summed in per-pair order, not chronological | Fixed: all trades sorted by exit time before pooled metrics; report/JSON numbers corrected (this is why V2/Adaptive DD changed from the earlier draft) |
+| 2 | Replay integrity tests | `test_replay_integrity` (future-bar causality, stop-first) | 2/2 pass |
+| 2b | Drawdown order bug found by this audit | Pooled DD was summed in per-pair order, not chronological | Fixed: all trades sorted by exit time before pooled metrics; report/JSON numbers corrected (this is why V2/Adaptive DD changed from the earlier draft) |
 | 3 | Look-ahead | `tools/replay_causality_check.py`: full 3,000 bars vs cut at 2,400, compare every trade closed before the cut, real leader data for Adaptive | **causal=True**; prefixes identical: S&D 9, V2 4, Adaptive 4 |
 | 4 | Walk-forward / halves | Chronological first vs second half from raw trades | V1 −5.0R / −32.4R (both negative); V2 +0.5R / −9.9R; Adaptive +39.0R / +32.1R (both positive) |
 | 5 | Regimes | Causal 200-EMA + 50-bar slope label recorded at signal time | V1 negative in up/down/flat; V2 positive only up, negative down/flat; Adaptive positive up (+39.4R) and down (+31.7R) |

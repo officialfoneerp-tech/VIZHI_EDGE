@@ -16,7 +16,11 @@ Read in this order:
 8. `RELEASE_CHECKLIST.md` / `RELEASE_NOTES.md` / `RELEASE_PACKAGE.md`.
    `FINAL_AUDIT_1.md` (release) and `FINAL_AUDIT_2.md` (strategy/risk) are the
    two independent final audits.
-9. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
+9. `RESEARCH_EVIDENCE.md`, `STRATEGY_DISPOSITION.md`,
+   `BACKTEST_INTEGRITY_AUDIT.md`, `ADAPTIVE_ENGINE_DESIGN.md`,
+   `STRATEGY_VALIDATION_MATRIX.md`, `PORTFOLIO_RISK_REPORT.md`,
+   `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md`.
+10. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
 
 Artifacts:
 - `backtest_crypto_8pairs.json`, `backtest_crypto_20pairs_funding.json`,
