@@ -202,3 +202,39 @@ def stop_vs_liquidation(entry, stop, side, leverage, mmr=0.005, buffer=0.2):
         return False, (f'stop {stop_dist:.6g} > {1.0 - buf:.0%} of liquidation '
                        f'distance {liq_dist:.6g} at {lev:g}x')
     return True, None
+
+
+def concurrent_stop_risk_dollars(rows):
+    """``(total_dollar_risk, unmeasurable)`` for open and resting positions.
+
+    A position's dollar risk is ``amount x |entry - stop|`` - the money it
+    loses if its stop fires, fixed when it was opened. Resting entries count
+    too: a resting limit is an intention that holds its slot, side and risk.
+
+    ``unmeasurable`` counts positions whose risk cannot be computed (no stop,
+    unusable numbers). The caller must treat that as "the cap cannot be
+    proven to hold" and refuse new risk - a silent skip here would be exactly
+    the hole this check exists to close.
+    """
+    total = 0.0
+    unmeasurable = 0
+    for t in rows or []:
+        try:
+            entry = float(getattr(t, 'entry_price', 0) or 0)
+            amount = float(getattr(t, 'amount', 0) or 0)
+        except (TypeError, ValueError):
+            unmeasurable += 1
+            continue
+        stop = getattr(t, 'stop_loss', None)
+        if stop is None:
+            stop = getattr(t, 'original_stop_loss', None)
+        try:
+            stop = float(stop) if stop is not None else None
+        except (TypeError, ValueError):
+            stop = None
+        if (not (entry > 0 and amount > 0) or stop is None
+                or not all(math.isfinite(v) for v in (entry, stop, amount))):
+            unmeasurable += 1
+            continue
+        total += abs(entry - stop) * amount
+    return total, unmeasurable

@@ -21,12 +21,17 @@ from core.order_constraints import apply_order_rules
 from tests.test_paper_upgrades import PaperSD, paper_db, resting_sig
 
 
-def _market(entry=100.0):
+def _market(entry=100.0, pair='UB/USDT'):
     ts = pd.to_datetime([1729000000000 + i * 3600000 for i in range(3)], unit='ms')
     df = pd.DataFrame({'timestamp': ts, 'open': [entry] * 3, 'high': [entry] * 3,
                        'low': [entry] * 3, 'close': [entry] * 3,
                        'volume': [1.0] * 3, 'atr': [1.0] * 3})
-    return {'UB/USDT': {'df': df}}
+    return {pair: {'df': df}}
+
+
+def _rules(pair='UB/USDT'):
+    return {pair: {'amount_step': 0.0, 'min_amount': 0.0, 'min_cost': 0.0,
+                   'contract_size': 1.0, 'active': True}}
 
 
 def _open_once(db, rules, equity=1000.0, margin_leverage=None, sig=None):
@@ -166,3 +171,84 @@ def test_paper_liquidation_check_is_skipped_without_leverage():
                      strategy_name='supply_demand_v2', honest_fills=False,
                      risk_percent=1.0, min_notional=1.0)
     assert len(db._paper_rows) == 1
+
+
+# -------------------------------------------- dynamic total stop-risk cap ----
+def _second_sig(entry=104.0, stop=102.0):
+    return resting_sig(entry=entry, stop=stop)
+
+
+def test_open_positions_consume_the_total_stop_risk_cap():
+    """The 10 % cap is measured against CURRENT equity, not entry-time equity."""
+    db = paper_db()
+    # Two positions already open, each risking $10 of a $1000 book.
+    for i, (entry, stop) in enumerate(((100.0, 90.0), (200.0, 180.0))):
+        pair = f'P{i}/USDT'
+        sd_mod.run_paper(PaperSD(resting_sig(entry=entry, stop=stop)), 1, db,
+                         _market(entry, pair), 1000.0, notifier=None,
+                         strategy_name='supply_demand_v2', honest_fills=False,
+                         risk_percent=1.0, min_notional=1.0,
+                         market_rules=_rules(pair),
+                         max_total_stop_risk_pct=10.0,
+                         max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 2
+    # A third would take the booked stop risk to $31 > 10 % of $1000.
+    sd_mod.run_paper(PaperSD(_second_sig()), 1, db, _market(104.0, 'P2/USDT'),
+                     1000.0, notifier=None, strategy_name='supply_demand_v2',
+                     honest_fills=False, risk_percent=1.0, min_notional=1.0,
+                     market_rules=_rules('P2/USDT'),
+                     max_total_stop_risk_pct=10.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 2
+
+
+def test_drawdown_raises_the_effective_stop_risk_of_old_positions():
+    """$20 of stop risk is 2 % of $1000 but 10 % of $200 - the cap must see it."""
+    db = paper_db()
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=90.0)), 1, db,
+                     _market(100.0), 1000.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0,
+                     max_total_stop_risk_pct=10.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 1
+    # The book has since drawn down to $200. The old position's $10 stop is
+    # now 5 % of equity; a new 1 % ($2) entry would take booked risk to $12
+    # = 6 % - still inside. A 5 % entry would not be.
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=95.0)), 1, db,
+                     _market(100.0), 200.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=5.0, min_notional=1.0,
+                     max_total_stop_risk_pct=10.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 1
+
+
+def test_unmeasurable_position_blocks_new_risk():
+    """No stop on an open position -> the cap cannot be proven -> refuse."""
+    db = paper_db()
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=90.0)), 1, db,
+                     _market(100.0), 1000.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0,
+                     max_total_stop_risk_pct=10.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 1
+    # Now strip the stop from the open row and try again.
+    db._paper_rows[0].stop_loss = None
+    before = len(db._paper_rows)
+    sd_mod.run_paper(PaperSD(_second_sig()), 1, db, _market(104.0), 1000.0,
+                     notifier=None, strategy_name='supply_demand_v2',
+                     honest_fills=False, risk_percent=1.0, min_notional=1.0,
+                     max_total_stop_risk_pct=10.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == before
+
+
+def test_cap_off_keeps_the_old_behaviour():
+    db = paper_db()
+    for i, (entry, stop) in enumerate(((100.0, 90.0), (200.0, 180.0), (104.0, 102.0))):
+        pair = f'Q{i}/USDT'
+        sd_mod.run_paper(PaperSD(resting_sig(entry=entry, stop=stop)), 1, db,
+                         _market(entry, pair), 1000.0, notifier=None,
+                         strategy_name='supply_demand_v2', honest_fills=False,
+                         risk_percent=1.0, min_notional=1.0,
+                         market_rules=_rules(pair), max_open=5,
+                         max_same_side_positions=3,
+                         max_total_stop_risk_pct=0.0, max_margin_usage_percent=90.0)
+    assert len(db._paper_rows) == 3

@@ -49,6 +49,10 @@ REASONS = {
                     'minimum order value.'),
     'PAPER_MARGIN_CAP_AFTER_RULES': ('Skipped: once rounded to the exchange step, the '
                                      'trade no longer fits the margin limit.'),
+    'TOTAL_STOP_RISK': ('Skipped: the stops already open would lose too much of the '
+                        'account if they all fired together.'),
+    'TOTAL_STOP_RISK_UNKNOWN': ('Skipped: an open position has no measurable stop, so the '
+                                'total-risk cap cannot be proven.'),
     'PAPER_MARGIN_CAP': ('Skipped: the paper account\'s margin limit is reached — open '
                          'positions and resting orders already use it.'),
     'LEVERAGE_SETUP_FAILED': 'Not placed: Binance did not accept the leverage setting for this pair.',

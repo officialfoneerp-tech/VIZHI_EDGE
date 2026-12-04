@@ -45,7 +45,8 @@ import math
 import pandas as pd
 from datetime import datetime, timezone
 
-from core.order_constraints import apply_order_rules, stop_vs_liquidation
+from core.order_constraints import (apply_order_rules, concurrent_stop_risk_dollars,
+                                    stop_vs_liquidation)
 
 logger = logging.getLogger(__name__)
 
@@ -2212,6 +2213,38 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             errors.append(f'{pair}: computed size is not a usable number - not placed')
             _reject_invalid_amount(db, sig_evt, user_id, pair, amount, 'LIVE')
             continue
+        # Dynamic total stop-risk (owner rule 2026-10-28: every stop firing at
+        # once must lose at most max_total_stop_risk_pct of CURRENT equity).
+        # The static slot cap cannot see that a position opened before a
+        # drawdown still risks its ORIGINAL dollars. If the cap cannot be
+        # proven - including because an open position has no measurable stop -
+        # the entry is not placed. Open positions and resting entries keep
+        # being managed either way.
+        if max_total_stop_risk_pct:
+            live_open = [x for x in db.get_open_trades(user_id=user_id)
+                         if getattr(x, 'strategy', None) == strategy_name
+                         and not getattr(x, 'is_paper', False)]
+            open_risk, unmeasurable = concurrent_stop_risk_dollars(
+                list(live_open) + list(pending))
+            cap_dollars = equity * float(max_total_stop_risk_pct) / 100.0
+            planned_risk = equity * risk_pct / 100.0
+            if unmeasurable or open_risk + planned_risk > cap_dollars * (1 + 1e-9):
+                why = (f'{unmeasurable} open position(s) without a measurable stop'
+                       if unmeasurable else
+                       f'open stop risk ${open_risk:.2f} + ${planned_risk:.2f} '
+                       f'would breach the {max_total_stop_risk_pct:g}% cap '
+                       f'(${cap_dollars:.2f})')
+                _create_shadow(pair, sig, 'RISK_REJECTED')
+                errors.append(f'{pair}: total stop-risk cap - {why} - not placed')
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason='TOTAL_STOP_RISK'
+                                               if not unmeasurable
+                                               else 'TOTAL_STOP_RISK_UNKNOWN')
+                except Exception:
+                    pass
+                continue
         if notional < min_notional:
             _create_shadow(pair, sig, 'MIN_NOTIONAL')
             errors.append(f'{pair}: ${notional:.2f} is under the '
@@ -2882,6 +2915,39 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             continue
 
         risk_dollars = equity * (risk_pct / 100.0)
+        # Dynamic total stop-risk (owner rule 2026-10-28). The static slot cap
+        # above assumes every open position still risks exactly risk_pct of
+        # CURRENT equity, but a position opened before a drawdown risks its
+        # ORIGINAL dollars - a larger share of the smaller equity. The research
+        # simulator has always enforced this dynamically; the engine now does
+        # too, so paper and research measure the same exposure.
+        if max_total_stop_risk_pct:
+            open_risk, unmeasurable = concurrent_stop_risk_dollars(
+                list(held) + list(pend_paper))
+            cap_dollars = equity * float(max_total_stop_risk_pct) / 100.0
+            if unmeasurable:
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason='TOTAL_STOP_RISK_UNKNOWN')
+                except Exception:
+                    pass
+                logger.info(f"[user {user_id}][SD PAPER] {pair} not taken: "
+                            f"{unmeasurable} open position(s) have no measurable stop - "
+                            "the total-risk cap cannot be proven, new risk refused")
+                continue
+            if open_risk + risk_dollars > cap_dollars * (1 + 1e-9):
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason=f'TOTAL_STOP_RISK '
+                                               f'(${open_risk + risk_dollars:.2f} > ${cap_dollars:.2f})')
+                except Exception:
+                    pass
+                logger.info(f"[user {user_id}][SD PAPER] {pair} not taken: open stop risk "
+                            f"${open_risk:.2f} + ${risk_dollars:.2f} would breach the "
+                            f"{max_total_stop_risk_pct:g}% cap (${cap_dollars:.2f})")
+                continue
         risk_per_unit = abs(sig['entry_price'] - sig['stop_loss'])
         if risk_per_unit <= 0:
             try:

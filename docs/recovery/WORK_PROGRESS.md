@@ -567,3 +567,26 @@ Single-owner pass over the reconciled tree. Four commits: `f2ee59b`,
   real MariaDB 10.11 staging after the last code change; 26+ artifact hashes
   verified with 0 mismatches; one paper runner alive, heartbeat < 1 s, disk
   65 % with 35 GB free.
+
+## Independent audit — batch 2: dynamic total stop-risk (defect D6)
+
+Date: 2026-12-05 · audit finding, fixed and tested
+
+- **Defect (High, risk control).** The engine enforced the owner's
+  "every stop firing at once loses ≤ 10 % of equity" rule only as a STATIC slot
+  count (`slots_within_total_risk`). That assumes every open position still
+  risks exactly `risk_pct` of *current* equity — but a position opened before a
+  drawdown risks its ORIGINAL dollars, which are a larger share of the smaller
+  equity. The research simulator (`portfolio_sim`) has always enforced the cap
+  dynamically; the live and paper engines did not, so the engine could hold a
+  book whose concurrent stop risk exceeded the cap the owner set.
+- **Fix.** New shared helper `core/order_constraints.concurrent_stop_risk_dollars()`
+  (open positions + resting entries; a resting entry holds its slot, side and
+  risk). Both `run_live` and `run_paper` now refuse a new entry when
+  `open stop risk + planned stop risk > cap × current equity`, and — fail
+  closed — when any open position has no measurable stop, because then the cap
+  cannot be proven. Open positions and resting entries keep being managed.
+- **Tests:** 4 new (`test_paper_execution_rules.py`): cap consumption, the
+  drawdown case that the static cap cannot see, the unmeasurable-stop refusal,
+  and cap-off preserving the old behaviour. Live-path regression green.
+- **Full suite:** 1266 passed / 2 skipped (staging URL unset) / 31 subtests.

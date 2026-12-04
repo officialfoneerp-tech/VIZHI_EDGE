@@ -149,3 +149,4 @@ Severity: Critical · High · Medium · Low · Info
 | T140 | H10 cross-asset portfolio study | High | DONE | combined R/DD 2.84 < metals 3.03 → COMBINED_NOT_BETTER |
 | T141 | Paper-vs-live parity map | High | DONE | PAPER_LIVE_PARITY.md; two residual asymmetries named |
 | T142 | Final staging regression + artifact verification | Critical | DONE | 1243 passed / 0 skipped / 31 subtests; 0 hash mismatches |
+| T143 | Engine enforced the 10 % total stop-risk cap only as a static slot count | High | DONE | shared `concurrent_stop_risk_dollars()`; dynamic check in `run_live` + `run_paper`; fail closed on unmeasurable stops; 4 tests |
