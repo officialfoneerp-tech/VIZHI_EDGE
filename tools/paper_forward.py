@@ -34,6 +34,7 @@ from core.indicators import Indicators                     # noqa: E402
 from core import supply_demand as sd_mod                   # noqa: E402
 from core.supply_demand import SupplyDemand                # noqa: E402
 from core.adaptive_strategy import AdaptiveStrategy        # noqa: E402
+from core.risk_profiles import get_profile                 # noqa: E402
 from database.db_handler import DBHandler                  # noqa: E402
 from strategy_replay import DEFAULT_PAIRS, htf_frame       # noqa: E402
 
@@ -90,82 +91,95 @@ def main():
     cfg['market_type'] = 'futures'
     cfg['dry_run'] = True
     ex = ExchangeHandler(cfg, allow_env_fallback=False)
-    sd = SupplyDemand(CONFIG)
-    ad = AdaptiveStrategy(CONFIG)
-    log(f'start paper forward (S&D V1 + Adaptive): {len(pairs)} pairs, 1h, '
-        f'trend_filter={getattr(sd, "trend_filter", None)}')
-
+    risk_cfg = CONFIG.get('risk') or {}
+    paper_cfg = CONFIG.get('paper') or {}
+    common = dict(
+        min_notional=float(risk_cfg.get('min_trade_value', 5.0)),
+        max_margin_usage_percent=float(risk_cfg.get('max_margin_utilization_pct', 80.0)),
+        max_margin_per_trade_pct=float(risk_cfg.get('max_margin_per_trade_pct', 30.0)),
+        honest_fills=bool(paper_cfg.get('honest_fills', True)),
+        fill_through_atr=float(paper_cfg.get('fill_through_atr', 0.05)))
+    # Independent, versioned profiles. Same market data, separate paper books
+    # and separate strategy scopes: attribution cannot leak between them.
+    profiles = [
+        ('supply_demand', SupplyDemand(CONFIG), 'production', 'supply_demand'),
+        ('adaptive_baseline_v1', AdaptiveStrategy(CONFIG),
+         'adaptive_baseline_v1', 'adaptive_baseline_v1'),
+        ('adaptive_conservative_v1', AdaptiveStrategy(CONFIG),
+         'adaptive_conservative_v1', 'adaptive_conservative_v1'),
+    ]
+    models = {name: (model, get_profile(profile, CONFIG), scope)
+              for name, model, profile, scope in profiles}
+    log(f'start paper forward: {len(pairs)} pairs, 1h, profiles='
+        f'{[(n, p["risk_percent"], p["max_open"]) for n, (_m, p, _s) in models.items()]}')
     start = time.time()
     cycles = 0
     while True:
         cycles += 1
         t0 = time.time()
         market = market_for(ex, pairs)
-        try:
-            closed = sd_mod.manage_paper(sd, 1, db, market, None,
-                                         timeframe_s=3600, strategy_name='supply_demand',
-                                         breakeven_at_r=float((CONFIG.get('risk') or {}).get('breakeven_at_r', 0) or 0),
-                                         fill_through_atr=float((CONFIG.get('paper') or {}).get('fill_through_atr', 0.05)))
-            opened = sd_mod.run_paper(
-                sd, 1, db, market,
-                db.paper_momentum_equity(1, sd.paper_start_equity, strategy='supply_demand'),
-                notifier=None, timeframe_s=3600, closed=closed,
-                max_open=int(CONFIG['risk'].get('max_open_trades', 5)),
-                min_notional=float(CONFIG['risk'].get('min_trade_value', 5.0)),
-                max_margin_usage_percent=float(CONFIG['risk'].get('max_margin_utilization_pct', 50.0)),
-                max_margin_per_trade_pct=float(CONFIG['risk'].get('max_margin_per_trade_pct', 10.0)),
-                max_total_stop_risk_pct=float(CONFIG['risk'].get('max_total_stop_risk_pct', 10.0)),
-                strategy_name='supply_demand',
-                risk_percent=float(CONFIG['risk'].get('risk_per_trade_percent', 2.0)),
-                honest_fills=bool((CONFIG.get('paper') or {}).get('honest_fills', True)),
-                fill_through_atr=float((CONFIG.get('paper') or {}).get('fill_through_atr', 0.05)))
-        except Exception as e:
-            log(f'cycle failed {type(e).__name__}: {str(e)[:160]}')
-            opened = {'opened': []}
-            closed = []
-        # Adaptive: the only replay-positive crypto strategy. Same market,
-        # same paper book, separate strategy scope. Still no private client.
-        try:
-            ad_closed = sd_mod.manage_paper(
-                ad, 1, db, market, None, timeframe_s=3600,
-                strategy_name='adaptive', breakeven_at_r=0.0,
-                fill_through_atr=float((CONFIG.get('paper') or {}).get('fill_through_atr', 0.05)))
-            ad_equity = db.paper_momentum_equity(1, ad.paper_start_equity,
-                                                 strategy='adaptive')
-            ad_opened = sd_mod.run_paper(
-                ad, 1, db, market, ad_equity, notifier=None, timeframe_s=3600,
-                closed=ad_closed,
-                max_open=int(CONFIG['risk'].get('max_open_trades', 5)),
-                min_notional=float(CONFIG['risk'].get('min_trade_value', 5.0)),
-                max_margin_usage_percent=float(CONFIG['risk'].get('max_margin_utilization_pct', 50.0)),
-                max_margin_per_trade_pct=float(CONFIG['risk'].get('max_margin_per_trade_pct', 10.0)),
-                max_total_stop_risk_pct=float(CONFIG['risk'].get('max_total_stop_risk_pct', 10.0)),
-                strategy_name='adaptive',
-                risk_percent=float(CONFIG['risk'].get('risk_per_trade_percent', 2.0)),
-                honest_fills=bool((CONFIG.get('paper') or {}).get('honest_fills', True)),
-                fill_through_atr=float((CONFIG.get('paper') or {}).get('fill_through_atr', 0.05))) \
-                if ad_equity > 0 else {'opened': []}
-        except Exception as e:
-            log(f'adaptive cycle failed {type(e).__name__}: {str(e)[:160]}')
-            ad_opened, ad_closed = {'opened': []}, []
-        equity = db.paper_momentum_equity(1, sd.paper_start_equity, strategy='supply_demand')
-        ad_equity = db.paper_momentum_equity(1, ad.paper_start_equity, strategy='adaptive')
+        cycle = {}
+        for name, (model, profile, scope) in models.items():
+            try:
+                closed = sd_mod.manage_paper(
+                    model, 1, db, market, None, timeframe_s=3600,
+                    strategy_name=scope,
+                    breakeven_at_r=(float(risk_cfg.get('breakeven_at_r', 0) or 0)
+                                    if scope == 'supply_demand' else 0.0),
+                    fill_through_atr=common['fill_through_atr'])
+                equity = db.paper_momentum_equity(
+                    1, model.paper_start_equity, strategy=scope)
+                opened = sd_mod.run_paper(
+                    model, 1, db, market, equity, notifier=None,
+                    timeframe_s=3600, closed=closed,
+                    max_open=int(profile['max_open']),
+                    max_total_stop_risk_pct=float(profile['max_total_stop_risk_pct']),
+                    max_same_side_positions=profile['same_side'],
+                    strategy_name=scope,
+                    risk_percent=float(profile['risk_percent']),
+                    **common) if equity > 0 else {'opened': []}
+                cycle[name] = {'opened': opened.get('opened', []),
+                               'closed': closed, 'error': None}
+            except Exception as e:
+                cycle[name] = {'opened': [], 'closed': [],
+                               'error': f'{type(e).__name__}: {str(e)[:160]}'}
+                log(f'{name} cycle failed {cycle[name]["error"]}')
         now_utc = datetime.now(timezone.utc)
+        profile_status = {}
+        all_open = db.get_open_trades(user_id=1, include_paper=True)
+        for name, (model, profile, scope) in models.items():
+            profile_status[name] = {
+                'risk_profile': name if name != 'supply_demand' else 'production',
+                'risk_percent': profile['risk_percent'],
+                'max_open': profile['max_open'],
+                'max_total_stop_risk_pct': profile['max_total_stop_risk_pct'],
+                'equity': round(db.paper_momentum_equity(
+                    1, model.paper_start_equity, strategy=scope), 2),
+                'open': sum(1 for t in all_open
+                            if getattr(t, 'strategy', None) == scope
+                            and getattr(t, 'is_paper', False)),
+                **cycle[name],
+            }
+        sd_status = profile_status['supply_demand']
+        ad_status = profile_status['adaptive_baseline_v1']
         status = {'updated': now_utc.isoformat(timespec='seconds'),
                   'heartbeat_at': now_utc.isoformat(timespec='seconds'),
                   'elapsed_seconds': round(time.time() - start, 1), 'cycles': cycles,
-                  'pairs': pairs, 'open': len(db.get_open_trades(user_id=1, include_paper=True)),
-                  'equity': round(equity, 2), 'opened': opened.get('opened', []),
-                  'closed': closed, 'adaptive_equity': round(ad_equity, 2),
-                  'adaptive_opened': ad_opened.get('opened', []),
-                  'adaptive_closed': ad_closed,
+                  'pairs': pairs, 'open': len(all_open),
+                  'equity': sd_status['equity'], 'opened': sd_status['opened'],
+                  'closed': sd_status['closed'],
+                  'adaptive_equity': ad_status['equity'],
+                  'adaptive_opened': ad_status['opened'],
+                  'adaptive_closed': ad_status['closed'],
+                  'profiles': profile_status,
                   'scan_seconds': round(time.time() - t0, 2)}
-        json.dump(status, open(os.path.join(STATE, 'status.json'), 'w'), indent=2, default=str)
-        log(f"cycle {cycles}: open={status['open']} equity={status['equity']} "
-            f"opened={status['opened']} closed={closed} adaptive_eq={status['adaptive_equity']} "
-            f"adaptive_opened={status['adaptive_opened']}")
+        json.dump(status, open(os.path.join(STATE, 'status.json'), 'w'),
+                  indent=2, default=str)
+        log(f"cycle {cycles}: open={status['open']} " + ' '.join(
+            f"{n}({v['risk_percent']}%/{v['max_open']}) eq={v['equity']} "
+            f"opened={v['opened']} closed={len(v['closed'])}"
+            for n, v in profile_status.items()))
         time.sleep(max(5, args.seconds))
-
 
 if __name__ == '__main__':
     main()

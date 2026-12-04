@@ -81,3 +81,17 @@ staging and public real-client verification are complete.
 - `extended_dataset_manifest.json` — 20 Binance × 12,005 and 20 Gate × 9,005
   bars, 0 gaps/duplicates, onboarding dates, survivorship limitation.
 - Full suite **1147 passed / 0 skipped / 0 failed / 31 subtests**.
+
+## 10. V3.1 evidence (2026-12-04)
+- `RISK_PROFILES.md` — versioned budgets; production 3 %/effective 3 slots is
+  now visibly distinct from the 2 % research baseline, and one mislabelled
+  run was corrected (production 12k −16.95 %/DD 17.34 %).
+- `HOLDOUT_REPORT.md` §6 — genuine walk-forward on 12 unseen instruments;
+  fold 1 negative in all profiles → not a pass.
+- `SD_REJECTION_RESEARCH.md` — confirmed rejection after tap is negative on
+  both venues; REJECTED.
+- `MIN_ORDER_AUDIT.md` — small-account minimum-order limits quantified.
+- `adaptive_walkforward_unseen.json`, `sd_rejection_*.json`,
+  `min_order_audit.json`, `adaptive_root_*.json` in
+  `research_artifact_hashes.txt`.
+- Full suite **1166 passed / 0 skipped / 0 failed / 31 subtests**.

@@ -187,17 +187,23 @@ def main():
         tr = simulate(d, sl_pct=args.sl, tp_pct=args.tp)
         if len(tr):
             neg = abs(tr.loc[tr.r < 0, 'r'].sum())
-            halves = []
-            for part in (tr.iloc[:len(tr) // 2], tr.iloc[len(tr) // 2:]):
+            def part_stats(part):
                 if not len(part):
-                    continue
+                    return None
                 pneg = abs(part.loc[part.r < 0, 'r'].sum())
-                halves.append({'n': len(part),
-                               'win_pct': round(float((part.r > 0).mean() * 100), 3),
-                               'exp_r': round(float(part.r.mean()), 4),
-                               'tot_r': round(float(part.r.sum()), 4),
-                               'pf': round(float(part.loc[part.r > 0, 'r'].sum() / pneg), 4)
-                                     if pneg else None})
+                return {'n': len(part),
+                        'win_pct': round(float((part.r > 0).mean() * 100), 3),
+                        'exp_r': round(float(part.r.mean()), 4),
+                        'tot_r': round(float(part.r.sum()), 4),
+                        'pf': round(float(part.loc[part.r > 0, 'r'].sum() / pneg), 4)
+                              if pneg else None}
+            halves = [part_stats(tr.iloc[:len(tr) // 2]),
+                      part_stats(tr.iloc[len(tr) // 2:])]
+            halves = [h for h in halves if h]
+            tq = tr.copy()
+            tq['q'] = pd.to_datetime(tq['dt'], utc=True).dt.to_period('Q')
+            quarters = [dict(period=str(q), **part_stats(g))
+                        for q, g in tq.groupby('q')]
             evidence['instruments'].append({
                 'venue': venue, 'symbol': symbol, 'bars': len(df),
                 'first': str(df.dt.iloc[0]), 'last': str(df.dt.iloc[-1]),
@@ -210,7 +216,9 @@ def main():
                       if neg else None,
                 'maxdd_r': round(float((tr.r.cumsum() -
                                         tr.r.cumsum().cummax()).min()), 4),
-                'halves': halves})
+                'halves': halves, 'quarters': quarters,
+                'positive_quarters': sum(1 for q in quarters if q['tot_r'] > 0),
+                'quarter_count': len(quarters)})
         if args.sweep:
             # One line per TP, all three instruments, so the tuning choice is
             # reproducible from the same cached bars the report used.

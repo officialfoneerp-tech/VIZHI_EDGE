@@ -71,3 +71,40 @@ credential rotated.
 Authenticated testnet keys, production VPS/SSH, production fills, external
 penetration test and human pixel-level UI review. No live promotion, deploy,
 merge or real-money order is authorized or performed.
+
+## 6. V3.1 delta for this independent review (2026-12-04)
+
+Scope of what changed since the last handoff. Review these specifically; the
+older sections remain valid.
+
+### 6.1 New code to audit
+| File | Claim to verify |
+|---|---|
+| `core/risk_profiles.py` | `production` is derived from live config; research profiles are immutable copies; unknown names fail closed; `validate_profile` rejects impossible budgets |
+| `core/order_constraints.py` | notional/margin/min-order maths, Gate contract sizes, `affordable_risk_pct` never overstates what is executable |
+| `core/supply_demand_rejection.py` | rejection geometry cannot look ahead (entry is the *signal bar's* close, filled next bar); inheritance from Unified does not bypass the zone/score filter |
+| `tools/adaptive_walkforward.py` | entries are kept only inside `[lo, hi)`; warm-up bars are never traded; folds are contiguous and non-overlapping; funding audited per pair |
+| `tools/min_order_audit.py` | public metadata only, no keys, no orders |
+| `tools/paper_forward.py` | three books are truly isolated (separate `strategy` scope, separate equity, no cross-book open counts) |
+
+### 6.2 The defect worth re-checking
+`tools/adaptive_root_cause.py` previously ran its **production** scenario with
+no config, so it used the 2 % research default and reported it as "live
+defaults". It is fixed and regression-tested, and the numbers in
+`ADAPTIVE_ROOT_CAUSE.md` were corrected (production 12k is **−16.95 % / DD
+17.34 %**, not −14.57 % / 15.71 %). Please confirm no other tool labels a run
+with a profile it did not actually use — that class of bug is the one to hunt.
+
+### 6.3 Claims that are deliberately NOT made
+- Walk-forward is **not** a pass: fold 1 is negative for all three profiles.
+- Adaptive is **not** promoted; it remains PAPER_ONLY with 0 forward trades.
+- The 0.5 % / 3-slot candidate is **not** small-account executable on a $10
+  Binance book (5/32 combinations fill).
+- Confirmed-rejection S&D is **rejected** on both venues, not "promising".
+- The 15 % drawdown hold does **not** cap marked-to-market drawdown.
+
+### 6.4 Evidence
+`adaptive_root_*.json`, `adaptive_walkforward_unseen.json`,
+`sd_rejection_*.json`, `min_order_audit.json`, `gold_oil_independent.json`;
+SHA-256 in `research_artifact_hashes.txt`. Full suite **1166 passed /
+0 skipped / 0 failed / 31 subtests** on real MariaDB 10.11 staging.

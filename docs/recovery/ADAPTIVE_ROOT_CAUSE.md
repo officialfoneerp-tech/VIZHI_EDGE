@@ -26,17 +26,18 @@ strategy or execution rule.
 |---|---|
 | Raw signals | 126 |
 | Raw expectancy / PF | **+0.2046 R / 1.293** |
-| Live-default closed | **7** |
-| Live-default return / DD | **−14.57 % / 15.71 %** |
-| First drawdown breach | 2025-08-22T15:00Z, equity 85.43 from peak 101.35 |
+| Production (live 3 %) closed | **6** |
+| Production (live 3 %) return / DD | **−16.95 % / 17.34 %** |
+| Research baseline (2 %) return / DD | −14.57 % / 15.71 % |
+| First drawdown breach | 2025-08-22T03:00Z, equity 84.71 from peak 100.47 |
 | Raw signals after breach | **118** |
 | Raw expectancy after breach | **+0.2925 R** |
 | Rejections | `drawdown=118`, `same_side=1` |
 
 The drawdown guard is not misbehaving: raw peak-to-trough was already −17.16R
-before the guard. At the 2 % live risk unit, the early 2025-07/08 cluster
-produced a 15.7 % book drawdown and the remaining 118 signals were correctly
-held. The apparent contradiction is a **risk-sizing/window mismatch**: the raw
+before the guard. At the live 3 % risk unit the early 2025-07/08 cluster
+produced a 17.3 % book drawdown and the remaining 118 signals were correctly
+held (the 2 % research baseline breaches at the same bar with 15.7 %). The apparent contradiction is a **risk-sizing/window mismatch**: the raw
 edge is positive but too weak relative to the early loss cluster.
 
 ### Losing periods
@@ -57,13 +58,18 @@ the first cluster.
 ## 4. Conservative scenarios (diagnostic, not new defaults)
 | Scenario (12k Binance) | Closed | Return | Max DD |
 |---|---:|---:|---:|
-| live defaults (2 %, 5 slots, DD 15 %) | 7 | −14.57 % | 15.71 % |
-| no drawdown/daily guard | 111 | +45.92 % | 36.20 % |
-| 1 % risk | 32 | −15.73 % | 16.29 % |
+| **production** (live 3 %, 5 slots → 3 effective, DD 15 %) | 6 | **−16.95 %** | **17.34 %** |
+| `research_baseline_v1` (2 %, 5 slots, DD 15 %) | 7 | −14.57 % | 15.71 % |
+| production, no drawdown/daily guard | 93 | +76.19 % | 41.40 % |
+| baseline, no drawdown/daily guard | 111 | +45.92 % | 36.20 % |
 | 1 % risk, 3 slots | 38 | −15.22 % | 16.11 % |
-| 1 % risk, no drawdown guard | 111 | +23.31 % | 19.70 % |
-| 0.5 % risk, 3 slots | 93 | **+10.84 %** | **8.34 %** |
-| DD 20 % (stress only) | 26 | −19.82 % | 20.89 % |
+| `adaptive_conservative_v1` (0.5 %, 3 slots) | 93 | **+10.84 %** | **8.34 %** |
+
+Note: production MTM drawdown (17.34 %) exceeds the configured 15 % hold.
+That hold is an **entry gate** — it stops new entries and does not liquidate
+open positions, so marked-to-market equity can pass the threshold. Any claim
+that production is capped at 15 % drawdown is therefore false; the effective
+bound is the concurrent stop-risk budget, not the guard.
 
 A smaller risk unit and fewer slots is the only scenario that keeps the
 drawdown below the live limit while remaining positive. That is a

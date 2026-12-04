@@ -20,3 +20,5 @@ enough. No trial was tuned against the final holdout.
 | GOLD-XAU | Donchian-20 4h breakout, TP 6 | Gate + Binance actual XAU perps | Gate +10.1R/PF2.07; Binance +8.8R/PF1.60 | PAPER_ONLY |
 | OIL-CL | Same family | Gate + Binance actual CL perps | Gate +5.0R/PF1.40; Binance +4.0R/PF1.29 | PAPER_ONLY |
 | GOLD-PAXG | Supplementary gold token | PAXG | +36.3R, PF 2.58 | PAPER_ONLY |
+| SD-RJ | V2 zones + BOS + **confirmed rejection after zone tap** (tap, close back out, 35 % range wick) | independent Binance 8×3k + Gate 8×3k, funded, complete funding | Binance −0.355R/PF 0.345 (n=29), portfolio −13.65 %/DD15.16 %; Gate −0.317R/PF 0.409 (n=25), portfolio −14.95 %/DD14.95 % | REJECT |
+| ADP-WF | Adaptive walk-forward, 4 contiguous non-overlapping windows on **12 pairs outside the design universe**, 250-bar warm-up only | Binance 12k unseen pairs | baseline −16.04/+17.24/+57.82/+77.77 %; conservative −10.45/+2.53/+10.84/+12.08 % (DD ≤ 10.76 %); production −15.18/+11.83/+66.60/+47.38 % | PAPER_ONLY (fold 1 negative in every profile) |

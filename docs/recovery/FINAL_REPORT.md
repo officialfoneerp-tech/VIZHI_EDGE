@@ -303,3 +303,34 @@ real money off until a forward record proves it.
   survivorship remains explicit. Dataset hashes corrected.
 - Full suite after the changes: **1147 passed / 0 skipped / 0 failed /
   31 subtests**. No production change, no merge, no deploy, no real-money order.
+
+## 14. V3.1 risk-profile / walk-forward / rejection milestone (2026-12-04)
+- **Risk budgets are now explicit and versioned** (`core/risk_profiles.py`):
+  production (live 3 % / 5 slots → 3 effective) is a different named budget
+  from the frozen research baselines (2 %/5, 0.5 %/3). Paper-forward runs three
+  isolated books and labels each one.
+- **A mislabelling defect was found and fixed:** the root-cause tool ran its
+  "production" scenario on the research default because it never passed the
+  config. Corrected production 12k Binance: **−16.95 % / DD 17.34 %** (previously
+  reported −14.57 % / 15.71 %). Also documented: the 15 % drawdown hold gates
+  entries and does not liquidate, so MTM drawdown can exceed it.
+- **Genuine walk-forward on an unseen universe** (12 Binance perps outside the
+  design set, 4 contiguous windows): fold 1 is **negative for every profile**.
+  Conservative 0.5 %/3 is the steadiest (+2.5/+10.8/+12.1 % in folds 2–4, worst
+  DD 10.76 %) but still fails the all-folds-positive gate → Adaptive stays
+  **PAPER_ONLY**.
+- **Small-account minimums verified:** a $10 Binance book at 0.5 % risk fills
+  only 5/32 pair/stop combinations, Gate.io 24/32. `MIN_ORDER_AUDIT.md`.
+- **Confirmed-rejection-after-zone-tap S&D rejected:** Binance −0.3551 R /
+  PF 0.345 and Gate −0.3166 R / PF 0.409 on independent 8×3k. Consistent
+  negative on both venues, so it is not "unstable", it is simply worse.
+- **Gold/Oil extended** with quarterly stability; still PAPER_ONLY (small n).
+- **Paper-forward verified:** alive, 70 cycles / 4,267 s, three isolated books,
+  0 errors, 0 entries, equity 100.0. No local trading records were altered.
+- **Full suite:** **1166 passed / 0 skipped / 0 failed / 31 subtests** on real
+  MariaDB 10.11 staging. `UNINTENDED CHANGES = 0`; no production change, no
+  merge, no deploy, no real-money order.
+
+**Live-strategy verdict unchanged: FAIL / NOT VALIDATED.** Adaptive has the
+only positive replay and holdout evidence, but no completed forward record and
+a negative first walk-forward fold. Real money stays off.

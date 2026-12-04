@@ -47,3 +47,38 @@ Full JSON: `holdout_eval.json`; source replay: `backtest_8x9000_all.json`.
   universe test.
 - Funding settlements are historical, not stressed; doubled-cost/bootstrap
   are in `STRESS_TEST_REPORT.md`.
+
+## 6. Genuine walk-forward on an unseen universe (2026-12-04)
+Tool: `tools/adaptive_walkforward.py` · evidence `adaptive_walkforward_unseen.json`
+(`validation_ok=True`, `funding_valid=True`).
+
+The holdout above is a *time* split inside the design universe. The stronger
+test is an *instrument* split plus a time split: the 12 current liquid Binance
+perps **outside** the original 8-pair design set, cut into 4 contiguous
+non-overlapping test windows. Each fold replays only its own window; the 250
+bars before it are warm-up only, and an entry is kept only if its entry time
+falls inside the window. Funding is loaded and audited per fold pair.
+
+| Fold | Window | Trades | baseline v1 | conservative v1 | production |
+|---|---:|---:|---:|---:|---:|
+| 1 | 2025-07-22 → 2025-11-24 | 47 | −16.04 % / DD 16.73 % | **−10.45 %** / DD 10.76 % | −15.18 % / DD 16.61 % |
+| 2 | 2025-11-24 → 2026-03-29 | 25 | +17.24 % / DD 9.55 % | +2.53 % / DD 2.39 % | +11.83 % / DD 12.05 % |
+| 3 | 2026-03-29 → 2026-08-01 | 23 | +57.82 % / DD 12.33 % | +10.84 % / DD 2.16 % | +66.60 % / DD 12.51 % |
+| 4 | 2026-08-01 → 2026-12-04 | 41 | +77.77 % / DD 15.67 % | +12.08 % / DD 3.77 % | +47.38 % / DD 15.13 % |
+
+### What this establishes
+- The positive folds are **not** an artefact of the design pairs: fold 2–4 are
+  positive on instruments never used to choose the strategy.
+- **Fold 1 is negative in every profile.** One of four contiguous windows loses
+  money regardless of budget. That is the honest summary: the edge is
+  window-dependent, so 3 of 4 positive folds is not a pass.
+- The conservative 0.5 % / 3-slot profile is the only one that never breaches
+  a 15 % drawdown (worst 10.76 %) and the only one positive in every fold it
+  could be positive in with a loss smaller than a third of the baseline's;
+  it still loses in fold 1.
+
+### Verdict
+Walk-forward: **CONSISTENTLY INCOMPLETE — does not pass.** Requirement is
+positive in every fold; fold 1 is negative for all three profiles. Adaptive
+remains **PAPER_ONLY** and the conservative profile remains a paper candidate.
+No default changed, nothing promoted.

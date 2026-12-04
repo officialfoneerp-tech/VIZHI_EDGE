@@ -1,0 +1,1486 @@
+{
+  "generated": "2026-12-04T16:43:21.428556+00:00",
+  "engine": "adaptive",
+  "product_label": "Adaptive / Adaptive Pro family",
+  "exchange": "binance",
+  "bars": 3000,
+  "pairs": [
+    "BTC/USDT:USDT",
+    "ETH/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT",
+    "DOGE/USDT:USDT",
+    "ADA/USDT:USDT",
+    "BNB/USDT:USDT",
+    "LTC/USDT:USDT"
+  ],
+  "fee_per_side": 0.0007,
+  "funding_errors": [],
+  "funding_audits": {
+    "BTC/USDT:USDT": {
+      "pair": "BTC/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ETH/USDT:USDT": {
+      "pair": "ETH/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "SOL/USDT:USDT": {
+      "pair": "SOL/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "XRP/USDT:USDT": {
+      "pair": "XRP/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "DOGE/USDT:USDT": {
+      "pair": "DOGE/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ADA/USDT:USDT": {
+      "pair": "ADA/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "BNB/USDT:USDT": {
+      "pair": "BNB/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "LTC/USDT:USDT": {
+      "pair": "LTC/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    }
+  },
+  "funding_valid": true,
+  "production_profile": {
+    "version": 1,
+    "strategy": "production",
+    "label": "Production config risk budget",
+    "risk_percent": 3.0,
+    "max_open": 5,
+    "max_total_stop_risk_pct": 10.0,
+    "max_drawdown_percent": 15.0,
+    "daily_loss_limit_percent": 10.0,
+    "same_side": null,
+    "source": "config.yaml risk section"
+  },
+  "validation_ok": true,
+  "raw": {
+    "n": 40,
+    "win": 40.0,
+    "exp": 0.3525523163657432,
+    "tot": 14.102092654629727,
+    "pf": 1.5384305605541253,
+    "maxdd": -7.066954570298899,
+    "avg_bars": 17.375
+  },
+  "root_cause": {
+    "raw_n": 40,
+    "live_closed": 28,
+    "rejected": {
+      "slot": 0,
+      "margin": 0,
+      "same_side": 12,
+      "same_pair": 0,
+      "invalid": 0,
+      "drawdown": 0,
+      "daily_loss": 0
+    },
+    "first_drawdown_breach": null,
+    "raw_signals_after_breach": 0,
+    "raw_expectancy_after_breach": null,
+    "simultaneous_signal_max": 3,
+    "same_side_signal_max": 3,
+    "entry_clusters": [
+      [
+        1,
+        30
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ]
+    ]
+  },
+  "scenarios": {
+    "production_live_defaults": {
+      "start_equity": 100.0,
+      "final_equity": 179.0994,
+      "peak_equity": 193.9932,
+      "return_pct": 79.099,
+      "max_drawdown_pct": 14.321,
+      "maxdd_dollars": 21.0497,
+      "unrealized_pnl": 0.0,
+      "mtm": true,
+      "validation_ok": true,
+      "data_integrity": {
+        "SOL/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BNB/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        }
+      },
+      "data_errors": [],
+      "bar_seconds": 3600,
+      "slots": 3,
+      "side_cap": 2,
+      "closed": 28,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 12,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 0,
+        "daily_loss": 0
+      },
+      "dollar_metrics": {
+        "n": 28,
+        "win_pct": 50.0,
+        "net_pnl": 79.0994,
+        "pf": 2.3337,
+        "avg_win": 9.8863,
+        "avg_loss": -4.2364,
+        "max_consecutive_losses": 4
+      }
+    },
+    "research_baseline_v1": {
+      "start_equity": 100.0,
+      "final_equity": 143.5147,
+      "peak_equity": 155.2046,
+      "return_pct": 43.515,
+      "max_drawdown_pct": 15.427,
+      "maxdd_dollars": 20.9848,
+      "unrealized_pnl": 0.0,
+      "mtm": true,
+      "validation_ok": true,
+      "data_integrity": {
+        "SOL/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BNB/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        }
+      },
+      "data_errors": [],
+      "bar_seconds": 3600,
+      "slots": 5,
+      "side_cap": 3,
+      "closed": 35,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 5,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 0,
+        "daily_loss": 0
+      },
+      "dollar_metrics": {
+        "n": 35,
+        "win_pct": 45.714,
+        "net_pnl": 43.5147,
+        "pf": 1.8107,
+        "avg_win": 6.0744,
+        "avg_loss": -2.825,
+        "max_consecutive_losses": 5
+      }
+    },
+    "adaptive_conservative_v1": {
+      "start_equity": 100.0,
+      "final_equity": 110.2713,
+      "peak_equity": 111.8571,
+      "return_pct": 10.271,
+      "max_drawdown_pct": 3.087,
+      "maxdd_dollars": 3.3065,
+      "unrealized_pnl": 0.0,
+      "mtm": true,
+      "validation_ok": true,
+      "data_integrity": {
+        "SOL/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BNB/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        }
+      },
+      "data_errors": [],
+      "bar_seconds": 3600,
+      "slots": 3,
+      "side_cap": 2,
+      "closed": 28,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 12,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 0,
+        "daily_loss": 0
+      },
+      "dollar_metrics": {
+        "n": 28,
+        "win_pct": 50.0,
+        "net_pnl": 10.2713,
+        "pf": 2.2588,
+        "avg_win": 1.3165,
+        "avg_loss": -0.5828,
+        "max_consecutive_losses": 4
+      }
+    },
+    "no_drawdown_guard_production": {
+      "start_equity": 100.0,
+      "final_equity": 179.0994,
+      "peak_equity": 193.9932,
+      "return_pct": 79.099,
+      "max_drawdown_pct": 14.321,
+      "maxdd_dollars": 21.0497,
+      "unrealized_pnl": 0.0,
+      "mtm": true,
+      "validation_ok": true,
+      "data_integrity": {
+        "SOL/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BNB/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        }
+      },
+      "data_errors": [],
+      "bar_seconds": 3600,
+      "slots": 3,
+      "side_cap": 2,
+      "closed": 28,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 12,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 0,
+        "daily_loss": 0
+      },
+      "dollar_metrics": {
+        "n": 28,
+        "win_pct": 50.0,
+        "net_pnl": 79.0994,
+        "pf": 2.3337,
+        "avg_win": 9.8863,
+        "avg_loss": -4.2364,
+        "max_consecutive_losses": 4
+      }
+    },
+    "risk_1pct_max3": {
+      "start_equity": 100.0,
+      "final_equity": 121.2191,
+      "peak_equity": 124.6797,
+      "return_pct": 21.219,
+      "max_drawdown_pct": 6.123,
+      "maxdd_dollars": 7.0111,
+      "unrealized_pnl": 0.0,
+      "mtm": true,
+      "validation_ok": true,
+      "data_integrity": {
+        "SOL/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BNB/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        }
+      },
+      "data_errors": [],
+      "bar_seconds": 3600,
+      "slots": 3,
+      "side_cap": 2,
+      "closed": 28,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 12,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 0,
+        "daily_loss": 0
+      },
+      "dollar_metrics": {
+        "n": 28,
+        "win_pct": 50.0,
+        "net_pnl": 21.2191,
+        "pf": 2.2289,
+        "avg_win": 2.7489,
+        "avg_loss": -1.2333,
+        "max_consecutive_losses": 4
+      }
+    },
+    "research_baseline_no_dd_guard": {
+      "start_equity": 100.0,
+      "final_equity": 143.5147,
+      "peak_equity": 155.2046,
+      "return_pct": 43.515,
+      "max_drawdown_pct": 15.427,
+      "maxdd_dollars": 20.9848,
+      "unrealized_pnl": 0.0,
+      "mtm": true,
+      "validation_ok": true,
+      "data_integrity": {
+        "SOL/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BNB/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "candles": 3000,
+          "gaps": 0,
+          "complete": true,
+          "first_available": "2026-08-01T17:00:00+00:00",
+          "last_available": "2026-12-04T16:00:00+00:00"
+        }
+      },
+      "data_errors": [],
+      "bar_seconds": 3600,
+      "slots": 5,
+      "side_cap": 3,
+      "closed": 35,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 5,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 0,
+        "daily_loss": 0
+      },
+      "dollar_metrics": {
+        "n": 35,
+        "win_pct": 45.714,
+        "net_pnl": 43.5147,
+        "pf": 1.8107,
+        "avg_win": 6.0744,
+        "avg_loss": -2.825,
+        "max_consecutive_losses": 5
+      }
+    }
+  },
+  "by_month": {
+    "2026-08": {
+      "n": 8,
+      "win": 62.5,
+      "exp": 1.1669,
+      "tot": 9.3352
+    },
+    "2026-09": {
+      "n": 6,
+      "win": 50.0,
+      "exp": 0.7194,
+      "tot": 4.3167
+    },
+    "2026-10": {
+      "n": 6,
+      "win": 16.667,
+      "exp": -0.5619,
+      "tot": -3.3712
+    },
+    "2026-11": {
+      "n": 20,
+      "win": 35.0,
+      "exp": 0.1911,
+      "tot": 3.8214
+    }
+  },
+  "by_pair": {
+    "ADA/USDT:USDT": {
+      "n": 4,
+      "win": 75.0,
+      "exp": 1.6182,
+      "tot": 6.4729
+    },
+    "BNB/USDT:USDT": {
+      "n": 9,
+      "win": 55.556,
+      "exp": 0.8906,
+      "tot": 8.015
+    },
+    "BTC/USDT:USDT": {
+      "n": 4,
+      "win": 0.0,
+      "exp": -1.1371,
+      "tot": -4.5486
+    },
+    "DOGE/USDT:USDT": {
+      "n": 5,
+      "win": 20.0,
+      "exp": -0.3521,
+      "tot": -1.7604
+    },
+    "ETH/USDT:USDT": {
+      "n": 4,
+      "win": 50.0,
+      "exp": 0.7366,
+      "tot": 2.9463
+    },
+    "LTC/USDT:USDT": {
+      "n": 6,
+      "win": 50.0,
+      "exp": 0.7173,
+      "tot": 4.304
+    },
+    "SOL/USDT:USDT": {
+      "n": 3,
+      "win": 33.333,
+      "exp": 0.1261,
+      "tot": 0.3782
+    },
+    "XRP/USDT:USDT": {
+      "n": 5,
+      "win": 20.0,
+      "exp": -0.3411,
+      "tot": -1.7053
+    }
+  },
+  "by_regime": {
+    "down": {
+      "n": 26,
+      "win": 30.769,
+      "exp": 0.0173,
+      "tot": 0.4502
+    },
+    "up": {
+      "n": 14,
+      "win": 57.143,
+      "exp": 0.9751,
+      "tot": 13.6518
+    }
+  },
+  "reasons": {
+    "Stop Loss": 24,
+    "Take Profit": 16
+  },
+  "trades": [
+    {
+      "pair": "BTC/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.2370008758045359,
+      "reason": "Stop Loss",
+      "bars": 1,
+      "dt": "2026-10-18 22:00:00+00:00",
+      "exit_available_dt": "2026-10-18 23:00:00+00:00",
+      "exit_bar_dt": "2026-10-18 22:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 80955.9,
+      "exit": 81435.53537847295,
+      "risk0": 479.6353784729581,
+      "entry_dt": "2026-10-18 21:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.168670075818127,
+      "reason": "Stop Loss",
+      "bars": 5,
+      "dt": "2026-10-26 09:00:00+00:00",
+      "exit_available_dt": "2026-10-26 10:00:00+00:00",
+      "exit_bar_dt": "2026-10-26 09:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 79809.2,
+      "exit": 80436.64532647657,
+      "risk0": 627.4453264765762,
+      "entry_dt": "2026-10-26 04:00:00+00:00",
+      "funding_r": -0.010105806310817613
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0814748857201637,
+      "reason": "Stop Loss",
+      "bars": 21,
+      "dt": "2026-11-11 15:00:00+00:00",
+      "exit_available_dt": "2026-11-11 16:00:00+00:00",
+      "exit_bar_dt": "2026-11-11 15:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 73368.0,
+      "exit": 74433.90162167828,
+      "risk0": 1065.9016216782766,
+      "entry_dt": "2026-11-10 18:00:00+00:00",
+      "funding_r": -0.015589729841893028
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0614148543819617,
+      "reason": "Stop Loss",
+      "bars": 17,
+      "dt": "2026-11-21 13:00:00+00:00",
+      "exit_available_dt": "2026-11-21 14:00:00+00:00",
+      "exit_bar_dt": "2026-11-21 13:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 58720.4,
+      "exit": 60114.48937462835,
+      "risk0": 1394.0893746283473,
+      "entry_dt": "2026-11-20 20:00:00+00:00",
+      "funding_r": 0.0017454930941201078
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "side": "LONG",
+      "r": 2.533783776187916,
+      "reason": "Take Profit",
+      "bars": 12,
+      "dt": "2026-08-21 22:00:00+00:00",
+      "exit_available_dt": "2026-08-21 23:00:00+00:00",
+      "exit_bar_dt": "2026-08-21 22:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 2398.56,
+      "exit": 2543.822927641483,
+      "risk0": 55.87035678518578,
+      "entry_dt": "2026-08-21 10:00:00+00:00",
+      "funding_r": 0.004293081587472495
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.5305934079027557,
+      "reason": "Take Profit",
+      "bars": 46,
+      "dt": "2026-11-12 13:00:00+00:00",
+      "exit_available_dt": "2026-11-12 14:00:00+00:00",
+      "exit_bar_dt": "2026-11-12 13:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 2083.06,
+      "exit": 1988.1291008980393,
+      "risk0": 36.511884269984876,
+      "entry_dt": "2026-11-10 15:00:00+00:00",
+      "funding_r": -0.008645593584429127
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0629520886594808,
+      "reason": "Stop Loss",
+      "bars": 6,
+      "dt": "2026-11-17 23:00:00+00:00",
+      "exit_available_dt": "2026-11-18 00:00:00+00:00",
+      "exit_bar_dt": "2026-11-17 23:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 1785.28,
+      "exit": 1823.028299795273,
+      "risk0": 37.74829979527294,
+      "entry_dt": "2026-11-17 17:00:00+00:00",
+      "funding_r": -0.003959953036579383
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0551130465290017,
+      "reason": "Stop Loss",
+      "bars": 14,
+      "dt": "2026-11-21 11:00:00+00:00",
+      "exit_available_dt": "2026-11-21 12:00:00+00:00",
+      "exit_bar_dt": "2026-11-21 11:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 1617.31,
+      "exit": 1665.2478798595612,
+      "risk0": 47.937879859561235,
+      "entry_dt": "2026-11-20 21:00:00+00:00",
+      "funding_r": 0.0071803777786669624
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "side": "LONG",
+      "r": 2.5053575932975067,
+      "reason": "Take Profit",
+      "bars": 22,
+      "dt": "2026-08-21 08:00:00+00:00",
+      "exit_available_dt": "2026-08-21 09:00:00+00:00",
+      "exit_bar_dt": "2026-08-21 08:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 87.3,
+      "exit": 91.4570350706025,
+      "risk0": 1.5988596425394235,
+      "entry_dt": "2026-08-20 10:00:00+00:00",
+      "funding_r": 0.016380424712204987
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "side": "LONG",
+      "r": -1.0510254937718453,
+      "reason": "Stop Loss",
+      "bars": 13,
+      "dt": "2026-08-28 16:00:00+00:00",
+      "exit_available_dt": "2026-08-28 17:00:00+00:00",
+      "exit_bar_dt": "2026-08-28 16:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 105.85,
+      "exit": 103.1846723066945,
+      "risk0": 2.6653276933054997,
+      "entry_dt": "2026-08-28 03:00:00+00:00",
+      "funding_r": -0.003873673404561963
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.076138062896053,
+      "reason": "Stop Loss",
+      "bars": 58,
+      "dt": "2026-11-17 23:00:00+00:00",
+      "exit_available_dt": "2026-11-18 00:00:00+00:00",
+      "exit_bar_dt": "2026-11-17 23:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 73.11,
+      "exit": 74.8943601045997,
+      "risk0": 1.784360104599699,
+      "entry_dt": "2026-11-15 13:00:00+00:00",
+      "funding_r": 0.01807632311261295
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "side": "LONG",
+      "r": -1.0584232611440179,
+      "reason": "Stop Loss",
+      "bars": 11,
+      "dt": "2026-08-28 04:00:00+00:00",
+      "exit_available_dt": "2026-08-28 05:00:00+00:00",
+      "exit_bar_dt": "2026-08-28 04:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 1.4535,
+      "exit": 1.4194247786570406,
+      "risk0": 0.03407522134295937,
+      "entry_dt": "2026-08-27 17:00:00+00:00",
+      "funding_r": -0.0005946194683834826
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0572526728926777,
+      "reason": "Stop Loss",
+      "bars": 1,
+      "dt": "2026-11-10 18:00:00+00:00",
+      "exit_available_dt": "2026-11-10 19:00:00+00:00",
+      "exit_bar_dt": "2026-11-10 18:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 1.0459,
+      "exit": 1.0717919680556707,
+      "risk0": 0.025891968055670622,
+      "entry_dt": "2026-11-10 17:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.532484244893164,
+      "reason": "Take Profit",
+      "bars": 11,
+      "dt": "2026-11-14 20:00:00+00:00",
+      "exit_available_dt": "2026-11-14 21:00:00+00:00",
+      "exit_bar_dt": "2026-11-14 20:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.9831,
+      "exit": 0.9324283719808558,
+      "risk0": 0.019489087699670837,
+      "entry_dt": "2026-11-14 09:00:00+00:00",
+      "funding_r": -0.0012853032623185883
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.071996764975176,
+      "reason": "Stop Loss",
+      "bars": 68,
+      "dt": "2026-11-17 23:00:00+00:00",
+      "exit_available_dt": "2026-11-18 00:00:00+00:00",
+      "exit_bar_dt": "2026-11-17 23:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.9663,
+      "exit": 0.9886629313834244,
+      "risk0": 0.022362931383424378,
+      "entry_dt": "2026-11-15 03:00:00+00:00",
+      "funding_r": 0.010802906777197595
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0501595444030294,
+      "reason": "Stop Loss",
+      "bars": 5,
+      "dt": "2026-11-21 11:00:00+00:00",
+      "exit_available_dt": "2026-11-21 12:00:00+00:00",
+      "exit_bar_dt": "2026-11-21 11:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.8835,
+      "exit": 0.9079043668329073,
+      "risk0": 0.024404366832907365,
+      "entry_dt": "2026-11-21 06:00:00+00:00",
+      "funding_r": -0.001224007785349347
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "side": "LONG",
+      "r": -1.0500458807432889,
+      "reason": "Stop Loss",
+      "bars": 9,
+      "dt": "2026-09-23 14:00:00+00:00",
+      "exit_available_dt": "2026-09-23 15:00:00+00:00",
+      "exit_bar_dt": "2026-09-23 14:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 0.10139,
+      "exit": 0.0983930079728173,
+      "risk0": 0.0029969920271826905,
+      "entry_dt": "2026-09-23 05:00:00+00:00",
+      "funding_r": 0.00338305871621925
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.119344336320967,
+      "reason": "Stop Loss",
+      "bars": 3,
+      "dt": "2026-10-17 21:00:00+00:00",
+      "exit_available_dt": "2026-10-17 22:00:00+00:00",
+      "exit_bar_dt": "2026-10-17 21:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.07939,
+      "exit": 0.08032679987976264,
+      "risk0": 0.0009367998797626398,
+      "entry_dt": "2026-10-17 18:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.065052798045007,
+      "reason": "Stop Loss",
+      "bars": 18,
+      "dt": "2026-11-11 15:00:00+00:00",
+      "exit_available_dt": "2026-11-11 16:00:00+00:00",
+      "exit_bar_dt": "2026-11-11 15:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.0679,
+      "exit": 0.06931353528927182,
+      "risk0": 0.0014135352892718223,
+      "entry_dt": "2026-11-10 21:00:00+00:00",
+      "funding_r": -0.0028970263643786
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.524803916293835,
+      "reason": "Take Profit",
+      "bars": 1,
+      "dt": "2026-11-20 15:00:00+00:00",
+      "exit_available_dt": "2026-11-20 16:00:00+00:00",
+      "exit_bar_dt": "2026-11-20 15:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.05663,
+      "exit": 0.05372688182311329,
+      "risk0": 0.0011165839141871955,
+      "entry_dt": "2026-11-20 14:00:00+00:00",
+      "funding_r": 0.0060120158590020465
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0507205819753371,
+      "reason": "Stop Loss",
+      "bars": 2,
+      "dt": "2026-11-20 23:00:00+00:00",
+      "exit_available_dt": "2026-11-21 00:00:00+00:00",
+      "exit_bar_dt": "2026-11-20 23:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.05315,
+      "exit": 0.05463758765015345,
+      "risk0": 0.0014875876501534505,
+      "entry_dt": "2026-11-20 21:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "side": "LONG",
+      "r": 2.5316746731056305,
+      "reason": "Take Profit",
+      "bars": 38,
+      "dt": "2026-09-23 04:00:00+00:00",
+      "exit_available_dt": "2026-09-23 05:00:00+00:00",
+      "exit_bar_dt": "2026-09-23 04:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 0.2439,
+      "exit": 0.2620168344892692,
+      "risk0": 0.006968013265103545,
+      "entry_dt": "2026-09-21 14:00:00+00:00",
+      "funding_r": 0.017501401814307226
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.4951855665671756,
+      "reason": "Take Profit",
+      "bars": 29,
+      "dt": "2026-10-18 19:00:00+00:00",
+      "exit_available_dt": "2026-10-18 20:00:00+00:00",
+      "exit_bar_dt": "2026-10-18 19:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.221,
+      "exit": 0.2133799018962115,
+      "risk0": 0.00293080696299558,
+      "entry_dt": "2026-10-17 14:00:00+00:00",
+      "funding_r": 0.0010662387661335415
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0795588150468116,
+      "reason": "Stop Loss",
+      "bars": 6,
+      "dt": "2026-11-12 21:00:00+00:00",
+      "exit_available_dt": "2026-11-12 22:00:00+00:00",
+      "exit_bar_dt": "2026-11-12 21:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.1705,
+      "exit": 0.1738570151268803,
+      "risk0": 0.003357015126880275,
+      "entry_dt": "2026-11-12 15:00:00+00:00",
+      "funding_r": 0.007753982039452497
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.5255573414054724,
+      "reason": "Take Profit",
+      "bars": 5,
+      "dt": "2026-11-20 19:00:00+00:00",
+      "exit_available_dt": "2026-11-20 20:00:00+00:00",
+      "exit_bar_dt": "2026-11-20 19:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 0.1468,
+      "exit": 0.13827971395732824,
+      "risk0": 0.0032770330933352965,
+      "entry_dt": "2026-11-20 14:00:00+00:00",
+      "funding_r": 0.013547393247352114
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "LONG",
+      "r": 2.489535544644516,
+      "reason": "Take Profit",
+      "bars": 14,
+      "dt": "2026-08-21 08:00:00+00:00",
+      "exit_available_dt": "2026-08-21 09:00:00+00:00",
+      "exit_bar_dt": "2026-08-21 08:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 649.49,
+      "exit": 673.9900011324148,
+      "risk0": 9.423077358621072,
+      "entry_dt": "2026-08-20 18:00:00+00:00",
+      "funding_r": 0.012148802672755765
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "LONG",
+      "r": -1.1168800636349696,
+      "reason": "Stop Loss",
+      "bars": 3,
+      "dt": "2026-08-26 15:00:00+00:00",
+      "exit_available_dt": "2026-08-26 16:00:00+00:00",
+      "exit_bar_dt": "2026-08-26 15:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 701.88,
+      "exit": 693.4037798382719,
+      "risk0": 8.476220161728065,
+      "entry_dt": "2026-08-26 12:00:00+00:00",
+      "funding_r": 0.001651975259352546
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "LONG",
+      "r": 2.474183727424677,
+      "reason": "Take Profit",
+      "bars": 9,
+      "dt": "2026-09-21 13:00:00+00:00",
+      "exit_available_dt": "2026-09-21 14:00:00+00:00",
+      "exit_bar_dt": "2026-09-21 13:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 772.6,
+      "exit": 796.9655332539519,
+      "risk0": 9.371358943827659,
+      "entry_dt": "2026-09-21 04:00:00+00:00",
+      "funding_r": 0.00857651259350568
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "LONG",
+      "r": -1.1027251506597018,
+      "reason": "Stop Loss",
+      "bars": 21,
+      "dt": "2026-09-22 14:00:00+00:00",
+      "exit_available_dt": "2026-09-22 15:00:00+00:00",
+      "exit_bar_dt": "2026-09-22 14:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 794.83,
+      "exit": 782.9753881509528,
+      "risk0": 11.854611849047274,
+      "entry_dt": "2026-09-21 17:00:00+00:00",
+      "funding_r": 0.009557716266273695
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.2159560648196552,
+      "reason": "Stop Loss",
+      "bars": 2,
+      "dt": "2026-10-17 20:00:00+00:00",
+      "exit_available_dt": "2026-10-17 21:00:00+00:00",
+      "exit_bar_dt": "2026-10-17 20:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 715.16,
+      "exit": 719.8113161003795,
+      "risk0": 4.651316100379518,
+      "entry_dt": "2026-10-17 18:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.1085410084899208,
+      "reason": "Stop Loss",
+      "bars": 7,
+      "dt": "2026-11-11 01:00:00+00:00",
+      "exit_available_dt": "2026-11-11 02:00:00+00:00",
+      "exit_bar_dt": "2026-11-11 01:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 674.76,
+      "exit": 683.519784549755,
+      "risk0": 8.759784549754954,
+      "entry_dt": "2026-11-10 18:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.518032952383656,
+      "reason": "Take Profit",
+      "bars": 11,
+      "dt": "2026-11-14 16:00:00+00:00",
+      "exit_available_dt": "2026-11-14 17:00:00+00:00",
+      "exit_bar_dt": "2026-11-14 16:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 618.05,
+      "exit": 591.1997640267591,
+      "risk0": 10.327013835861862,
+      "entry_dt": "2026-11-14 05:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.5388975090959933,
+      "reason": "Take Profit",
+      "bars": 133,
+      "dt": "2026-11-20 15:00:00+00:00",
+      "exit_available_dt": "2026-11-20 16:00:00+00:00",
+      "exit_bar_dt": "2026-11-20 15:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 593.69,
+      "exit": 563.3700781899996,
+      "risk0": 11.661508388461698,
+      "entry_dt": "2026-11-15 02:00:00+00:00",
+      "funding_r": -0.00835182218763105
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "side": "SHORT",
+      "r": 2.5384767619790134,
+      "reason": "Take Profit",
+      "bars": 9,
+      "dt": "2026-11-21 06:00:00+00:00",
+      "exit_available_dt": "2026-11-21 07:00:00+00:00",
+      "exit_bar_dt": "2026-11-21 06:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 537.01,
+      "exit": 506.1508828934145,
+      "risk0": 11.868891194840558,
+      "entry_dt": "2026-11-20 21:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "side": "LONG",
+      "r": 2.4976873254027483,
+      "reason": "Take Profit",
+      "bars": 12,
+      "dt": "2026-08-21 07:00:00+00:00",
+      "exit_available_dt": "2026-08-21 08:00:00+00:00",
+      "exit_bar_dt": "2026-08-21 07:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 47.79,
+      "exit": 49.663540701295545,
+      "risk0": 0.720592577421364,
+      "entry_dt": "2026-08-20 19:00:00+00:00",
+      "funding_r": 0.007644091227960367
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "side": "LONG",
+      "r": 2.535163624317621,
+      "reason": "Take Profit",
+      "bars": 10,
+      "dt": "2026-08-22 03:00:00+00:00",
+      "exit_available_dt": "2026-08-22 04:00:00+00:00",
+      "exit_bar_dt": "2026-08-22 03:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 51.52,
+      "exit": 54.70850454067256,
+      "risk0": 1.2263479002586735,
+      "entry_dt": "2026-08-21 17:00:00+00:00",
+      "funding_r": 0.004201091712158752
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "side": "LONG",
+      "r": 2.521782118913655,
+      "reason": "Take Profit",
+      "bars": 18,
+      "dt": "2026-09-21 12:00:00+00:00",
+      "exit_available_dt": "2026-09-21 13:00:00+00:00",
+      "exit_bar_dt": "2026-09-21 12:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 58.47,
+      "exit": 61.653795107158686,
+      "risk0": 1.2245365796764176,
+      "entry_dt": "2026-09-20 18:00:00+00:00",
+      "funding_r": 0.00954973513579327
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "side": "LONG",
+      "r": -1.0582186029481422,
+      "reason": "Stop Loss",
+      "bars": 2,
+      "dt": "2026-09-23 08:00:00+00:00",
+      "exit_available_dt": "2026-09-23 09:00:00+00:00",
+      "exit_bar_dt": "2026-09-23 08:00:00+00:00",
+      "be": false,
+      "regime": "up",
+      "entry": 63.84,
+      "exit": 62.21470688019735,
+      "risk0": 1.625293119802656,
+      "entry_dt": "2026-09-23 06:00:00+00:00",
+      "funding_r": 0.0039279068632094806
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.1254184998994927,
+      "reason": "Stop Loss",
+      "bars": 3,
+      "dt": "2026-10-17 21:00:00+00:00",
+      "exit_available_dt": "2026-10-17 22:00:00+00:00",
+      "exit_bar_dt": "2026-10-17 21:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 58.74,
+      "exit": 59.39937290831971,
+      "risk0": 0.6593729083197104,
+      "entry_dt": "2026-10-17 18:00:00+00:00",
+      "funding_r": -0.0
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "side": "SHORT",
+      "r": -1.0670239996062456,
+      "reason": "Stop Loss",
+      "bars": 19,
+      "dt": "2026-11-11 15:00:00+00:00",
+      "exit_available_dt": "2026-11-11 16:00:00+00:00",
+      "exit_bar_dt": "2026-11-11 15:00:00+00:00",
+      "be": false,
+      "regime": "down",
+      "entry": 50.38,
+      "exit": 51.41323665350163,
+      "risk0": 1.0332366535016249,
+      "entry_dt": "2026-11-10 20:00:00+00:00",
+      "funding_r": -0.001939161365607564
+    }
+  ]
+}

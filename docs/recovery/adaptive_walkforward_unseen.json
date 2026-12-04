@@ -1,0 +1,1618 @@
+{
+  "generated": "2026-12-04T16:08:31.414028+00:00",
+  "exchange": "binance",
+  "bars": 12000,
+  "unseen_pairs": [
+    "AVAX/USDT:USDT",
+    "LINK/USDT:USDT",
+    "DOT/USDT:USDT",
+    "BCH/USDT:USDT",
+    "TRX/USDT:USDT",
+    "NEAR/USDT:USDT",
+    "APT/USDT:USDT",
+    "ARB/USDT:USDT",
+    "OP/USDT:USDT",
+    "SUI/USDT:USDT",
+    "INJ/USDT:USDT",
+    "ATOM/USDT:USDT"
+  ],
+  "design": "12 current liquid perps outside the original 8; 4 contiguous non-overlapping test windows; 250-bar warm-up only",
+  "funding_errors": [],
+  "funding_audits": {
+    "AVAX/USDT:USDT": {
+      "pair": "AVAX/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "LINK/USDT:USDT": {
+      "pair": "LINK/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "DOT/USDT:USDT": {
+      "pair": "DOT/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "BCH/USDT:USDT": {
+      "pair": "BCH/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "TRX/USDT:USDT": {
+      "pair": "TRX/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "NEAR/USDT:USDT": {
+      "pair": "NEAR/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "APT/USDT:USDT": {
+      "pair": "APT/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ARB/USDT:USDT": {
+      "pair": "ARB/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "OP/USDT:USDT": {
+      "pair": "OP/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "SUI/USDT:USDT": {
+      "pair": "SUI/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "INJ/USDT:USDT": {
+      "pair": "INJ/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ATOM/USDT:USDT": {
+      "pair": "ATOM/USDT:USDT",
+      "n": 1500,
+      "first": 1753200000007,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    }
+  },
+  "funding_valid": true,
+  "folds": [
+    {
+      "fold": 1,
+      "start": "2025-07-22 16:00:00+00:00",
+      "end": "2025-11-24 15:00:00+00:00",
+      "trades": 47,
+      "raw": {
+        "n": 47,
+        "win": 10.638297872340425,
+        "exp": -0.6800458532212551,
+        "tot": -31.962155101398988,
+        "pf": 0.28481194588577213,
+        "maxdd": -33.46840366224166,
+        "avg_bars": 12.702127659574469
+      },
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "start_equity": 100.0,
+          "final_equity": 83.9592,
+          "peak_equity": 100.8317,
+          "return_pct": -16.041,
+          "max_drawdown_pct": 16.733,
+          "maxdd_dollars": 16.8725,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "ARB/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "SUI/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 5,
+          "side_cap": 3,
+          "closed": 8,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 0,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 39,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 8,
+            "win_pct": 0.0,
+            "net_pnl": -16.0408,
+            "pf": 0.0,
+            "avg_win": null,
+            "avg_loss": -2.0051,
+            "max_consecutive_losses": 8
+          }
+        },
+        "adaptive_conservative_v1": {
+          "start_equity": 100.0,
+          "final_equity": 89.5494,
+          "peak_equity": 100.3483,
+          "return_pct": -10.451,
+          "max_drawdown_pct": 10.761,
+          "maxdd_dollars": 10.7989,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "ARB/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "SUI/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 34,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 13,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 34,
+            "win_pct": 11.765,
+            "net_pnl": -10.4506,
+            "pf": 0.3132,
+            "avg_win": 1.1917,
+            "avg_loss": -0.5072,
+            "max_consecutive_losses": 10
+          }
+        },
+        "production": {
+          "start_equity": 100.0,
+          "final_equity": 84.8227,
+          "peak_equity": 101.7117,
+          "return_pct": -15.177,
+          "max_drawdown_pct": 16.605,
+          "maxdd_dollars": 16.889,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "ARB/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "SUI/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3000,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-07-22T17:00:00+00:00",
+              "last_available": "2025-11-24T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 5,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 2,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 40,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 5,
+            "win_pct": 0.0,
+            "net_pnl": -15.1773,
+            "pf": 0.0,
+            "avg_win": null,
+            "avg_loss": -3.0355,
+            "max_consecutive_losses": 5
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "start": "2025-11-24 16:00:00+00:00",
+      "end": "2026-03-29 15:00:00+00:00",
+      "trades": 25,
+      "raw": {
+        "n": 25,
+        "win": 48.0,
+        "exp": 0.6191243643915613,
+        "tot": 15.478109109789033,
+        "pf": 2.096793540328861,
+        "maxdd": -3.3075915175652444,
+        "avg_bars": 23.04
+      },
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "start_equity": 100.0,
+          "final_equity": 117.2443,
+          "peak_equity": 125.0046,
+          "return_pct": 17.244,
+          "max_drawdown_pct": 9.553,
+          "maxdd_dollars": 10.4522,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 5,
+          "side_cap": 3,
+          "closed": 21,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 4,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 21,
+            "win_pct": 42.857,
+            "net_pnl": 17.2443,
+            "pf": 1.5947,
+            "avg_win": 5.138,
+            "avg_loss": -2.4164,
+            "max_consecutive_losses": 4
+          }
+        },
+        "adaptive_conservative_v1": {
+          "start_equity": 100.0,
+          "final_equity": 102.5322,
+          "peak_equity": 104.1638,
+          "return_pct": 2.532,
+          "max_drawdown_pct": 2.385,
+          "maxdd_dollars": 2.4372,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 18,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 7,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 18,
+            "win_pct": 38.889,
+            "net_pnl": 2.5322,
+            "pf": 1.4193,
+            "avg_win": 1.2245,
+            "avg_loss": -0.549,
+            "max_consecutive_losses": 3
+          }
+        },
+        "production": {
+          "start_equity": 100.0,
+          "final_equity": 111.8278,
+          "peak_equity": 123.3513,
+          "return_pct": 11.828,
+          "max_drawdown_pct": 12.054,
+          "maxdd_dollars": 13.3508,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2025-11-14T07:00:00+00:00",
+              "last_available": "2026-03-29T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 18,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 7,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 18,
+            "win_pct": 38.889,
+            "net_pnl": 11.8278,
+            "pf": 1.3053,
+            "avg_win": 7.2244,
+            "avg_loss": -3.5221,
+            "max_consecutive_losses": 3
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "start": "2026-03-29 16:00:00+00:00",
+      "end": "2026-08-01 15:00:00+00:00",
+      "trades": 23,
+      "raw": {
+        "n": 23,
+        "win": 60.86956521739131,
+        "exp": 1.0842718372732747,
+        "tot": 24.93825225728532,
+        "pf": 3.5733099846116296,
+        "maxdd": -3.2452250878036395,
+        "avg_bars": 26.52173913043478
+      },
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "start_equity": 100.0,
+          "final_equity": 157.8163,
+          "peak_equity": 180.0035,
+          "return_pct": 57.816,
+          "max_drawdown_pct": 12.326,
+          "maxdd_dollars": 22.1872,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "SUI/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 5,
+          "side_cap": 3,
+          "closed": 23,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 0,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 23,
+            "win_pct": 60.87,
+            "net_pnl": 57.8163,
+            "pf": 3.0074,
+            "avg_win": 6.187,
+            "avg_loss": -3.2001,
+            "max_consecutive_losses": 5
+          }
+        },
+        "adaptive_conservative_v1": {
+          "start_equity": 100.0,
+          "final_equity": 110.8404,
+          "peak_equity": 113.2892,
+          "return_pct": 10.84,
+          "max_drawdown_pct": 2.162,
+          "maxdd_dollars": 2.4488,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "SUI/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 20,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 3,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 20,
+            "win_pct": 60.0,
+            "net_pnl": 10.8404,
+            "pf": 3.3102,
+            "avg_win": 1.2944,
+            "avg_loss": -0.5865,
+            "max_consecutive_losses": 4
+          }
+        },
+        "production": {
+          "start_equity": 100.0,
+          "final_equity": 166.6022,
+          "peak_equity": 190.4332,
+          "return_pct": 66.602,
+          "max_drawdown_pct": 12.514,
+          "maxdd_dollars": 23.8311,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "SUI/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-03-19T07:00:00+00:00",
+              "last_available": "2026-08-01T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 20,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 3,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 20,
+            "win_pct": 60.0,
+            "net_pnl": 66.6022,
+            "pf": 2.6506,
+            "avg_win": 8.9128,
+            "avg_loss": -5.0439,
+            "max_consecutive_losses": 4
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "start": "2026-08-01 16:00:00+00:00",
+      "end": "2026-12-04 15:00:00+00:00",
+      "trades": 41,
+      "raw": {
+        "n": 41,
+        "win": 56.09756097560976,
+        "exp": 0.9422215509344822,
+        "tot": 38.63108358831377,
+        "pf": 3.0004634961609424,
+        "maxdd": -4.259103477581256,
+        "avg_bars": 26.804878048780488
+      },
+      "profiles": {
+        "adaptive_baseline_v1": {
+          "start_equity": 100.0,
+          "final_equity": 177.7691,
+          "peak_equity": 210.8094,
+          "return_pct": 77.769,
+          "max_drawdown_pct": 15.673,
+          "maxdd_dollars": 33.0403,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "SUI/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 5,
+          "side_cap": 3,
+          "closed": 37,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 4,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 37,
+            "win_pct": 54.054,
+            "net_pnl": 77.7691,
+            "pf": 2.3453,
+            "avg_win": 6.7788,
+            "avg_loss": -3.4004,
+            "max_consecutive_losses": 4
+          }
+        },
+        "adaptive_conservative_v1": {
+          "start_equity": 100.0,
+          "final_equity": 112.0784,
+          "peak_equity": 115.3555,
+          "return_pct": 12.078,
+          "max_drawdown_pct": 3.767,
+          "maxdd_dollars": 4.1736,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "SUI/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 32,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 9,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 32,
+            "win_pct": 50.0,
+            "net_pnl": 12.0784,
+            "pf": 2.3041,
+            "avg_win": 1.3338,
+            "avg_loss": -0.5789,
+            "max_consecutive_losses": 4
+          }
+        },
+        "production": {
+          "start_equity": 100.0,
+          "final_equity": 147.3783,
+          "peak_equity": 173.6492,
+          "return_pct": 47.378,
+          "max_drawdown_pct": 15.129,
+          "maxdd_dollars": 26.2708,
+          "unrealized_pnl": 0.0,
+          "mtm": true,
+          "validation_ok": true,
+          "data_integrity": {
+            "TRX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "APT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "SUI/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "INJ/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "ATOM/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "AVAX/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "NEAR/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "BCH/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "LINK/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "OP/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "DOT/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            },
+            "ARB/USDT:USDT": {
+              "candles": 3250,
+              "gaps": 0,
+              "complete": true,
+              "first_available": "2026-07-22T07:00:00+00:00",
+              "last_available": "2026-12-04T16:00:00+00:00"
+            }
+          },
+          "data_errors": [],
+          "bar_seconds": 3600,
+          "slots": 3,
+          "side_cap": 2,
+          "closed": 16,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 3,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 22,
+            "daily_loss": 0
+          },
+          "dollar_metrics": {
+            "n": 16,
+            "win_pct": 56.25,
+            "net_pnl": 47.3783,
+            "pf": 2.345,
+            "avg_win": 9.1782,
+            "avg_loss": -5.0322,
+            "max_consecutive_losses": 3
+          }
+        }
+      }
+    }
+  ],
+  "profiles": [
+    "adaptive_baseline_v1",
+    "adaptive_conservative_v1",
+    "production"
+  ],
+  "validation_ok": true
+}

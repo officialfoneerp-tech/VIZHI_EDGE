@@ -1,0 +1,302 @@
+{
+  "generated": "2026-12-04T16:32:26.136820+00:00",
+  "strategy": "supply_demand_rejection",
+  "exchange": "binance",
+  "bars": 3000,
+  "pairs": [
+    "BTC/USDT:USDT",
+    "ETH/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT",
+    "DOGE/USDT:USDT",
+    "ADA/USDT:USDT",
+    "BNB/USDT:USDT",
+    "LTC/USDT:USDT"
+  ],
+  "fee_per_side": 0.0007,
+  "funding_errors": [],
+  "funding_audits": {
+    "BTC/USDT:USDT": {
+      "pair": "BTC/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ETH/USDT:USDT": {
+      "pair": "ETH/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "SOL/USDT:USDT": {
+      "pair": "SOL/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "XRP/USDT:USDT": {
+      "pair": "XRP/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "DOGE/USDT:USDT": {
+      "pair": "DOGE/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ADA/USDT:USDT": {
+      "pair": "ADA/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "BNB/USDT:USDT": {
+      "pair": "BNB/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "LTC/USDT:USDT": {
+      "pair": "LTC/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    }
+  },
+  "funding_valid": true,
+  "all_raw": {
+    "n": 29,
+    "win": 37.93103448275862,
+    "exp": -0.3550869071982355,
+    "tot": -10.29752030874883,
+    "pf": 0.3446508196318815,
+    "maxdd": -10.833061392085556,
+    "avg_bars": 13.379310344827585
+  },
+  "down_raw": {
+    "n": 14,
+    "win": 28.57142857142857,
+    "exp": -0.4477249486236231,
+    "tot": -6.268149280730723,
+    "pf": 0.2368201931891605,
+    "maxdd": -5.353864160987635,
+    "avg_bars": 12.571428571428571
+  },
+  "all_portfolio": {
+    "start_equity": 100.0,
+    "final_equity": 86.3542,
+    "peak_equity": 101.782,
+    "return_pct": -13.646,
+    "max_drawdown_pct": 15.158,
+    "maxdd_dollars": 15.4277,
+    "unrealized_pnl": 0.0,
+    "mtm": true,
+    "validation_ok": true,
+    "data_integrity": {
+      "LTC/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "DOGE/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "ETH/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "BNB/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "BTC/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "ADA/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "XRP/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "SOL/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      }
+    },
+    "data_errors": [],
+    "bar_seconds": 3600,
+    "slots": 5,
+    "side_cap": 3,
+    "closed": 26,
+    "rejected": {
+      "slot": 0,
+      "margin": 0,
+      "same_side": 0,
+      "same_pair": 0,
+      "invalid": 0,
+      "drawdown": 3,
+      "daily_loss": 0
+    },
+    "dollar_metrics": {
+      "n": 26,
+      "win_pct": 42.308,
+      "net_pnl": -13.6458,
+      "pf": 0.4325,
+      "avg_win": 0.9456,
+      "avg_loss": -1.6031,
+      "max_consecutive_losses": 4
+    }
+  },
+  "down_portfolio": {
+    "start_equity": 100.0,
+    "final_equity": 88.0507,
+    "peak_equity": 100.0276,
+    "return_pct": -11.949,
+    "max_drawdown_pct": 11.974,
+    "maxdd_dollars": 11.9769,
+    "unrealized_pnl": 0.0,
+    "mtm": true,
+    "validation_ok": true,
+    "data_integrity": {
+      "DOGE/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "XRP/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "BNB/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "SOL/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "ETH/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "ADA/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      },
+      "BTC/USDT:USDT": {
+        "candles": 3000,
+        "gaps": 0,
+        "complete": true,
+        "first_available": "2026-08-01T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
+      }
+    },
+    "data_errors": [],
+    "bar_seconds": 3600,
+    "slots": 5,
+    "side_cap": 3,
+    "closed": 14,
+    "rejected": {
+      "slot": 0,
+      "margin": 0,
+      "same_side": 0,
+      "same_pair": 0,
+      "invalid": 0,
+      "drawdown": 0,
+      "daily_loss": 0
+    },
+    "dollar_metrics": {
+      "n": 14,
+      "win_pct": 28.571,
+      "net_pnl": -11.9493,
+      "pf": 0.2414,
+      "avg_win": 0.9507,
+      "avg_loss": -1.5752,
+      "max_consecutive_losses": 3
+    }
+  },
+  "reasons": {
+    "Stop Loss": 14,
+    "Take Profit": 15
+  },
+  "validation_ok": true,
+  "verdict": "REJECT unless independent down-only evidence survives"
+}

@@ -362,3 +362,63 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   forward record.
 - **Full suite:** **1147 passed / 0 skipped / 0 failed / 31 subtests**.
 - No production change, no main merge, no deployment, no real-money order.
+
+
+## Milestone: V3.1 risk-profile isolation, walk-forward, rejection research
+
+Date: 2026-12-04 · branch `recovery/production-v2` (resumed session)
+
+- **Risk-configuration inconsistency RESOLVED, and one real defect fixed.**
+  `core/risk_profiles.py` makes `production` (derived from live
+  `config.yaml`: 3 % / 5 slots, effective 3 slots under the 10 % stop-risk cap)
+  a different, named budget from the frozen research baselines
+  (`adaptive_baseline_v1` 2 % / 5, `adaptive_conservative_v1` 0.5 % / 3,
+  `supply_demand_baseline_v1` 2 % / 5). Unknown names fail closed. 7 tests.
+- **Defect:** `tools/adaptive_root_cause.py` called
+  `portfolio_kwargs(profile)` without the config, so its "production" scenario
+  silently ran the 2 % research default. Every earlier "live defaults" figure
+  was therefore mislabelled. Detected because production and baseline returned
+  *identical* numbers. Fixed by forwarding the config; regression test added
+  (`test_root_cause_tool_passes_config_to_production_scenario`).
+  Corrected 12k Binance: **production −16.95 % / DD 17.34 %** (was reported
+  −14.57 %), baseline −14.57 % / DD 15.71 %, conservative +10.84 % / DD 8.34 %.
+  Note the production MTM drawdown exceeds the 15 % hold: the hold gates new
+  entries and does not liquidate, so "production is capped at 15 %" is false.
+- **Isolated paper books:** `tools/paper_forward.py` now runs three separate
+  books — `supply_demand` (production budget), `adaptive_baseline_v1` and
+  `adaptive_conservative_v1` — each with its own scoped trade rows, equity,
+  open count and status entry. No attribution leaks between them.
+- **Genuine walk-forward** (`tools/adaptive_walkforward.py`): 12 current
+  liquid Binance perps **outside** the 8-pair design universe, 4 contiguous
+  non-overlapping windows, 250-bar warm-up only, complete funding audits
+  (`validation_ok=True`). Folds: −16.04/+17.24/+57.82/+77.77 % (baseline);
+  **−10.45/+2.53/+10.84/+12.08 % with worst DD 10.76 % (conservative)**;
+  −15.18/+11.83/+66.60/+47.38 % (production). **Fold 1 is negative in every
+  profile → walk-forward FAILS the all-folds-positive gate.** Adaptive stays
+  PAPER_ONLY. `HOLDOUT_REPORT.md` §6.
+- **Small-account minimum orders** (`core/order_constraints.py`,
+  `tools/min_order_audit.py`, 7 tests): a $10 Binance account at 0.5 % risk
+  can fill only **5/32** pair/stop combinations; Gate.io 24/32. The 0.5 %/3
+  candidate is executable on a $100 book, **not** on $10 Binance without
+  per-pair minimum filtering. `MIN_ORDER_AUDIT.md`.
+- **Strict funding coverage** enforced in the root-cause, walk-forward and
+  S&D tools: incomplete coverage drops the pair and invalidates the run
+  instead of charging zero funding.
+- **Confirmed-rejection-after-zone-tap S&D** (`core/supply_demand_rejection.py`,
+  5 tests): tap → close back out of zone → 35 % range wick, V2 zones/structure
+  unchanged. Independent 8×3k on both venues: Binance **−0.3551 R / PF 0.345**
+  (n=29, portfolio −13.65 %), Gate **−0.3166 R / PF 0.409** (n=25, −14.95 %).
+  Consistently negative on both venues → **REJECTED**, not registered, not
+  routed. `SD_REJECTION_RESEARCH.md`.
+- **Extended Gold/Oil:** quarterly statistics added; Gate/Binance actual XAU
+  and CL perps stay positive (Gate XAU +0.532R with 3/4 quarters positive,
+  CL +0.229R 2/3; Binance XAU +0.338R 3/4, CL +0.174R 1/3, PAXG +0.695R 5/7).
+  Small samples → **PAPER_ONLY**.
+- **Persistent paper forward verified:** process alive, **70 cycles /
+  4,267 s**, three isolated books, 0 cycle errors, 0 entries, equity 100.0 on
+  all books. No local trading records exist to migrate (production DB is on
+  the untouched VPS); nothing was deleted or overwritten.
+- **Full suite:** **1166 passed / 0 skipped / 0 failed / 31 subtests** with a
+  real MariaDB 10.11 staging URL (throwaway credential created for the run and
+  dropped afterwards; the existing `vizhi_stage` grant was not modified).
+- No production change, no main merge, no deployment, no real-money order.

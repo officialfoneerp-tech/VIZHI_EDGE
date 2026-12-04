@@ -24,6 +24,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 from adaptive_validate import _raws  # noqa: E402
 from core.adaptive_strategy import AdaptiveStrategy  # noqa: E402
+from core.risk_profiles import portfolio_kwargs, production_profile  # noqa: E402
+from momentum_lab import audit_funding  # noqa: E402
 from strategy_replay import funding_cost_r, htf_frame, load_funding  # noqa: E402
 from strategy_matrix import metrics, replay_pair  # noqa: E402
 
@@ -35,7 +37,7 @@ def _funded_trades(exchange, bars, pairs, fee):
     cfg = yaml.safe_load(open(os.path.join(ROOT, 'config.yaml')))
     model = AdaptiveStrategy(cfg)
     leader = raws.get('BTC/USDT:USDT')
-    funding, errors, trades = {}, [], []
+    funding, errors, audits, trades = {}, [], {}, []
     for p, raw in raws.items():
         try:
             start = int(pd.Timestamp(int(raw['ts'].iloc[0]), unit='ms', tz='UTC').timestamp() * 1000)
@@ -43,9 +45,13 @@ def _funded_trades(exchange, bars, pairs, fee):
             rows = load_funding(p, start, end, venue=exchange)
             if not rows:
                 raise ValueError('empty funding')
+            audit = audit_funding(p, rows, start, end, venue=exchange)
+            audits[p] = audit
+            if not audit.get('complete'):
+                raise ValueError('funding coverage invalid: ' + '; '.join(audit.get('errors') or []))
             funding[p] = rows
         except Exception as e:
-            errors.append(f'{p}: {type(e).__name__}: {str(e)[:100]}')
+            errors.append(f'{p}: {type(e).__name__}: {str(e)[:160]}')
     for p, raw in raws.items():
         if p not in funding:
             continue
@@ -64,16 +70,17 @@ def _funded_trades(exchange, bars, pairs, fee):
         d = raw.copy()
         d['timestamp'] = pd.to_datetime(d['ts'], unit='ms', utc=True)
         candles[p] = d
-    return raws, candles, trades, errors
+    return raws, candles, trades, errors, audits
 
 
-def _scenario(trades, candles, include_curve=False, **kw):
+def _scenario(trades, candles, profile, config=None, include_curve=False, **kw):
     from portfolio_sim import simulate
-    default = dict(start_equity=100.0, risk_pct=2.0, max_open=5,
-                   max_total_stop_risk_pct=10.0, same_side=None,
-                   block_same_pair=True, candles=candles,
-                   max_drawdown_percent=15.0, daily_loss_limit_percent=10.0,
+    default = dict(start_equity=100.0, block_same_pair=True, candles=candles,
                    require_complete_data=True)
+    # `config` is required for the production profile: without it the live
+    # 3 %/5-slot budget silently degrades to the research default and the
+    # "production" label would be false.
+    default.update(portfolio_kwargs(profile, config))
     default.update(kw)
     out = simulate(trades, **default)
     result = {k: v for k, v in out.items() if k not in ('trades', 'equity_curve')}
@@ -90,22 +97,25 @@ def main():
     ap.add_argument('--fee', type=float, default=FEE)
     ap.add_argument('--json', default=None)
     args = ap.parse_args()
-    raws, candles, trades, errors = _funded_trades(
+    raws, candles, trades, errors, audits = _funded_trades(
         args.exchange, args.bars, args.pairs, args.fee)
+    cfg = yaml.safe_load(open(os.path.join(ROOT, 'config.yaml')))
     raw = metrics(trades)
-    live = _scenario(trades, candles, include_curve=True)
-    no_guard = _scenario(trades, candles, max_drawdown_percent=0.0,
-                         daily_loss_limit_percent=0.0)
+    live = _scenario(trades, candles, 'production', cfg, include_curve=True)
+    baseline = _scenario(trades, candles, 'adaptive_baseline_v1', cfg)
+    conservative = _scenario(trades, candles, 'adaptive_conservative_v1', cfg)
+    no_guard = _scenario(trades, candles, 'production', cfg,
+                         max_drawdown_percent=0.0, daily_loss_limit_percent=0.0)
     scenarios = {
-        'live_defaults': live,
-        'no_drawdown_guard': no_guard,
-        'risk_1pct': _scenario(trades, candles, risk_pct=1.0),
-        'risk_1pct_max3': _scenario(trades, candles, risk_pct=1.0, max_open=3),
-        'risk_0_5pct_max3': _scenario(trades, candles, risk_pct=0.5, max_open=3),
-        'risk_1pct_no_dd_guard': _scenario(trades, candles, risk_pct=1.0,
-                                            max_drawdown_percent=0.0),
-        'max_dd_20pct_stress_only': _scenario(trades, candles,
-                                               max_drawdown_percent=20.0),
+        'production_live_defaults': live,
+        'research_baseline_v1': baseline,
+        'adaptive_conservative_v1': conservative,
+        'no_drawdown_guard_production': no_guard,
+        'risk_1pct_max3': _scenario(trades, candles, 'adaptive_baseline_v1',
+                                    cfg, risk_pct=1.0, max_open=3),
+        'research_baseline_no_dd_guard': _scenario(
+            trades, candles, 'adaptive_baseline_v1', cfg,
+            max_drawdown_percent=0.0, daily_loss_limit_percent=0.0),
     }
     curve = live.pop('_equity_curve', [])
     breach = next((r for r in curve if r.get('drawdown_pct', 0) >= 15.0), None)
@@ -150,7 +160,8 @@ def main():
         'engine': 'adaptive', 'product_label': 'Adaptive / Adaptive Pro family',
         'exchange': args.exchange, 'bars': args.bars, 'pairs': list(raws),
         'fee_per_side': args.fee, 'funding_errors': errors,
-        'funding_valid': not errors, 'validation_ok': False,
+        'funding_audits': audits, 'funding_valid': not errors,
+        'production_profile': production_profile(cfg), 'validation_ok': False,
         'raw': raw,
         'root_cause': {
             'raw_n': raw['n'] if raw else 0,
@@ -168,8 +179,9 @@ def main():
         'by_month': by_month, 'by_pair': by_pair, 'by_regime': by_regime,
         'reasons': reasons, 'trades': trades,
     }
-    result['validation_ok'] = bool(not errors and all(
-        s.get('validation_ok') for s in scenarios.values()))
+    result['validation_ok'] = bool(
+        not errors and all(a.get('complete') for a in audits.values())
+        and all(s.get('validation_ok') for s in scenarios.values()))
     print(json.dumps({k: result[k] for k in
                       ('engine', 'exchange', 'bars', 'funding_valid',
                        'raw', 'root_cause', 'validation_ok')}, indent=2, default=str))

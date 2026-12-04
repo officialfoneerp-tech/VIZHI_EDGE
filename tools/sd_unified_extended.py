@@ -21,7 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
+from core.supply_demand_rejection import SupplyDemandRejection  # noqa: E402
 from core.supply_demand_unified import SupplyDemandUnified  # noqa: E402
+from momentum_lab import audit_funding  # noqa: E402
 from strategy_replay import DEFAULT_PAIRS, funding_cost_r, htf_frame, load_funding  # noqa: E402
 from strategy_matrix import metrics, replay_pair  # noqa: E402
 
@@ -51,10 +53,12 @@ def main():
     ap.add_argument('--pairs', type=int, default=8)
     ap.add_argument('--fee', type=float, default=FEE)
     ap.add_argument('--json', default=None)
+    ap.add_argument('--strategy', choices=('unified', 'rejection'),
+                    default='unified')
     args = ap.parse_args()
     cfg = yaml.safe_load(open(os.path.join(ROOT, 'config.yaml')))
     raws = _raws(args.exchange, args.bars, args.pairs)
-    funding, errors = {}, []
+    funding, errors, audits = {}, [], {}
     for p, raw in raws.items():
         try:
             start = int(pd.Timestamp(int(raw['ts'].iloc[0]), unit='ms', tz='UTC').timestamp() * 1000)
@@ -62,17 +66,26 @@ def main():
             rows = load_funding(p, start, end, venue=args.exchange)
             if not rows:
                 raise ValueError('empty funding')
+            audit = audit_funding(p, rows, start, end, venue=args.exchange)
+            audits[p] = audit
+            if not audit.get('complete'):
+                raise ValueError('coverage invalid: ' + '; '.join(audit.get('errors') or []))
             funding[p] = rows
         except Exception as e:
-            errors.append(f'{p}: {type(e).__name__}: {str(e)[:100]}')
+            errors.append(f'{p}: {type(e).__name__}: {str(e)[:160]}')
     trades = []
-    model = SupplyDemandUnified(cfg)
+    if args.strategy == 'rejection':
+        model = SupplyDemandRejection(cfg)
+        strategy_name = 'supply_demand_rejection'
+    else:
+        model = SupplyDemandUnified(cfg)
+        strategy_name = 'supply_demand_unified'
     for pair, raw in raws.items():
         if pair not in funding:
             continue
         try:
             htf = htf_frame(raw, cfg.get('htf_timeframe', '4h'))
-            tr = replay_pair(model, 'supply_demand_unified', raw, htf, None,
+            tr = replay_pair(model, strategy_name, raw, htf, None,
                              cfg, args.fee, pair=pair)
         except Exception:
             continue
@@ -98,10 +111,12 @@ def main():
     all_p = run(trades)
     down_p = run(down)
     result = {'generated': datetime.now(timezone.utc).isoformat(),
-              'strategy': 'supply_demand_unified',
+              'strategy': strategy_name,
               'exchange': args.exchange, 'bars': args.bars,
               'pairs': list(raws), 'fee_per_side': args.fee,
-              'funding_errors': errors, 'funding_valid': not errors,
+              'funding_errors': errors, 'funding_audits': audits,
+              'funding_valid': bool(not errors and all(
+                  a.get('complete') for a in audits.values())),
               'all_raw': metrics(trades), 'down_raw': metrics(down),
               'all_portfolio': {k: v for k, v in all_p.items()
                                 if k not in ('trades', 'equity_curve')},
@@ -109,7 +124,8 @@ def main():
                                  if k not in ('trades', 'equity_curve')},
               'reasons': {r: sum(1 for t in trades if t['reason'] == r)
                           for r in sorted({t['reason'] for t in trades})},
-              'validation_ok': bool(not errors and all_p.get('validation_ok')),
+              'validation_ok': bool(not errors and all_p.get('validation_ok') and
+                                    all(a.get('complete') for a in audits.values())),
               'verdict': 'REJECT unless independent down-only evidence survives'}
     print(json.dumps({k: result[k] for k in
                       ('strategy', 'exchange', 'bars', 'funding_valid',

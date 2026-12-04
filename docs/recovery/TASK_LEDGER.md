@@ -120,3 +120,14 @@ Severity: Critical · High · Medium · Low · Info
 | T111 | Final regression after root-cause/timestamp work | High | DONE | 1147 passed / 0 skipped / 0 failed / 31 subtests |
 | T112 | Commit/push verified milestone | High | DONE | commit + push on recovery branch; no merge/deploy |
 | T113 | Persistent paper heartbeat field and true elapsed restart | High | DONE | 463 cycles / 28,424.6 s pre-restart; `heartbeat_at` added; DB persisted; 0 trades still not forward evidence |
+| T114 | Versioned risk profiles shared by research/paper/deploy | Critical | DONE | `core/risk_profiles.py`; production derived from config; 7 tests |
+| T115 | Fix production scenario silently using research defaults | Critical | DONE | root cause mislabelled; config now forwarded; regression test; numbers corrected |
+| T116 | Isolated Adaptive baseline + conservative 0.5 %/3 paper books | High | DONE | `tools/paper_forward.py` 3 independent books (S&D, baseline, conservative); running |
+| T117 | Genuine walk-forward on unseen instrument universe | Critical | DONE | `tools/adaptive_walkforward.py`; 12 unseen pairs, 4 folds, fold 1 negative in all profiles → FAIL, PAPER_ONLY |
+| T118 | Small-account minimum-order verification | High | DONE | `core/order_constraints.py` + `tools/min_order_audit.py`; 7 tests; Binance $10/0.5 % only 5/32 fills |
+| T119 | Strict funding coverage in root-cause/walk-forward/rejection tools | Critical | DONE | `audit_funding` completeness gate; incomplete funding drops the pair and invalidates the run |
+| T120 | Confirmed-rejection-after-zone-tap S&D research | High | DONE | `core/supply_demand_rejection.py`; 5 tests; Binance −0.355R/PF0.345, Gate −0.317R/PF0.409 → **REJECTED** |
+| T121 | Extended Gold/Oil quarterly validation | High | DONE | `tools/gold_oil_lab.py` quarterly stats; Gate/Binance XAU+CL positive, 1–3 of 3–4 quarters positive; PAPER_ONLY |
+| T122 | Persistent paper-forward verification after profile split | High | DONE | process alive, 70 cycles / 4,267 s, 3 isolated books, 0 errors, 0 trades, equity 100.0 |
+| T123 | Full regression after V3.1 work | Critical | DONE | 1166 passed / 0 skipped / 0 failed / 31 subtests (real MariaDB staging) |
+| T124 | Sync recovery reports + GLM review handoff | High | DONE | WORK_PROGRESS, TRIAL_LEDGER, VALIDATION_MATRIX, ROOT_CAUSE, RISK_PROFILES, MIN_ORDER, SD_REJECTION, HOLDOUT §6, hashes |

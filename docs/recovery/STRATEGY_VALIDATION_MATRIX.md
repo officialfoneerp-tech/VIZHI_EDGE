@@ -47,3 +47,27 @@ No live promotion.
 
 No V3 candidate was promoted, registered as a selectable strategy or routed.
 Adaptive remains PAPER_TEST; nothing is live-approved.
+
+## V3.1 candidates (2026-12-04, independent-venue screens)
+| Candidate | Venue / window | n | Net expectancy | PF | Portfolio | Decision |
+|---|---|---:|---:|---:|---|---|
+| S&D confirmed rejection after tap | Binance 8×3k | 29 | −0.3551 R | 0.345 | −13.65 % / DD 15.16 % | **REJECT** |
+| S&D confirmed rejection after tap | Gate 8×3k | 25 | −0.3166 R | 0.409 | −14.95 % / DD 14.95 % | **REJECT** |
+
+Negative on both venues (consistently bad, not unstable). Detail:
+`SD_REJECTION_RESEARCH.md`.
+
+## Adaptive profile / walk-forward screen (2026-12-04)
+Genuine instrument-split walk-forward: 12 Binance perps **outside** the design
+universe, 4 contiguous non-overlapping windows, 250-bar warm-up only, complete
+funding audits (`validation_ok=True`). `HOLDOUT_REPORT.md` §6.
+
+| Profile | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Worst DD | Gate |
+|---|---:|---:|---:|---:|---:|---|
+| `adaptive_baseline_v1` (2 % / 5) | −16.04 % | +17.24 % | +57.82 % | +77.77 % | 16.73 % | **FAIL** (fold 1) |
+| `adaptive_conservative_v1` (0.5 % / 3) | −10.45 % | +2.53 % | +10.84 % | +12.08 % | **10.76 %** | **FAIL** (fold 1) |
+| `production` (3 % / effective 3) | −15.18 % | +11.83 % | +66.60 % | +47.38 % | 16.61 % | **FAIL** (fold 1) |
+
+Requirement is a positive result in every fold; no profile meets it. Adaptive
+stays **PAPER_ONLY**, the conservative profile stays a paper candidate, and no
+default changed.

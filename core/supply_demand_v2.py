@@ -852,6 +852,8 @@ class SupplyDemandV2:
                 'entry_atr': atr,
                 'stopped_on_entry_bar': stopped,
                 'zone_key': zkey,
+                'zone_low': float(z['bottom']),
+                'zone_high': float(z['top']),
                 'reward': reward,
                 'risk': risk,
                 'zone': f"{z['type']} {z['bottom']:.6g}-{z['top']:.6g}",
