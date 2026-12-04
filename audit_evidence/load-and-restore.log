@@ -1,0 +1,26 @@
+2026-12-04 21:28:12,629 [INFO] backup_db: wrote <audit-temp>/backups/vizhi_load_test-20261204-212812.sql.gz (35214 bytes, 186355 uncompressed)
+2026-12-04 21:28:12,817 [INFO] backup_db: restoring <audit-temp>/backups/vizhi_load_test-20261204-212812.sql.gz -> 127.0.0.1:43367/vizhi_restore_test (trades rows before: None)
+2026-12-04 21:28:13,511 [INFO] backup_db: restore complete: trades rows now 250
+{
+  "generated": "2026-12-04T21:28:12.280401+00:00",
+  "accounts": 250,
+  "pairs": 20,
+  "workers": 40,
+  "scan_wall_s": 60.18,
+  "scan_per_account_ms": {
+    "mean": 9270.98,
+    "p50": 9115.9,
+    "p95": 12714.4,
+    "max": 14974.44
+  },
+  "scan_errors": [],
+  "opened": 0,
+  "closed": 0,
+  "write_wall_s": 4.535,
+  "write_per_account_ms": {
+    "mean": 654.49,
+    "p95": 4149.02
+  },
+  "write_errors": []
+}
+Restore independently matched 11 table row counts and digests

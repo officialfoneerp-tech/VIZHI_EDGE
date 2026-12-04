@@ -1,0 +1,3 @@
+ccxt 4.5.68 has requirement charset_normalizer==3.4.7, but you have charset-normalizer 3.5.3.
+ccxt 4.5.68 has requirement cryptography==49.0.0, but you have cryptography 51.0.1.
+ccxt 4.5.68 has requirement pycparser==3.0, but you have pycparser 3.12.

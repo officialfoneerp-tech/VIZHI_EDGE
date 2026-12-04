@@ -1,0 +1,75 @@
+{
+  "dependencies": [
+    {
+      "name": "ccxt",
+      "version": "4.5.68",
+      "vulns": []
+    },
+    {
+      "name": "flask",
+      "version": "3.1.3",
+      "vulns": []
+    },
+    {
+      "name": "flask-wtf",
+      "version": "1.3.0",
+      "vulns": []
+    },
+    {
+      "name": "pandas",
+      "version": "2.2.2",
+      "vulns": []
+    },
+    {
+      "name": "numpy",
+      "version": "1.26.4",
+      "vulns": []
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "vulns": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.1",
+      "vulns": []
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.0.30",
+      "vulns": []
+    },
+    {
+      "name": "pymysql",
+      "version": "1.2.0",
+      "vulns": []
+    },
+    {
+      "name": "ta",
+      "version": "0.11.0",
+      "vulns": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "vulns": []
+    },
+    {
+      "name": "gunicorn",
+      "version": "22.0.0",
+      "vulns": []
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "vulns": []
+    },
+    {
+      "name": "ruamel-yaml",
+      "version": "0.19.1",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}

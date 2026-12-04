@@ -1,0 +1,929 @@
+{
+  "adaptive": {
+    "adaptive_root_binance_8x12000": {
+      "all": {
+        "n": 126,
+        "total_r": 25.780175289953185,
+        "exp_r": 0.20460456579327924,
+        "profit_factor": 1.2928939429208728
+      },
+      "top_two": [
+        "BNB/USDT:USDT",
+        "ETH/USDT:USDT"
+      ],
+      "top_two_net_pct": 99.83453354291204,
+      "top_two_positive_pct": 62.34499632766453,
+      "without_top_two": {
+        "n": 90,
+        "total_r": 0.042657542683351535,
+        "exp_r": 0.0004739726964816837,
+        "profit_factor": 1.000624575195731
+      },
+      "without_bnb": {
+        "n": 104,
+        "total_r": 10.231369387140184,
+        "exp_r": 0.09837855179942484,
+        "profit_factor": 1.1349384603756358
+      },
+      "same_pair_sensitivity": {
+        "BNB/USDT:USDT": {
+          "n": 104,
+          "total_r": 10.231369387140184,
+          "exp_r": 0.09837855179942484,
+          "profit_factor": 1.1349384603756358
+        },
+        "ETH/USDT:USDT": {
+          "n": 112,
+          "total_r": 15.591463445496352,
+          "exp_r": 0.13920949504907457,
+          "profit_factor": 1.1936952603011046
+        },
+        "ADA/USDT:USDT": {
+          "n": 112,
+          "total_r": 18.944051844607248,
+          "exp_r": 0.16914332004113614,
+          "profit_factor": 1.237919040496253
+        },
+        "SOL/USDT:USDT": {
+          "n": 117,
+          "total_r": 20.969433239721443,
+          "exp_r": 0.1792259251258243,
+          "profit_factor": 1.2536050214361283
+        },
+        "LTC/USDT:USDT": {
+          "n": 113,
+          "total_r": 21.88214733174453,
+          "exp_r": 0.1936473215198631,
+          "profit_factor": 1.2760463395004
+        },
+        "BTC/USDT:USDT": {
+          "n": 109,
+          "total_r": 30.4021385697468,
+          "exp_r": 0.27891870247474126,
+          "profit_factor": 1.4145565982832027
+        },
+        "XRP/USDT:USDT": {
+          "n": 108,
+          "total_r": 30.666995461074528,
+          "exp_r": 0.283953661676616,
+          "profit_factor": 1.4198481085581707
+        },
+        "DOGE/USDT:USDT": {
+          "n": 107,
+          "total_r": 31.773627750141202,
+          "exp_r": 0.2969497920573944,
+          "profit_factor": 1.4421873441354267
+        }
+      },
+      "chronological_trade_count_halves": [
+        {
+          "n": 63,
+          "total_r": -6.557314925759797,
+          "exp_r": -0.10408436390094915,
+          "profit_factor": 0.8680865650975291
+        },
+        {
+          "n": 63,
+          "total_r": 32.33749021571298,
+          "exp_r": 0.5132934954875077,
+          "profit_factor": 1.8441097741748096
+        }
+      ],
+      "by_pair": {
+        "BTC/USDT:USDT": {
+          "n": 17,
+          "total_r": -4.621963279793617,
+          "exp_r": -0.27188019292903626,
+          "profit_factor": 0.6852013812054804
+        },
+        "ETH/USDT:USDT": {
+          "n": 14,
+          "total_r": 10.188711844456831,
+          "exp_r": 0.7277651317469165,
+          "profit_factor": 2.354162474147955
+        },
+        "SOL/USDT:USDT": {
+          "n": 9,
+          "total_r": 4.810742050231742,
+          "exp_r": 0.5345268944701935,
+          "profit_factor": 1.9020021586651057
+        },
+        "XRP/USDT:USDT": {
+          "n": 18,
+          "total_r": -4.886820171121345,
+          "exp_r": -0.2714900095067414,
+          "profit_factor": 0.6736841159706864
+        },
+        "DOGE/USDT:USDT": {
+          "n": 19,
+          "total_r": -5.993452460188017,
+          "exp_r": -0.3154448663256851,
+          "profit_factor": 0.6291920936368668
+        },
+        "ADA/USDT:USDT": {
+          "n": 14,
+          "total_r": 6.836123445345935,
+          "exp_r": 0.4882945318104239,
+          "profit_factor": 1.814322055099704
+        },
+        "BNB/USDT:USDT": {
+          "n": 22,
+          "total_r": 15.548805902813001,
+          "exp_r": 0.7067639046733182,
+          "profit_factor": 2.274876681796294
+        },
+        "LTC/USDT:USDT": {
+          "n": 13,
+          "total_r": 3.8980279582086528,
+          "exp_r": 0.2998483044775887,
+          "profit_factor": 1.4455411956530262
+        }
+      },
+      "scenarios": {
+        "production_live_defaults": {
+          "return_pct": -16.947,
+          "max_drawdown_pct": 17.335,
+          "closed": 6
+        },
+        "research_baseline_v1": {
+          "return_pct": -14.574,
+          "max_drawdown_pct": 15.708,
+          "closed": 7
+        },
+        "adaptive_conservative_v1": {
+          "return_pct": 10.843,
+          "max_drawdown_pct": 8.338,
+          "closed": 93
+        },
+        "no_drawdown_guard_production": {
+          "return_pct": 76.188,
+          "max_drawdown_pct": 41.404,
+          "closed": 93
+        },
+        "risk_1pct_max3": {
+          "return_pct": -15.217,
+          "max_drawdown_pct": 16.107,
+          "closed": 38
+        },
+        "research_baseline_no_dd_guard": {
+          "return_pct": 45.92,
+          "max_drawdown_pct": 36.196,
+          "closed": 111
+        }
+      }
+    },
+    "adaptive_root_binance_8x3000": {
+      "all": {
+        "n": 40,
+        "total_r": 14.102092654629727,
+        "exp_r": 0.3525523163657432,
+        "profit_factor": 1.5384305605541253
+      },
+      "top_two": [
+        "BNB/USDT:USDT",
+        "ADA/USDT:USDT"
+      ],
+      "top_two_net_pct": 102.73569553663863,
+      "top_two_positive_pct": 65.5075351552692,
+      "without_top_two": {
+        "n": 27,
+        "total_r": -0.38579031932534913,
+        "exp_r": -0.0142885303453833,
+        "profit_factor": 0.9812426728529914
+      },
+      "without_bnb": {
+        "n": 31,
+        "total_r": 6.087068446706118,
+        "exp_r": 0.1963570466679393,
+        "profit_factor": 1.2811967940550617
+      },
+      "same_pair_sensitivity": {
+        "BNB/USDT:USDT": {
+          "n": 31,
+          "total_r": 6.087068446706118,
+          "exp_r": 0.1963570466679393,
+          "profit_factor": 1.2811967940550617
+        },
+        "ADA/USDT:USDT": {
+          "n": 36,
+          "total_r": 7.629233888598259,
+          "exp_r": 0.21192316357217386,
+          "profit_factor": 1.303813755409043
+        },
+        "LTC/USDT:USDT": {
+          "n": 34,
+          "total_r": 9.798120688449583,
+          "exp_r": 0.28818002024851713,
+          "profit_factor": 1.4271111620453594
+        },
+        "ETH/USDT:USDT": {
+          "n": 36,
+          "total_r": 11.155780605727537,
+          "exp_r": 0.30988279460354273,
+          "profit_factor": 1.4634138248703759
+        },
+        "SOL/USDT:USDT": {
+          "n": 37,
+          "total_r": 13.723898618000119,
+          "exp_r": 0.37091617886486805,
+          "profit_factor": 1.5703096171892894
+        },
+        "XRP/USDT:USDT": {
+          "n": 35,
+          "total_r": 15.807440653151463,
+          "exp_r": 0.4516411615186132,
+          "profit_factor": 1.7200493101547445
+        },
+        "DOGE/USDT:USDT": {
+          "n": 35,
+          "total_r": 15.862452335420492,
+          "exp_r": 0.4532129238691569,
+          "profit_factor": 1.724116361157451
+        },
+        "BTC/USDT:USDT": {
+          "n": 36,
+          "total_r": 18.650653346354513,
+          "exp_r": 0.5180737040654031,
+          "profit_factor": 1.8617587187219664
+        }
+      },
+      "chronological_trade_count_halves": [
+        {
+          "n": 20,
+          "total_r": 10.280645644296703,
+          "exp_r": 0.5140322822148351,
+          "profit_factor": 1.8355729337021873
+        },
+        {
+          "n": 20,
+          "total_r": 3.821447010333024,
+          "exp_r": 0.1910723505166512,
+          "profit_factor": 1.275173700727963
+        }
+      ],
+      "by_pair": {
+        "BTC/USDT:USDT": {
+          "n": 4,
+          "total_r": -4.548560691724788,
+          "exp_r": -1.137140172931197,
+          "profit_factor": 0.0
+        },
+        "ETH/USDT:USDT": {
+          "n": 4,
+          "total_r": 2.946312048902189,
+          "exp_r": 0.7365780122255472,
+          "profit_factor": 2.3910393972090964
+        },
+        "SOL/USDT:USDT": {
+          "n": 3,
+          "total_r": 0.3781940366296084,
+          "exp_r": 0.12606467887653613,
+          "profit_factor": 1.1777926457249162
+        },
+        "XRP/USDT:USDT": {
+          "n": 5,
+          "total_r": -1.7053479985217368,
+          "exp_r": -0.34106959970434736,
+          "profit_factor": 0.597589545652344
+        },
+        "DOGE/USDT:USDT": {
+          "n": 5,
+          "total_r": -1.760359680790765,
+          "exp_r": -0.352071936158153,
+          "profit_factor": 0.5891966220406564
+        },
+        "ADA/USDT:USDT": {
+          "n": 4,
+          "total_r": 6.472858766031467,
+          "exp_r": 1.6182146915078668,
+          "profit_factor": 6.995837073268484
+        },
+        "BNB/USDT:USDT": {
+          "n": 9,
+          "total_r": 8.01502420792361,
+          "exp_r": 0.8905582453248455,
+          "profit_factor": 2.763830059412969
+        },
+        "LTC/USDT:USDT": {
+          "n": 6,
+          "total_r": 4.303971966180144,
+          "exp_r": 0.7173286610300239,
+          "profit_factor": 2.324029737498976
+        }
+      },
+      "scenarios": {
+        "production_live_defaults": {
+          "return_pct": 79.099,
+          "max_drawdown_pct": 14.321,
+          "closed": 28
+        },
+        "research_baseline_v1": {
+          "return_pct": 43.515,
+          "max_drawdown_pct": 15.427,
+          "closed": 35
+        },
+        "adaptive_conservative_v1": {
+          "return_pct": 10.271,
+          "max_drawdown_pct": 3.087,
+          "closed": 28
+        },
+        "no_drawdown_guard_production": {
+          "return_pct": 79.099,
+          "max_drawdown_pct": 14.321,
+          "closed": 28
+        },
+        "risk_1pct_max3": {
+          "return_pct": 21.219,
+          "max_drawdown_pct": 6.123,
+          "closed": 28
+        },
+        "research_baseline_no_dd_guard": {
+          "return_pct": 43.515,
+          "max_drawdown_pct": 15.427,
+          "closed": 35
+        }
+      }
+    },
+    "adaptive_root_gate_8x3000": {
+      "all": {
+        "n": 30,
+        "total_r": 25.263278049236142,
+        "exp_r": 0.8421092683078714,
+        "profit_factor": 2.678636607101221
+      },
+      "top_two": [
+        "BNB/USDT:USDT",
+        "LTC/USDT:USDT"
+      ],
+      "top_two_net_pct": 80.85437972103082,
+      "top_two_positive_pct": 71.70890168614922,
+      "without_top_two": {
+        "n": 19,
+        "total_r": 4.836811285326926,
+        "exp_r": 0.25456901501720663,
+        "profit_factor": 1.3770306091077869
+      },
+      "without_bnb": {
+        "n": 22,
+        "total_r": 12.405020156856306,
+        "exp_r": 0.5638645525843775,
+        "profit_factor": 1.9669743204417325
+      },
+      "same_pair_sensitivity": {
+        "BNB/USDT:USDT": {
+          "n": 22,
+          "total_r": 12.405020156856306,
+          "exp_r": 0.5638645525843775,
+          "profit_factor": 1.9669743204417325
+        },
+        "LTC/USDT:USDT": {
+          "n": 27,
+          "total_r": 17.695069177706763,
+          "exp_r": 0.6553729325076579,
+          "profit_factor": 2.1757615472147798
+        },
+        "ADA/USDT:USDT": {
+          "n": 27,
+          "total_r": 21.292969378502587,
+          "exp_r": 0.7886284955000958,
+          "profit_factor": 2.524723251400514
+        },
+        "ETH/USDT:USDT": {
+          "n": 25,
+          "total_r": 23.426523626149198,
+          "exp_r": 0.9370609450459679,
+          "profit_factor": 2.980678413898479
+        },
+        "DOGE/USDT:USDT": {
+          "n": 28,
+          "total_r": 23.797127433240323,
+          "exp_r": 0.8498974083300116,
+          "profit_factor": 2.7000022139105533
+        },
+        "SOL/USDT:USDT": {
+          "n": 27,
+          "total_r": 24.868998087512885,
+          "exp_r": 0.921074003241218,
+          "profit_factor": 2.9218853042564303
+        },
+        "XRP/USDT:USDT": {
+          "n": 27,
+          "total_r": 24.87197893725744,
+          "exp_r": 0.9211844050836088,
+          "profit_factor": 2.926293987215549
+        },
+        "BTC/USDT:USDT": {
+          "n": 27,
+          "total_r": 28.4852595474275,
+          "exp_r": 1.0550096128676851,
+          "profit_factor": 3.4083113010436534
+        }
+      },
+      "chronological_trade_count_halves": [
+        {
+          "n": 15,
+          "total_r": 19.702906337228022,
+          "exp_r": 1.3135270891485349,
+          "profit_factor": 4.64276239306954
+        },
+        {
+          "n": 15,
+          "total_r": 5.560371712008119,
+          "exp_r": 0.37069144746720795,
+          "profit_factor": 1.5767363842675721
+        }
+      ],
+      "by_pair": {
+        "BTC/USDT:USDT": {
+          "n": 3,
+          "total_r": -3.221981498191357,
+          "exp_r": -1.0739938327304523,
+          "profit_factor": 0.0
+        },
+        "ETH/USDT:USDT": {
+          "n": 5,
+          "total_r": 1.8367544230869464,
+          "exp_r": 0.3673508846173893,
+          "profit_factor": 1.5700039146697626
+        },
+        "SOL/USDT:USDT": {
+          "n": 3,
+          "total_r": 0.3942799617232564,
+          "exp_r": 0.13142665390775213,
+          "profit_factor": 1.1868641326349714
+        },
+        "XRP/USDT:USDT": {
+          "n": 3,
+          "total_r": 0.39129911197870526,
+          "exp_r": 0.1304330373262351,
+          "profit_factor": 1.18301682486267
+        },
+        "DOGE/USDT:USDT": {
+          "n": 2,
+          "total_r": 1.4661506159958184,
+          "exp_r": 0.7330753079979092,
+          "profit_factor": 2.3942264993773175
+        },
+        "ADA/USDT:USDT": {
+          "n": 3,
+          "total_r": 3.970308670733557,
+          "exp_r": 1.3234362235778523,
+          "profit_factor": 4.660141176919713
+        },
+        "BNB/USDT:USDT": {
+          "n": 8,
+          "total_r": 12.858257892379836,
+          "exp_r": 1.6072822365474795,
+          "profit_factor": 6.788924398093187
+        },
+        "LTC/USDT:USDT": {
+          "n": 3,
+          "total_r": 7.5682088715293805,
+          "exp_r": 2.5227362905097936,
+          "profit_factor": null
+        }
+      },
+      "scenarios": {
+        "production_live_defaults": {
+          "return_pct": 89.816,
+          "max_drawdown_pct": 11.245,
+          "closed": 22
+        },
+        "research_baseline_v1": {
+          "return_pct": 67.05,
+          "max_drawdown_pct": 11.126,
+          "closed": 28
+        },
+        "adaptive_conservative_v1": {
+          "return_pct": 12.048,
+          "max_drawdown_pct": 1.974,
+          "closed": 22
+        },
+        "no_drawdown_guard_production": {
+          "return_pct": 89.816,
+          "max_drawdown_pct": 11.245,
+          "closed": 22
+        },
+        "risk_1pct_max3": {
+          "return_pct": 25.18,
+          "max_drawdown_pct": 3.906,
+          "closed": 22
+        },
+        "research_baseline_no_dd_guard": {
+          "return_pct": 67.05,
+          "max_drawdown_pct": 11.126,
+          "closed": 28
+        }
+      }
+    }
+  },
+  "walkforward": [
+    {
+      "fold": 1,
+      "trades": 47,
+      "profiles": {
+        "adaptive_baseline_v1": [
+          -16.041,
+          16.733
+        ],
+        "adaptive_conservative_v1": [
+          -10.451,
+          10.761
+        ],
+        "production": [
+          -15.177,
+          16.605
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "trades": 25,
+      "profiles": {
+        "adaptive_baseline_v1": [
+          17.244,
+          9.553
+        ],
+        "adaptive_conservative_v1": [
+          2.532,
+          2.385
+        ],
+        "production": [
+          11.828,
+          12.054
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "trades": 23,
+      "profiles": {
+        "adaptive_baseline_v1": [
+          57.816,
+          12.326
+        ],
+        "adaptive_conservative_v1": [
+          10.84,
+          2.162
+        ],
+        "production": [
+          66.602,
+          12.514
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "trades": 41,
+      "profiles": {
+        "adaptive_baseline_v1": [
+          77.769,
+          15.673
+        ],
+        "adaptive_conservative_v1": [
+          12.078,
+          3.767
+        ],
+        "production": [
+          47.378,
+          15.129
+        ]
+      }
+    }
+  ],
+  "gold_oil": [
+    {
+      "venue": "gate",
+      "symbol": "XAU/USDT:USDT",
+      "n": 9,
+      "tot_r": 7.9133,
+      "pf": 2.5121,
+      "halves": [
+        {
+          "n": 4,
+          "win_pct": 50.0,
+          "exp_r": 1.12,
+          "tot_r": 4.48,
+          "pf": 3.1401
+        },
+        {
+          "n": 5,
+          "win_pct": 40.0,
+          "exp_r": 0.6867,
+          "tot_r": 3.4333,
+          "pf": 2.0934
+        }
+      ],
+      "doubled_cost": {
+        "n": 9,
+        "exp_r": 0.8326,
+        "tot_r": 7.4933,
+        "pf": 2.3707
+      }
+    },
+    {
+      "venue": "gate",
+      "symbol": "CL/USDT:USDT",
+      "n": 17,
+      "tot_r": 9.2714,
+      "pf": 1.8858,
+      "halves": [
+        {
+          "n": 8,
+          "win_pct": 25.0,
+          "exp_r": 0.0367,
+          "tot_r": 0.2933,
+          "pf": 1.0467
+        },
+        {
+          "n": 9,
+          "win_pct": 55.556,
+          "exp_r": 0.9976,
+          "tot_r": 8.9781,
+          "pf": 3.1445
+        }
+      ],
+      "doubled_cost": {
+        "n": 17,
+        "exp_r": 0.4987,
+        "tot_r": 8.4781,
+        "pf": 1.7734
+      }
+    },
+    {
+      "venue": "binance",
+      "symbol": "PAXG/USDT",
+      "n": 23,
+      "tot_r": 23.5933,
+      "pf": 2.8785,
+      "halves": [
+        {
+          "n": 11,
+          "win_pct": 54.545,
+          "exp_r": 1.317,
+          "tot_r": 14.4867,
+          "pf": 3.7682
+        },
+        {
+          "n": 12,
+          "win_pct": 41.667,
+          "exp_r": 0.7589,
+          "tot_r": 9.1067,
+          "pf": 2.2429
+        }
+      ],
+      "doubled_cost": {
+        "n": 23,
+        "exp_r": 0.9791,
+        "tot_r": 22.52,
+        "pf": 2.7165
+      }
+    },
+    {
+      "venue": "binance",
+      "symbol": "XAU/USDT:USDT",
+      "n": 15,
+      "tot_r": 5.9667,
+      "pf": 1.5701,
+      "halves": [
+        {
+          "n": 7,
+          "win_pct": 28.571,
+          "exp_r": 0.1914,
+          "tot_r": 1.34,
+          "pf": 1.2561
+        },
+        {
+          "n": 8,
+          "win_pct": 37.5,
+          "exp_r": 0.5783,
+          "tot_r": 4.6267,
+          "pf": 1.8841
+        }
+      ],
+      "doubled_cost": {
+        "n": 15,
+        "exp_r": 0.3511,
+        "tot_r": 5.2667,
+        "pf": 1.4817
+      }
+    },
+    {
+      "venue": "binance",
+      "symbol": "CL/USDT:USDT",
+      "n": 19,
+      "tot_r": 7.1862,
+      "pf": 1.5721,
+      "halves": [
+        {
+          "n": 9,
+          "win_pct": 22.222,
+          "exp_r": -0.0837,
+          "tot_r": -0.7533,
+          "pf": 0.8972
+        },
+        {
+          "n": 10,
+          "win_pct": 50.0,
+          "exp_r": 0.7939,
+          "tot_r": 7.9395,
+          "pf": 2.5171
+        }
+      ],
+      "doubled_cost": {
+        "n": 19,
+        "exp_r": 0.3316,
+        "tot_r": 6.2995,
+        "pf": 1.4794
+      }
+    }
+  ],
+  "cross_asset": {
+    "generated": "2026-12-04T19:52:45.851252+00:00",
+    "common_window": [
+      "2025-08-02 20:00:00+00:00",
+      "2026-11-21 14:00:00+00:00"
+    ],
+    "source_trades": {
+      "adaptive": 126,
+      "metals": 70
+    },
+    "mtm": false,
+    "note": "realized-only equity; drawdown is a lower bound, same for every arm",
+    "profiles": {
+      "production": {
+        "adaptive_only": {
+          "return_pct": -16.974,
+          "max_drawdown_pct": 16.974,
+          "closed": 6,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 2,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 118,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "return_per_dd": -1.0
+        },
+        "metals_only": {
+          "return_pct": 45.562,
+          "max_drawdown_pct": 20.11,
+          "closed": 35,
+          "rejected": {
+            "slot": 3,
+            "margin": 0,
+            "same_side": 23,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 9,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "return_per_dd": 2.266
+        },
+        "combined": {
+          "return_pct": -16.974,
+          "max_drawdown_pct": 16.974,
+          "closed": 6,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 2,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 188,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "return_per_dd": -1.0
+        }
+      },
+      "adaptive_conservative_v1": {
+        "adaptive_only": {
+          "return_pct": 10.806,
+          "max_drawdown_pct": 8.212,
+          "closed": 93,
+          "rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 33,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "return_per_dd": 1.316
+        },
+        "metals_only": {
+          "return_pct": 12.45,
+          "max_drawdown_pct": 4.113,
+          "closed": 39,
+          "rejected": {
+            "slot": 5,
+            "margin": 0,
+            "same_side": 26,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "return_per_dd": 3.027
+        },
+        "combined": {
+          "return_pct": 16.607,
+          "max_drawdown_pct": 5.84,
+          "closed": 105,
+          "rejected": {
+            "slot": 17,
+            "margin": 0,
+            "same_side": 74,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "return_per_dd": 2.844
+        }
+      }
+    },
+    "verdict": {
+      "production": "COMBINED_NOT_BETTER",
+      "adaptive_conservative_v1": "COMBINED_NOT_BETTER"
+    }
+  },
+  "holdout": {
+    "input": "docs/recovery/backtest_8x9000_all.json",
+    "holdout_hours": 2000,
+    "strategies": {
+      "supply_demand": {
+        "window": "2025-11-24 -> 2026-02-15",
+        "holdout": {
+          "n": 57,
+          "win": 47.368421052631575,
+          "exp": 0.17934125016573144,
+          "tot": 10.222451259446691,
+          "pf": 1.2996612981436089,
+          "maxdd": -6.4132936176556905,
+          "avg_bars": 10.666666666666666
+        },
+        "after": {
+          "n": 203,
+          "win": 29.064039408866993,
+          "exp": -0.2810326174624964,
+          "tot": -57.04962134488677,
+          "pf": 0.6546432533577409,
+          "maxdd": -55.941340970579745,
+          "avg_bars": 11.054187192118226
+        }
+      },
+      "supply_demand_v2": {
+        "window": "2025-11-24 -> 2026-02-15",
+        "holdout": {
+          "n": 36,
+          "win": 41.66666666666667,
+          "exp": -0.2446560397432065,
+          "tot": -8.807617430755434,
+          "pf": 0.629082522334772,
+          "maxdd": -12.28771578256686,
+          "avg_bars": 9.805555555555555
+        },
+        "after": {
+          "n": 76,
+          "win": 42.10526315789473,
+          "exp": -0.15086012263290507,
+          "tot": -11.465369320100786,
+          "pf": 0.7753938734743356,
+          "maxdd": -19.84828475806266,
+          "avg_bars": 13.578947368421053
+        }
+      },
+      "adaptive": {
+        "window": "2025-11-24 -> 2026-02-15",
+        "holdout": {
+          "n": 20,
+          "win": 45.0,
+          "exp": 0.5448393853828206,
+          "tot": 10.896787707656413,
+          "pf": 1.9037748001866692,
+          "maxdd": -7.7892059668099245,
+          "avg_bars": 14.05
+        },
+        "after": {
+          "n": 66,
+          "win": 51.515151515151516,
+          "exp": 0.7707404774305509,
+          "tot": 50.868871510416355,
+          "pf": 2.4621438634163755,
+          "maxdd": -7.559473161892054,
+          "avg_bars": 18.46969696969697
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+✔ unknown values render a dash, never zero (3.192124ms)
+✔ money and signed money (65.722162ms)
+✔ values that round to zero are neutral, never "-$0.00" (0.572921ms)
+✔ percent (1.205322ms)
+✔ price precision scales with price (7.791369ms)
+✔ durations (2.310602ms)
+✔ server timestamps without offset are UTC (29.121436ms)
+✔ escaping (0.380641ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 506.342352

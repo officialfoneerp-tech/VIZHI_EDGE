@@ -1,0 +1,46 @@
+Collecting ccxt==4.5.68 (from -r requirements.txt (line 1))
+  Using cached ccxt-4.5.68-py3-none-any.whl.metadata (155 kB)
+Collecting Flask==3.1.3 (from -r requirements.txt (line 2))
+  Using cached flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+Collecting Flask-WTF==1.3.0 (from -r requirements.txt (line 3))
+  Using cached flask_wtf-1.3.0-py3-none-any.whl.metadata (3.4 kB)
+Collecting pandas==2.2.2 (from -r requirements.txt (line 4))
+  Using cached pandas-2.2.2-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (19 kB)
+Collecting numpy==1.26.4 (from -r requirements.txt (line 5))
+  Using cached numpy-1.26.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (62 kB)
+Collecting python-dotenv==1.2.4 (from -r requirements.txt (line 6))
+  Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting PyYAML==6.0.1 (from -r requirements.txt (line 7))
+  Using cached PyYAML-6.0.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (2.1 kB)
+Collecting SQLAlchemy==2.0.30 (from -r requirements.txt (line 8))
+  Using cached SQLAlchemy-2.0.30-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (9.6 kB)
+Collecting PyMySQL==1.2.0 (from -r requirements.txt (line 9))
+  Using cached pymysql-1.2.0-py3-none-any.whl.metadata (4.3 kB)
+Collecting ta==0.11.0 (from -r requirements.txt (line 10))
+  Using cached ta-0.11.0-py3-none-any.whl
+Collecting requests==2.34.2 (from -r requirements.txt (line 11))
+  Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting gunicorn==22.0.0 (from -r requirements.txt (line 12))
+  Using cached gunicorn-22.0.0-py3-none-any.whl.metadata (4.4 kB)
+Collecting cryptography==51.0.1 (from -r requirements.txt (line 13))
+  Using cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl.metadata (4.5 kB)
+Collecting ruamel.yaml==0.19.1 (from -r requirements.txt (line 14))
+  Using cached ruamel_yaml-0.19.1-py3-none-any.whl.metadata (16 kB)
+Collecting setuptools==83.0.0 (from ccxt==4.5.68->-r requirements.txt (line 1))
+  Using cached setuptools-83.0.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting certifi==2026.6.17 (from ccxt==4.5.68->-r requirements.txt (line 1))
+  Using cached certifi-2026.6.17-py3-none-any.whl.metadata (2.5 kB)
+ERROR: Cannot install -r requirements.txt (line 1) and cryptography==51.0.1 because these package versions have conflicting dependencies.
+
+The conflict is caused by:
+    The user requested cryptography==51.0.1
+    ccxt 4.5.68 depends on cryptography==49.0.0
+
+Additionally, some packages in these conflicts have no matching distributions available for your environment:
+    cryptography
+
+To fix this you could try to:
+1. loosen the range of package versions you've specified
+2. remove package versions to allow pip to attempt to solve the dependency conflict
+
+ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts

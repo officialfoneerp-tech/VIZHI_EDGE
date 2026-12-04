@@ -1,0 +1,104 @@
+{
+  "write_probe_status_counts": {
+    "CLOSED": 250
+  },
+  "source_tables": {
+    "audit_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bot_state": {
+      "rows": 1,
+      "sha256": "722e925cd26691c6978b50b13853f06924e3382e2a0b9dcbd992ea2a009fa3d7"
+    },
+    "coupon_redemptions": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coupons": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "daily_stats": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "shadow_signals": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signal_events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "subscriptions": {
+      "rows": 250,
+      "sha256": "54aecc7336d08c3435768a03518da74c8a4d7e8f447246638e5836e16c015958"
+    },
+    "trades": {
+      "rows": 250,
+      "sha256": "c6f133d7101988a5357fd9c1e7749bdde9986a586b94566ded7e05b658a7e8d3"
+    },
+    "user_settings": {
+      "rows": 250,
+      "sha256": "b103ce90273dcadaefa510b159f91434cbee7181b79855fa97d304a6e45c8017"
+    },
+    "users": {
+      "rows": 250,
+      "sha256": "5755d502dd459177d90942e5ded38a56356225cf09062e0713b54f5042861ff0"
+    }
+  },
+  "restored_tables": {
+    "audit_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bot_state": {
+      "rows": 1,
+      "sha256": "722e925cd26691c6978b50b13853f06924e3382e2a0b9dcbd992ea2a009fa3d7"
+    },
+    "coupon_redemptions": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coupons": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "daily_stats": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "shadow_signals": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signal_events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "subscriptions": {
+      "rows": 250,
+      "sha256": "54aecc7336d08c3435768a03518da74c8a4d7e8f447246638e5836e16c015958"
+    },
+    "trades": {
+      "rows": 250,
+      "sha256": "c6f133d7101988a5357fd9c1e7749bdde9986a586b94566ded7e05b658a7e8d3"
+    },
+    "user_settings": {
+      "rows": 250,
+      "sha256": "b103ce90273dcadaefa510b159f91434cbee7181b79855fa97d304a6e45c8017"
+    },
+    "users": {
+      "rows": 250,
+      "sha256": "5755d502dd459177d90942e5ded38a56356225cf09062e0713b54f5042861ff0"
+    }
+  },
+  "identical": true,
+  "restore_runner": {
+    "target": "127.0.0.1:43367/vizhi_restore_test",
+    "before": null,
+    "after": 250
+  },
+  "dump_sha256": "d4d149eb449f87f1a057e5ad66857c04506c00e840643178747194c47dcf48a6"
+}

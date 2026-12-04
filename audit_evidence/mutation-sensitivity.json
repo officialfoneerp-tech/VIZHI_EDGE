@@ -1,0 +1,7 @@
+{
+  "unaltered_stop_first": "passed",
+  "target_before_stop": "detected",
+  "entry_booked_two_hours_earlier": "passed",
+  "earlier_entry_does_not_change_exit_metadata_test": "passed",
+  "funding_sign_reversed": "detected"
+}

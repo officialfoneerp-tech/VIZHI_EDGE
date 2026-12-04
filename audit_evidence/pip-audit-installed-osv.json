@@ -1,0 +1,907 @@
+{
+  "dependencies": [
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "vulns": []
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.1",
+      "vulns": [
+        {
+          "id": "PYSEC-2026-4394",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-24c4-3p7v-29cm",
+            "CVE-2026-128127"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4398",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128130",
+            "GHSA-28qf-cpwq-vmc2"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4389",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-2g87-pp6c-29x5",
+            "CVE-2026-123817"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4395",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128128",
+            "GHSA-3rp8-rxj8-mvjw"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4365",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-494j-54xm-rwp3",
+            "CVE-2026-111063"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4392",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-5pv8-vvhc-h7jv",
+            "CVE-2026-128125"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4400",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-5rmc-48h2-hvcm",
+            "CVE-2026-128132"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4366",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-5wr8-gcqf-gqf3",
+            "CVE-2026-111064"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4367",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111065",
+            "GHSA-6cjc-53gc-5rqm"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4368",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-9xw5-w5jj-pvcg",
+            "CVE-2026-111066"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-3545",
+          "fix_versions": [
+            "3.14.3"
+          ],
+          "aliases": [
+            "CVE-2026-69244",
+            "GHSA-cq5v-8q36-5273"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4369",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111748",
+            "GHSA-f9xw-jh8m-3mwq"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4370",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111749",
+            "GHSA-gx76-c99x-2c96"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4399",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128131",
+            "GHSA-h4cc-hm5h-fmm9"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4391",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-jm3w-gw2p-xjfj",
+            "CVE-2026-128124"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-3546",
+          "fix_versions": [
+            "3.14.2"
+          ],
+          "aliases": [
+            "CVE-2026-69243",
+            "GHSA-mfx4-hv73-q22v"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-3547",
+          "fix_versions": [
+            "3.14.2"
+          ],
+          "aliases": [
+            "GHSA-mq44-7p77-q5h7",
+            "CVE-2026-59881"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4371",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111750",
+            "GHSA-pqxq-w44r-73xw"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4397",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128129",
+            "GHSA-pw86-h8fm-j323"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4393",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128126",
+            "GHSA-xgw8-8ccx-rmqh"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-3545",
+          "fix_versions": [
+            "3.14.3"
+          ],
+          "aliases": [
+            "CVE-2026-69244",
+            "GHSA-cq5v-8q36-5273"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-3546",
+          "fix_versions": [
+            "3.14.2"
+          ],
+          "aliases": [
+            "CVE-2026-69243",
+            "GHSA-mfx4-hv73-q22v"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-3547",
+          "fix_versions": [
+            "3.14.2"
+          ],
+          "aliases": [
+            "GHSA-mq44-7p77-q5h7",
+            "CVE-2026-59881"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4365",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-494j-54xm-rwp3",
+            "CVE-2026-111063"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4366",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-5wr8-gcqf-gqf3",
+            "CVE-2026-111064"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4367",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111065",
+            "GHSA-6cjc-53gc-5rqm"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4368",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-9xw5-w5jj-pvcg",
+            "CVE-2026-111066"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4369",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111748",
+            "GHSA-f9xw-jh8m-3mwq"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4370",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111749",
+            "GHSA-gx76-c99x-2c96"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4371",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-111750",
+            "GHSA-pqxq-w44r-73xw"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4389",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-2g87-pp6c-29x5",
+            "CVE-2026-123817"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4391",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-jm3w-gw2p-xjfj",
+            "CVE-2026-128124"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4392",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-5pv8-vvhc-h7jv",
+            "CVE-2026-128125"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4393",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128126",
+            "GHSA-xgw8-8ccx-rmqh"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4394",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-24c4-3p7v-29cm",
+            "CVE-2026-128127"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4395",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128128",
+            "GHSA-3rp8-rxj8-mvjw"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4397",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128129",
+            "GHSA-pw86-h8fm-j323"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4398",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128130",
+            "GHSA-28qf-cpwq-vmc2"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4399",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "CVE-2026-128131",
+            "GHSA-h4cc-hm5h-fmm9"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4400",
+          "fix_versions": [
+            "3.14.4"
+          ],
+          "aliases": [
+            "GHSA-5rmc-48h2-hvcm",
+            "CVE-2026-128132"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aiohttp-fast-zlib",
+      "version": "0.3.0",
+      "vulns": []
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "vulns": []
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "vulns": []
+    },
+    {
+      "name": "bandit",
+      "version": "1.9.4",
+      "vulns": []
+    },
+    {
+      "name": "blinker",
+      "version": "1.9.0",
+      "vulns": []
+    },
+    {
+      "name": "boolean-py",
+      "version": "5.0",
+      "vulns": []
+    },
+    {
+      "name": "cachecontrol",
+      "version": "0.15.0",
+      "vulns": []
+    },
+    {
+      "name": "ccxt",
+      "version": "4.5.68",
+      "vulns": []
+    },
+    {
+      "name": "certifi",
+      "version": "2026.6.17",
+      "vulns": [
+        {
+          "id": "PYSEC-2026-4320",
+          "fix_versions": [
+            "2026.10.18"
+          ],
+          "aliases": [
+            "CVE-2026-144304",
+            "GHSA-6q48-6c7w-9gw2"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4320",
+          "fix_versions": [
+            "2026.10.18"
+          ],
+          "aliases": [
+            "CVE-2026-144304",
+            "GHSA-6q48-6c7w-9gw2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cffi",
+      "version": "2.0.0",
+      "vulns": []
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "vulns": []
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "vulns": []
+    },
+    {
+      "name": "coincurve",
+      "version": "21.0.0",
+      "vulns": []
+    },
+    {
+      "name": "coverage",
+      "version": "7.18.0",
+      "vulns": []
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "vulns": []
+    },
+    {
+      "name": "cyclonedx-python-lib",
+      "version": "11.14.0",
+      "vulns": []
+    },
+    {
+      "name": "defusedxml",
+      "version": "0.7.1",
+      "vulns": []
+    },
+    {
+      "name": "filelock",
+      "version": "4.3.2",
+      "vulns": []
+    },
+    {
+      "name": "flask",
+      "version": "3.1.3",
+      "vulns": []
+    },
+    {
+      "name": "flask-wtf",
+      "version": "1.3.0",
+      "vulns": []
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "vulns": []
+    },
+    {
+      "name": "greenlet",
+      "version": "3.5.6",
+      "vulns": []
+    },
+    {
+      "name": "gunicorn",
+      "version": "22.0.0",
+      "vulns": []
+    },
+    {
+      "name": "idna",
+      "version": "3.18",
+      "vulns": []
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "vulns": []
+    },
+    {
+      "name": "itsdangerous",
+      "version": "2.2.0",
+      "vulns": []
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "vulns": []
+    },
+    {
+      "name": "license-expression",
+      "version": "30.4.4",
+      "vulns": []
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "vulns": []
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "vulns": []
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "vulns": []
+    },
+    {
+      "name": "msgpack",
+      "version": "1.2.4",
+      "vulns": []
+    },
+    {
+      "name": "multidict",
+      "version": "6.7.1",
+      "vulns": [
+        {
+          "id": "PYSEC-2026-4244",
+          "fix_versions": [
+            "6.9.1"
+          ],
+          "aliases": [
+            "GHSA-54p9-h82j-f925",
+            "CVE-2026-104874"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4244",
+          "fix_versions": [
+            "6.9.1"
+          ],
+          "aliases": [
+            "GHSA-54p9-h82j-f925",
+            "CVE-2026-104874"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "1.26.4",
+      "vulns": []
+    },
+    {
+      "name": "orjson",
+      "version": "3.11.9",
+      "vulns": []
+    },
+    {
+      "name": "packageurl-python",
+      "version": "0.17.6",
+      "vulns": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "vulns": []
+    },
+    {
+      "name": "pandas",
+      "version": "2.2.2",
+      "vulns": []
+    },
+    {
+      "name": "pip",
+      "version": "26.3",
+      "vulns": []
+    },
+    {
+      "name": "pip-api",
+      "version": "0.0.35",
+      "vulns": []
+    },
+    {
+      "name": "pip-audit",
+      "version": "2.10.1",
+      "vulns": []
+    },
+    {
+      "name": "pip-requirements-parser",
+      "version": "32.0.1",
+      "vulns": []
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.14.9",
+      "vulns": []
+    },
+    {
+      "name": "playwright",
+      "version": "1.65.3",
+      "vulns": []
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "vulns": []
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.2",
+      "vulns": []
+    },
+    {
+      "name": "py-serializable",
+      "version": "2.2.0",
+      "vulns": []
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "vulns": []
+    },
+    {
+      "name": "pyflakes",
+      "version": "4.1.0",
+      "vulns": []
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "vulns": []
+    },
+    {
+      "name": "pymysql",
+      "version": "1.2.0",
+      "vulns": []
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.3",
+      "vulns": []
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "vulns": []
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "vulns": []
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "vulns": []
+    },
+    {
+      "name": "pytz",
+      "version": "2026.6",
+      "vulns": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.1",
+      "vulns": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "vulns": []
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "vulns": []
+    },
+    {
+      "name": "ruamel-yaml",
+      "version": "0.19.1",
+      "vulns": []
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.6",
+      "vulns": []
+    },
+    {
+      "name": "setuptools",
+      "version": "83.0.0",
+      "vulns": [
+        {
+          "id": "GHSA-xmj3-9gf7-h52w",
+          "fix_versions": [
+            "84.1.0"
+          ],
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "vulns": []
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.0.30",
+      "vulns": []
+    },
+    {
+      "name": "stevedore",
+      "version": "5.10.0",
+      "vulns": []
+    },
+    {
+      "name": "ta",
+      "version": "0.11.0",
+      "vulns": []
+    },
+    {
+      "name": "tomli",
+      "version": "2.5.0",
+      "vulns": []
+    },
+    {
+      "name": "tomli-w",
+      "version": "1.2.0",
+      "vulns": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "vulns": []
+    },
+    {
+      "name": "urllib3",
+      "version": "2.7.0",
+      "vulns": [
+        {
+          "id": "PYSEC-2026-4175",
+          "fix_versions": [
+            "2.8.0"
+          ],
+          "aliases": [
+            "CVE-2026-97687",
+            "GHSA-8988-9cw3-xx77"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4176",
+          "fix_versions": [
+            "2.8.0"
+          ],
+          "aliases": [
+            "GHSA-gh4c-6fx4-qh6g",
+            "CVE-2026-97688"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4177",
+          "fix_versions": [
+            "2.8.0"
+          ],
+          "aliases": [
+            "CVE-2026-97689",
+            "GHSA-vxq7-64xx-v4gw"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4175",
+          "fix_versions": [
+            "2.8.0"
+          ],
+          "aliases": [
+            "CVE-2026-97687",
+            "GHSA-8988-9cw3-xx77"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4176",
+          "fix_versions": [
+            "2.8.0"
+          ],
+          "aliases": [
+            "GHSA-gh4c-6fx4-qh6g",
+            "CVE-2026-97688"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4177",
+          "fix_versions": [
+            "2.8.0"
+          ],
+          "aliases": [
+            "CVE-2026-97689",
+            "GHSA-vxq7-64xx-v4gw"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "uvloop",
+      "version": "0.22.1",
+      "vulns": []
+    },
+    {
+      "name": "werkzeug",
+      "version": "3.1.9",
+      "vulns": []
+    },
+    {
+      "name": "wtforms",
+      "version": "3.3.2",
+      "vulns": []
+    },
+    {
+      "name": "yarl",
+      "version": "1.24.2",
+      "vulns": []
+    },
+    {
+      "name": "zlib-ng",
+      "version": "1.0.0",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}
