@@ -422,3 +422,6 @@ Date: 2026-12-04 · branch `recovery/production-v2` (resumed session)
   real MariaDB 10.11 staging URL (throwaway credential created for the run and
   dropped afterwards; the existing `vizhi_stage` grant was not modified).
 - No production change, no main merge, no deployment, no real-money order.
+- **Commit record:** `845d370` on `recovery/production-v2`, pushed and verified
+  (`origin/recovery/production-v2` == `845d370`). Append-only history, no force
+  push, no `main` merge, no deployment. 34 files, +18,226/−149.
