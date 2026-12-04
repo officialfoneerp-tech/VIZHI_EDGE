@@ -135,3 +135,13 @@ Severity: Critical · High · Medium · Low · Info
 | T126 | `--warmup` silently ignored in walk-forward | High | DONE | `warm = int(args.warmup)`; dead index bounds removed |
 | T127 | Paper path ignored `LIQ_TOO_CLOSE` (live enforced it) | Critical | DONE | shared `stop_vs_liquidation()` used by `run_live` + `run_paper`; 6 tests |
 | T128 | Empirical no-lookahead proof for real engines + carry | High | DONE | `test_engine_no_lookahead.py`: future-bar poisoning, 4 passed |
+| T129 | Paper liquidation parity (paper had no LIQ_TOO_CLOSE) | Critical | DONE | shared `stop_vs_liquidation()`; 6 tests; live regression green |
+| T130 | Empirical no-lookahead proof for real engines + carry | High | DONE | `test_engine_no_lookahead.py`, 4 passed |
+| T131 | H7 funding carry (168h) | High | DONE | 769 trades, −0.0729 R, PF 0.912 → REJECTED |
+| T132 | H8 progressive de-risking study | High | DONE | fixes fold 1, hurts folds 2–4 → NOT SUPPORTED |
+| T133 | H9 correlated-position guard + impact study | High | DONE | off by default; conservative book DD 11.24→8.59 % → not enabled |
+| T134 | Gold/Oil extended halves + doubled cost | High | DONE | 5/5 positive, doubled cost survives; PAPER_ONLY (n=9–23) |
+| T135 | Paper-runner restart + isolation verification | High | DONE | 3 books, leverage/rules/brakes live; restart persistence test |
+| T136 | Security re-scan + triage | Medium | DONE | 0 HIGH; 41 MEDIUM triaged in SECURITY_AUDIT.md |
+| T137 | Artifact hash verification | Medium | DONE | 26 artifacts, 0 mismatches |
+| T138 | Overnight report + GLM Flash handoff | High | DONE | OVERNIGHT_REPORT.md, MODEL_REVIEW_HANDOFF §7 |

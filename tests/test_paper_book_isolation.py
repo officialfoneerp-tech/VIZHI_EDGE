@@ -126,3 +126,44 @@ def test_legacy_null_strategy_rows_fall_back_to_mean_reversion(env, uid):
         env.db.Session.remove()
     assert env.db.paper_daily_loss(uid, 'mean_reversion') == -7.0
     assert env.db.paper_daily_loss(uid, 'book_a') == 0.0
+
+
+def test_records_and_equity_survive_a_restart(tmp_path):
+    """A restarted forward runner must see the same books, not a fresh one.
+
+    The runner opens its DB per process. If a restart reset equity or hid
+    closed rows, the forward record would silently begin again.
+    """
+    from datetime import datetime, timezone
+    from database.db_handler import DBHandler
+
+    url = f"sqlite:///{tmp_path / 'forward.db'}"
+    db = DBHandler(url)
+    uid = db.create_user('restart@test.local', 'password-a1', 'Restart')['user_id']
+
+    # An open position and a closed loss, on two different books.
+    db.log_trade({'user_id': uid, 'pair': 'BTC/USDT', 'side': 'LONG',
+                  'entry_price': 100.0, 'amount': 1.0, 'stop_loss': 99.0,
+                  'take_profit': 102.0, 'strategy': 'book_a', 'is_paper': True,
+                  'status': 'OPEN'})
+    now = datetime.now(timezone.utc)
+    from database.models import Trade
+    s = db.get_session()
+    s.add(Trade(user_id=uid, pair='ETH/USDT', side='SHORT', strategy='book_b',
+                entry_price=50.0, amount=1.0, stop_loss=51.0, take_profit=48.0,
+                status='CLOSED', pnl=-4.0, is_paper=True,
+                entry_time=now, exit_time=now))
+    s.commit()
+    db.Session.remove()
+
+    # "Restart": a brand new handler over the same file.
+    db2 = DBHandler(url)
+    try:
+        assert db2.paper_momentum_equity(uid, 100.0, strategy='book_b') == 96.0
+        assert db2.paper_momentum_equity(uid, 100.0, strategy='book_a') == 100.0
+        open_a = [t for t in db2.get_open_trades(user_id=uid, include_paper=True)
+                  if t.strategy == 'book_a']
+        assert len(open_a) == 1
+        assert db2.paper_daily_loss(uid, 'book_b') == -4.0
+    finally:
+        db2.engine.dispose()

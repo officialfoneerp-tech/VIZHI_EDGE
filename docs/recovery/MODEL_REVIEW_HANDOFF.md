@@ -132,3 +132,38 @@ Reviewer questions worth asking:
 2. Does any caller still construct `production` without a config?
 3. Does the walk-forward report fold 1 and the fold-level universe honestly?
 4. Is the H6 rejection reported as fee-dominance rather than "no edge"?
+
+## 7. Overnight pass — scope for the GLM Flash independent audit
+
+Baseline commit `76141eb` → `19713e3` (4 commits). Review these, and prefer
+"not proven" over "probably fine" if a claim is not demonstrated by a test.
+
+### 7.1 Code to audit (highest value first)
+| File | What must hold |
+|---|---|
+| `core/order_constraints.py::stop_vs_liquidation` | the isolated-margin formula `entry*(1/L - mmr)`, the 80 % buffer convention, "skipped at ≤1x or buffer 0", and **fail-closed** on unusable input. It is now used by `run_live` **and** `run_paper`; check the two callers pass the same leverage and margin-rate values. |
+| `core/paper_risk.py` | each book's brakes use **the profile's** limits (not `config.yaml`) and **that book's** curve; unknown/unreadable input fails closed; one book's loss cannot block another. |
+| `core/risk_profiles.py::production_profile` | no numeric fallback remains; `0` still means "brake off"; junk types are refused rather than coerced. |
+| `db_handler.paper_daily_loss` | scoped to `is_paper=1` **and** the strategy; legacy SQL `NULL` strategy maps to `mean_reversion`; real-money rows can never count. |
+| `core/supply_demand.py::run_paper` | `market_rules` floors (never rounds up) and refuses rather than bumps; the margin re-check after rounding; the new liquidation block cannot be bypassed by the resting-entry path. |
+| `tools/adaptive_walkforward.py` | calendar folds on the **common** window, reserved warm-up, BTC leader joined by **timestamp**, `folds_disjoint`, and that `--warmup` is actually honoured. |
+| `tools/portfolio_sim.py` | `derisk_schedule` and `correlation_limit` are **off by default** and provably do not change results when unset; the correlation series is keyed by candle availability. |
+
+### 7.2 Claims to attack
+- "Paper and live cannot disagree about the liquidation rule." (shared helper — verify the callers' inputs.)
+- "No engine can read a future bar." (`test_engine_no_lookahead.py` poisons future bars; try to find a leak it would miss, e.g. through the leader, htf, or regime series.)
+- "A walk-forward fold is measured under the same conditions as the others." (warm-up, boundaries, disjointness.)
+- "`production` is never substituted." (grep for any remaining numeric default in the risk path.)
+
+### 7.3 Verdicts that must NOT be softened
+- Funding carry: **REJECTED** in both designs. Do not re-open on a neighbour cell.
+- Progressive de-risking: **NOT SUPPORTED** (helped 1 of 4 folds).
+- Correlation guard: **not enabled** (helped only the 0.5 % book).
+- Adaptive and Gold/Oil: **PAPER_ONLY**, with no forward record / tiny sample respectively.
+
+### 7.4 Evidence
+`FINANCIAL_INTEGRITY_AUDIT.md`, `OVERNIGHT_REPORT.md`, `FUNDING_CARRY_RESEARCH.md`,
+`DRAWDOWN_CONTROL_RESEARCH.md`, `CORRELATION_CONTROL_RESEARCH.md`,
+`GOLD_OIL_EXTENDED_VALIDATION.md`, `research_artifact_hashes.txt` (26 artifacts,
+verified 0 mismatches), suite **1243 passed / 0 skipped / 31 subtests** on real
+MariaDB 10.11 staging.

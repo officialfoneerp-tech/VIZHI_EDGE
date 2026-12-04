@@ -509,3 +509,39 @@ Date: 2026-12-05 · found by inspecting the live path against the paper path
   4 tests, all pass, plus the htf "never includes the forming bar" check.
 - **Full suite: 1233 passed / 2 skipped (MariaDB staging, URL unset) /
   0 failed / 31 subtests.**
+
+## Overnight autonomous pass (2026-12-05)
+
+Single-owner pass over the reconciled tree. Four commits: `f2ee59b`,
+`864de7b`, `590f376`, `19713e3` (+ this report commit). All pushed.
+
+- **Defect (Critical):** the paper path never enforced `LIQ_TOO_CLOSE` while
+  live did, so at 10x a wide stop could open a paper trade live would refuse.
+  Fixed with one shared `stop_vs_liquidation()` used by both paths, plus 6
+  tests. This was the last paper-vs-live risk divergence I could find.
+- **Defect (High):** `adaptive_walkforward --warmup` was parsed and then
+  ignored (hard-coded 250). Fixed.
+- **Proof added:** `test_engine_no_lookahead.py` — both real engines and the
+  carry lab re-run with every bar after a cutoff poisoned; all trades closed
+  before it must be bit-identical (4 tests).
+- **Research (all pre-registered, all rejected where they failed):**
+  - H7 funding carry over a week: 769 trades, **−0.0729 R**, PF 0.912; carry
+    itself pays (−30 R) but the adverse price move is twice that; unseen
+    universe −0.0877 R. REJECT.
+  - H8 progressive de-risk: fixes fold 1 in every profile but costs 10–25 pp in
+    folds 2–4; mean return falls for 2 of 3 profiles. REJECT (not supported).
+  - H9 correlation guard (≥0.8): hurts 2 %/3 % books; the 0.5 %/3-slot book
+    improves (DD 11.24→8.59 %, fold 1 −10.93→−8.21 %). NOT enabled; queued as
+    the one control worth a forward A/B.
+  - Gold/Oil extended: all five instruments positive (PF 1.57–2.88), doubled
+    cost survives, 4/5 positive in both halves. PAPER_ONLY (n = 9–23).
+- **Paper forward restarted on the fixed code and verified live:** 3 isolated
+  books, 10x, venue rules 8/8, per-profile limits (3 %/2 %/0.5 %, slots 5/5/3),
+  brake state present, heartbeat ≤ 60 s, 0 errors, **0 entries** (not forced).
+- **Security re-scan:** bandit 0 HIGH; 41 MEDIUM triaged (research `/tmp`
+  constants, parameterised SQL with constant fragments, one false-positive
+  timeout).
+- **Integrity:** 26 research artifacts hashed and verified, 0 mismatches.
+- **Full suite:** **1243 passed / 0 skipped / 0 failed / 31 subtests** on real
+  MariaDB 10.11 staging (temporary credential created and dropped).
+- No production change, no merge to `main`, no deploy, no real-money order.

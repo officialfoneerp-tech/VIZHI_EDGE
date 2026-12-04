@@ -25,7 +25,18 @@ Read in this order:
    `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md`,
    `STRATEGY_LIFECYCLE.md`, `PORTFOLIO_SIMULATION_REPORT.md`,
    `STRESS_TEST_REPORT.md`, `REGIME_RESEARCH.md`, `HOLDOUT_REPORT.md`, `FINAL_AUDIT_3.md`, `FINAL_AUDIT_4.md`.
-10. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
+10. `FINANCIAL_INTEGRITY_AUDIT.md` — every research engine against look-ahead,
+    sizing, costs, funding, stops, exposure, margin, drawdown and venue
+    minimums, each row naming the test that proves it.
+11. `RISK_PROFILES.md` / `MIN_ORDER_AUDIT.md` — the versioned risk budgets and
+    what a small account can actually execute.
+12. `SD_REJECTION_RESEARCH.md` / `FUNDING_CARRY_RESEARCH.md` /
+    `DRAWDOWN_CONTROL_RESEARCH.md` / `CORRELATION_CONTROL_RESEARCH.md` /
+    `GOLD_OIL_EXTENDED_VALIDATION.md` — the V3.1/V3.2 hypotheses, including the
+    ones that failed and why.
+13. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
+14. `OVERNIGHT_REPORT.md` — the most recent overnight pass and its resume
+    checkpoint.
 
 Artifacts:
 - `backtest_crypto_8pairs.json`, `backtest_crypto_20pairs_funding.json`,
