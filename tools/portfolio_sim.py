@@ -283,7 +283,8 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
                              'side': side, 'entry': entry, 'exit_dt': str(t['dt']),
                              'r': float(t['r']), 'risk_dollars': risk_dollars,
                              'risk0': risk0, 'size': size, 'notional': fit,
-                             'margin': fit / leverage})
+                             'margin': fit / leverage,
+                             'bars': int(t.get('bars') or 0)})
 
     # Anything still open is closed at its recorded exit (should already be done).
     for p in list(open_pos):

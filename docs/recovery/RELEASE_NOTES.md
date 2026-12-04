@@ -75,13 +75,32 @@ Branch: `recovery/production-v2`
 - `docs/recovery/STRATEGY_MATRIX.md` — the required comparison table.
 - `docs/recovery/` — full audit, evidence, layer status, checklist and report.
 
+## Extended research integrity (post-V3 review)
+- Momentum risk uses ATR from the **signal close**, never the future entry
+  candle. Regression test added.
+- Overlapping M1/M2/M3/H4/H5 signals are filtered through shared equity, slots,
+  per-pair ownership, stop-risk, margin, exposure and drawdown guards.
+- Unavailable funding is never zero-cost validated evidence: `funding_valid`,
+  `validation_ok=False`, CLI exit 2.
+- `tools/extended_dataset.py` built independent Binance (20p × 12,005) and
+  Gate.io (20p × 9,005) datasets with 0 gaps/duplicates and a SHA-256 manifest.
+  Gate funding only covers 180 days, so the 9,000-bar Gate result is
+  inspection-only.
+- H4 range reversion and H5 volatility expansion were tested and **REJECTED**;
+  M1/M2/M3 remain rejected. `docs/recovery/EXTENDED_RESEARCH.md`.
+- Staging DB password removed from docs and rotated; `.agents/skills/` added.
+
 ## Evidence (short)
-- Full suite: **1136 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1138 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;
   S&D V2 59 trades, −0.159 R, PF 0.77, DD −14.4 R;
   Adaptive 68 trades, +1.046 R, PF 3.38, DD −5.3 R, both halves positive.
+- Corrected momentum (signal-time ATR + portfolio ownership): Binance 12k raw
+  M1 −0.089R / M2 −0.091R / M3 −0.030R / H4 −0.205R / H5 −0.169R; Gate 3k raw
+  M1 −0.030R / M2 −0.130R / M3 −0.156R / H4 +0.345R / H5 −0.374R. H4 flips
+  sign in portfolio view and by venue; nothing was adopted.
 - Adaptive holdout: **+0.545 R / PF 1.90 / n=20** in the untouched oldest
   2,000 h and +0.771 R after it; full 9,000 bars +0.718 R/PF 2.32/n=86.
   V1 holdout +0.179 R then −0.281 R; V2 holdout −0.245 R.
@@ -121,9 +140,8 @@ to it and re-run with `--no-pull`. Restore procedure: `docs/recovery/BACKUP_REST
   staging MariaDB passed.
 - No external pen test; CSP still allows inline scripts.
 - Single-process, 60 s engine cadence; no load test.
-- Paper forward now runs S&D V1 + Adaptive and has ~53 minutes / 53 cycles /
-  0 trades — not a long-term forward record. Adaptive is currently filtered
-  out by BTC ADX 32.9 < 35.
+- Paper forward now runs S&D V1 + Adaptive; latest checkpoint 259 cycles /
+  ~4 h 25 m, 0 entries, equity 100.0 — still not a long-term forward record.
 - Load test: 250 accounts × 20 pairs = 34 s wall, p95 6.9 s, 0 errors;
   practical limit is 250 accounts/process.
 - V1/V2 rejected for real money; Adaptive is paper-only until forward-proven.

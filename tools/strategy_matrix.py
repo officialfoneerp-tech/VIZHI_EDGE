@@ -196,6 +196,7 @@ def run(args):
     out = {'generated': datetime.now(timezone.utc).isoformat(),
            'bars': args.bars, 'fee_per_side': args.fee,
            'funding': not args.no_funding, 'pairs': pairs,
+           'funding_errors': [], 'validation_ok': True,
            'strategies': {}}
     data = {}
     for p in pairs:
@@ -222,6 +223,10 @@ def run(args):
             funding = [] if args.no_funding else load_funding(
                 p, int(pd.Timestamp(raw['ts'].iloc[0], unit='ms', tz='UTC').timestamp() * 1000),
                 int(pd.Timestamp(raw['ts'].iloc[-1], unit='ms', tz='UTC').timestamp() * 1000))
+            if not args.no_funding and not funding:
+                out['funding_errors'].append(f'{p}: funding unavailable or empty')
+                print(f'{p:20} funding unavailable — pair excluded from validated result')
+                continue
             t0 = time.time()
             try:
                 tr = replay_pair(model, name, raw, htf, leader, cfg, args.fee, pair=p)
@@ -247,10 +252,14 @@ def run(args):
         m = metrics(all_tr)
         print(f"  POOLED: {m}" if m else '  POOLED: no trades')
         out['strategies'][name] = {'pooled': m, 'trades': all_tr}
+    out['validation_ok'] = not out['funding_errors']
     if args.json:
         json.dump(out, open(args.json, 'w'), default=str, indent=2)
         print('written:', args.json)
-    return out
+    if not out['validation_ok']:
+        print('FUNDING DATA INCOMPLETE — results are NOT fully validated')
+        return 2
+    return 0
 
 
 def main():

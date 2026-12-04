@@ -88,3 +88,13 @@ Severity: Critical · High · Medium · Low · Info
 | T80 | V3 UI/staging/full verification | High | DONE | 26 pages/0 problems; MariaDB 2 passed; 1136 passed / 0 failed |
 | T81 | Strategy trial ledger + master plan + review handoff | High | DONE | `STRATEGY_MASTER_PLAN_V3.md`, `STRATEGY_TRIAL_LEDGER.md`, `MODEL_REVIEW_HANDOFF.md` |
 | T82 | Commit/push V3 verified milestone + package | High | DONE | branch only; no merge/deploy |
+
+| T83 | Momentum signal-time ATR sizing | Critical | DONE | `_trade(signal_row,...)`; regression test |
+| T84 | Realistic overlapping M1 ownership | Critical | DONE | raw signals filtered by `portfolio_sim`; shared capital/slots/margin/exposure |
+| T85 | Funding cannot silently be zero | Critical | DONE | `funding_valid`, `validation_ok=False`, CLI exit 2 |
+| T86 | Independent Binance + Gate datasets, 20 pairs, multiple cycles | High | DONE | 12,005 Binance / 9,005 Gate bars, 0 gaps/dups, SHA-256 manifest |
+| T87 | H4 range reversion + H5 volatility expansion bounded tests | High | DONE | both REJECTED; `EXTENDED_RESEARCH.md` |
+| T88 | Remove/rotate staging credentials | Critical | DONE | docs redacted; live MariaDB staging password rotated; tests pass |
+| T89 | Reusable project skills | High | DONE | `.agents/skills/vizhi-research`, `vizhi-release-verification`, `vizhi-paper-forward` |
+| T90 | Final full regression after extended research | High | DONE | 1138 passed / 0 failed / 0 skipped / 31 subtests |
+| T91 | Commit/push extended-research milestone | High | TODO | branch only; no merge/deploy |

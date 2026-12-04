@@ -14,10 +14,24 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1136 passed, 0 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1138 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
+
+## A2. Independent data + integrity
+- [x] Momentum entry size uses ATR known at the signal close; future entry
+      candle cannot size the trade.
+- [x] Overlapping signals pass shared equity, slots, per-pair ownership,
+      stop-risk, margin, exposure and drawdown guards.
+- [x] Missing funding cannot be zero-cost validated evidence; CLI exits 2.
+- [x] Independent Binance 20p × 12,005 and Gate 20p × 9,005 1h datasets,
+      0 gaps/duplicates, SHA-256 manifest. Gate funding is 180-day limited, so
+      the 9,000-bar Gate run is inspection-only.
+- [x] H4/H5 tested and rejected; nothing registered or routed.
+- [x] Hardcoded staging DB password removed and live staging credential
+      rotated.
+- [x] Reusable skills added under `.agents/skills/`.
 
 ## B. Strategy evidence
 - [x] Crypto replay, actual strategy code, 20 pairs × 3,000 × 1h, real costs:
@@ -42,6 +56,8 @@ keys, orders or positions.
 - [x] Funding settlements charged per trade; S&D V1/V2 repair sweep and the
       8-pair 5,000-bar extension are recorded in `STRATEGY_ENGINEERING.md`.
       No variant was robust enough to adopt.
+- [x] Corrected momentum and H4/H5 independent-venue evidence in
+      `EXTENDED_RESEARCH.md`; all rejected.
 - [ ] Positive post-fix forward paper record — **not yet** (short run, 0 trades).
 
 ## C. Risk & execution

@@ -106,7 +106,7 @@ def htf_frame(df1h, timeframe):
     return o.iloc[:-1].reset_index()
 
 
-def load_funding(pair, since_ms, until_ms, refresh=False):
+def load_funding(pair, since_ms, until_ms, refresh=False, venue='gateio'):
     """Funding events for a perp between two times, cached beside the candles.
 
     Gate.io publishes the settled rate every 8h. Returns a sorted list of
@@ -114,7 +114,8 @@ def load_funding(pair, since_ms, until_ms, refresh=False):
     real cost the earlier replay omitted; the caller subtracts it per trade.
     """
     os.makedirs(CACHE, exist_ok=True)
-    tag = f"funding_{pair.replace('/', '_').replace(':', '-')}.csv"
+    xs = str(venue or "gateio").lower()
+    tag = f"funding_{xs}_{pair.replace('/', '_').replace(':', '-')}.csv"
     path = os.path.join(CACHE, tag)
     if os.path.exists(path) and not refresh:
         try:
@@ -127,8 +128,9 @@ def load_funding(pair, since_ms, until_ms, refresh=False):
             pass
     rows = {}
     try:
-        Ex = getattr(ccxt, 'gateio', None) or ccxt.gate
-        ex = Ex({'enableRateLimit': True, 'timeout': 30000})
+        Ex = getattr(ccxt, xs, None) or getattr(ccxt, 'gateio', None) or ccxt.gate
+        ex = Ex({'enableRateLimit': True, 'timeout': 30000,
+                 'options': {'defaultType': 'future'}})
         ex.load_markets()
         since = int(since_ms)
         while since < until_ms:
@@ -382,6 +384,9 @@ def main():
                 pair, int(pd.Timestamp(d['timestamp'].iloc[0]).timestamp() * 1000),
                 int(pd.Timestamp(d['timestamp'].iloc[-1]).timestamp() * 1000),
                 refresh=args.refresh)
+            if not args.no_funding and not funding:
+                print(f'{pair:18} funding unavailable — pair excluded')
+                continue
             t0 = time.time()
             trades, still_open = simulate_pair(sd, d, htf, config, args.fee,
                                                funding=funding)

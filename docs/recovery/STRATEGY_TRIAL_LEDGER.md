@@ -12,9 +12,11 @@ enough. No trial was tuned against the final holdout.
 | ADP-0 | Adaptive baseline | 20p 3k, 8p 5k/9k | +1.046R, +0.983R, +0.718R; holdout +0.545R; forward 0 trades | PAPER_TEST |
 | ADP-MF | Adaptive market filter A/B | same | +0.845R/PF 2.69 vs all modes +0.555R/PF 1.93 | KEEP 35 |
 | TREND | EMA-pullback trend continuation | 20p 3k + 8p 5k | −0.056R; 5k −0.191R | REJECT |
-| M1 | Time-series momentum, 168h lookback, 24h hold | 8p 5k, funding included | −0.0459R, PF 0.950, both halves split | REJECT |
-| M2 | Cross-sectional long top/bottom 2, 24h rebalance | 8p 5k | −0.0849R, PF 0.909 | REJECT |
-| M3 | M2 ranking + own 7-day momentum confirmation | 8p 5k | +0.0790R, PF 1.095; doubled cost −0.0455R; second half +0.0596R | REJECT (PF and doubled-cost fail) |
+| M1 | Time-series momentum, 168h lookback, 24h hold | Gate 3k + Binance 12k, funding, signal-time ATR | Raw −0.030R Gate / −0.089R Binance; portfolio mixed by venue | REJECT |
+| M2 | Cross-sectional long top/bottom 2, 24h rebalance | Gate 3k + Binance 12k | Raw −0.130R Gate / −0.091R Binance; portfolio negative on Binance | REJECT |
+| M3 | M2 ranking + own 7-day momentum confirmation | Gate 3k + Binance 12k | Raw −0.156R Gate / −0.030R Binance; portfolio −0.259R on Binance | REJECT |
+| H4 | Range-regime mean reversion, >2 ATR from EMA20 | Gate 3k + Binance 12k | Gate raw +0.345R / portfolio −5.158R; Binance raw −0.205R / portfolio +0.270R | REJECT (sign unstable) |
+| H5 | Volatility contraction then 24-bar breakout | Gate 3k + Binance 12k | Gate −0.374R raw / −0.222R portfolio; Binance −0.169R / −0.504R | REJECT |
 | GOLD-XAU | Donchian-20 4h breakout, TP 6 | XAU perp | +10.1R, PF 2.07, 19 trades | PAPER_ONLY |
 | OIL-CL | Same family, separate settings | CL perp | +5.0R, PF 1.40, 21 trades | PAPER_ONLY |
 | GOLD-PAXG | Gold proxy/perp validation | PAXG | +36.3R, PF 1.87 | PAPER_ONLY |

@@ -109,9 +109,18 @@ invented**. The replay is the substitute evidence and is marked as such.
 - **S&D Unified candidate:** 8p × 5,000: 45 trades, +0.048 R/PF 1.078,
   first half −0.035 R, second +0.128 R, doubled cost **−0.087 R/PF 0.877** —
   **REJECTED**, not registered or routed.
-- **VIZHI Momentum M1/M2/M3:** M1 −0.046 R/PF 0.95; M2 −0.085 R/PF 0.91;
-  M3 +0.079 R/PF 1.095 but **doubled cost −0.046 R/PF 0.95**. All rejected;
-  no momentum strategy is registered or paper-promoted.
+- **VIZHI Momentum M1/M2/M3 (corrected):** the earlier run used ATR from the
+  future entry candle and ignored shared-capital ownership, so those numbers
+  are invalid. After signal-time ATR sizing and portfolio filtering, all three
+  are negative on Binance 12,000 bars and unstable/negative on Gate 3,000 bars.
+  **All rejected.** See `EXTENDED_RESEARCH.md`.
+- **H4 range reversion / H5 volatility expansion:** H4 flips sign by venue and
+  by raw-versus-portfolio view; H5 is negative on both venues. Both
+  **rejected**; nothing registered, routed or paper-promoted.
+- **Independent data:** 20 Binance pairs × 12,005 1h bars and 20 Gate pairs ×
+  9,005 1h bars, 0 gaps, 0 duplicates, SHA-256 manifest. Gate funding only
+  covers 180 days, so the 9,000-bar Gate run is inspection-only; the 3,000-bar
+  Gate and 12,000-bar Binance runs are validated.
 - Full table: `docs/recovery/STRATEGY_MATRIX.md`; experiments:
   `STRATEGY_ENGINEERING.md`; trial ledger: `STRATEGY_TRIAL_LEDGER.md`.
 
@@ -152,7 +161,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 7. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1136** |
+| PASS | **1138** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
@@ -212,22 +221,48 @@ Blocked (not executed, not counted as passed):
 | 12 | Monitoring & logging | PASS |
 | 13 | Backup, DR & rollback | PASS/PARTIAL (tools + real MariaDB round trip tested; VPS and key escrow owner action) |
 
-## 10. Remaining owner actions
-1. **Switch Supply & Demand V1 and V2 to paper-only** — the 20-pair replay
+## 10. Extended research integrity (2026-12-04)
+
+- Momentum risk is now sized from ATR at the **signal close**; the future entry
+  candle can no longer set position size. Regression test added.
+- Raw momentum signals are filtered through shared equity, max open positions,
+  per-pair ownership, stop-risk, margin, exposure and drawdown guards; raw and
+  portfolio results are reported separately.
+- Missing funding is no longer free: unavailable/empty funding sets
+  `funding_valid=False`, `validation_ok=False` and the CLI exits 2.
+- Two independent datasets were built (`tools/extended_dataset.py`): Binance
+  20 pairs × 12,005 1h bars (2025-07-22 → 2026-12-04) and Gate.io 20 pairs ×
+  9,005 1h bars (2025-11-24 → 2026-12-04), 0 gaps and 0 duplicates. Gate's
+  public funding endpoint only covers 180 days, so its 9,000-bar result is
+  inspection-only; the 3,000-bar Gate and 12,000-bar Binance runs have complete
+  funding.
+- Corrected conclusions: M1/M2/M3 all rejected; H4 rejected (sign unstable);
+  H5 rejected (negative both venues). No new rule was adopted.
+- The hardcoded staging DB password was removed from documentation and the
+  staging MariaDB credential was rotated; the staging tests pass with the new
+  unrecorded password.
+- Reusable project skills were added under `.agents/skills/`.
+- Full suite after these changes: **1138 passed / 0 skipped / 0 failed /
+  31 subtests**.
+
+## 11. Remaining owner actions
+1. **Use the reusable project skills** in `.agents/skills/` for research,
+   release verification and paper-forward runs.
+2. **Switch Supply & Demand V1 and V2 to paper-only** — the 20-pair replay
    rejects both. Keep Adaptive paper-only too until its forward record has
    enough elapsed time and trades; do not treat this replay as live proof.
-2. Supply **sanitized production trade exports** so the exact loss window can
+3. Supply **sanitized production trade exports** so the exact loss window can
    be reconstructed and the software-vs-market split measured.
-3. Provide **testnet keys + a staging MariaDB** to clear the 8 BLOCKED client
+4. Provide **testnet keys + a staging MariaDB** to clear the 8 BLOCKED client
    checks and the real restore drill.
-4. Have a human open `docs/recovery/screenshots/desktop-mybot.png` and
+5. Have a human open `docs/recovery/screenshots/desktop-mybot.png` and
    `desktop-dashboard.png` for a final visual pass.
-5. Back up `.env` and the encryption key offline; set
+6. Back up `.env` and the encryption key offline; set
    `SESSION_COOKIE_SECURE=1` behind HTTPS.
-6. Approve (or reject) the merge/deploy — this recovery did **not** push,
+7. Approve (or reject) the merge/deploy — this recovery did **not** push,
    merge or deploy.
 
-## 11. Release readiness verdict
+## 12. Release readiness verdict
 **Software release candidate: PASS with documented PARTIAL/BLOCKED layers.**
 The application builds, the suite is green, account isolation and risk
 controls are tested, the emulator and public real-client checks pass, and

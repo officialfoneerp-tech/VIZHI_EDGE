@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1136 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1138 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -225,7 +225,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Regression:** `tests/test_portfolio_sim.py` (8),
   `tests/test_runtime_status.py` (13), `tests/test_strategy_lifecycle.py` (11),
   `tests/test_strategy_suspension.py` (4), plus the live-entry suite (87).
-- **Full suite:** **1136 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1138 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No main merge, no production deploy, no real-money order.
 
@@ -258,7 +258,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   staging tests **2 passed**.
 - **Forward paper:** **259 cycles / 15,878 s (~4 h 25 m)**, 0 entries, equity
   100.0. Still not a forward record.
-- **Full suite:** **1136 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1138 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No production change, no main merge, no real-money order.
 
@@ -283,8 +283,41 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   and future risk state returns `BLOCKED_RISK`. Tested.
 - **Portfolio integrity:** MTM marks use open time + bar; incomplete pair data
   returns `validation_ok=False` and the CLI exits 2. Data hashes recorded in
-  `DATASET_MANIFEST.md`; full suite **1136 passed / 0 skipped / 0 failed /
+  `DATASET_MANIFEST.md`; full suite **1138 passed / 0 skipped / 0 failed /
   31 subtests**.
 - UI audit re-run (26 pages, 0 layout problems), MariaDB staging 2 passed,
   paper forward continuing (latest checkpoint 259 cycles / ~4h25m, 0 entries).
+- No production change, no main merge, no deployment, no real-money order.
+
+
+## Milestone: independent datasets + momentum integrity fixes
+
+Date: 2026-12-04 · branch `recovery/production-v2`
+
+- **Position sizing fixed:** momentum risk now uses ATR from the signal close,
+  not the future entry candle. Regression test added.
+- **Portfolio ownership fixed:** M1/M2/M3/H4/H5 signals are filtered through
+  shared equity, max open positions, per-pair ownership, stop-risk, margin,
+  exposure and drawdown guards before results are called a portfolio.
+- **Funding fails closed:** empty/unavailable funding sets
+  `funding_valid=False`, `validation_ok=False` and the CLI exits 2; unavailable
+  funding is never silently charged as zero.
+- **Extended independent data:** `tools/extended_dataset.py` built 20 Binance
+  pairs × 12,005 1h bars and 20 Gate.io pairs × 9,005 1h bars with 0 gaps and
+  0 duplicates, recorded in a SHA-256 manifest. Gate funding is only available
+  for 180 days, so the 9,000-bar Gate run is inspection-only; the 3,000-bar
+  Gate and 12,000-bar Binance runs are validated.
+- **New bounded hypotheses:** H4 range mean reversion and H5 volatility
+  expansion. H4 flips sign by venue/raw-portfolio; H5 is negative on both.
+  Both **REJECTED**; M1/M2/M3 remain rejected. Nothing registered, routed or
+  paper-promoted.
+- **Credential cleanup:** removed the hardcoded staging DB password from the
+  review handoff and rotated the live staging MariaDB credential; staging tests
+  still pass with the new unrecorded password.
+- **Reusable project skills:** `.agents/skills/vizhi-research`,
+  `vizhi-release-verification`, `vizhi-paper-forward`.
+- `EXTENDED_RESEARCH.md` records the exact run, independent windows, costs and
+  limitations.
+- **Full suite:** **1138 passed / 0 skipped / 0 failed / 31 subtests** with
+  `STAGING_DATABASE_URL`.
 - No production change, no main merge, no deployment, no real-money order.
