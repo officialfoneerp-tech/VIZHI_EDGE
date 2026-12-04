@@ -42,6 +42,8 @@ risk:
   risk_per_trade_percent: 2.0
   max_open_trades: 3
   daily_loss_limit_percent: 10.0
+  max_drawdown_percent: 15.0
+  max_total_stop_risk_pct: 10.0
   max_margin_usage_percent: 20
   stop_loss_atr_multiplier: 1.5
   take_profit_atr_multiplier: 3.0

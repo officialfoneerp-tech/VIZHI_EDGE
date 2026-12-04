@@ -86,3 +86,52 @@ def test_root_cause_tool_passes_config_to_production_scenario(monkeypatch):
     captured.clear()
     arc._scenario([], {}, 'adaptive_conservative_v1', cfg)
     assert captured['risk_pct'] == 0.5 and captured['max_open'] == 3
+
+
+def test_production_profile_fails_closed_without_config():
+    """No config means no production budget - never a substituted default."""
+    from core.risk_profiles import RiskConfigError
+
+    for bad in (None, {}, {'risk': None}, {'risk': {}}, 'config.yaml'):
+        with pytest.raises(RiskConfigError):
+            production_profile(bad)
+    # The old silent fallback would have returned 2 % here.
+    with pytest.raises(RiskConfigError):
+        portfolio_kwargs('production')
+
+
+def test_production_profile_rejects_missing_required_key():
+    from core.risk_profiles import RiskConfigError
+
+    cfg = _cfg()
+    del cfg['risk']['max_open_trades']
+    with pytest.raises(RiskConfigError, match='max_open_trades'):
+        production_profile(cfg)
+    cfg = _cfg()
+    cfg['risk']['risk_per_trade_percent'] = None
+    with pytest.raises(RiskConfigError):
+        production_profile(cfg)
+
+
+def test_production_profile_rejects_invalid_numbers():
+    from core.risk_profiles import RiskConfigError
+
+    for bad in ('3', float('nan'), float('inf'), True, -1, 0):
+        cfg = _cfg()
+        cfg['risk']['risk_per_trade_percent'] = bad
+        with pytest.raises((RiskConfigError, ValueError)):
+            production_profile(cfg)
+    cfg = _cfg()
+    cfg['risk']['max_drawdown_percent'] = 'lots'
+    with pytest.raises(RiskConfigError):
+        production_profile(cfg)
+
+
+def test_zero_guard_limit_is_off_not_invalid():
+    """The live engine treats 0 as 'brake off'; the profile must agree."""
+    cfg = _cfg()
+    cfg['risk']['max_drawdown_percent'] = 0
+    cfg['risk']['daily_loss_limit_percent'] = 0
+    p = production_profile(cfg)
+    assert p['max_drawdown_percent'] == 0.0
+    assert p['daily_loss_limit_percent'] == 0.0

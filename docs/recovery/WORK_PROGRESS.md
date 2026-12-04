@@ -425,3 +425,60 @@ Date: 2026-12-04 · branch `recovery/production-v2` (resumed session)
 - **Commit record:** `845d370` on `recovery/production-v2`, pushed and verified
   (`origin/recovery/production-v2` == `845d370`). Append-only history, no force
   push, no `main` merge, no deployment. 34 files, +18,226/−149.
+
+## V3.1 parity + audit pass (2026-12-04, this session)
+
+- [x] Per-book brakes (`core/paper_risk.py`) using profile limits, not config;
+      independent curves verified (`test_paper_risk.py`,
+      `test_paper_book_isolation.py`).
+- [x] Paper entries use the live leverage figure and venue step/min
+      amount/min cost/contract size; unknown rules refuse the entry
+      (`test_paper_parity.py`, `test_paper_execution_rules.py`).
+- [x] `production_profile()` fails closed on a missing/invalid required budget;
+      no 2 %/10 %/15 % substitution remains.
+- [x] Real isolated paper cycle (3 pairs, 1 cycle): 3 books, own equity
+      (100.00), own pending count and risk state, 10x, venue rules 3/3.
+- [x] Walk-forward: calendar-aligned folds, reserved 250-bar warm-up,
+      timestamp-joined leader, `folds_disjoint` flag. Audit tool:
+      `walkforward_alignment_audit.json` -> ok=true, shared timestamp vector,
+      unseen universe disjoint, four ~2,938-bar folds.
+- [x] Fold 1 re-run after the fix: -16.04 % baseline / -10.93 % conservative /
+      -15.18 % production. The failure is real (drawdown cluster + brake), not
+      a warm-up artifact; recorded in `ADAPTIVE_FOLD1_ANALYSIS.md`.
+- [x] New hypothesis H6 (funding carry) pre-registered, run and REJECTED:
+      Binance net -0.032 %/trade (PF 0.963), Gate -0.085 % (PF 0.901);
+      gross carry positive, taker fees dominate.
+- [x] Reports synced: `RISK_AUDIT.md`, `FORWARD_TEST_REPORT.md`,
+      `STRATEGY_TRIAL_LEDGER.md`, `MODEL_REVIEW_HANDOFF.md`,
+      `STRATEGY_HYPOTHESES_V3.md`.
+
+Blocked / not claimed:
+- A multi-day post-fix paper-forward record (the live process predates the fix).
+- H7 (liquidation data), H8 (needs a venue-stable base), H9 (needs
+  time-synchronised venues).
+
+## Overnight reconciliation (2026-12-04, single-owner pass)
+
+The previous two sessions both carried uncommitted V3.1 work. Both sets were
+merged in the tree (no file was reverted), then audited against the source
+rather than against the earlier reports.
+
+- **Verified present in the merged tree** (by inspection, not by report):
+  fail-closed `production_profile` (no `2.0`/`15.0` substitution remains),
+  `core/paper_risk.py` per-book brakes wired into `tools/paper_forward.py`,
+  `db.paper_daily_loss`, `run_paper(market_rules=...)` with
+  `apply_order_rules`, and `margin_leverage_for` shared by `main.py` and the
+  paper tool.
+- **Defects found and fixed during reconciliation:**
+  1. `tools/adaptive_walkforward.py` accepted `--warmup` and then ignored it
+     (`warm = 250` was hard-coded). Any warm-up comparison silently ran 250.
+  2. The same file kept a dead index-based `bounds` computation from the
+     earlier layout, superseded by `common_fold_bounds`. Removed, so there is
+     one fold definition.
+- **Everything else in the merged version is kept**, including the calendar
+  time fold alignment and the timestamp-joined BTC leader, which are stronger
+  than either session's original code.
+- **Full suite:** **1226 passed / 0 skipped / 0 failed / 31 subtests** with a
+  real MariaDB 10.11 staging URL (throwaway credential created and dropped;
+  the existing staging grant untouched).
+- No production change, no merge, no deployment, no real-money order.

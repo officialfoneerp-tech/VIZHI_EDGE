@@ -366,7 +366,8 @@ class UserRuntime:
             return False
         return self.health_status != 'SAFE'
 
-    def daily_loss_limit_reached(self, db):
+    def daily_loss_limit_reached(self, db, current_equity=None,
+                                 strategy=None, paper=None):
         """True when NEW live entries must be held for today's realized loss.
 
         The rule is the one the dashboard shows as "Daily loss vs limit":
@@ -381,9 +382,19 @@ class UserRuntime:
           balance unusable) -> True: entries are held, fail closed
         Only a hold on entries: the caller clears can_enter and nothing else,
         so positions and resting entries are managed as usual. Never raises -
-        it runs inside the per-user cycle. Paper runtimes are untouched.
+        it runs inside the per-user cycle.
+
+        Paper: a paper runtime is untouched (returns False) unless the caller
+        passes ``current_equity`` (and normally ``strategy``), which is how the
+        isolated paper books enforce their own profile limit on their own curve.
         """
-        if self.paper or self.credentialless:
+        # Real money: unchanged. A paper book only takes part when its caller
+        # asks explicitly (``current_equity`` given), so every existing paper
+        # runtime keeps its old "untouched" behaviour.
+        is_paper = self.paper if paper is None else bool(paper)
+        if is_paper and current_equity is None:
+            return False
+        if self.credentialless:
             return False
         try:
             raw = self.config['risk'].get('daily_loss_limit_percent')
@@ -394,12 +405,18 @@ class UserRuntime:
                 raise ValueError(f'unusable daily_loss_limit_percent {raw!r}')
             if limit_pct == 0:
                 return False
-            pnl = float(db.get_daily_loss(user_id=self.user_id))
+            if is_paper:
+                # One book, one curve: a losing day in another book must not
+                # stop this one's entries.
+                pnl = float(db.paper_daily_loss(self.user_id, strategy))
+                wallet = float(current_equity)
+            else:
+                pnl = float(db.get_daily_loss(user_id=self.user_id))
+                wallet = float(self.wallet_balance)
             if not math.isfinite(pnl):
                 raise ValueError(f'unusable daily loss {pnl!r}')
             if pnl >= 0:
                 return False
-            wallet = float(self.wallet_balance)
             if not math.isfinite(wallet) or wallet <= 0:
                 raise ValueError(f'wallet balance unknown ({wallet!r})')
             loss = -pnl

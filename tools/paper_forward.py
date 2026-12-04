@@ -29,7 +29,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
-from core.exchange_handler import ExchangeHandler          # noqa: E402
+from core.exchange_handler import (ExchangeHandler,        # noqa: E402
+                                   margin_leverage_for)
+from core.order_constraints import market_rules_from_ccxt  # noqa: E402
+from core.paper_risk import PaperRiskBook                  # noqa: E402
 from core.indicators import Indicators                     # noqa: E402
 from core import supply_demand as sd_mod                   # noqa: E402
 from core.supply_demand import SupplyDemand                # noqa: E402
@@ -39,6 +42,7 @@ from database.db_handler import DBHandler                  # noqa: E402
 from strategy_replay import DEFAULT_PAIRS, htf_frame       # noqa: E402
 
 STATE = '/tmp/ve-forward'
+DEFAULT_STATE = STATE
 
 
 def log(msg):
@@ -46,6 +50,28 @@ def log(msg):
     print(line, flush=True)
     with open(os.path.join(STATE, 'forward.log'), 'a') as f:
         f.write(line + '\n')
+
+
+def execution_rules(ex, pairs):
+    """Per-pair venue constraints (step, min amount/cost, contract size).
+
+    Read from public market metadata only. `None` for a pair means "rules
+    unknown", and the entry is refused rather than paper-filled at a size the
+    venue would reject.
+    """
+    rules = {}
+    for pair in pairs:
+        try:
+            symbol = ex.get_exchange_symbol(pair)
+        except Exception:
+            symbol = pair
+        r = None
+        for candidate in (symbol, pair):
+            r = market_rules_from_ccxt(ex.exchange, candidate)
+            if r:
+                break
+        rules[pair] = r
+    return rules
 
 
 def market_for(ex, pairs):
@@ -80,7 +106,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pairs', type=int, default=8)
     ap.add_argument('--seconds', type=int, default=60, help='cycle wait')
+    ap.add_argument('--max-cycles', type=int, default=0,
+                    help='stop after N cycles (0 = run forever)')
+    ap.add_argument('--state', default=DEFAULT_STATE,
+                    help='state directory (DB, status, log)')
     args = ap.parse_args()
+    global STATE
+    STATE = args.state
     os.makedirs(STATE, exist_ok=True)
     global CONFIG
     CONFIG = yaml.safe_load(open(os.path.join(ROOT, 'config.yaml')))
@@ -91,6 +123,11 @@ def main():
     cfg['market_type'] = 'futures'
     cfg['dry_run'] = True
     ex = ExchangeHandler(cfg, allow_env_fallback=False)
+    # Venue constraints do not change within a run: resolve them once.
+    EXECUTION_RULES = execution_rules(ex, pairs)
+    unknown = [p for p, r in EXECUTION_RULES.items() if not r]
+    if unknown:
+        log(f'no venue rules for {unknown} - those pairs will not be opened')
     risk_cfg = CONFIG.get('risk') or {}
     paper_cfg = CONFIG.get('paper') or {}
     common = dict(
@@ -108,8 +145,14 @@ def main():
         ('adaptive_conservative_v1', AdaptiveStrategy(CONFIG),
          'adaptive_conservative_v1', 'adaptive_conservative_v1'),
     ]
-    models = {name: (model, get_profile(profile, CONFIG), scope)
-              for name, model, profile, scope in profiles}
+    models = {}
+    books = {}
+    for name, model, profile_name, scope in profiles:
+        profile = get_profile(profile_name, CONFIG)
+        models[name] = (model, profile, scope)
+        # One brake pair per book, on that book's OWN limits and curve.
+        books[name] = PaperRiskBook(profile, scope, 1,
+                                    getattr(model, 'paper_start_equity', 100.0))
     log(f'start paper forward: {len(pairs)} pairs, 1h, profiles='
         f'{[(n, p["risk_percent"], p["max_open"]) for n, (_m, p, _s) in models.items()]}')
     start = time.time()
@@ -118,6 +161,9 @@ def main():
         cycles += 1
         t0 = time.time()
         market = market_for(ex, pairs)
+        # Leverage is the same figure the live margin check uses.
+        margin_leverage = margin_leverage_for(ex)
+        rules = EXECUTION_RULES
         cycle = {}
         for name, (model, profile, scope) in models.items():
             try:
@@ -129,17 +175,26 @@ def main():
                     fill_through_atr=common['fill_through_atr'])
                 equity = db.paper_momentum_equity(
                     1, model.paper_start_equity, strategy=scope)
-                opened = sd_mod.run_paper(
-                    model, 1, db, market, equity, notifier=None,
-                    timeframe_s=3600, closed=closed,
-                    max_open=int(profile['max_open']),
-                    max_total_stop_risk_pct=float(profile['max_total_stop_risk_pct']),
-                    max_same_side_positions=profile['same_side'],
-                    strategy_name=scope,
-                    risk_percent=float(profile['risk_percent']),
-                    **common) if equity > 0 else {'opened': []}
+                blocked, why = (books[name].entry_blocked(db, equity)
+                                if equity > 0 else (True, ['account_busted']))
+                if blocked:
+                    log(f'{name}: entries held - {", ".join(why)}')
+                    opened = {'opened': []}
+                else:
+                    opened = sd_mod.run_paper(
+                        model, 1, db, market, equity, notifier=None,
+                        timeframe_s=3600, closed=closed,
+                        max_open=int(profile['max_open']),
+                        max_total_stop_risk_pct=float(profile['max_total_stop_risk_pct']),
+                        max_same_side_positions=profile['same_side'],
+                        strategy_name=scope,
+                        risk_percent=float(profile['risk_percent']),
+                        margin_leverage=margin_leverage,
+                        market_rules=rules,
+                        **common)
                 cycle[name] = {'opened': opened.get('opened', []),
-                               'closed': closed, 'error': None}
+                               'closed': closed, 'error': None,
+                               'entry_blocked': blocked, 'blocked_reasons': why}
             except Exception as e:
                 cycle[name] = {'opened': [], 'closed': [],
                                'error': f'{type(e).__name__}: {str(e)[:160]}'}
@@ -148,16 +203,28 @@ def main():
         profile_status = {}
         all_open = db.get_open_trades(user_id=1, include_paper=True)
         for name, (model, profile, scope) in models.items():
+            try:
+                pending = len([t for t in db.get_pending_trades(
+                    user_id=1, strategy=scope) if getattr(t, 'is_paper', False)])
+            except Exception:
+                pending = None
             profile_status[name] = {
                 'risk_profile': name if name != 'supply_demand' else 'production',
                 'risk_percent': profile['risk_percent'],
                 'max_open': profile['max_open'],
                 'max_total_stop_risk_pct': profile['max_total_stop_risk_pct'],
+                'max_drawdown_percent': profile['max_drawdown_percent'],
+                'daily_loss_limit_percent': profile['daily_loss_limit_percent'],
+                'leverage': margin_leverage,
+                'venue_rules': sum(1 for r in rules.values() if r),
+                'start_equity': getattr(model, 'paper_start_equity', None),
                 'equity': round(db.paper_momentum_equity(
                     1, model.paper_start_equity, strategy=scope), 2),
                 'open': sum(1 for t in all_open
                             if getattr(t, 'strategy', None) == scope
                             and getattr(t, 'is_paper', False)),
+                'pending': pending,
+                'risk_state': dict(books[name].state),
                 **cycle[name],
             }
         sd_status = profile_status['supply_demand']
@@ -177,8 +244,13 @@ def main():
                   indent=2, default=str)
         log(f"cycle {cycles}: open={status['open']} " + ' '.join(
             f"{n}({v['risk_percent']}%/{v['max_open']}) eq={v['equity']} "
-            f"opened={v['opened']} closed={len(v['closed'])}"
+            f"pend={v['pending']} opened={len(v['opened'])} "
+            f"closed={len(v['closed'])}"
+            + (f" HELD:{','.join(v['blocked_reasons'])}" if v.get('entry_blocked') else '')
             for n, v in profile_status.items()))
+        if args.max_cycles and cycles >= args.max_cycles:
+            log(f'stopping after {cycles} cycles (--max-cycles)')
+            return 0
         time.sleep(max(5, args.seconds))
 
 if __name__ == '__main__':

@@ -36,3 +36,28 @@ Date: 2026-12-04 · `tools/paper_forward.py` · no private client, no orders
 **Forward infrastructure: PASS** (starts, persists, cycles, records state).
 **Forward performance evidence: NONE YET.** Keep Adaptive paper-only. Do not
 promote from this run.
+
+## V3.1 parity verification (2026-12-04)
+
+The long-running paper book was started before the parity fixes, so its history
+is **pre-fix evidence**. The post-fix behaviour was verified two ways:
+
+1. **Real isolated cycle** (`--pairs 3 --max-cycles 1 --state /tmp/ve-forward-parity`):
+
+   | Book | Risk | Equity | Pending | Leverage | Venue rules | Brakes |
+   |---|---:|---:|---:|---:|---:|---|
+   | supply_demand (production) | 3.0 % | 100.00 | 0 | 10x | 3/3 pairs | none fired |
+   | adaptive_baseline_v1 | 2.0 % | 100.00 | 0 | 10x | 3/3 pairs | none fired |
+   | adaptive_conservative_v1 | 0.5 % | 100.00 | 0 | 10x | 3/3 pairs | none fired |
+
+   Zero entries in one cycle is an honest result (no setup), not evidence for
+   or against the strategies.
+
+2. **Tests**: `test_paper_risk.py`, `test_paper_book_isolation.py`,
+   `test_paper_parity.py`, `test_paper_execution_rules.py` cover independent
+   daily-loss/drawdown limits, per-book equity/pending/position isolation,
+   leverage and venue step/minimum enforcement, and fail-closed behaviour.
+
+Not claimed: a long post-fix forward run. The existing Telegram/report series
+still refers to the pre-fix process; a new multi-day run is the next step once
+the owner restarts the paper forward.

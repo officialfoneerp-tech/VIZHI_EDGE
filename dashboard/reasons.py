@@ -43,6 +43,12 @@ REASONS = {
     'STOPPED_ON_ENTRY': 'Skipped: price had already passed the stop.',
     'LIQ_TOO_CLOSE': ('Skipped: at this leverage the stop would sit too close to the '
                       'liquidation price.'),
+    'NO_MARKET_RULES': ('Skipped: this pair\'s exchange rules could not be read, so no '
+                        'size can be proven to be one the venue would accept.'),
+    'ORDER_RULES': ('Skipped: the size would break the exchange\'s minimum amount or '
+                    'minimum order value.'),
+    'PAPER_MARGIN_CAP_AFTER_RULES': ('Skipped: once rounded to the exchange step, the '
+                                     'trade no longer fits the margin limit.'),
     'PAPER_MARGIN_CAP': ('Skipped: the paper account\'s margin limit is reached — open '
                          'positions and resting orders already use it.'),
     'LEVERAGE_SETUP_FAILED': 'Not placed: Binance did not accept the leverage setting for this pair.',

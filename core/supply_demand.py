@@ -45,6 +45,8 @@ import math
 import pandas as pd
 from datetime import datetime, timezone
 
+from core.order_constraints import apply_order_rules
+
 logger = logging.getLogger(__name__)
 
 TAKER_FEE = 0.0005
@@ -2623,7 +2625,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
               timeframe_s=3600, closed=None, min_notional=5.0, max_margin_usage_percent=10.0, strategy_name='supply_demand',
               risk_percent=None, margin_leverage=None, honest_fills=True, fill_through_atr=0.05,
               max_margin_per_trade_pct=None, max_total_stop_risk_pct=None,
-              max_same_side_positions=None):
+              max_same_side_positions=None, market_rules=None):
     """Open new supply/demand paper positions.
 
     Exits are NOT run here. `manage_paper` is called by the engine before its
@@ -2946,6 +2948,47 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             except Exception:
                 pass
             continue
+
+        # Exchange execution rules (2026-12-04): the paper book must not open a
+        # size the venue would refuse. The amount is floored to the venue step
+        # and then checked against its minimum amount/cost, with contract size
+        # applied (one Gate BTC contract is 0.0001 BTC). A size that a floor
+        # pushes under a minimum is dropped, never bumped back up - bumping is
+        # how a small book silently over-risks. `market_rules` is optional so
+        # the exchange-free callers and legacy tests are unchanged.
+        if market_rules is not None:
+            rules = market_rules.get(pair) if isinstance(market_rules, dict) else None
+            if rules is None:
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason='NO_MARKET_RULES')
+                except Exception:
+                    pass
+                continue
+            amount, rules_ok, rules_why = apply_order_rules(
+                amount, sig['entry_price'], rules)
+            if not rules_ok:
+                try:
+                    if sig_evt:
+                        db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                               rejection_reason='ORDER_RULES (' +
+                                               '; '.join(rules_why)[:120] + ')')
+                except Exception:
+                    pass
+                continue
+            notional = amount * sig['entry_price']
+            if margin_leverage:
+                margin = notional / margin_leverage * (1 + 2 * TAKER_FEE)
+                if (not math.isfinite(margin)
+                        or margin > (max_margin - used_margin) * (1 + 1e-9)):
+                    try:
+                        if sig_evt:
+                            db.update_signal_event(sig_evt['id'], 'REJECTED',
+                                                   rejection_reason='PAPER_MARGIN_CAP_AFTER_RULES')
+                    except Exception:
+                        pass
+                    continue
 
         if sig.get('_paper_rest'):
             # U1: the level was not traded through on this bar, so the order

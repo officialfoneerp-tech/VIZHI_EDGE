@@ -85,15 +85,12 @@ _HELD_OUTSIDE_SCAN = {}
 
 
 def paper_margin_leverage(exchange):
-    """The leverage a paper position's margin is worked out at: the figure the
-    live path uses for its own margin check (run_live), read the same way.
-    Unknown or unusable -> 1, the strictest."""
-    import math
-    try:
-        leverage = max(float(exchange._calculate_dynamic_leverage(None)), 1.0)
-    except Exception:
-        return 1.0
-    return leverage if math.isfinite(leverage) else 1.0
+    """The leverage a paper position's margin is worked out at.
+
+    Delegates to the shared implementation so the live engine and the
+    paper-forward tool can never size margin at different leverage."""
+    from core.exchange_handler import margin_leverage_for
+    return margin_leverage_for(exchange)
 
 
 def _fill_bar_ran_stop(t, df, timeframe_s):

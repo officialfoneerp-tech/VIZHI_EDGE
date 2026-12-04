@@ -1,0 +1,361 @@
+{
+  "generated": "2026-12-04T17:16:59.636366+00:00",
+  "hypothesis": "H6 funding carry, one 8h interval, fee-net",
+  "pre_registered": {
+    "direction": "-sign(funding at t)",
+    "entry": "first open after t",
+    "exit": "open 8h later",
+    "fee_per_side": 0.0007,
+    "funding_floor": 0.0001
+  },
+  "results": {
+    "binance": {
+      "exchange": "binance",
+      "bars": 12000,
+      "funding_floor": 0.0001,
+      "fee_per_side": 0.0007,
+      "pairs": [
+        "AVAX/USDT:USDT",
+        "LINK/USDT:USDT",
+        "DOT/USDT:USDT",
+        "BCH/USDT:USDT",
+        "TRX/USDT:USDT",
+        "NEAR/USDT:USDT",
+        "APT/USDT:USDT",
+        "ARB/USDT:USDT",
+        "OP/USDT:USDT",
+        "SUI/USDT:USDT",
+        "INJ/USDT:USDT",
+        "ATOM/USDT:USDT"
+      ],
+      "errors": {},
+      "per_pair": {
+        "AVAX/USDT:USDT": {
+          "n": 601,
+          "mean_net_pct": -0.0742,
+          "mean_gross_pct": 0.0658,
+          "win_rate": 0.4759,
+          "profit_factor": 0.918,
+          "total_net_pct": -44.577
+        },
+        "LINK/USDT:USDT": {
+          "n": 513,
+          "mean_net_pct": -0.052,
+          "mean_gross_pct": 0.088,
+          "win_rate": 0.4737,
+          "profit_factor": 0.934,
+          "total_net_pct": -26.662
+        },
+        "DOT/USDT:USDT": {
+          "n": 762,
+          "mean_net_pct": 0.0302,
+          "mean_gross_pct": 0.1702,
+          "win_rate": 0.4948,
+          "profit_factor": 1.034,
+          "total_net_pct": 23.05
+        },
+        "BCH/USDT:USDT": {
+          "n": 581,
+          "mean_net_pct": -0.2041,
+          "mean_gross_pct": -0.0641,
+          "win_rate": 0.4406,
+          "profit_factor": 0.762,
+          "total_net_pct": -118.56
+        },
+        "TRX/USDT:USDT": {
+          "n": 713,
+          "mean_net_pct": -0.1067,
+          "mean_gross_pct": 0.0333,
+          "win_rate": 0.4362,
+          "profit_factor": 0.697,
+          "total_net_pct": -76.051
+        },
+        "NEAR/USDT:USDT": {
+          "n": 699,
+          "mean_net_pct": 0.0792,
+          "mean_gross_pct": 0.2192,
+          "win_rate": 0.4964,
+          "profit_factor": 1.082,
+          "total_net_pct": 55.374
+        },
+        "APT/USDT:USDT": {
+          "n": 753,
+          "mean_net_pct": -0.2846,
+          "mean_gross_pct": -0.1446,
+          "win_rate": 0.4675,
+          "profit_factor": 0.738,
+          "total_net_pct": -214.3
+        },
+        "ARB/USDT:USDT": {
+          "n": 578,
+          "mean_net_pct": 0.134,
+          "mean_gross_pct": 0.274,
+          "win_rate": 0.5017,
+          "profit_factor": 1.15,
+          "total_net_pct": 77.461
+        },
+        "OP/USDT:USDT": {
+          "n": 736,
+          "mean_net_pct": -0.017,
+          "mean_gross_pct": 0.123,
+          "win_rate": 0.5109,
+          "profit_factor": 0.983,
+          "total_net_pct": -12.504
+        },
+        "SUI/USDT:USDT": {
+          "n": 358,
+          "mean_net_pct": 0.1902,
+          "mean_gross_pct": 0.3302,
+          "win_rate": 0.5223,
+          "profit_factor": 1.226,
+          "total_net_pct": 68.077
+        },
+        "INJ/USDT:USDT": {
+          "n": 670,
+          "mean_net_pct": 0.023,
+          "mean_gross_pct": 0.163,
+          "win_rate": 0.4806,
+          "profit_factor": 1.022,
+          "total_net_pct": 15.39
+        },
+        "ATOM/USDT:USDT": {
+          "n": 714,
+          "mean_net_pct": 0.0101,
+          "mean_gross_pct": 0.1501,
+          "win_rate": 0.4888,
+          "profit_factor": 1.013,
+          "total_net_pct": 7.202
+        }
+      },
+      "all": {
+        "n": 7678,
+        "mean_net_pct": -0.0321,
+        "mean_gross_pct": 0.1079,
+        "win_rate": 0.4814,
+        "profit_factor": 0.963,
+        "total_net_pct": -246.101
+      },
+      "by_quarter": {
+        "2025Q3": {
+          "n": 1425,
+          "mean_net_pct": -0.021,
+          "mean_gross_pct": 0.119,
+          "win_rate": 0.4695,
+          "profit_factor": 0.974,
+          "total_net_pct": -29.876
+        },
+        "2025Q4": {
+          "n": 1606,
+          "mean_net_pct": 0.1284,
+          "mean_gross_pct": 0.2684,
+          "win_rate": 0.4969,
+          "profit_factor": 1.137,
+          "total_net_pct": 206.266
+        },
+        "2026Q1": {
+          "n": 1282,
+          "mean_net_pct": -0.2254,
+          "mean_gross_pct": -0.0854,
+          "win_rate": 0.4477,
+          "profit_factor": 0.745,
+          "total_net_pct": -288.967
+        },
+        "2026Q2": {
+          "n": 1091,
+          "mean_net_pct": -0.0267,
+          "mean_gross_pct": 0.1133,
+          "win_rate": 0.4757,
+          "profit_factor": 0.968,
+          "total_net_pct": -29.085
+        },
+        "2026Q3": {
+          "n": 1468,
+          "mean_net_pct": -0.1996,
+          "mean_gross_pct": -0.0596,
+          "win_rate": 0.4857,
+          "profit_factor": 0.785,
+          "total_net_pct": -292.965
+        },
+        "2026Q4": {
+          "n": 806,
+          "mean_net_pct": 0.2339,
+          "mean_gross_pct": 0.3739,
+          "win_rate": 0.5248,
+          "profit_factor": 1.304,
+          "total_net_pct": 188.528
+        }
+      },
+      "trades": 7678
+    },
+    "gate": {
+      "exchange": "gate",
+      "bars": 12000,
+      "funding_floor": 0.0001,
+      "fee_per_side": 0.0007,
+      "pairs": [
+        "AVAX/USDT:USDT",
+        "LINK/USDT:USDT",
+        "DOT/USDT:USDT",
+        "BCH/USDT:USDT",
+        "TRX/USDT:USDT",
+        "NEAR/USDT:USDT",
+        "APT/USDT:USDT",
+        "ARB/USDT:USDT",
+        "OP/USDT:USDT",
+        "SUI/USDT:USDT",
+        "INJ/USDT:USDT",
+        "ATOM/USDT:USDT"
+      ],
+      "errors": {},
+      "per_pair": {
+        "AVAX/USDT:USDT": {
+          "n": 395,
+          "mean_net_pct": -0.06,
+          "mean_gross_pct": 0.08,
+          "win_rate": 0.4861,
+          "profit_factor": 0.927,
+          "total_net_pct": -23.698
+        },
+        "LINK/USDT:USDT": {
+          "n": 318,
+          "mean_net_pct": -0.0845,
+          "mean_gross_pct": 0.0555,
+          "win_rate": 0.4906,
+          "profit_factor": 0.882,
+          "total_net_pct": -26.883
+        },
+        "DOT/USDT:USDT": {
+          "n": 551,
+          "mean_net_pct": -0.0655,
+          "mean_gross_pct": 0.0745,
+          "win_rate": 0.4955,
+          "profit_factor": 0.929,
+          "total_net_pct": -36.077
+        },
+        "BCH/USDT:USDT": {
+          "n": 372,
+          "mean_net_pct": -0.3341,
+          "mean_gross_pct": -0.1941,
+          "win_rate": 0.457,
+          "profit_factor": 0.643,
+          "total_net_pct": -124.296
+        },
+        "TRX/USDT:USDT": {
+          "n": 532,
+          "mean_net_pct": -0.1173,
+          "mean_gross_pct": 0.0227,
+          "win_rate": 0.4211,
+          "profit_factor": 0.624,
+          "total_net_pct": -62.407
+        },
+        "NEAR/USDT:USDT": {
+          "n": 496,
+          "mean_net_pct": 0.0619,
+          "mean_gross_pct": 0.2019,
+          "win_rate": 0.5081,
+          "profit_factor": 1.065,
+          "total_net_pct": 30.718
+        },
+        "APT/USDT:USDT": {
+          "n": 494,
+          "mean_net_pct": -0.3634,
+          "mean_gross_pct": -0.2234,
+          "win_rate": 0.4514,
+          "profit_factor": 0.671,
+          "total_net_pct": -179.537
+        },
+        "ARB/USDT:USDT": {
+          "n": 420,
+          "mean_net_pct": 0.026,
+          "mean_gross_pct": 0.166,
+          "win_rate": 0.4905,
+          "profit_factor": 1.029,
+          "total_net_pct": 10.909
+        },
+        "OP/USDT:USDT": {
+          "n": 526,
+          "mean_net_pct": -0.0298,
+          "mean_gross_pct": 0.1102,
+          "win_rate": 0.5171,
+          "profit_factor": 0.969,
+          "total_net_pct": -15.678
+        },
+        "SUI/USDT:USDT": {
+          "n": 214,
+          "mean_net_pct": 0.0869,
+          "mean_gross_pct": 0.2269,
+          "win_rate": 0.5234,
+          "profit_factor": 1.102,
+          "total_net_pct": 18.602
+        },
+        "INJ/USDT:USDT": {
+          "n": 446,
+          "mean_net_pct": -0.0377,
+          "mean_gross_pct": 0.1023,
+          "win_rate": 0.4686,
+          "profit_factor": 0.966,
+          "total_net_pct": -16.808
+        },
+        "ATOM/USDT:USDT": {
+          "n": 483,
+          "mean_net_pct": -0.0468,
+          "mean_gross_pct": 0.0932,
+          "win_rate": 0.4762,
+          "profit_factor": 0.937,
+          "total_net_pct": -22.624
+        }
+      },
+      "all": {
+        "n": 5247,
+        "mean_net_pct": -0.0853,
+        "mean_gross_pct": 0.0547,
+        "win_rate": 0.4801,
+        "profit_factor": 0.901,
+        "total_net_pct": -447.778
+      },
+      "by_quarter": {
+        "2025Q4": {
+          "n": 600,
+          "mean_net_pct": -0.0177,
+          "mean_gross_pct": 0.1223,
+          "win_rate": 0.4767,
+          "profit_factor": 0.978,
+          "total_net_pct": -10.632
+        },
+        "2026Q1": {
+          "n": 1282,
+          "mean_net_pct": -0.2237,
+          "mean_gross_pct": -0.0837,
+          "win_rate": 0.4509,
+          "profit_factor": 0.746,
+          "total_net_pct": -286.762
+        },
+        "2026Q2": {
+          "n": 1091,
+          "mean_net_pct": -0.0328,
+          "mean_gross_pct": 0.1072,
+          "win_rate": 0.4766,
+          "profit_factor": 0.961,
+          "total_net_pct": -35.739
+        },
+        "2026Q3": {
+          "n": 1468,
+          "mean_net_pct": -0.2026,
+          "mean_gross_pct": -0.0626,
+          "win_rate": 0.4857,
+          "profit_factor": 0.782,
+          "total_net_pct": -297.369
+        },
+        "2026Q4": {
+          "n": 806,
+          "mean_net_pct": 0.2267,
+          "mean_gross_pct": 0.3667,
+          "win_rate": 0.5236,
+          "profit_factor": 1.293,
+          "total_net_pct": 182.725
+        }
+      },
+      "trades": 5247
+    }
+  }
+}

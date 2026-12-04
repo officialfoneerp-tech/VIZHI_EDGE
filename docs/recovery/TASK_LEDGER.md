@@ -131,3 +131,5 @@ Severity: Critical · High · Medium · Low · Info
 | T122 | Persistent paper-forward verification after profile split | High | DONE | process alive, 70 cycles / 4,267 s, 3 isolated books, 0 errors, 0 trades, equity 100.0 |
 | T123 | Full regression after V3.1 work | Critical | DONE | 1166 passed / 0 skipped / 0 failed / 31 subtests (real MariaDB staging) |
 | T124 | Sync recovery reports + GLM review handoff | High | DONE | WORK_PROGRESS, TRIAL_LEDGER, VALIDATION_MATRIX, ROOT_CAUSE, RISK_PROFILES, MIN_ORDER, SD_REJECTION, HOLDOUT §6, hashes |
+| T125 | Reconcile both sessions' uncommitted V3.1 work | Critical | DONE | invariants verified by inspection; full suite 1226 passed / 0 skipped |
+| T126 | `--warmup` silently ignored in walk-forward | High | DONE | `warm = int(args.warmup)`; dead index bounds removed |

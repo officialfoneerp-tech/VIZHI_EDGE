@@ -108,3 +108,27 @@ with a profile it did not actually use — that class of bug is the one to hunt.
 `sd_rejection_*.json`, `min_order_audit.json`, `gold_oil_independent.json`;
 SHA-256 in `research_artifact_hashes.txt`. Full suite **1166 passed /
 0 skipped / 0 failed / 31 subtests** on real MariaDB 10.11 staging.
+
+## V3.1 handoff addendum (2026-12-04)
+
+Reviewed state (commit on `recovery/production-v2`):
+
+- **Risk parity**: per-book brakes (`core/paper_risk.py`), profile-driven limits,
+  no silent production defaults (`core/risk_profiles.production_profile` raises).
+- **Execution parity**: paper uses the live leverage figure and per-pair venue
+  rules (step/min amount/min cost/contract size); unknown rules refuse the entry.
+- **Walk-forward**: calendar-aligned folds on the common window, reserved
+  warm-up, timestamp-joined BTC leader, `folds_disjoint` in the JSON. Audit:
+  `WALKFORWARD_ALIGNMENT_AUDIT.md`; fold-1 explanation:
+  `ADAPTIVE_FOLD1_ANALYSIS.md`.
+- **New research**: H6 funding carry ran and was REJECTED (fee-dominated in net
+  terms); H7-H9 are recorded as blocked/unrun in `STRATEGY_HYPOTHESES_V3.md`.
+- **Test evidence**: full suite result is recorded in `WORK_PROGRESS.md` for this
+  commit; targeted parity tests are listed in `FORWARD_TEST_REPORT.md`.
+
+Reviewer questions worth asking:
+1. Are the brake limits applied to the *profile* (not config) in every paper
+   path, including future ones?
+2. Does any caller still construct `production` without a config?
+3. Does the walk-forward report fold 1 and the fold-level universe honestly?
+4. Is the H6 rejection reported as fee-dominance rather than "no edge"?

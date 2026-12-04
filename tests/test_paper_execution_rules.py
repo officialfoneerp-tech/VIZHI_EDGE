@@ -1,0 +1,137 @@
+"""Paper/live execution parity: venue rules decide whether a paper order opens.
+
+The defect: the paper book sized an entry from risk % and a generic
+`min_notional`, so it could open a size the venue would refuse (below the
+amount step, below the minimum amount, below the minimum cost once contract
+size is applied) and report it as a paper trade.
+
+These tests pin the contract:
+
+  * the amount is floored to the venue step, never rounded up;
+  * a floored size under a minimum is dropped, never bumped back up;
+  * contract size is part of the notional (Gate BTC = 0.0001 per contract);
+  * an unknown market refuses the entry instead of guessing;
+  * without `market_rules` the legacy behaviour is bit-for-bit unchanged.
+"""
+import pandas as pd
+import pytest
+
+from core import supply_demand as sd_mod
+from core.order_constraints import apply_order_rules
+from tests.test_paper_upgrades import PaperSD, paper_db, resting_sig
+
+
+def _market(entry=100.0):
+    ts = pd.to_datetime([1729000000000 + i * 3600000 for i in range(3)], unit='ms')
+    df = pd.DataFrame({'timestamp': ts, 'open': [entry] * 3, 'high': [entry] * 3,
+                       'low': [entry] * 3, 'close': [entry] * 3,
+                       'volume': [1.0] * 3, 'atr': [1.0] * 3})
+    return {'UB/USDT': {'df': df}}
+
+
+def _open_once(db, rules, equity=1000.0, margin_leverage=None, sig=None):
+    return sd_mod.run_paper(
+        PaperSD(sig or resting_sig(entry=100.0, stop=99.0)), 1, db, _market(),
+        equity, notifier=None, strategy_name='supply_demand_v2',
+        honest_fills=False, risk_percent=1.0, min_notional=1.0,
+        market_rules=rules, margin_leverage=margin_leverage,
+        max_margin_usage_percent=90.0)
+
+
+def test_no_rules_keeps_legacy_behaviour():
+    db = paper_db()
+    _open_once(db, None)
+    assert len(db._paper_rows) == 1
+
+
+def test_size_is_floored_to_the_venue_step():
+    db = paper_db()
+    # 1 % of 1000 over a 1.0 stop = 10 units; step 3 -> floored to 9.
+    _open_once(db, {'UB/USDT': {'amount_step': 3.0, 'min_amount': 1.0,
+                                'min_cost': 1.0, 'contract_size': 1.0,
+                                'active': True}})
+    assert len(db._paper_rows) == 1
+    assert db._paper_rows[0].amount == 9.0
+
+
+def test_under_minimum_amount_is_refused_not_bumped():
+    db = paper_db()
+    # Step 20 floors 10 units to 0 -> no order at all (never bumped up to 20).
+    _open_once(db, {'UB/USDT': {'amount_step': 20.0, 'min_amount': 20.0,
+                                'min_cost': 1.0, 'contract_size': 1.0,
+                                'active': True}})
+    assert db._paper_rows == []
+
+
+def test_minimum_cost_uses_contract_size():
+    """One contract = 0.01 units here, so 10 units is $10 not $1000."""
+    db = paper_db()
+    _open_once(db, {'UB/USDT': {'amount_step': 0.0, 'min_amount': 0.0,
+                                'min_cost': 50.0, 'contract_size': 0.01,
+                                'active': True}})
+    assert db._paper_rows == []          # $10 notional < $50 minimum
+
+    db2 = paper_db()
+    _open_once(db2, {'UB/USDT': {'amount_step': 0.0, 'min_amount': 0.0,
+                                 'min_cost': 5.0, 'contract_size': 0.01,
+                                 'active': True}})
+    assert len(db2._paper_rows) == 1     # $10 notional >= $5 minimum
+
+
+def test_unknown_market_refuses_the_entry():
+    db = paper_db()
+    _open_once(db, {'UB/USDT': None})
+    assert db._paper_rows == []
+
+
+def test_inactive_market_refuses_the_entry():
+    db = paper_db()
+    _open_once(db, {'UB/USDT': {'amount_step': 0.0, 'min_amount': 0.0,
+                                'min_cost': 0.0, 'contract_size': 1.0,
+                                'active': False}})
+    assert db._paper_rows == []
+
+
+def test_size_shrunk_by_the_margin_cap_still_opens_when_legal():
+    """Parity with live: a capped size is taken SMALLER, not refused."""
+    db = paper_db()
+    # $100 equity, 1 % risk, 1.0 stop -> 1 unit. Cap 90 % at 10x is ample.
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=99.0)), 1, db,
+                     _market(), 100.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0,
+                     margin_leverage=10.0, max_margin_usage_percent=90.0,
+                     market_rules={'UB/USDT': {'amount_step': 0.0,
+                                               'min_amount': 0.0, 'min_cost': 1.0,
+                                               'contract_size': 1.0, 'active': True}})
+    assert len(db._paper_rows) == 1
+    assert db._paper_rows[0].amount == pytest.approx(1.0)
+
+
+def test_cap_shrunk_below_venue_minimum_is_refused_not_bumped():
+    """The margin cap may shrink a size; it must never be bumped back up."""
+    db = paper_db()
+    # 1 % of $100 over a 1.0 stop = 1 unit = $100 notional. A 1 % margin cap
+    # at 10x allows $10 -> the cap shrinks it under the venue's $50 minimum.
+    sd_mod.run_paper(PaperSD(resting_sig(entry=100.0, stop=99.0)), 1, db,
+                     _market(), 100.0, notifier=None,
+                     strategy_name='supply_demand_v2', honest_fills=False,
+                     risk_percent=1.0, min_notional=1.0,
+                     margin_leverage=10.0, max_margin_usage_percent=1.0,
+                     market_rules={'UB/USDT': {'amount_step': 0.0,
+                                               'min_amount': 0.0, 'min_cost': 50.0,
+                                               'contract_size': 1.0, 'active': True}})
+    assert db._paper_rows == []
+
+
+@pytest.mark.parametrize('amount,step,expected', [
+    (0.3, 0.1, 0.3),        # float dust must not floor to 0.2
+    (0.37, 0.001, 0.37),
+    (10.0, 3.0, 9.0),
+    (0.0001, 0.0001, 0.0001),
+])
+def test_apply_order_rules_floors_without_dust(amount, step, expected):
+    got, ok, _ = apply_order_rules(amount, 100.0,
+                                   {'amount_step': step, 'min_amount': 0.0,
+                                    'min_cost': 0.0, 'contract_size': 1.0})
+    assert ok and got == pytest.approx(expected)

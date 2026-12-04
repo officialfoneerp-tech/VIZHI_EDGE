@@ -58,3 +58,80 @@ def affordable_risk_pct(equity, price, limits, stop_pct, leverage=10.0,
         return 0.0
     # risk = notional * stop%; the largest notional the margin cap allows
     return 100.0 * max_notional * (float(stop_pct) / 100.0) / float(equity)
+
+
+def _step_from_precision(precision):
+    """ccxt ``precision.amount`` is either digit count or an explicit step."""
+    if precision is None:
+        return 0.0
+    try:
+        p = float(precision)
+    except (TypeError, ValueError):
+        return 0.0
+    if p <= 0:
+        return 0.0
+    if p >= 1:
+        # A digit count (e.g. 3 -> 0.001). Large counts are not steps.
+        return 10.0 ** (-int(p)) if int(p) <= 12 else 0.0
+    return p
+
+
+def market_rules_from_ccxt(exchange, symbol):
+    """Per-pair execution rules from a ccxt market, or ``None`` if unknown.
+
+    These are the constraints a live order is actually bound by: the amount
+    step/precision, the minimum amount, the minimum cost and the contract size
+    (one Gate BTC contract is 0.0001 BTC, so price alone is not the notional).
+    A missing market returns ``None`` so the caller can record "rules unknown"
+    rather than silently paper-filling an order the venue would reject.
+    """
+    try:
+        market = exchange.market(symbol)
+    except Exception:
+        try:
+            exchange.load_markets()
+            market = exchange.market(symbol)
+        except Exception:
+            return None
+    if not isinstance(market, dict) or not market:
+        return None
+    limits = market.get('limits') or {}
+    amount_lim = limits.get('amount') or {}
+    cost_lim = limits.get('cost') or {}
+    precision = market.get('precision') or {}
+    return {
+        'symbol': symbol,
+        'amount_step': _step_from_precision(precision.get('amount')),
+        'min_amount': float(amount_lim.get('min') or 0.0),
+        'min_cost': float(cost_lim.get('min') or 0.0),
+        'contract_size': float(market.get('contractSize') or 1.0),
+        'active': market.get('active', True) is not False,
+    }
+
+
+def apply_order_rules(amount, price, rules):
+    """Round ``amount`` down to the venue step and check its minimums.
+
+    Returns ``(amount, ok, reasons)``. The amount is floored, never rounded up:
+    rounding up would risk more than the plan. A floored order that no longer
+    meets a minimum is rejected instead of being bumped, because bumping is how
+    a "0.5 % risk" book silently takes 3 % risk on a small account.
+    """
+    amount = float(amount)
+    price = float(price)
+    rules = rules or {}
+    reasons = []
+    if amount <= 0 or price <= 0:
+        return 0.0, False, ['non-positive order']
+    step = float(rules.get('amount_step') or 0.0)
+    if step > 0:
+        # Guard against float dust: 0.3/0.1 = 2.9999999999999996 floors to 2.
+        n = int((amount / step) + 1e-9)
+        amount = round(n * step, 12)
+    if rules.get('active') is False:
+        reasons.append('market inactive')
+    ok, why = min_order_check(price, amount, {
+        'amount': {'min': rules.get('min_amount')},
+        'cost': {'min': rules.get('min_cost')}}, rules.get('contract_size', 1.0))
+    reasons.extend(why)
+    return amount, not reasons, reasons

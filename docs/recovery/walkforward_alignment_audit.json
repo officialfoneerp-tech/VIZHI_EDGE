@@ -1,0 +1,75 @@
+{
+  "generated": "2026-12-04T17:18:29.777151+00:00",
+  "exchange": "binance",
+  "bars": 12000,
+  "folds": 4,
+  "pairs": 20,
+  "design_pairs": [
+    "ADA/USDT:USDT",
+    "BNB/USDT:USDT",
+    "BTC/USDT:USDT",
+    "DOGE/USDT:USDT",
+    "ETH/USDT:USDT",
+    "LTC/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT"
+  ],
+  "unseen_pairs": [
+    "AVAX/USDT:USDT",
+    "LINK/USDT:USDT",
+    "DOT/USDT:USDT",
+    "BCH/USDT:USDT",
+    "TRX/USDT:USDT",
+    "NEAR/USDT:USDT",
+    "APT/USDT:USDT",
+    "ARB/USDT:USDT",
+    "OP/USDT:USDT",
+    "SUI/USDT:USDT",
+    "INJ/USDT:USDT",
+    "ATOM/USDT:USDT"
+  ],
+  "unseen_disjoint_from_design": true,
+  "shared_timestamp_vector": true,
+  "reference_pair": "ADA/USDT:USDT",
+  "irregular_steps": [],
+  "duplicate_timestamp_pairs": [],
+  "leader_timestamp_aligned": true,
+  "warmup_bars_required": 250,
+  "fold_start_bar": 250,
+  "fold_windows": [
+    {
+      "fold": 1,
+      "start": "2025-08-02 02:00:00+00:00",
+      "end": "2025-12-02 11:00:00+00:00",
+      "bars": 2938,
+      "warmup_bars": 250,
+      "warmup_short_by": 0
+    },
+    {
+      "fold": 2,
+      "start": "2025-12-02 12:00:00+00:00",
+      "end": "2026-04-03 20:00:00+00:00",
+      "bars": 2937,
+      "warmup_bars": 250,
+      "warmup_short_by": 0
+    },
+    {
+      "fold": 3,
+      "start": "2026-04-03 21:00:00+00:00",
+      "end": "2026-08-04 05:00:00+00:00",
+      "bars": 2937,
+      "warmup_bars": 250,
+      "warmup_short_by": 0
+    },
+    {
+      "fold": 4,
+      "start": "2026-08-04 06:00:00+00:00",
+      "end": "2026-12-04 15:00:00+00:00",
+      "bars": 2938,
+      "warmup_bars": 250,
+      "warmup_short_by": 0
+    }
+  ],
+  "problems": [],
+  "ok": true
+}

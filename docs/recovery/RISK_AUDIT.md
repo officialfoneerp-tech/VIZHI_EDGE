@@ -60,3 +60,34 @@ breakeven_at_r: 0                max_same_side_positions: null -> 3
 Risk **software** controls are PASS on the code and test evidence. Risk
 **policy** for real money is FAIL until V1 is paper-only or a positive forward
 record exists. The engine does not escalate risk to recover losses.
+
+## V3.1 — paper/production risk parity (2026-12-04)
+
+Four defects were found and closed. Evidence is in code + tests, and one real
+single-cycle paper run (`/tmp/ve-forward-parity/status.json`).
+
+1. **Per-profile brakes.** Paper-forward enforced neither the daily-loss nor
+   the peak-drawdown limit, and both guards read the live config. Each book now
+   has its own `PaperRiskBook` fed its *profile* limits and its own equity
+   curve (`core/paper_risk.py`; tests `test_paper_risk.py`,
+   `test_paper_book_isolation.py`). A losing day in one book cannot stop
+   another book's entries; unreadable input fails closed.
+2. **Leverage and venue constraints.** Paper entries were sized at a 1x
+   fallback and ignored the venue's amount step, minimum amount/cost and
+   contract size. Paper-forward now passes `margin_leverage_for(exchange)`
+   (the same figure the live margin check uses) and per-pair rules read from
+   public ccxt market metadata (`core/order_constraints.market_rules_from_ccxt`,
+   `apply_order_rules`: floor to step, reject rather than bump). A pair whose
+   rules cannot be read is refused (`NO_MARKET_RULES`) instead of filled
+   blindly.
+3. **No silent production fallback.** `production_profile()` now raises
+   `RiskConfigError` when the risk section or any required budget
+   (`risk_per_trade_percent`, `max_open_trades`, `max_total_stop_risk_pct`,
+   `max_drawdown_percent`, `daily_loss_limit_percent`) is missing or unusable.
+   The old code substituted 2 %/5/10 %/15 %/10 %.
+4. **Isolation verified.** Real run, 3 pairs, 1 cycle: three books, one
+   equity each (100.00), own pending count, own `risk_state`, leverage 10x,
+   venue rules resolved 3/3.
+
+Behavior when a brake fires is unchanged: only NEW entries are held; existing
+positions and resting orders are still managed.

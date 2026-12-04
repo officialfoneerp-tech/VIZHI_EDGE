@@ -1,3 +1,4 @@
+import math
 import os
 import time
 import ccxt
@@ -6,6 +7,21 @@ import logging
 import threading
 
 logger = logging.getLogger(__name__)
+
+def margin_leverage_for(exchange):
+    """Leverage a paper position's margin is worked out at.
+
+    The single implementation used by both the live engine and the
+    paper-forward tool: the figure ``run_live``/``calculate_position_size``
+    reads for its own margin check. Unknown or unusable -> 1, the strictest
+    (the largest margin requirement), never a guessed 10x.
+    """
+    try:
+        value = max(float(exchange._calculate_dynamic_leverage(None)), 1.0)
+    except Exception:
+        return 1.0
+    return value if math.isfinite(value) else 1.0
+
 
 class ExchangeHandler:
     def __init__(self, config, api_key=None, api_secret=None, user_id=None,

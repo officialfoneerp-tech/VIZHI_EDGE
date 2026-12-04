@@ -1273,6 +1273,32 @@ class DBHandler:
             return float(row[0] or 0.0)
         finally: self.Session.remove()
 
+    def paper_daily_loss(self, user_id, strategy):
+        """Today's realized PnL for ONE paper book, in that book's own scope.
+
+        `get_daily_loss` is deliberately real-money only, and each paper book
+        has its own equity, so a shared figure would let one book's losing day
+        stop another book's entries. Scoped by strategy exactly like
+        `realized_pnl_curve` (NULL legacy rows read as 'mean_reversion').
+
+        Returns 0.0 when nothing closed today; raises on an unreadable result
+        so the caller can fail closed instead of assuming "no loss".
+        """
+        session = self.get_session()
+        try:
+            today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            args = {'uid': user_id, 'd': today,
+                    'st': strategy if strategy else 'mean_reversion'}
+            scope = "AND COALESCE(strategy, 'mean_reversion') = :st"
+            row = session.execute(text(
+                "SELECT COALESCE(SUM(pnl),0) FROM trades "
+                "WHERE status='CLOSED' AND pnl IS NOT NULL AND user_id = :uid "
+                "AND COALESCE(is_paper, 0) = 1 " + scope +
+                f" AND {self._date_trunc_sql('exit_time')} = :d"), args).fetchone()
+            return float(row[0] or 0.0)
+        finally:
+            self.Session.remove()
+
     def realized_pnl_curve(self, user_id: int, strategy: str = None,
                            paper: bool = False):
         """Realised PnLs of this account's closed trades, oldest first.
