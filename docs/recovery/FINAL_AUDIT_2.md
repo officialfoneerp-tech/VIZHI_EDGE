@@ -1,7 +1,7 @@
 # FINAL AUDIT 2 — strategy, risk and evidence integrity
 
 Auditor: independent evidence pass (separate from `FINAL_AUDIT_1.md`)
-Date: 2026-12-04 · Branch `recovery/production-v2` · Commit `220286a`
+Date: 2026-12-04 · Branch `recovery/production-v2` · packaged commit (`git log -1`)
 
 ## Scope
 Are the strategy claims actually supported by the raw trades, is the replay

@@ -1,7 +1,7 @@
 # FINAL AUDIT 1 — release / software integrity
 
 Auditor: independent release audit pass (not the strategy audit)
-Date: 2026-12-04 · Branch `recovery/production-v2` · Commit `220286a`
+Date: 2026-12-04 · Branch `recovery/production-v2` · packaged commit (`git log -1`)
 Production services, DB and credentials were not touched.
 
 ## Scope
@@ -20,7 +20,7 @@ out of scope here and is audited separately in `FINAL_AUDIT_2.md`.
 | 6 | Static undefined names | `pyflakes main.py core tests tools database dashboard` | no undefined names; test-harness duplicate key and unused import found and removed |
 | 7 | Security static analysis | `bandit -q -r core main.py dashboard database tools` | **0 HIGH**; 19 MEDIUM reviewed: 13 B608 are constant SQL fragments with bound values in `db_handler`, 5 B108 are temp dirs in dev tools, 1 B113 is a false positive (the Telegram GET does pass a timeout) |
 | 8 | Tracked secrets | `git ls-files` + key/token literal grep | No tracked `.env`, `.pem`, `.key` or real credential literal; `.env` and `*.key` are git-ignored |
-| 9 | Release archive | `git archive HEAD`, SHA-256, `tar tzf` scan | `dist/vizhi-edge-recovery-220286a.tar.gz`, 7.3 MB; no `.env`, key, database, venv or node_modules inside; only `.env.example` placeholder |
+| 9 | Release archive | `git archive HEAD`, SHA-256, `tar tzf` scan | `dist/vizhi-edge-recovery-<commit>.tar.gz`, 7.3 MB; no `.env`, key, database, venv or node_modules inside; only `.env.example` placeholder |
 | 10 | Nginx/deploy tests | `pytest tests/test_server_workflow.py` | 25 passed; non-root simulation uses passwordless sudo or skips with a named reason, never binds production :80 |
 | 11 | UI/browser tests | `pytest tests/test_ui_layout.py tests/test_canonical_sync.py` | 27 passed; Node resolves the repo's own `node_modules` |
 | 12 | MariaDB staging | `STAGING_DATABASE_URL=... pytest tests/test_mariadb_staging.py` | 2 passed, real `mysqldump`/restore round trip |
