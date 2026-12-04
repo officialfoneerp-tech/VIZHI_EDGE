@@ -32,7 +32,7 @@ Artifacts:
   `portfolio_adaptive.json`, `portfolio_sdv1.json`, `portfolio_all_strategies.json`,
   `stress_validation.json`, `regime_research.json`, `holdout_eval.json`,
   `backtest_8x9000_all.json`, `portfolio_aggressive_5pct.json`,
-  `portfolio_aggressive_10pct.json`, `/tmp/ve-extended/manifest.json`
+  `portfolio_aggressive_10pct.json`, `docs/recovery/extended_dataset_manifest.json`
   (independent data manifest; raw candles stay outside git)
 - `real_client_verify.json`, `screenshots/` (desktop + mobile PNGs)
 

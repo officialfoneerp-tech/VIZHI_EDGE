@@ -7,8 +7,8 @@ derived trade JSON, manifests and hashes are in the repository.
 |---|---|---|---|---|---:|---|---|
 | Gate.io public futures | gateio | BTC/ETH/SOL/XRP/DOGE/ADA/BNB/LTC `:USDT` | USDT perpetual | 1h | 3,000 / 5,000 / 9,000 | Candle timestamp = **open**; usable at open+1h | `/tmp/ve-replay/` |
 | Gate.io public funding | gateio | same 8 perps | funding settlements | 8h events | as available | settlement time | `/tmp/ve-replay/funding_*.csv` |
-| Binance public futures | binance | 20 liquid USDT perps | USDT perpetual | 1h | 12,005 × 20 (2025-07-22 → 2026-12-04) | Candle timestamp = open; usable at open+1h | `/tmp/ve-extended/binance/` + manifest |
-| Gate.io extended | gateio | same 20 | USDT perpetual | 1h | 9,005 × 20 (2025-11-24 → 2026-12-04) | Candle timestamp = open; usable at open+1h | `/tmp/ve-extended/gate/` + manifest |
+| Binance public futures | binance | 20 liquid USDT perps | USDT perpetual | 1h | 12,005 × 20 (2025-07-22 → 2026-12-04) | Candle timestamp = open; usable at open+1h | `/tmp/ve-extended/binance/` + `docs/recovery/extended_dataset_manifest.json` |
+| Gate.io extended | gateio | same 20 | USDT perpetual | 1h | 9,005 × 20 (2025-11-24 → 2026-12-04) | Candle timestamp = open; usable at open+1h | `/tmp/ve-extended/gate/` + `docs/recovery/extended_dataset_manifest.json` |
 | Gold/oil public | gateio/binance | XAU, CL, PAXG perps | perpetual | 4h | 19–80 trades | Candle timestamp = open | `*_gold_oil*.txt` |
 | Momentum research | gateio + binance | 8 perps each | USDT perpetual | 1h | 3,000 Gate / 12,000 Binance | Candle timestamp = open; entry next bar open | `/tmp/ve/momentum_*.json` |
 
@@ -39,5 +39,5 @@ derived trade JSON, manifests and hashes are in the repository.
 3c76811a3f5d41959cd18649e1955bb4a16370e6524143499547039aec9366ba  docs/recovery/momentum_8x5000.json (superseded)
 e3032e7c305957f343982729e8109d5eaa79724a83a4542e30848a083ad265fa  /tmp/ve/momentum_gate_8x3000.json
 e28c8ff7f6aae4b81d42e8b3da1389f59c83721a605ac1d4ebfbbc20ae0eac7c  /tmp/ve/momentum_binance_8x12000.json
-344d5593b35e910854a36781147a350b1071eabb3ba8a26ee496dad1157c2161  /tmp/ve-extended/manifest.json
+344d5593b35e910854a36781147a350b1071eabb3ba8a26ee496dad1157c2161  docs/recovery/extended_dataset_manifest.json
 ```
