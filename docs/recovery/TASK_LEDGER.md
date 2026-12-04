@@ -119,3 +119,4 @@ Severity: Critical · High · Medium · Low · Info
 | T110 | Update dataset hashes and preserve research artifacts | High | DONE | `exit_research_summary.json`, `research_artifact_hashes.txt` |
 | T111 | Final regression after root-cause/timestamp work | High | DONE | 1147 passed / 0 skipped / 0 failed / 31 subtests |
 | T112 | Commit/push verified milestone | High | DONE | commit + push on recovery branch; no merge/deploy |
+| T113 | Persistent paper heartbeat field and true elapsed restart | High | DONE | 463 cycles / 28,424.6 s pre-restart; `heartbeat_at` added; DB persisted; 0 trades still not forward evidence |

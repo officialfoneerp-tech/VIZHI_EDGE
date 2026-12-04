@@ -150,7 +150,9 @@ def main():
             ad_opened, ad_closed = {'opened': []}, []
         equity = db.paper_momentum_equity(1, sd.paper_start_equity, strategy='supply_demand')
         ad_equity = db.paper_momentum_equity(1, ad.paper_start_equity, strategy='adaptive')
-        status = {'updated': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        now_utc = datetime.now(timezone.utc)
+        status = {'updated': now_utc.isoformat(timespec='seconds'),
+                  'heartbeat_at': now_utc.isoformat(timespec='seconds'),
                   'elapsed_seconds': round(time.time() - start, 1), 'cycles': cycles,
                   'pairs': pairs, 'open': len(db.get_open_trades(user_id=1, include_paper=True)),
                   'equity': round(equity, 2), 'opened': opened.get('opened', []),
