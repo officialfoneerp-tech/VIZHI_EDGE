@@ -42,7 +42,7 @@ Full JSON: `holdout_eval.json`; source replay: `backtest_8x9000_all.json`.
 - No strategy was promoted and no live rule changed because of this report.
 
 ## 5. Residual limits
-- Holdout window is old and small for Adaptive (n=26).
+- Holdout window is old and small for Adaptive (n=20).
 - The 8-pair universe and 1h/4h timeframes are unchanged; this is not a new
   universe test.
 - Funding settlements are historical, not stressed; doubled-cost/bootstrap
