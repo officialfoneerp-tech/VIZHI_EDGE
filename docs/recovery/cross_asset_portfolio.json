@@ -1,0 +1,119 @@
+{
+  "generated": "2026-12-04T19:52:45.851252+00:00",
+  "common_window": [
+    "2025-08-02 20:00:00+00:00",
+    "2026-11-21 14:00:00+00:00"
+  ],
+  "source_trades": {
+    "adaptive": 126,
+    "metals": 70
+  },
+  "mtm": false,
+  "note": "realized-only equity; drawdown is a lower bound, same for every arm",
+  "profiles": {
+    "production": {
+      "adaptive_only": {
+        "return_pct": -16.974,
+        "max_drawdown_pct": 16.974,
+        "closed": 6,
+        "rejected": {
+          "slot": 0,
+          "margin": 0,
+          "same_side": 2,
+          "same_pair": 0,
+          "invalid": 0,
+          "drawdown": 118,
+          "daily_loss": 0,
+          "correlated": 0
+        },
+        "return_per_dd": -1.0
+      },
+      "metals_only": {
+        "return_pct": 45.562,
+        "max_drawdown_pct": 20.11,
+        "closed": 35,
+        "rejected": {
+          "slot": 3,
+          "margin": 0,
+          "same_side": 23,
+          "same_pair": 0,
+          "invalid": 0,
+          "drawdown": 9,
+          "daily_loss": 0,
+          "correlated": 0
+        },
+        "return_per_dd": 2.266
+      },
+      "combined": {
+        "return_pct": -16.974,
+        "max_drawdown_pct": 16.974,
+        "closed": 6,
+        "rejected": {
+          "slot": 0,
+          "margin": 0,
+          "same_side": 2,
+          "same_pair": 0,
+          "invalid": 0,
+          "drawdown": 188,
+          "daily_loss": 0,
+          "correlated": 0
+        },
+        "return_per_dd": -1.0
+      }
+    },
+    "adaptive_conservative_v1": {
+      "adaptive_only": {
+        "return_pct": 10.806,
+        "max_drawdown_pct": 8.212,
+        "closed": 93,
+        "rejected": {
+          "slot": 0,
+          "margin": 0,
+          "same_side": 33,
+          "same_pair": 0,
+          "invalid": 0,
+          "drawdown": 0,
+          "daily_loss": 0,
+          "correlated": 0
+        },
+        "return_per_dd": 1.316
+      },
+      "metals_only": {
+        "return_pct": 12.45,
+        "max_drawdown_pct": 4.113,
+        "closed": 39,
+        "rejected": {
+          "slot": 5,
+          "margin": 0,
+          "same_side": 26,
+          "same_pair": 0,
+          "invalid": 0,
+          "drawdown": 0,
+          "daily_loss": 0,
+          "correlated": 0
+        },
+        "return_per_dd": 3.027
+      },
+      "combined": {
+        "return_pct": 16.607,
+        "max_drawdown_pct": 5.84,
+        "closed": 105,
+        "rejected": {
+          "slot": 17,
+          "margin": 0,
+          "same_side": 74,
+          "same_pair": 0,
+          "invalid": 0,
+          "drawdown": 0,
+          "daily_loss": 0,
+          "correlated": 0
+        },
+        "return_per_dd": 2.844
+      }
+    }
+  },
+  "verdict": {
+    "production": "COMBINED_NOT_BETTER",
+    "adaptive_conservative_v1": "COMBINED_NOT_BETTER"
+  }
+}

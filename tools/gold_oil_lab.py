@@ -17,6 +17,7 @@ The rules being tested (exactly what the engine would run):
   fees   : 0.07% per side (0.05% taker + 0.02% slippage)
 """
 import argparse
+import json
 import os
 import sys
 import time
@@ -73,7 +74,8 @@ def indicators(df):
     return df
 
 
-def simulate(df, sl_pct=None, tp_pct=None, fee=None):
+def simulate(df, sl_pct=None, tp_pct=None, fee=None, pair_tag='GOLD/OIL'):
+    """Replay one instrument. ``pair_tag`` labels the trades for a shared book."""
     sl_pct = SL_PCT if sl_pct is None else float(sl_pct)
     tp_pct = TP_PCT if tp_pct is None else float(tp_pct)
     fee = FEE if fee is None else float(fee)
@@ -117,7 +119,14 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None):
                        'exit_available_dt': str(df['dt'].iloc[exit_i] +
                                                 pd.Timedelta(hours=4)),
                        'exit_bar_dt': str(df['dt'].iloc[exit_i]),
-                       'bars': exit_i - i})
+                       'bars': exit_i - i,
+                       # Needed to place these trades in a shared portfolio
+                       # with another strategy: entry time, entry price and
+                       # the risk unit (1R = the stop distance).
+                       'entry_dt': str(df['dt'].iloc[i + 1]),
+                       'entry': float(entry), 'risk0': float(entry * sl_pct),
+                       'exit': float(exit_price),
+                       'pair': pair_tag})
         i = exit_i + 1
     return pd.DataFrame(trades)
 
@@ -144,7 +153,8 @@ def report(name, t):
 
 def _doubled(tr, df, args):
     """Does the same rule survive twice the fee? Acceptance gate, not a knob."""
-    d2 = simulate(df, sl_pct=args.sl, tp_pct=args.tp, fee=FEE * 2)
+    d2 = simulate(df, sl_pct=args.sl, tp_pct=args.tp, fee=FEE * 2,
+                  pair_tag=str(tr['pair'].iloc[0]) if len(tr) else 'GOLD/OIL')
     if not len(d2):
         return None
     neg = abs(d2.loc[d2.r < 0, 'r'].sum())
@@ -163,6 +173,8 @@ def main():
     ap.add_argument('--sweep', action='store_true',
                     help='parameter sweep on cached bars: TP values, same SL')
     ap.add_argument('--json', default=None, help='write compact evidence JSON')
+    ap.add_argument('--dump-trades', default=None,
+                    help='write every trade (for cross-asset portfolio work)')
     args = ap.parse_args()
 
     jobs = [
@@ -174,10 +186,11 @@ def main():
         ('binance', 'CL/USDT:USDT', 'CL_bin_4h', '2026-03-31T00:00:00Z', '4h'),
     ]
     print(f'SL {args.sl*100:.0f}% / TP {args.tp*100:.0f}% / fee {FEE*100:.2f}% per side\n')
+    out_trades = []
     evidence = {'generated': __import__('datetime').datetime.now(
                     __import__('datetime').timezone.utc).isoformat(),
                 'sl_pct': args.sl, 'tp_pct': args.tp, 'fee_per_side': FEE,
-                'instruments': []}
+                'instruments': [], '_trades': []}
     for venue, symbol, tag, start, tf in jobs:
         path = os.path.join(CACHE, tag + '.csv')
         if args.cached and os.path.exists(path):
@@ -195,7 +208,8 @@ def main():
         print(f'--- {venue} {symbol} ({len(df)} bars, '
               f'{df.dt.iloc[0].date()} -> {df.dt.iloc[-1].date()}, '
               f'buy-hold {bh:+.1f}%) ---')
-        tr = simulate(d, sl_pct=args.sl, tp_pct=args.tp)
+        tr = simulate(d, sl_pct=args.sl, tp_pct=args.tp,
+                      pair_tag=f'{venue}:{symbol}')
         if len(tr):
             neg = abs(tr.loc[tr.r < 0, 'r'].sum())
             def part_stats(part):
@@ -233,6 +247,8 @@ def main():
                 'doubled_cost': _doubled(tr, d, args),
                 'positive_halves': sum(1 for h in halves if h['tot_r'] > 0),
                 'half_count': len(halves)})
+        if args.dump_trades and len(tr):
+            out_trades.extend(tr.to_dict('records'))
         if args.sweep:
             # One line per TP, all three instruments, so the tuning choice is
             # reproducible from the same cached bars the report used.
@@ -254,6 +270,14 @@ def main():
         os.makedirs(os.path.dirname(args.json), exist_ok=True)
         __import__('json').dump(evidence, open(args.json, 'w'), indent=2)
         print('written', args.json)
+    if args.dump_trades:
+        import datetime as _dt
+        payload = {'generated': _dt.datetime.now(_dt.timezone.utc).isoformat(),
+                   'sl_pct': args.sl, 'tp_pct': args.tp, 'fee_per_side': FEE,
+                   'trades': out_trades}
+        os.makedirs(os.path.dirname(args.dump_trades) or '.', exist_ok=True)
+        json.dump(payload, open(args.dump_trades, 'w'), indent=2, default=str)
+        print('trades written', args.dump_trades, len(out_trades))
 
 
 if __name__ == '__main__':
