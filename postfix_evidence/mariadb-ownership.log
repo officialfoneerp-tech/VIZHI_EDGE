@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_F12_concurrent_workers_reserve_one_account_symbol ____________
+
+db = <database.db_handler.DBHandler object at 0xe9294d4c3320>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xe9294fe67650>
+
+    def test_F12_concurrent_workers_reserve_one_account_symbol(db, monkeypatch):
+        import os
+        url=os.environ.get('AUDIT_OWNERSHIP_DB_URL')
+        if url:
+            from sqlalchemy.engine import make_url
+            from database.db_handler import DBHandler
+            u=make_url(url)
+            assert (u.host,u.port,u.database)==('127.0.0.1',43368,'vizhi_ownership_test')
+            db=DBHandler(url)
+        scheduled = Barrier(2)
+        insert = db.create_pending
+
+        def synchronized(data):
+            scheduled.wait(timeout=5)
+            return insert(data)
+
+        monkeypatch.setattr(db, 'create_pending', synchronized)
+        pair = 'AAA/USDT'
+
+        def cycle(name):
+            ex = FakeExchange()
+            result = sd.run_live(strategy({pair: signal(1.0, .975)}), 1, db,
+                                 market([pair]), ex, 100, strategy_name=name,
+                                 min_notional=5, max_open=3)
+            return result['placed']
+
+        with ThreadPoolExecutor(2) as pool:
+            placements = list(pool.map(cycle, ['supply_demand', 'supply_demand_v2']))
+        rows = db.get_pending_trades(user_id=1)
+>       assert (sum(map(len, placements)), len(rows)) == (1, 1)
+E       assert (2, 2) == (1, 1)
+E
+E         At index 0 diff: 2 != 1
+E         Use -v to get more diff
+
+postfix_evidence/postfix_checks.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED postfix_evidence/postfix_checks.py::test_F12_concurrent_workers_reserve_one_account_symbol
+1 failed, 23 deselected in 3.52s

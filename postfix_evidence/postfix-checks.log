@@ -1,0 +1,516 @@
+FFFFFFFFFFFFFFFFFFFFFFFF                                                 [100%]
+=================================== FAILURES ===================================
+__________________________ test_F03_actual_fill_fees ___________________________
+
+db = <database.db_handler.DBHandler object at 0xf61564ebe0c0>
+
+    def test_F03_actual_fill_fees(db):
+        trade(db)
+        settle(db, FlatVenue([fill('entry', 'buy', 100, 2, .12),
+                              fill('first', 'sell', 95, 1, .21),
+                              fill('second', 'sell', 105, 1, .37)]))
+        row, = db.strategy_trades(1, 'supply_demand', False)
+        assert row['exit_price'] == 100
+>       assert row['pnl'] == pytest.approx(-.70)
+E       assert -0.2 == -0.7 ± 7.0e-07
+E
+E         comparison failed
+E         Obtained: -0.2
+E         Expected: -0.7 ± 7.0e-07
+
+postfix_evidence/postfix_checks.py:34: AssertionError
+__________________ test_F03_duplicate_fill_cannot_change_vwap __________________
+
+db = <database.db_handler.DBHandler object at 0xf61564bee2d0>
+
+    def test_F03_duplicate_fill_cannot_change_vwap(db):
+        trade(db)
+        first = fill('first', 'sell', 95, 1, .1)
+        settle(db, FlatVenue([first, first.copy(), fill('second', 'sell', 105, 1, .1)]))
+        row, = db.strategy_trades(1, 'supply_demand', False)
+>       assert row['exit_price'] == pytest.approx(100)
+E       assert 98.33333333333333 == 100 ± 1.0e-04
+E
+E         comparison failed
+E         Obtained: 98.33333333333333
+E         Expected: 100 ± 1.0e-04
+
+postfix_evidence/postfix_checks.py:42: AssertionError
+____________ test_F04_empty_close_history_waits_for_confirmed_fills ____________
+
+db = <database.db_handler.DBHandler object at 0xf61564c80860>
+
+    def test_F04_empty_close_history_waits_for_confirmed_fills(db):
+        tid = trade(db)
+        settle(db, FlatVenue([]))
+>       assert [t.id for t in db.get_open_trades(user_id=1)] == [tid]
+E       assert [] == [1]
+E
+E         Right contains one more item: 1
+E         Use -v to get more diff
+
+postfix_evidence/postfix_checks.py:48: AssertionError
+____________ test_F12_concurrent_workers_reserve_one_account_symbol ____________
+
+db = <database.db_handler.DBHandler object at 0xf61564af6990>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf61564f2ee70>
+
+    def test_F12_concurrent_workers_reserve_one_account_symbol(db, monkeypatch):
+        scheduled = Barrier(2)
+        insert = db.create_pending
+
+        def synchronized(data):
+            scheduled.wait(timeout=5)
+            return insert(data)
+
+        monkeypatch.setattr(db, 'create_pending', synchronized)
+        pair = 'AAA/USDT'
+
+        def cycle(name):
+            ex = FakeExchange()
+            result = sd.run_live(strategy({pair: signal(1.0, .975)}), 1, db,
+                                 market([pair]), ex, 100, strategy_name=name,
+                                 min_notional=5, max_open=3)
+            return result['placed']
+
+        with ThreadPoolExecutor(2) as pool:
+            placements = list(pool.map(cycle, ['supply_demand', 'supply_demand_v2']))
+        rows = db.get_pending_trades(user_id=1)
+>       assert (sum(map(len, placements)), len(rows)) == (1, 1)
+E       assert (2, 2) == (1, 1)
+E
+E         At index 0 diff: 2 != 1
+E         Use -v to get more diff
+
+postfix_evidence/postfix_checks.py:72: AssertionError
+_____________ test_F13_late_funding_revises_previously_closed_book _____________
+
+db = <database.db_handler.DBHandler object at 0xf61564f2ed20>
+
+    def test_F13_late_funding_revises_previously_closed_book(db):
+        trade(db)
+        ex = FlatVenue([fill('exit', 'sell', 100, 2, .10)])
+        calls = []
+
+        def history():
+            calls.append(None)
+            if len(calls) == 1:
+                raise TimeoutError('offline settlement delay')
+            return [{'id':'one', 'symbol':PAIR, 'currency':'USDT', 'amount':-3.0}]
+
+        ex.exchange.fetch_funding_history = history
+        for _ in range(3):
+            settle(db, ex)
+>       assert db.get_daily_loss(1) == pytest.approx(-3.2), len(calls)
+E       AssertionError: 1
+E       assert -0.2 == -3.2 ± 3.2e-06
+E
+E         comparison failed
+E         Obtained: -0.2
+E         Expected: -3.2 ± 3.2e-06
+
+postfix_evidence/postfix_checks.py:89: AssertionError
+_____________ test_F13_derivative_symbol_is_normalized_for_funding _____________
+
+db = <database.db_handler.DBHandler object at 0xf615649b72c0>
+
+    def test_F13_derivative_symbol_is_normalized_for_funding(db):
+        trade(db)
+        ex = FlatVenue([fill('exit', 'sell', 100, 2, .10)])
+        ex.exchange.fetch_funding_history = lambda: [
+            {'id':'one', 'symbol':PAIR + ':USDT', 'currency':'USDT', 'amount':-3.0}]
+        settle(db, ex)
+>       assert db.get_daily_loss(1) == pytest.approx(-3.2)
+E       assert -0.2 == -3.2 ± 3.2e-06
+E
+E         comparison failed
+E         Obtained: -0.2
+E         Expected: -3.2 ± 3.2e-06
+
+postfix_evidence/postfix_checks.py:98: AssertionError
+________________ test_N01_paper_funding_isolated_by_trade_owner ________________
+
+db = <database.db_handler.DBHandler object at 0xf61564a236e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf61564a23b00>
+
+    def test_N01_paper_funding_isolated_by_trade_owner(db, monkeypatch):
+        second = db.create_user('other@example.test', __import__('secrets').token_urlsafe(24))
+        tid = trade(db, paper=True)
+        now = datetime.now(timezone.utc)
+        with db.engine.begin() as c:
+            c.execute(Trade.__table__.update().where(Trade.id == tid).values(
+                user_id=second['user_id'], status='CLOSED', entry_time=now-timedelta(hours=2),
+                exit_time=now-timedelta(minutes=30), pnl=0))
+        ms = int((now-timedelta(hours=1)).timestamp()*1000)
+        monkeypatch.setattr(paper_forward, 'fetch_settlements', lambda *a: ([(ms,.01)], None))
+        paper_forward.apply_paper_funding(db, None, {}, ['supply_demand'], user_id=1)
+>       assert db.paper_funding_total(1, 'supply_demand') == 0
+E       AssertionError: assert -2.0 == 0
+E        +  where -2.0 = paper_funding_total(1, 'supply_demand')
+E        +    where paper_funding_total = <database.db_handler.DBHandler object at 0xf61564a236e0>.paper_funding_total
+
+postfix_evidence/postfix_checks.py:112: AssertionError
+________ test_N02_paper_funding_uses_only_candles_closed_at_settlement _________
+
+    def test_N02_paper_funding_uses_only_candles_closed_at_settlement():
+        ts = pd.Timestamp('2026-01-01T04:00Z')
+        candles = pd.DataFrame({'timestamp':[ts-pd.Timedelta(hours=1),ts], 'close':[100,999]})
+>       assert paper_forward.mark_at({PAIR:{'df':candles}}, PAIR, ts.value//10**6) == 100
+E       AssertionError: assert 999.0 == 100
+E        +  where 999.0 = <function mark_at at 0xf61564ee6660>({'TEST/USDT': {'df':                   timestamp  close\n0 2026-01-01 03:00:00+00:00    100\n1 2026-01-01 04:00:00+00:00    999}}, 'TEST/USDT', (1767240000000000000 // (10 ** 6)))
+E        +    where <function mark_at at 0xf61564ee6660> = paper_forward.mark_at
+E        +    and   1767240000000000000 = Timestamp('2026-01-01 04:00:00+0000', tz='UTC').value
+
+postfix_evidence/postfix_checks.py:118: AssertionError
+_________ test_F15_failed_emergency_reduction_is_never_reported_closed _________
+
+db = <database.db_handler.DBHandler object at 0xf615649f2c00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf615649f2d20>
+
+    def test_F15_failed_emergency_reduction_is_never_reported_closed(db, monkeypatch):
+        pending(db, None)
+        ex = ProtectionVenue(positions=[dict(symbol=PAIR, contracts=2)],
+                          entry_status=('closed',2,100),close_ok=False)
+        monkeypatch.setattr(db, 'promote_pending', lambda *a, **k: None)
+        result = settle(db, ex)
+        assert any(call[0]=='close_position' for call in ex.calls)
+>       assert not any('emergency-closed' in error for error in result['errors']), result
+E       AssertionError: {'placed': [], 'filled': [], 'bracketed': [], 'dropped': [], ...}
+E       assert not True
+E        +  where True = any(<generator object test_F15_failed_emergency_reduction_is_never_reported_closed.<locals>.<genexpr> at 0xf61564a12cf0>)
+
+postfix_evidence/postfix_checks.py:136: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  core.supply_demand:supply_demand.py:1038 [user 1][SD LIVE] SAFE_MODE requested: PROMOTION_FAILED_NO_STOP
+____________ test_F15_recovery_reuses_existing_protection_identity _____________
+
+db = <database.db_handler.DBHandler object at 0xf615638af920>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf615649f22a0>
+
+    def test_F15_recovery_reuses_existing_protection_identity(db, monkeypatch):
+        pending(db, 95)
+        ex = ProtectionVenue(positions=[dict(symbol=PAIR, contracts=2)],
+                          entry_status=('closed',2,100))
+        promote = db.promote_pending
+        monkeypatch.setattr(db, 'promote_pending', lambda *a, **k: None)
+        settle(db, ex)
+        assert sum(call[0]=='sl' for call in ex.calls) == 1
+        monkeypatch.setattr(db, 'promote_pending', promote)
+        settle(db, ex)
+>       assert sum(call[0]=='sl' for call in ex.calls) == 1, ex.calls
+E       AssertionError: [('fetch_entry_order', 'TEST/USDT', 'fixture-fill'), ('sl', 'TEST/USDT', 2, 95.0), ('tp', 'TEST/USDT', 2, 120.0), ('fetch_entry_order', 'TEST/USDT', 'fixture-fill'), ('sl', 'TEST/USDT', 2.0, 95.0), ('tp', 'TEST/USDT', 2.0, 120.0), ...]
+E       assert 2 == 1
+E        +  where 2 = sum(<generator object test_F15_recovery_reuses_existing_protection_identity.<locals>.<genexpr> at 0xf61564b18a00>)
+
+postfix_evidence/postfix_checks.py:149: AssertionError
+_______________ test_R01_next_open_is_the_entry_execution_price ________________
+
+    def test_R01_next_open_is_the_entry_execution_price():
+        df, htf = replay_fixture()
+        df.loc[251, ['open', 'low', 'high', 'close']] = [101, 100, 103, 101]
+        rows = strategy_matrix.replay_pair(StubStrategy(), 'supply_demand', df, htf,
+                                           None, CFG, fee=0)
+>       assert rows[0]['entry'] == 101
+E       assert 100.0 == 101
+
+postfix_evidence/postfix_checks.py:157: AssertionError
+____________ test_R03_walkforward_does_not_fabricate_fresh_btc_rows ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf6156393f830>
+
+    def test_R03_walkforward_does_not_fabricate_fresh_btc_rows(monkeypatch):
+        raw, htf = replay_fixture()
+        leader = raw.iloc[:251].copy()
+        observed = []
+        monkeypatch.setattr(adaptive_walkforward, 'replay_pair',
+                            lambda _m,_n,_w,_h,lead,*args,**kwargs: observed.append(lead) or [])
+        adaptive_walkforward._fold_trades(object(), CFG, PAIR, raw, htf, leader, [],
+                                          0, 250, 280, warm=240)
+        passed_leader, = observed
+>       assert passed_leader.ts.max() <= leader.ts.max(), (passed_leader.ts.max(),leader.ts.max())
+E       AssertionError: (1768230000000, 1768125600000)
+E       assert 1768230000000 <= 1768125600000
+E        +  where 1768230000000 = max()
+E        +    where max = 0      1767261600000\n1      1767265200000\n2      1767268800000\n3      1767272400000\n4      1767276000000\n           .....266    1768219200000\n267    1768222800000\n268    1768226400000\n269    1768230000000\nName: ts, Length: 270, dtype: int64.max
+E        +      where 0      1767261600000\n1      1767265200000\n2      1767268800000\n3      1767272400000\n4      1767276000000\n           .....266    1768219200000\n267    1768222800000\n268    1768226400000\n269    1768230000000\nName: ts, Length: 270, dtype: int64 =                 ts   open   high   low  close  volume                 timestamp\n0    1767261600000  100.0  100.5  99.5... 10:00:00+00:00\n269  1768230000000  100.0  100.5  99.5  100.0  1000.0 2026-01-11 10:00:00+00:00\n\n[270 rows x 7 columns].ts
+E        +  and   1768125600000 = max()
+E        +    where max = 0      1767225600000\n1      1767229200000\n2      1767232800000\n3      1767236400000\n4      1767240000000\n           .....247    1768114800000\n248    1768118400000\n249    1768122000000\n250    1768125600000\nName: ts, Length: 251, dtype: int64.max
+E        +      where 0      1767225600000\n1      1767229200000\n2      1767232800000\n3      1767236400000\n4      1767240000000\n           .....247    1768114800000\n248    1768118400000\n249    1768122000000\n250    1768125600000\nName: ts, Length: 251, dtype: int64 =                 ts   open   high   low  close  volume                 timestamp\n0    1767225600000  100.0  100.5  99.5... 09:00:00+00:00\n250  1768125600000  100.0  100.5  99.5  100.0  1000.0 2026-01-11 10:00:00+00:00\n\n[251 rows x 7 columns].ts
+
+postfix_evidence/postfix_checks.py:169: AssertionError
+_________ test_V04_shared_execution_code_manifest_includes_v2_runtime __________
+
+    def test_V04_shared_execution_code_manifest_includes_v2_runtime():
+>       assert 'core/supply_demand.py' in lc.SOURCE_FILES['supply_demand_v2']
+E       AssertionError: assert 'core/supply_demand.py' in ('core/supply_demand_v2.py', 'core/order_constraints.py')
+
+postfix_evidence/postfix_checks.py:173: AssertionError
+_______ test_F11_unknown_stop_persistence_cannot_report_durable_success ________
+
+db = <database.db_handler.DBHandler object at 0xf615649f2660>
+
+    def test_F11_unknown_stop_persistence_cannot_report_durable_success(db):
+        tid = trade(db)
+        ex = ProtectionVenue(positions=[dict(symbol=PAIR, contracts=2)])
+
+        @event.listens_for(db.engine, 'before_cursor_execute')
+        def reject_persistence(conn, cursor, stmt, params, context, many):
+            if stmt.startswith('UPDATE trades SET') and 'stop_order_id' in stmt:
+                raise OSError('simulated write fault')
+            if 'SELECT stop_order_id FROM trades WHERE id =' in stmt:
+                raise OSError('simulated read-back fault')
+
+        try:
+            result = settle(db, ex)
+        finally:
+            event.remove(db.engine, 'before_cursor_execute', reject_persistence)
+        row, = db.get_open_trades(user_id=1)
+        assert row.id == tid and row.stop_order_id is None
+>       assert result['bracketed'] == []
+E       AssertionError: assert ['TEST/USDT'] == []
+E
+E         Left contains one more item: 'TEST/USDT'
+E         Use -v to get more diff
+
+postfix_evidence/postfix_checks.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    database.db_handler:db_handler.py:1762 Error updating stop loss: simulated write fault
+__________________ test_V02_restore_must_verify_other_tables ___________________
+
+tmp_path = PosixPath('<pytest-temp>/test_V02_restore_must_verify_o0')
+
+    def test_V02_restore_must_verify_other_tables(tmp_path):
+        import gzip
+        from tools import restore_db
+        dump = tmp_path / 'sample.gz'
+        with gzip.open(dump, 'wb') as stream:
+            stream.write(b'CREATE TABLE `trades` (id INT);\n-- Dump completed\n')
+        statements = []
+
+        def run(args, **kwargs):
+            statements.extend(args)
+            return SimpleNamespace(returncode=0, stdout='1\n')
+
+        result = restore_db.restore(dump, 'mysql://fixture@127.0.0.1/vizhi_restore_test',
+                                    yes=True, run=run)
+>       assert 'verified_tables' in result and len(result['verified_tables']) > 1, statements
+E       AssertionError: ['mysql', '--defaults-extra-file=/tmp/.myrestore-9uh6h6ny.cnf', '--batch', '--skip-column-names', 'vizhi_restore_test', '-e', ...]
+E       assert ('verified_tables' in {'target': '127.0.0.1:3306/vizhi_restore_test', 'before': 1, 'after': 1})
+
+postfix_evidence/postfix_checks.py:210: AssertionError
+______________ test_F05_later_entry_fills_update_cumulative_basis ______________
+
+db = <database.db_handler.DBHandler object at 0xf615637b5250>
+
+    def test_F05_later_entry_fills_update_cumulative_basis(db):
+        tid = trade(db, amount=1)
+        db.set_entry_order_id(tid, 'fixture-entry')
+        ex = ProtectionVenue(positions=[dict(symbol=PAIR, contracts=2)],
+                             entry_status=('closed',2,105))
+        settle(db, ex)
+        row, = db.get_open_trades(user_id=1)
+        assert row.amount == 2
+>       assert row.entry_price == 105
+E       assert 100.0 == 105
+E        +  where 100.0 = <database.models.Trade object at 0xf615649f21e0>.entry_price
+
+postfix_evidence/postfix_checks.py:221: AssertionError
+_________________ test_F06_live_call_site_passes_marked_equity _________________
+
+    def test_F06_live_call_site_passes_marked_equity():
+        import ast
+        root = Path(__file__).resolve().parents[1]
+        tree = ast.parse((root/'main.py').read_text())
+        checked = [n for n in ast.walk(tree) if isinstance(n,ast.Call) and
+                   isinstance(n.func,ast.Attribute) and n.func.attr=='peak_drawdown_limit_reached'
+                   and not any(k.arg=='paper' for k in n.keywords)]
+        assert len(checked)==3
+>       assert all(any(k.arg=='current_equity' for k in call.keywords) for call in checked), [
+            n.lineno for n in checked]
+E       AssertionError: [575, 905, 770]
+E       assert False
+E        +  where False = all(<generator object test_F06_live_call_site_passes_marked_equity.<locals>.<genexpr> at 0xf615639382e0>)
+
+postfix_evidence/postfix_checks.py:232: AssertionError
+_________ test_F16_retry_after_entitlement_write_does_not_grant_twice __________
+
+db = <database.db_handler.DBHandler object at 0xf615637b6060>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf615638df380>
+
+    def test_F16_retry_after_entitlement_write_does_not_grant_twice(db, monkeypatch):
+        from dashboard import accounts
+        from database.models import Subscription
+        session=db.get_session()
+        now=datetime.now(timezone.utc)
+        bill=Subscription(user_id=1, plan='monthly', status='pending',
+                          started_at=now, expires_at=now, notes='payment method=binance ref=fixture1')
+        session.add(bill)
+        session.commit()
+        pid=bill.id
+        db.Session.remove()
+        mark_paid=accounts.mark_paid
+        monkeypatch.setattr(accounts, 'mark_paid', lambda *a:False)
+        assert not accounts.decide_payment(db,pid,'confirm',1)['ok']
+        monkeypatch.setattr(accounts, 'mark_paid', mark_paid)
+        assert accounts.decide_payment(db,pid,'confirm',1)['ok']
+        session=db.get_session()
+        grants=session.query(Subscription).filter_by(notes=f'Payment #{pid} confirmed').count()
+        db.Session.remove()
+>       assert grants==1
+E       assert 2 == 1
+
+postfix_evidence/postfix_checks.py:255: AssertionError
+________________ test_R02_known_open_target_precedes_later_stop ________________
+
+    def test_R02_known_open_target_precedes_later_stop():
+        df, htf = replay_fixture()
+        df.loc[251, ['open','low','high','close']] = [110,98,111,104]
+        rows = strategy_matrix.replay_pair(StubStrategy(),'supply_demand',df,htf,None,CFG,fee=0)
+>       assert rows[0]['reason']=='Take Profit'
+E       AssertionError: assert 'Stop Loss' == 'Take Profit'
+E
+E         - Take Profit
+E         + Stop Loss
+
+postfix_evidence/postfix_checks.py:262: AssertionError
+_____ test_R07_known_four_hour_cadence_cannot_pass_with_a_skipped_interval _____
+
+    def test_R07_known_four_hour_cadence_cannot_pass_with_a_skipped_interval():
+        from tools.momentum_lab import audit_funding
+        hour=3600000
+        rates=[(i*hour,.001) for i in (0,4,8,16,20,24,28)]
+        outcome=audit_funding(PAIR,rates,0,28*hour)
+>       assert not outcome['complete'], outcome
+E       AssertionError: {'pair': 'TEST/USDT', 'n': 7, 'first': 0, 'last': 100800000, ...}
+E       assert not True
+
+postfix_evidence/postfix_checks.py:270: AssertionError
+_______ test_R10_old_rows_from_successful_refresh_do_not_pass_as_current _______
+
+    def test_R10_old_rows_from_successful_refresh_do_not_pass_as_current():
+        from core.gold_oil import GoldOil
+        model=GoldOil({})
+        old=pd.Timestamp.now(tz='UTC')-pd.Timedelta(days=1)
+        exchange=SimpleNamespace(exchange_id='offline',fetch_ohlcv=lambda *a,**k:[
+            [old.value//10**6,100,105,98,101,1]])
+>       assert model.candles(exchange,PAIR) is None
+E       AssertionError: assert                          timestamp  open  high  ...  dc_high  dc_low  atr\n0 2026-12-03 23:53:21.288000+00:00   100   105  ...      NaN     NaN  7.0\n\n[1 rows x 11 columns] is None
+E        +  where                          timestamp  open  high  ...  dc_high  dc_low  atr\n0 2026-12-03 23:53:21.288000+00:00   100   105  ...      NaN     NaN  7.0\n\n[1 rows x 11 columns] = candles(namespace(exchange_id='offline', fetch_ohlcv=<function test_R10_old_rows_from_successful_refresh_do_not_pass_as_current.<locals>.<lambda> at 0xf61563929e40>), 'TEST/USDT')
+E        +    where candles = <core.gold_oil.GoldOil object at 0xf615649b7e00>.candles
+
+postfix_evidence/postfix_checks.py:279: AssertionError
+________________ test_F01_two_sqlite_closers_can_only_post_once ________________
+
+db = <database.db_handler.DBHandler object at 0xf61564b3eb10>
+
+    def test_F01_two_sqlite_closers_can_only_post_once(db):
+        tid=trade(db)
+        gate=Barrier(2)
+
+        @event.listens_for(db.engine,'after_cursor_execute')
+        def align(conn, cursor, stmt, params, ctx, many):
+            if stmt.lstrip().upper().startswith('SELECT') and 'FROM trades' in stmt:
+                gate.wait(timeout=5)
+
+        try:
+            with ThreadPoolExecutor(2) as pool:
+                rows=list(pool.map(lambda _:db.close_trade(tid,95,-10),range(2)))
+        finally:
+            event.remove(db.engine,'after_cursor_execute',align)
+        assert all(rows)
+>       assert db.get_daily_loss()==-10
+E       assert -20.0 == -10
+E        +  where -20.0 = get_daily_loss()
+E        +    where get_daily_loss = <database.db_handler.DBHandler object at 0xf61564b3eb10>.get_daily_loss
+
+postfix_evidence/postfix_checks.py:297: AssertionError
+_____________ test_F09_failed_post_close_order_cleanup_is_retried ______________
+
+db = <database.db_handler.DBHandler object at 0xf615638025d0>
+
+    def test_F09_failed_post_close_order_cleanup_is_retried(db):
+        tid=trade(db)
+        db.update_stop_loss(tid,95,'local-sibling')
+        ex=FlatVenue([fill('one','sell',100,2,.1)])
+        attempts=[]
+
+        def cancel(oid,pair):
+            attempts.append(oid)
+            return len(attempts)>1
+
+        ex.cancel_order=cancel
+        settle(db,ex)
+        settle(db,ex)
+>       assert attempts==['local-sibling','local-sibling']
+E       AssertionError: assert ['local-sibling'] == ['local-sibli...ocal-sibling']
+E
+E         Right contains one more item: 'local-sibling'
+E         Use -v to get more diff
+
+postfix_evidence/postfix_checks.py:313: AssertionError
+_____________ test_F19_partial_exit_does_not_shrink_original_risk ______________
+
+db = <database.db_handler.DBHandler object at 0xf615637af6b0>
+
+    def test_F19_partial_exit_does_not_shrink_original_risk(db):
+        tid=trade(db,amount=2)
+        db.update_open_amount(tid,1)
+        db.close_trade(tid,105,10)
+        row,=db.strategy_trades(1,'supply_demand',False)
+>       assert row['r_multiple']==1
+E       assert 2.0 == 1
+
+postfix_evidence/postfix_checks.py:321: AssertionError
+=============================== warnings summary ===============================
+.fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  .fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-04e1af71-5f26-4d4b-810f-9369a781d4b2/test_our_config_without_the_ca0
+  <class 'OSError'>: [Errno 39] Directory not empty: 'test_our_config_without_the_ca0'
+    warnings.warn(
+
+.fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  .fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-04e1af71-5f26-4d4b-810f-9369a781d4b2/test_sim_config_nginx_never_re0/w
+  <class 'OSError'>: [Errno 39] Directory not empty: 'w'
+    warnings.warn(
+
+.fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  .fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-04e1af71-5f26-4d4b-810f-9369a781d4b2/test_sim_config_nginx_never_re0
+  <class 'OSError'>: [Errno 39] Directory not empty: 'test_sim_config_nginx_never_re0'
+    warnings.warn(
+
+.fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  .fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-04e1af71-5f26-4d4b-810f-9369a781d4b2/test_sim_rejected_config_puts_0/w
+  <class 'OSError'>: [Errno 39] Directory not empty: 'w'
+    warnings.warn(
+
+.fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  .fresh-venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-04e1af71-5f26-4d4b-810f-9369a781d4b2/test_sim_rejected_config_puts_0
+  <class 'OSError'>: [Errno 39] Directory not empty: 'test_sim_rejected_config_puts_0'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED postfix_evidence/postfix_checks.py::test_F03_actual_fill_fees - assert...
+FAILED postfix_evidence/postfix_checks.py::test_F03_duplicate_fill_cannot_change_vwap
+FAILED postfix_evidence/postfix_checks.py::test_F04_empty_close_history_waits_for_confirmed_fills
+FAILED postfix_evidence/postfix_checks.py::test_F12_concurrent_workers_reserve_one_account_symbol
+FAILED postfix_evidence/postfix_checks.py::test_F13_late_funding_revises_previously_closed_book
+FAILED postfix_evidence/postfix_checks.py::test_F13_derivative_symbol_is_normalized_for_funding
+FAILED postfix_evidence/postfix_checks.py::test_N01_paper_funding_isolated_by_trade_owner
+FAILED postfix_evidence/postfix_checks.py::test_N02_paper_funding_uses_only_candles_closed_at_settlement
+FAILED postfix_evidence/postfix_checks.py::test_F15_failed_emergency_reduction_is_never_reported_closed
+FAILED postfix_evidence/postfix_checks.py::test_F15_recovery_reuses_existing_protection_identity
+FAILED postfix_evidence/postfix_checks.py::test_R01_next_open_is_the_entry_execution_price
+FAILED postfix_evidence/postfix_checks.py::test_R03_walkforward_does_not_fabricate_fresh_btc_rows
+FAILED postfix_evidence/postfix_checks.py::test_V04_shared_execution_code_manifest_includes_v2_runtime
+FAILED postfix_evidence/postfix_checks.py::test_F11_unknown_stop_persistence_cannot_report_durable_success
+FAILED postfix_evidence/postfix_checks.py::test_V02_restore_must_verify_other_tables
+FAILED postfix_evidence/postfix_checks.py::test_F05_later_entry_fills_update_cumulative_basis
+FAILED postfix_evidence/postfix_checks.py::test_F06_live_call_site_passes_marked_equity
+FAILED postfix_evidence/postfix_checks.py::test_F16_retry_after_entitlement_write_does_not_grant_twice
+FAILED postfix_evidence/postfix_checks.py::test_R02_known_open_target_precedes_later_stop
+FAILED postfix_evidence/postfix_checks.py::test_R07_known_four_hour_cadence_cannot_pass_with_a_skipped_interval
+FAILED postfix_evidence/postfix_checks.py::test_R10_old_rows_from_successful_refresh_do_not_pass_as_current
+FAILED postfix_evidence/postfix_checks.py::test_F01_two_sqlite_closers_can_only_post_once
+FAILED postfix_evidence/postfix_checks.py::test_F09_failed_post_close_order_cleanup_is_retried
+FAILED postfix_evidence/postfix_checks.py::test_F19_partial_exit_does_not_shrink_original_risk
+24 failed, 5 warnings in 8.86s

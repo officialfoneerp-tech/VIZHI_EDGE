@@ -1,0 +1,184 @@
+{
+  "scope": "one cached-snapshot diagnostic, verified to cache manifest; historical comparisons are descriptive",
+  "source": "1b82159887a1a7a3eed91b4c6aac45dcd6b9220c",
+  "cache_manifest_sha256": "e5a310eaeccd1b659e5d0864ab1d25c549005eeb97dd7763d446eb279442c0d6",
+  "inputs": {
+    "BTC/USDT:USDT": {
+      "ohlcv_sha256": "3fff92977b11b8862fc3e583c9241a1a61de89af6403c3c141bf88b80fa95ed0",
+      "funding_sha256": "64b6e1cc39299b1e6c72155e80ccc444365c904efd3c73a728b9ad6897f5b77e",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "ETH/USDT:USDT": {
+      "ohlcv_sha256": "2fff0c43cb5c566188e118a2f5641d78de35bd77cdb9fd5b3b8c9c1987435429",
+      "funding_sha256": "2181597fd65e5b72bbed8d1f84201fbb99157d26b87454dcaec98d308f035cd1",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "SOL/USDT:USDT": {
+      "ohlcv_sha256": "78014275ba8c81c3f609b638b8b57d47859b6e006232da797096cf003a599e4e",
+      "funding_sha256": "63d21bc05e128ae89e545cdd961ab0bf007a86494dce8bf92a003569d7ca1ee1",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "XRP/USDT:USDT": {
+      "ohlcv_sha256": "53ca57185bb23ea74b22c1a69e1f721a7a364744d10879a4209857bbbf1e73fb",
+      "funding_sha256": "9cdecc726e26b56361f1a5ecd5980a3fe9a5ae5ad0bf837fe78b5cc3b2739f59",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "DOGE/USDT:USDT": {
+      "ohlcv_sha256": "cce24228e8993b1cc68ecbf61d459f7b0cbc3cf047bd743c22f4495d057a7515",
+      "funding_sha256": "21705196840d8a60d8e402f75b7cd778dcd485297d7b4f1d563a712dfee534f5",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "ADA/USDT:USDT": {
+      "ohlcv_sha256": "41ff017a8b561a73ae72e0521dec0b4cb72bee75fa3fb4a1b6a963cf5fdfdf12",
+      "funding_sha256": "881df122b3151324a233fdf3c29e53a2e994acbc5955eb1c1042cff54eb92dd4",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "BNB/USDT:USDT": {
+      "ohlcv_sha256": "4a9eb4088ee54e9f2e3422478ed0483bd1c06f83884a3a587895a6adfb093e9d",
+      "funding_sha256": "00c5efa1416b038423d5996e66307a2756c3924cc2dd184884bcf644a781a20e",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    },
+    "LTC/USDT:USDT": {
+      "ohlcv_sha256": "fe18482b0e74b27a7e68f325463138399fcd5e9148ca4065572dba6ffdecd0b0",
+      "funding_sha256": "640e66fd00cc5482a216c01ce9cbea42526df29d3966f97a09c6defd0221e23d",
+      "ohlcv_bars": 3000,
+      "ohlcv_first_ms": 1785600000000,
+      "ohlcv_last_ms": 1796396400000,
+      "matches_committed_candle_hash": false
+    }
+  },
+  "funding_errors": [],
+  "funding_audits": {
+    "BTC/USDT:USDT": {
+      "pair": "BTC/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ETH/USDT:USDT": {
+      "pair": "ETH/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "SOL/USDT:USDT": {
+      "pair": "SOL/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "XRP/USDT:USDT": {
+      "pair": "XRP/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "DOGE/USDT:USDT": {
+      "pair": "DOGE/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "ADA/USDT:USDT": {
+      "pair": "ADA/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "BNB/USDT:USDT": {
+      "pair": "BNB/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    },
+    "LTC/USDT:USDT": {
+      "pair": "LTC/USDT:USDT",
+      "n": 375,
+      "first": 1785600000000,
+      "last": 1796371200000,
+      "median_interval_hours": 8.0,
+      "max_gap_hours": 8.0,
+      "complete": true,
+      "errors": []
+    }
+  },
+  "corrected_raw": {
+    "n": 40,
+    "win": 40.0,
+    "exp": 0.3525523163657432,
+    "tot": 14.102092654629727,
+    "pf": 1.5384305605541253,
+    "maxdd": -7.066954570298899,
+    "avg_bars": 17.375
+  },
+  "previous_raw": {
+    "n": 40,
+    "win": 40.0,
+    "exp": 0.3525523163657432,
+    "tot": 14.102092654629727,
+    "pf": 1.5384305605541253,
+    "maxdd": -7.066954570298899,
+    "avg_bars": 17.375
+  },
+  "corrected_production": {
+    "return_pct": 72.66,
+    "max_drawdown_pct": 13.37,
+    "closed": 29,
+    "validation_ok": true
+  },
+  "previous_production": {
+    "return_pct": 79.099,
+    "max_drawdown_pct": 14.321,
+    "closed": 28,
+    "validation_ok": true
+  }
+}

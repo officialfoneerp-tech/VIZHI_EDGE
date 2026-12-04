@@ -1,0 +1,12 @@
+{
+  "accounts": 24,
+  "synthetic_venue_delay_per_call_s": 0.02,
+  "private_read_calls": 192,
+  "call_range_per_account": [
+    8,
+    8
+  ],
+  "serial_cycle_wall_s": 5.18,
+  "persisted_risk_snapshots": 24,
+  "scope": "preloaded runtimes, 2 shared markets and one protected position per account; entry disabled"
+}

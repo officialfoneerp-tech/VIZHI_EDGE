@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+export PATH="$PATH:/usr/sbin"
+export PYTHONPATH="$PWD:$PWD/tests"
+unset DATABASE_URL STAGING_DATABASE_URL
+umask 077
+audit_dir=$(mktemp -d /tmp/vizhi-postfix-drill.XXXXXXXX)
+audit_socket=$audit_dir/db.sock
+audit_user=$(id -un)
+mariadb-install-db --no-defaults --datadir="$audit_dir/data" --auth-root-authentication-method=socket \
+    --auth-root-socket-user="$audit_user" --skip-test-db >"$audit_dir/init.log" 2>&1
+mariadbd --no-defaults --datadir="$audit_dir/data" --socket="$audit_socket" \
+    --bind-address=127.0.0.1 --port=43368 --log-error="$audit_dir/server.log" \
+    --pid-file="$audit_dir/server.pid" --innodb-buffer-pool-size=64M &
+audit_pid=$!
+trap 'mariadb-admin --no-defaults --socket="$audit_socket" -u"$audit_user" shutdown >/dev/null 2>&1 || kill "$audit_pid" 2>/dev/null || true; wait "$audit_pid" 2>/dev/null || true' EXIT
+for _ in {1..50}; do
+    mariadb-admin --no-defaults --socket="$audit_socket" -u"$audit_user" ping >/dev/null 2>&1 && break
+    kill -0 "$audit_pid" || exit 2
+    sleep .2
+done
+audit_pw=$(.fresh-venv/bin/python -c 'import secrets; print(secrets.token_hex(24))')
+mariadb --no-defaults --socket="$audit_socket" -u"$audit_user" <<SQL
+CREATE DATABASE vizhi_serial_test;
+CREATE DATABASE vizhi_ownership_test;
+CREATE DATABASE vizhi_drill_source;
+CREATE DATABASE vizhi_drill_target;
+CREATE USER audit_local@'127.0.0.1' IDENTIFIED BY '${audit_pw}';
+GRANT ALL ON vizhi_ownership_test.* TO audit_local@'127.0.0.1';
+GRANT ALL ON vizhi_serial_test.* TO audit_local@'127.0.0.1';
+GRANT ALL ON vizhi_drill_source.* TO audit_local@'127.0.0.1';
+GRANT ALL ON vizhi_drill_target.* TO audit_local@'127.0.0.1';
+SQL
+audit_base="mysql+pymysql://audit_local:${audit_pw}@127.0.0.1:43368"
+if [[ "${1:-all}" == all ]]; then
+    AUDIT_RESTORE_SOURCE="$audit_base/vizhi_drill_source" AUDIT_RESTORE_TARGET="$audit_base/vizhi_drill_target" \
+        .fresh-venv/bin/python postfix_evidence/restore_drill.py > postfix_evidence/restore-drill.json
+fi
+AUDIT_SERIAL_DB_URL="$audit_base/vizhi_serial_test" \
+    .fresh-venv/bin/python postfix_evidence/serial_loop_probe.py > postfix_evidence/serial-loop.json
+AUDIT_OWNERSHIP_DB_URL="$audit_base/vizhi_ownership_test" .fresh-venv/bin/python -m pytest -q \
+    postfix_evidence/postfix_checks.py -k test_F12 > postfix_evidence/mariadb-ownership.log 2>&1
