@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean, Text
+from sqlalchemy import (BigInteger, Boolean, Column, DateTime, Float,
+                        Integer, String, Text)
 from sqlalchemy.orm import declarative_base
 from datetime import datetime, timezone
 
@@ -263,3 +264,33 @@ class SignalEvent(Base):
     shadow_quality_score = Column(Float, nullable=True)
     shadow_quality_status = Column(String(16), nullable=True)
     shadow_reject_reason = Column(String(255), nullable=True)
+
+
+class PaperFunding(Base):
+    """One funding settlement applied to one paper position.
+
+    Written by the paper-forward runner when a position was OPEN at an actual
+    exchange settlement instant. `amount` is in account currency and SIGNED:
+    negative = the position paid, positive = it received (a long pays a
+    positive rate, a short receives it).
+
+    `settlement_id` is `<trade_id>:<settlement_ms>` and carries a UNIQUE
+    constraint, so a restart, a duplicate exchange reply or a replayed cycle
+    can never charge the same settlement twice. The ledger - not the trade row
+    - carries funding, which is also what prevents double-counting at close:
+    the close books gross-minus-fees only, and the funding is already here.
+    """
+    __tablename__ = 'paper_funding'
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    trade_id = Column(Integer, nullable=False, index=True)
+    strategy = Column(String(32), nullable=False, index=True)
+    pair = Column(String(32), nullable=False)
+    side = Column(String(8), nullable=False)
+    settlement_ms = Column(BigInteger, nullable=False, index=True)
+    rate = Column(Float, nullable=False)
+    notional = Column(Float, nullable=False)
+    amount = Column(Float, nullable=False)
+    mark_source = Column(String(16), nullable=True)   # candle_close / entry_price
+    settlement_id = Column(String(64), nullable=False, unique=True)
+    created_at = Column(DateTime, nullable=True)

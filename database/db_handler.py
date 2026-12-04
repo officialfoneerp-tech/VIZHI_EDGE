@@ -1,11 +1,13 @@
 from sqlalchemy import create_engine, inspect, text, func
 from sqlalchemy.orm import sessionmaker, scoped_session
-from database.models import (Base, Trade, BotState, DailyStats,
-                             User, Subscription, UserSettings, AuditLog,
-                             Coupon, CouponRedemption, ShadowSignal, SignalEvent)
+from database.models import (Base, Trade, BotState, DailyStats, User,
+                             Subscription, UserSettings, AuditLog,
+                             Coupon, CouponRedemption, ShadowSignal,
+                             SignalEvent, PaperFunding)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
+import math
 import secrets
 import statistics
 import hashlib
@@ -136,14 +138,20 @@ class DBHandler:
     def get_session(self): return self.Session()
 
     def paper_momentum_equity(self, user_id: int, start_equity: float,
-                              strategy: str = 'momentum') -> float:
-        """Starting stake plus realised paper PnL for one strategy.
+                              strategy: str = 'momentum',
+                              include_funding: bool = True) -> float:
+        """Starting stake plus realised paper PnL (and funding) for one strategy.
 
         The paper run has to compound to mean anything: sizing every entry off
         a fixed stake would hide both the growth and the drawdown, which are
         the two numbers actually worth measuring. Never floors above zero — a
         paper account that busts should read as busted. Scoped by strategy so
-        two paper tracks on one user cannot fund each other."""
+        two paper tracks on one user cannot fund each other.
+
+        Funding applied through the paper_funding ledger is part of the book's
+        equity: a position that paid funding has less equity than one that did
+        not, and the brakes must see that. `include_funding=False` reproduces
+        the pre-ledger figure for comparison."""
         session = self.get_session()
         try:
             realised = session.query(Trade).filter(
@@ -152,6 +160,10 @@ class DBHandler:
                 Trade.is_paper == True,          # noqa: E712 — SQL, not Python
                 Trade.status == 'CLOSED').all()
             pnl = sum(float(t.pnl or 0.0) for t in realised)
+            if include_funding:
+                funding = self.paper_funding_total(user_id, strategy)
+                if funding is not None:
+                    pnl += funding
             return float(start_equity) + pnl
         except Exception as e:
             logger.error(f"paper equity failed for {user_id}/{strategy}: {e}")
@@ -1290,6 +1302,127 @@ class DBHandler:
             return float(row[0] or 0.0)
         finally: self.Session.remove()
 
+    # -------------------------------------------------------------
+    # Paper funding ledger (2026-12-05)
+    #
+    # The paper runner used to charge no funding at all, so a paper book's
+    # equity was optimistic by exactly the funding its positions would have
+    # paid. These methods record one row per (position, settlement) and feed
+    # funding into equity, daily loss and the drawdown curve, so the brakes
+    # see the same money a live account would.
+    # -------------------------------------------------------------
+
+    def record_paper_funding(self, data: dict):
+        """Record one settlement idempotently. Returns (row_dict, applied).
+
+        `settlement_id` is `<trade_id>:<settlement_ms>`; the UNIQUE constraint
+        is the duplicate guard, so a restart, a duplicate exchange reply or a
+        replayed cycle can apply the same settlement only once. A row that
+        already exists is returned with applied=False, never re-charged.
+        """
+        session = self.get_session()
+        try:
+            sid = data.get('settlement_id')
+            if not sid:
+                raise ValueError('paper funding requires settlement_id')
+            existing = session.query(PaperFunding).filter_by(settlement_id=sid).first()
+            if existing:
+                return ({'id': existing.id, 'settlement_id': existing.sid
+                         if hasattr(existing, 'sid') else existing.settlement_id,
+                         'amount': float(existing.amount)}, False)
+            amount = float(data['amount'])
+            if not math.isfinite(amount):
+                raise ValueError(f'paper funding amount not finite: {amount!r}')
+            row = PaperFunding(
+                user_id=int(data['user_id']), trade_id=int(data['trade_id']),
+                strategy=data['strategy'], pair=data['pair'],
+                side=data['side'], settlement_ms=int(data['settlement_ms']),
+                rate=float(data['rate']), notional=float(data['notional']),
+                amount=amount, mark_source=data.get('mark_source'),
+                settlement_id=sid, created_at=datetime.now(timezone.utc))
+            session.add(row)
+            session.commit()
+            return ({'id': row.id, 'settlement_id': row.settlement_id,
+                     'amount': float(row.amount)}, True)
+        except Exception as e:
+            session.rollback()
+            logger.error(f"record_paper_funding failed: {e}")
+            return (None, False)
+        finally:
+            self.Session.remove()
+
+    def paper_funding_total(self, user_id, strategy):
+        """Signed sum of funding applied to one paper book (all time)."""
+        session = self.get_session()
+        try:
+            row = session.execute(text(
+                "SELECT COALESCE(SUM(amount),0) FROM paper_funding "
+                "WHERE user_id = :uid AND strategy = :st"),
+                {'uid': user_id, 'st': strategy}).fetchone()
+            return float(row[0] or 0.0)
+        except Exception as e:
+            logger.error(f"paper_funding_total failed: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
+    def paper_funding_today(self, user_id, strategy):
+        """Signed funding applied to one paper book so far today (UTC)."""
+        session = self.get_session()
+        try:
+            # The settlement's own UTC date, not the moment the runner got
+            # around to applying it: a settlement paid at 23:59 belongs to that
+            # day's loss even if the cycle noticed it at 00:01.
+            today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            rows = session.execute(text(
+                "SELECT amount, settlement_ms FROM paper_funding "
+                "WHERE user_id = :uid AND strategy = :st"),
+                {'uid': user_id, 'st': strategy}).fetchall()
+            total = 0.0
+            for amount, ms in rows:
+                if amount is None or ms is None:
+                    continue
+                day = datetime.fromtimestamp(int(ms) / 1000.0,
+                                             tz=timezone.utc).strftime('%Y-%m-%d')
+                if day == today:
+                    total += float(amount)
+            return total
+        except Exception as e:
+            logger.error(f"paper_funding_today failed: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
+    def paper_funding_last_ms(self, pair, strategy):
+        """Latest settlement ms already recorded for a pair in one book."""
+        session = self.get_session()
+        try:
+            row = session.execute(text(
+                "SELECT MAX(settlement_ms) FROM paper_funding "
+                "WHERE pair = :p AND strategy = :st"),
+                {'p': pair, 'st': strategy}).fetchone()
+            return int(row[0]) if row and row[0] is not None else None
+        except Exception as e:
+            logger.error(f"paper_funding_last_ms failed: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
+    def paper_funding_count(self, user_id, strategy):
+        """How many settlements this book has been charged."""
+        session = self.get_session()
+        try:
+            row = session.execute(text(
+                "SELECT COUNT(*) FROM paper_funding "
+                "WHERE user_id = :uid AND strategy = :st"),
+                {'uid': user_id, 'st': strategy}).fetchone()
+            return int(row[0] or 0)
+        except Exception as e:
+            logger.error(f"paper_funding_count failed: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
     def paper_daily_loss(self, user_id, strategy):
         """Today's realized PnL for ONE paper book, in that book's own scope.
 
@@ -1312,7 +1445,11 @@ class DBHandler:
                 "WHERE status='CLOSED' AND pnl IS NOT NULL AND user_id = :uid "
                 "AND COALESCE(is_paper, 0) = 1 " + scope +
                 f" AND {self._date_trunc_sql('exit_time')} = :d"), args).fetchone()
-            return float(row[0] or 0.0)
+            # Funding is money the book paid or received today, exactly like a
+            # close: a book that paid funding has lost more than its closed
+            # trades alone show.
+            funding = self.paper_funding_today(user_id, strategy)
+            return float(row[0] or 0.0) + (funding or 0.0)
         finally:
             self.Session.remove()
 
@@ -1332,11 +1469,25 @@ class DBHandler:
                 scope = "AND COALESCE(strategy, 'mean_reversion') = :st"
                 args['st'] = strategy
             rows = session.execute(text(
-                "SELECT pnl FROM trades "
+                "SELECT pnl, exit_time FROM trades "
                 "WHERE user_id = :uid AND status = 'CLOSED' AND pnl IS NOT NULL "
                 "AND COALESCE(is_paper, 0) = :paper " + scope +
                 " ORDER BY exit_time ASC, id ASC"), args).fetchall()
-            return [float(r[0]) for r in rows if r[0] is not None]
+            curve = [(r[1], float(r[0])) for r in rows if r[0] is not None]
+            if paper:
+                # Funding settlements are equity events in their own right: a
+                # settlement paid mid-hold must move the drawdown curve at that
+                # moment, not only when the position eventually closes.
+                fund_rows = session.execute(text(
+                    "SELECT amount, settlement_ms FROM paper_funding "
+                    "WHERE user_id = :uid AND strategy = :st "
+                    "ORDER BY settlement_ms ASC, id ASC"),
+                    {'uid': user_id, 'st': strategy}).fetchall()
+                curve += [(datetime.fromtimestamp(int(r[1]) / 1000.0, tz=timezone.utc),
+                           float(r[0])) for r in fund_rows
+                          if r[0] is not None and r[1] is not None]
+                curve.sort(key=lambda x: (x[0] is None, x[0]))
+            return [v for _t, v in curve]
         except Exception as e:
             logger.error(f"realized_pnl_curve failed for {user_id}/{strategy}: {e}")
             return None

@@ -16,11 +16,12 @@ Stop:
     kill the process (the DB keeps its book for the next start).
 """
 import argparse
+import math
 import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import yaml
@@ -38,7 +39,8 @@ from core import supply_demand as sd_mod                   # noqa: E402
 from core.supply_demand import SupplyDemand                # noqa: E402
 from core.adaptive_strategy import AdaptiveStrategy        # noqa: E402
 from core.risk_profiles import get_profile                 # noqa: E402
-from database.db_handler import DBHandler                  # noqa: E402
+from database.db_handler import DBHandler
+from database.models import Trade                  # noqa: E402
 from strategy_replay import DEFAULT_PAIRS, htf_frame       # noqa: E402
 
 STATE = '/tmp/ve-forward'
@@ -50,6 +52,171 @@ def log(msg):
     print(line, flush=True)
     with open(os.path.join(STATE, 'forward.log'), 'a') as f:
         f.write(line + '\n')
+
+
+FUNDING_MAX_INTERVAL_S = 8 * 3600      # longest Binance USDT-perp cadence
+FUNDING_SUSPECT_AFTER_S = 9 * 3600     # 8h + one bar of grace
+
+
+def fetch_settlements(ex, pair, since_ms, now_ms):
+    """Actual funding settlements for a pair after `since_ms`.
+
+    Returns (events, error). Each event is (settlement_ms, rate). The
+    timestamps come from the exchange, so no funding interval is assumed:
+    a pair that settles every 1h or 4h is charged at its own cadence.
+    An error is returned, never swallowed into "no funding happened".
+    """
+    try:
+        symbol = ex.get_exchange_symbol(pair)
+        rows = ex.exchange.fetch_funding_rate_history(
+            symbol, since=since_ms, limit=200)
+    except Exception as e:
+        return [], f'{type(e).__name__}: {str(e)[:120]}'
+    events = []
+    for r in rows or []:
+        try:
+            ms = int(r.get('timestamp'))
+            rate = float(r.get('fundingRate'))
+        except (TypeError, ValueError):
+            continue
+        if ms > since_ms and ms <= now_ms:
+            events.append((ms, rate))
+    events.sort()
+    return events, None
+
+
+def mark_at(market, pair, settlement_ms):
+    """Close of the last 1h candle that had closed by the settlement.
+
+    Funding is charged on the mark price, so the notional should be the mark
+    at the settlement, not the entry. Returns None when no candle covers it
+    and the caller falls back to the position's entry price, recording which
+    was used. `market` is keyed by the BOT symbol (BTC/USDT), so both the
+    settlement form and the bot form are tried.
+    """
+    m = {}
+    for key in (pair, pair.split(':')[0]):
+        m = (market or {}).get(key) or {}
+        if m.get('df') is not None:
+            break
+    df = m.get('df')
+    if df is None or not len(df) or 'timestamp' not in df.columns:
+        return None
+    try:
+        ts = df['timestamp']
+        closed = df[ts <= pd.Timestamp(settlement_ms, unit='ms', tz='UTC')]
+        if not len(closed):
+            return None
+        value = float(closed['close'].iloc[-1])
+        return value if math.isfinite(value) and value > 0 else None
+    except Exception:
+        return None
+
+
+def apply_paper_funding(db, ex, market, scopes, user_id=1):
+    """Charge funding to every paper position that was open at a settlement.
+
+    For each pair: fetch the settlements the exchange actually published since
+    the last one this book recorded, then charge every paper trade in scope
+    whose entry precedes the settlement and which was still open at it (a
+    position that closed before the settlement is not eligible; one that
+    closed after it is, even if the close already happened - the exchange
+    would have charged it too).
+
+    Returns a per-scope summary including `valid`: False when the exchange
+    could not be asked or a position crossed a full settlement interval with
+    nothing recorded. Missing funding is never read as zero.
+    """
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+    summary = {}
+    open_trades = [t for t in db.get_open_trades(user_id=user_id, include_paper=True)
+                   if getattr(t, 'is_paper', False)]
+    # Closed trades can still owe funding if the exchange published the
+    # settlement late; look back one settlement interval for them.
+    closed_recent = []
+    try:
+        cutoff = datetime.now(timezone.utc) - timedelta(seconds=FUNDING_SUSPECT_AFTER_S)
+        session = db.get_session()
+        try:
+            rows = session.query(Trade).filter(
+                Trade.status == 'CLOSED', Trade.is_paper == True,  # noqa: E712
+                Trade.exit_time >= cutoff.replace(tzinfo=None)).all()
+            session.expunge_all()
+        finally:
+            db.Session.remove()
+        closed_recent = [t for t in rows
+                         if getattr(t, 'exit_time', None) is not None]
+    except Exception as e:
+        log(f'funding: closed-trade lookback failed {type(e).__name__}: {str(e)[:80]}')
+        closed_recent = []
+    candidates = {}
+    for t in open_trades + closed_recent:
+        candidates.setdefault(getattr(t, 'strategy', None), []).append(t)
+
+    for scope in scopes:
+        trades = candidates.get(scope, [])
+        charged, skipped, errors, stale = 0, 0, [], False
+        total, events_seen = 0.0, 0
+        pairs_seen = set()
+        for t in trades:
+            pair = t.pair
+            pairs_seen.add(pair)
+            def _ms(dt):
+                # DB datetimes come back naive but UTC-valued; .timestamp()
+                # would read them as SERVER-LOCAL time and shift every
+                # settlement by the zone offset.
+                if dt is None:
+                    return None
+                return int((dt.replace(tzinfo=timezone.utc).timestamp()) * 1000)
+
+            last = db.paper_funding_last_ms(pair, scope)
+            entry_ms = _ms(t.entry_time)
+            since = last if last is not None else (entry_ms - 1 if entry_ms else None)
+            if since is None:
+                continue
+            events, err = fetch_settlements(ex, pair, since, now_ms)
+            if err:
+                errors.append(f'{pair}: {err}')
+                continue
+            events_seen += len(events)
+            exit_ms = _ms(t.exit_time)
+            for ms, rate in events:
+                if entry_ms is None or not (entry_ms < ms):
+                    continue
+                if exit_ms is not None and ms > exit_ms:
+                    skipped += 1
+                    continue
+                mark = mark_at(market, pair, ms)
+                source = 'candle_close'
+                if mark is None:
+                    mark = float(t.entry_price)
+                    source = 'entry_price'
+                notional = float(t.amount) * mark
+                signed = (-rate * notional if (t.side or '').upper() == 'LONG'
+                          else rate * notional)
+                row, applied = db.record_paper_funding({
+                    'user_id': user_id, 'trade_id': t.id, 'strategy': scope,
+                    'pair': pair, 'side': t.side, 'settlement_ms': ms,
+                    'rate': rate, 'notional': notional, 'amount': signed,
+                    'mark_source': source,
+                    'settlement_id': f'{t.id}:{ms}'})
+                if applied:
+                    charged += 1
+                    total += signed
+            # Coverage: a position open across a full settlement interval with
+            # nothing recorded means the exchange data did not cover it.
+            if entry_ms is not None and exit_ms is None:
+                open_secs = (now_ms - max(entry_ms, since or entry_ms)) / 1000.0
+                if open_secs > FUNDING_SUSPECT_AFTER_S and not events:
+                    stale = True
+        funding_total = db.paper_funding_total(user_id, scope)
+        summary[scope] = {'charged': charged, 'skipped_closed': skipped,
+                          'events': events_seen,
+                          'errors': errors[:3],
+                          'coverage_suspect': bool(stale or errors),
+                          'funding_total': round(funding_total, 6) if funding_total is not None else None,
+                          'valid': not (stale or errors)}
+    return summary
 
 
 def execution_rules(ex, pairs):
@@ -166,6 +333,17 @@ def main():
         # Leverage is the same figure the live margin check uses.
         margin_leverage = margin_leverage_for(ex)
         rules = EXECUTION_RULES
+        # Funding FIRST, before any close or entry decision: a settlement that
+        # happened since the last cycle belongs to positions that were open at
+        # that instant, and the brakes must see the money before they judge
+        # today's loss or drawdown.
+        try:
+            funding_summary = apply_paper_funding(db, ex, market, list(models))
+        except Exception as e:
+            log(f'funding pass failed {type(e).__name__}: {str(e)[:140]}')
+            funding_summary = {n: {'valid': False, 'errors': [str(e)[:120]],
+                                   'charged': 0, 'funding_total': None}
+                               for n in models}
         cycle = {}
         for name, (model, profile, scope) in models.items():
             try:
@@ -227,6 +405,7 @@ def main():
                             and getattr(t, 'is_paper', False)),
                 'pending': pending,
                 'risk_state': dict(books[name].state),
+                'funding': funding_summary.get(name, {}),
                 **cycle[name],
             }
         sd_status = profile_status['supply_demand']
