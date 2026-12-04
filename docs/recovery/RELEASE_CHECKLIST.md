@@ -14,16 +14,19 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1074 passed, 2 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1076 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
 
 ## B. Strategy evidence
 - [x] Crypto replay, actual strategy code, 20 pairs × 3,000 × 1h, real costs:
-      V1 177 trades, **−0.212 R, PF 0.73**; V2 59 trades, **−0.159 R, PF 0.77**;
-      Adaptive 68 trades, **+1.046 R, PF 3.38**, both halves positive.
-      Full table: `STRATEGY_MATRIX.md`.
+      V1 177 trades, **−0.212 R, PF 0.73, DD −43.0 R**; V2 59 trades,
+      **−0.159 R, PF 0.77, DD −14.4 R**; Adaptive 68 trades, **+1.046 R,
+      PF 3.38, DD −5.3 R**, both halves positive. Full table:
+      `STRATEGY_MATRIX.md`.
+- [x] Replay causality: full history vs cut at 2,400 bars produces identical
+      trades closed before the cut (`causal=True`).
 - [x] Gold/oil 4h breakout replay + TP sweep (shipped TP 6).
 - [x] Config drift fixed (gold TP 6 in config, example and test).
 - [x] Paper break-even parity bug fixed and tested.
@@ -65,8 +68,10 @@ keys, orders or positions.
 - [x] `deploy/*.sh` syntax clean; install/update/preflight/health/HTTPS/rollback
       reviewed; nginx simulation tests pass.
 - [x] `tools/restore_db.py` + 9 backup/restore tests.
+- [x] Real MariaDB 10.11 staging: migrations + `mysqldump`/restore round trip
+      (2 tests). Production drill not performed.
 - [ ] Real install/update on a server — BLOCKED (no VPS/SSH here).
-- [ ] Real MariaDB dump/restore — BLOCKED (MariaDB absent).
+- [ ] Production MariaDB dump/restore — BLOCKED (production untouched).
 - [ ] Encryption-key escrow — owner action.
 
 ## H. Release artifacts
@@ -76,12 +81,14 @@ keys, orders or positions.
 - [x] `RISK_AUDIT.md`, `EMULATOR_TEST_REPORT.md`, `REAL_CLIENT_TEST_REPORT.md`
 - [x] `UI_TEST_REPORT.md`, `SECURITY_AUDIT.md`, `BACKUP_RESTORE.md`
 - [x] `PRODUCTION_LAYER_AUDIT.md`, `RELEASE_CHECKLIST.md`, `FINAL_REPORT.md`
+- [x] `STRATEGY_MATRIX.md`, `FINAL_AUDIT_1.md`, `FINAL_AUDIT_2.md`
 - [x] Screenshots and machine-readable replay/client JSON
+- [x] Persistent paper forward runner started on public feeds (`paper_forward.py`); ~53 min, 0 trades at audit time — **not** a long-term record
 - [ ] Push/merge/deploy — **requires owner approval**
 
 ## I. Verdict
 | Question | Answer |
 |---|---|
 | Software release-ready? | **YES**, with the PARTIAL/BLOCKED layers named above. |
-| Live-money strategy-ready? | **NO.** V1 replay is negative; keep it on paper. |
+| Live-money strategy-ready? | **NO.** V1/V2 negative; V1 loses in both halves and all regimes. Adaptive is paper-only until forward-proven. |
 | Safe to deploy to production now? | Only after owner approval and the blocked server checks. |

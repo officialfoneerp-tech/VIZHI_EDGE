@@ -1,0 +1,45 @@
+# FINAL AUDIT 2 — strategy, risk and evidence integrity
+
+Auditor: independent evidence pass (separate from `FINAL_AUDIT_1.md`)
+Date: 2026-12-04 · Branch `recovery/production-v2` · Commit `220286a`
+
+## Scope
+Are the strategy claims actually supported by the raw trades, is the replay
+causal, and is the new risk control wired and tested? This audit does **not**
+judge code style or hosting; that is Audit 1.
+
+## Checks and results
+| # | Check | Method | Result |
+|---|---|---|---|
+| 1 | Portfolio metrics not trusted blindly | Re-read every raw `r` from `/tmp/ve/matrix20_final.json`, recomputed expectancy, PF, max DD and consecutive losses independently of `metrics()` | Matches: V1 n=177 exp −0.211633 DD −42.953854 PF 0.727146; V2 n=59 exp −0.158731 DD −14.433602 PF 0.773670; Adaptive n=68 exp **+1.046108** DD −5.343529 PF 3.377709 |
+| 2 | Drawdown order bug found by this audit | Pooled DD was summed in per-pair order, not chronological | Fixed: all trades sorted by exit time before pooled metrics; report/JSON numbers corrected (this is why V2/Adaptive DD changed from the earlier draft) |
+| 3 | Look-ahead | `tools/replay_causality_check.py`: full 3,000 bars vs cut at 2,400, compare every trade closed before the cut, real leader data for Adaptive | **causal=True**; prefixes identical: S&D 9, V2 4, Adaptive 4 |
+| 4 | Walk-forward / halves | Chronological first vs second half from raw trades | V1 −5.0R / −32.4R (both negative); V2 +0.5R / −9.9R; Adaptive +39.0R / +32.1R (both positive) |
+| 5 | Regimes | Causal 200-EMA + 50-bar slope label recorded at signal time | V1 negative in up/down/flat; V2 positive only up, negative down/flat; Adaptive positive up (+39.4R) and down (+31.7R) |
+| 6 | Monthly | Raw trades grouped by exit month | V1 negative every month; V2 positive Aug/Sep then negative Oct/Nov; Adaptive positive every month with trades |
+| 7 | Adaptive filter really helps | `tools/adaptive_ab.py`, same 8 pairs, bars, costs, fills, exits | Filter on 30 trades +0.845R PF 2.69 DD −4.35R; all modes 39 trades +0.555R PF 1.93 DD −4.89R |
+| 8 | Overfitting guard | No rule/parameter fitted on the tested window; Adaptive defaults already shipped before this run | No parameter changed to make a row positive. V1/V2 left exactly as shipped and still fail |
+| 9 | Drawdown guard wired | `core/user_runtime.py`, `main.py`, configs | Real pre-cycle + in-`run_live` entry hold; per-strategy paper hold; `max_drawdown_percent: 15`; 5/5 tests pass |
+| 10 | Drawdown guard fails safe | Unit cases: limit 0/None off, no history, unreadable curve, bad equity, recovery below threshold, other strategy isolated | 5/5 pass; unreadable book → hold (fail closed) |
+| 11 | Forward paper is real and honest | `tools/paper_forward.py`, public feeds only, throwaway SQLite | 53 cycles / ~53 min at audit time, equity 100.0, **0 entries**; no private client, no orders |
+| 12 | Live-money safety | Reviewed config and switches | V1/V2 rejected; Adaptive still paper-only; gold/oil `paper_only: true`; no real-money order was placed by this work |
+
+## Corrections made by this audit
+- Chronological pooled max drawdown replaced the per-pair-order figure.
+  Final values: V1 −43.0R, V2 −14.4R, Adaptive −5.3R.
+- The Adaptive A/B drawdown figures were corrected after re-running on the
+  fixed ordering: −4.35R (filter) vs −4.89R (all modes).
+
+## Findings
+- **No unsupported positive claim remains.** The only positive row is
+  Adaptive replay, and it is explicitly labelled paper-only / forward-unproven.
+- **No overfit promotion:** V1 and V2 stay rejected even though they are the
+  owner’s live strategies.
+- **Causality passed** on the real code with the real leader data.
+- **Remaining evidence gap:** ~53 minutes of forward time and 0 forward
+  trades is not a long-term record. No such claim is made.
+
+## Verdict
+**Strategy/evidence integrity: PASS for the claims made.** Live-strategy
+readiness remains **FAIL / NOT VALIDATED** for V1 and V2; Adaptive remains a
+**paper-only candidate** until a real forward record exists.

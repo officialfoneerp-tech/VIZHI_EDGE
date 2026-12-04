@@ -21,7 +21,7 @@ fill-or-cancel rule, stop-first exits, 0.07 % per side:
 | Avg win / avg loss | +1.754 R / −1.146 R (1.53:1) |
 | Break-even win rate needed | **≈ 39.5 %** |
 | Expectancy | **−0.272 R / trade** |
-| Net / PF / max DD | **−22.6 R / 0.66 / −25.5 R** |
+| Net / PF / max DD | **−22.6 R / 0.66 / −21.5 R** |
 | Both halves | −0.249 R and −0.303 R (not one bad patch) |
 | Regimes | up −3.6 R, down −10.2 R, flat −8.7 R |
 
@@ -84,18 +84,18 @@ invented**. The replay is the substitute evidence and is marked as such.
   PAXG +30.1 R → **+36.3 R** (37.0 % → 50.0 %).
   Better totals on gold/PAXG, worse on oil; sample is small (9–80 trades).
 - **Adaptive (20 pairs, same costs):** 68 trades, **58.8 % win**, **+1.046 R**,
-  +71.1 R, PF **3.38**, max DD **−3.2 R**; first half +39.0 R, second +32.1 R;
+  +71.1 R, PF **3.38**, max DD **−5.3 R**; first half +39.0 R, second +32.1 R;
   up +39.4 R, down +31.7 R. The shipped entry-mode filter is a measured
   improvement over all-modes on the same 8 pairs (30 trades, +0.845 R, PF 2.69,
-  DD −3.18 R vs 39 trades, +0.555 R, PF 1.93, DD −5.56 R). This is replay
+  DD −4.35 R vs 39 trades, +0.555 R, PF 1.93, DD −4.89 R). This is replay
   evidence, **not** a live or long-term forward result.
 - **S&D V2 (20 pairs):** 59 trades, 37.3 % win, **−0.159 R**, PF 0.77, DD
-  −20.9 R; first half +0.5 R, second −9.9 R. Rejected for real money.
+  −14.4 R; first half +0.5 R, second −9.9 R. Rejected for real money.
 - Full table: `docs/recovery/STRATEGY_MATRIX.md`.
 
 ## 5. Remaining strategy risks
 - V1 is negative across both halves and every regime; the 20-pair replay has
-  177 trades, −37.5 R, 15 consecutive losses.
+  177 trades, −37.5 R, −43.0 R max drawdown, 15 consecutive losses.
 - V2 is negative overall and unstable between halves.
 - Adaptive is positive in replay but has only 68 trades in a 3.5-month window;
   the live forward record is zero trades and ~41 minutes. Not proven.
@@ -107,9 +107,9 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 6. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1074** |
+| PASS | **1076** |
 | FAIL | **0** |
-| SKIP | **2** (MariaDB staging tests, skipped only when `STAGING_DATABASE_URL` is unset) |
+| SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
 | Emulator scenario suite | 336 passed / 31 subtests |
 | Security/account suite | 104 passed |

@@ -31,7 +31,7 @@ Data: 8 liquid Gate.io USDT perps, 3,000 × 1h bars each (**2026-08-01 →
 | Expectancy | **−0.272 R / trade** |
 | Net | **−22.6 R** |
 | Profit factor | **0.66** |
-| Max drawdown | **−25.5 R** |
+| Max drawdown | **−21.5 R** |
 | Best pair | ADA +5.3 R (12 trades) |
 | Worst pair | LTC −10.9 R (12 trades, 8.3 % win) |
 | Per regime | up: −3.6 R (34.5 % win), down: −10.2 R (30.3 %), flat: −8.7 R (23.8 %) |

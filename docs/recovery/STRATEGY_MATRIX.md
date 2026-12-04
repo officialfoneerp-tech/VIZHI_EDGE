@@ -24,10 +24,10 @@ Reproduce:
 
 | Strategy | Baseline trades | Improved / shipped trades | Expectancy | Net P&L | PF | Max DD | Win rate | Max consecutive losses | Monthly performance | Regime performance | Out-of-sample (chronological halves) | Forward test | Final readiness |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|---|---|
-| **S&D V1** (shipped, unchanged) | 177 | 177 | **−0.212 R** | **−37.5 R** | **0.73** | **−42.0 R** | **30.5 %** | **15** | Aug −7.6R, Sep −3.3R, Oct −10.4R, Nov −15.7R, Dec −0.4R | up −0.6R (37.1 %), down −25.3R (27.3 %), flat −11.5R (26.3 %) | first −5.0R / second −32.4R — **both negative** | 41 min paper, 0 trades | **FAIL — paper only** |
-| **S&D V2** (shipped, unchanged) | 59 | 59 | **−0.159 R** | **−9.4 R** | **0.77** | **−20.9 R** | **37.3 %** | **10** | Aug +2.7R, Sep +0.4R, Oct −6.3R, Nov −6.2R | up +2.3R (45.0 %), down −8.5R (37.5 %), flat −3.2R (14.3 %) | first +0.5R / second −9.9R — **unstable** | 41 min paper, 0 trades | **REJECT — paper only** |
-| **Adaptive** (mode filter on = shipped) | 39 (all modes, 8-pair A/B) | **30** | **+0.845 R** (A/B) · **+1.046 R** (20-pair) | **+25.4 R** (A/B) · **+71.1 R** (20-pair) | **2.69** · **3.38** | **−3.18 R** · **−3.20 R** | **53.3 %** · **58.8 %** | **5** | Aug +27.3R, Sep +12.1R, Nov +31.7R (no Oct trades) | up +39.4R (70.4 %), down +31.7R (51.2 %) | first +39.0R / second +32.1R — **both positive** | 41 min paper, 0 trades | **PAPER — positive replay, not forward-proven** |
-| **Adaptive all modes** (control) | 39 | 39 | +0.555 R | +21.7 R | 1.93 | −5.56 R | 46.2 % | — | not separately bucketed (8-pair A/B) | — | — | — | **REJECT control** |
+| **S&D V1** (shipped, unchanged) | 177 | 177 | **−0.212 R** | **−37.5 R** | **0.73** | **−43.0 R** | **30.5 %** | **15** | Aug −7.6R, Sep −3.3R, Oct −10.4R, Nov −15.7R, Dec −0.4R | up −0.6R (37.1 %), down −25.3R (27.3 %), flat −11.5R (26.3 %) | first −5.0R / second −32.4R — **both negative** | 41 min paper, 0 trades | **FAIL — paper only** |
+| **S&D V2** (shipped, unchanged) | 59 | 59 | **−0.159 R** | **−9.4 R** | **0.77** | **−14.4 R** | **37.3 %** | **10** | Aug +2.7R, Sep +0.4R, Oct −6.3R, Nov −6.2R | up +2.3R (45.0 %), down −8.5R (37.5 %), flat −3.2R (14.3 %) | first +0.5R / second −9.9R — **unstable** | 41 min paper, 0 trades | **REJECT — paper only** |
+| **Adaptive** (mode filter on = shipped) | 39 (all modes, 8-pair A/B) | **30** | **+0.845 R** (A/B) · **+1.046 R** (20-pair) | **+25.4 R** (A/B) · **+71.1 R** (20-pair) | **2.69** · **3.38** | **−4.35 R** · **−5.34 R** | **53.3 %** · **58.8 %** | **5** | Aug +27.3R, Sep +12.1R, Nov +31.7R (no Oct trades) | up +39.4R (70.4 %), down +31.7R (51.2 %) | first +39.0R / second +32.1R — **both positive** | 41 min paper, 0 trades | **PAPER — positive replay, not forward-proven** |
+| **Adaptive all modes** (control) | 39 | 39 | +0.555 R | +21.7 R | 1.93 | −4.89 R | 46.2 % | — | not separately bucketed (8-pair A/B) | — | — | — | **REJECT control** |
 | **Gold XAU** (TP 6 shipped) | 19 (TP 10: +7.9R, 44.4 %) | 19 | +0.532 R | **+10.1 R** | 2.07 | −2.2 R | **52.6 %** | — | short sample, not bucketed | 4h breakout | 1,943 bars, single window | 41 min paper, 0 trades | **PAPER only** (`paper_only: true`) |
 | **Oil CL** (TP 6 shipped) | 21 (TP 10: +9.3R, 37.5 %) | 21 | +0.239 R | **+5.0 R** | 1.40 | −3.1 R | **42.9 %** | — | short sample, not bucketed | 4h breakout | 1,308 bars, single window | 41 min paper, 0 trades | **PAPER only** (`paper_only: true`) |
 | **Gold PAXG** (TP 6 shipped) | 80 (TP 10: +30.1R, 37.0 %) | 80 | +0.453 R | **+36.3 R** | 1.87 | −5.7 R | **50.0 %** | — | 2021 −5.2R, 2022 +3.6R, 2023 −3.0R, 2024 +2.4R, 2025 +17.8R, 2026 +14.6R | 4h breakout | 12,979 bars / 5.9 y — strongest sample | — | **PAPER only** |
@@ -36,7 +36,7 @@ Reproduce:
 No rule or parameter was changed to make any row positive. Adaptive’s only
 change is the already-shipped entry-mode filter; the all-modes row is the
 control that shows why it is kept (expectancy +0.845R vs +0.555R, PF 2.69 vs
-1.93, DD −3.18R vs −5.56R on the same 8 pairs and costs).
+1.93, DD −4.35R vs −4.89R on the same 8 pairs and costs).
 
 ## 2. What the numbers say
 

@@ -26,7 +26,7 @@ Reproduce:
 | Expectancy | **−0.272 R** | −0.249 R | −0.303 R |
 | Net | **−22.6 R** | −11.7 R | −10.9 R |
 | Profit factor | **0.66** | 0.69 | 0.62 |
-| Max DD | **−25.5 R** | −16.0 R | −11.3 R |
+| Max DD | **−21.5 R** | −16.0 R | −11.3 R |
 
 Average win **+1.754 R**, average loss **−1.146 R** (R:R 1.53). At that R:R the
 break-even win rate is **≈ 39.5 %**; the strategy wins 30.1 %.

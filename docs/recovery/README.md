@@ -5,13 +5,16 @@ Read in this order:
 1. `FINAL_REPORT.md` — verdict, root causes, test counts, owner actions.
 2. `ROOT_CAUSE_ANALYSIS.md` — why the bot profits briefly then bleeds; what is
    proven and what is not.
-3. `BACKTEST_RESULTS.md` — reproducible crypto and gold/oil evidence.
+3. `BACKTEST_RESULTS.md` / `STRATEGY_MATRIX.md` — reproducible crypto,
+   gold/oil and the required strategy comparison table.
 4. `PRODUCTION_LAYER_AUDIT.md` — all thirteen layers and their status.
 5. `REAL_CLIENT_TEST_REPORT.md` / `EMULATOR_TEST_REPORT.md` — client and
    emulator verification, including what is BLOCKED.
 6. `UI_TEST_REPORT.md` / `SECURITY_AUDIT.md` / `RISK_AUDIT.md`.
 7. `BACKUP_RESTORE.md` — restore and rollback procedure.
 8. `RELEASE_CHECKLIST.md` / `RELEASE_NOTES.md` / `RELEASE_PACKAGE.md`.
+   `FINAL_AUDIT_1.md` (release) and `FINAL_AUDIT_2.md` (strategy/risk) are the
+   two independent final audits.
 9. `WORK_PROGRESS.md` / `TASK_LEDGER.md` — persistent state and every task.
 
 Artifacts:

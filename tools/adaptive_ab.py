@@ -44,6 +44,7 @@ def run(cfg, pairs, bars, cached):
         for p, raw in data.items():
             htf = htf_frame(raw, c.get('htf_timeframe', '4h'))
             trades += replay_pair(model, 'adaptive', raw, htf, leader, c, 0.0007, pair=p)
+        trades.sort(key=lambda t: (str(t['dt']), str(t.get('pair'))))
         books[label] = metrics(trades)
         print(f'{label:12} {books[label]}')
     return books

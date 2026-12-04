@@ -227,6 +227,7 @@ def run(args):
                 all_tr.extend(tr)
             else:
                 print(f'{p:20} no trades ({time.time()-t0:.1f}s)')
+        all_tr.sort(key=lambda t: (str(t['dt']), str(t.get('pair'))))
         m = metrics(all_tr)
         print(f"  POOLED: {m}" if m else '  POOLED: no trades')
         out['strategies'][name] = {'pooled': m, 'trades': all_tr}

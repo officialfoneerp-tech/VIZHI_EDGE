@@ -16,6 +16,7 @@ brackets, caps, paper), `core/user_runtime.py` (reconciliation, daily limits),
 | Same-side correlation | `max_same_side_positions` (null = half the slots, ≥ 2); counted over open **and** same-cycle accepted entries. | `test_third_short_is_capped`, same-side cycle test |
 | Daily loss limit | Real-money realized PnL today vs `daily_loss_limit_percent` of day-start equity; holds **entries only**, fails closed if it cannot compute. | `test_all_losses_trip`, `test_bad_data_fails_open` |
 | Losing streak | Last N real closes all losses; courtesy brake, fails open. | `test_short_history_does_not_trip` etc. |
+| Peak drawdown | Peak-to-trough realized equity ≥ `max_drawdown_percent` (15 %); holds entries only, per-strategy for paper, fails closed if unreadable. | `test_drawdown_guard` (5 tests) |
 | Stale data / unreadable account | Reconciliation failure clears `can_enter` for the cycle, management continues. | `test_engine_loop_safety`, reconciliation tests |
 | Exchange-side stop | Stop placed and **verified** before the position is considered protected; failure → emergency flatten + SAFE. | `test_live_safety` (fill then SL fails, SL cancel failure, orphan size) |
 | Break-even | One key (`risk.breakeven_at_r`), paper and live. New stop placed **before** the old is cancelled; a failed cancel keeps both and retries. | `test_sd_live_breakeven`, `test_review_fixes` |
@@ -31,6 +32,7 @@ brackets, caps, paper), `core/user_runtime.py` (reconciliation, daily limits),
 risk_per_trade_percent: 3.0      max_open_trades: 5       -> 3 effective slots
 max_margin_per_trade_pct: 30     max_margin_utilization_pct: 80 (config)
 max_total_stop_risk_pct: 10      daily_loss_limit_percent: 10
+max_drawdown_percent: 15
 leverage: 10x isolated           max_stop_loss_percent: 5
 breakeven_at_r: 0                max_same_side_positions: null -> 3
 ```
