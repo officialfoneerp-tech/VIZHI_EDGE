@@ -1,0 +1,49 @@
+# MODEL REVIEW HANDOFF — VIZHI EDGE V3
+
+Date: 2026-12-04 · branch `recovery/production-v2` · commit at handoff below
+Primary implementation model: DeepSeek V4.1 Flash. Independent reviewer: GLM
+5.3 Flash (owner-run; no other model performed an audit).
+
+## 1. What to inspect first
+1. `core/strategy_lifecycle.py` — owner-only promotion, version-bound
+   artifact-backed evidence, CAS concurrency, approval invalidation on code or
+   config change.
+2. `core/runtime_status.py` — heartbeat missing/invalid/future/stale blocked;
+   engine risk-state freshness; `BLOCKED_RISK`; no false RUNNING.
+3. `core/supply_demand.py` — open-time candle alignment, completeness
+   validation, suspension cancellation, existing-position management.
+4. `tools/portfolio_sim.py` — MTM marks at open+bar, shared margin, per-
+   observation drawdown, guards, data completeness.
+5. `core/supply_demand_unified.py`, `tools/momentum_lab.py` — failed research
+   candidates, deliberately not registered.
+6. `tests/test_strategy_lifecycle.py`, `test_runtime_status.py`,
+   `test_portfolio_sim.py`, `test_strategy_suspension.py`,
+   `test_momentum_lab.py`.
+
+## 2. Reproduce
+```
+cd ~/edge
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q -p no:cacheprovider -rs
+STAGING_DATABASE_URL='mysql+pymysql://vizhi_stage:stage-test-pw-9f3a@127.0.0.1:3306/vizhi_edge_staging' \
+  PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_mariadb_staging.py -q
+PYTHONPATH=.venv/lib/python3.12/site-packages .venv/bin/python tools/portfolio_sim.py \
+  --strategies adaptive --json /tmp/ve/portfolio_adaptive_review.json
+```
+Expected current: **1136 passed / 0 skipped / 0 failed / 31 subtests**.
+
+## 3. Questions for the independent reviewer
+- Does `live_entries_allowed(..., verify_code=True)` truly fail closed on any
+  source/config change, including partial registry writes?
+- Can an attacker or bug submit evidence whose artifacts pass hashes but whose
+  gate content is unrelated to the strategy?
+- Does the MTM timeline ever use a candle at or after the observation time?
+- Does an incomplete pair always make `validation_ok` false and the CLI exit 2?
+- Can suspended strategies open new real money or leave a pending order?
+- Are risk-state staleness and heartbeat staleness both enforced before every
+  healthy label?
+- Any financial-accounting identity or cross-user leak that remains.
+
+## 4. Known external blockers (not fixes)
+Authenticated testnet keys, production VPS/SSH, production fills, external
+penetration test and human pixel-level UI review. No live promotion, deploy,
+merge or real-money order is authorized or performed.

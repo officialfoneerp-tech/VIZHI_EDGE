@@ -13,6 +13,9 @@ def _reg(**states):
     reg = L.defaults()
     for k, v in states.items():
         reg[k]['state'] = v
+        if v == L.APPROVED_FOR_LIVE:
+            reg[k]['code_sha256'] = L.code_fingerprint(k)
+            reg[k]['config_sha256'] = L.config_fingerprint()
     return reg
 
 
@@ -129,6 +132,8 @@ def test_runtime_status_endpoint_reports_published_market_filter(client_for, env
     try:
         reg = {k: dict(v) for k, v in before.items()}
         reg['adaptive']['state'] = L.APPROVED_FOR_LIVE
+        reg['adaptive']['code_sha256'] = L.code_fingerprint('adaptive')
+        reg['adaptive']['config_sha256'] = L.config_fingerprint()
         assert L.save(env.db, reg)
         _fresh_heartbeat(env.db)
         env.db.update_user_settings(env.alice_id, paper_mode=False, api_key_enc='enc',

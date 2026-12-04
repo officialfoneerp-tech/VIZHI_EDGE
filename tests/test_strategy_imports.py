@@ -13,8 +13,15 @@ import importlib
 def test_strategy_modules_import():
     for mod in ('core.supply_demand', 'core.supply_demand_v2',
                 'core.supply_demand_pro', 'core.adaptive_strategy',
+                'core.supply_demand_unified',
                 'core.strategy_access', 'core.pair_manager', 'core.gold_oil'):
         importlib.import_module(mod)
+
+
+def test_unified_reuses_the_v2_zone_engine():
+    from core.supply_demand_unified import SupplyDemandUnified
+    from core.supply_demand_v2 import SupplyDemandV2
+    assert issubclass(SupplyDemandUnified, SupplyDemandV2)
 
 
 def test_adaptive_still_subclasses_pro_base():

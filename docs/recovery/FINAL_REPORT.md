@@ -106,8 +106,14 @@ invented**. The replay is the substitute evidence and is marked as such.
   full-window variants reverse in the second half; none is robust. **No rule
   was adopted.** Adaptive's ADX threshold 35 beats 30 and 25 on expectancy/PF,
   so the low frequency is the filter working as designed.
+- **S&D Unified candidate:** 8p × 5,000: 45 trades, +0.048 R/PF 1.078,
+  first half −0.035 R, second +0.128 R, doubled cost **−0.087 R/PF 0.877** —
+  **REJECTED**, not registered or routed.
+- **VIZHI Momentum M1/M2/M3:** M1 −0.046 R/PF 0.95; M2 −0.085 R/PF 0.91;
+  M3 +0.079 R/PF 1.095 but **doubled cost −0.046 R/PF 0.95**. All rejected;
+  no momentum strategy is registered or paper-promoted.
 - Full table: `docs/recovery/STRATEGY_MATRIX.md`; experiments:
-  `STRATEGY_ENGINEERING.md`.
+  `STRATEGY_ENGINEERING.md`; trial ledger: `STRATEGY_TRIAL_LEDGER.md`.
 
 ## 5. Remaining strategy risks
 - V1 is negative across both halves and every regime; the 20-pair replay has
@@ -117,6 +123,9 @@ invented**. The replay is the substitute evidence and is marked as such.
   and in the frozen holdout (+0.545 R/PF 1.90, n=20), but 20 holdout trades is
   a small sample and the live forward record has zero entries in the short run
   because BTC ADX 32.9 < 35. Not proven live.
+- S&D Unified and all three momentum candidates failed the pre-registered
+  doubled-cost / PF gates. Nothing was promoted because a backtest was not
+  attractive enough.
 - The gold/oil sample is short (19–21 trades on the new perps).
 - Paper results are still not live fills; funding is now modelled from
   Gate.io settled rates.
@@ -143,7 +152,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 7. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1132** |
+| PASS | **1136** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |

@@ -72,11 +72,19 @@ Severity: Critical · High · Medium · Low · Info
 | T64 | Version-bound evidence + mandatory gates + owner-only promotion | Critical | DONE | 11 lifecycle tests |
 | T65 | Concurrency-safe lifecycle transition | High | DONE | SQL compare-and-set + stale-writer test |
 | T66 | Legacy routing + pending cancellation + position management after suspension | Critical | DONE | 4 suspension tests + alias/engine-set tests |
-| T67 | Full regression after independent-review fixes | High | DONE | 1132 passed / 0 failed / 0 skipped / 31 subtests |
+| T67 | Full regression after independent-review fixes | High | DONE | 1136 passed / 0 failed / 0 skipped / 31 subtests |
 | T68 | Candle open-time vs close-time mark alignment | Critical | DONE | availability = open_time + bar; no-lookahead test |
 | T69 | Missing/incomplete candles cannot validate results | Critical | DONE | `validation_ok`/`data_errors`; CLI exit 2; test |
 | T70 | Risk-state freshness fails closed | High | DONE | `published_at`, 180 s max; missing/stale tests |
 | T71 | Approval evidence bound to code/config SHA + artifact SHA | Critical | DONE | `code_sha256`, `config_sha256`, artifact hash checks; 13 tests |
 | T72 | Recalculate portfolio after open-time shift | High | DONE | Adaptive +139.66 %/DD −12.72 %; V1 −18.23 %; all +13.50 % |
 | T73 | UI + MariaDB staging re-verification | High | DONE | 26 pages/0 problems; MariaDB 2 passed |
-| T74 | Final full regression after hardening | High | DONE | 1132 passed / 0 failed / 0 skipped / 31 subtests |
+| T74 | Final full regression after hardening | High | DONE | 1136 passed / 0 failed / 0 skipped / 31 subtests |
+| T75 | Consolidated Supply & Demand Unified candidate | High | DONE | `core/supply_demand_unified.py`; 8p5k +0.048R/PF1.08, first half negative, doubled cost negative → REJECTED |
+| T76 | VIZHI Momentum M1/M2/M3 bounded research | High | DONE | `tools/momentum_lab.py`; all fail PF/doubled-cost gates → REJECTED |
+| T77 | Approval invalidated by code/config change | Critical | DONE | stored code/config SHA; engine/status verify; regression test |
+| T78 | Risk-state freshness fails closed | High | DONE | `published_at` required, ≤180s; missing/stale/future tests |
+| T79 | Data completeness/manifest + hashes | High | DONE | `DATASET_MANIFEST.md`; SHA-256 artifacts |
+| T80 | V3 UI/staging/full verification | High | DONE | 26 pages/0 problems; MariaDB 2 passed; 1136 passed / 0 failed |
+| T81 | Strategy trial ledger + master plan + review handoff | High | DONE | `STRATEGY_MASTER_PLAN_V3.md`, `STRATEGY_TRIAL_LEDGER.md`, `MODEL_REVIEW_HANDOFF.md` |
+| T82 | Commit/push V3 verified milestone + package | High | DONE | branch only; no merge/deploy |

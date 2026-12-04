@@ -693,7 +693,7 @@ def trading_loop(config, db, exchange, notifier):
                             # keep managing what they already hold.
                             if run_can_enter and live_mode:
                                 registry, lc_err = load_lifecycle(db)
-                                if not live_entries_allowed(registry, s_name):
+                                if not live_entries_allowed(registry, s_name, verify_code=True):
                                     state = (registry.get(s_name) or {}).get('state', 'PAPER_TEST')
                                     if (uid, s_name, 'lifecycle') not in unknown_logged:
                                         unknown_logged.add((uid, s_name, 'lifecycle'))

@@ -35,3 +35,15 @@ Adaptive passes the pre-registered **research** screen (costs, funding,
 doubled costs, block bootstrap, walk-forward, untouched holdout) but has **no
 completed forward record**. It remains PAPER_TEST and cannot take real money.
 No live promotion.
+
+
+## V3 candidates (2026-12-04)
+| Candidate | n | Net expectancy | PF | 1st / 2nd half | Doubled cost | Decision |
+|---|---:|---:|---:|---|---:|---|
+| Supply & Demand Unified | 45 | +0.0483 R | 1.078 | −0.0346 / +0.1276 | −0.0866 R / PF 0.877 | **REJECT** |
+| Momentum M1 | 32,742 | −0.0459 R | 0.950 | +0.0207 / −0.1125 | −0.1813 R / PF 0.817 | **REJECT** |
+| Momentum M2 | 796 | −0.0849 R | 0.909 | +0.0216 / −0.1914 | −0.2139 R / PF 0.785 | **REJECT** |
+| Momentum M3 | 499 | +0.0790 R | 1.095 | +0.0985 / +0.0596 | −0.0455 R / PF 0.950 | **REJECT** (PF < 1.5, doubled cost) |
+
+No V3 candidate was promoted, registered as a selectable strategy or routed.
+Adaptive remains PAPER_TEST; nothing is live-approved.

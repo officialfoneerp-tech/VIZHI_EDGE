@@ -32,6 +32,16 @@ Branch: `recovery/production-v2`
    `risk.max_drawdown_percent: 15` (entries only, fails closed) to real and
    paper books, with 5 regression tests.
 
+## Added in V3
+- `core/supply_demand_unified.py` — rejected research candidate (BOS + near
+  entry + structure TP); never registered or routed.
+- `tools/momentum_lab.py` — bounded M1/M2/M3 research; all rejected at PF /
+  doubled-cost gates.
+- `docs/recovery/STRATEGY_MASTER_PLAN_V3.md`, `STRATEGY_TRIAL_LEDGER.md`,
+  `MOMENTUM_RESEARCH.md`, `DATASET_MANIFEST.md`, `MODEL_REVIEW_HANDOFF.md`.
+- Approval invalidation on strategy source/config change; risk-state
+  `published_at` freshness; candle open-time MTM alignment; completeness gate.
+
 ## Added
 - `tools/strategy_replay.py` — drives the real S&D signal code on historical
   Gate.io candles with the shipped fill/cost rules; per-pair, per-regime,
@@ -66,7 +76,7 @@ Branch: `recovery/production-v2`
 - `docs/recovery/` — full audit, evidence, layer status, checklist and report.
 
 ## Evidence (short)
-- Full suite: **1132 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1136 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;

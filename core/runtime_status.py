@@ -92,7 +92,7 @@ def describe(settings, registry, now=None, heartbeat=None, open_count=0,
     strategy = s.get('strategy_mode') or None
     paper = bool(s.get('paper_mode'))
     state = lifecycle.state_of(registry, strategy) if strategy else None
-    approved = bool(strategy) and lifecycle.live_entries_allowed(registry, strategy)
+    approved = bool(strategy) and lifecycle.live_entries_allowed(registry, strategy, verify_code=True)
     restrictions = _restrictions(s, risk)
 
     hb, hb_err = _parse_heartbeat(heartbeat)

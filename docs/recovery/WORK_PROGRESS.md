@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1132 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1136 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -225,7 +225,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Regression:** `tests/test_portfolio_sim.py` (8),
   `tests/test_runtime_status.py` (13), `tests/test_strategy_lifecycle.py` (11),
   `tests/test_strategy_suspension.py` (4), plus the live-entry suite (87).
-- **Full suite:** **1132 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1136 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No main merge, no production deploy, no real-money order.
 
@@ -258,6 +258,33 @@ Date: 2026-12-04 · branch `recovery/production-v2`
   staging tests **2 passed**.
 - **Forward paper:** **259 cycles / 15,878 s (~4 h 25 m)**, 0 entries, equity
   100.0. Still not a forward record.
-- **Full suite:** **1132 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1136 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No production change, no main merge, no real-money order.
+
+## Milestone: V3 strategy research and approval lifecycle
+
+Date: 2026-12-04 · branch `recovery/production-v2`
+
+- **Supply & Demand Unified candidate** (`core/supply_demand_unified.py`):
+  V2 zone/structure engine + V1 near-edge entry + BOS confirmation + structure
+  TP + stricter scores. 8p × 5k funded: 45 trades, **+0.0483R**, PF **1.078**,
+  first half **−0.0346R**, doubled cost **−0.0866R/PF 0.877**. **REJECTED**;
+  not registered, not routed, no account migrated.
+- **VIZHI Momentum M1/M2/M3** (`tools/momentum_lab.py`): fixed, pre-registered
+  rules, next-bar-open entry, 24-bar hold, funding. M1 −0.0459R/PF 0.950;
+  M2 −0.0849R/PF 0.909; M3 +0.0790R/PF 1.095 but doubled cost −0.0455R/PF 0.950.
+  **All rejected**; no momentum module registered or live-ready.
+- **Approval invalidation:** approved rows now store `code_sha256` and
+  `config_sha256`; engine and status verify them with `verify_code=True`. A
+  code/config edit immediately holds new real-money entries until re-approval.
+  Tested.
+- **Risk-state freshness:** `published_at` required and ≤180s; missing, stale
+  and future risk state returns `BLOCKED_RISK`. Tested.
+- **Portfolio integrity:** MTM marks use open time + bar; incomplete pair data
+  returns `validation_ok=False` and the CLI exits 2. Data hashes recorded in
+  `DATASET_MANIFEST.md`; full suite **1136 passed / 0 skipped / 0 failed /
+  31 subtests**.
+- UI audit re-run (26 pages, 0 layout problems), MariaDB staging 2 passed,
+  paper forward continuing (latest checkpoint 259 cycles / ~4h25m, 0 entries).
+- No production change, no main merge, no deployment, no real-money order.

@@ -14,7 +14,7 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1132 passed, 0 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1136 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
@@ -87,6 +87,16 @@ keys, orders or positions.
 - [ ] Real install/update on a server — BLOCKED (no VPS/SSH here).
 - [ ] Production MariaDB dump/restore — BLOCKED (production untouched).
 - [ ] Encryption-key escrow — owner action.
+
+## H. V3 research closure
+- [x] Supply & Demand Unified tested against V1/V2 on identical data/costs —
+      **REJECTED** (first half negative, doubled cost negative).
+- [x] Momentum M1/M2/M3 pre-registered and tested — **all REJECTED**.
+- [x] Approval evidence artifact/version-bound and invalidated by code/config
+      change.
+- [x] Missing/incomplete candle data cannot validate portfolio results.
+- [x] UI 26 pages/0 problems and MariaDB staging 2 passed.
+- [ ] Live promotion of Unified/Momentum — **NOT APPROVED**.
 
 ## H. Release artifacts
 - [x] `docs/recovery/WORK_PROGRESS.md` and `TASK_LEDGER.md`

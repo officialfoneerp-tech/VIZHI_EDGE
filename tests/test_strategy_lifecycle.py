@@ -149,7 +149,7 @@ def test_engine_reads_lifecycle_before_real_entries():
     import pathlib
     src = (pathlib.Path(__file__).resolve().parents[1] / 'main.py').read_text()
     assert 'load_lifecycle(db)' in src
-    assert 'live_entries_allowed(registry, s_name)' in src
+    assert 'live_entries_allowed(registry, s_name, verify_code=True)' in src
     assert 'existing positions still managed' in src
     assert 'cancel_pending_reason=pending_cancel_reason' in src
     assert 'pending_cancel_reason = (' in src
@@ -221,3 +221,19 @@ def test_artifact_path_cannot_escape_the_repository(env):
                                  evidence=ev, confirm='adaptive',
                                  owner_id=env.admin_id)
     assert not ok and 'relative' in msg
+
+
+def test_code_or_config_change_invalidates_an_approval(env, monkeypatch):
+    L.save(env.db, L.defaults())
+    assert L.transition(env.db, 'adaptive', L.REVIEW_REQUIRED,
+                        _admin(env), 'review')[0]
+    assert L.transition(env.db, 'adaptive', L.APPROVED_FOR_LIVE,
+                        _admin(env), 'owner approves', evidence=_evidence(),
+                        confirm='adaptive', owner_id=env.admin_id)[0]
+    reg, err = L.load(env.db)
+    assert err is None and L.live_entries_allowed(reg, 'adaptive', verify_code=True)
+    monkeypatch.setattr(L, 'config_fingerprint', lambda: 'changed-config')
+    assert not L.live_entries_allowed(reg, 'adaptive', verify_code=True)
+    monkeypatch.setattr(L, 'config_fingerprint', lambda: 'restored-config')
+    monkeypatch.setattr(L, 'code_fingerprint', lambda s: 'changed-code')
+    assert not L.live_entries_allowed(reg, 'adaptive', verify_code=True)

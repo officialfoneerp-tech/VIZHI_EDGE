@@ -1,4 +1,4 @@
-"""Strategy matrix — S&D V1, S&D V2 and Adaptive on the same candles.
+"""Strategy matrix — S&D V1, S&D V2, Unified and Adaptive on the same candles.
 
 The point is a like-for-like comparison: one universe, one data window, one
 cost model, one exit rule, and each strategy's REAL `check_entry()` code. Nothing
@@ -36,6 +36,7 @@ from core.adaptive_strategy import AdaptiveStrategy        # noqa: E402
 from core.indicators import Indicators                     # noqa: E402
 from core.supply_demand import SupplyDemand                # noqa: E402
 from core.supply_demand_v2 import SupplyDemandV2           # noqa: E402
+from core.supply_demand_unified import SupplyDemandUnified # noqa: E402
 from strategy_replay import (DEFAULT_PAIRS, htf_frame, load_cached, metrics,
                              load_funding, funding_cost_r)  # noqa: E402
 
@@ -189,6 +190,7 @@ def run(args):
     models = {
         'supply_demand': SupplyDemand(cfg),
         'supply_demand_v2': SupplyDemandV2(cfg),
+        'supply_demand_unified': SupplyDemandUnified(cfg),
         'adaptive': AdaptiveStrategy(cfg),
     }
     out = {'generated': datetime.now(timezone.utc).isoformat(),

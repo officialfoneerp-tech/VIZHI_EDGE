@@ -86,3 +86,13 @@ control that shows why it is kept (expectancy +0.845R vs +0.555R, PF 2.69 vs
 | Is Adaptive worth forward testing? | **Yes — paper only until a positive forward record after costs.** |
 | Are gold/oil validated for live? | **No — paper only; sample too short, oil marginal.** |
 | Is the software release blocked? | **No — see `FINAL_REPORT.md`.** |
+
+
+## Unified candidate (2026-12-04, 8 pairs × 5,000 bars, funded)
+| Strategy | n | Win | Expectancy | PF | Max DD | 1st half | 2nd half | Doubled cost |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Supply & Demand Unified (`supply_demand_unified`) | 45 | 46.7 % | **+0.0483 R** | 1.078 | −7.01 R | −0.0346 R | +0.1276 R | **−0.0866 R / PF 0.877** |
+
+The unified candidate improves on V2 on the full window but **fails the
+chronological-half and doubled-cost gates**. It is **REJECTED for live** and
+not registered as a selectable strategy.

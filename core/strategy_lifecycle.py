@@ -125,6 +125,8 @@ def _parse(raw):
                 'reason': row.get('reason'),
                 'updated_at': row.get('updated_at'),
                 'updated_by': row.get('updated_by'),
+                'code_sha256': row.get('code_sha256'),
+                'config_sha256': row.get('config_sha256'),
                 'history': list(row.get('history') or [])[-20:],
             }
         return base, None
@@ -161,9 +163,24 @@ def state_of(registry, strategy):
         return PAPER_TEST
 
 
-def live_entries_allowed(registry, strategy):
-    """Only APPROVED_FOR_LIVE. Missing/unknown -> False."""
-    return state_of(registry, strategy) == APPROVED_FOR_LIVE
+def live_entries_allowed(registry, strategy, verify_code=False):
+    """Only APPROVED_FOR_LIVE. Missing/unknown -> False.
+
+    `verify_code=True` additionally invalidates an approval whose stored code
+    or config fingerprint differs from what is running now. The engine and
+    status use this form, so editing a strategy or its configuration after
+    approval immediately holds new real-money entries until the owner re-approves.
+    """
+    if state_of(registry, strategy) != APPROVED_FOR_LIVE:
+        return False
+    if not verify_code:
+        return True
+    row = (registry.get(strategy) or {}) if isinstance(registry, dict) else {}
+    saved_code, saved_config = row.get('code_sha256'), row.get('config_sha256')
+    if not saved_code or not saved_config:
+        return False
+    return (str(saved_code) == str(code_fingerprint(strategy))
+            and str(saved_config) == str(config_fingerprint()))
 
 
 def _normalise_evidence(evidence):
@@ -317,6 +334,9 @@ def _persist_transition(db, strategy, new_state, actor, reason, evidence):
                     'evidence': evidence or row.get('evidence'),
                     'updated_at': entry['at'],
                     'updated_by': entry['by']})
+        if new_state == APPROVED_FOR_LIVE and isinstance(evidence, dict):
+            row['code_sha256'] = evidence.get('code_sha256')
+            row['config_sha256'] = evidence.get('config_sha256')
         row['history'] = (list(row.get('history') or []) + [entry])[-20:]
         new_raw = json.dumps(registry, sort_keys=True)
         if db.compare_and_set_meta(KEY, raw, new_raw):

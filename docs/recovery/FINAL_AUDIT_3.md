@@ -20,9 +20,23 @@ production, keys, real orders or `main`.
 | 7 | Results recalculated | Done | new JSON and reports; old pre-fix aggressive numbers marked superseded |
 | 8 | Adaptive forward/research | Continued | 218 cycles / 3 h 43 m, 0 entries; 9k holdout retained |
 | 9 | Inconsistent reports | Fixed | current counts and portfolio figures synced; old audits marked historical |
-| 10 | Regression + audits | Done | **1132 passed / 0 failed / 0 skipped / 31 subtests** |
+| 10 | Regression + audits | Done | **1136 passed / 0 failed / 0 skipped / 31 subtests** |
 
 ## Verdict
 **Software release candidate: PASS with documented PARTIAL/BLOCKED layers.**
 **Live strategy: NOT APPROVED** — Adaptive remains paper-only; V1/V2 rejected.
 No merge/deploy/real-money action.
+
+## Addendum — V3 research and hardening
+- Added `core/supply_demand_unified.py` candidate (V2 zone/structure + BOS +
+  near entry + structure TP). 8p × 5k: +0.048R/PF 1.078, first half −0.035R,
+  doubled cost −0.087R/PF 0.877 → **REJECTED**, not registered/routed.
+- Added `tools/momentum_lab.py` and M1/M2/M3 trials. M1 −0.046R/PF 0.95,
+  M2 −0.085R/PF 0.91, M3 +0.079R/PF 1.095 but doubled cost −0.046R/PF 0.95 →
+  **all REJECTED**. `MOMENTUM_RESEARCH.md`, `STRATEGY_TRIAL_LEDGER.md`.
+- Approval is now invalidated when live strategy source or effective config
+  changes (`code_sha256`/`config_sha256` stored in the approval row; engine and
+  status verify them). Tests added.
+- FRESH risk state: `published_at` required, ≤180 s, fails closed.
+- MTM is open-time + bar; incomplete candles make `validation_ok=False`.
+- **1136 passed / 0 skipped / 0 failed / 31 subtests.**

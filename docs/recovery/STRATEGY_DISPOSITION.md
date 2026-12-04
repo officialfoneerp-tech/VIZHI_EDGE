@@ -6,6 +6,7 @@ Date: 2026-12-04 · every registered / legacy strategy
 |---|---|---|---|---|
 | **Supply & Demand V1** (`supply_demand`) | **REJECTED** | Blocked for new real-money entries; existing positions still managed | 20 pairs −0.212 R/PF 0.73; 5k −0.211 R; 9k −0.180 R/PF 0.77; holdout +0.179 R then −0.281 R | **REJECT / PAPER_ONLY** |
 | **Supply & Demand V2** (`supply_demand_v2`) | **REJECTED**; saved V2 names route to V1 | Blocked; not offered live | 20 pairs −0.160 R; 5k +0.025 R; 9k −0.181 R/PF 0.73; holdout **−0.245 R** | **REJECT / PAPER_ONLY** |
+| **Supply & Demand Unified** (`supply_demand_unified`) | **REJECTED (research)** | Not registered, never routed | 8p 5k: +0.048R/PF 1.08; 1st half −0.035R; doubled cost −0.087R/PF 0.88 | **REJECT** |
 | **Adaptive** (`adaptive`) | **PAPER_TEST** | Blocked until an explicit owner promotion to APPROVED_FOR_LIVE | 20p +1.040 R/PF 3.35; 5k +0.983 R; 9k +0.718 R/PF 2.32; doubled cost +0.969 R; bootstrap p05 +0.489; holdout **+0.545 R/PF 1.90**; forward 0 trades | **PAPER_ONLY candidate** |
 | **Adaptive Pro** | Same engine/config family | Pro-gated; no separate promotion | Adaptive evidence above; plan gate tested | **PAPER_ONLY** |
 | **Gold & Oil** (`gold_oil`) | **PAPER_TEST** | `paper_only: true`, `live_enabled: false` | XAU +10.1 R, CL +5.0 R, PAXG +36.3 R; 19–21 trade perp samples | **PAPER_ONLY** |
