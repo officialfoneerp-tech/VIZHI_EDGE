@@ -86,3 +86,17 @@ H8 detail: de-risking improves fold 1 in all three profiles (−16.04→−15.11
 for baseline (34.20→30.79 %) and production (27.66→19.41 %). It converts tail
 loss into larger foregone gains; the conservative book is the only one net
 positive (+3.63→+3.88 %). `DRAWDOWN_CONTROL_RESEARCH.md`.
+
+## Adaptive edge concentration (2026-12-05, descriptive)
+
+Read from the committed per-pair results; no new run, no re-tuning.
+
+| Window | Total | Positive pairs | Top-2 share | Removing top 2 leaves |
+|---|---:|---:|---:|---:|
+| Binance 8p × 12k | +25.78 R | 5/8 | **99.8 %** | **+0.04 R** |
+| Binance 8p × 3k | +14.10 R | 5/8 | 102.7 % | negative |
+| Gate 8p × 3k | +25.26 R | 7/8 | 80.9 % | +4.7 R |
+
+BNB is the top contributor in all three windows; BTC is negative in all three.
+The headline positive is therefore pair-concentrated, not market-wide.
+`ADAPTIVE_STABILITY_RESEARCH.md`. Verdict unchanged: **PAPER_ONLY**.
