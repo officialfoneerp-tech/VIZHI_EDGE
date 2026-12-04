@@ -97,9 +97,10 @@ Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
   verification **BLOCKED**.
 
 ## Latest verified commit
-- `095862f` (strategy matrix, drawdown guard, MariaDB staging, final audits).
-  Full suite: **1076 passed / 0 skipped / 0 failed / 31 subtests** with
-  `STAGING_DATABASE_URL`. No push, merge or deploy.
+- The release package filename encodes the commit it was built from
+  (`dist/vizhi-edge-recovery-<commit>.tar.gz`); `git log -1` is the same
+  commit. Full suite on that tree: **1076 passed / 0 skipped / 0 failed /
+  31 subtests** with `STAGING_DATABASE_URL`. No push, merge or deploy.
 
 ## Exact next action
 1. Owner reviews `FINAL_REPORT.md` and `STRATEGY_MATRIX.md`; keep V1/V2 off
