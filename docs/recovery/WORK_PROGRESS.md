@@ -3,7 +3,7 @@
 Updated: 2026-12-04 (session 1, final)
 Branch: `recovery/production-v2`
 Base commit: `2f95934` (clean tree at start)
-Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
+Verified tree: current HEAD (release package filename encodes the commit)
 
 ## Current work
 - Baseline inventory and full test suite (3 pre-existing failures found).
@@ -107,5 +107,5 @@ Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
    real money and Adaptive on paper until its forward record is proven.
 2. Supply testnet keys + a VPS/staging host to clear the remaining BLOCKED
    checks (authenticated orders, real install).
-3. Commit the new matrix/drawdown/MariaDB work, produce a new package, run the
-   two independent final audits, then approve or reject merge/deploy.
+3. Approve or reject merge/deploy; the code, evidence, two final audits and
+   release package are complete and untouched in production.

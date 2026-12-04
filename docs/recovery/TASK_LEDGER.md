@@ -37,5 +37,5 @@ Severity: Critical · High · Medium · Low · Info
 | T29 | 20-pair strategy matrix vs original baselines | High | DONE | `STRATEGY_MATRIX.md`; V1/V2 reject, Adaptive paper candidate |
 | T30 | Adaptive mode-filter A/B | High | DONE | 8-pair A/B; +0.845R vs +0.555R, DD −4.35R vs −4.89R |
 | T31 | Peak-to-trough drawdown hold | High | DONE | `risk.max_drawdown_percent` + 5 tests |
-| T32 | Persistent paper forward runner | High | DOING | live public feeds, ~41 min / 41 cycles, 0 trades |
-| T33 | Two independent final audits | High | TODO | after all changes, before package |
+| T32 | Persistent paper forward runner | High | DONE (short run) | live public feeds, ~53 min / 53 cycles, 0 trades; not long-term |
+| T33 | Two independent final audits | High | DONE | `FINAL_AUDIT_1.md` (release), `FINAL_AUDIT_2.md` (strategy/risk) |
