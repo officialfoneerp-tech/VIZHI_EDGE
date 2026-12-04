@@ -23,6 +23,7 @@ scratch_*.py
 logs/
 *.log
 backups/
+dist/
 
 # Config backups written by deploys and by expand_pairs.py --apply
 config.yaml.bak*
