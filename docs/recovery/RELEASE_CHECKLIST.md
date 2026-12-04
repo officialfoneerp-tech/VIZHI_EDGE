@@ -33,7 +33,7 @@ keys, orders or positions.
 - [x] SD Unified down-regime redesign rejected on independent data.
 - [x] Point-in-time onboarding metadata recorded; delisted survivorship
       limitation explicit.
-- [x] Persistent forward process current: 377 cycles / ~6 h 25 m / 0 entries.
+- [x] Persistent forward process current: 390 cycles / ~6 h 38 m / 0 entries.
 
 ## A3. Independent data + integrity
 - [x] Momentum entry size uses ATR known at the signal close; future entry
@@ -74,7 +74,7 @@ keys, orders or positions.
       No variant was robust enough to adopt.
 - [x] Corrected momentum and H4/H5 independent-venue evidence in
       `EXTENDED_RESEARCH.md`; all rejected.
-- [ ] Positive post-fix forward paper record — **not yet** (377 cycles / 0 trades).
+- [ ] Positive post-fix forward paper record — **not yet** (390 cycles / 0 trades).
 
 ## C. Risk & execution
 - [x] Per-trade risk, margin caps, slot cap, total-stop-risk cap, same-side

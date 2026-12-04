@@ -197,7 +197,7 @@ Blocked (not executed, not counted as passed):
   **2 passed**. Credentials only in a temporary 0600 defaults file.
 - **Persistent paper forward:** `tools/paper_forward.py` on live Gate/Binance
   public feeds with a throwaway SQLite book, now running **both S&D V1 and
-  Adaptive**. Latest checkpoint **377 cycles / ~6 h 25 m**, no entries, equity 100.0 for both
+  Adaptive**. Latest checkpoint **390 cycles / ~6 h 38 m**, no entries, equity 100.0 for both
   books. Adaptive is currently filtered out by BTC ADX 32.9 < 35. Duration is
   reported honestly; it is not a long-term forward test.
 - **Load/concurrency:** 100 accounts × 20 pairs: 10.1 s wall, p95 scan 2.57 s,

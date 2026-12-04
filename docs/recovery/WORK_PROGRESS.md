@@ -352,8 +352,8 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Supply & Demand Unified:** down-regime redesign tested on independent
   Binance/Gate 8p×3k; down-only was worse on Binance and negative on Gate →
   **REJECTED**. See `SD_UNIFIED_FAILURE_ANALYSIS.md`.
-- **Persistent forward paper:** process alive, **377 cycles / 23,110 s
-  (~6 h 25 m)**, 0 entries, equity 100.0 for S&D V1 and Adaptive. Still not a
+- **Persistent forward paper:** process alive, **390 cycles / 23,907 s
+  (~6 h 38 m)**, 0 entries, equity 100.0 for S&D V1 and Adaptive. Still not a
   forward record.
 - **Full suite:** **1144 passed / 0 skipped / 0 failed / 31 subtests**.
 - No production change, no main merge, no deployment, no real-money order.

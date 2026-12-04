@@ -110,6 +110,6 @@ Severity: Critical · High · Medium · Low · Info
 | T101 | Point-in-time listing metadata + survivorship disclosure | High | DONE | `universe_audit.py`; onboarding dates; delisted limitation explicit |
 | T102 | SD Unified failure analysis + down-regime redesign test | High | DONE | independent 8p3k both venues; down-only worse; REJECTED |
 | T103 | Correct dataset docs/hashes and preserve research summary | High | DONE | `DATASET_MANIFEST.md`, `exit_research_summary.json`, hash file |
-| T104 | Persistent forward paper status verification | High | DONE | process alive, 377 cycles / 23,110 s, 0 entries, equity 100.0 |
+| T104 | Persistent forward paper status verification | High | DONE | process alive, 390 cycles / 23,907 s, 0 entries, equity 100.0 |
 | T105 | Full regression after exit/data/validation work | High | DONE | 1144 passed / 0 skipped / 0 failed / 31 subtests |
 | T106 | Commit/push verified milestone | High | DONE | branch only; no merge/deploy |
