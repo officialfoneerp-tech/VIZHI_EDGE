@@ -3,7 +3,7 @@
 Updated: 2026-12-04 (session 1, final)
 Branch: `recovery/production-v2`
 Base commit: `2f95934` (clean tree at start)
-Latest verified commit: this session’s `recovery/production-v2` commit (see bottom)
+Latest verified commit: `5ecad9b` (code commit `45bf499`, then two docs commits)
 
 ## Current work
 - Baseline inventory and full test suite (3 pre-existing failures found).
@@ -73,8 +73,8 @@ Latest verified commit: this session’s `recovery/production-v2` commit (see bo
   verification **BLOCKED**.
 
 ## Latest verified commit
-- This session’s commit on `recovery/production-v2` (full suite green,
-  1052 passed / 17 skipped).
+- `5ecad9b` on `recovery/production-v2` (code in `45bf499`), full suite green:
+  1052 passed / 17 skipped / 0 failed.
 
 ## Exact next action
 1. Owner reviews `FINAL_REPORT.md` and decides on V1 real money.

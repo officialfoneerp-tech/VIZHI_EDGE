@@ -1,6 +1,6 @@
 # RELEASE PACKAGE
 
-Commit: `bf4326c` (branch `recovery/production-v2`)
+Source built from code commit `bf4326c` (branch `recovery/production-v2`); this doc commit is after it and is not inside the archive.
 
 | Artifact | Path | SHA-256 |
 |---|---|---|
