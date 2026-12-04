@@ -1,0 +1,184 @@
+{
+  "generated": "2026-12-04T04:01:26.402398+00:00",
+  "counts": {
+    "PASS": 17,
+    "BLOCKED": 8
+  },
+  "results": [
+    {
+      "venue": "binance",
+      "check": "public-only client (no key used)",
+      "status": "PASS",
+      "value": "True",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "markets load + BTC/USDT futures symbol",
+      "status": "PASS",
+      "value": "BTC/USDT",
+      "ms": 3861
+    },
+    {
+      "venue": "binance",
+      "check": "real 1h OHLCV (closed bars only)",
+      "status": "PASS",
+      "value": "210 bars, 2026-11-25 10:00:00 -> 2026-12-04 03:00:00",
+      "ms": 130
+    },
+    {
+      "venue": "binance",
+      "check": "exchange clock skew < 5 s",
+      "status": "PASS",
+      "value": "57 ms",
+      "ms": 119
+    },
+    {
+      "venue": "binance",
+      "check": "market metadata: contract size",
+      "status": "PASS",
+      "value": "1.0",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "price precision",
+      "status": "PASS",
+      "value": "61234.6",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "amount precision (step)",
+      "status": "PASS",
+      "value": "0.001",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "minimum notional rules read",
+      "status": "PASS",
+      "value": "amount=0.002 notional_ok=True min_cost=50.0 ()",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "rate-limit configured",
+      "status": "PASS",
+      "value": "rateLimit=50ms",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "real 1h OHLCV BTC/USDT",
+      "status": "PASS",
+      "value": "210 bars, 2026-11-25 10:00:00 -> 2026-12-04 03:00:00",
+      "ms": 4200
+    },
+    {
+      "venue": "gateio",
+      "check": "market metadata BTC/USDT",
+      "status": "PASS",
+      "value": "(0.0001, 123.5, '12.3456')",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "min size BTC/USDT",
+      "status": "PASS",
+      "value": "0.0001",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "real 1h OHLCV XAU/USDT",
+      "status": "PASS",
+      "value": "210 bars, 2026-11-25 10:00:00 -> 2026-12-04 03:00:00",
+      "ms": 129
+    },
+    {
+      "venue": "gateio",
+      "check": "market metadata XAU/USDT",
+      "status": "PASS",
+      "value": "(0.0001, 123.46, '12.3456')",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "min size XAU/USDT",
+      "status": "PASS",
+      "value": "0.0001",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "exchange clock skew < 5 s",
+      "status": "PASS",
+      "value": "63 ms",
+      "ms": 125
+    },
+    {
+      "venue": "gateio",
+      "check": "one-way position mode is never written",
+      "status": "PASS",
+      "value": "True",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "testnet order placement",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "testnet stop-loss / take-profit",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "testnet partial fill + cancel",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "binance",
+      "check": "authenticated position reconciliation",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "testnet order placement",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "testnet stop-loss / take-profit",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "testnet partial fill + cancel",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    },
+    {
+      "venue": "gateio",
+      "check": "authenticated position reconciliation",
+      "status": "BLOCKED",
+      "value": "no testnet API credentials supplied",
+      "ms": 0
+    }
+  ]
+}

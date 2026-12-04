@@ -82,7 +82,9 @@ adaptive:
   # trade vs +0.45R / +0.74R); 3.0R also beat it.
   tp_r_multiple: 2.6
 gold_oil:
-  # A strategy of its own: gold and oil only, 4h breakout, fixed SL 3% / TP 10%.
+  # A strategy of its own: gold and oil only, 4h breakout, fixed SL 3%.
+  # TP tuned 10 -> 6 on 2026-11-27 lab sweep (win rate ~50% vs 37-44% at TP10);
+  # paper only in this release.
   enabled: true
   pairs: [XAU/USDT, CL/USDT]
   timeframe: 4h
@@ -90,7 +92,7 @@ gold_oil:
   trend_ema_fast: 50
   trend_ema_slow: 200
   sl_pct: 3.0
-  tp_pct: 10.0
+  tp_pct: 6.0
   risk_per_trade_percent: 1.0
   max_open_trades: 2
   paper_start_equity: 100.0

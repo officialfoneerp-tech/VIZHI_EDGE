@@ -2495,7 +2495,20 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
         # symmetric: a missed stop keeps a loser alive, a missed target only
         # defers a win, so ignoring it biases the paper book upward.
         exit_p = reason = None
-        best_fav, examined = None, False   # best favourable price since entry
+        best_fav = None                    # best favourable price since entry
+        # Break-even is applied CHRONOLOGICALLY: once a bar has moved
+        # breakeven_at_r in the trade's favour, the stop is at entry from the
+        # NEXT bar on. Moving it only after the whole scan (the old code) let
+        # a later bar be judged against the original stop: a trade that reached
+        # 1R, returned THROUGH entry and then ran to target was booked as a
+        # full win, while live - whose exchange stop had already moved to
+        # entry - was stopped out at about 0R. That is the paper book reading
+        # better than the book it is meant to predict.
+        stop_cur = float(t.stop_loss) if t.stop_loss else None
+        stop0 = getattr(t, 'original_stop_loss', None) or t.stop_loss
+        risk0 = (abs(float(t.entry_price) - float(stop0))
+                 if stop0 and t.entry_price else 0.0)
+        be_moved, be_pending = False, False
         for j in range(len(df)):
             bar_ts = df['timestamp'].iloc[j]
             bar_close = bar_ts + timedelta(seconds=timeframe_s)
@@ -2509,40 +2522,49 @@ def manage_paper(sd, user_id, db, market, notifier=None, timeframe_s=3600, strat
 
             hi = float(df['high'].iloc[j])
             lo = float(df['low'].iloc[j])
+            # A break-even decided on an earlier bar's close is live from this
+            # bar's first tick.
+            if be_pending:
+                stop_cur = float(t.entry_price)
+                be_moved, be_pending = True, False
+            # The stop is checked before the target, as it always is: both can
+            # print in one bar and the stop is the conservative assumption.
             if t.side == 'LONG':
-                best_fav = hi if best_fav is None else max(best_fav, hi)
-            else:
-                best_fav = lo if best_fav is None else min(best_fav, lo)
-            examined = True
-            if t.side == 'LONG':
-                if t.stop_loss and lo <= t.stop_loss:
-                    exit_p, reason = t.stop_loss, 'Stop Loss'
+                if stop_cur and lo <= stop_cur:
+                    exit_p, reason = stop_cur, 'Stop Loss'
                 elif t.take_profit and hi >= t.take_profit:
                     exit_p, reason = t.take_profit, 'Take Profit'
             else:
-                if t.stop_loss and hi >= t.stop_loss:
-                    exit_p, reason = t.stop_loss, 'Stop Loss'
+                if stop_cur and hi >= stop_cur:
+                    exit_p, reason = stop_cur, 'Stop Loss'
                 elif t.take_profit and lo <= t.take_profit:
                     exit_p, reason = t.take_profit, 'Take Profit'
             if exit_p is not None:
                 break
-        # Break-even (2026-10-28): once price has moved breakeven_at_r in the
-        # trade's favour since entry, the stop moves to the entry price. Every
-        # winner it protects turns a full -1R into about 0; it costs the rare
-        # trade that touches 1R, returns to entry and then runs. 0 disables.
-        if exit_p is None and breakeven_at_r > 0 and examined and best_fav is not None:
-            stop0 = getattr(t, 'original_stop_loss', None) or t.stop_loss
-            risk0 = abs(float(t.entry_price) - float(stop0))
-            if risk0 > 0:
+            if t.side == 'LONG':
+                best_fav = hi if best_fav is None else max(best_fav, hi)
+            else:
+                best_fav = lo if best_fav is None else min(best_fav, lo)
+            # Break-even (2026-10-28): once price has moved breakeven_at_r in
+            # the trade's favour since entry, the stop moves to the entry
+            # price. Every winner it protects turns a full -1R into about 0;
+            # it costs the rare trade that touches 1R, returns to entry and
+            # then runs. 0 disables.
+            if (breakeven_at_r > 0 and risk0 > 0 and not be_moved
+                    and best_fav is not None):
                 fav_r = ((best_fav - float(t.entry_price)) if t.side == 'LONG'
                          else (float(t.entry_price) - best_fav)) / risk0
-                needs_move = ((t.side == 'LONG' and float(t.stop_loss or 0) < float(t.entry_price)) or
-                              (t.side == 'SHORT' and float(t.stop_loss or t.entry_price) > float(t.entry_price)))
-                if fav_r >= breakeven_at_r and needs_move:
-                    db.update_stop_loss(t.id, t.entry_price)
-                    t.stop_loss = t.entry_price
-                    logger.info(f"[user {user_id}][SD PAPER] {t.pair} stop moved to break-even "
-                                f"({fav_r:+.2f}R reached)")
+                if fav_r >= breakeven_at_r:
+                    be_pending = True
+        if exit_p is None and be_pending:
+            # The trigger was the last bar read: record the moved stop now so
+            # the next cycle starts with it, even if no later bar printed.
+            stop_cur = float(t.entry_price)
+            be_moved, be_pending = True, False
+        if be_moved and exit_p is None:
+            db.update_stop_loss(t.id, t.entry_price)
+            t.stop_loss = t.entry_price
+            logger.info(f"[user {user_id}][SD PAPER] {t.pair} stop moved to break-even")
         if exit_p is None:
             continue
 

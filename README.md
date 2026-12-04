@@ -118,6 +118,22 @@ web server is still running.
   app folder (`preflight.sh` prints which one). The key encrypts
   every user's stored API key; without it they must all reconnect.
 
+### Restore a backup
+
+Backups are gzipped `mysqldump` files in `~/db-backups`. Restoring is manual
+and destructive, so the tool verifies the dump first and needs `--yes`:
+
+```bash
+venv/bin/python tools/restore_db.py ~/db-backups/vizhi_edge-YYYYmmdd-HHMMSS.sql.gz
+venv/bin/python tools/restore_db.py <dump> --yes   # after checking the target printed
+```
+
+It refuses a truncated dump or one without the `trades` table, prints the
+host/database it will overwrite, and reports the trade-row count before and
+after. Stop the engine first (`sudo systemctl stop vizhi-edge-engine`) and the
+web process, restore, then start both and run `bash deploy/health.sh`. The
+restore drill is documented in `docs/recovery/BACKUP_RESTORE.md`.
+
 ## Running it
 
 ```bash

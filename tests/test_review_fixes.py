@@ -40,12 +40,33 @@ def test_short_paper_trade_is_moved_to_break_even():
         stop_loss=102.0, original_stop_loss=102.0, take_profit=90.0, is_paper=True,
         entry_time=None, strategy='supply_demand_v2', zone_key=None, pnl=None)
     db._paper_rows.append(t)
-    # bar 1 runs 1.5R in favour (low 97); bar 2 comes back up without touching the stop
-    market = {'UB/USDT': {'df': frame([100.5, 101.0], [97.0, 99.5])}}
+    # bar 1 runs 1.5R in favour (low 97); bar 2 comes back up but stays
+    # below entry, so the break-even stop is placed without firing.
+    market = {'UB/USDT': {'df': frame([100.5, 99.5], [97.0, 98.5])}}
     closed = sd_mod.manage_paper(PaperSD(resting_sig(side='SHORT', entry=100.0, stop=102.0, tp=90.0)),
                                  1, db, market, strategy_name='supply_demand_v2', breakeven_at_r=1.0)
     assert not closed
     assert t.stop_loss == 100.0, 'a short that reached +1.5R must be protected at its entry'
+
+
+def test_short_protected_at_break_even_is_stopped_when_price_crosses_entry():
+    """Break-even is applied chronologically: once +1R printed, a LATER bar
+    trading back through entry is the protected stop, not the original one.
+    The old scan-only break-even let such a bar run to target and booked a full
+    win the live book would never have seen."""
+    db = paper_db()
+    t = types.SimpleNamespace(
+        id=902, pair='UB/USDT', side='SHORT', amount=10.0, entry_price=100.0,
+        stop_loss=102.0, original_stop_loss=102.0, take_profit=90.0, is_paper=True,
+        entry_time=None, strategy='supply_demand_v2', zone_key=None, pnl=None)
+    db._paper_rows.append(t)
+    # bar 1 reaches 1.5R (low 97); bar 2 trades back up through entry (high 100.8)
+    market = {'UB/USDT': {'df': frame([100.5, 100.8], [97.0, 99.5])}}
+    closed = sd_mod.manage_paper(PaperSD(resting_sig(side='SHORT', entry=100.0, stop=102.0, tp=90.0)),
+                                 1, db, market, strategy_name='supply_demand_v2', breakeven_at_r=1.0)
+    assert len(closed) == 1, 'the protected stop must close the trade'
+    assert closed[0][1] == 'Stop Loss'
+    assert closed[0][2] < 0, 'fees only: entry-to-entry is about 0R, never a win'
 
 
 # ------------------------------------------------------ 2. same-side cap

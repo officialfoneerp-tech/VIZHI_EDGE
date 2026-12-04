@@ -1,0 +1,36 @@
+# TASK LEDGER — every discovered task / defect
+
+Status: TODO · DOING · DONE · BLOCKED
+Severity: Critical · High · Medium · Low · Info
+
+| ID | Task / defect | Severity | Status | Verification |
+|---|---|---|---|---|
+| T0 | Verify workspace, origin, branch, clean tree | Info | DONE | `pwd`, `git status`, `git remote -v` |
+| T1 | Install isolated venv + requirements | Info | DONE | imports of flask, ccxt, pandas, sqlalchemy |
+| T2 | Baseline full suite | Info | DONE | 1037 passed / 3 failed / 18 skipped |
+| T3 | Audit tree, 13 layers, strategy registry | High | DONE | `ARCHITECTURE_AUDIT.md` |
+| T4 | D1 gold TP config drift 6 vs 10 | High | DONE | example + test synced; suite green |
+| T5 | D2 paper break-even scan-only | Critical | DONE | chronological fix + 2 tests |
+| T6 | D3 duplicate TP method | Medium | DONE | dead copy removed; suite green |
+| T7 | D4 SQLite raw DATETIME crash | High | DONE | `_iso()` + 2 tests |
+| T8 | Dependency advisories (Flask/dotenv/cryptography) | High | DONE | pins bumped; OSV 0 |
+| T9 | Crypto replay framework | High | DONE | `tools/strategy_replay.py` |
+| T10 | Crypto 8-pair replay + regime/half split | High | DONE | `BACKTEST_RESULTS.md` |
+| T11 | Gold/oil TP sweep + config rationale | Medium | DONE | `backtest_gold_oil_sweep.txt` |
+| T12 | Real public-client verification | High | DONE | 17 PASS / 0 FAIL JSON |
+| T13 | Authenticated testnet checks | High | BLOCKED | no testnet keys |
+| T14 | Emulator coverage audit | High | DONE | 336 passed / 31 subtests |
+| T15 | Risk control audit | High | DONE | `RISK_AUDIT.md` |
+| T16 | UI browser audit + screenshots | High | DONE | 26 pages, 0 overflow |
+| T17 | Pixel-level visual review | Medium | BLOCKED | vision API 403 |
+| T18 | Security audit + static analysis | High | DONE | `SECURITY_AUDIT.md`, bandit 0 HIGH |
+| T19 | Backup/restore tools + tests | High | DONE | 9 tests |
+| T20 | Real MariaDB restore drill | High | BLOCKED | MariaDB absent |
+| T21 | Deployment/rollback scripts review | High | DONE | `bash -n`, nginx sim tests |
+| T22 | Real VPS install/update | High | BLOCKED | no VPS/SSH |
+| T23 | Historical trade-export reconstruction | High | BLOCKED | no fills in workspace |
+| T24 | V1 real-money live decision | Critical | OPEN | replay negative; owner must switch off |
+| T25 | Final full regression | High | DONE | 1052 passed / 17 skipped / 0 failed |
+| T26 | Release package + docs | High | DONE | `docs/recovery/*`, JSON, screenshots |
+| T27 | Commit verified changes | High | DONE | see `WORK_PROGRESS.md` |
+| T28 | Push / merge / production deploy | Critical | BLOCKED | requires owner approval |

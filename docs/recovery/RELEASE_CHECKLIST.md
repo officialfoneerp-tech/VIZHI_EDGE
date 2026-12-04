@@ -1,0 +1,83 @@
+# RELEASE CHECKLIST — VIZHI EDGE recovery
+
+Release candidate: `recovery/production-v2` @ this session’s commit.
+Never merge to `main` or deploy to production without the owner’s explicit
+approval. Nothing in this recovery touched production services, databases,
+keys, orders or positions.
+
+## A. Code & tests
+- [x] Workspace and branch verified (`~/edge`, origin `VIZHI_EDGE.git`,
+      `recovery/production-v2`); no unrelated changes stashed or deleted.
+- [x] `python3 -m compileall` clean.
+- [x] `pyflakes` no undefined names (unused imports/vars only; dead duplicate
+      method removed).
+- [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
+- [x] Full suite executed after the final change
+      (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
+      Recorded result: **1052 passed, 17 skipped, 0 failed**.
+- [x] Every confirmed defect has a regression test.
+- [ ] MariaDB-specific suite (not available here) — BLOCKED.
+
+## B. Strategy evidence
+- [x] Crypto replay, actual strategy code, 8 pairs × 3,000 × 1h, real costs.
+      Result: 83 trades, 30.1 % win, **−0.272 R / trade, PF 0.66**.
+- [x] Gold/oil 4h breakout replay + TP sweep (shipped TP 6).
+- [x] Config drift fixed (gold TP 6 in config, example and test).
+- [x] Paper break-even parity bug fixed and tested.
+- [ ] Production fill exports / exact historical loss reconstruction — BLOCKED
+      (no data in workspace).
+- [ ] Positive post-fix forward paper record — **not yet**.
+
+## C. Risk & execution
+- [x] Per-trade risk, margin caps, slot cap, total-stop-risk cap, same-side
+      cap, daily loss, losing streak reviewed and tested.
+- [x] Disabling entries never blocks management of existing positions.
+- [x] Bracket placed and verified; failure → flatten + SAFE.
+- [x] Break-even never leaves the position unprotected.
+- [x] Duplicate order / adoption / ambiguity paths tested against the emulator.
+- [ ] Real testnet stop/partial-fill/cancel/reconcile — BLOCKED (no keys).
+
+## D. Clients
+- [x] Real Binance and Gate.io public adapters: 17 PASS / 0 FAIL
+      (`REAL_CLIENT_TEST_REPORT.md`, JSON saved).
+- [ ] Authenticated testnet path — BLOCKED (8 checks).
+
+## E. UI
+- [x] 26 screenshots across desktop/mobile; no horizontal overflow, no
+      placeholder leakage, real DB figures.
+- [ ] Pixel-level visual review — PARTIAL (vision API 403). Owner/human should
+      open `docs/recovery/screenshots/desktop-mybot.png` and
+      `desktop-dashboard.png` once.
+
+## F. Security
+- [x] CSRF, session flags, role/subscription gates, cross-user isolation,
+      encryption, redaction, static allowlist reviewed and tested.
+- [x] Dependency advisories fixed: Flask 3.1.3, python-dotenv 1.2.4,
+      cryptography 51.0.1; OSV re-audit 0.
+- [ ] Independent penetration test — PARTIAL / not performed.
+- [ ] `SESSION_COOKIE_SECURE=1` and HTTPS in production — owner/server action.
+
+## G. Deployment & recovery
+- [x] `deploy/*.sh` syntax clean; install/update/preflight/health/HTTPS/rollback
+      reviewed; nginx simulation tests pass.
+- [x] `tools/restore_db.py` + 9 backup/restore tests.
+- [ ] Real install/update on a server — BLOCKED (no VPS/SSH here).
+- [ ] Real MariaDB dump/restore — BLOCKED (MariaDB absent).
+- [ ] Encryption-key escrow — owner action.
+
+## H. Release artifacts
+- [x] `docs/recovery/WORK_PROGRESS.md` and `TASK_LEDGER.md`
+- [x] `MASTER_PLAN.md`, `ARCHITECTURE_AUDIT.md`, `ROOT_CAUSE_ANALYSIS.md`
+- [x] `STRATEGY_AUDIT.md`, `BACKTEST_RESULTS.md`
+- [x] `RISK_AUDIT.md`, `EMULATOR_TEST_REPORT.md`, `REAL_CLIENT_TEST_REPORT.md`
+- [x] `UI_TEST_REPORT.md`, `SECURITY_AUDIT.md`, `BACKUP_RESTORE.md`
+- [x] `PRODUCTION_LAYER_AUDIT.md`, `RELEASE_CHECKLIST.md`, `FINAL_REPORT.md`
+- [x] Screenshots and machine-readable replay/client JSON
+- [ ] Push/merge/deploy — **requires owner approval**
+
+## I. Verdict
+| Question | Answer |
+|---|---|
+| Software release-ready? | **YES**, with the PARTIAL/BLOCKED layers named above. |
+| Live-money strategy-ready? | **NO.** V1 replay is negative; keep it on paper. |
+| Safe to deploy to production now? | Only after owner approval and the blocked server checks. |

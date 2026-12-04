@@ -1,7 +1,10 @@
 """Gold & Oil strategy — offline tests.
 
 The strategy is its own engine: 4h Donchian-20 breakout with an EMA50/200
-trend filter, fixed SL 3% / TP 10%, paper only in this release. Nothing here
+trend filter, fixed SL 3%. TP is 6% in the shipped config (tuned 10 -> 6 on
+the 2026-11-27 lab sweep); the geometry tests below still pin a 3%/10% set so
+the stop/target formula itself is verified independently of that tuning.
+Paper only in this release. Nothing here
 touches Supply & Demand.
 """
 import pathlib
@@ -85,7 +88,8 @@ def test_shipped_config_is_paper_only_and_gold_oil_has_its_own_section():
     cfg = yaml.safe_load((ROOT / 'config.yaml').read_text())
     go = cfg['gold_oil']
     assert go['pairs'] == ['XAU/USDT', 'CL/USDT']
-    assert go['sl_pct'] == 3.0 and go['tp_pct'] == 10.0
+    # TP tuned 10 -> 6 on the 2026-11-27 lab sweep (see config.yaml).
+    assert go['sl_pct'] == 3.0 and go['tp_pct'] == 6.0
     assert go['timeframe'] == '4h'
     assert go['paper_only'] is True and go['live_enabled'] is False
     assert go['risk_per_trade_percent'] == 1.0

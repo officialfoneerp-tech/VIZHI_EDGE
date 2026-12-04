@@ -1,0 +1,29 @@
+SL 3% / TP 10% / fee 0.07% per side
+
+--- XAU/USDT:USDT (1943 bars, 2026-01-14 -> 2026-12-04) ---
+  TP  2%  n= 41 win= 73.2% exp=+0.173R tot=   +7.1R pf=1.62 maxDD=  -2.5R
+  TP  4%  n= 26 win= 57.7% exp=+0.299R tot=   +7.8R pf=1.68 maxDD=  -2.1R
+  TP  6%  n= 19 win= 52.6% exp=+0.532R tot=  +10.1R pf=2.07 maxDD=  -2.2R
+  TP  8%  n= 12 win= 33.3% exp=+0.247R tot=   +3.0R pf=1.39 maxDD=  -3.1R
+  TP 10%  n=  9 win= 44.4% exp=+0.879R tot=   +7.9R pf=2.51 maxDD=  -3.1R
+  TP 12%  n=  8 win= 50.0% exp=+1.036R tot=   +8.3R pf=2.98 maxDD=  -2.1R
+  TP 15%  n=  5 win= 40.0% exp=+0.914R tot=   +4.6R pf=2.46 maxDD=  -1.0R
+
+--- CL/USDT:USDT (1308 bars, 2026-04-30 -> 2026-12-04) ---
+  TP  2%  n= 37 win= 59.5% exp=-0.056R tot=   -2.1R pf=0.87 maxDD=  -4.5R
+  TP  4%  n= 26 win= 53.8% exp=+0.210R tot=   +5.5R pf=1.43 maxDD=  -3.9R
+  TP  6%  n= 21 win= 42.9% exp=+0.239R tot=   +5.0R pf=1.40 maxDD=  -3.1R
+  TP  8%  n= 23 win= 30.4% exp=+0.069R tot=   +1.6R pf=1.10 maxDD=  -3.1R
+  TP 10%  n= 16 win= 37.5% exp=+0.578R tot=   +9.3R pf=1.88 maxDD=  -3.1R
+  TP 12%  n= 14 win= 28.6% exp=+0.216R tot=   +3.0R pf=1.29 maxDD=  -4.2R
+  TP 15%  n= 14 win= 28.6% exp=+0.430R tot=   +6.0R pf=1.58 maxDD=  -5.2R
+
+--- PAXG/USDT (12979 bars, 2021-01-01 -> 2026-12-04) ---
+  TP  2%  n=173 win= 69.4% exp=+0.109R tot=  +18.9R pf=1.34 maxDD=  -5.5R
+  TP  4%  n=115 win= 55.7% exp=+0.252R tot=  +29.0R pf=1.54 maxDD=  -5.5R
+  TP  6%  n= 80 win= 50.0% exp=+0.453R tot=  +36.3R pf=1.87 maxDD=  -5.7R
+  TP  8%  n= 58 win= 41.4% exp=+0.487R tot=  +28.2R pf=1.81 maxDD=  -6.3R
+  TP 10%  n= 54 win= 37.0% exp=+0.558R tot=  +30.1R pf=1.85 maxDD=  -6.9R
+  TP 12%  n= 45 win= 35.6% exp=+0.659R tot=  +29.7R pf=1.98 maxDD=  -4.4R
+  TP 15%  n= 41 win= 26.8% exp=+0.563R tot=  +23.1R pf=1.74 maxDD= -14.7R
+

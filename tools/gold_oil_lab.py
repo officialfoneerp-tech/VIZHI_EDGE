@@ -73,7 +73,10 @@ def indicators(df):
     return df
 
 
-def simulate(df):
+def simulate(df, sl_pct=None, tp_pct=None, fee=None):
+    sl_pct = SL_PCT if sl_pct is None else float(sl_pct)
+    tp_pct = TP_PCT if tp_pct is None else float(tp_pct)
+    fee = FEE if fee is None else float(fee)
     up = df['ema50'] > df['ema200']
     dn = df['ema50'] < df['ema200']
     long_sig = up & (df['c'] > df['dc20h'])
@@ -87,8 +90,8 @@ def simulate(df):
             i += 1
             continue
         entry = df['o'].iloc[i + 1]
-        stop = entry * (1 - SL_PCT * side)
-        target = entry * (1 + TP_PCT * side)
+        stop = entry * (1 - sl_pct * side)
+        target = entry * (1 + tp_pct * side)
         exit_price = exit_i = None
         for j in range(i + 1, n):
             hi, lo = df['h'].iloc[j], df['l'].iloc[j]
@@ -101,7 +104,7 @@ def simulate(df):
         if exit_price is None:
             exit_i = n - 1
             exit_price = df['c'].iloc[exit_i]
-        r = (side * (exit_price - entry) / entry - 2 * FEE) / SL_PCT
+        r = (side * (exit_price - entry) / entry - 2 * fee) / sl_pct
         trades.append({'dt': df['dt'].iloc[i + 1], 'side': side, 'r': r,
                        'bars': exit_i - i})
         i = exit_i + 1
@@ -131,6 +134,12 @@ def report(name, t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cached', action='store_true')
+    ap.add_argument('--tp', type=float, default=TP_PCT,
+                    help='take-profit %% as a fraction (default %(default)s)')
+    ap.add_argument('--sl', type=float, default=SL_PCT,
+                    help='stop-loss %% as a fraction (default %(default)s)')
+    ap.add_argument('--sweep', action='store_true',
+                    help='parameter sweep on cached bars: TP values, same SL')
     args = ap.parse_args()
 
     jobs = [
@@ -138,7 +147,7 @@ def main():
         ('gate', 'CL/USDT:USDT', 'CL_gate_4h', '2026-04-30T00:00:00Z', '4h'),
         ('binance', 'PAXG/USDT', 'PAXG_bin_4h', '2021-01-01T00:00:00Z', '4h'),
     ]
-    print(f'SL {SL_PCT*100:.0f}% / TP {TP_PCT*100:.0f}% / fee {FEE*100:.2f}% per side\n')
+    print(f'SL {args.sl*100:.0f}% / TP {args.tp*100:.0f}% / fee {FEE*100:.2f}% per side\n')
     for venue, symbol, tag, start, tf in jobs:
         path = os.path.join(CACHE, tag + '.csv')
         if args.cached and os.path.exists(path):
@@ -149,8 +158,24 @@ def main():
             ex.load_markets()
             df = fetch_paged(ex, symbol, tf, start)
             df.to_csv(path, index=False)
+        d = indicators(df)
         print(f'--- {symbol} ({len(df)} bars, {df.dt.iloc[0].date()} -> {df.dt.iloc[-1].date()}) ---')
-        report(symbol.split('/')[0], simulate(indicators(df)))
+        if args.sweep:
+            # One line per TP, all three instruments, so the tuning choice is
+            # reproducible from the same cached bars the report used.
+            for tp in (2, 4, 6, 8, 10, 12, 15):
+                t = simulate(d, sl_pct=args.sl, tp_pct=tp / 100.0)
+                if not len(t):
+                    continue
+                eq = t['r'].cumsum()
+                dd = (eq - eq.cummax()).min()
+                neg = abs(t.loc[t.r < 0, 'r'].sum())
+                pf = t.loc[t.r > 0, 'r'].sum() / neg if neg else float('inf')
+                print(f'  TP {tp:2d}%  n={len(t):3d} win={(t.r > 0).mean()*100:5.1f}% '
+                      f'exp={t.r.mean():+.3f}R tot={t.r.sum():+7.1f}R '
+                      f'pf={pf:4.2f} maxDD={dd:6.1f}R')
+        else:
+            report(symbol.split('/')[0], simulate(d, sl_pct=args.sl, tp_pct=args.tp))
         print()
 
 

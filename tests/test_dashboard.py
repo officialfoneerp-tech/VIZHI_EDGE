@@ -160,29 +160,44 @@ def test_paper_track_lists_closed_trades(env, client_for):
     """A closed paper trade appears in the paper track (recent list, record
     and equity curve).
 
-    MariaDB-only. Production runs MariaDB, whose driver returns DATETIME
-    columns as datetime objects; database/db_handler.py strategy_trades()
-    calls .isoformat() on them. SQLite (the test harness DB) returns those
-    columns as text, so the same query returns nothing there. The SQLite
-    compatibility change was deliberately left out of the canonical
-    production db_handler.py, so this behaviour is only asserted on MariaDB."""
-    if env.db.engine.dialect.name == 'sqlite':
-        pytest.skip('MariaDB-only: production strategy_trades() expects datetime objects; '
-                    'SQLite returns DATETIME columns as text')
+    Runs on both dialects. The report queries use raw text() SQL, so SQLite
+    hands DATETIME columns back as text while MariaDB hands datetime objects;
+    strategy_trades() must accept both (it raised on SQLite and the Lab page
+    silently showed no tracks)."""
     db = env.db
-    db.update_user_settings(env.bob_id, paper_mode=True, strategy_mode='supply_demand_v2')
+    # The dashboard reads a saved supply_demand_v2 as supply_demand (the V2
+    # engine was retired), so the track it displays is keyed 'supply_demand'.
+    db.update_user_settings(env.bob_id, paper_mode=True, strategy_mode='supply_demand')
     try:
         t = db.log_trade({'user_id': env.bob_id, 'pair': 'PCL/USDT', 'side': 'LONG', 'amount': 1.0,
                           'entry_price': 10.0, 'stop_loss': 9.0, 'take_profit': 12.0,
-                          'strategy': 'supply_demand_v2', 'is_paper': True})
+                          'strategy': 'supply_demand', 'is_paper': True})
         db.close_trade(t['id'], 12.0, 2.0, 'Take Profit', fees=0.0)
         data = client_for(env.bob_id).get('/api/my_paper').get_json()
         assert 'PCL/USDT' in {r['pair'] for r in data['recent']}
         assert data['closed'] >= 1 and data['curve']
         row = next(r for r in data['recent'] if r['pair'] == 'PCL/USDT')
         assert row['r_multiple'] == 2.0 and row['exit_time']
+        # The raw-SQL path must accept SQLite's text DATETIME as well as
+        # MariaDB's datetime objects - the retired V2 track is still readable.
+        legacy = db.strategy_trades(env.bob_id, 'supply_demand_v2', True)
+        assert isinstance(legacy, list)
     finally:
         db.update_user_settings(env.bob_id, paper_mode=False)
+
+
+def test_strategy_trades_reads_text_datetimes_on_any_dialect(env):
+    """DATE columns from raw text() SQL arrive as text on SQLite and as
+    datetime on MariaDB. strategy_trades() must render both."""
+    db = env.db
+    t = db.log_trade({'user_id': env.alice_id, 'pair': 'RDT/USDT', 'side': 'LONG',
+                      'amount': 1.0, 'entry_price': 10.0, 'stop_loss': 9.0,
+                      'take_profit': 12.0, 'strategy': 'supply_demand_v2',
+                      'is_paper': True})
+    db.close_trade(t['id'], 12.0, 2.0, 'Take Profit', fees=0.0)
+    rows = db.strategy_trades(env.alice_id, 'supply_demand_v2', True)
+    row = next(r for r in rows if r['id'] == t['id'])
+    assert isinstance(row['entry_time'], str) and isinstance(row['exit_time'], str)
 
 
 # ------------------------------------------------------------- encoding

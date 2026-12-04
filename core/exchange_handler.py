@@ -533,28 +533,10 @@ class ExchangeHandler:
     # ──────────────────────────────────────────────
     # Trade Execution
     # ──────────────────────────────────────────────
-    def place_take_profit_order(self, symbol, trade_side, amount, tp_price):
-        """Resting reduceOnly take-profit, so the target still works if this
-        process is not running. Without it, a bot outage means positions keep
-        their stop but silently ride through their target."""
-        if self.dry_run or self.market_type != 'futures':
-            return None
-        try:
-            close_side = 'sell' if trade_side == 'LONG' else 'buy'
-            tp_r = self.rules.format_price(symbol, tp_price)
-            order = self.exchange.create_order(
-                self.get_exchange_symbol(symbol), 'market', close_side, amount, None,
-                {'takeProfitPrice': tp_r, 'reduceOnly': True}
-            )
-            if order is None:
-                return None
-            logger.info(f"[{symbol}] Resting take-profit placed: {order['id']} @ {tp_r}")
-            return str(order['id'])
-        except Exception as e:
-            # Not fatal: the bot still watches take-profit itself each cycle.
-            logger.warning(f"[{symbol}] Could not place resting take-profit: {e}")
-            return None
-
+    # place_take_profit_order and place_stop_loss_order are defined once, at
+    # the bottom of this class. An earlier copy of the take-profit method sat
+    # here and was shadowed by that one; two implementations of the same order
+    # path is a trap for the next edit, so only the live one remains.
     def execute_market_buy(self, symbol, amount, side='LONG'):
         """Open a position at market, sized in base units by the caller.
 

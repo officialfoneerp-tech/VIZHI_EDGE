@@ -20,6 +20,24 @@ logger = logging.getLogger(__name__)
 REAL_ONLY = "AND (is_paper = 0 OR is_paper IS NULL)"
 
 
+def _iso(value):
+    """ISO text for a DATETIME that may arrive as a datetime OR as text.
+
+    The report queries use raw `text()` SQL, which bypasses SQLAlchemy's
+    DateTime mapping: MariaDB returns datetime objects there, SQLite returns
+    the stored text. Calling .isoformat() on the SQLite value raised inside
+    strategy_trades() and the Lab page silently showed no tracks at all on a
+    SQLite deployment (which preflight.sh allows for a trial)."""
+    if value is None:
+        return None
+    if hasattr(value, 'isoformat'):
+        try:
+            return value.isoformat()
+        except Exception:
+            pass
+    return str(value)
+
+
 def _fit_exit_reason(reason):
     """Clip an exit reason to trades.exit_reason's declared width.
 
@@ -989,8 +1007,8 @@ class DBHandler:
                     'r_multiple': round(pnl / risk, 2)
                     if (risk and pnl is not None and risk > 0) else None,
                     'exit_reason': r[9],
-                    'entry_time': r[10].isoformat() if r[10] else None,
-                    'exit_time': r[11].isoformat() if r[11] else None,
+                    'entry_time': _iso(r[10]),
+                    'exit_time': _iso(r[11]),
                 })
             return out
         except Exception as e:
@@ -1384,8 +1402,7 @@ class DBHandler:
                      'stop_loss': float(r[5]) if r[5] else None,
                      'take_profit': float(r[6]) if r[6] else None,
                      # a raw SELECT gives a datetime on MariaDB, text on SQLite
-                     'entry_time': (r[7].isoformat() if hasattr(r[7], 'isoformat')
-                                    else str(r[7])) if r[7] else None}
+                     'entry_time': _iso(r[7])}
                     for r in rows]
         except Exception as e:
             logger.error(f"open_positions_for failed for {user_id}/{strategy}: {e}")
