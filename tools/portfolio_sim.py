@@ -49,8 +49,13 @@ def _ts(value):
         return pd.Timestamp('1970-01-01', tz='UTC')
 
 
-def _closes(candles):
-    """{pair: sorted [(utc_close_time, close_price)]} from candle frames."""
+def _closes(candles, bar_seconds=3600):
+    """{pair: sorted [(utc_availability_time, close_price)]}.
+
+    Candle timestamps are OPEN times. A 1h candle stamped 10:00 closes at
+    11:00; marking a position with its close at 10:00 is look-ahead. The mark
+    is therefore available only at `timestamp + bar_seconds`.
+    """
     out = {}
     for pair, df in (candles or {}).items():
         if df is None or not len(df):
@@ -62,7 +67,8 @@ def _closes(candles):
         else:
             continue
         closes = pd.to_numeric(df['close'], errors='coerce')
-        rows = [(t, float(c)) for t, c in zip(times, closes)
+        rows = [(t + pd.Timedelta(seconds=int(bar_seconds)), float(c))
+                for t, c in zip(times, closes)
                 if pd.notna(t) and pd.notna(c)]
         rows.sort(key=lambda x: x[0])
         out[pair] = rows
@@ -100,18 +106,67 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
              leverage=10.0, max_total_stop_risk_pct=10.0, max_margin_per_trade_pct=30.0,
              min_notional=5.0, same_side=None, block_same_pair=True,
              candles=None, max_drawdown_percent=15.0,
-             daily_loss_limit_percent=10.0):
-    """Run the portfolio. `candles` turns on mark-to-market and margin marks."""
+             daily_loss_limit_percent=10.0, bar_seconds=3600,
+             require_complete_data=True):
+    """Run the portfolio. `candles` turns on mark-to-market and margin marks.
+
+    Candle marks use open-time + one bar, never the still-forming bar. When
+    `require_complete_data` is true, any pair without candles covering its
+    first entry through last exit (or with a >1.5-bar gap) makes
+    `validation_ok=False`; the result is still returned for inspection but is
+    never a fully validated portfolio.
+    """
     slots = slots_within_total_risk(max_open, risk_pct, max_total_stop_risk_pct)
     side_cap = (max(2, (slots + 1) // 2) if same_side is None else int(same_side))
     if side_cap <= 0:
         side_cap = slots
-    marks = _closes(candles)
+    marks = _closes(candles, bar_seconds=bar_seconds)
     ev = sorted(trades, key=lambda t: (_ts(t['entry_dt']), str(t.get('pair'))))
     timeline = {_ts(t['entry_dt']) for t in ev} | {_ts(t['dt']) for t in ev}
     for rows in marks.values():
         timeline |= {r[0] for r in rows}
     timeline = sorted(timeline)
+
+    data_errors = []
+    data_integrity = {}
+    if require_complete_data:
+        if not marks:
+            data_errors.append('no candle data was provided')
+        by_pair = {}
+        for t in ev:
+            item = by_pair.setdefault(t['pair'], [t, t])
+            item[0] = t if _ts(t['entry_dt']) < _ts(item[0]['entry_dt']) else item[0]
+            item[1] = t if _ts(t['dt']) > _ts(item[1]['dt']) else item[1]
+        for pair, (first, last) in by_pair.items():
+            rows = marks.get(pair, ())
+            start, end = _ts(first['entry_dt']), _ts(last['dt'])
+            gaps = []
+            if not rows:
+                data_errors.append(f'{pair}: no candles')
+                data_integrity[pair] = {'candles': 0, 'gaps': 1, 'complete': False}
+                continue
+            if rows[0][0] > start + pd.Timedelta(seconds=bar_seconds):
+                gaps.append('starts after first entry')
+            if rows[-1][0] < end:
+                gaps.append('ends before last exit')
+            prev = None
+            for t, _c in rows:
+                if t < start - pd.Timedelta(seconds=bar_seconds):
+                    continue
+                if t > end:
+                    break
+                if prev is not None and (t - prev).total_seconds() > bar_seconds * 1.5:
+                    gaps.append(f'gap {int((t - prev).total_seconds() // bar_seconds)} bars')
+                    break
+                prev = t
+            complete = not gaps
+            data_integrity[pair] = {'candles': len(rows), 'gaps': len(gaps),
+                                    'complete': complete,
+                                    'first_available': rows[0][0].isoformat(),
+                                    'last_available': rows[-1][0].isoformat()}
+            if not complete:
+                data_errors.append(f'{pair}: ' + '; '.join(gaps))
+    validation_ok = bool(marks) and not data_errors
 
     open_pos, closed = [], []
     rejected = {'slot': 0, 'margin': 0, 'same_side': 0, 'same_pair': 0,
@@ -260,6 +315,10 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             'max_drawdown_pct': round(maxdd_pct, 3),
             'maxdd_dollars': round(maxdd_dollars, 4),
             'unrealized_pnl': round(unreal, 4), 'mtm': bool(marks),
+            'validation_ok': bool(validation_ok),
+            'data_integrity': data_integrity,
+            'data_errors': data_errors,
+            'bar_seconds': int(bar_seconds),
             'slots': slots, 'side_cap': side_cap, 'closed': len(closed),
             'rejected': rejected, 'dollar_metrics': dollar,
             'equity_curve': equity_curve, 'trades': closed}
@@ -282,6 +341,8 @@ def main():
     ap.add_argument('--daily-loss-limit-percent', type=float, default=10.0)
     ap.add_argument('--no-mtm', action='store_true')
     ap.add_argument('--bars', type=int, default=None)
+    ap.add_argument('--bar-seconds', type=int, default=3600)
+    ap.add_argument('--allow-incomplete-data', action='store_true')
     ap.add_argument('--refresh', action='store_true')
     ap.add_argument('--json', default='/tmp/ve/portfolio.json')
     args = ap.parse_args()
@@ -310,7 +371,9 @@ def main():
                    args.max_margin_per_trade_pct, args.min_notional,
                    args.same_side, not args.allow_same_pair, candles=candles,
                    max_drawdown_percent=args.max_drawdown_percent,
-                   daily_loss_limit_percent=args.daily_loss_limit_percent)
+                   daily_loss_limit_percent=args.daily_loss_limit_percent,
+                   bar_seconds=args.bar_seconds,
+                   require_complete_data=not args.allow_incomplete_data)
     out.update({'generated': datetime.now(timezone.utc).isoformat(),
                 'source': args.trades, 'strategies': names,
                 'config': {'risk_pct': args.risk_percent, 'max_open': args.max_open,
@@ -323,10 +386,14 @@ def main():
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(out, open(args.json, 'w'), indent=2, default=str)
     print(f'{len(all_tr)} trades from {names}')
-    print(f"PORTFOLIO {','.join(names)}: final={out['final_equity']:.2f} "
+    if not out['validation_ok']:
+        print('DATA INTEGRITY FAILED — result is NOT fully validated:')
+        for err in out['data_errors'][:20]:
+            print('  -', err)
+        print(f"PORTFOLIO {','.join(names)}: final={out['final_equity']:.2f} "
           f"return={out['return_pct']:+.2f}% maxDD={out['max_drawdown_pct']:.2f}% "
           f"trades={out['closed']} mtm={out['mtm']} rejected={out['rejected']}")
-    return 0
+    return 0 if out['validation_ok'] else 2
 
 
 if __name__ == '__main__':

@@ -894,6 +894,8 @@ def trading_loop(config, db, exchange, notifier):
                         'daily_loss_limit_reached': False,
                         'losing_streak_reached': False,
                         'peak_drawdown_limit_reached': False,
+                        'published_at': datetime.now(tz.utc).isoformat(
+                            timespec='seconds'),
                     }
                     if not _paper:
                         _risk['daily_loss_limit_reached'] = bool(rt.daily_loss_limit_reached(db))
@@ -915,6 +917,8 @@ def trading_loop(config, db, exchange, notifier):
                     try:
                         db.set_meta(f'entry_risk:{uid}', json.dumps(
                             {'error': f'risk check failed ({type(e).__name__})',
+                             'published_at': datetime.now(tz.utc).isoformat(
+                                 timespec='seconds'),
                              'daily_loss_limit_reached': True,
                              'losing_streak_reached': True,
                              'peak_drawdown_limit_reached': True}, default=str))

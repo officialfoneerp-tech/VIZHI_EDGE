@@ -14,7 +14,7 @@ Verified tree: current HEAD (release package filename encodes the commit)
 - Environment: Python 3.12 venv at `.venv` with `requirements.txt` + `pytest`.
 - Baseline: `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`
   → **1037 passed, 3 failed, 18 skipped** before fixes.
-- Final: **1086 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
+- Final: **1132 passed, 0 failed, 0 skipped, 31 subtests passed** (with `STAGING_DATABASE_URL`; 2 conditional skips without it) after all fixes.
 - **D1 (fixed):** shipped `gold_oil.tp_pct` was tuned 10 → 6 in `config.yaml`
   (commit `2f95934`) but `config.example.yaml` and the shipped-config test were
   left at 10.0. Example synced, test updated, geometry test helper kept at 10.0
@@ -203,10 +203,10 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Drawdown guards:** `max_drawdown_percent` (15) and a sticky daily loss
   limit (10) hold new entries in the simulator; rejected counts are reported.
   Results recalculated:
-  - Adaptive **+139.56 % / DD −12.71 %** (46 closed)
-  - S&D V1 **−18.20 % / DD −19.85 %** (16 closed, 159 drawdown holds)
-  - All three **+13.52 % / DD −18.27 %** (23 closed, 267 drawdown holds)
-  - Aggressive 5 % **+45.92 % / DD −16.81 %**; 10 % **+32.10 % / DD −21.12 %**
+  - Adaptive **+139.66 % / DD −12.72 %** (46 closed)
+  - S&D V1 **−18.23 % / DD −20.01 %** (16 closed, 159 drawdown holds)
+  - All three **+13.50 % / DD −18.33 %** (23 closed, 267 drawdown holds)
+  - Aggressive 5 % **+45.66 % / DD −16.97 %**; 10 % **+32.10 % / DD −21.12 %**
   The earlier `−30.24 %/−67.63 %` aggressive figures came from the pre-fix
   simulator and are superseded.
 - **Runtime status hardened:** missing, unreadable and future heartbeats now
@@ -225,6 +225,39 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Regression:** `tests/test_portfolio_sim.py` (8),
   `tests/test_runtime_status.py` (13), `tests/test_strategy_lifecycle.py` (11),
   `tests/test_strategy_suspension.py` (4), plus the live-entry suite (87).
-- **Full suite:** **1127 passed / 0 skipped / 0 failed / 31 subtests** with
+- **Full suite:** **1132 passed / 0 skipped / 0 failed / 31 subtests** with
   `STAGING_DATABASE_URL`.
 - No main merge, no production deploy, no real-money order.
+
+## Milestone: final targeted hardening
+
+Date: 2026-12-04 · branch `recovery/production-v2`
+
+- **Candle alignment:** candle timestamps are now treated as OPEN times. A mark
+  becomes usable only at `open_time + bar_seconds`; the still-forming bar can
+  no longer provide the close used for mark-to-market. Regression:
+  `test_marks_use_the_last_closed_candle_not_the_still_forming_bar`.
+- **Data completeness:** every pair with trades must have candles from its
+  first entry to its last exit and no gap > 1.5 bars. Missing/incomplete data
+  returns `validation_ok=False` with `data_errors`; the CLI exits **2** and
+  prints `DATA INTEGRITY FAILED`. Results are written for inspection but are
+  not called validated.
+- **Risk freshness:** engine risk state now carries `published_at`; missing,
+  future or >180 s stale risk state returns `BLOCKED_RISK`. Missing live risk
+  state (no publisher) also fails closed.
+- **Lifecycle evidence hardening:** promotion now requires the platform owner,
+  matching live source SHA-256 (`code_sha256`), matching effective-config
+  SHA-256 (`config_sha256`), version-bound gates with status `PASS`, and each
+  gate backed by an existing artifact whose SHA-256 matches. Boolean-only
+  evidence and path traversal are refused. Regression: 13 lifecycle tests.
+- **Portfolio results regenerated** after the open-time shift:
+  Adaptive **+139.66 % / DD −12.72 %**; S&D V1 **−18.23 % / DD −20.01 %**;
+  all three **+13.50 % / DD −18.33 %**; aggressive 5 % **+45.66 % / DD
+  −16.97 %**, 10 % **+32.10 % / DD −21.12 %**. All JSON `validation_ok=True`.
+- **UI/staging:** 26-page browser audit re-run, problems=0; MariaDB 10.11
+  staging tests **2 passed**.
+- **Forward paper:** **259 cycles / 15,878 s (~4 h 25 m)**, 0 entries, equity
+  100.0. Still not a forward record.
+- **Full suite:** **1132 passed / 0 skipped / 0 failed / 31 subtests** with
+  `STAGING_DATABASE_URL`.
+- No production change, no main merge, no real-money order.

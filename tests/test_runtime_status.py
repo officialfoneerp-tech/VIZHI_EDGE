@@ -84,7 +84,8 @@ def test_risk_restrictions_block_entries_and_are_reported():
                          'max_drawdown_percent': 15.0,
                          'drawdown_pct': 16.4,
                          'max_open_trades': 3,
-                         'risk_per_trade_percent': 2.0})
+                         'risk_per_trade_percent': 2.0,
+                         'published_at': _hb().isoformat()})
     assert o['state'] == R.BLOCKED_RISK and not o['entries_allowed']
     assert 'drawdown' in o['blockers'][0] and '16.40%' in o['blockers'][0]
     assert o['restrictions']['max_drawdown_percent'] == 15.0
@@ -137,7 +138,8 @@ def test_runtime_status_endpoint_reports_published_market_filter(client_for, env
         env.db.set_meta(f'entry_risk:{env.alice_id}', json.dumps(
             {'daily_loss_limit_reached': False, 'losing_streak_reached': False,
              'peak_drawdown_limit_reached': False, 'max_drawdown_percent': 15.0,
-             'max_open_trades': 3, 'risk_per_trade_percent': 2.0}))
+             'max_open_trades': 3, 'risk_per_trade_percent': 2.0,
+             'published_at': datetime.now(timezone.utc).isoformat()}))
         d = client_for(env.alice_id).get('/api/runtime_status').get_json()
         assert d['state'] == R.WAITING_MARKET_FILTER
         assert d['entries_allowed'] is False and '31.2' in d['blockers'][0]
@@ -165,3 +167,15 @@ def test_unpublished_risk_state_is_not_healthy():
                    heartbeat=_hb(), risk={'error': 'engine has not published'})
     assert o['state'] == R.BLOCKED_RISK and not o['entries_allowed']
     assert o['restrictions']['daily_loss_limit_reached'] is False
+
+
+def test_stale_and_missing_risk_timestamps_fail_closed():
+    base = {'daily_loss_limit_reached': False,
+            'peak_drawdown_limit_reached': False}
+    missing = R.describe(_settings(), _reg(supply_demand=L.APPROVED_FOR_LIVE),
+                         heartbeat=_hb(), risk=dict(base))
+    assert missing['state'] == R.BLOCKED_RISK and 'timestamp' in missing['blockers'][0]
+    old = dict(base, published_at=_hb(900).isoformat())
+    stale = R.describe(_settings(), _reg(supply_demand=L.APPROVED_FOR_LIVE),
+                       heartbeat=_hb(), risk=old)
+    assert stale['state'] == R.BLOCKED_RISK and 'stale' in stale['blockers'][0]

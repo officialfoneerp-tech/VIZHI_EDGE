@@ -20,7 +20,7 @@ production, keys, real orders or `main`.
 | 7 | Results recalculated | Done | new JSON and reports; old pre-fix aggressive numbers marked superseded |
 | 8 | Adaptive forward/research | Continued | 218 cycles / 3 h 43 m, 0 entries; 9k holdout retained |
 | 9 | Inconsistent reports | Fixed | current counts and portfolio figures synced; old audits marked historical |
-| 10 | Regression + audits | Done | **1127 passed / 0 failed / 0 skipped / 31 subtests** |
+| 10 | Regression + audits | Done | **1132 passed / 0 failed / 0 skipped / 31 subtests** |
 
 ## Verdict
 **Software release candidate: PASS with documented PARTIAL/BLOCKED layers.**

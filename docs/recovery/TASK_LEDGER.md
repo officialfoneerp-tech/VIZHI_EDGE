@@ -52,24 +52,31 @@ Severity: Critical · High · Medium · Low · Info
 | T44 | Automated replay-integrity tests | High | DONE | `test_replay_integrity` 2 passed (causality, stop-first) |
 | T45 | Independent trend-continuation candidate | High | DONE | 20-pair −0.056R / 5k −0.191R; **REJECTED**, not registered |
 | T46 | Final suite after evidence work | High | DONE | 1086 passed / 0 skipped / 0 failed |
-| T47 | Capital-constrained portfolio simulator on real risk interfaces | High | DONE | `tools/portfolio_sim.py` + 8 tests; MTM + per-observation DD: Adaptive +139.56 %/DD −12.71 %, V1 −18.20 %, all +13.52 % |
+| T47 | Capital-constrained portfolio simulator on real risk interfaces | High | DONE | `tools/portfolio_sim.py` + 8 tests; MTM + per-observation DD: Adaptive +139.66 %/DD −12.72 %, V1 −18.23 %, all +13.50 % |
 | T48 | Longer 9,000-bar data + genuinely untouched holdout | High | DONE | 8 pairs; frozen rules; Adaptive holdout +0.545 R/PF 1.90 (n=20), V1 +0.179 R then −0.281 R, V2 −0.245 R; `HOLDOUT_REPORT.md` |
 | T49 | Adaptive doubled-cost, block-bootstrap, walk-forward stress | High | DONE | 1,000 bootstraps: +0.969 R, p05 +0.489, P(exp≤0)=0.00; all folds positive; `STRESS_TEST_REPORT.md` |
 | T50 | Market-regime / routing research | High | DONE | `tools/regime_research.py`; no rule adopted (Adaptive high-ATR +1.294 R n=50; V1/V2 no stable bucket); `REGIME_RESEARCH.md` |
 | T51 | Persistent strategy lifecycle registry + controls | High | DONE | `core/strategy_lifecycle.py` DB meta, 8 tests; admin GET/POST API; promotion needs reason+confirm |
 | T52 | Enforce rejected-strategy entries while managing existing positions | High | DONE | `main.py` per-cycle lifecycle gate; `tests/test_legacy_strategy_attribution.py`; existing positions untouched |
 | T53 | Legacy V2→V1 routing / honest attribution | High | DONE | alias + engine-set tests; historical rows never relabelled; `STRATEGY_DISPOSITION.md` |
-| T54 | Aggressive risk-default portfolio stress | High | DONE | 5 % book +45.92 %/DD −16.81 %; 10 % +32.10 %/DD −21.12 %; not robust; defaults unchanged |
+| T54 | Aggressive risk-default portfolio stress | High | DONE | 5 % book +45.66 %/DD −16.97 %; 10 % +32.10 %/DD −21.12 %; not robust; defaults unchanged |
 | T55 | Honest runtime/market/strategy/blocker status API + dashboard | High | DONE | `core/runtime_status.py` + 8 tests; `/api/runtime_status`; My Bot banner; published Adaptive ADX |
 | T56 | 9,000-bar replay integrity + holdout bug regression | High | DONE | `tests/test_holdout_eval.py` (2), holdout no-trade crash fixed |
 | T57 | Final full regression after T47–T56 | High | DONE | see below |
 | T58 | Commit/push verified milestone | High | DONE | branch only; no main merge/deploy |
 | T59 | Portfolio max drawdown per observation + simultaneous-close ordering | Critical | DONE | rewritten simulator; 8 tests |
 | T60 | Mark-to-market equity, unrealized P&L, shared margin, drawdown guards | High | DONE | `candles` mode + guards; results recalculated |
-| T61 | Recalculate portfolio results after simulator correction | High | DONE | Adaptive +139.56 %/DD −12.71 %; S&D V1 −18.20 %; all +13.52 %; JSON updated |
+| T61 | Recalculate portfolio results after simulator correction | High | DONE | Adaptive +139.66 %/DD −12.72 %; S&D V1 −18.23 %; all +13.50 %; JSON updated |
 | T62 | Runtime status cannot be healthy without valid heartbeat | High | DONE | 13 tests: missing/invalid/future/stale |
 | T63 | Report actual risk-entry restrictions | High | DONE | engine publishes `entry_risk:*`; BLOCKED_RISK; 13 tests |
 | T64 | Version-bound evidence + mandatory gates + owner-only promotion | Critical | DONE | 11 lifecycle tests |
 | T65 | Concurrency-safe lifecycle transition | High | DONE | SQL compare-and-set + stale-writer test |
 | T66 | Legacy routing + pending cancellation + position management after suspension | Critical | DONE | 4 suspension tests + alias/engine-set tests |
-| T67 | Full regression after independent-review fixes | High | DONE | 1127 passed / 0 failed / 0 skipped / 31 subtests |
+| T67 | Full regression after independent-review fixes | High | DONE | 1132 passed / 0 failed / 0 skipped / 31 subtests |
+| T68 | Candle open-time vs close-time mark alignment | Critical | DONE | availability = open_time + bar; no-lookahead test |
+| T69 | Missing/incomplete candles cannot validate results | Critical | DONE | `validation_ok`/`data_errors`; CLI exit 2; test |
+| T70 | Risk-state freshness fails closed | High | DONE | `published_at`, 180 s max; missing/stale tests |
+| T71 | Approval evidence bound to code/config SHA + artifact SHA | Critical | DONE | `code_sha256`, `config_sha256`, artifact hash checks; 13 tests |
+| T72 | Recalculate portfolio after open-time shift | High | DONE | Adaptive +139.66 %/DD −12.72 %; V1 −18.23 %; all +13.50 % |
+| T73 | UI + MariaDB staging re-verification | High | DONE | 26 pages/0 problems; MariaDB 2 passed |
+| T74 | Final full regression after hardening | High | DONE | 1132 passed / 0 failed / 0 skipped / 31 subtests |

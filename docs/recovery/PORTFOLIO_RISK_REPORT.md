@@ -24,9 +24,9 @@ Date: 2026-12-04 · real-money entries disabled from this work
 ## 2. Capital-constrained portfolio simulation
 `tools/portfolio_sim.py` (real `slots_within_total_risk`, real
 `fit_notional_to_margin`, same-side cap, $10 start, 10x isolated, mark-to-market
-equity and per-observation drawdown). Results: Adaptive only **+139.56 % /
-DD −12.71 %**; S&D V1 only **−18.20 % / DD −19.85 %**; V1+V2+Adaptive
-**+13.52 % / DD −18.27 %** but only 23 executed trades before the drawdown
+equity and per-observation drawdown). Results: Adaptive only **+139.66 % /
+DD −12.72 %**; S&D V1 only **−18.23 % / DD −20.01 %**; V1+V2+Adaptive
+**+13.50 % / DD −18.33 %** but only 23 executed trades before the drawdown
 guard holds 267 signals. Full evidence: `PORTFOLIO_SIMULATION_REPORT.md`.
 Adding V1/V2 to Adaptive destroys the edge.
 

@@ -66,7 +66,7 @@ Branch: `recovery/production-v2`
 - `docs/recovery/` — full audit, evidence, layer status, checklist and report.
 
 ## Evidence (short)
-- Full suite: **1127 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1132 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;
@@ -80,9 +80,9 @@ Branch: `recovery/production-v2`
 - Adaptive A/B: shipped mode filter +0.845 R / PF 2.69 / DD −4.35 R vs all
   modes +0.555 R / PF 1.93 / DD −4.89 R (8 pairs).
 - Capital-constrained portfolio (mark-to-market, per-observation drawdown):
-  Adaptive +139.56 %/DD −12.71 %; S&D V1 −18.20 %/DD −19.85 %; all three
-  +13.52 %/DD −18.27 % with 267 drawdown-held signals. Aggressive 5 % book
-  +45.92 %/DD −16.81 %; 10 % +32.10 %/DD −21.12 % → defaults unchanged.
+  Adaptive +139.66 %/DD −12.72 %; S&D V1 −18.23 %/DD −20.01 %; all three
+  +13.50 %/DD −18.33 % with 267 drawdown-held signals. Aggressive 5 % book
+  +45.66 %/DD −16.97 %; 10 % +32.10 %/DD −21.12 % → defaults unchanged.
 - Gold/oil 4h breakout: XAU +10.1 R, CL +5.0 R, PAXG +36.3 R at shipped TP 6 %.
 - Real public clients: 17 PASS / 0 FAIL.
 - UI: 26 rendered pages, 0 overflow, 0 placeholder leakage.

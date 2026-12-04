@@ -1,7 +1,15 @@
 """Lifecycle registry: persistence, legal transitions, fail-closed live gate."""
+import hashlib
 import json
 
+import pytest
+
 from core import strategy_lifecycle as L
+
+
+@pytest.fixture(autouse=True)
+def _artifact_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(L, 'ARTIFACT_ROOT', str(tmp_path))
 
 
 def _admin(env):
@@ -9,11 +17,18 @@ def _admin(env):
 
 
 def _evidence(version='adaptive-2026-12', strategy='adaptive', **gates):
-    out = {g: True for g in L.MANDATORY_GATES}
+    artifact = L.ARTIFACT_ROOT + '/verification.json'
+    blob = json.dumps({'strategy': strategy, 'version': version}).encode()
+    with open(artifact, 'wb') as f:
+        f.write(blob)
+    out = {g: {'status': 'PASS', 'artifact': 'verification.json'}
+           for g in L.MANDATORY_GATES}
     out.update(gates)
     return {'strategy': strategy, 'version': version, 'gates': out,
-            'artifacts': ['docs/recovery/HOLDOUT_REPORT.md',
-                          'docs/recovery/FORWARD_TEST_REPORT.md']}
+            'code_sha256': L.code_fingerprint(strategy),
+            'config_sha256': L.config_fingerprint(),
+            'artifacts': [{'path': 'verification.json',
+                           'sha256': hashlib.sha256(blob).hexdigest()}]}
 
 
 def test_defaults_block_live_for_unapproved_strategies(env):
@@ -161,7 +176,7 @@ def test_lifecycle_api_admin_only_and_transition(client_for, env):
         'strategy': 'adaptive', 'state': L.APPROVED_FOR_LIVE,
         'reason': 'approved', 'confirm': 'adaptive',
         'evidence': _evidence(forward_record=False)})
-    assert r.status_code == 400 and 'mandatory gates' in r.get_json()['message']
+    assert r.status_code == 400 and 'mandatory gate' in r.get_json()['message']
     r = client_for(env.admin_id).post('/api/strategy_lifecycle', json={
         'strategy': 'adaptive', 'state': L.APPROVED_FOR_LIVE,
         'reason': 'approved', 'confirm': 'adaptive',
@@ -172,3 +187,37 @@ def test_lifecycle_api_admin_only_and_transition(client_for, env):
         'reason': 'approved', 'confirm': 'adaptive',
         'evidence': _evidence()})
     assert r.status_code == 200 and r.get_json()['ok'] is True
+
+
+def test_evidence_must_match_code_config_and_artifact_hash(env):
+    L.save(env.db, L.defaults())
+    assert L.transition(env.db, 'adaptive', L.REVIEW_REQUIRED,
+                        _admin(env), 'review')[0]
+    base = _evidence()
+    for mutate, word in (
+            (lambda e: e.update(code_sha256='0' * 64), 'code_sha256'),
+            (lambda e: e.update(config_sha256='0' * 64), 'config_sha256'),
+            (lambda e: e['artifacts'][0].update(sha256='0' * 64), 'hash mismatch'),
+            (lambda e: e['gates'].update(holdout={'status': 'PENDING',
+                                                  'artifact': 'verification.json'}),
+             'holdout did not pass')):
+        ev = json.loads(json.dumps(base))
+        mutate(ev)
+        ok, _reg, msg = L.transition(env.db, 'adaptive', L.APPROVED_FOR_LIVE,
+                                     _admin(env), 'owner approves',
+                                     evidence=ev, confirm='adaptive',
+                                     owner_id=env.admin_id)
+        assert not ok and word in msg, (word, msg)
+
+
+def test_artifact_path_cannot_escape_the_repository(env):
+    L.save(env.db, L.defaults())
+    assert L.transition(env.db, 'adaptive', L.REVIEW_REQUIRED,
+                        _admin(env), 'review')[0]
+    ev = _evidence()
+    ev['artifacts'][0]['path'] = '../outside.json'
+    ok, _reg, msg = L.transition(env.db, 'adaptive', L.APPROVED_FOR_LIVE,
+                                 _admin(env), 'owner approves',
+                                 evidence=ev, confirm='adaptive',
+                                 owner_id=env.admin_id)
+    assert not ok and 'relative' in msg

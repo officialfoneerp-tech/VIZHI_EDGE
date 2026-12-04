@@ -87,10 +87,10 @@ def test_max_drawdown_uses_the_peak_at_each_observation_not_the_final_peak():
 
 def test_mark_to_market_equity_includes_unrealized_pnl():
     trades = [t('A/USDT', 'LONG', '2026-01-01T00:00:00Z',
-                '2026-01-01T03:00:00Z', r=0.0, risk0=10.0)]
+                '2026-01-01T04:00:00Z', r=0.0, risk0=10.0)]
     out = simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=1,
                    max_total_stop_risk_pct=10.0, same_side=1,
-                   block_same_pair=False, candles={'A/USDT': _candles([100, 90, 80, 100])},
+                   block_same_pair=False, candles={'A/USDT': _candles([100, 90, 80, 100, 100])},
                    max_drawdown_percent=0.0, daily_loss_limit_percent=0.0)
     assert out['mtm'] is True
     assert any(row['unrealized'] < 0 for row in out['equity_curve'])
@@ -113,3 +113,30 @@ def test_simultaneous_exits_are_settled_before_the_next_entry():
     # Both exits are applied in one observation, after the peak and before C.
     curve = out['equity_curve']
     assert any(row['open'] == 0 and row['equity'] > 0 for row in curve)
+
+
+def test_marks_use_the_last_closed_candle_not_the_still_forming_bar():
+    """The candle stamped at the entry time is not closed until one bar later."""
+    trades = [t('A/USDT', 'LONG', '2026-01-01T00:00:00Z',
+                '2026-01-01T02:00:00Z', r=0.0, risk0=10.0, entry=100.0)]
+    out = simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=1,
+                   max_total_stop_risk_pct=10.0, same_side=1,
+                   block_same_pair=False, candles={'A/USDT': _candles([200, 50])},
+                   max_drawdown_percent=0.0, daily_loss_limit_percent=0.0)
+    first_mark = next(r for r in out['equity_curve'] if r['open'] == 1)
+    # 10:00 candle closes at 11:00 at 200 -> +20 floating, not the 50 print.
+    assert first_mark['unrealized'] > 0
+    assert all(r['unrealized'] >= 0 for r in out['equity_curve'])
+
+
+def test_incomplete_candles_are_not_fully_validated():
+    trades = [
+        t('A/USDT', 'LONG', '2026-01-01T00:00:00Z', '2026-01-01T03:00:00Z'),
+        t('B/USDT', 'LONG', '2026-01-01T00:00:00Z', '2026-01-01T03:00:00Z'),
+    ]
+    out = simulate(trades, candles={'A/USDT': _candles([100, 100, 100, 100])},
+                   max_drawdown_percent=0.0, daily_loss_limit_percent=0.0,
+                   block_same_pair=False, same_side=2)
+    assert out['validation_ok'] is False
+    assert out['data_integrity']['B/USDT']['complete'] is False
+    assert any('B/USDT' in e for e in out['data_errors'])

@@ -133,9 +133,9 @@ invented**. The replay is the substitute evidence and is marked as such.
   `BLOCKED_LIFECYCLE`, `BLOCKED_SAFE`, `STOPPED`, `STALE`, ...). The My Bot page
   shows it; it no longer equates heartbeat with RUNNING.
 - Capital-constrained portfolio simulator (mark-to-market, per-observation
-  drawdown): Adaptive **+139.56 % / DD −12.71 %**; S&D V1 **−18.20 % /
-  DD −19.85 %**; all three **+13.52 % / DD −18.27 %** with 267 signals held by
-  the drawdown guard. Aggressive 5 % book **+45.92 % / DD −16.81 %**; 10 %
+  drawdown): Adaptive **+139.66 % / DD −12.72 %**; S&D V1 **−18.23 % /
+  DD −20.01 %**; all three **+13.50 % / DD −18.33 %** with 267 signals held by
+  the drawdown guard. Aggressive 5 % book **+45.66 % / DD −16.97 %**; 10 %
   **+32.10 % / DD −21.12 %** — still not robust; defaults unchanged.
 - Regime research: no routing rule adopted (Adaptive high-ATR +1.294 R but n=50,
   small sample; V1/V2 have no stable bucket).
@@ -143,7 +143,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 7. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1127** |
+| PASS | **1132** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |

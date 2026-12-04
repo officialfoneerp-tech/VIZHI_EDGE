@@ -4,7 +4,7 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 
 ## Checks performed
 1. Ran the full suite with real MariaDB 10.11 staging:
-   `STAGING_DATABASE_URL=... pytest tests -q` → **1127 passed, 0 skipped,
+   `STAGING_DATABASE_URL=... pytest tests -q` → **1132 passed, 0 skipped,
    0 failed, 31 subtests**.
 2. Re-ran the live-entry, fill-or-cancel, emulator and suspension subsets:
    **87 passed**.

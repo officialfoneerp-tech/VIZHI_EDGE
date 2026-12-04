@@ -24,12 +24,18 @@ notional. Existing positions are never force-closed to make room.
 divided the dollar drawdown by the *final* peak, which understated earlier
 drawdowns whenever equity later made a higher high.
 
+**Candle alignment:** candle timestamps are open times, so a 1h candle stamped
+10:00 is used only from 11:00. The still-forming bar can never mark a position.
+**Completeness:** each traded pair must have candles from first entry to last
+exit with no gap > 1.5 bars. Otherwise `validation_ok=False`, the errors are in
+`data_errors`, and the CLI exits **2** — the result is not called validated.
+
 ## 2. Results
 | Portfolio | Closed | Final equity | Return | Max DD | Rejections |
 |---|---:|---:|---:|---:|---|
-| Adaptive only | 46 | **$239.56** | **+139.56 %** | **−12.71 %** | 22 same-side |
-| S&D V1 only | 16 | $81.80 | **−18.20 %** | **−19.85 %** | 2 same-side, 159 drawdown |
-| V1 + V2 + Adaptive | 23 | $113.52 | **+13.52 %** | **−18.27 %** | 12 same-side, 2 same-pair, 267 drawdown |
+| Adaptive only | 46 | **$239.66** | **+139.66 %** | **−12.72 %** | 22 same-side |
+| S&D V1 only | 16 | $81.77 | **−18.23 %** | **−20.01 %** | 2 same-side, 159 drawdown |
+| V1 + V2 + Adaptive | 23 | $113.50 | **+13.50 %** | **−18.33 %** | 12 same-side, 2 same-pair, 267 drawdown |
 
 Raw: `portfolio_adaptive.json`, `portfolio_all_strategies.json`.
 
@@ -60,11 +66,11 @@ Same funded signals, larger risk and more slots:
 
 | Book | Risk/trade | Max open | Final | Return | Max DD | Closed |
 |---|---:|---:|---:|---:|---:|---:|
-| V1+V2+Adaptive | 2 % (default) | 5 | $113.52 | +13.52 % | **−18.27 %** | 23 |
-| V1+V2+Adaptive | **5 %** | 8 | **$145.92** | **+45.92 %** | **−16.81 %** | 14 |
+| V1+V2+Adaptive | 2 % (default) | 5 | $113.50 | +13.50 % | **−18.33 %** | 23 |
+| V1+V2+Adaptive | **5 %** | 8 | **$145.65** | **+45.66 %** | **−16.97 %** | 14 |
 | V1+V2+Adaptive | **10 %** | 10 | $132.10 | +32.10 % | **−21.12 %** | 10 |
-| Adaptive only | 2 % | 5 | $239.56 | +139.56 % | **−12.71 %** | 46 |
-| Adaptive only | 5 % | 8 | $144.99 | +44.99 % | **−20.77 %** | 8 |
+| Adaptive only | 2 % | 5 | $239.66 | +139.66 % | **−12.72 %** | 46 |
+| Adaptive only | 5 % | 8 | $144.81 | +44.81 % | **−20.86 %** | 8 |
 | Adaptive only | 10 % | 10 | $139.32 | +39.32 % | **−21.12 %** | 4 |
 
 **Non-monotonic, drawdown-heavy and sample-thin.** Every aggressive book now

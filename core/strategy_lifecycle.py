@@ -13,8 +13,10 @@ Fail-closed rules:
   * promoting to APPROVED_FOR_LIVE additionally needs `confirm` equal to the
     strategy name, so a stray click cannot promote it.
 """
+import hashlib
 import json
 import logging
+import os
 from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
@@ -28,6 +30,14 @@ MANDATORY_GATES = ('backtest_positive', 'costs_and_funding', 'doubled_costs',
                    'walk_forward', 'holdout', 'forward_record', 'risk_limits',
                    'security')
 OWNER_META_KEY = 'owner_user_id'
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARTIFACT_ROOT = REPO_ROOT
+SOURCE_FILES = {
+    'supply_demand': ('core/supply_demand.py',),
+    'supply_demand_v2': ('core/supply_demand_v2.py',),
+    'adaptive': ('core/adaptive_strategy.py', 'core/supply_demand.py'),
+    'gold_oil': ('core/gold_oil.py', 'core/supply_demand.py'),
+}
 
 RESEARCH = 'RESEARCH'
 VALIDATION = 'VALIDATION'
@@ -170,8 +180,68 @@ def _normalise_evidence(evidence):
     return evidence, None
 
 
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def code_fingerprint(strategy):
+    """SHA-256 over the live source files that implement one strategy."""
+    h = hashlib.sha256()
+    files = SOURCE_FILES.get(strategy)
+    if not files:
+        return None
+    for rel in files:
+        path = os.path.join(REPO_ROOT, rel)
+        h.update(rel.encode())
+        h.update(_sha256_file(path).encode())
+    return h.hexdigest()
+
+
+def config_fingerprint():
+    """SHA-256 of the effective strategy configuration, comments excluded."""
+    try:
+        from core.config_writer import ConfigWriter
+        cfg = ConfigWriter().load_config() or {}
+        blob = json.dumps(cfg, sort_keys=True, default=str)
+        return hashlib.sha256(blob.encode()).hexdigest()
+    except Exception as e:
+        logger.warning(f'config fingerprint unavailable: {e}')
+        return None
+
+
+def _artifact_hashes(artifacts):
+    """(mapping|None, error). Every artifact must exist and match its hash."""
+    if not isinstance(artifacts, list) or not artifacts:
+        return None, 'evidence.artifacts must be a non-empty list'
+    out = {}
+    root = os.path.abspath(ARTIFACT_ROOT)
+    for item in artifacts:
+        if not isinstance(item, dict):
+            return None, 'each artifact must be an object'
+        rel, digest = item.get('path'), item.get('sha256')
+        if not rel or not digest:
+            return None, 'each artifact needs path and sha256'
+        rel = str(rel).replace('\\', '/')
+        if rel.startswith('/') or '..' in rel.split('/'):
+            return None, f'artifact path must be relative: {rel}'
+        path = os.path.abspath(os.path.join(root, rel))
+        if not path.startswith(root + os.sep):
+            return None, f'artifact escapes the repository: {rel}'
+        if not os.path.isfile(path):
+            return None, f'artifact missing: {rel}'
+        actual = _sha256_file(path)
+        if actual != str(digest):
+            return None, f'artifact hash mismatch: {rel}'
+        out[rel] = actual
+    return out, None
+
+
 def _check_promotion_evidence(strategy, row, evidence):
-    """(dict|None, error). Version-bound, all mandatory gates complete."""
+    """(dict|None, error). Version-bound, artifact-backed, all gates PASS."""
     evidence, err = _normalise_evidence(evidence)
     if err:
         return None, err
@@ -182,12 +252,30 @@ def _check_promotion_evidence(strategy, row, evidence):
         return None, 'registry has no version to bind evidence to'
     if str(evidence.get('version') or '') != str(row_version):
         return None, f"evidence.version must equal registry version {row_version}"
+    actual_code = code_fingerprint(strategy)
+    if not actual_code or str(evidence.get('code_sha256') or '') != actual_code:
+        return None, 'evidence.code_sha256 does not match the live strategy source'
+    actual_config = config_fingerprint()
+    if not actual_config or str(evidence.get('config_sha256') or '') != actual_config:
+        return None, 'evidence.config_sha256 does not match the live configuration'
+    artifacts, err = _artifact_hashes(evidence.get('artifacts'))
+    if err:
+        return None, err
     gates = evidence.get('gates')
     if not isinstance(gates, dict):
         return None, 'evidence.gates must be an object'
-    missing = [g for g in MANDATORY_GATES if gates.get(g) is not True]
+    missing = [g for g in MANDATORY_GATES if g not in gates]
     if missing:
         return None, 'mandatory gates not completed: ' + ', '.join(missing)
+    for gate in MANDATORY_GATES:
+        value = gates.get(gate)
+        if isinstance(value, str):
+            value = {'status': value}
+        if not isinstance(value, dict) or value.get('status') != 'PASS':
+            return None, f'mandatory gate {gate} did not pass'
+        art = str(value.get('artifact') or '')
+        if art not in artifacts:
+            return None, f'mandatory gate {gate} has no verified artifact'
     return evidence, None
 
 

@@ -29,6 +29,8 @@ NO_CONNECTION = 'NO_CONNECTION'
 
 HEARTBEAT_MAX_AGE_S = 180
 HEARTBEAT_FUTURE_TOLERANCE_S = 300
+RISK_MAX_AGE_S = 180
+RISK_FUTURE_TOLERANCE_S = 300
 
 LABELS = {
     RUNNING: 'Running — managing open positions',
@@ -84,6 +86,7 @@ def describe(settings, registry, now=None, heartbeat=None, open_count=0,
     """
     s = settings or {}
     now = now or datetime.now(timezone.utc)
+    risk_given = risk is not None
     risk = risk or {}
     blockers = []
     strategy = s.get('strategy_mode') or None
@@ -125,6 +128,24 @@ def describe(settings, registry, now=None, heartbeat=None, open_count=0,
         return _out(BLOCKED_RISK, False,
                     [f"risk state unavailable: {risk['error']}"],
                     'Fix the risk check; no new entries are allowed', restrictions)
+    if risk_given:
+        risk_at, risk_err = _parse_heartbeat(risk.get('published_at'))
+        if risk_err:
+            return _out(BLOCKED_RISK, False,
+                        [f'risk state has no valid timestamp ({risk_err})'],
+                        'Fix the risk publisher; no new entries are allowed',
+                        restrictions)
+        risk_age = (now - risk_at).total_seconds()
+        if risk_age < -RISK_FUTURE_TOLERANCE_S:
+            return _out(BLOCKED_RISK, False,
+                        [f'risk state is {int(-risk_age)}s in the future'],
+                        'Fix the host clock; no new entries are allowed',
+                        restrictions)
+        if risk_age > RISK_MAX_AGE_S:
+            return _out(BLOCKED_RISK, False,
+                        [f'risk state is stale ({int(risk_age)}s old)'],
+                        'Fix the risk publisher; no new entries are allowed',
+                        restrictions)
     if risk.get('kill_switch') is True:
         return _out(BLOCKED_RISK, False, ['platform kill switch is active'],
                     'Resolve the platform hold', restrictions)
@@ -186,6 +207,7 @@ def _restrictions(settings, risk):
         'peak_drawdown_limit_reached': bool(risk.get('peak_drawdown_limit_reached')),
         'safe_mode': settings.get('health_status') == 'SAFE',
         'kill_switch': bool(risk.get('kill_switch')),
+        'state_published_at': risk.get('published_at'),
     }
     return out
 

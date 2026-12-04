@@ -11,14 +11,14 @@ Date: 2026-12-04 · `tools/paper_forward.py` · no private client, no orders
   `_last_bar` and cooldowns.
 
 ## 2. Actual elapsed
-- Latest checkpoint: **218 cycles**, elapsed 13,357 s (~3 h 43 m), scan ~1.34 s (2026-12-04T09:47Z).
+- Latest checkpoint: **259 cycles**, elapsed 15,878 s (~4 h 25 m), scan ~1.34 s (2026-12-04T10:29Z).
 - Open positions: **0**. Equity: **100.0** (S&D) and **100.0** (Adaptive).
 - Opened: **0**. Closed: **0**.
 - Adaptive is currently filtered by BTC 4h ADX **32.9 < 35**.
 - The process is alive; the last cycle timestamp is in `status.json`.
 
 ## 3. What this does not prove
-- Three hours and zero trades is **not** a forward record. It cannot validate
+- Four hours and zero trades is **not** a forward record. It cannot validate
   expectancy, drawdown or PF.
 - No funding was charged because no position was held.
 - No real fills, partial fills, outages or latency were exercised.
