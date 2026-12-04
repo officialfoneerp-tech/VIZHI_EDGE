@@ -33,25 +33,25 @@ is **not** routed into any account. Historical identifiers are preserved; V2
 saved names route to V1 for execution but no old row is relabelled.
 
 ## 3. Adaptive Pro
-Frozen baseline remains the benchmark. Research focuses on leader dependency,
-ADX regime, instrument-specific conditions, liquidity/relative volume,
-breakout/retest quality, volatility, fill quality and portfolio correlation.
-No filter is loosened to manufacture frequency. Adaptive stays PAPER_TEST until
-a completed forward record and owner approval.
+There is no separate executable AdaptivePro class on this branch; the product
+label is the same engine/config family as Adaptive. Extended validation:
+Binance 8×12,000 raw +0.205R/PF1.29 but portfolio −14.57 %/DD15.70 % (drawdown
+hold), Gate 8×3,000 raw +0.842R/PF2.68 and +67.05 %/DD11.13 %. Venue-unstable →
+PAPER_ONLY. No filter is loosened to manufacture frequency.
 
-## 4. VIZHI Momentum (M1/M2/M3)
-Bounded, pre-registered rules evaluated on 8 cached Gate.io 1h pairs over 5,000
-bars with 0.07 %/side + funding, next-bar-open entry and fixed 24-bar hold.
-M1 = time-series momentum; M2 = cross-sectional long/short; M3 = M2 ranking
-filtered by own momentum. Results in `MOMENTUM_RESEARCH.md`; none passes the
-acceptance gates, so **no momentum strategy is registered or live-ready**.
+## 4. VIZHI Momentum (M1/M2/M3/H4/H5)
+Bounded, pre-registered rules with real OHLC stops, signal-time ATR sizing,
+0.07 %/side + funding, next-bar-open entry and strategy-specific exits (not a
+universal 24h hold). Independent Binance 12k and Gate 3k runs, shared-capital
+portfolio and funding audits. All fail the acceptance gates; none is
+registered or live-ready. See `EXIT_RESEARCH.md`.
 
 ## 5. Gold & Oil
-Kept independent from crypto. Current engines remain paper-only. Contract
-identity, sessions, funding/settlement, gaps, liquidity, precision, minimum
-notional and rollover risk are recorded in `STRATEGY_DISPOSITION.md` and the
-commodity lab evidence. No spot/tokenized proxy is substituted for a derivative
-contract without an explicit contract note.
+Kept independent from crypto. Actual Gate and Binance XAU/CL perpetual
+contracts were tested on 4h bars: XAU +10.1R/+8.8R and CL +5.0R/+4.0R across
+the two venues. Both remain PAPER_ONLY; small samples and rollover/session risk
+are not yet forward-proven. No spot/tokenized proxy is substituted for an oil
+derivative. See `GOLD_OIL_RESEARCH.md`.
 
 ## 6. Architecture and safety
 Common interfaces remain: market data, strategy registration, signal creation,
@@ -71,3 +71,13 @@ paper-only; no profitability is fabricated.
 Authenticated testnet keys, production VPS/SSH, real production fills, external
 penetration test and human pixel-level UI review are BLOCKED. MariaDB 10.11
 staging and public real-client verification are complete.
+
+
+## 9. Latest evidence (2026-12-04)
+- `EXIT_RESEARCH.md` — real stops, strategy-specific exits, benchmarks.
+- `ADAPTIVE_EXTENDED_VALIDATION.md` — Adaptive/Pro family paper-only.
+- `GOLD_OIL_RESEARCH.md` — actual Gate + Binance XAU/CL.
+- `SD_UNIFIED_FAILURE_ANALYSIS.md` — down-regime redesign rejected.
+- `extended_dataset_manifest.json` — 20 Binance × 12,005 and 20 Gate × 9,005
+  bars, 0 gaps/duplicates, onboarding dates, survivorship limitation.
+- Full suite **1144 passed / 0 skipped / 0 failed / 31 subtests**.

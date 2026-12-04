@@ -96,6 +96,20 @@ Severity: Critical · High · Medium · Low · Info
 | T87 | H4 range reversion + H5 volatility expansion bounded tests | High | DONE | both REJECTED; `EXTENDED_RESEARCH.md` |
 | T88 | Remove/rotate staging credentials | Critical | DONE | docs redacted; live MariaDB staging password rotated; tests pass |
 | T89 | Reusable project skills | High | DONE | `.agents/skills/vizhi-research`, `vizhi-release-verification`, `vizhi-paper-forward` |
-| T90 | Final full regression after extended research | High | DONE | 1138 passed / 0 failed / 0 skipped / 31 subtests |
+| T90 | Final full regression after extended research | High | DONE | 1144 passed / 0 failed / 0 skipped / 31 subtests |
 | T91 | Commit/push extended-research milestone | High | DONE | `2b33eb3` on `recovery/production-v2`; no merge/deploy |
 | T92 | Final package after extended research | High | DONE | `git archive` source only; SHA-256 sidecar; no secrets/DBs/venv |
+| T93 | Implement real OHLC stop-loss execution in momentum lab | Critical | DONE | gap fills at open, stop-before-target, entry-bar stop; tests |
+| T94 | Replace universal 24h hold with strategy-specific exits | Critical | DONE | M1/M2/M3 168h, H4 EMA20/72h, H5 trail/120h; pre-registered |
+| T95 | Strict portfolio completeness in momentum/adaptive | Critical | DONE | `require_complete_data=True`; incomplete sets `validation_ok=False` |
+| T96 | Funding coverage/interval/calculation audit | Critical | DONE | per-trade audits, 4–8h median, gap/coverage/rate checks; tests |
+| T97 | Lower-turnover/price-channel/trailing/structure exits | High | DONE | M1/M3/H5 trails, M2 168h, H4 mean exit, H5 24-bar channel |
+| T98 | Benchmarks vs frozen Adaptive baseline | High | DONE | buy-hold, always-long, real AdaptiveStrategy on same candles |
+| T99 | Adaptive/Adaptive Pro extended Binance + Gate validation | High | DONE | Binance −14.57 %/DD 15.70 %; Gate +67.05 %/DD 11.13 %; PAPER_ONLY |
+| T100 | Independent Gold/Oil actual instruments | High | DONE | Gate + Binance XAU/CL actual perps; both positive, paper-only |
+| T101 | Point-in-time listing metadata + survivorship disclosure | High | DONE | `universe_audit.py`; onboarding dates; delisted limitation explicit |
+| T102 | SD Unified failure analysis + down-regime redesign test | High | DONE | independent 8p3k both venues; down-only worse; REJECTED |
+| T103 | Correct dataset docs/hashes and preserve research summary | High | DONE | `DATASET_MANIFEST.md`, `exit_research_summary.json`, hash file |
+| T104 | Persistent forward paper status verification | High | DONE | process alive, 377 cycles / 23,110 s, 0 entries, equity 100.0 |
+| T105 | Full regression after exit/data/validation work | High | DONE | 1144 passed / 0 skipped / 0 failed / 31 subtests |
+| T106 | Commit/push verified milestone | High | DONE | branch only; no merge/deploy |

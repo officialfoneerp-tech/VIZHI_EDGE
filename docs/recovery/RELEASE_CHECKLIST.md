@@ -14,12 +14,28 @@ keys, orders or positions.
 - [x] `bandit` 0 HIGH; MEDIUM false positives reviewed.
 - [x] Full suite executed after the final change
       (`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q`).
-      Recorded result: **1138 passed, 0 skipped, 0 failed, 31 subtests**.
+      Recorded result: **1144 passed, 0 skipped, 0 failed, 31 subtests**.
 - [x] Every confirmed defect has a regression test.
 - [x] MariaDB 10.11 staging integration + real `mysqldump`/restore —
       **2 passed** (`STAGING_DATABASE_URL` set).
 
-## A2. Independent data + integrity
+## A2. Exit execution + independent validation
+- [x] Momentum uses real OHLC stops, gap fills at open, stop-before-target,
+      entry-bar stop and signal-time ATR sizing.
+- [x] Strategy-specific exits replace universal 24h hold: M1/M2/M3 168h,
+      H4 EMA20/72h, H5 2 ATR trail/120h.
+- [x] Strict candle completeness and funding coverage/interval/rate audits
+      fail closed; missing data sets `validation_ok=False`.
+- [x] Benchmarks: buy-hold, always-long and real Adaptive baseline.
+- [x] Adaptive/Adaptive Pro family: Binance −14.57 %/DD15.70 %, Gate
+      +67.05 %/DD11.13 % → PAPER_ONLY.
+- [x] Gold/Oil actual Gate + Binance XAU/CL positive both venues → PAPER_ONLY.
+- [x] SD Unified down-regime redesign rejected on independent data.
+- [x] Point-in-time onboarding metadata recorded; delisted survivorship
+      limitation explicit.
+- [x] Persistent forward process current: 377 cycles / ~6 h 25 m / 0 entries.
+
+## A3. Independent data + integrity
 - [x] Momentum entry size uses ATR known at the signal close; future entry
       candle cannot size the trade.
 - [x] Overlapping signals pass shared equity, slots, per-pair ownership,
@@ -58,7 +74,7 @@ keys, orders or positions.
       No variant was robust enough to adopt.
 - [x] Corrected momentum and H4/H5 independent-venue evidence in
       `EXTENDED_RESEARCH.md`; all rejected.
-- [ ] Positive post-fix forward paper record — **not yet** (short run, 0 trades).
+- [ ] Positive post-fix forward paper record — **not yet** (377 cycles / 0 trades).
 
 ## C. Risk & execution
 - [x] Per-trade risk, margin caps, slot cap, total-stop-risk cap, same-side

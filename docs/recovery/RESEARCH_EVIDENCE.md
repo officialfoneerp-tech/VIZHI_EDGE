@@ -4,10 +4,10 @@ Date: 2026-12-04 · Branch `recovery/production-v2`
 
 ## 1. Method
 - Hypotheses are stated before a run.
-- Signals come from the **real** strategy code, on cached Gate.io USDT-perp
-  1h candles and real funding settlements. Binance is used for public-client
-  and metadata verification, not for signal replay where Gate's universe is
-  the tested one.
+- Signals come from the **real** strategy code on independent Gate.io and
+  Binance USDT-perp 1h candles with real funding settlements.
+- Momentum exits are strategy-specific and real OHLC stops execute against
+  high/low (gap at open); signal-time ATR sets size. No universal 24h hold.
 - Costs: **0.07 %/side** (0.05 % taker + 0.02 % slippage) plus funding.
 - Fills: close-through only, next decisions from the following bar, stop
   checked before target, chronological break-even, one position per pair.
@@ -23,10 +23,11 @@ Date: 2026-12-04 · Branch `recovery/production-v2`
 | Supply & Demand zones produce positive expectancy on liquid perps | 20 pairs: 177 trades, **−0.212 R**, PF 0.73, DD −42.9 R; both halves negative; 15 consecutive losses | **REJECT** |
 | Entry at the near edge, wider/narrower stops, TP 1.5/3.0, ADX/zone/EMA filters repair V1 | 12 variants; the only positive full-window variants reverse in the second half | **REJECT** |
 | A quality-scored S&D (V2) has a durable edge | 20 pairs: 59 trades, −0.160 R, PF 0.77; 5,000 bars +0.025 R but halves −0.280/+0.329 | **REJECT / PAPER_ONLY** |
-| Regime + liquidity + structure (Adaptive) has a causal edge | 20 pairs: 68 trades, **+1.040 R**, PF 3.35, DD −5.38 R; both halves and all regimes positive; 5,000 bars +0.983 R | **PAPER CANDIDATE** |
+| Regime + liquidity + structure (Adaptive) has a causal edge | 20 pairs: 68 trades, **+1.040 R**, PF 3.35, DD −5.38 R; 5,000 bars +0.983 R; extended Binance −14.57 %/DD15.70 % vs Gate +67.05 %/DD11.13 % | **PAPER_ONLY / venue-unstable** |
 | Lowering Adaptive's leader ADX raises net edge | ADX 35: +0.845 R / PF 2.69; 30: +0.668 / 2.20; 25: +0.640 / 2.12 | **KEEP 35** |
 | EMA-pullback trend continuation is a separate edge | 20 pairs: 551 trades, **−0.056 R**, PF 0.92; 5,000 bars −0.191 R, both halves negative | **REJECT** |
-| Gold/oil Donchian-20 breakout with TP 6 | XAU +10.1 R, CL +5.0 R, PAXG +36.3 R; short samples on the new perps | **PAPER_ONLY** |
+| H4 range reversion / H5 vol expansion | Independent 8p3k: H4 Gate +0.005R, Binance −0.117R; H5 Gate +0.0003R, Binance −0.146R; portfolios negative | **REJECT** |
+| Gold/oil Donchian-20 breakout with TP 6 | Gate + Binance actual XAU/CL: XAU +10.1/+8.8R, CL +5.0/+4.0R; small samples | **PAPER_ONLY** |
 
 ## 3. Why the S&D failure is structural, not a parameter choice
 At a 30.5 % win rate and 1.53:1 average R:R, the break-even win rate is
@@ -47,10 +48,10 @@ positive expectancy did so on one phase and reversed out of sample.
 - Wilder, *New Concepts in Technical Trading Systems* (ADX/ATR, 1978).
 
 ## 5. Uncertainty
-- Datasets: 3,000 bars ≈ 3.5 months; 5,000 bars ≈ 7 months; 9,000 bars plus a
-  frozen 2,000-hour untouched holdout. V1/V2 and the trend candidate are
-  rejected. Adaptive survives the holdout (+0.545 R/PF 1.90, n=20), but 20
-  trades and zero forward entries are not enough to certify it for real money.
+- Datasets: 3,000 bars ≈ 3.5 months; 5,000 bars ≈ 7 months; Binance 12,000
+  bars ≈ 16 months. V1/V2, Unified, trend, momentum and H4/H5 are rejected.
+  Adaptive's earlier holdout survived, but extended Binance breaks the
+  drawdown limit; 0 forward entries is not enough to certify it for real money.
 - Funding is now charged, but borrow/liquidation/partial-fill paths are not
   fully modelled in the replay.
 - The forward book has no completed trades. Replay is not a forward record.

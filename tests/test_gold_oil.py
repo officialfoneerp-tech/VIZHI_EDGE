@@ -8,13 +8,12 @@ Paper only in this release. Nothing here
 touches Supply & Demand.
 """
 import pathlib
-from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytest
 import yaml
 
-from core.gold_oil import GoldOil, normalize, run_paper, manage_paper
+from core.gold_oil import GoldOil, run_paper, manage_paper
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -348,3 +347,26 @@ def test_run_paper_and_manage_work_on_handler_dataframes(env):
     res = run_paper(e, uid, env.db, ex, equity=1000.0, max_open=2)
     assert res['opened'] == ['XAU/USDT', 'CL/USDT']
     manage_paper(e, uid, env.db, ex)                      # must not raise
+
+
+def test_lab_gap_through_stop_fills_at_open_not_the_stop():
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from gold_oil_lab import simulate
+
+    n = 214
+    df = pd.DataFrame({
+        'o': [100.0] * n, 'h': [100.2] * n, 'l': [99.8] * n,
+        'c': [100.0] * n, 'ema50': [2.0] * n, 'ema200': [1.0] * n,
+        'dc20h': [110.0] * n, 'dc20l': [90.0] * n,
+        'dt': pd.date_range('2026-01-01', periods=n, freq='4h', tz='UTC')})
+    # signal only at the start bar; entry next open 100, gap through 97 stop.
+    df.loc[210, 'c'] = 111.0
+    df.loc[210, 'dc20h'] = 110.0
+    df.loc[211, ['o', 'h', 'l', 'c']] = [100.0, 100.2, 99.8, 100.0]
+    df.loc[212, ['o', 'h', 'l', 'c']] = [90.0, 91.0, 89.0, 90.5]
+    tr = simulate(df, sl_pct=0.03, tp_pct=0.06)
+    assert len(tr) == 1
+    assert tr.iloc[0]['r'] < 0
+    # exit price is the gap open, not the 97 stop: loss is slightly > -1R.
+    assert tr.iloc[0]['r'] < -1.0

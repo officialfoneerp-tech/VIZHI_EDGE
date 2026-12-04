@@ -1,0 +1,78 @@
+{
+  "generated": "2026-12-04T12:23:47.628582+00:00",
+  "sl_pct": 0.03,
+  "tp_pct": 0.06,
+  "fee_per_side": 0.0007,
+  "instruments": [
+    {
+      "venue": "gate",
+      "symbol": "XAU/USDT:USDT",
+      "bars": 1945,
+      "first": "2026-01-14 08:00:00+00:00",
+      "last": "2026-12-04 08:00:00+00:00",
+      "buy_hold_pct": -20.861,
+      "n": 19,
+      "win_pct": 52.632,
+      "exp_r": 0.5323,
+      "tot_r": 10.1133,
+      "pf": 2.0736,
+      "maxdd_r": -2.2333
+    },
+    {
+      "venue": "gate",
+      "symbol": "CL/USDT:USDT",
+      "bars": 1310,
+      "first": "2026-04-30 04:00:00+00:00",
+      "last": "2026-12-04 08:00:00+00:00",
+      "buy_hold_pct": -23.772,
+      "n": 21,
+      "win_pct": 42.857,
+      "exp_r": 0.239,
+      "tot_r": 5.02,
+      "pf": 1.3997,
+      "maxdd_r": -3.14
+    },
+    {
+      "venue": "binance",
+      "symbol": "PAXG/USDT",
+      "bars": 3703,
+      "first": "2025-03-27 08:00:00+00:00",
+      "last": "2026-12-04 08:00:00+00:00",
+      "buy_hold_pct": 18.915,
+      "n": 31,
+      "win_pct": 58.065,
+      "exp_r": 0.6953,
+      "tot_r": 21.5533,
+      "pf": 2.584,
+      "maxdd_r": -2.2333
+    },
+    {
+      "venue": "binance",
+      "symbol": "XAU/USDT:USDT",
+      "bars": 2149,
+      "first": "2025-12-11 08:00:00+00:00",
+      "last": "2026-12-04 08:00:00+00:00",
+      "buy_hold_pct": -13.234,
+      "n": 26,
+      "win_pct": 46.154,
+      "exp_r": 0.3379,
+      "tot_r": 8.7867,
+      "pf": 1.5996,
+      "maxdd_r": -3.28
+    },
+    {
+      "venue": "binance",
+      "symbol": "CL/USDT:USDT",
+      "bars": 1483,
+      "first": "2026-04-01 08:00:00+00:00",
+      "last": "2026-12-04 08:00:00+00:00",
+      "buy_hold_pct": -16.508,
+      "n": 22,
+      "win_pct": 40.909,
+      "exp_r": 0.1806,
+      "tot_r": 3.9733,
+      "pf": 1.292,
+      "maxdd_r": -3.14
+    }
+  ]
+}

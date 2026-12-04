@@ -96,3 +96,12 @@ control that shows why it is kept (expectancy +0.845R vs +0.555R, PF 2.69 vs
 The unified candidate improves on V2 on the full window but **fails the
 chronological-half and doubled-cost gates**. It is **REJECTED for live** and
 not registered as a selectable strategy.
+
+
+## Extended exits and independent validation (2026-12-04)
+The `MOMENTUM_RESEARCH` / `EXTENDED_RESEARCH` tables above are superseded by
+`EXIT_RESEARCH.md`, which adds real OHLC stop execution, strategy-specific
+exits, strict completeness, funding audits and benchmark comparison. All five
+momentum candidates remain **REJECTED**. Adaptive/Adaptive Pro is
+**PAPER_ONLY** and venue-unstable; Gold/Oil is **PAPER_ONLY** with actual Gate
+and Binance XAU/CL instruments.

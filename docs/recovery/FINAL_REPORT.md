@@ -111,9 +111,10 @@ invented**. The replay is the substitute evidence and is marked as such.
   **REJECTED**, not registered or routed.
 - **VIZHI Momentum M1/M2/M3 (corrected):** the earlier run used ATR from the
   future entry candle and ignored shared-capital ownership, so those numbers
-  are invalid. After signal-time ATR sizing and portfolio filtering, all three
-  are negative on Binance 12,000 bars and unstable/negative on Gate 3,000 bars.
-  **All rejected.** See `EXTENDED_RESEARCH.md`.
+  are invalid. With real OHLC stops, strategy-specific exits and shared
+  ownership, M1 is positive raw only on Gate but portfolio-negative; M2 is
+  −15.58 % Gate / +14.42 % Binance; M3 is −3.91 % Gate / +7.37 % Binance. No
+  result is stable across venues. **All rejected.** See `EXIT_RESEARCH.md`.
 - **H4 range reversion / H5 volatility expansion:** H4 flips sign by venue and
   by raw-versus-portfolio view; H5 is negative on both venues. Both
   **rejected**; nothing registered, routed or paper-promoted.
@@ -161,7 +162,7 @@ invented**. The replay is the substitute evidence and is marked as such.
 ## 7. Test counts (executed here)
 | Result | Count |
 |---|---|
-| PASS | **1138** |
+| PASS | **1144** |
 | FAIL | **0** |
 | SKIP | **0** with `STAGING_DATABASE_URL` set (2 conditional skips only when it is unset) |
 | Subtests | 31 passed |
@@ -196,7 +197,7 @@ Blocked (not executed, not counted as passed):
   **2 passed**. Credentials only in a temporary 0600 defaults file.
 - **Persistent paper forward:** `tools/paper_forward.py` on live Gate/Binance
   public feeds with a throwaway SQLite book, now running **both S&D V1 and
-  Adaptive**. Latest checkpoint **122 cycles / ~2 h 4 m**, no entries, equity 100.0 for both
+  Adaptive**. Latest checkpoint **377 cycles / ~6 h 25 m**, no entries, equity 100.0 for both
   books. Adaptive is currently filtered out by BTC ADX 32.9 < 35. Duration is
   reported honestly; it is not a long-term forward test.
 - **Load/concurrency:** 100 accounts × 20 pairs: 10.1 s wall, p95 scan 2.57 s,
@@ -242,7 +243,7 @@ Blocked (not executed, not counted as passed):
   staging MariaDB credential was rotated; the staging tests pass with the new
   unrecorded password.
 - Reusable project skills were added under `.agents/skills/`.
-- Full suite after these changes: **1138 passed / 0 skipped / 0 failed /
+- Full suite after these changes: **1144 passed / 0 skipped / 0 failed /
   31 subtests**.
 
 ## 11. Remaining owner actions
@@ -277,3 +278,25 @@ real money off until a forward record proves it.
 
 `UNINTENDED CHANGES = 0` on the reviewed diff; every change is listed in
 `RELEASE_NOTES.md` and `WORK_PROGRESS.md`.
+
+
+## 13. Latest exit / independent validation (2026-12-04)
+- Momentum now executes real OHLC stops (gap at open, stop before target),
+  sizes from signal-time ATR and uses pre-registered strategy-specific exits
+  instead of a universal 24h hold. Missing/gapped candles and missing funding
+  fail closed.
+- Independent Binance 8×12,000 and Gate 8×3,000 runs: M1/M2/M3/H4/H5 do not
+  produce a consistent positive portfolio. All **REJECTED**. Full tables:
+  `EXIT_RESEARCH.md`.
+- Adaptive / Adaptive Pro family: Binance raw +0.205R/PF1.29 but portfolio
+  −14.57 %/DD15.70 %; Gate +0.842R/PF2.68 and +67.05 %/DD11.13 %. Venue
+  instability → **PAPER_ONLY** (`ADAPTIVE_EXTENDED_VALIDATION.md`).
+- Gold/Oil actual Gate and Binance XAU/CL: XAU +0.532/+0.338R and CL
+  +0.239/+0.181R, both venues positive; small samples → **PAPER_ONLY**
+  (`GOLD_OIL_RESEARCH.md`).
+- Supply & Demand Unified down-regime redesign tested on independent data and
+  rejected; down-only was worse (`SD_UNIFIED_FAILURE_ANALYSIS.md`).
+- Point-in-time listing metadata added (`universe_audit.py`); delisted
+  survivorship remains explicit. Dataset hashes corrected.
+- Full suite after the changes: **1144 passed / 0 skipped / 0 failed /
+  31 subtests**. No production change, no merge, no deploy, no real-money order.

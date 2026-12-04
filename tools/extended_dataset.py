@@ -93,7 +93,19 @@ def main():
             # Gate.io refuses requests older than its 10,000-point window.
             wanted = min(args.bars, 9000) if exchange == 'gate' else args.bars
             rows = _fetch(ex, pair, wanted)
-            return _save(exchange, pair, rows, wanted)
+            row = _save(exchange, pair, rows, wanted)
+            m = ex.markets.get(pair) or {}
+            info = m.get('info') or {}
+            onboard = info.get('onboardDate') or m.get('created')
+            try:
+                row['onboard_ms'] = int(onboard) if onboard else None
+            except Exception:
+                row['onboard_ms'] = None
+            row['listed_before_first_bar'] = bool(
+                row['onboard_ms'] and row.get('first') and
+                row['onboard_ms'] <= int(row['first']))
+            row['active_now'] = bool(m.get('active', True))
+            return row
         except Exception as e:
             return {'exchange': exchange, 'pair': pair, 'error': f'{type(e).__name__}: {str(e)[:200]}',
                     'complete': False}
@@ -106,6 +118,14 @@ def main():
                   row.get('error', ''), flush=True)
     manifest['complete'] = bool(manifest['datasets']) and all(
         d.get('complete') for d in manifest['datasets'])
+    manifest['universe'] = {
+        'members': len({d['pair'] for d in manifest['datasets']}),
+        'venues': sorted({d['exchange'] for d in manifest['datasets']}),
+        'point_in_time_listing_dates_recorded': True,
+        'delisted_instruments_included': False,
+        'survivorship_bias': 'Current liquid contracts only; delisted members cannot '
+                             'be reconstructed from the public exchange API.',
+    }
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(manifest, open(args.json, 'w'), indent=2, default=str)
     print('written', args.json, 'complete=', manifest['complete'])

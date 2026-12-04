@@ -90,17 +90,35 @@ Branch: `recovery/production-v2`
   M1/M2/M3 remain rejected. `docs/recovery/EXTENDED_RESEARCH.md`.
 - Staging DB password removed from docs and rotated; `.agents/skills/` added.
 
+## Latest exit / validation fixes
+- Momentum executes real OHLC stops: gap fills at the open, intrabar away from
+  the stop, stop before target, entry-bar stop check. Sizing uses ATR at the
+  signal close.
+- Universal 24h hold replaced by pre-registered strategy-specific exits:
+  M1/M2/M3 168h with trails where specified, H4 EMA20/72h, H5 trail/120h.
+- Strict candle completeness and funding coverage/interval audits fail closed.
+- Benchmarks: buy-hold, always-long and the real AdaptiveStrategy on the same
+  independent candles.
+- Adaptive/Adaptive Pro family is PAPER_ONLY: Binance −14.57 %/DD15.70 % vs
+  Gate +67.05 %/DD11.13 %. Unified down-only redesign rejected.
+- Gold/Oil actual Gate and Binance XAU/CL are positive on both venues, still
+  PAPER_ONLY.
+- Point-in-time onboarding metadata added; delisted survivorship limitation
+  remains explicit.
+- Evidence: `EXIT_RESEARCH.md`, `ADAPTIVE_EXTENDED_VALIDATION.md`,
+  `GOLD_OIL_RESEARCH.md`, `SD_UNIFIED_FAILURE_ANALYSIS.md`,
+  `exit_research_summary.json`.
+
 ## Evidence (short)
-- Full suite: **1138 passed, 0 skipped, 0 failed, 31 subtests**.
+- Full suite: **1144 passed, 0 skipped, 0 failed, 31 subtests**.
 - MariaDB 10.11 staging: **2 passed** (real `mysqldump`/restore round trip).
 - 20-pair crypto replay (3,000 × 1h, 2026-08-14 → 2026-12-02, 0.07 %/side):
   S&D V1 177 trades, −0.212 R, PF 0.73, DD −43.0 R;
   S&D V2 59 trades, −0.159 R, PF 0.77, DD −14.4 R;
   Adaptive 68 trades, +1.046 R, PF 3.38, DD −5.3 R, both halves positive.
-- Corrected momentum (signal-time ATR + portfolio ownership): Binance 12k raw
-  M1 −0.089R / M2 −0.091R / M3 −0.030R / H4 −0.205R / H5 −0.169R; Gate 3k raw
-  M1 −0.030R / M2 −0.130R / M3 −0.156R / H4 +0.345R / H5 −0.374R. H4 flips
-  sign in portfolio view and by venue; nothing was adopted.
+- Corrected momentum with real stops and strategy-specific exits: no candidate
+  is positive in both raw and portfolio views on both venues. All rejected.
+  Exact table: `EXIT_RESEARCH.md`.
 - Adaptive holdout: **+0.545 R / PF 1.90 / n=20** in the untouched oldest
   2,000 h and +0.771 R after it; full 9,000 bars +0.718 R/PF 2.32/n=86.
   V1 holdout +0.179 R then −0.281 R; V2 holdout −0.245 R.

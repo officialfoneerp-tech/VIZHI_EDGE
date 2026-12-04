@@ -19,6 +19,8 @@ Read in this order:
 9. `RESEARCH_EVIDENCE.md`, `STRATEGY_DISPOSITION.md`,
    `BACKTEST_INTEGRITY_AUDIT.md`, `ADAPTIVE_ENGINE_DESIGN.md`,
    `STRATEGY_VALIDATION_MATRIX.md`, `EXTENDED_RESEARCH.md`,
+   `EXIT_RESEARCH.md`, `ADAPTIVE_EXTENDED_VALIDATION.md`,
+   `GOLD_OIL_RESEARCH.md`, `SD_UNIFIED_FAILURE_ANALYSIS.md`,
    `PORTFOLIO_RISK_REPORT.md`,
    `FORWARD_TEST_REPORT.md`, `SYSTEM_STATUS_AUDIT.md`,
    `STRATEGY_LIFECYCLE.md`, `PORTFOLIO_SIMULATION_REPORT.md`,
@@ -32,6 +34,9 @@ Artifacts:
   `portfolio_adaptive.json`, `portfolio_sdv1.json`, `portfolio_all_strategies.json`,
   `stress_validation.json`, `regime_research.json`, `holdout_eval.json`,
   `backtest_8x9000_all.json`, `portfolio_aggressive_5pct.json`,
+  `exit_research_summary.json`, `adaptive_binance_8x12000.json`,
+  `adaptive_gate_8x3000.json`, `gold_oil_independent.json`,
+  `research_artifact_hashes.txt`,
   `portfolio_aggressive_10pct.json`, `docs/recovery/extended_dataset_manifest.json`
   (independent data manifest; raw candles stay outside git)
 - `real_client_verify.json`, `screenshots/` (desktop + mobile PNGs)

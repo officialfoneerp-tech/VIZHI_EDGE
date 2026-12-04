@@ -16,7 +16,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/BTC_USDT-USDT.csv.gz",
       "sha256": "83089e652afdc803d5589de5cd4c7020ef9704b06545f3ee06f084b6237d5b84",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1567965300000,
+      "listed_on": "2019-09-08T17:55:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -32,7 +37,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/ETH_USDT-USDT.csv.gz",
       "sha256": "1ccde4436b145c5ea7d46c0693be4e5ca336fe1d9b591dc2521170680f088c65",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1574840700000,
+      "listed_on": "2019-11-27T07:45:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -48,7 +58,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/SOL_USDT-USDT.csv.gz",
       "sha256": "2f132121d9c0579228475686371e1eb60854efe313e2cc3b15d16eeea3c13436",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1600066800000,
+      "listed_on": "2020-09-14T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -64,7 +79,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/XRP_USDT-USDT.csv.gz",
       "sha256": "166ff52ea9a20ce9cc7e47e886dc6be2eaca4c49d1da425841af8c95e3bb9998",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1578298800000,
+      "listed_on": "2020-01-06T08:20:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -80,7 +100,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/DOGE_USDT-USDT.csv.gz",
       "sha256": "e00a74e18731db821eb44decb1db0754ef3a32e13e462f776d81a639df8a413a",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1594371600000,
+      "listed_on": "2020-07-10T09:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -96,7 +121,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/ADA_USDT-USDT.csv.gz",
       "sha256": "ecdc9f79fa675af2bc73ff3c2f502991b26cf58a8d7cadabfd731c20a0d2d992",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1580457600000,
+      "listed_on": "2020-01-31T08:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -112,7 +142,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/BNB_USDT-USDT.csv.gz",
       "sha256": "7323b91caecc7239639ffe8d24f685c4b302d2108f07f9c62f8d53aaafdab5d3",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1581321600000,
+      "listed_on": "2020-02-10T08:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -128,7 +163,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/LTC_USDT-USDT.csv.gz",
       "sha256": "02458f8cb49a7fda36c956d6020bdcf02e66739175568cb071e487c39b032839",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1578557100000,
+      "listed_on": "2020-01-09T08:05:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -144,7 +184,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/AVAX_USDT-USDT.csv.gz",
       "sha256": "b40c49a3b51845c030f3b73762aad926dd99ad51603788ef4a0b6046a1b1f6d1",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1600844400000,
+      "listed_on": "2020-09-23T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -160,7 +205,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/LINK_USDT-USDT.csv.gz",
       "sha256": "66f07cdd693145303dda530af9a47ad8ff84bd6ac815adebe5a8d5cb29b1c075",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1579248000000,
+      "listed_on": "2020-01-17T08:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -176,7 +226,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/DOT_USDT-USDT.csv.gz",
       "sha256": "17ea90dcf122ba26d5050daa8f6e8a6c30bec48b0a9d545e57aded0bed696091",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1598079600000,
+      "listed_on": "2020-08-22T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -192,7 +247,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/BCH_USDT-USDT.csv.gz",
       "sha256": "4b8c1b5a86d4c758f2a7fc5f21c6af7c2c42d5948b876ec8bec76cd4b33cccc5",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1576745700000,
+      "listed_on": "2019-12-19T08:55:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -208,7 +268,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/TRX_USDT-USDT.csv.gz",
       "sha256": "fdf75a80c116430d57104485fdc787a55fa20d4bd248cefc74a75a5387cdb7db",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1579075500000,
+      "listed_on": "2020-01-15T08:05:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -224,7 +289,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/NEAR_USDT-USDT.csv.gz",
       "sha256": "5144a17cd20772233c3e1f83ae03951234b5aeb5a38e60f76e12b71e98fe61f8",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1602748800000,
+      "listed_on": "2020-10-15T08:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -240,7 +310,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/APT_USDT-USDT.csv.gz",
       "sha256": "c933dcf0bf0eeb33db9317f8d178edd78190437a950ab0473569a04eb103fc86",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1666076400000,
+      "listed_on": "2022-10-18T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -256,7 +331,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/ARB_USDT-USDT.csv.gz",
       "sha256": "ad6deb18990df8fc0f9dee0b5049451b41a5ea3989af41764eb386b2b3ebfce4",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1679554800000,
+      "listed_on": "2023-03-23T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -272,7 +352,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/OP_USDT-USDT.csv.gz",
       "sha256": "7e309de9c09e31fc281b821bf1e7d902677f68c738f05b23cda04b15c72f6778",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1654066800000,
+      "listed_on": "2022-06-01T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -288,7 +373,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/SUI_USDT-USDT.csv.gz",
       "sha256": "b07f95f01dbd3f32891ce27a5550da22050d0c263f0d9c6f7b34f6cc1fc10155",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1683072000000,
+      "listed_on": "2023-05-03T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -304,7 +394,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/INJ_USDT-USDT.csv.gz",
       "sha256": "3b454abef705e7af2f0f5e4706f5fd401747ea895b2128d2a190224a34eb7561",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1660633200000,
+      "listed_on": "2022-08-16T07:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "binance",
@@ -320,7 +415,12 @@
       "requested_bars": 12000,
       "path": "/tmp/ve-extended/binance/ATOM_USDT-USDT.csv.gz",
       "sha256": "6fc8ecf95059d32d80b8057722c0ff9f1027c217ef4aa9b1378882ec730eae84",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1581077400000,
+      "listed_on": "2020-02-07T12:10:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -336,7 +436,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/BTC_USDT-USDT.csv.gz",
       "sha256": "36ef40ff20d4752e4705a4b00dc7698a647bae7b697d1a31f91d24c2cb6ea2e4",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1574035200000,
+      "listed_on": "2019-11-18T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -352,7 +457,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/ETH_USDT-USDT.csv.gz",
       "sha256": "f5e3eb217b50e1e5472b9a25556d8443f5fb2cd5121b7a25feb376929781f3f3",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1574208000000,
+      "listed_on": "2019-11-20T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -368,7 +478,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/SOL_USDT-USDT.csv.gz",
       "sha256": "3003dc5847d836844f6a7aa23e6c9d459985e371c298ccee0a71c9299177fcdf",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1604880000000,
+      "listed_on": "2020-11-09T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -384,7 +499,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/XRP_USDT-USDT.csv.gz",
       "sha256": "c87a95934403d6836a3869f2f907f23b7281116f53ffcc642f48d5ce9948ec78",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1577404800000,
+      "listed_on": "2019-12-27T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -400,7 +520,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/DOGE_USDT-USDT.csv.gz",
       "sha256": "8c78df16b9d0b09b2cb3a4df327e4e8883898611382e71ea17742c9945687998",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1594166400000,
+      "listed_on": "2020-07-08T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -416,7 +541,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/ADA_USDT-USDT.csv.gz",
       "sha256": "1a0afcae941f58edc44d904dc446a8f69beba0c79de0ca4670f888a28824e60f",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1604880000000,
+      "listed_on": "2020-11-09T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -432,7 +562,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/BNB_USDT-USDT.csv.gz",
       "sha256": "5236c75f60acdfff71a94a56102eb1777ed3e40bf6f72fbba9eac316e11bb4ae",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1577404800000,
+      "listed_on": "2019-12-27T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -448,7 +583,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/LTC_USDT-USDT.csv.gz",
       "sha256": "251f290fd7fdfc79482ff5c6e4f039238b86d21c487507d8cb95ba09062f70f3",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1577404800000,
+      "listed_on": "2019-12-27T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -464,7 +604,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/AVAX_USDT-USDT.csv.gz",
       "sha256": "e9b5f6a73b539d071d15f3edae03ba5335e3852a285d18b22c1ec1e084762c2f",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1600732800000,
+      "listed_on": "2020-09-22T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -480,7 +625,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/LINK_USDT-USDT.csv.gz",
       "sha256": "74f33e9f887c575998a03bff2105c54d71bd680b05252253f7b478cf3cedb0b2",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1582502400000,
+      "listed_on": "2020-02-24T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -496,7 +646,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/DOT_USDT-USDT.csv.gz",
       "sha256": "639abdd1d59e3aa23c9a18e28c3086e32970ae92d126c0576a59d471acd633ac",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1594944000000,
+      "listed_on": "2020-07-17T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -512,7 +667,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/BCH_USDT-USDT.csv.gz",
       "sha256": "aca87b665590e8a99af1ba1f255592f9d4b673768364f6a5b3be2bcef5cd77f8",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1577404800000,
+      "listed_on": "2019-12-27T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -528,7 +688,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/TRX_USDT-USDT.csv.gz",
       "sha256": "78659bfd7e60e36a32a3236e2af169d29aafd9d194b27661230716db0eca53e8",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1577404800000,
+      "listed_on": "2019-12-27T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -544,7 +709,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/NEAR_USDT-USDT.csv.gz",
       "sha256": "42c92ea14448258b6e6834c3f90bdd9cdb5e4d2d4ee1416d929f04a0140c94a5",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1602633600000,
+      "listed_on": "2020-10-14T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -560,7 +730,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/APT_USDT-USDT.csv.gz",
       "sha256": "b57c639538364f457ba44fee28231070f3e5301a6558b749a3fdb905336682b4",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1666137600000,
+      "listed_on": "2022-10-19T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -576,7 +751,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/ARB_USDT-USDT.csv.gz",
       "sha256": "ee7817f1d5026d3bd272b0873a31df9d57c689687eb6da66c4e71984b7b300e3",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1679578112000,
+      "listed_on": "2023-03-23T13:28:32+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -592,7 +772,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/OP_USDT-USDT.csv.gz",
       "sha256": "495d266920b31163ebde30b3a2f361121515ccc000135199cd84a4f29744d916",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1654041600000,
+      "listed_on": "2022-06-01T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -608,7 +793,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/SUI_USDT-USDT.csv.gz",
       "sha256": "53b20271ce05fafdcaf880a1f3cf7f5e7669caaf2b224a6dc4214fae97875702",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1683116002000,
+      "listed_on": "2023-05-03T12:13:22+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -624,7 +814,12 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/INJ_USDT-USDT.csv.gz",
       "sha256": "9a5c6366b2954af8dc3c2ba0edcbbf98f2b2aa764f8168450d3157237d0f1025",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1648512000000,
+      "listed_on": "2022-03-29T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     },
     {
       "exchange": "gate",
@@ -640,8 +835,24 @@
       "requested_bars": 9000,
       "path": "/tmp/ve-extended/gate/ATOM_USDT-USDT.csv.gz",
       "sha256": "f250e248d9685ba72cd1e8db7839e9f7b08e5898eade34e50caae9a085a68e9c",
-      "complete": true
+      "complete": true,
+      "onboard_ms": 1575849600000,
+      "listed_on": "2019-12-09T00:00:00+00:00",
+      "active_now": true,
+      "listed_before_first_bar": true,
+      "delisted_membership_known": false
     }
   ],
-  "complete": true
+  "complete": true,
+  "universe": {
+    "members_at_build": 20,
+    "venues": [
+      "binance",
+      "gate"
+    ],
+    "point_in_time_listing_dates_recorded": true,
+    "delisted_instruments_included": false,
+    "survivorship_bias": "Current liquid contracts only; exchange APIs do not publish a historical delisted-contract catalogue, so delisted members cannot be added. Cross-section uses only pairs that have a candle at that timestamp.",
+    "generated": "2026-12-04T12:07:04.383814+00:00"
+  }
 }

@@ -22,6 +22,10 @@ Primary implementation model: DeepSeek V4.1 Flash. Independent reviewer: GLM
    `test_momentum_lab.py`.
 7. `.agents/skills/` — reusable research, release-verification and
    paper-forward procedures.
+8. `tools/momentum_lab.py` + `tests/test_momentum_lab.py` — real OHLC stop
+   execution, signal-time ATR, strategy-specific exits, funding audit.
+9. `docs/recovery/EXIT_RESEARCH.md`, `ADAPTIVE_EXTENDED_VALIDATION.md`,
+   `GOLD_OIL_RESEARCH.md`, `SD_UNIFIED_FAILURE_ANALYSIS.md`.
 
 ## 2. Reproduce
 ```
@@ -32,7 +36,9 @@ STAGING_DATABASE_URL='mysql+pymysql://vizhi_stage:***@127.0.0.1:3306/vizhi_edge_
 PYTHONPATH=.venv/lib/python3.12/site-packages .venv/bin/python tools/portfolio_sim.py \
   --strategies adaptive --json /tmp/ve/portfolio_adaptive_review.json
 ```
-Expected current: **1138 passed / 0 skipped / 0 failed / 31 subtests**.
+Expected current: **1144 passed / 0 skipped / 0 failed / 31 subtests**.
+Current evidence: all momentum/H4/H5 rejected; Adaptive/Pro paper-only;
+Gold/Oil actual instruments positive but paper-only; Unified redesign rejected.
 
 ## 3. Questions for the independent reviewer
 - Does `live_entries_allowed(..., verify_code=True)` truly fail closed on any
@@ -48,6 +54,11 @@ Expected current: **1138 passed / 0 skipped / 0 failed / 31 subtests**.
 - Are risk-state staleness and heartbeat staleness both enforced before every
   healthy label?
 - Any financial-accounting identity or cross-user leak that remains.
+- Does every stop execute against OHLC with gap-at-open semantics, and is the
+  stop always checked before target?
+- Does any missing funding interval or incomplete candle still validate?
+- Are the exit policies genuinely strategy-specific rather than a universal
+  hold?
 
 ## 4. Extended research
 `EXTENDED_RESEARCH.md` is the current evidence: Binance 20p × 12,005 and Gate

@@ -94,9 +94,17 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None):
         target = entry * (1 + tp_pct * side)
         exit_price = exit_i = None
         for j in range(i + 1, n):
-            hi, lo = df['h'].iloc[j], df['l'].iloc[j]
+            op, hi, lo = float(df['o'].iloc[j]), float(df['h'].iloc[j]), float(df['l'].iloc[j])
+            # Gap through the stop fills at the open, never at a better stop.
+            if (op <= stop) if side == 1 else (op >= stop):
+                exit_price, exit_i = op, j
+                break
             if (lo <= stop) if side == 1 else (hi >= stop):
                 exit_price, exit_i = stop, j
+                break
+            # A gap through the target fills at the open; stop above wins.
+            if (op >= target) if side == 1 else (op <= target):
+                exit_price, exit_i = op, j
                 break
             if (hi >= target) if side == 1 else (lo <= target):
                 exit_price, exit_i = target, j
@@ -140,26 +148,54 @@ def main():
                     help='stop-loss %% as a fraction (default %(default)s)')
     ap.add_argument('--sweep', action='store_true',
                     help='parameter sweep on cached bars: TP values, same SL')
+    ap.add_argument('--json', default=None, help='write compact evidence JSON')
     args = ap.parse_args()
 
     jobs = [
         ('gate', 'XAU/USDT:USDT', 'XAU_gate_4h', '2026-01-14T00:00:00Z', '4h'),
         ('gate', 'CL/USDT:USDT', 'CL_gate_4h', '2026-04-30T00:00:00Z', '4h'),
         ('binance', 'PAXG/USDT', 'PAXG_bin_4h', '2021-01-01T00:00:00Z', '4h'),
+        # Independent venue and actual futures contracts, not a proxy.
+        ('binance', 'XAU/USDT:USDT', 'XAU_bin_4h', '2025-12-11T00:00:00Z', '4h'),
+        ('binance', 'CL/USDT:USDT', 'CL_bin_4h', '2026-03-31T00:00:00Z', '4h'),
     ]
     print(f'SL {args.sl*100:.0f}% / TP {args.tp*100:.0f}% / fee {FEE*100:.2f}% per side\n')
+    evidence = {'generated': __import__('datetime').datetime.now(
+                    __import__('datetime').timezone.utc).isoformat(),
+                'sl_pct': args.sl, 'tp_pct': args.tp, 'fee_per_side': FEE,
+                'instruments': []}
     for venue, symbol, tag, start, tf in jobs:
         path = os.path.join(CACHE, tag + '.csv')
         if args.cached and os.path.exists(path):
             df = pd.read_csv(path)
             df['dt'] = pd.to_datetime(df['ts'], unit='ms', utc=True)
         else:
-            ex = getattr(ccxt, venue)({'enableRateLimit': True, 'timeout': 30000})
+            ex = getattr(ccxt, venue)({
+                'enableRateLimit': True, 'timeout': 30000,
+                'options': {'defaultType': 'future' if venue == 'binance' else 'swap'}})
             ex.load_markets()
             df = fetch_paged(ex, symbol, tf, start)
             df.to_csv(path, index=False)
         d = indicators(df)
-        print(f'--- {symbol} ({len(df)} bars, {df.dt.iloc[0].date()} -> {df.dt.iloc[-1].date()}) ---')
+        bh = (float(df['c'].iloc[-1]) / float(df['c'].iloc[0]) - 1) * 100
+        print(f'--- {venue} {symbol} ({len(df)} bars, '
+              f'{df.dt.iloc[0].date()} -> {df.dt.iloc[-1].date()}, '
+              f'buy-hold {bh:+.1f}%) ---')
+        tr = simulate(d, sl_pct=args.sl, tp_pct=args.tp)
+        if len(tr):
+            neg = abs(tr.loc[tr.r < 0, 'r'].sum())
+            evidence['instruments'].append({
+                'venue': venue, 'symbol': symbol, 'bars': len(df),
+                'first': str(df.dt.iloc[0]), 'last': str(df.dt.iloc[-1]),
+                'buy_hold_pct': round((float(df['c'].iloc[-1]) /
+                                       float(df['c'].iloc[0]) - 1) * 100, 3),
+                'n': len(tr), 'win_pct': round(float((tr.r > 0).mean() * 100), 3),
+                'exp_r': round(float(tr.r.mean()), 4),
+                'tot_r': round(float(tr.r.sum()), 4),
+                'pf': round(float(tr.loc[tr.r > 0, 'r'].sum() / neg), 4)
+                      if neg else None,
+                'maxdd_r': round(float((tr.r.cumsum() -
+                                        tr.r.cumsum().cummax()).min()), 4)})
         if args.sweep:
             # One line per TP, all three instruments, so the tuning choice is
             # reproducible from the same cached bars the report used.
@@ -177,6 +213,10 @@ def main():
         else:
             report(symbol.split('/')[0], simulate(d, sl_pct=args.sl, tp_pct=args.tp))
         print()
+    if args.json:
+        os.makedirs(os.path.dirname(args.json), exist_ok=True)
+        __import__('json').dump(evidence, open(args.json, 'w'), indent=2)
+        print('written', args.json)
 
 
 if __name__ == '__main__':

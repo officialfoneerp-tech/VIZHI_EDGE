@@ -2,41 +2,40 @@
 
 Date: 2026-12-04 · `tools/momentum_lab.py` · research only
 
-> **Superseded evidence note.** Earlier M1/M2/M3 numbers in this file came from
-> a version that sized positions with ATR from the **future entry candle** and
-> ignored shared-capital ownership. Those numbers are invalid. The corrected,
-> independent-dataset run is `EXTENDED_RESEARCH.md`; this file records the
-> frozen rules and the final disposition.
-
-## Rules (pre-registered, not tuned after results)
-- Signal at a CLOSED bar; entry at the NEXT bar open; fixed 24-bar hold.
-- Position risk uses **ATR known at the signal close**, never the entry candle.
-- Costs: 0.07 % per side plus actual funding settlements.
-- M1: long if close > EMA200 and 168-bar return > 0; short if below and < 0.
-- M2: every 24 bars, long top 2 and short bottom 2 by 168-bar return.
-- M3: M2 picks only when the instrument's own price/EMA and 168-bar momentum
-  agree with the chosen direction.
-- H4: in a range (price within 1 ATR of EMA200), fade a >2 ATR stretch from
-  EMA20; 24-bar hold.
-- H5: after volatility contraction (ATR percentile <= 0.35), trade a 24-bar
-  breakout; 24-bar hold.
-- Raw signals are then filtered through shared equity, max open positions,
-  per-pair ownership, stop-risk, margin, exposure and drawdown guards.
-- No parameter sweep; no long-only/short-only variants were adopted.
+## Frozen rules
+- Signal from a CLOSED bar; entry at the next bar open.
+- Risk = ATR at the **signal close** × stop multiple. The future entry candle
+  cannot size the position.
+- Stops are real OHLC stops: gap fills at the open, intrabar away from the
+  stop, stop before target on the same bar.
+- Costs: 0.07 %/side plus actual funding settlements. Missing funding
+  invalidates the result.
+- No parameter sweep. Exits are strategy-specific and were fixed before the
+  independent run:
+  - M1 time-series: 1.5 ATR initial / 3.0 ATR Chandelier trail / 168-bar cap.
+  - M2 cross-sectional: 2.0 ATR initial / 168-bar rebalance exit.
+  - M3 rank + own trend: 2.0 ATR initial / 2.5 ATR trail / 168-bar cap.
+  - H4 range reversion: 1.5 ATR initial / exit at EMA20 / 72-bar cap.
+  - H5 volatility expansion: 1.5 ATR initial / 2.0 ATR trail / 120-bar cap.
+- Portfolio ownership: shared equity, 5 slots, per-pair ownership, same-side
+  cap, stop-risk, margin, exposure, daily-loss and peak-drawdown guards.
+- Strict completeness: missing/gapped candles make `validation_ok=False`.
 
 ## Results
-See `EXTENDED_RESEARCH.md` for the full independent-venue table. Summary:
+See `EXIT_RESEARCH.md` for the full independent-venue table. Summary:
 
-| Candidate | Gate outcome |
+| Candidate | Gate result |
 |---|---|
-| M1 time-series | Negative raw on both venues; REJECTED |
-| M2 cross-sectional | Negative raw on both venues; REJECTED |
-| M3 rank + trend | Negative raw on both venues; REJECTED |
-| H4 range reversion | Sign flips by venue and by raw/portfolio; REJECTED |
-| H5 volatility expansion | Negative on both venues; REJECTED |
+| M1 time-series | Positive raw on Gate but portfolio −17.10 %; negative raw on Binance; REJECT |
+| M2 cross-sectional | Portfolio −15.58 % Gate / +14.42 % Binance; unstable; REJECT |
+| M3 rank + trend | Portfolio −3.91 % Gate / +7.37 % Binance; unstable; REJECT |
+| H4 range reversion | Portfolio negative on both; raw sign flips; REJECT |
+| H5 volatility expansion | Portfolio negative on both; REJECT |
+| Always-long benchmark | Portfolio +14.19 % Gate / −18.97 % Binance; benchmark only |
+| Adaptive frozen baseline | +67.05 % Gate / −14.57 % Binance; PAPER_ONLY |
 
 ## Decision
-**All five candidates are rejected.** None is registered, routed, paper
-promoted or live-approved. The next momentum step must be a new economic
-hypothesis with a new pre-registered trial — not a parameter sweep of these
-rules.
+**All five candidates are rejected.** No candidate beat a simple benchmark
+consistently across venues. Nothing is registered, routed, paper-promoted or
+live-approved. The next momentum step must be a new economic hypothesis, not a
+parameter sweep of these rules.
