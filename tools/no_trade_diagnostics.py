@@ -106,6 +106,10 @@ def main(argv=None):
             print(f'user {args.user} is not on the trading roster')
             return 2
 
+    if not rows:
+        print('no accounts on the trading roster - nothing to diagnose')
+        return 1
+
     reports = []
     for uid, _email, _paper in rows:
         for strategy in STRATEGIES:

@@ -161,4 +161,5 @@ Severity: Critical · High · Medium · Low · Info
 | T152 | Exchange isolation: credentialless paper venue selection + safe venue switching | High | DONE | `core/exchange_factory.paper_exchange_id`, `UserRuntime.venue`, rebuild holds while open; 7 regression tests (`tests/test_exchange_venue_isolation.py`) |
 | T153 | Exchange provenance on trades and signal events | High | DONE | `trades.exchange` + `signal_events.exchange` (migration), stamped by `main.py build_market`, `venue_of()` on the S&D entry paths; 7 tests (`tests/test_exchange_provenance.py`) |
 | T154 | Adaptive no-trade diagnostics: per-stage rejection counters + report tool | High | DONE | `core/entry_diagnostics.py`, gateway `gate_reason` chain, `AdaptiveStrategy.stage_counts`, explicit leader fetch, `tools/no_trade_diagnostics.py`; 11 tests |
-| T155 | Full suite after T152–T154 | Critical | DONE | 1345 passed / 0 failed / 5 skipped / 31 subtests (`PYTHONPATH=.:tests pytest tests -q`) |
+| T155 | Full suite after T152–T154 | Critical | DONE | 1346 passed / 0 failed / 5 skipped / 31 subtests (`PYTHONPATH=.:tests pytest tests -q`) |
+| T156 | MariaDB parity for the new provenance column | High | DONE | `tests/test_mariadb_staging.py` 2 passed against a disposable MariaDB schema + real mysqldump restore; schema and disposable user dropped afterwards |

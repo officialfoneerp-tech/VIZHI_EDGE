@@ -732,8 +732,12 @@ hold, not to lift one.
 ### Verification (T155)
 
 `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q` →
-**1345 passed / 0 failed / 5 skipped / 31 subtests** (baseline 1325; +20 net
-new tests). Two pre-existing tests were updated rather than broken:
+**1346 passed / 0 failed / 5 skipped / 31 subtests** (baseline 1325; +21 net
+new tests), plus the MariaDB staging pair on a disposable schema (2 passed,
+real `mysqldump` restore; the disposable database and user were dropped
+afterwards). The forward paper runner was restarted on the new code with its
+book flat and its database preserved (`/tmp/ve-forward/forward.db`), so the
+new provenance and diagnostics are now under live paper observation. Two pre-existing tests were updated rather than broken:
 `test_market_sourcing` asserts the exact market-entry key set (the new
 `exchange` stamp is now part of it, for both venues) and
 `test_sd_real_money_gate` asserts the opt-in gate's source line (the gate is

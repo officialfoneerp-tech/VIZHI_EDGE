@@ -129,3 +129,42 @@ def test_gate_reason_codes_are_all_explained():
     for code in ed.STAGES:
         assert isinstance(ed.STAGES[code], str) and ed.STAGES[code]
     assert 'lifecycle' in ed.STAGES and 'market_filter' in ed.STAGES
+
+
+def test_the_cli_tool_reports_a_verdict_end_to_end(tmp_path):
+    """The owner's actual entry point: one command, one verdict, exit code
+    that can be checked. Run as a subprocess against a real database."""
+    import os
+    import pathlib
+    import subprocess
+    import sys
+
+    from database.db_handler import DBHandler
+
+    url = f"sqlite:///{(tmp_path / 'diag.db').as_posix()}"
+    db = DBHandler(url)
+    uid = db.create_user('owner@test.local', 'password-x1', 'Owner')['user_id']
+    db.grant_subscription(uid, 'monthly', 30, 0.0, 'test')
+    db.update_user_settings(uid, paper_mode=True, bot_enabled=True,
+                            strategy_mode='adaptive')
+    ed.record_block(db, uid, 'adaptive', 'lifecycle')
+    db.log_signal_event({
+        'user_id': uid, 'symbol': 'BTC/USDT', 'side': 'LONG',
+        'strategy': 'adaptive', 'timeframe': '1h',
+        'entry_price': 1.0, 'stop_loss': 0.9, 'take_profit': 1.2,
+        'signal_status': 'REJECTED', 'rejection_reason': 'MARGIN_CAP'})
+    db.Session.remove()
+
+    tool = pathlib.Path(__file__).resolve().parents[1] / 'tools' / 'no_trade_diagnostics.py'
+    out = subprocess.run(
+        [sys.executable, str(tool), '--user', str(uid),
+         '--json', str(tmp_path / 'out.json')],
+        env={**os.environ, 'DATABASE_URL': url},
+        capture_output=True, text=True, timeout=120)
+    assert out.returncode == 1, out.stderr[-800:]      # not TRADING, so 1
+    assert 'adaptive: EXECUTION_REJECTION' in out.stdout
+    assert 'MARGIN_CAP' in out.stdout
+    assert 'lifecycle' in out.stdout
+    import json
+    data = json.loads((tmp_path / 'out.json').read_text())
+    assert data and data[0]['verdict'] == ed.REJECTION

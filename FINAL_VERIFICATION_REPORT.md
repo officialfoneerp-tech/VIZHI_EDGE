@@ -61,8 +61,9 @@ candidates PAPER_ONLY. Full reasoning: `GLM_INDEPENDENT_AUDIT.md` §3.
 
 | Check | Command | Outcome |
 |---|---|---|
-| Full suite after exchange isolation + provenance + diagnostics | `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q` | **1345 passed / 0 failed / 5 skipped / 31 subtests** (was 1325; +20 net) |
+| Full suite after exchange isolation + provenance + diagnostics | `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q` | **1346 passed / 0 failed / 5 skipped / 31 subtests** (was 1325; +21 net) |
 | Exchange isolation regression | `pytest tests/test_exchange_venue_isolation.py -q` | 7 passed — credentialless paper honours the selected venue, venue switch is held while a book is open, Gate-only symbols survive and prices are never mixed |
 | Provenance regression | `pytest tests/test_exchange_provenance.py -q` | 7 passed — both columns migrate onto a pre-existing schema, rows store their venue, unknown provenance stays NULL |
-| No-trade diagnostics | `pytest tests/test_no_trade_diagnostics.py tests/test_adaptive_market_filter.py -q` | 23 passed — a gate hold is never reported as starvation and a refusal never as starvation |
+| No-trade diagnostics | `pytest tests/test_no_trade_diagnostics.py tests/test_adaptive_market_filter.py -q` | 23 passed — a gate hold is never reported as starvation, a refusal never as starvation, and the CLI is run end-to-end against a real database |
+| MariaDB parity for `trades.exchange` / `signal_events.exchange` | `STAGING_DATABASE_URL=... pytest tests/test_mariadb_staging.py -q` on a disposable schema | 2 passed (round trip + real mysqldump restore); disposable DB and user dropped after the run |
 | T151 artefact determinism | `tools/adaptive_validate.py` re-run, compared with the committed artefacts | identical: Binance 12k baseline −14.579 %/DD 15.715 %/7 trades; Gate 3k baseline +67.061 %/DD 11.117 % |
