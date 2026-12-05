@@ -78,3 +78,17 @@ reported, and its mark-to-market drawdown (17.34 %) exceeds the configured
 fixed.** The production config remains the owner's 3 % / 5-slot budget; the
 research baseline remains 2 %; the conservative candidate is explicitly
 0.5 % / 3 and is not promoted.
+
+## 6. Post-R03 result under each profile
+12,000-bar Binance, real Adaptive, corrected leader join:
+
+| Profile | Closed | Return | Max DD |
+|---|---:|---:|---:|
+| production (3 %, 5) | 6 | **−16.94 %** | 17.33 % |
+| research baseline (2 %, 5) | 7 | **−14.58 %** | 15.71 % |
+| conservative (0.5 %, 3) | 95 | **+9.62 %** | 8.40 % |
+
+The production budget is worse than the research baseline on this window,
+which is exactly the mismatch this module removes. The conservative profile
+is positive but post-observation and still loses fold 1 of the unseen
+walk-forward; it is not promoted.

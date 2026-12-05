@@ -38,7 +38,7 @@ without ever executing a stop. This run fixes that:
 | H4 range reversion | 185 | +0.0053 | 1.009 | 40 | **−5.32 %** | −16.24 % |
 | H5 vol expansion | 631 | +0.0001 | 1.000 | 16 | **−13.19 %** | −15.02 % |
 | Benchmark always-long | 136 | +0.3324 | 1.343 | 16 | **+14.43 %** | −15.56 % |
-| Adaptive baseline | 30 | +0.8421 | 2.679 | 28 | **+67.05 %** | −11.13 % |
+| Adaptive baseline | 30 | +0.8426 | 2.681 | 28 | **+67.06 %** | −11.12 % |
 
 ### Binance 8 pairs × 3,000 × 1h, 0.07 %/side + funding
 | Strategy | Raw n | Raw exp R | Raw PF | Portfolio n | Port return | Port max DD |
@@ -49,7 +49,7 @@ without ever executing a stop. This run fixes that:
 | H4 range reversion | 175 | +0.0009 | 1.002 | 36 | **+3.99 %** | −16.39 % |
 | H5 vol expansion | 591 | −0.0008 | 0.999 | 15 | **−15.99 %** | −16.30 % |
 | Benchmark always-long | 136 | −0.5287 | 0.473 | 14 | **+53.51 %** | −19.95 % |
-| Adaptive baseline | 40 | +0.3526 | 1.538 | 35 | **+43.52 %** | −15.43 % |
+| Adaptive baseline | 40 | +0.3526 | 1.538 | 35 | **+43.65 %** | −14.68 % |
 
 Buy-and-hold equal-weight returns: Gate **−15.09 %**, Binance **−16.59 %**.
 

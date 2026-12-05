@@ -48,9 +48,11 @@ Full JSON: `holdout_eval.json`; source replay: `backtest_8x9000_all.json`.
 - Funding settlements are historical, not stressed; doubled-cost/bootstrap
   are in `STRESS_TEST_REPORT.md`.
 
-## 6. Genuine walk-forward on an unseen universe (2026-12-04)
+## 6. Genuine walk-forward on an unseen universe (post-R03, 2026-12-05)
 Tool: `tools/adaptive_walkforward.py` · evidence `adaptive_walkforward_unseen.json`
-(`validation_ok=True`, `funding_valid=True`).
+(`validation_ok=True`, `funding_valid=True`). Re-run after the leader join was
+clipped by closed timestamp; the old row-position join is not used anywhere in
+this table.
 
 The holdout above is a *time* split inside the design universe. The stronger
 test is an *instrument* split plus a time split: the 12 current liquid Binance
@@ -61,10 +63,10 @@ falls inside the window. Funding is loaded and audited per fold pair.
 
 | Fold | Window | Trades | baseline v1 | conservative v1 | production |
 |---|---:|---:|---:|---:|---:|
-| 1 | 2025-07-22 → 2025-11-24 | 47 | −16.04 % / DD 16.73 % | **−10.45 %** / DD 10.76 % | −15.18 % / DD 16.61 % |
-| 2 | 2025-11-24 → 2026-03-29 | 25 | +17.24 % / DD 9.55 % | +2.53 % / DD 2.39 % | +11.83 % / DD 12.05 % |
-| 3 | 2026-03-29 → 2026-08-01 | 23 | +57.82 % / DD 12.33 % | +10.84 % / DD 2.16 % | +66.60 % / DD 12.51 % |
-| 4 | 2026-08-01 → 2026-12-04 | 41 | +77.77 % / DD 15.67 % | +12.08 % / DD 3.77 % | +47.38 % / DD 15.13 % |
+| 1 | 2025-08-02 → 2025-12-02 | 48 | −16.01 % / DD 16.68 % | **−11.89 %** / DD 12.20 % | −15.15 % / DD 16.55 % |
+| 2 | 2025-12-02 → 2026-04-03 | 25 | +17.34 % / DD 9.46 % | +1.94 % / DD 2.42 % | +9.93 % / DD 12.14 % |
+| 3 | 2026-04-03 → 2026-08-04 | 23 | +57.88 % / DD 12.37 % | +10.85 % / DD 2.16 % | +66.74 % / DD 12.49 % |
+| 4 | 2026-08-04 → 2026-12-04 | 41 | +78.47 % / DD 15.60 % | +12.12 % / DD 3.76 % | +43.04 % / DD 17.70 % |
 
 ### What this establishes
 - The positive folds are **not** an artefact of the design pairs: fold 2–4 are
@@ -73,9 +75,8 @@ falls inside the window. Funding is loaded and audited per fold pair.
   money regardless of budget. That is the honest summary: the edge is
   window-dependent, so 3 of 4 positive folds is not a pass.
 - The conservative 0.5 % / 3-slot profile is the only one that never breaches
-  a 15 % drawdown (worst 10.76 %) and the only one positive in every fold it
-  could be positive in with a loss smaller than a third of the baseline's;
-  it still loses in fold 1.
+  a 15 % drawdown (worst 12.20 %) and the only one whose loss in fold 1 is
+  smaller than the baseline's; it still loses in fold 1.
 
 ### Verdict
 Walk-forward: **CONSISTENTLY INCOMPLETE — does not pass.** Requirement is

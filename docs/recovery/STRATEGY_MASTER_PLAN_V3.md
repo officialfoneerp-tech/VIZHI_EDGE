@@ -35,8 +35,9 @@ saved names route to V1 for execution but no old row is relabelled.
 ## 3. Adaptive Pro
 There is no separate executable AdaptivePro class on this branch; the product
 label is the same engine/config family as Adaptive. Extended validation:
-Binance 8×12,000 raw +0.205R/PF1.29 but portfolio −14.57 %/DD15.70 % (drawdown
-hold), Gate 8×3,000 raw +0.842R/PF2.68 and +67.05 %/DD11.13 %. Venue-unstable →
+Binance 8×12,000 raw +0.205R/PF1.29 but production portfolio −16.94 %/DD17.33 %
+(drawdown hold; baseline 2 % −14.58 %/15.71 %), Gate 8×3,000 raw +0.842R/PF2.68
+and +89.45 %/DD11.34 % (baseline +67.06 %/11.12 %). Venue-unstable →
 PAPER_ONLY. No filter is loosened to manufacture frequency.
 
 ## 4. VIZHI Momentum (M1/M2/M3/H4/H5)

@@ -288,12 +288,13 @@ real money off until a forward record proves it.
 - Independent Binance 8×12,000 and Gate 8×3,000 runs: M1/M2/M3/H4/H5 do not
   produce a consistent positive portfolio. All **REJECTED**. Full tables:
   `EXIT_RESEARCH.md`.
-- Adaptive / Adaptive Pro family: Binance raw +0.205R/PF1.29 but portfolio
-  −14.57 %/DD15.70 %; Gate +0.842R/PF2.68 and +67.05 %/DD11.13 %. Identical
-  3k windows are positive on both. Root cause: early 2025 drawdown cluster at
-  2 % risk held 118 later signals that averaged +0.2925R. Diagnostic 0.5 %
-  risk / 3 slots +10.84 %/DD8.34 %, not promoted. Venue/window instability →
-  **PAPER_ONLY** (`ADAPTIVE_EXTENDED_VALIDATION.md`, `ADAPTIVE_ROOT_CAUSE.md`).
+- Adaptive / Adaptive Pro family: post-R03 Binance production 3 % portfolio
+  **−16.94 %/DD17.33 %**; research baseline 2 % −14.58 %/DD15.71 %. Gate 3 %
+  +89.45 %/DD11.34 %, baseline +67.06 %/DD11.12 %. Identical 3k windows are
+  positive on both. Root cause: early 2025 drawdown cluster held 118 later
+  signals that averaged +0.2927R. Diagnostic 0.5 % risk / 3 slots
+  +9.62 %/DD8.40 %, not promoted. Venue/window instability → **PAPER_ONLY**
+  (`ADAPTIVE_EXTENDED_VALIDATION.md`, `ADAPTIVE_ROOT_CAUSE.md`).
 - Gold/Oil actual Gate and Binance XAU/CL: XAU +0.532/+0.338R and CL
   +0.239/+0.181R, both venues positive; small samples → **PAPER_ONLY**
   (`GOLD_OIL_RESEARCH.md`).
@@ -311,14 +312,14 @@ real money off until a forward record proves it.
   isolated books and labels each one.
 - **A mislabelling defect was found and fixed:** the root-cause tool ran its
   "production" scenario on the research default because it never passed the
-  config. Corrected production 12k Binance: **−16.95 % / DD 17.34 %** (previously
-  reported −14.57 % / 15.71 %). Also documented: the 15 % drawdown hold gates
+  config. Post-R03 production 12k Binance: **−16.94 % / DD 17.33 %**; research
+  baseline −14.58 % / 15.71 %. Also documented: the 15 % drawdown hold gates
   entries and does not liquidate, so MTM drawdown can exceed it.
 - **Genuine walk-forward on an unseen universe** (12 Binance perps outside the
   design set, 4 contiguous windows): fold 1 is **negative for every profile**.
-  Conservative 0.5 %/3 is the steadiest (+2.5/+10.8/+12.1 % in folds 2–4, worst
-  DD 10.76 %) but still fails the all-folds-positive gate → Adaptive stays
-  **PAPER_ONLY**.
+  Conservative 0.5 %/3 is the steadiest (+1.9/+10.8/+12.1 % in folds 2–4,
+  worst DD 12.20 %) but still fails the all-folds-positive gate → Adaptive
+  stays **PAPER_ONLY**.
 - **Small-account minimums verified:** a $10 Binance book at 0.5 % risk fills
   only 5/32 pair/stop combinations, Gate.io 24/32. `MIN_ORDER_AUDIT.md`.
 - **Confirmed-rejection-after-zone-tap S&D rejected:** Binance −0.3551 R /

@@ -9,7 +9,7 @@ enough. No trial was tuned against the final holdout.
 | SD-V1 | Supply & Demand zone entries | 20 pairs 3k & 8 pairs 5k/9k, 0.07 %/side + funding | 20p −0.212R; 5k −0.211R; 9k −0.180R; holdout +0.179R then −0.281R | REJECT |
 | SD-V2 | Quality-scored zones | same | 20p −0.160R; 5k +0.025R unstable; 9k −0.181R; holdout −0.245R | REJECT |
 | SD-U | V2 zones + BOS confirmation + near entry + structure TP | 8p 5k funded | +0.0483R/PF 1.078; 1st half −0.0346R; doubled costs −0.0866R/PF 0.877 | REJECT |
-| ADP-0 | Adaptive / Adaptive Pro family baseline | 20p3k, 8p5k/9k + extended Binance/Gate | 20p +1.046R; 9k +0.718R; holdout +0.545R; extended Binance −14.57%/DD15.70%, Gate +67.05%/DD11.13%; forward 0 trades | PAPER_ONLY (venue-unstable) |
+| ADP-0 | Adaptive / Adaptive Pro family baseline | 20p3k, 8p5k/9k + extended Binance/Gate | 20p +1.046R; 9k +0.718R; holdout +0.545R; post-R03 extended Binance production −16.94%/DD17.33%, Gate +89.45%/DD11.34%; forward 0 trades | PAPER_ONLY (venue-unstable) |
 | ADP-MF | Adaptive market filter A/B | same | +0.845R/PF 2.69 vs all modes +0.555R/PF 1.93 | KEEP 35 |
 | TREND | EMA-pullback trend continuation | 20p 3k + 8p 5k | −0.056R; 5k −0.191R | REJECT |
 | M1 | Time-series momentum, 168h lookback, 3 ATR trail / 168h cap | Gate3k + Binance12k, funding, real OHLC stop | Raw +0.113R Gate / −0.022R Binance; portfolio −17.10% / −5.93% | REJECT |

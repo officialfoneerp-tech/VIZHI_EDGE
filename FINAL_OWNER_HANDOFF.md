@@ -37,9 +37,9 @@ Date: 2026-12-05 · From: GLM 5.3 Flash independent auditor · Branch `recovery/
 3. **Infrastructure** — VPS/SSH access, authenticated testnet keys, and an
    external penetration test remain blocked and are prerequisites for any
    live-trading readiness claim.
-4. **Adaptive re-run** — one command away but compute/provider dependent:
-   re-run the Adaptive source-data replay through the corrected leader join
-   to quantify (or clear) the R03 leakage before any Adaptive number is cited.
+4. **Adaptive re-run** — **COMPLETED 2026-12-05.** Root and unseen-pair
+   walk-forward artifacts were regenerated through the corrected leader join;
+   conclusions unchanged (PAPER_ONLY).
 
 ## Safety posture preserved
 

@@ -32,7 +32,7 @@ See `EXIT_RESEARCH.md` for the full independent-venue table. Summary:
 | H4 range reversion | Raw +0.005R Gate / +0.001R Binance; portfolio −5.32 % / +3.99 %; REJECT |
 | H5 volatility expansion | Raw +0.0001R Gate / −0.0008R Binance; portfolio negative both; REJECT |
 | Always-long benchmark | Portfolio +14.43 % Gate / +53.51 % Binance; benchmark only |
-| Adaptive frozen baseline | +67.05 % Gate / +43.52 % Binance on identical 3k; still PAPER_ONLY |
+| Adaptive frozen baseline | +67.06 % Gate / +43.65 % Binance on identical 3k; still PAPER_ONLY |
 
 ## Decision
 **All five candidates are rejected.** No candidate beat a simple benchmark

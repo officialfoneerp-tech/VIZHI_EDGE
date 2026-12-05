@@ -639,3 +639,29 @@ Date: 2026-12-05 · audit finding, fixed and tested
   deployment HOLD (unchanged).
 - Commits: `7e4e550` (batch A/B), `850c0a2` (batch C), `e179f45` (docs/deps),
   plus the docs commit recorded after this entry.
+
+## Post-R03 Adaptive rerun (2026-12-05)
+
+The last open item in `FINAL_OWNER_HANDOFF.md` was the Adaptive evidence
+rerun through the corrected leader join (R03). It is now complete.
+
+- Regenerated `adaptive_root_binance_8x12000.json`,
+  `adaptive_root_binance_8x3000.json`, `adaptive_root_gate_8x3000.json` and
+  `adaptive_walkforward_unseen.json` with the timestamp-clipped leader window.
+- Raw 12k unchanged: 126 signals, +0.2048R, PF 1.293. Production 3 % portfolio
+  **−16.94 %/DD17.33 %**, research baseline 2 % **−14.58 %/DD15.71 %**; first
+  drawdown breach 2025-08-22 and 118 later signals averaging +0.2927R held.
+- Identical 3k: production Binance +72.66 %/13.37 %, Gate +89.45 %/11.34 %;
+  baseline Binance +43.65 %/14.68 %, Gate +67.06 %/11.12 %.
+- Unseen-pair walk-forward: fold 1 negative for all profiles
+  (baseline −16.01 %, conservative −11.89 %, production −15.15 %); folds 2–4
+  positive. Conservative 0.5 %/3 remains the only profile that never breaches
+  15 % DD (worst 12.20 %) and still loses fold 1.
+- Concentration unchanged: BNB +15.57R + ETH +10.20R = 99.8 % of the +25.80R
+  total; excluding them leaves +0.04R over 90 trades.
+- Verdict unchanged: **PAPER_ONLY**, no default changed, conservative profile
+  is a paper candidate only.
+- Docs updated: `ADAPTIVE_ROOT_CAUSE.md`, `ADAPTIVE_EXTENDED_VALIDATION.md`,
+  `HOLDOUT_REPORT.md` §6, `ADAPTIVE_STABILITY_RESEARCH.md` §4b,
+  `GLM_DEFECT_REGISTER.md` R03, `FINAL_OWNER_HANDOFF.md`,
+  `FINAL_VERIFICATION_REPORT.md`.

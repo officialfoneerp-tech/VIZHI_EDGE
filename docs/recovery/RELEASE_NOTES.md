@@ -99,8 +99,9 @@ Branch: `recovery/production-v2`
 - Strict candle completeness and funding coverage/interval audits fail closed.
 - Benchmarks: buy-hold, always-long and the real AdaptiveStrategy on the same
   independent candles.
-- Adaptive/Adaptive Pro family is PAPER_ONLY: Binance −14.57 %/DD15.70 % vs
-  Gate +67.05 %/DD11.13 %. Unified down-only redesign rejected.
+- Adaptive/Adaptive Pro family is PAPER_ONLY: post-R03 Binance production
+  −16.94 %/DD17.33 % vs Gate +89.45 %/DD11.34 %; research baseline −14.58 % /
+  15.71 % vs +67.06 %/11.12 %. Unified down-only redesign rejected.
 - Gold/Oil actual Gate and Binance XAU/CL are positive on both venues, still
   PAPER_ONLY.
 - Point-in-time onboarding metadata added; delisted survivorship limitation

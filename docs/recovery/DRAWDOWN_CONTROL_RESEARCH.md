@@ -5,6 +5,11 @@ Date: 2026-12-05 · branch `recovery/production-v2` · research only
 Tool: `tools/derisk_study.py` · evidence `derisk_study.json`
 Simulator: `tools/portfolio_sim.py` (`derisk_schedule`)
 
+> **Post-R03 note.** This experiment was computed on the pre-R03 walk-forward
+> run. The conclusion is directionally unchanged, but exact fold returns moved
+> by up to ~1 pp after the leader join was clipped by timestamp. Current fold
+> values are in `HOLDOUT_REPORT.md` §6.
+
 ## 1. The hypothesis (fixed before the run)
 
 The documented root cause of the negative walk-forward fold is a **hard brake**

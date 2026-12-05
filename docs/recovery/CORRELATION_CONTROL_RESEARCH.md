@@ -5,6 +5,11 @@ Date: 2026-12-05 · branch `recovery/production-v2` · research only
 Tool: `tools/correlation_study.py` · evidence `correlation_study.json`
 Simulator option: `portfolio_sim(correlation_limit=..., correlation_window=...)`
 
+> **Post-R03 note.** This experiment was computed on the pre-R03 walk-forward
+> run. The conclusion is directionally unchanged, but exact fold returns moved
+> by up to ~1 pp after the leader join was clipped by timestamp. Current fold
+> values are in `HOLDOUT_REPORT.md` §6.
+
 ## 1. What was missing
 
 The financial audit marked **correlated positions PARTIAL**: the book capped

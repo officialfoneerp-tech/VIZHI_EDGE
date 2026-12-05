@@ -47,8 +47,9 @@ than hidden.
 - No human pixel-level UI review (the vision tool cannot read this
   workspace's screenshots; DOM-measured evidence stands in).
 - The forward paper record has 0 entries — nothing was manufactured to fill it.
-- Adaptive replay numbers predate the leader-join fix (R03) and are annotated
-  as such; the re-run is future work.
+- Adaptive replay numbers were regenerated through the corrected leader join
+  (R03) on 2026-12-05; the committed root and walk-forward artifacts are
+  post-fix.
 
 ## Release verdict
 

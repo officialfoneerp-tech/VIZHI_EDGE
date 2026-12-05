@@ -91,8 +91,8 @@ older sections remain valid.
 `tools/adaptive_root_cause.py` previously ran its **production** scenario with
 no config, so it used the 2 % research default and reported it as "live
 defaults". It is fixed and regression-tested, and the numbers in
-`ADAPTIVE_ROOT_CAUSE.md` were corrected (production 12k is **−16.95 % / DD
-17.34 %**, not −14.57 % / 15.71 %). Please confirm no other tool labels a run
+`ADAPTIVE_ROOT_CAUSE.md` were corrected (production 12k is **−16.94 % / DD
+17.33 %**, not −14.57 % / 15.71 %). Please confirm no other tool labels a run
 with a profile it did not actually use — that class of bug is the one to hunt.
 
 ### 6.3 Claims that are deliberately NOT made

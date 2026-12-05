@@ -157,3 +157,4 @@ Severity: Critical · High · Medium · Low · Info
 | T148 | Resolve dependency conflicts + scan resolved tree (V08/V09) | High | DONE | pip check clean; pip-audit: 0 known vulnerabilities (76 packages) |
 | T149 | Correct Gold/Oil + Adaptive + load-test evidence claims (R12/V10) | High | DONE | doc corrections + artifact re-verified identical; PARTIALLY_FIXED remainder stated in the register |
 | T150 | Three-pass final verification + handoff documents | Critical | DONE | 1325 passed / 0 failed / 31 subtests; 28/28 artifact hashes; FINAL_VERIFICATION_REPORT.md, FINAL_OWNER_HANDOFF.md |
+| T151 | Re-run Adaptive root and unseen-pair walk-forward through corrected R03 leader join | High | DONE | `adaptive_root_*` + `adaptive_walkforward_unseen.json` regenerated; stopper conclusion unchanged; docs corrected |

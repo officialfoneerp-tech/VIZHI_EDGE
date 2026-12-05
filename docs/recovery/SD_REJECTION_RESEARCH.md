@@ -36,7 +36,7 @@ stop-risk cap, drawdown and daily-loss holds). `validation_ok=True` both venues.
 
 | Venue | Trades | Expectancy | Total R | PF | Max DD (R) | Win % | Portfolio |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Binance 8×3k | 29 | **−0.3551 R** | −10.30 R | **0.345** | −10.83 | 37.9 % | −13.65 % / DD 15.16 % |
+| Binance 8×3k | 29 | **−0.3549 R** | −10.29 R | **0.345** | −10.83 | 37.9 % | −13.63 % / DD 15.15 % |
 | Gate 8×3,000 | 25 | **−0.3166 R** | −7.92 R | **0.409** | −8.85 | 40.0 % | −14.95 % / DD 14.95 % |
 
 Exit mix is balanced (Binance: 14 stops, 15 targets), so the failure is not a

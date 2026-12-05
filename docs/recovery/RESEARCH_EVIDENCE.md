@@ -23,7 +23,7 @@ Date: 2026-12-04 · Branch `recovery/production-v2`
 | Supply & Demand zones produce positive expectancy on liquid perps | 20 pairs: 177 trades, **−0.212 R**, PF 0.73, DD −42.9 R; both halves negative; 15 consecutive losses | **REJECT** |
 | Entry at the near edge, wider/narrower stops, TP 1.5/3.0, ADX/zone/EMA filters repair V1 | 12 variants; the only positive full-window variants reverse in the second half | **REJECT** |
 | A quality-scored S&D (V2) has a durable edge | 20 pairs: 59 trades, −0.160 R, PF 0.77; 5,000 bars +0.025 R but halves −0.280/+0.329 | **REJECT / PAPER_ONLY** |
-| Regime + liquidity + structure (Adaptive) has a causal edge | 20 pairs: 68 trades, **+1.040 R**, PF 3.35, DD −5.38 R; 5,000 bars +0.983 R; extended Binance −14.57 %/DD15.70 % vs Gate +67.05 %/DD11.13 % | **PAPER_ONLY / venue-unstable** |
+| Regime + liquidity + structure (Adaptive) has a causal edge | 20 pairs: 68 trades, **+1.040 R**, PF 3.35, DD −5.38 R; 5,000 bars +0.983 R; post-R03 extended Binance production −16.94 %/DD17.33 % vs Gate +89.45 %/DD11.34 % | **PAPER_ONLY / venue-unstable** |
 | Lowering Adaptive's leader ADX raises net edge | ADX 35: +0.845 R / PF 2.69; 30: +0.668 / 2.20; 25: +0.640 / 2.12 | **KEEP 35** |
 | EMA-pullback trend continuation is a separate edge | 20 pairs: 551 trades, **−0.056 R**, PF 0.92; 5,000 bars −0.191 R, both halves negative | **REJECT** |
 | H4 range reversion / H5 vol expansion | Independent 8p3k: H4 Gate +0.005R, Binance −0.117R; H5 Gate +0.0003R, Binance −0.146R; portfolios negative | **REJECT** |

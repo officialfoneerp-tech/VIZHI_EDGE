@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T16:32:26.136820+00:00",
+  "generated": "2026-12-05T17:22:48.044645+00:00",
   "strategy": "supply_demand_rejection",
   "exchange": "binance",
   "bars": 3000,
@@ -101,10 +101,10 @@
   "all_raw": {
     "n": 29,
     "win": 37.93103448275862,
-    "exp": -0.3550869071982355,
-    "tot": -10.29752030874883,
-    "pf": 0.3446508196318815,
-    "maxdd": -10.833061392085556,
+    "exp": -0.3548685377524933,
+    "tot": -10.291187594822304,
+    "pf": 0.34483847942393286,
+    "maxdd": -10.82672867815903,
     "avg_bars": 13.379310344827585
   },
   "down_raw": {
@@ -118,11 +118,11 @@
   },
   "all_portfolio": {
     "start_equity": 100.0,
-    "final_equity": 86.3542,
-    "peak_equity": 101.782,
-    "return_pct": -13.646,
-    "max_drawdown_pct": 15.158,
-    "maxdd_dollars": 15.4277,
+    "final_equity": 86.3745,
+    "peak_equity": 101.8018,
+    "return_pct": -13.625,
+    "max_drawdown_pct": 15.154,
+    "maxdd_dollars": 15.4273,
     "unrealized_pnl": 0.0,
     "mtm": true,
     "validation_ok": true,
@@ -196,25 +196,26 @@
       "same_pair": 0,
       "invalid": 0,
       "drawdown": 3,
-      "daily_loss": 0
+      "daily_loss": 0,
+      "correlated": 0
     },
     "dollar_metrics": {
       "n": 26,
       "win_pct": 42.308,
-      "net_pnl": -13.6458,
-      "pf": 0.4325,
-      "avg_win": 0.9456,
-      "avg_loss": -1.6031,
+      "net_pnl": -13.6255,
+      "pf": 0.4333,
+      "avg_win": 0.9473,
+      "avg_loss": -1.603,
       "max_consecutive_losses": 4
     }
   },
   "down_portfolio": {
     "start_equity": 100.0,
-    "final_equity": 88.0507,
+    "final_equity": 88.0431,
     "peak_equity": 100.0276,
-    "return_pct": -11.949,
-    "max_drawdown_pct": 11.974,
-    "maxdd_dollars": 11.9769,
+    "return_pct": -11.957,
+    "max_drawdown_pct": 11.981,
+    "maxdd_dollars": 11.9845,
     "unrealized_pnl": 0.0,
     "mtm": true,
     "validation_ok": true,
@@ -281,15 +282,16 @@
       "same_pair": 0,
       "invalid": 0,
       "drawdown": 0,
-      "daily_loss": 0
+      "daily_loss": 0,
+      "correlated": 0
     },
     "dollar_metrics": {
       "n": 14,
       "win_pct": 28.571,
-      "net_pnl": -11.9493,
-      "pf": 0.2414,
+      "net_pnl": -11.9569,
+      "pf": 0.2413,
       "avg_win": 0.9507,
-      "avg_loss": -1.5752,
+      "avg_loss": -1.576,
       "max_consecutive_losses": 3
     }
   },

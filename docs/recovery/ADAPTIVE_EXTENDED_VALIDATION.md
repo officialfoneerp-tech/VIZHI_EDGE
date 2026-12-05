@@ -1,6 +1,6 @@
 # ADAPTIVE / ADAPTIVE PRO — EXTENDED VALIDATION
 
-Date: 2026-12-04 · actual `core/adaptive_strategy.py` · research only
+Date: 2026-12-05 (post-R03) · actual `core/adaptive_strategy.py` · research only
 
 ## 1. Scope and naming
 There is **no separate `AdaptiveProStrategy` class** in this branch. The
@@ -22,17 +22,20 @@ and no strategy is registered or routed.
 ## 3. Results
 | Dataset | Raw n | Raw win | Raw exp R | Raw PF | Portfolio n | Return | Max DD |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Binance 8 × 12,000 | 126 | 35.7 % | +0.2045 | 1.293 | 7 | **−14.57 %** | −15.70 % |
-| Gate.io 8 × 3,000 | 30 | 53.3 % | +0.8421 | 2.678 | 28 | **+67.05 %** | −11.13 % |
+| Binance 8 × 12,000 production 3 % | 126 | 35.7 % | +0.2048 | 1.293 | 6 | **−16.94 %** | −17.33 % |
+| Binance 8 × 12,000 baseline 2 % | 126 | 35.7 % | +0.2048 | 1.293 | 7 | **−14.58 %** | −15.71 % |
+| Gate.io 8 × 3,000 production 3 % | 30 | 53.3 % | +0.8426 | 2.681 | 22 | **+89.45 %** | −11.34 % |
+| Gate.io 8 × 3,000 baseline 2 % | 30 | 53.3 % | +0.8426 | 2.681 | 28 | **+67.06 %** | −11.12 % |
 
 Funding audits: **0 errors** on both runs; all candle pairs complete, 0 gaps,
-0 duplicates.
+0 duplicates. Results are post-R03: leader windows are clipped by closed
+timestamp, so no committed Adaptive number carries the old row-position leak.
 
 ## 4. Interpretation
 The raw signal stream is positive on both venues, but the capital-constrained
-portfolio is not: Binance hits the 15 % peak-drawdown hold after seven closed
-trades and rejects 118 later signals; Gate.io compounds to +67 % with an
-11.13 % drawdown. That is **venue/window instability**, not a robust edge.
+portfolio is not: Binance hits the 15 % peak-drawdown hold after 6–7 closed
+trades and rejects 118 later signals; Gate.io compounds to +67–89 % with an
+11 % drawdown. That is **venue/window instability**, not a robust edge.
 The Binance result is exactly what the drawdown guard exists to prevent: a
 positive-looking raw expectancy cannot be promoted when the executable book
 breaches the risk limit.
@@ -46,14 +49,16 @@ Artifacts: `adaptive_binance_8x12000.json`, `adaptive_gate_8x3000.json`,
 `docs/recovery/exit_research_summary.json`.
 
 ## 6. Root-cause follow-up (identical 3k window)
-On identical 8-instrument, last-3,000-bar windows both venues were positive:
-Binance +43.52 %/DD 15.43 %, Gate +67.05 %/DD 11.13 %. The earlier Binance
-−14.57 % came from the longer 12,000-bar window: raw +0.205R/PF 1.29, first
-drawdown breach 2025-08-22 at 15.71 %, then **118 later raw signals averaging
-+0.2925R** were held by the 15 % drawdown guard. The guard is correct; the
-2 % risk unit is too large for the early loss cluster.
+On identical 8-instrument, last-3,000-bar windows both venues were positive
+for both budgets. Baseline 2 %: Binance +43.65 %/DD 14.68 %, Gate
++67.06 %/DD 11.12 %. Production 3 %: Binance +72.66 %/DD 13.37 %, Gate
++89.45 %/DD 11.34 %. The longer Binance result is −16.94 % (production) or
+−14.58 % (baseline): raw +0.205R/PF 1.29, first drawdown breach 2025-08-22,
+then **118 later raw signals averaging +0.2927R** were held by the 15 %
+drawdown guard. The guard is correct; the early loss cluster is too large for
+the size.
 
 Conservative diagnostic (not live defaults): 0.5 % risk / 3 slots gives
-**+10.84 % / DD 8.34 %** on the 12k window; 1 % risk / 3 slots is −15.22 % /
-DD 16.11 %. The 0.5 % configuration is a paper-forward candidate, not a
+**+9.62 % / DD 8.40 %** on the 12k window; 1 % risk / 3 slots is −15.18 % /
+DD 16.08 %. The 0.5 % configuration is a paper-forward candidate, not a
 promotion. Full details: `ADAPTIVE_ROOT_CAUSE.md`.

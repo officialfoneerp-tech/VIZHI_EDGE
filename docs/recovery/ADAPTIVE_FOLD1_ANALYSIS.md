@@ -1,6 +1,12 @@
 # ADAPTIVE — WHY FOLD 1 FAILS (without overfitting it)
 
-Date: 2026-12-04 · evidence only; no parameter was changed to "fix" this fold
+Date: 2026-12-04, note added 2026-12-05 after R03 · evidence only; no
+parameter was changed to "fix" this fold
+
+> **Post-R03 update.** The fold-1 conclusion is unchanged. On the regenerated
+> leader-clipped run the values are baseline −16.01 %, conservative −11.89 %,
+> production −15.15 % (old pre-R03 run: −16.04/−10.93/−15.18 %). The fold still
+> starts inside the same loss cluster and the brake still holds the recovery.
 
 ## Question
 

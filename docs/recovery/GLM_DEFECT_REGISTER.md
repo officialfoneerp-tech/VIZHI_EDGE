@@ -45,7 +45,7 @@ Classification keys:
 |---|---|---|---|
 | R01 | High | FIXED_AND_VERIFIED | Replay entries labeled at the close they fill on (observable time) in both `strategy_matrix` and `strategy_replay`. `test_R01` |
 | R02 | High | FIXED_AND_VERIFIED | Gap-through-stop fills at the bar OPEN in both replay loops. `test_R02` × 2 |
-| R03 | High | FIXED_AND_VERIFIED (code) / caveat recorded (evidence) | The leader's 1h window is clipped by closed timestamp; causality probe pins it. **Every committed Adaptive replay number was produced by the row-position join and is annotated in `ADAPTIVE_STABILITY_RESEARCH.md` §4b as carrying an unquantified degree of leader leakage until re-run.** `test_R03` |
+| R03 | High | FIXED_AND_VERIFIED (code + evidence) | The leader's 1h and 4h windows are clipped by closed timestamp; causality probe pins it. All `adaptive_root_*` and `adaptive_walkforward_unseen.json` artifacts were regenerated post-fix and now show no leader leakage. `test_R03` |
 | R04 | High | FIXED_AND_VERIFIED | `funding_cost_r` canonicalises settlements by timestamp; duplicates collapse once, conflicting rates raise. `test_R04` |
 | R05 | Medium | FIXED_AND_VERIFIED | A target gapped through at the opening print fills at the open before any later intrabar stop. `test_R05`; regenerated gold/oil artifact is identical (no trade affected) |
 | R06 | High | FIXED_AND_VERIFIED | The day rolls BEFORE a timestamp's settlements: the first settlement of a UTC day counts against that day's loss. `test_R06` |

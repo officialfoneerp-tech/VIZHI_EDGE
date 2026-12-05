@@ -27,8 +27,9 @@ keys, orders or positions.
 - [x] Strict candle completeness and funding coverage/interval/rate audits
       fail closed; missing data sets `validation_ok=False`.
 - [x] Benchmarks: buy-hold, always-long and real Adaptive baseline.
-- [x] Adaptive/Adaptive Pro family: Binance −14.57 %/DD15.70 %, Gate
-      +67.05 %/DD11.13 % → PAPER_ONLY.
+- [x] Adaptive/Adaptive Pro family (post-R03): Binance production
+      −16.94 %/DD17.33 %, Gate +89.45 %/DD11.34 % → PAPER_ONLY; research
+      baseline −14.58 %/15.71 % and +67.06 %/11.12 %.
 - [x] Gold/Oil actual Gate + Binance XAU/CL positive both venues → PAPER_ONLY.
 - [x] SD Unified down-regime redesign rejected on independent data.
 - [x] Point-in-time onboarding metadata recorded; delisted survivorship

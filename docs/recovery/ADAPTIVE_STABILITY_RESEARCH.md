@@ -2,10 +2,10 @@
 
 Date: 2026-12-05 · branch `recovery/production-v2` · descriptive, no re-tuning
 
-Source: the committed per-pair results in `adaptive_root_binance_8x12000.json`,
-`adaptive_root_binance_8x3000.json`, `adaptive_root_gate_8x3000.json`. No new
-run and no parameter was changed; this reads what the existing evidence already
-records.
+Source: the post-R03 per-pair results in `adaptive_root_binance_8x12000.json`,
+`adaptive_root_binance_8x3000.json`, `adaptive_root_gate_8x3000.json`. The
+artifacts were regenerated through the corrected leader join; no parameter was
+changed.
 
 ## 1. The aggregate hides the structure
 
@@ -67,24 +67,19 @@ test on **new history that did not select the filter**:
 
 Until then the current universe stands, and Adaptive remains **PAPER_ONLY**.
 
-## 4b. Leader-context leakage caveat (independent audit R03, 2026-12-05)
+## 4b. Leader-context leakage caveat — CLEARED (R03, 2026-12-05)
 
-The replay fed Adaptive its BTC leader window by ROW POSITION, not by decision
-time. If a pair's and the leader's histories are offset, gapped or listed at
-different dates, the model could see leader bars that close AFTER the decision
-being made. The join is now clipped by closed timestamp
-(`strategy_matrix.replay_pair`), and a causality probe
-(`test_R03_leader_context_never_extends_past_decision`) pins it.
+The old replay fed Adaptive its BTC leader window by ROW POSITION. If a
+pair's and the leader's histories were offset or gapped, the model could see
+leader bars that closed after the decision. `strategy_matrix.replay_pair` now
+clips both the 1h and 4h leader windows by closed timestamp, and
+`test_R03_leader_context_never_extends_past_decision` pins the boundary.
 
-Consequence, stated honestly: every committed Adaptive replay number on this
-page (including the +25.78 R headline and the per-pair table) was produced by
-the row-position join and therefore carries an UNQUANTIFIED degree of leader
-leakage until it is re-run through the corrected join. The concentration
-finding itself (top-2 pairs ≈ 100 % of the profit, reproduced independently
-from raw trades) does not depend on the leader join, but the absolute
-expectancies do. No stored Adaptive result may be cited as leakage-free
-evidence until the source-data replay is re-run; the forward paper record is
-unaffected because it runs on live data through the real engine.
+All three `adaptive_root_*` artifacts and `adaptive_walkforward_unseen.json`
+were regenerated through the corrected join. The post-R03 12k results are
++25.80 R / 126 signals, top two pairs **99.8 %**, removing BNB+ETH **+0.04 R**:
+the concentration finding is unchanged and the absolute expectancies are now
+leakage-free. Single-pair shares and the fold table above use that rerun.
 
 ## 5. Consequence for the paper books
 

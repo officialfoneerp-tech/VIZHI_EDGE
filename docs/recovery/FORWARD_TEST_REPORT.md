@@ -61,3 +61,27 @@ is **pre-fix evidence**. The post-fix behaviour was verified two ways:
 Not claimed: a long post-fix forward run. The existing Telegram/report series
 still refers to the pre-fix process; a new multi-day run is the next step once
 the owner restarts the paper forward.
+
+## Post-parity run (2026-12-05)
+The currently running process was restarted after the parity fixes and has been
+observed continuously since:
+
+| Measure | Value |
+|---|---|
+| Cycles | **1,145** |
+| Elapsed | **70,324 s ≈ 19 h 31 m** |
+| Books | supply_demand (3 %/5), adaptive_baseline_v1 (2 %/5), adaptive_conservative_v1 (0.5 %/3) |
+| Open positions | 0 in every book |
+| Opened / closed | 0 / 0 |
+| Equity | 100.00 in every book |
+| Funding | valid, no settlement charged because no position was held |
+| Brakes | none fired |
+
+Attribution is per book: each has its own `strategy` scope, equity, pending and
+open count. No result from one profile is summed into another. `status.json`
+carries `heartbeat_at`, profile risk, max slots, total-stop-risk cap, equity,
+open/pending counts, risk-state flags and funding status.
+
+**Verdict unchanged:** the forward infrastructure is working, but 19.5 hours
+with zero entries is **not** a forward performance record. No trade was
+manufactured and no strategy is promoted.
