@@ -158,3 +158,7 @@ Severity: Critical · High · Medium · Low · Info
 | T149 | Correct Gold/Oil + Adaptive + load-test evidence claims (R12/V10) | High | DONE | doc corrections + artifact re-verified identical; PARTIALLY_FIXED remainder stated in the register |
 | T150 | Three-pass final verification + handoff documents | Critical | DONE | 1325 passed / 0 failed / 31 subtests; 28/28 artifact hashes; FINAL_VERIFICATION_REPORT.md, FINAL_OWNER_HANDOFF.md |
 | T151 | Re-run Adaptive root and unseen-pair walk-forward through corrected R03 leader join | High | DONE | `adaptive_root_*` + `adaptive_walkforward_unseen.json` regenerated; stopper conclusion unchanged; docs corrected |
+| T152 | Exchange isolation: credentialless paper venue selection + safe venue switching | High | DONE | `core/exchange_factory.paper_exchange_id`, `UserRuntime.venue`, rebuild holds while open; 7 regression tests (`tests/test_exchange_venue_isolation.py`) |
+| T153 | Exchange provenance on trades and signal events | High | DONE | `trades.exchange` + `signal_events.exchange` (migration), stamped by `main.py build_market`, `venue_of()` on the S&D entry paths; 7 tests (`tests/test_exchange_provenance.py`) |
+| T154 | Adaptive no-trade diagnostics: per-stage rejection counters + report tool | High | DONE | `core/entry_diagnostics.py`, gateway `gate_reason` chain, `AdaptiveStrategy.stage_counts`, explicit leader fetch, `tools/no_trade_diagnostics.py`; 11 tests |
+| T155 | Full suite after T152–T154 | Critical | DONE | 1345 passed / 0 failed / 5 skipped / 31 subtests (`PYTHONPATH=.:tests pytest tests -q`) |

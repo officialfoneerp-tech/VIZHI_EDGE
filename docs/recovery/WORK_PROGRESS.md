@@ -665,3 +665,76 @@ rerun through the corrected leader join (R03). It is now complete.
   `HOLDOUT_REPORT.md` §6, `ADAPTIVE_STABILITY_RESEARCH.md` §4b,
   `GLM_DEFECT_REGISTER.md` R03, `FINAL_OWNER_HANDOFF.md`,
   `FINAL_VERIFICATION_REPORT.md`.
+
+## Session recovery + Phase 2/3 work (2026-12-05, resumed)
+
+The interrupted session had committed nothing since `1b82159`: its T151
+artifacts and doc edits were sitting uncommitted. Recovery first:
+`git fetch` (no merges), branches compared (`audit/codex-*` are ancestors of
+this branch's fixes, `research/strategy-v4` is a separate worktree at
+`/home/ubuntu/edge-research-v4`), the running research process identified
+(`adaptive_validate` gate re-run, still writing `/tmp/ve/postfix_*`), and the
+T151 artefacts re-derived identically (binance 12k baseline −14.579 % /
+DD 15.715 % / 7 trades; gate 3k baseline +67.061 % / DD 11.117 %) — so the
+uncommitted work was checkpointed in `3a3f5ed` rather than discarded.
+The paper-forward runner (`tools/paper_forward.py`, PID 83774) was left
+running untouched; 0 forward trades, unchanged.
+
+### Exchange isolation (T152/T153)
+
+Three real defects, each with a failing case first:
+
+1. **A credentialless paper account silently traded the platform exchange.**
+   `RuntimeRegistry.sync` read the venue registry only when a key existed
+   (`exchange_id = user_exchange_id(...) if key else platform_exchange`), and
+   `UserRuntime.__init__` dropped `exchange_id` for a credentialless runtime.
+   An account that selected Gate.io therefore traded Binance candles: Binance
+   entry/SL/TP, Binance ATR, a paper book the owner could not reproduce on the
+   venue they were watching. Fixed with `paper_exchange_id()` (connection
+   registry → `exsel:<uid>` selection → platform) and a public-data-only Gate
+   adapter for that runtime (`public_only=True`, never the platform `.env`
+   key).
+2. **A venue switch never rebuilt the runtime.** Nothing in
+   `settings_fingerprint` carried the venue, so switching to Gate.io left the
+   old Binance runtime in place. The runtime now records `venue`; a change
+   rebuilds it — unless the book is not flat, in which case entries are held
+   and the old venue keeps managing (the dashboard's own rule for swapping a
+   connection).
+3. **Rows had no venue.** `trades` and `signal_events` recorded the pair but
+   never the venue, so a Gate and a Binance position on the same pair were
+   indistinguishable. `main.py build_market` now stamps every pair's market
+   entry with the adapter that fetched it, `venue_of()` carries it into
+   `log_trade` / `create_pending` / `log_signal_event`, and the column is
+   added by the engine's own migration. A row with no provenance stays NULL —
+   never guessed.
+4. **Leader availability (Adaptive).** The leader pair is fetched explicitly
+   when an account runs Adaptive and the ranked universe omitted it; its
+   absence used to read as "trend too weak" and hold every entry.
+
+Synthetic regression: `tests/test_exchange_venue_isolation.py` drives three
+venues with deliberately different books (BTC 68,000 Binance vs 71,400 Gate,
+plus a Gate-only and a Binance-only symbol), and
+`tests/test_exchange_provenance.py` pins the schema, the NULL rule and
+cross-venue row separation.
+
+### Adaptive no-trade diagnostics (T154)
+
+See `docs/recovery/ADAPTIVE_NO_TRADE_DIAGNOSTICS.md`. In short: the runtime
+now records WHICH gate held each cycle (`bot_state['entry_diag:<uid>:<s>']`)
+and which Adaptive stage refused each setup (`adaptive_stages:<uid>`:
+`no_setup`, `cooldown`, `foreign_owner`, `zone_exhausted`, `market_filter`,
+`insufficient_bars`, `bar_already_judged`), and
+`tools/no_trade_diagnostics.py` turns that plus `signal_events`/`trades` into
+one verdict — `TRADING`, `BLOCKED_BY_GATE`, `SIGNAL_STARVATION` or
+`EXECUTION_REJECTION`. No gate was relaxed; the counters exist to prove a
+hold, not to lift one.
+
+### Verification (T155)
+
+`PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q` →
+**1345 passed / 0 failed / 5 skipped / 31 subtests** (baseline 1325; +20 net
+new tests). Two pre-existing tests were updated rather than broken:
+`test_market_sourcing` asserts the exact market-entry key set (the new
+`exchange` stamp is now part of it, for both venues) and
+`test_sd_real_money_gate` asserts the opt-in gate's source line (the gate is
+unchanged; it now also records its reason).

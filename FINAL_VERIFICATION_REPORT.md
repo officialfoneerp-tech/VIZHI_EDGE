@@ -56,3 +56,13 @@ than hidden.
 **HOLD deployment and live trading** (unchanged from the Codex audit).
 Paper release and paper trading: ready. Research: claims corrected; all
 candidates PAPER_ONLY. Full reasoning: `GLM_INDEPENDENT_AUDIT.md` §3.
+
+## Addendum — 2026-12-05 (session recovery, Phase 2/3)
+
+| Check | Command | Outcome |
+|---|---|---|
+| Full suite after exchange isolation + provenance + diagnostics | `PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q` | **1345 passed / 0 failed / 5 skipped / 31 subtests** (was 1325; +20 net) |
+| Exchange isolation regression | `pytest tests/test_exchange_venue_isolation.py -q` | 7 passed — credentialless paper honours the selected venue, venue switch is held while a book is open, Gate-only symbols survive and prices are never mixed |
+| Provenance regression | `pytest tests/test_exchange_provenance.py -q` | 7 passed — both columns migrate onto a pre-existing schema, rows store their venue, unknown provenance stays NULL |
+| No-trade diagnostics | `pytest tests/test_no_trade_diagnostics.py tests/test_adaptive_market_filter.py -q` | 23 passed — a gate hold is never reported as starvation and a refusal never as starvation |
+| T151 artefact determinism | `tools/adaptive_validate.py` re-run, compared with the committed artefacts | identical: Binance 12k baseline −14.579 %/DD 15.715 %/7 trades; Gate 3k baseline +67.061 %/DD 11.117 % |
