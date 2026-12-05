@@ -36,6 +36,7 @@ from tools.research_v4.replay import execution_costs        # noqa: E402
 from tools.strategy_replay import funding_cost_r            # noqa: E402
 
 SL_PCT = 0.03
+BARS_TRIM = 0  # optional common-window truncation for breadth runs
 TP_PCT = 0.10
 TF = 4
 EQUITY = 1000.0
@@ -59,6 +60,8 @@ def resample_4h(raw):
 
 def run_pair(venue, pair, equity=EQUITY, risk_pct=RISK_PCT):
     raw = dataset.load_candles(venue, pair)
+    if BARS_TRIM:
+        raw = raw.tail(int(BARS_TRIM)).reset_index(drop=True)
     df = resample_4h(raw)
     funding, _ = dataset.fetch_funding(venue, pair, int(df.ts.iloc[0]),
                                        int(df.ts.iloc[-1]) + TF * 3600000)
@@ -112,7 +115,17 @@ def main():
     ap.add_argument('--policies', action='store_true',
                     help='run H10/H11 exit variants instead of the base report')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--regime-filter', action='store_true',
+                    help='H13: require daily close vs 200-day EMA alignment')
+    ap.add_argument('--bars', type=int, default=0,
+                    help='truncate every pair to the last N 1h bars (common window)')
     args = ap.parse_args()
+    global BARS_TRIM
+    BARS_TRIM = args.bars
+    if args.policies and args.regime_filter:
+        run_policies(args.venue, args.pairs, [('base_daily_filter', 'base', 2.0)],
+                     json_path=args.out or args.json, regime_filter=True)
+        return
     if args.policies:
         run_policies(args.venue, args.pairs, [
             ('base', 'base', 2.0),
@@ -166,14 +179,30 @@ def _atr(df, n=14):
     return ta.volatility.average_true_range(df['h'], df['l'], df['c'], window=n)
 
 
+def _daily_trend_ok(d, i, side, ema_len=200):
+    """Multi-timeframe alignment (H13): the last CLOSED daily bar's close vs
+    its 200-day EMA. Uses only daily bars that finished before the 4h entry bar
+    opens, so no future information enters the decision."""
+    t = pd.Timestamp(d['dt'].iloc[i + 1])
+    daily = d.set_index('dt')['c'].resample('1D').last().dropna()
+    daily = daily[daily.index + pd.Timedelta(days=1) <= t]
+    if len(daily) < ema_len:
+        return False
+    ema = daily.ewm(span=ema_len, adjust=False).mean().iloc[-1]
+    last = daily.iloc[-1]
+    return (last > ema) if side == 1 else (last < ema)
+
+
 def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
-                    equity=EQUITY, risk_pct=RISK_PCT):
+                    equity=EQUITY, risk_pct=RISK_PCT, regime_filter=False):
     """H8 entries under an exit policy. `base` reproduces `simulate()`.
 
     Policies: base (fixed 10 % target), trail (no target, 2xATR trail),
     hybrid (10 % target + 2xATR trail that only tightens).
     """
     raw = dataset.load_candles(venue, pair)
+    if BARS_TRIM:
+        raw = raw.tail(int(BARS_TRIM)).reset_index(drop=True)
     df = resample_4h(raw)
     d = indicators(df)
     d['atr'] = _atr(d)
@@ -191,6 +220,9 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
     while i < n - 1:
         side = 1 if long_sig.iloc[i] else (-1 if short_sig.iloc[i] else 0)
         if not side:
+            i += 1
+            continue
+        if regime_filter and not _daily_trend_ok(d, i, side):
             i += 1
             continue
         entry = float(d['o'].iloc[i + 1])
@@ -248,14 +280,15 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
     return rows
 
 
-def run_policies(venue, pairs, policies, json_path=None):
+def run_policies(venue, pairs, policies, json_path=None, regime_filter=False):
     from strategy_replay import DEFAULT_PAIRS
     plist = DEFAULT_PAIRS[:pairs]
-    out = {'venue': venue, 'policies': {}, 'trades': {}}
+    out = {'venue': venue, 'regime_filter': regime_filter, 'policies': {}, 'trades': {}}
     for label, policy, atr in policies:
         rows = []
         for pair in plist:
-            rows.extend(simulate_policy(venue, pair, policy=policy, trail_atr=atr))
+            rows.extend(simulate_policy(venue, pair, policy=policy, trail_atr=atr,
+                                        regime_filter=regime_filter))
         rows.sort(key=lambda r: r['entry_dt'])
         out['trades'][label] = rows
         out['policies'][label] = {

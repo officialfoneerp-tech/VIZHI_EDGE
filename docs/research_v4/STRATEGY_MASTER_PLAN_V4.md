@@ -257,7 +257,33 @@ the crypto-only book it earns less per unit of drawdown than a correlation guard
 alone (+37.6 % at 10.1 % DD). **Verdict: adopt as a supervisory safety rule, not
 as an alpha source.** It fails the PF gate in every configuration.
 
-### 6.6 What the research rejects
+### 6.6 H13 — daily trend alignment on H8
+
+| Variant | DEV | VAL | HOLD | Full PF |
+|---|---:|---:|---:|---:|
+| H8 base | PF 1.111, +60.4 R | PF 1.170, +39.3 R | PF 1.133, +38.7 R | 1.130 |
+| H13 + daily 200-EMA filter | PF 1.010, +3.9 R | PF 1.030, +5.7 R | PF 1.244, +55.1 R | 1.082 |
+
+**REJECT.** Enhancing trend alignment removes the counter-trend 4h trades that
+were carrying the development and validation windows. On the full history the
+filter is worse than plain H8 in two of three windows.
+
+### 6.7 Universe breadth test (not a hypothesis — a robustness check)
+
+Same rule, same 9,000-bar window (2025-11-25 → 2026-12-04):
+
+| Universe | n | Expectancy | PF | Total R |
+|---|---:|---:|---:|---:|
+| 8 majors (the project universe) | 315 | +0.131 | **1.173** | +41.4 |
+| 20 pairs (adds AVAX, LINK, DOT, BCH, TRX, NEAR, APT, ARB, OP, SUI, INJ, ATOM) | 883 | +0.031 | **1.040** | +27.6 |
+
+Eight of the twelve added pairs are negative (AVAX PF 0.66, APT 0.74, DOGE 0.77,
+DOT 0.81, INJ 0.82, BCH 0.85, NEAR 0.94). The edge is a **liquidity-majors**
+effect: it does not generalise across the liquid universe without shrinking
+below the gate. This is exactly the kind of fragility the owner asked to find,
+and it is a reason not to promote the family even at its best PF.
+
+### 6.8 What the research rejects
 
 | Family | Reason | Status |
 |---|---|---|

@@ -157,3 +157,29 @@ Command: `python -m tools.research_v4.runner --venue gate --strategies adaptive,
 - Gold/oil: **INSUFFICIENT_EVIDENCE**.
 - No strategy is promoted to live trading. Owner decision required for anything
   beyond paper.
+
+## L11 — H13 and universe breadth (2026-12-05T02:30Z)
+
+- **H13 (daily 200-EMA alignment on H8): REJECT.** DEV PF 1.010 (+3.9 R),
+  VAL PF 1.030 (+5.7 R), HOLD PF 1.244 (+55.1 R), full PF 1.082 — worse than
+  base H8 in two of three windows. Evidence:
+  `evidence/crypto_trend_h13_v4.json`.
+- **Breadth check, same 9,000-bar window:** 8 majors PF 1.173 (+41.4 R, n=315)
+  vs 20 pairs PF 1.040 (+27.6 R, n=883). Eight of the twelve added pairs are
+  negative. H8 is a majors-liquidity effect; it does not survive universe
+  expansion. Evidence: `evidence/crypto_trend_20p_v4.json`.
+- Cost sensitivity (declared, not judged): a maker entry would save ~0.01 R a
+  trade, moving H8 PF from 1.130 to ~1.14 — costs are not the binding
+  constraint; the payoff ratio is.
+
+## L12 — Final state (2026-12-05T02:35Z)
+
+- No strategy meets the owner's gates (net expectancy > 0, PF ≥ 1.5, portfolio
+  DD ≤ 10 %) across regimes, windows and venues. The strongest family found
+  (H8, 4h Donchian trend on 8 majors) passes 7 of 9 gates and fails only the PF
+  threshold and the 2× cost gate that depends on it.
+- Everything is committed to `research/strategy-v4`; no live setting, no
+  production file, no `~/edge` file was touched.
+- Owner decisions outstanding: (a) the drawdown-latch production fix, (b) a
+  paper-test mandate for H8 with the 0.8 correlation guard at ~0.28 % risk,
+  (c) whether the PF ≥ 1.5 target should stand as a hard gate.

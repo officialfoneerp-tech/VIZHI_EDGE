@@ -204,3 +204,21 @@ Judged on portfolio return, PF and maximum drawdown on VALIDATION (and on the
 crypto+gold combined book), compared with the same book under the binary brake
 and with no brake. The ladder is allocation, not entry selection: no trade is
 removed, only its size changes.
+
+## AMENDMENT 4 — 2026-12-05T02:15Z (written before H13 was run)
+
+H8 is durable but PF 1.13. The one remaining economically standard, non-tuned
+lever for a trend system is **timeframe alignment**: trade with the dominant
+trend, not against it.
+
+**H13 — Daily trend alignment on H8.** Keep the 4h Donchian rule unchanged;
+take a long only when the last CLOSED daily bar's close is above its 200-day
+EMA, and a short only when it is below (Faber 2007, "A Quantitative Approach to
+Tactical Asset Allocation"; the same multi-timeframe idea already in the shipped
+S&D `trend_filter`). No other parameter changes. Evaluated on DEVELOPMENT, read
+once on VALIDATION, once on HOLDOUT only if VALIDATION passes.
+
+Also declared here as a **cost sensitivity, not a rule**: the H8 study prices
+entries as taker. A resting stop-limit entry at the breakout level would pay the
+maker fee instead; the report may state the PF that would result, clearly
+labelled as a sensitivity, but the judged result stays the taker one.
