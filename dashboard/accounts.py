@@ -625,11 +625,19 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
         return {'ok': False, 'error': 'Unknown action.'}
     session = db.get_session()
     try:
-        row = session.query(Subscription).filter_by(id=payment_id, status='pending').first()
-        if not row or not (row.notes or '').startswith('payment '):
+        row = session.query(Subscription).filter_by(id=payment_id).with_for_update().first()
+        eligible = ('pending', 'confirmed') if action == 'confirm' else ('pending',)
+        if not row or row.status not in eligible or not (row.notes or '').startswith('payment '):
             return {'ok': False, 'error': 'No pending payment with that ID.'}
         info = _payment_dict(row)
-        row.status = 'confirmed' if action == 'confirm' else 'rejected'
+        if row.status == 'pending':
+            decided = session.query(Subscription).filter_by(
+                id=payment_id, status='pending',
+            ).update({Subscription.status: 'confirmed' if action == 'confirm' else 'rejected'},
+                     synchronize_session=False)
+            if not decided:
+                session.rollback()
+                return {'ok': False, 'error': 'Payment changed concurrently. Retry the operation.'}
         session.commit()
     except Exception as e:
         session.rollback(); logger.error(f"decide_payment failed: {e}")

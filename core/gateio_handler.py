@@ -183,7 +183,10 @@ class _GateClientView:
         for t in raw:
             t = dict(t)
             try:
-                t['amount'] = h.to_base(m['symbol'], t.get('amount') or 0)
+                raw = t.get('info') or {}
+                contracts = raw.get('size', t.get('amount'))
+                t['exact_base_quantity'] = str(abs(_dec(contracts)) * _dec(m['contractSize']))
+                t['amount'] = float(t['exact_base_quantity'])
             except Exception:
                 pass
             out.append(t)
@@ -429,18 +432,32 @@ class GateioHandler(ExchangeHandler):
         return str(uid)
 
     def fetch_funding_history(self, symbol, since, limit):
-        rows = self._client.fetch_funding_history(symbol, since=since, limit=limit)
-        if rows is None:
+        market = self._market(symbol)
+        rows = self._client.privateFuturesGetSettleAccountBook({
+            'settle': SETTLE, 'contract': market['id'], 'type': 'fund',
+            'from': since // 1000, 'limit': limit,
+        })
+        if not isinstance(rows, list):
             return None
         result = []
         for row in rows:
-            raw = row.get('info') or {}
-            # A Gate one-way futures contract has one funding event per
-            # contract and settlement second. CCXT exposes no transaction ID.
-            if row.get('symbol') and row.get('timestamp') is not None and raw.get('type') == 'fund':
-                row = {**row, 'id': row.get('id') or f"{raw.get('text')}:{row['timestamp']}"}
-            result.append(row)
+            if row.get('contract') != market['id'] or row.get('type') != 'fund':
+                raise ValueError('unattributed Gate funding history row')
+            result.append({'symbol': market['symbol'], 'currency': market['settle'],
+                           'id': row.get('id'), 'timestamp': int(_dec(row['time']) * 1000),
+                           'amount': row['change'], 'info': row})
         return result
+
+    def get_marked_equity_snapshot(self):
+        account = self._futures_account()
+        if (account.get('in_dual_mode') in (True, 'true', 'True') or
+                account.get('enable_credit') in (True, 'true', 'True') or
+                account.get('margin_mode') not in (None, '', 0, '0')):
+            raise ValueError('unsupported Gate margin account mode')
+        equity = self._field(account, 'total') + self._field(account, 'unrealised_pnl')
+        cashflow = self._field(account['history'], 'dnw')
+        native = str(account['user'])
+        return equity, cashflow, native
 
     def get_marked_equity(self):
         account = self._futures_account()
@@ -562,11 +579,15 @@ class GateioHandler(ExchangeHandler):
         now = time.time()
         if self._positions_cache and (now - self._positions_cache[0]) < max_age_s:
             return self._positions_cache[1]
-        raw = self._client.fetch_positions(None, {'type': 'swap', 'settle': SETTLE}) or []
+        raw = self._client.fetch_positions(None, {'type': 'swap', 'settle': SETTLE})
+        if not isinstance(raw, list):
+            raise ValueError('invalid Gate futures position response')
         live = []
         for p in raw:
             info = dict(p.get('info') or {})
-            size = _dec(info.get('size'))
+            size = Decimal(str(info['size']))
+            if not size.is_finite() or not p.get('symbol'):
+                raise ValueError('invalid Gate position evidence')
             if size == 0:
                 continue
             if (info.get('mode') or 'single') != 'single':
@@ -1072,7 +1093,9 @@ class GateioHandler(ExchangeHandler):
         was. True once the account reads one-way; GateVerificationError
         (safe message) otherwise."""
         try:
-            raw = self._client.fetch_positions(None, {'type': 'swap', 'settle': SETTLE}) or []
+            raw = self._client.fetch_positions(None, {'type': 'swap', 'settle': SETTLE})
+            if not isinstance(raw, list):
+                raise ValueError('invalid Gate futures position response')
             held = sorted({p.get('symbol') or '?' for p in raw
                            if _dec((p.get('info') or {}).get('size')) != 0})
             orders = self.fetch_account_open_orders() + self.fetch_account_trigger_orders()

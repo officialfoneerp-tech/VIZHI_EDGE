@@ -1,5 +1,7 @@
 """Run exact settlement through the live reconciler with local venue evidence."""
 from datetime import datetime, timezone
+import os
+from secrets import token_hex
 
 import pytest
 
@@ -95,25 +97,40 @@ def test_cleanup_survives_a_verified_close_and_failure(db):
     assert db.get_pending_cleanup(1) == []
 
 
-def test_same_native_account_has_one_reservation_across_users(db):
+@pytest.mark.parametrize('dialect', ['sqlite', 'mariadb'])
+def test_same_native_account_has_one_reservation_across_users(db, dialect):
     from concurrent.futures import ThreadPoolExecutor
     from secrets import token_urlsafe
     from threading import Barrier
 
-    uid = db.create_user('second@example.test', token_urlsafe(24))['user_id']
+    if dialect == 'mariadb':
+        from sqlalchemy.engine import make_url
+        from database.db_handler import DBHandler
+
+        url = os.environ.get('AUDIT_NATIVE_DB_URL')
+        if not url:
+            pytest.skip('requires disposable native-account MariaDB schema')
+        parsed = make_url(url)
+        assert (parsed.host, parsed.port, parsed.database) == ('127.0.0.1', 43368, 'vizhi_native_test')
+        db = DBHandler(url)
+    first = db.create_user(f'first-{token_hex(6)}@example.test', token_urlsafe(24))['user_id']
+    uid = db.create_user(f'second-{token_hex(6)}@example.test', token_urlsafe(24))['user_id']
+    account = token_hex(32)
     gate = Barrier(2)
 
     def claim(user_id):
         gate.wait(timeout=5)
         return db.create_pending({'user_id': user_id, 'pair': PAIR, 'side': 'LONG',
                                   'entry_price': 100, 'amount': 2,
-                                  'venue_account': 'a' * 64})
+                                  'venue_account': account})
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(claim, [1, uid]))
+        results = list(pool.map(claim, [first, uid]))
     assert sum(row is not None for row in results) == 1
-    owner, = db.get_pending_trades()
-    assert owner.venue_account == 'a' * 64
+    owner, = [row for row in db.get_pending_trades() if row.venue_account == account]
+    assert owner.user_id in (first, uid)
+    if dialect == 'mariadb':
+        db.engine.dispose()
 
 
 def test_protection_intent_winner_survives_restart(db):
@@ -136,3 +153,105 @@ def test_protection_intent_winner_survives_restart(db):
         assert not restarted.claim_protection_intent(tid, 'synthetic-stop-client-id')
     finally:
         restarted.engine.dispose()
+
+
+def test_cash_flow_and_restarts_preserve_marked_drawdown(db):
+    from database.db_handler import DBHandler
+
+    assert db.observe_cashflow_adjusted_equity(1, 'fixture', 100, 10) == (100, 100)
+    assert db.observe_cashflow_adjusted_equity(1, 'fixture', 120, 10) == (120, 120)
+    restarted = DBHandler(str(db.engine.url))
+    try:
+        assert restarted.observe_cashflow_adjusted_equity(1, 'fixture', 145, 60) == (95, 120)
+        assert restarted.observe_cashflow_adjusted_equity(1, 'fixture', 75, -10) == (95, 120)
+    finally:
+        restarted.engine.dispose()
+
+
+def test_active_runtime_profile_cannot_borrow_another_approval():
+    from core import strategy_lifecycle as lifecycle
+
+    strategy = 'supply_demand'
+    base = {'exchange': 'binance', 'risk': {'max_open_trades': 2}}
+    profile = lifecycle.runtime_profile_fingerprint(base, {}, strategy)
+    registry = {strategy: {'state': lifecycle.APPROVED_FOR_LIVE,
+                           'code_sha256': 'release', 'config_sha256': 'config',
+                           'evidence': {'runtime_profiles_sha256': [profile]}}}
+    active = ('release', 'config')
+    assert lifecycle.live_entries_allowed(registry, strategy, True, active, profile)
+    changed = lifecycle.runtime_profile_fingerprint(
+        {'exchange': 'binance', 'risk': {'max_open_trades': 3}}, {}, strategy,
+    )
+    assert not lifecycle.live_entries_allowed(registry, strategy, True, active, changed)
+    assert not lifecycle.live_entries_allowed(registry, strategy, True, ('other', 'config'), profile)
+
+
+def test_confirmed_payment_recovers_after_process_interruption(db):
+    from dashboard.accounts import decide_payment
+    from database.models import PaymentEntitlement, Subscription
+
+    now = datetime.now(timezone.utc)
+    with db.engine.begin() as conn:
+        row = conn.execute(Subscription.__table__.insert().values(
+            user_id=1, plan='monthly', status='confirmed', started_at=now,
+            expires_at=now, notes='payment method=binance ref=fixture-restart',
+        ))
+        payment_id = row.inserted_primary_key[0]
+    assert decide_payment(db, payment_id, 'confirm', 1)['ok']
+    assert decide_payment(db, payment_id, 'confirm', 1)['ok']
+    with db.engine.connect() as conn:
+        assert len(conn.execute(PaymentEntitlement.__table__.select()).all()) == 1
+
+
+def test_protective_lookup_resumes_by_native_client_id_after_write_fault(db):
+    from sqlalchemy import event
+
+    tid = trade(db)
+
+    class Venue(FlatVenue):
+        exchange_id = 'gateio'
+
+        def __init__(self):
+            super().__init__([])
+            self.orders = {}
+            self.sl_submissions = 0
+
+        def fetch_venue_account_id(self):
+            return 'fixture-native-account'
+
+        def fetch_positions_cached(self, **kwargs):
+            return [{'symbol': PAIR, 'contracts': 2}]
+
+        def normalize_symbol(self, symbol):
+            return symbol
+
+        def find_protection_by_client_id(self, pair, client_id):
+            return ('found', self.orders[client_id]) if client_id in self.orders else ('absent', None)
+
+        def place_stop_loss_order(self, pair, side, amount, price, client_id=None):
+            self.sl_submissions += 1
+            self.orders[client_id] = 'test-stop'
+            return 'test-stop'
+
+        def place_take_profit_order(self, pair, side, amount, price, client_id=None):
+            self.orders[client_id] = 'test-target'
+            return 'test-target'
+
+        def fetch_order_status(self, order, pair):
+            return {'status': 'open'}
+
+    ex = Venue()
+
+    def reject_journal(conn, cursor, stmt, params, ctx, many):
+        if 'INSERT INTO venue_execution_events' in stmt:
+            raise OSError('simulated journal interruption')
+
+    event.listen(db.engine, 'before_cursor_execute', reject_journal)
+    try:
+        assert settle(db, ex)['safe_mode_trigger'] == 'PROTECTION_UNVERIFIED'
+    finally:
+        event.remove(db.engine, 'before_cursor_execute', reject_journal)
+    settle(db, ex)
+    live, = db.get_open_trades(user_id=1)
+    assert live.id == tid and live.stop_order_id == 'test-stop'
+    assert ex.sl_submissions == 1

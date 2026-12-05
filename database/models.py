@@ -139,6 +139,10 @@ class Trade(Base):
     settlement_status = Column(String(32), nullable=True)
     emergency_order_id = Column(String(64), nullable=True)
     venue_account = Column(String(64), nullable=True)
+    intent_time = Column(DateTime, nullable=True)
+    settlement_evidence = Column(Text, nullable=True)
+    stop_generation = Column(Integer, nullable=False, default=0, server_default='0')
+    target_generation = Column(Integer, nullable=False, default=0, server_default='0')
 
 
 class VenueExecutionEvent(Base):

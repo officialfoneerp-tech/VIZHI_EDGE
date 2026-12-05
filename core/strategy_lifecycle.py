@@ -36,6 +36,8 @@ _SHARED_EXECUTION = (
     'main.py', 'core/supply_demand.py', 'core/order_constraints.py',
     'core/execution_settlement.py', 'core/exchange_handler.py', 'core/gateio_handler.py',
     'core/user_runtime.py', 'database/db_handler.py', 'database/models.py',
+    'core/strategy_lifecycle.py', 'core/strategy_access.py', 'core/indicators.py',
+    'core/exchange_rules.py', 'core/pair_manager.py',
 )
 SOURCE_FILES = {
     'supply_demand': _SHARED_EXECUTION,
@@ -168,7 +170,8 @@ def state_of(registry, strategy):
         return PAPER_TEST
 
 
-def live_entries_allowed(registry, strategy, verify_code=False, active_fingerprints=None):
+def live_entries_allowed(registry, strategy, verify_code=False, active_fingerprints=None,
+                         profile_fingerprint=None):
     """Only APPROVED_FOR_LIVE. Missing/unknown -> False.
 
     `verify_code=True` additionally invalidates an approval whose stored code
@@ -185,7 +188,9 @@ def live_entries_allowed(registry, strategy, verify_code=False, active_fingerpri
     if not saved_code or not saved_config:
         return False
     if active_fingerprints is not None:
-        return (saved_code, saved_config) == active_fingerprints
+        profiles = (row.get('evidence') or {}).get('runtime_profiles_sha256') or []
+        return ((saved_code, saved_config) == active_fingerprints and
+                bool(profile_fingerprint) and profile_fingerprint in profiles)
     return (saved_code, saved_config) == (code_fingerprint(strategy), config_fingerprint())
 
 
@@ -236,6 +241,22 @@ def config_fingerprint(config=None):
         return None
 
 
+def runtime_profile_fingerprint(config, settings, strategy):
+    """Fingerprint effective execution controls without credential material."""
+    profile = {
+        'strategy': strategy,
+        'exchange': config.get('exchange'),
+        'dry_run': config.get('dry_run'),
+        'market_type': config.get('market_type'),
+        'risk': config.get('risk') or {},
+        'timeframe': config.get('timeframe'),
+        'htf_timeframe': config.get('htf_timeframe'),
+        'pairs': settings.get('pairs'),
+        'pairs_json': settings.get('pairs_json'),
+    }
+    return hashlib.sha256(json.dumps(profile, sort_keys=True, default=str).encode()).hexdigest()
+
+
 def _artifact_hashes(artifacts):
     """(mapping|None, error). Every artifact must exist and match its hash."""
     if not isinstance(artifacts, list) or not artifacts:
@@ -281,6 +302,11 @@ def _check_promotion_evidence(strategy, row, evidence):
     actual_config = config_fingerprint()
     if not actual_config or str(evidence.get('config_sha256') or '') != actual_config:
         return None, 'evidence.config_sha256 does not match the live configuration'
+    profiles = evidence.get('runtime_profiles_sha256', [])
+    if not isinstance(profiles, list) or any(
+            not isinstance(digest, str) or len(digest) != 64
+            or any(c not in '0123456789abcdef' for c in digest) for digest in profiles):
+        return None, 'evidence runtime profiles must be SHA-256 digests'
     artifacts, err = _artifact_hashes(evidence.get('artifacts'))
     if err:
         return None, err

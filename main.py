@@ -236,7 +236,7 @@ def trading_loop(config, db, exchange, notifier):
     from core.strategy_access import strategy_allowed
     from core.strategy_lifecycle import (
         SOURCE_FILES, code_fingerprint, config_fingerprint, live_entries_allowed,
-        load as load_lifecycle,
+        load as load_lifecycle, runtime_profile_fingerprint,
     )
     active_config_hash = config_fingerprint(config)
     try:
@@ -715,6 +715,8 @@ def trading_loop(config, db, exchange, notifier):
                                         registry, s_name, verify_code=True,
                                         active_fingerprints=(active_code_hashes.get(s_name),
                                                              active_config_hash),
+                                        profile_fingerprint=runtime_profile_fingerprint(
+                                            rt.config, rt.settings, s_name),
                                 ):
                                     state = (registry.get(s_name) or {}).get('state', 'PAPER_TEST')
                                     if (uid, s_name, 'lifecycle') not in unknown_logged:
@@ -915,6 +917,14 @@ def trading_loop(config, db, exchange, notifier):
                             timespec='seconds'),
                     }
                     if not _paper:
+                        registry_snapshot, _ = load_lifecycle(db)
+                        profile = runtime_profile_fingerprint(rt.config, rt.settings, strat_mode)
+                        _risk['live_approval_active'] = live_entries_allowed(
+                            registry_snapshot, strat_mode, verify_code=True,
+                            active_fingerprints=(active_code_hashes.get(strat_mode), active_config_hash),
+                            profile_fingerprint=profile,
+                        )
+                        _risk['runtime_profile_sha256'] = profile
                         _risk['daily_loss_limit_reached'] = bool(rt.daily_loss_limit_reached(db))
                         _risk['losing_streak_reached'] = bool(rt.losing_streak_reached(db))
                         _risk['peak_drawdown_limit_reached'] = bool(

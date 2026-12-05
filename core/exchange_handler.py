@@ -330,8 +330,19 @@ class ExchangeHandler:
         now = time.time()
         if self._positions_cache and (now - self._positions_cache[0]) < max_age_s:
             return self._positions_cache[1]
-        live = [p for p in self.exchange.fetch_positions()
-                if float(p['info'].get('positionAmt', 0) or 0) != 0]
+        response = self.exchange.fetch_positions()
+        if not isinstance(response, list):
+            raise ValueError('invalid Binance futures position response')
+        live = []
+        for position in response:
+            raw = position.get('info') or {}
+            amount = float(raw['positionAmt'])
+            if not math.isfinite(amount) or not position.get('symbol'):
+                raise ValueError('invalid Binance futures position evidence')
+            if amount:
+                if raw.get('positionSide') not in (None, 'BOTH'):
+                    raise ValueError('hedge-mode position cannot be reconciled')
+                live.append(position)
         self._positions_cache = (now, live)
         return live
 
@@ -658,6 +669,31 @@ class ExchangeHandler:
         if len(aliases) != 1:
             raise ValueError('futures account identity is ambiguous')
         return aliases.pop()
+
+    def fetch_execution_history(self, symbol, since, until):
+        """Read private fills in bounded pages without skipping same-time fills."""
+        if until - since > 80 * 24 * 3600 * 1000:
+            raise ValueError('fill history outside the verified replay horizon')
+        width = 6 * 24 * 3600 * 1000
+        slices = [(start, min(start + width - 1, until))
+                  for start in range(since, until + 1, width)]
+        output = []
+        pages = 0
+        while slices:
+            start, end = slices.pop()
+            rows = self.exchange.fetch_my_trades(symbol, since=start, limit=1000,
+                                                params={'until': end})
+            pages += 1
+            if not isinstance(rows, list) or pages > 64:
+                raise ValueError('fill history page budget or availability exceeded')
+            if len(rows) >= 1000:
+                if end - start < (1000 if self.exchange_id == 'gateio' else 1):
+                    raise ValueError('saturated fill history at one venue time unit')
+                middle = (start + end) // 2
+                slices.extend(((start, middle), (middle + 1, end)))
+            else:
+                output.extend(rows)
+        return output
 
     def fetch_settlement_schedule(self, symbol, opened_at, closed_at):
         """Read the public finalized funding rates that bound a trade."""
@@ -1087,7 +1123,7 @@ class ExchangeHandler:
             # /fapi/v1/algoOrder endpoint - unified fetch_order won't find them.
             # Use single-order query by algoId.
             try:
-                market = self.exchange.market(symbol)
+                market = self.exchange.market(self.get_exchange_symbol(symbol))
                 result = self.exchange.fapiPrivateGetAlgoOrder({
                     'algoId': order_id, 'symbol': market['id']
                 })

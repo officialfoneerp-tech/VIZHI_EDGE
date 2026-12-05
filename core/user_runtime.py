@@ -199,7 +199,9 @@ class UserRuntime:
         ex = self.exchange
         norm = ex.normalize_symbol
 
-        positions = ex.fetch_positions_cached(max_age_s=0) or []
+        positions = ex.fetch_positions_cached(max_age_s=0)
+        if not isinstance(positions, (list, tuple)):
+            raise ValueError('unreadable position snapshot')
         open_orders = self._fetch_open_regular_orders()
         algo_orders = self._fetch_open_algo_orders()
 
@@ -223,6 +225,11 @@ class UserRuntime:
                         getattr(t, 'be_stop_order_id', None)):
                 if oid:
                     known_ids.add(str(oid))
+        if callable(getattr(type(db), 'get_pending_cleanup', None)):
+            for trade in db.get_pending_cleanup(self.user_id):
+                known_ids.update(str(oid) for oid in (
+                    trade.stop_order_id, trade.tp_order_id, trade.be_stop_order_id,
+                ) if oid)
         for t in live_pending:
             if not getattr(t, 'entry_order_id', None):
                 # Order sent but its id never saved: step 1 of run_live owns
@@ -545,9 +552,14 @@ class UserRuntime:
             # trades are open; that floating loss belongs in the drawdown.
             if current < equity:
                 peak = max(peak, equity)
-            if not is_paper and current_equity is not None and callable(
-                    getattr(type(db), 'observe_marked_equity', None)):
-                peak = max(peak, db.observe_marked_equity(self.user_id, current))
+            if not is_paper and current_equity is not None:
+                cashflow = getattr(self, 'equity_cashflow', None)
+                if cashflow is not None:
+                    cumulative, account = cashflow
+                    current, peak = db.observe_cashflow_adjusted_equity(
+                        self.user_id, account, current, cumulative)
+                elif callable(getattr(type(db), 'observe_marked_equity', None)):
+                    peak = max(peak, db.observe_marked_equity(self.user_id, current))
             dd = (peak - current) / peak * 100.0 if peak > 0 else 0.0
             reached = dd >= limit
         except Exception as e:
@@ -568,9 +580,17 @@ class UserRuntime:
         self.available_balance = self.exchange.get_balance()
         self.wallet_balance = self.exchange.get_wallet_balance()
         self.marked_equity = float('nan')
+        self.equity_cashflow = None
         if self.config.get('risk', {}).get('max_drawdown_percent'):
             try:
-                self.marked_equity = self.exchange.get_marked_equity()
+                snapshot = getattr(type(self.exchange), 'get_marked_equity_snapshot', None)
+                if callable(snapshot):
+                    equity, flow, account = self.exchange.get_marked_equity_snapshot()
+                    import hashlib
+                    account_hash = hashlib.sha256(str(account).encode()).hexdigest()
+                    self.marked_equity, self.equity_cashflow = equity, (flow, account_hash)
+                else:
+                    self.marked_equity = self.exchange.get_marked_equity()
             except Exception as exc:
                 logger.warning("[user %s] marked equity unavailable (%s)",
                                self.user_id, type(exc).__name__)

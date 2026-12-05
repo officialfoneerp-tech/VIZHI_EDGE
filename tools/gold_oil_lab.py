@@ -229,11 +229,20 @@ def evaluate_frozen(trades, contract, root):
         n = len(normal)
         expectancy = sum(normal) / n if n else None
         doubled = sum(stress) / n if n else None
+        def profit_factor(values):
+            gains = sum(value for value in values if value > 0)
+            losses = -sum(value for value in values if value < 0)
+            return gains / losses if losses else math.inf if gains else 0.0
+
+        pf, doubled_pf = profit_factor(normal), profit_factor(stress)
         passed = bool(n >= int(part['min_trades']) > 0 and
                       expectancy >= float(part['min_expectancy_r']) and
-                      doubled >= float(part['min_doubled_expectancy_r']))
+                      doubled >= float(part['min_doubled_expectancy_r']) and
+                      pf >= float(part['min_pf']) and doubled_pf >= float(part['min_doubled_pf']))
         results[part['name']] = {'n': n, 'expectancy_r': expectancy,
-                                 'doubled_expectancy_r': doubled, 'passed': passed}
+                                 'doubled_expectancy_r': doubled, 'passed': passed,
+                                 'pf': pf if math.isfinite(pf) else None,
+                                 'doubled_pf': doubled_pf if math.isfinite(doubled_pf) else None}
     return {'accepted': all(item['passed'] for item in results.values()), 'partitions': results}
 
 

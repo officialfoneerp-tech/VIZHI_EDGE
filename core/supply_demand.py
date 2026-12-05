@@ -1007,11 +1007,14 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             raise ValueError(f'position read returned {type(rows).__name__}, not a list')
         out = {}
         for p in rows:
-            size = abs(float(p.get('contracts') or 0))
+            size = abs(float(p['contracts']))
             if not math.isfinite(size):
                 raise ValueError('a position size is not a finite number')
             if size > 0:
-                out[exchange.normalize_symbol(p.get('symbol', ''))] = size
+                symbol = exchange.normalize_symbol(p['symbol'])
+                if not symbol or symbol in out:
+                    raise ValueError('position symbol absent or ambiguous')
+                out[symbol] = size
         return out
 
     def _bracket_status(oid, pair):
@@ -1072,7 +1075,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             except Exception as exc:
                 raise ProtectionUnknown('venue exit order journal unavailable') from exc
 
-    def ensure_protection(kind, trade_id, pair, side, amount, price, predecessor=None):
+    def ensure_protection(kind, trade_id, pair, side, amount, price, predecessor=None,
+                          generation=0):
         placer = (exchange.place_stop_loss_order if kind in ('sl', 'be')
                   else exchange.place_take_profit_order)
         claim = getattr(type(db), 'claim_protection_intent', None)
@@ -1127,7 +1131,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             if not sl_id:
                 sl = ensure_protection(
                     'sl', trade_row['id'], trade_row['pair'], trade_row['side'],
-                    trade_row['amount'], trade_row['stop_loss'], trade_row.get('stop_order_id'))
+                    trade_row['amount'], trade_row['stop_loss'], trade_row.get('stop_order_id'),
+                    trade_row.get('stop_generation', 0))
                 sl_id = sl.get('id') if isinstance(sl, dict) else sl
                 if sl_id:
                     placed_now.add(str(sl_id))
@@ -1155,7 +1160,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 try:
                     tp = ensure_protection(
                         'tp', trade_row['id'], trade_row['pair'], trade_row['side'],
-                        trade_row['amount'], trade_row['take_profit'], trade_row.get('tp_order_id'))
+                        trade_row['amount'], trade_row['take_profit'], trade_row.get('tp_order_id'),
+                        trade_row.get('target_generation', 0))
                     tp_id = tp.get('id') if isinstance(tp, dict) else tp
                     if tp_id:
                         placed_now.add(str(tp_id))
@@ -1250,12 +1256,20 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             _flag_safe('PROTECTION_UNVERIFIED')
         return result
 
+    def retire_bracket(trade, kind, order_id):
+        save_exit_order(trade.id, trade.pair, order_id)
+        flags = {'clear_sl': kind == 'SL', 'clear_tp': kind == 'TP'}
+        if callable(getattr(type(db), 'claim_protection_intent', None)):
+            flags['observed_id'] = order_id
+        db.clear_bracket_ids(trade.id, **flags)
+
     def cleanup_closed_orders(t):
         for oid in (t.stop_order_id, t.tp_order_id, getattr(t, 'be_stop_order_id', None)):
             if not oid:
                 continue
             try:
-                if exchange.cancel_order(oid, t.pair):
+                acknowledged = exchange.cancel_order(oid, t.pair)
+                if acknowledged and not callable(native_lookup):
                     continue
                 if _bracket_status(oid, t.pair) in ('gone', 'stale', 'closed'):
                     continue
@@ -1331,9 +1345,18 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 quote = t.pair.split('/')[-1].split(':')[0]
                 symbol = (exchange.get_exchange_symbol(t.pair)
                           if callable(getattr(exchange, 'get_exchange_symbol', None)) else t.pair)
-                history = exchange.exchange.fetch_my_trades(symbol, limit=1000)
-                if history is None or len(history) >= 1000:
-                    raise IncompleteSettlement('fill history is unavailable or saturated')
+                history_reader = getattr(exchange, 'fetch_execution_history', None)
+                intent_time = getattr(t, 'intent_time', None)
+                if callable(history_reader) and intent_time is not None:
+                    if intent_time.tzinfo is None:
+                        intent_time = intent_time.replace(tzinfo=timezone.utc)
+                    since = int(intent_time.timestamp() * 1000) - 60_000
+                    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+                    history = history_reader(symbol, since, now_ms)
+                else:
+                    history = exchange.exchange.fetch_my_trades(symbol, limit=1000)
+                    if history is None or len(history) >= 1000:
+                        raise IncompleteSettlement('fill history is unavailable or saturated')
                 fills = executions(history, ids, quote)
                 if callable(getattr(type(db), 'record_venue_events', None)):
                     rows = db.record_venue_events(t.id, account, venue, t.pair, 'fill',
@@ -1368,10 +1391,18 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 else:
                     funding_cash = sum((row[1] for row in cash.values()), Decimal(0))
                 realized = gross - fees + funding_cash
+                qty_in = sum((f.quantity for f in fills if f.side == expected_entry), Decimal(0))
+                cost_basis = sum((f.quantity * f.price for f in fills if f.side == expected_entry), Decimal(0))
+                exact = {'currency': quote, 'venue_account': account, 'entry_quantity': qty_in,
+                         'exit_quantity': qty_in, 'entry_cost_basis': cost_basis,
+                         'entry_vwap': cost_basis / qty_in, 'exit_vwap': exit_px,
+                         'gross': gross, 'fees': fees, 'funding': funding_cash, 'net': realized,
+                         'opened_at_ms': opened_at, 'closed_at_ms': closed_at}
                 reason = 'Venue fill'
                 effective_at = datetime.fromtimestamp(closed_at / 1000, tz=timezone.utc)
                 closed_row = db.close_trade(t.id, float(exit_px), float(realized), reason,
-                                            fees=float(fees), effective_at=effective_at)
+                                            fees=float(fees), effective_at=effective_at,
+                                            settlement_evidence=exact)
             except Exception as exc:
                 errors.append(f'{t.pair}: could not read the closing fill settlement ({type(exc).__name__}): {exc}')
                 if callable(getattr(type(db), 'set_execution_state', None)):
@@ -1754,7 +1785,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         pass
                     db.set_be_stop_order_id(t.id, None)
                     t.be_stop_order_id = None
-                db.clear_bracket_ids(t.id, clear_sl=True, clear_tp=False)
+                retire_bracket(t, 'SL', t.stop_order_id)
                 t.stop_order_id = None
             if t.tp_order_id:
                 try:
@@ -1762,7 +1793,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 except Exception:
                     tp_gone = False
                 if tp_gone:
-                    db.clear_bracket_ids(t.id, clear_sl=False, clear_tp=True)
+                    retire_bracket(t, 'TP', t.tp_order_id)
                     t.tp_order_id = None
             logger.info(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair}: entry order {oid} filled further - "
                         f"position {t.amount} -> {e_amt}; stop re-placed for the whole position")
@@ -1826,11 +1857,11 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                                 t.be_stop_order_id = None
                         if t.stop_order_id:
                             if exchange.cancel_entry_order(t.pair, t.stop_order_id):
-                                db.clear_bracket_ids(t.id, clear_sl=True, clear_tp=False)
+                                retire_bracket(t, 'SL', t.stop_order_id)
                                 t.stop_order_id = None
                         if t.tp_order_id:
                             if exchange.cancel_entry_order(t.pair, t.tp_order_id):
-                                db.clear_bracket_ids(t.id, clear_sl=False, clear_tp=True)
+                                retire_bracket(t, 'TP', t.tp_order_id)
                                 t.tp_order_id = None
 
             for b_type, b_id in [('SL', t.stop_order_id), ('TP', t.tp_order_id)]:
@@ -1846,7 +1877,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     # 'unknown' (read failed / unparseable) keeps the id:
                     # re-placing a stop that may still be live duplicates it.
                     if b_st in ('stale', 'closed', 'gone'):
-                        db.clear_bracket_ids(t.id, clear_sl=(b_type=='SL'), clear_tp=(b_type=='TP'))
+                        retire_bracket(t, b_type, b_id)
                         if b_type == 'SL': t.stop_order_id = None
                         if b_type == 'TP': t.tp_order_id = None
                     elif b_st == 'unknown':
@@ -2076,7 +2107,9 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                      'amount': t.amount, 'stop_loss': t.stop_loss,
                      'take_profit': t.take_profit,
                      'stop_order_id': t.stop_order_id,
-                     'tp_order_id': t.tp_order_id})
+                     'tp_order_id': t.tp_order_id,
+                     'stop_generation': getattr(t, 'stop_generation', 0),
+                     'target_generation': getattr(t, 'target_generation', 0)})
 
     # ---- 3/4. new orders ----
     # entry_hold is asked HERE, after everything above has been settled, and
@@ -2112,7 +2145,6 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 'safe_mode_trigger': safe_mode_trigger}
 
     import time
-    import hashlib
 
     still_pending = [t for t in
                      db.get_pending_trades(user_id=user_id, strategy=strategy_name)

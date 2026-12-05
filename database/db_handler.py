@@ -116,6 +116,10 @@ class DBHandler:
                 'settlement_status': varchar,
                 'emergency_order_id': varchar,
                 'venue_account': varchar,
+                'intent_time': 'DATETIME',
+                'settlement_evidence': 'TEXT',
+                'stop_generation': 'INTEGER NOT NULL DEFAULT 0',
+                'target_generation': 'INTEGER NOT NULL DEFAULT 0',
                 'cleanup_pending': f'{boolean} NOT NULL DEFAULT 0',
                 'be_stop_order_id': varchar,
             },
@@ -960,6 +964,27 @@ class DBHandler:
                 return equity
         raise RuntimeError('marked-equity peak update did not converge')
 
+    def observe_cashflow_adjusted_equity(self, user_id, account, equity, cashflow):
+        """Persist a marked peak denominated at the first verified net cash flow."""
+        if not all(math.isfinite(v) for v in (equity, cashflow)) or equity <= 0:
+            raise ValueError('invalid marked equity or cumulative net cash flow')
+        key = f'equity_netflow_v1:{int(user_id)}'
+        for _ in range(6):
+            old = self.get_meta(key)
+            past = json.loads(old) if old else {'account': account, 'basis': cashflow, 'peak': equity}
+            if past['account'] != account:
+                raise ValueError('marked-equity account changed')
+            current = equity - (cashflow - float(past['basis']))
+            peak = max(current, float(past['peak']))
+            if not math.isfinite(current) or not math.isfinite(peak) or peak <= 0:
+                raise ValueError('invalid adjusted equity')
+            if old and past['peak'] == peak:
+                return current, peak
+            value = json.dumps({'account': account, 'basis': past['basis'], 'peak': peak})
+            if self.compare_and_set_meta(key, old, value):
+                return current, peak
+        raise RuntimeError('cash-flow adjusted peak update did not converge')
+
     def set_meta_many(self, items: dict):
         """Upsert several bot_state keys in ONE transaction (the engine
         publishes its pair snapshot this way every cycle)."""
@@ -1030,7 +1055,7 @@ class DBHandler:
         finally: self.Session.remove()
 
     def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None, fees: float = None,
-                    *, effective_at=None) -> dict:
+                    *, effective_at=None, settlement_evidence=None) -> dict:
         session = self.get_session()
         try:
             trade = session.query(Trade).filter_by(id=trade_id).first()
@@ -1068,6 +1093,8 @@ class DBHandler:
             }
             if fees is not None:
                 values[Trade.fees] = fees
+            if settlement_evidence is not None:
+                values[Trade.settlement_evidence] = json.dumps(settlement_evidence, sort_keys=True, default=str)
             transitioned = session.query(Trade).filter(
                 Trade.id == trade_id, Trade.status == 'OPEN',
             ).update(values, synchronize_session=False)
@@ -1230,6 +1257,7 @@ class DBHandler:
                       signal_metadata=data.get('signal_metadata'),
                       original_stop_loss=data.get('stop_loss'),
                       venue_account=data.get('venue_account'),
+                      intent_time=datetime.now(timezone.utc),
                       )
             session.add(t)
             if not t.is_paper and t.user_id is not None:
@@ -1317,18 +1345,18 @@ class DBHandler:
             ).values(amount=amount, entry_price=average))
         return result.rowcount == 1
 
-    def clear_bracket_ids(self, trade_id: int, clear_sl: bool, clear_tp: bool):
-        session = self.get_session()
-        try:
-            t = session.query(Trade).filter_by(id=trade_id).first()
-            if t:
-                if clear_sl: t.stop_order_id = None
-                if clear_tp: t.tp_order_id = None
-                session.commit()
-        except Exception as e:
-            session.rollback(); logger.error(f"clear_bracket_ids failed: {e}")
-        finally:
-            self.Session.remove()
+    def clear_bracket_ids(self, trade_id: int, clear_sl: bool, clear_tp: bool,
+                          observed_id=None):
+        with self.engine.begin() as conn:
+            for clear, column, generation in (
+                (clear_sl, Trade.stop_order_id, Trade.stop_generation),
+                (clear_tp, Trade.tp_order_id, Trade.target_generation),
+            ):
+                if clear:
+                    predicate = column.is_not(None) if observed_id is None else column == str(observed_id)
+                    conn.execute(Trade.__table__.update().where(
+                        Trade.id == trade_id, Trade.status == 'OPEN', predicate,
+                    ).values({column: None, generation: generation + 1}))
 
     def get_pending_trades(self, user_id=None, strategy=None):
         session = self.get_session()
@@ -1370,7 +1398,8 @@ class DBHandler:
                     'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
                     'user_id': t.user_id, 'strategy': t.strategy,
                     'is_paper': t.is_paper, 'zone_key': t.zone_key,
-                    'stop_order_id': t.stop_order_id, 'tp_order_id': t.tp_order_id}
+                    'stop_order_id': t.stop_order_id, 'tp_order_id': t.tp_order_id,
+                    'stop_generation': t.stop_generation, 'target_generation': t.target_generation}
         except Exception as e:
             session.rollback(); logger.error(f"promote_pending failed: {e}")
             return None

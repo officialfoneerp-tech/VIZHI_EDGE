@@ -40,10 +40,14 @@ def executions(rows, order_ids, quote):
         timestamp = row.get('timestamp')
         if not event_id or side not in ('buy', 'sell') or not isinstance(timestamp, int):
             raise IncompleteSettlement('assigned fill lacks identity, side or execution time')
-        amount, price = _decimal(row.get('amount')), _decimal(row.get('price'))
+        raw = row.get('info') or {}
+        amount = _decimal(row.get('exact_base_quantity', raw.get('qty', row.get('amount'))))
+        price = _decimal(raw.get('price', row.get('price')))
         if amount <= 0 or price <= 0:
             raise IncompleteSettlement('assigned fill has non-positive amount or price')
         charges = row.get('fees') or ([row['fee']] if row.get('fee') else [])
+        if raw.get('commission') is not None and raw.get('commissionAsset'):
+            charges = [{'cost': raw['commission'], 'currency': raw['commissionAsset']}]
         if not charges:
             raise IncompleteSettlement('actual fill fee is unavailable')
         fee = Decimal(0)
