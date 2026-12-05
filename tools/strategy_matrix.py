@@ -20,7 +20,9 @@ Run:
     .venv/bin/python tools/strategy_matrix.py --pairs 20 --bars 3000 --cached
 """
 import argparse
+import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -127,6 +129,9 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
             if (p['side'] == 'LONG' and op <= p['stop']) or \
                     (p['side'] == 'SHORT' and op >= p['stop']):
                 ex, why = op, 'Stop Loss'
+            elif (p['side'] == 'LONG' and op >= p['tp']) or (
+                    p['side'] == 'SHORT' and op <= p['tp']):
+                ex, why = op, 'Take Profit'
             elif (p['side'] == 'LONG' and lo <= p['stop']) or \
                     (p['side'] == 'SHORT' and hi >= p['stop']):
                 ex, why = p['stop'], 'Stop Loss'
@@ -149,7 +154,6 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
                 cool = i + int((config.get(name) or {}).get('cooldown_bars_after_exit', 3))
                 pos = None
                 continue
-            p['best'] = hi if p['side'] == 'LONG' else lo
             if p['best'] is None:
                 p['best'] = hi if p['side'] == 'LONG' else lo
             elif p['side'] == 'LONG':
@@ -179,6 +183,13 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
             lw = ldf[(l_ts_ns + l_step_ns <= int(cut.value))]
             lw = lw.iloc[max(0, len(lw) - 300):].reset_index(drop=True)
             lhw = lhtf[lh_ts + lh_step <= int(cut.value)].tail(300).reset_index(drop=True)
+            if lw.empty or lhw.empty:
+                continue
+            if l_ts_ns[l_ts_ns + l_step_ns <= int(cut.value)].iloc[-1] + l_step_ns != int(cut.value):
+                continue
+            last_htf_close = lh_ts[lh_ts + lh_step <= int(cut.value)].iloc[-1] + lh_step
+            if int(cut.value) - last_htf_close >= lh_step:
+                continue
             model.prepare_market(1, {'BTC/USDT': {'df': lw, 'htf': lhw}})
         try:
             sig = model.check_entry(1, 'PAIR', window, htf_df=hh, is_paper=True)
@@ -186,13 +197,15 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
             sig = None
         if not sig:
             continue
-        if name == 'adaptive':
-            entry = float(sig['entry_price'])
-        else:
-            if not _legacy_fill_ok(model, sig, close):
-                continue
-            entry = close
-        if sig.get('stopped_on_entry_bar'):
+        if sig.get('stopped_on_entry_bar') or (
+                name != 'adaptive' and not _legacy_fill_ok(model, sig, close)):
+            continue
+        if i + 1 >= n:
+            continue
+        opening = df.iloc[i + 1]
+        entry_dt = bar['timestamp'] + pd.Timedelta(seconds=bar_seconds)
+        entry = float(opening['open'])
+        if opening['timestamp'] != entry_dt or not math.isfinite(entry) or entry <= 0:
             continue
         stop0 = float(sig['stop_loss'])
         risk0 = abs(entry - stop0)
@@ -200,12 +213,8 @@ def replay_pair(model, name, df, htf, leader, config, fee=0.0007, warm=250,
             continue
         pos = {'side': sig['side'], 'entry': entry, 'stop': stop0,
                'tp': float(sig['take_profit']), 'risk0': risk0,
-               'entry_i': i,
-               # The entry fills on THIS bar's close, which is only
-               # observable when the bar closes - label it then, or
-               # every downstream window (funding, attribution)
-               # silently starts an hour early.
-               'entry_dt': bar['timestamp'] + pd.Timedelta(seconds=bar_seconds),
+               'entry_i': i + 1,
+               'entry_dt': entry_dt,
                'best': None,
                'be_moved': False, 'be_pending': False, 'regime': reg[i]}
     return trades
@@ -237,6 +246,27 @@ def run(args):
             data[leader_pair] = (load_cached(leader_pair, '1h', args.bars, refresh=not args.cached), None)
         except Exception:
             pass
+
+    if args.holdout_end and args.holdout_start:
+        start, end = (pd.to_datetime(value, utc=True) for value in
+                      (args.holdout_start, args.holdout_end))
+        if end <= start:
+            raise ValueError('holdout bounds must be strictly ordered')
+        sources = {}
+        for pair, (raw, _) in data.items():
+            times = pd.to_datetime(raw['ts'], unit='ms', utc=True)
+            if times.min() > start or times.max() < end:
+                raise ValueError(f'{pair}: candles do not bound the requested holdout')
+            sources[pair] = hashlib.sha256(raw.to_csv(index=False).encode()).hexdigest()
+        if not sources:
+            raise ValueError('no sources available for the holdout')
+        out['dataset_manifest'] = {
+            'semantics': 'next-open-v4',
+            'holdout_start': start.isoformat(),
+            'holdout_end': end.isoformat(),
+            'crossing_policy': 'both_entry_and_exit_inside',
+            'source_sha256': sources,
+        }
 
     for name, model in models.items():
         all_tr = []
@@ -280,7 +310,7 @@ def run(args):
         m = metrics(all_tr)
         print(f"  POOLED: {m}" if m else '  POOLED: no trades')
         out['strategies'][name] = {'pooled': m, 'trades': all_tr}
-    out['validation_ok'] = not out['funding_errors']
+    out['validation_ok'] = not args.no_funding and not out['funding_errors']
     if args.json:
         json.dump(out, open(args.json, 'w'), default=str, indent=2)
         print('written:', args.json)
@@ -299,7 +329,12 @@ def main():
     ap.add_argument('--json', default=None)
     ap.add_argument('--no-funding', action='store_true',
                     help='omit funding settlements (default: include them)')
-    return 0 if run(ap.parse_args()) else 1
+    ap.add_argument('--holdout-start', help='inclusive UTC holdout start')
+    ap.add_argument('--holdout-end', help='exclusive UTC holdout end')
+    args = ap.parse_args()
+    if bool(args.holdout_start) != bool(args.holdout_end):
+        ap.error('both holdout boundaries are required')
+    return run(args)
 
 
 if __name__ == '__main__':
