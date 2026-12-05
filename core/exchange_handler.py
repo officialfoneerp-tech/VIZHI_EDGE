@@ -651,6 +651,41 @@ class ExchangeHandler:
             logger.error(f"[{symbol}] limit order UNKNOWN STATE (Exception): {e}")
             return {'error': 'unknown', 'message': str(e)}
 
+    def fetch_venue_account_id(self):
+        """Return the USD-M futures account code, independent of the API key."""
+        rows = self.exchange.fapiPrivateV3GetBalance()
+        aliases = {row.get('accountAlias') for row in rows if row.get('accountAlias')}
+        if len(aliases) != 1:
+            raise ValueError('futures account identity is ambiguous')
+        return aliases.pop()
+
+    def fetch_settlement_schedule(self, symbol, opened_at, closed_at):
+        """Read the public finalized funding rates that bound a trade."""
+        if closed_at - opened_at >= 7 * 24 * 3600 * 1000:
+            return None
+        margin = 24 * 3600 * 1000
+        since = opened_at - margin
+        history = self.exchange.fetch_funding_rate_history(
+            symbol, since=since, limit=500, params={'until': closed_at + margin},
+        )
+        if not history or len(history) >= 500:
+            return None
+        times = {row.get('timestamp') for row in history if isinstance(row.get('timestamp'), int)}
+        if not times or min(times) > opened_at:
+            return None
+        # A recent flat trade need not wait for the next published rate if the
+        # whole trade is inside one UTC hour. For longer exposures require a
+        # later published bound, which also gives account postings time to arrive.
+        if max(times) < closed_at and opened_at // 3600000 != closed_at // 3600000:
+            return None
+        return history
+
+    def get_marked_equity(self):
+        if self.public_only:
+            raise RuntimeError('marked equity unavailable without credentials')
+        info = (self.exchange.fetch_balance() or {}).get('info') or {}
+        return float(info['totalMarginBalance'])
+
     def get_margin_snapshot(self, require_positive=True):
         """Account-level margin figures for the live margin budget, from ONE
         balance read: wallet, available, position margin, open-order margin.
@@ -911,7 +946,24 @@ class ExchangeHandler:
     # ──────────────────────────────────────────────
     # Exchange-Side Stop Orders
     # ──────────────────────────────────────────────
-    def place_stop_loss_order(self, symbol, trade_side, amount, stop_price):
+    def find_protection_by_client_id(self, symbol, client_id):
+        """Return an observed Binance conditional order by its immutable client ID."""
+        if self.dry_run or self.public_only or self.exchange_id != 'binance':
+            return 'unsupported', None
+        try:
+            market = self.exchange.market(self.get_exchange_symbol(symbol))
+            row = self.exchange.fapiPrivateGetAlgoOrder(
+                {'symbol': market['id'], 'clientAlgoId': client_id},
+            )
+        except ccxt.OrderNotFound:
+            return 'absent', None
+        except Exception:
+            return 'unknown', None
+        if not isinstance(row, dict) or row.get('clientAlgoId') != client_id or not row.get('algoId'):
+            return 'unknown', None
+        return 'found', str(row['algoId'])
+
+    def place_stop_loss_order(self, symbol, trade_side, amount, stop_price, client_id=None):
         if self.dry_run: return None
         try:
             close_side = 'sell' if trade_side == 'LONG' else 'buy'
@@ -921,6 +973,8 @@ class ExchangeHandler:
                 params = {'reduceOnly': True}
                 if self.exchange_id == 'binance':
                     params['stopLossPrice'] = stop_price_r
+                    if client_id:
+                        params['clientAlgoId'] = client_id
                     # Trigger basis, explicit: last traded price. This is what
                     # Binance used by default anyway; stating it makes the
                     # behaviour deterministic and matches the candle-price
@@ -948,7 +1002,7 @@ class ExchangeHandler:
             logger.error(f"[{symbol}] Failed to place exchange-side stop: {e}")
             return None
 
-    def place_take_profit_order(self, symbol, trade_side, amount, tp_price):
+    def place_take_profit_order(self, symbol, trade_side, amount, tp_price, client_id=None):
         if self.dry_run: return None
         try:
             close_side = 'sell' if trade_side == 'LONG' else 'buy'
@@ -958,6 +1012,8 @@ class ExchangeHandler:
                 params = {'reduceOnly': True}
                 if self.exchange_id == 'binance':
                     params['stopPrice'] = tp_price_r  # Binance uses stopPrice for TAKE_PROFIT_MARKET
+                    if client_id:
+                        params['clientAlgoId'] = client_id
                     # Same explicit trigger basis as the stop leg (last price).
                     params['workingType'] = 'CONTRACT_PRICE'
                 else:
@@ -1077,5 +1133,6 @@ class ExchangeHandler:
                 'status': mapped_status,
                 'average': result.get('avgFillPrice'),
                 'price': result.get('triggerPrice'),
+                'execution_order_id': result.get('actualOrderId'),
                 'algo_status': algo_status,  # preserve original for caller inspection
             }

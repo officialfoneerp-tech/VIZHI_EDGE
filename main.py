@@ -234,7 +234,16 @@ def trading_loop(config, db, exchange, notifier):
         logger.info("Supply & Demand V2 engine enabled")
     from core.adaptive_strategy import AdaptiveStrategy, STRATEGY_NAME as ADAPTIVE
     from core.strategy_access import strategy_allowed
-    from core.strategy_lifecycle import load as load_lifecycle, live_entries_allowed
+    from core.strategy_lifecycle import (
+        SOURCE_FILES, code_fingerprint, config_fingerprint, live_entries_allowed,
+        load as load_lifecycle,
+    )
+    active_config_hash = config_fingerprint(config)
+    try:
+        active_code_hashes = {name: code_fingerprint(name) for name in SOURCE_FILES}
+    except OSError as exc:
+        logger.error("Cannot fingerprint active trading sources: %s", type(exc).__name__)
+        active_code_hashes = {}
     adaptive = AdaptiveStrategy(config)
     # Gold & Oil is a strategy of its own: its own engine, pairs and levels.
     # It never receives crypto pairs and Supply & Demand never receives gold
@@ -572,7 +581,7 @@ def trading_loop(config, db, exchange, notifier):
                     # Peak-to-trough drawdown hold: catches a slow bleed that
                     # never trips the same-day limit. Entries only; management
                     # below still runs. Config: risk.max_drawdown_percent.
-                    if rt.can_enter and rt.peak_drawdown_limit_reached(db):
+                    if rt.can_enter and rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', float('nan'))):
                         rt.can_enter = False
 
                     # ---- the user's own strategy ----
@@ -600,6 +609,9 @@ def trading_loop(config, db, exchange, notifier):
                                         if not getattr(t, 'is_paper', False)]
                         open_strats |= {getattr(t, 'strategy', None) for t in live_pending
                                         if getattr(t, 'strategy', None) in engines}
+                        if callable(getattr(type(db), 'get_pending_cleanup', None)):
+                            open_strats |= {t.strategy for t in db.get_pending_cleanup(uid)
+                                            if t.strategy in engines}
 
                     # 2. Add the active strategy to the list of strategies to run this cycle
                     strats_to_run = set(open_strats)
@@ -699,7 +711,11 @@ def trading_loop(config, db, exchange, notifier):
                             # keep managing what they already hold.
                             if run_can_enter and live_mode:
                                 registry, lc_err = load_lifecycle(db)
-                                if not live_entries_allowed(registry, s_name, verify_code=True):
+                                if not live_entries_allowed(
+                                        registry, s_name, verify_code=True,
+                                        active_fingerprints=(active_code_hashes.get(s_name),
+                                                             active_config_hash),
+                                ):
                                     state = (registry.get(s_name) or {}).get('state', 'PAPER_TEST')
                                     if (uid, s_name, 'lifecycle') not in unknown_logged:
                                         unknown_logged.add((uid, s_name, 'lifecycle'))
@@ -767,7 +783,7 @@ def trading_loop(config, db, exchange, notifier):
                                     # booked this cycle's closes: a loss booked
                                     # there is not visible to the check above.
                                     entry_hold=lambda: (rt.daily_loss_limit_reached(db)
-                                                       or rt.peak_drawdown_limit_reached(db)),
+                                                       or rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', float('nan')))),
                                     # Entry timeframe: the break-even trigger
                                     # excludes the entry bar, as paper does.
                                     timeframe_s=tf_s,
@@ -902,7 +918,7 @@ def trading_loop(config, db, exchange, notifier):
                         _risk['daily_loss_limit_reached'] = bool(rt.daily_loss_limit_reached(db))
                         _risk['losing_streak_reached'] = bool(rt.losing_streak_reached(db))
                         _risk['peak_drawdown_limit_reached'] = bool(
-                            rt.peak_drawdown_limit_reached(db))
+                            rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', float('nan'))))
                     else:
                         _s_inst = engines.get(strat_mode)
                         if _s_inst is not None:

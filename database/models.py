@@ -1,5 +1,5 @@
 from sqlalchemy import (BigInteger, Boolean, Column, DateTime, Float,
-                        Integer, String, Text)
+                        Integer, String, Text, UniqueConstraint)
 from sqlalchemy.orm import declarative_base
 from datetime import datetime, timezone
 
@@ -39,6 +39,13 @@ class Subscription(Base):
     currency = Column(String(8), default='INR')
     notes = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=_utcnow)
+
+
+class PaymentEntitlement(Base):
+    __tablename__ = 'payment_entitlements'
+    payment_id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    subscription_id = Column(Integer, nullable=False)
 
 
 class UserSettings(Base):
@@ -126,6 +133,38 @@ class Trade(Base):
     # calculated fee; live trades store the actual exchange-reported fee when
     # available, otherwise NULL. Never fabricated.
     fees = Column(Float, nullable=True)
+    initial_amount = Column(Float, nullable=True)
+    initial_entry_price = Column(Float, nullable=True)
+    cleanup_pending = Column(Boolean, nullable=False, default=False, server_default='0')
+    settlement_status = Column(String(32), nullable=True)
+    emergency_order_id = Column(String(64), nullable=True)
+    venue_account = Column(String(64), nullable=True)
+
+
+class VenueExecutionEvent(Base):
+    __tablename__ = 'venue_execution_events'
+    key = Column(String(64), primary_key=True)
+    trade_id = Column(Integer, nullable=False, index=True)
+    kind = Column(String(16), nullable=False)
+    payload = Column(Text, nullable=False)
+
+
+class PositionReservation(Base):
+    __tablename__ = 'position_reservations'
+    __table_args__ = (UniqueConstraint('venue_account', 'pair', name='uq_reservation_venue_pair'),)
+    # The platform manages one connection per user. Retain the reservation
+    # across key rotations and mode changes until the old exposure is resolved.
+    user_id = Column(Integer, primary_key=True)
+    pair = Column(String(32), primary_key=True)
+    trade_id = Column(Integer, nullable=False, unique=True)
+    venue_account = Column(String(64), nullable=True)
+
+
+class ProtectionIntent(Base):
+    __tablename__ = 'protection_intents'
+    client_id = Column(String(32), primary_key=True)
+    trade_id = Column(Integer, nullable=False, index=True)
+
 
 class BotState(Base):
     __tablename__ = 'bot_state'

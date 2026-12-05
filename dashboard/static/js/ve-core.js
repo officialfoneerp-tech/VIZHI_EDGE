@@ -411,14 +411,18 @@
   function derive(d) {
     var safe = String(d.health_status || '').toUpperCase() === 'SAFE';
     var mode = d.paper_mode ? 'PAPER' : (d.dry_run ? 'DRY_RUN' : 'LIVE');
-    var run = d.platform_status === 'paused' ? 'PLATFORM_PAUSED' : (d.status === 'running' ? 'RUNNING' : 'STOPPED');
-    var last = VE.parseUTC(d.last_cycle);
-    var ageS = last ? Math.max(0, Math.round((Date.now() - last.getTime()) / 1000)) : null;
-    var hb = ageS === null ? 'NONE' : ageS > STALE_S ? 'STALE' : ageS > SLOW_S ? 'SLOW' : 'OK';
-    var headline = safe ? 'SAFE' : run === 'PLATFORM_PAUSED' ? 'PLATFORM_PAUSED' : hb === 'STALE' ? 'STALE'
-      : run === 'STOPPED' ? 'STOPPED' : mode === 'DRY_RUN' ? 'DRY_RUN' : 'RUNNING';
+    var runtime = d.runtime || {};
+    var state = runtime.state || 'HEARTBEAT_MISSING';
+    var available = ['RUNNING', 'PAPER_RUNNING', 'WAITING_SIGNAL', 'WAITING_MARKET_FILTER'];
+    var run = d.platform_status === 'paused' ? 'PLATFORM_PAUSED'
+      : available.indexOf(state) >= 0 ? 'RUNNING' : state;
+    var last = VE.parseUTC(runtime.heartbeat);
+    var ageS = last ? Math.round((Date.now() - last.getTime()) / 1000) : null;
+    var hb = state === 'STALE' ? 'STALE' : state.indexOf('HEARTBEAT_') === 0 ? 'NONE'
+      : ageS === null ? 'NONE' : ageS > SLOW_S ? 'SLOW' : 'OK';
+    var headline = safe ? 'SAFE' : run === 'RUNNING' && mode === 'DRY_RUN' ? 'DRY_RUN' : run;
     return { safe: safe, mode: mode, run: run, lastCycle: last, ageS: ageS, hb: hb, headline: headline,
-             reason: d.safe_mode_reason || null };
+             runLabel: runtime.label, reason: d.safe_mode_reason || null };
   }
 
   function modePill(x) {
@@ -433,7 +437,10 @@
   function runPill(x) {
     if (x.run === 'PLATFORM_PAUSED') return VE.ui.pill('Platform paused', 'warn', { title: 'Trading is paused platform-wide by the administrator' });
     if (x.run === 'RUNNING') return VE.ui.pill('Running', 'fg', { dot: 'bg-profit', pulse: true, title: 'Your bot is enabled' });
-    return VE.ui.pill('Stopped', 'neutral', { dot: 'bg-fg-faint', title: 'Your bot is stopped' });
+    if (x.run === 'STOPPED') return VE.ui.pill('Stopped', 'neutral', { dot: 'bg-fg-faint' });
+    if (x.run === 'STALE') return VE.ui.pill('Stale', 'warn', { title: x.runLabel });
+    if (x.run.indexOf('HEARTBEAT_') === 0) return VE.ui.pill('Unverified', 'warn', { title: x.runLabel });
+    return VE.ui.pill('Blocked', 'warn', { title: x.runLabel });
   }
   function hbText(x) {
     if (x.ageS === null) return 'No scan yet';
@@ -441,7 +448,7 @@
   }
   function hbInner(x) {
     var variant = x.hb === 'STALE' ? 'loss' : x.hb === 'SLOW' ? 'warn' : 'neutral';
-    var title = x.lastCycle ? 'Last engine scan cycle: ' + x.lastCycle.toLocaleString() : 'The engine has not reported a scan cycle yet';
+    var title = x.lastCycle ? 'Last engine heartbeat: ' + x.lastCycle.toLocaleString() : 'Engine heartbeat unavailable';
     return VE.ui.pill(hbText(x), variant, { title: title });
   }
   function hbPill(x) { return '<span data-status-hb>' + hbInner(x) + '</span>'; }

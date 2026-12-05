@@ -642,7 +642,7 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
     if action == 'reject':
         db.log_action(actor_id, 'payment_rejected', detail, ip)
         return {'ok': True, 'error': None, 'user_id': uid}
-    if not grant_paid(db, uid, f'Payment #{payment_id} confirmed'):
+    if not grant_paid(db, uid, f'Payment #{payment_id} confirmed', payment_id=payment_id):
         # Provisioning failed AFTER the confirmation committed. Leave the row
         # pending again so a legitimate retry - once the grant service
         # recovers - can complete it; refusing the retry left a customer who
@@ -666,9 +666,10 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
     return {'ok': True, 'error': None, 'user_id': uid}
 
 
-def grant_paid(db, uid, note, days=PLAN_DAYS, amount=PRICE_USD):
+def grant_paid(db, uid, note, days=PLAN_DAYS, amount=PRICE_USD, payment_id=None):
     """Start or extend the paid plan and record it as CONFIRMED paid access."""
-    if not db.grant_subscription(uid, PAID_PLAN, days, float(amount), notes=note):
+    payment = {'payment_id': payment_id} if payment_id is not None else {}
+    if not db.grant_subscription(uid, PAID_PLAN, days, float(amount), notes=note, **payment):
         return False
     sub = db.active_subscription(uid)
     return bool(sub) and mark_paid(db, uid, sub['expires_at'])

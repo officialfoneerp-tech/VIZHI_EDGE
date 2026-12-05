@@ -422,6 +422,30 @@ class GateioHandler(ExchangeHandler):
             logger.error(f"Error fetching wallet balance: {self._safe(e)}")
             return 0.0
 
+    def fetch_venue_account_id(self):
+        uid = self._futures_account().get('user')
+        if uid in (None, '', 0):
+            raise ValueError('Gate futures account UID unavailable')
+        return str(uid)
+
+    def fetch_funding_history(self, symbol, since, limit):
+        rows = self._client.fetch_funding_history(symbol, since=since, limit=limit)
+        if rows is None:
+            return None
+        result = []
+        for row in rows:
+            raw = row.get('info') or {}
+            # A Gate one-way futures contract has one funding event per
+            # contract and settlement second. CCXT exposes no transaction ID.
+            if row.get('symbol') and row.get('timestamp') is not None and raw.get('type') == 'fund':
+                row = {**row, 'id': row.get('id') or f"{raw.get('text')}:{row['timestamp']}"}
+            result.append(row)
+        return result
+
+    def get_marked_equity(self):
+        account = self._futures_account()
+        return self._field(account, 'total') + self._field(account, 'unrealised_pnl')
+
     def get_margin_snapshot(self, require_positive=True):
         """The same structure the Binance handler returns:
         {wallet, available, position_margin, order_margin}. Raises (the caller
@@ -743,13 +767,38 @@ class GateioHandler(ExchangeHandler):
             return False
 
     # ── protection (stop-loss / take-profit) ────────────────────────
-    def place_stop_loss_order(self, symbol, trade_side, amount, stop_price):
-        return self._place_protection('SL', symbol, trade_side, amount, stop_price)
+    def find_protection_by_client_id(self, symbol, client_id):
+        if self.dry_run or self.public_only:
+            return 'unknown', None
+        try:
+            market = self._market(symbol)
+            ids = set()
+            for status in ('open', 'finished'):
+                orders = self._client.privateFuturesGetSettlePriceOrders({
+                    'settle': SETTLE, 'contract': market['id'], 'status': status, 'limit': 100,
+                })
+                if not isinstance(orders, list) or len(orders) >= 100:
+                    return 'unknown', None
+                for order in orders:
+                    initial = order.get('initial') or {}
+                    if initial.get('text') == f't-{client_id}':
+                        oid = order.get('id_string') or order.get('id')
+                        if not oid or initial.get('contract') != market['id']:
+                            return 'unknown', None
+                        ids.add(f'{TRIGGER_PREFIX}{oid}')
+            if len(ids) == 1:
+                return 'found', ids.pop()
+            return ('unknown' if ids else 'absent'), None
+        except Exception:
+            return 'unknown', None
 
-    def place_take_profit_order(self, symbol, trade_side, amount, tp_price):
-        return self._place_protection('TP', symbol, trade_side, amount, tp_price)
+    def place_stop_loss_order(self, symbol, trade_side, amount, stop_price, client_id=None):
+        return self._place_protection('SL', symbol, trade_side, amount, stop_price, client_id)
 
-    def _place_protection(self, kind, symbol, trade_side, amount, trigger_price):
+    def place_take_profit_order(self, symbol, trade_side, amount, tp_price, client_id=None):
+        return self._place_protection('TP', symbol, trade_side, amount, tp_price, client_id)
+
+    def _place_protection(self, kind, symbol, trade_side, amount, trigger_price, client_id=None):
         """A reduce-only market order on the CLOSING side, triggered at
         `trigger_price`. Returns 'trg-<id>' or None.
 
@@ -786,7 +835,8 @@ class GateioHandler(ExchangeHandler):
                 'settle': SETTLE,
                 'initial': {'contract': m['id'],
                             'size': -contracts if close_side == 'sell' else contracts,
-                            'price': '0', 'tif': 'ioc', 'reduce_only': True},
+                            'price': '0', 'tif': 'ioc', 'reduce_only': True,
+                            **({'text': f't-{client_id}'} if client_id else {})},
                 'trigger': {'strategy_type': 0, 'price_type': 0,
                             'price': self._client.price_to_precision(m['symbol'], price),
                             'rule': 2 if falling else 1},
@@ -885,6 +935,7 @@ class GateioHandler(ExchangeHandler):
                            f"on {order_id} - state unknown")
         initial = info.get('initial') or {}
         return {'status': mapped, 'average': None,
+                'execution_order_id': str(info['trade_id']) if info.get('trade_id') else None,
                 'price': (info.get('trigger') or {}).get('price'),
                 'reduce_only': initial.get('is_reduce_only', initial.get('reduce_only')),
                 'algo_status': f'{status}/{finish}' if finish else status}

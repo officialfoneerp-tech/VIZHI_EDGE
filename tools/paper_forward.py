@@ -68,32 +68,36 @@ def fetch_settlements(ex, pair, since_ms, now_ms):
     """
     try:
         symbol = ex.get_exchange_symbol(pair)
-        rows = ex.exchange.fetch_funding_rate_history(
-            symbol, since=since_ms, limit=200)
-    except Exception as e:
-        return [], f'{type(e).__name__}: {str(e)[:120]}'
-    events = []
-    for r in rows or []:
-        try:
-            ms = int(r.get('timestamp'))
-            rate = float(r.get('fundingRate'))
-        except (TypeError, ValueError):
-            continue
-        if ms > since_ms and ms <= now_ms:
-            events.append((ms, rate))
-    events.sort()
-    return events, None
+        events = {}
+        cursor = since_ms
+        page_size = 200
+        for _ in range(32):
+            rows = ex.exchange.fetch_funding_rate_history(symbol, since=cursor, limit=page_size)
+            if rows is None:
+                raise ValueError('funding source unavailable')
+            newest = cursor
+            for row in rows:
+                stamp = int(row['timestamp'])
+                rate = float(row['fundingRate'])
+                if not math.isfinite(rate):
+                    raise ValueError('non-finite funding rate')
+                newest = max(newest, stamp)
+                if since_ms < stamp <= now_ms:
+                    if stamp in events and events[stamp] != rate:
+                        raise ValueError(f'conflicting funding rates at {stamp}')
+                    events[stamp] = rate
+            if len(rows) < page_size or newest >= now_ms:
+                return sorted(events.items()), None
+            if newest <= cursor:
+                raise ValueError('funding pagination failed to advance')
+            cursor = newest + 1
+        raise ValueError('funding history exceeds backfill page budget')
+    except Exception as exc:
+        return [], f'{type(exc).__name__}: {str(exc)[:120]}'
 
 
 def mark_at(market, pair, settlement_ms):
-    """Close of the last 1h candle that had closed by the settlement.
-
-    Funding is charged on the mark price, so the notional should be the mark
-    at the settlement, not the entry. Returns None when no candle covers it
-    and the caller falls back to the position's entry price, recording which
-    was used. `market` is keyed by the BOT symbol (BTC/USDT), so both the
-    settlement form and the bot form are tried.
-    """
+    """Return a recent observable 1h close at the settlement time."""
     m = {}
     for key in (pair, pair.split(':')[0]):
         m = (market or {}).get(key) or {}
@@ -103,8 +107,10 @@ def mark_at(market, pair, settlement_ms):
     if df is None or not len(df) or 'timestamp' not in df.columns:
         return None
     try:
-        ts = df['timestamp']
-        closed = df[ts <= pd.Timestamp(settlement_ms, unit='ms', tz='UTC')]
+        settlement = pd.Timestamp(settlement_ms, unit='ms', tz='UTC')
+        closed_at = pd.to_datetime(df['timestamp'], utc=True) + pd.Timedelta(hours=1)
+        mask = (closed_at <= settlement) & (closed_at > settlement - pd.Timedelta(hours=1))
+        closed = df.loc[mask].sort_values('timestamp')
         if not len(closed):
             return None
         value = float(closed['close'].iloc[-1])
@@ -113,11 +119,23 @@ def mark_at(market, pair, settlement_ms):
         return None
 
 
-def apply_paper_funding(db, ex, market, scopes, user_id=1):
+def venue_mark_at(exchange, pair, settlement_ms):
+    """Read the last completed historical mark-price candle as of settlement."""
+    hour = 60 * 60 * 1000
+    expected = (settlement_ms // hour - 1) * hour
+    symbol = exchange.get_exchange_symbol(pair)
+    recent = exchange.exchange.fetch_mark_ohlcv(symbol, '1h', since=expected, limit=2)
+    for candle in recent or ():
+        if int(candle[0]) == expected and math.isfinite(float(candle[4])) and float(candle[4]) > 0:
+            return float(candle[4])
+    return None
+
+
+def apply_paper_funding(db, ex, market, scopes, user_id=1, backfill_from=None):
     """Charge funding to every paper position that was open at a settlement.
 
     For each pair: fetch the settlements the exchange actually published since
-    the last one this book recorded, then charge every paper trade in scope
+    each trade's entry, then charge every paper trade in scope
     whose entry precedes the settlement and which was still open at it (a
     position that closed before the settlement is not eligible; one that
     closed after it is, even if the close already happened - the exchange
@@ -132,14 +150,17 @@ def apply_paper_funding(db, ex, market, scopes, user_id=1):
     open_trades = [t for t in db.get_open_trades(user_id=user_id, include_paper=True)
                    if getattr(t, 'is_paper', False)]
     # Closed trades can still owe funding if the exchange published the
-    # settlement late; look back one settlement interval for them.
+    # settlement late. Allow operators to explicitly revisit older books.
     closed_recent = []
+    closed_read_error = None
     try:
-        cutoff = datetime.now(timezone.utc) - timedelta(seconds=FUNDING_SUSPECT_AFTER_S)
+        cutoff = backfill_from or datetime.now(timezone.utc) - timedelta(days=7)
+        if cutoff.tzinfo:
+            cutoff = cutoff.astimezone(timezone.utc)
         session = db.get_session()
         try:
             rows = session.query(Trade).filter(
-                Trade.status == 'CLOSED', Trade.is_paper == True,  # noqa: E712
+                Trade.user_id == user_id, Trade.status == 'CLOSED', Trade.is_paper == True,  # noqa: E712
                 Trade.exit_time >= cutoff.replace(tzinfo=None)).all()
             session.expunge_all()
         finally:
@@ -147,15 +168,19 @@ def apply_paper_funding(db, ex, market, scopes, user_id=1):
         closed_recent = [t for t in rows
                          if getattr(t, 'exit_time', None) is not None]
     except Exception as e:
-        log(f'funding: closed-trade lookback failed {type(e).__name__}: {str(e)[:80]}')
+        closed_read_error = f'closed-trade funding lookup failed: {type(e).__name__}'
+        log(closed_read_error)
         closed_recent = []
     candidates = {}
     for t in open_trades + closed_recent:
         candidates.setdefault(getattr(t, 'strategy', None), []).append(t)
 
+    marks = {}
     for scope in scopes:
         trades = candidates.get(scope, [])
         charged, skipped, errors, stale = 0, 0, [], False
+        if closed_read_error:
+            errors.append(closed_read_error)
         total, events_seen = 0.0, 0
         pairs_seen = set()
         for t in trades:
@@ -167,11 +192,10 @@ def apply_paper_funding(db, ex, market, scopes, user_id=1):
                 # settlement by the zone offset.
                 if dt is None:
                     return None
-                return int((dt.replace(tzinfo=timezone.utc).timestamp()) * 1000)
+                return int((dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp() * 1000)
 
-            last = db.paper_funding_last_ms(pair, scope)
             entry_ms = _ms(t.entry_time)
-            since = last if last is not None else (entry_ms - 1 if entry_ms else None)
+            since = entry_ms - 1 if entry_ms is not None else None
             if since is None:
                 continue
             events, err = fetch_settlements(ex, pair, since, now_ms)
@@ -183,14 +207,21 @@ def apply_paper_funding(db, ex, market, scopes, user_id=1):
             for ms, rate in events:
                 if entry_ms is None or not (entry_ms < ms):
                     continue
-                if exit_ms is not None and ms > exit_ms:
+                if exit_ms is not None and ms >= exit_ms:
                     skipped += 1
                     continue
-                mark = mark_at(market, pair, ms)
-                source = 'candle_close'
+                if db.has_paper_funding(user_id, t.id, ms):
+                    continue
+                key = (pair, ms)
+                if key not in marks:
+                    try:
+                        marks[key] = venue_mark_at(ex, pair, ms)
+                    except Exception:
+                        marks[key] = None
+                mark = marks[key]
                 if mark is None:
-                    mark = float(t.entry_price)
-                    source = 'entry_price'
+                    errors.append(f'{pair}: missing causal venue mark at {ms}')
+                    continue
                 notional = float(t.amount) * mark
                 signed = (-rate * notional if (t.side or '').upper() == 'LONG'
                           else rate * notional)
@@ -198,8 +229,10 @@ def apply_paper_funding(db, ex, market, scopes, user_id=1):
                     'user_id': user_id, 'trade_id': t.id, 'strategy': scope,
                     'pair': pair, 'side': t.side, 'settlement_ms': ms,
                     'rate': rate, 'notional': notional, 'amount': signed,
-                    'mark_source': source,
+                    'mark_source': 'venue_mark_close',
                     'settlement_id': f'{t.id}:{ms}'})
+                if row is None:
+                    errors.append(f'{pair}: funding event {ms} could not be recorded')
                 if applied:
                     charged += 1
                     total += signed
@@ -210,6 +243,8 @@ def apply_paper_funding(db, ex, market, scopes, user_id=1):
                 if open_secs > FUNDING_SUSPECT_AFTER_S and not events:
                     stale = True
         funding_total = db.paper_funding_total(user_id, scope)
+        if funding_total is None:
+            errors.append('funding balance unavailable')
         summary[scope] = {'charged': charged, 'skipped_closed': skipped,
                           'events': events_seen,
                           'errors': errors[:3],

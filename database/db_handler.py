@@ -3,7 +3,8 @@ from sqlalchemy.orm import sessionmaker, scoped_session
 from database.models import (Base, Trade, BotState, DailyStats, User,
                              Subscription, UserSettings, AuditLog,
                              Coupon, CouponRedemption, ShadowSignal,
-                             SignalEvent, PaperFunding)
+                             SignalEvent, PaperFunding, PositionReservation, VenueExecutionEvent,
+                             PaymentEntitlement, ProtectionIntent)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import json
@@ -110,6 +111,12 @@ class DBHandler:
                 'signal_metadata': 'TEXT',
                 'original_stop_loss': 'FLOAT',
                 'fees': 'FLOAT',
+                'initial_amount': 'FLOAT',
+                'initial_entry_price': 'FLOAT',
+                'settlement_status': varchar,
+                'emergency_order_id': varchar,
+                'venue_account': varchar,
+                'cleanup_pending': f'{boolean} NOT NULL DEFAULT 0',
                 'be_stop_order_id': varchar,
             },
             'user_settings': {
@@ -348,10 +355,24 @@ class DBHandler:
             self.Session.remove()
 
     def grant_subscription(self, user_id: int, plan: str, days: int,
-                           amount: float = 0.0, notes: str = None) -> bool:
+                           amount: float = 0.0, notes: str = None, payment_id=None) -> bool:
         """Extends from the current expiry if still active, else from now."""
         session = self.get_session()
         try:
+            if payment_id is not None:
+                payment = session.query(Subscription).filter_by(id=payment_id).with_for_update().first()
+                if (payment is None or payment.user_id != user_id or payment.status != 'confirmed'
+                        or not (payment.notes or '').startswith('payment ')):
+                    return False
+                receipt = session.get(PaymentEntitlement, payment_id)
+                if receipt is not None:
+                    return receipt.user_id == user_id
+                legacy = session.query(Subscription).filter_by(user_id=user_id, notes=notes).first()
+                if legacy is not None:
+                    session.add(PaymentEntitlement(payment_id=payment_id, user_id=user_id,
+                                                   subscription_id=legacy.id))
+                    session.commit()
+                    return True
             now = datetime.now(timezone.utc)
             current = session.query(Subscription).filter_by(user_id=user_id, status='active') \
                              .order_by(Subscription.expires_at.desc()).first()
@@ -362,9 +383,14 @@ class DBHandler:
                 if exp > now:
                     base = exp
                     current.status = 'cancelled'      # superseded by the extension
-            session.add(Subscription(user_id=user_id, plan=plan, status='active',
-                                     started_at=now, expires_at=base + timedelta(days=days),
-                                     amount=amount, notes=notes))
+            grant = Subscription(user_id=user_id, plan=plan, status='active',
+                                 started_at=now, expires_at=base + timedelta(days=days),
+                                 amount=amount, notes=notes)
+            session.add(grant)
+            if payment_id is not None:
+                session.flush()
+                session.add(PaymentEntitlement(payment_id=payment_id, user_id=user_id,
+                                               subscription_id=grant.id))
             session.commit(); return True
         except Exception as e:
             session.rollback(); logger.error(f"grant_subscription failed: {e}"); return False
@@ -893,6 +919,8 @@ class DBHandler:
         both load the same revision and silently overwrite each other's
         transition. `old_value=None` means the key must not exist yet.
         """
+        from sqlalchemy.exc import IntegrityError
+
         session = self.get_session()
         try:
             if old_value is None:
@@ -906,12 +934,31 @@ class DBHandler:
             ).update({BotState.value: new_value}, synchronize_session=False)
             session.commit()
             return result == 1
+        except IntegrityError:
+            session.rollback()
+            if old_value is None and session.get(BotState, key) is not None:
+                return False
+            raise
         except Exception as e:
             session.rollback()
             logger.error(f"compare_and_set_meta {key} failed: {e}")
-            return False
+            raise
         finally:
             self.Session.remove()
+
+    def observe_marked_equity(self, user_id, equity):
+        """Persist the largest observed marked equity across process restarts."""
+        key = f'marked_equity_peak_v1:{int(user_id)}'
+        for _ in range(6):
+            previous = self.get_meta(key)
+            peak = float(previous) if previous is not None else equity
+            if not math.isfinite(peak) or peak <= 0:
+                raise ValueError('invalid stored marked-equity peak')
+            if previous is not None and peak >= equity:
+                return peak
+            if self.compare_and_set_meta(key, previous, str(equity)):
+                return equity
+        raise RuntimeError('marked-equity peak update did not converge')
 
     def set_meta_many(self, items: dict):
         """Upsert several bot_state keys in ONE transaction (the engine
@@ -962,6 +1009,8 @@ class DBHandler:
                 entry_reason=_reason,
                 market_regime=trade_data.get('market_regime'),
                 signal_metadata=trade_data.get('signal_metadata'),
+                initial_amount=trade_data['amount'],
+                initial_entry_price=trade_data['entry_price'],
                 original_stop_loss=trade_data.get('stop_loss'),  # snapshot before trailing
             )
             session.add(trade)
@@ -980,7 +1029,8 @@ class DBHandler:
         except Exception as e: session.rollback(); logger.error(f"Error logging trade: {e}"); return None
         finally: self.Session.remove()
 
-    def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None, fees: float = None) -> dict:
+    def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None, fees: float = None,
+                    *, effective_at=None) -> dict:
         session = self.get_session()
         try:
             trade = session.query(Trade).filter_by(id=trade_id).first()
@@ -1008,34 +1058,34 @@ class DBHandler:
             # second time and double-count it in DailyStats. Lock the row,
             # refuse a second settlement, and return the existing close so the
             # caller reports the trade it already booked.
-            if trade.status == 'CLOSED':
-                logger.warning(
-                    f"close_trade: trade {trade_id} is already CLOSED "
-                    f"(exit {trade.exit_price}, pnl {trade.pnl}) - second "
-                    "settlement refused")
+            close_time = effective_at or datetime.now(timezone.utc)
+            values = {
+                Trade.exit_price: exit_price, Trade.pnl: pnl, Trade.status: 'CLOSED',
+                Trade.exit_reason: _fit_exit_reason(reason), Trade.exit_time: close_time,
+                Trade.settlement_status: 'SETTLED' if effective_at is not None else trade.settlement_status,
+                Trade.cleanup_pending: bool(not trade.is_paper and any((
+                    trade.stop_order_id, trade.tp_order_id, trade.be_stop_order_id))),
+            }
+            if fees is not None:
+                values[Trade.fees] = fees
+            transitioned = session.query(Trade).filter(
+                Trade.id == trade_id, Trade.status == 'OPEN',
+            ).update(values, synchronize_session=False)
+            if transitioned != 1:
+                session.rollback()
+                trade = session.get(Trade, trade_id)
+                if not trade or trade.status != 'CLOSED':
+                    return None
                 return {
                     'id': trade.id, 'user_id': trade.user_id,
                     'pair': trade.pair, 'side': trade.side,
                     'amount': trade.amount, 'entry_price': trade.entry_price,
-                    'exit_price': trade.exit_price,
-                    'stop_loss': trade.stop_loss,
-                    'take_profit': trade.take_profit, 'pnl': trade.pnl,
-                    'status': trade.status, 'exit_reason': trade.exit_reason,
-                    'strategy': trade.strategy,
-                    'is_paper': bool(trade.is_paper),
-                    'entry_time': (trade.entry_time.isoformat()
-                                   if trade.entry_time else None),
-                    'exit_time': (trade.exit_time.isoformat()
-                                  if trade.exit_time else None),
+                    'exit_price': trade.exit_price, 'status': trade.status,
+                    'pnl': trade.pnl, 'exit_reason': trade.exit_reason,
                     'already_closed': True,
                 }
-            trade.exit_price = exit_price
-            trade.pnl = pnl
-            trade.status = 'CLOSED'
-            trade.exit_reason = _fit_exit_reason(reason)
-            trade.exit_time = datetime.now(timezone.utc)
-            if fees is not None:
-                trade.fees = fees
+            if not values[Trade.cleanup_pending]:
+                session.query(PositionReservation).filter_by(trade_id=trade_id).delete()
 
             # DailyStats is the platform's real-money ledger. A paper close
             # must never touch it: paper runs are sized off a notional stake,
@@ -1050,7 +1100,7 @@ class DBHandler:
                 # that read the same aggregate overwrite each other's
                 # contribution - the platform books understate exactly the
                 # losses that arrive together.
-                today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+                today = close_time.strftime('%Y-%m-%d')
                 wins = 1 if pnl > 0 else 0
                 losses = 1 if pnl < 0 else 0
                 if self.engine.url.drivername.startswith('sqlite'):
@@ -1105,7 +1155,9 @@ class DBHandler:
                 SELECT id, pair, side, amount, entry_price, exit_price,
                        stop_loss, take_profit, pnl, exit_reason,
                        entry_time, exit_time,
-                       COALESCE(original_stop_loss, stop_loss) AS initial_stop
+                       COALESCE(original_stop_loss, stop_loss) AS initial_stop,
+                       COALESCE(initial_entry_price, entry_price),
+                       COALESCE(initial_amount, amount)
                 FROM trades
                 WHERE user_id = :uid AND status = 'CLOSED'
                   AND COALESCE(strategy, 'mean_reversion') = :st
@@ -1123,7 +1175,7 @@ class DBHandler:
                 # smaller (or vanish) than they were.
                 sl = float(r[12]) if r[12] is not None else (
                     float(r[6]) if r[6] else None)
-                risk = abs(entry - sl) * float(r[3]) if sl else None
+                risk = abs(float(r[13]) - sl) * float(r[14]) if sl else None
                 pnl = float(r[8]) if r[8] is not None else None
                 out.append({
                     'id': r[0], 'pair': r[1], 'side': r[2],
@@ -1177,8 +1229,26 @@ class DBHandler:
                       market_regime=data.get('market_regime'),
                       signal_metadata=data.get('signal_metadata'),
                       original_stop_loss=data.get('stop_loss'),
+                      venue_account=data.get('venue_account'),
                       )
             session.add(t)
+            if not t.is_paper and t.user_id is not None:
+                owner_pair = t.pair.split(':', 1)[0].upper()
+                session.flush()
+                # Existing positions predate the reservation table. Block
+                # acquisition for them while the unique key arbitrates races
+                # between new transactions on both supported dialects.
+                legacy = session.query(Trade.id).filter(
+                    Trade.user_id == t.user_id, Trade.id != t.id,
+                    func.upper(Trade.pair).in_((owner_pair, f'{owner_pair}:USDT')),
+                    (Trade.status.in_(('OPEN', 'PENDING')) | Trade.cleanup_pending),
+                    (Trade.is_paper.is_(False) | Trade.is_paper.is_(None)),
+                ).first()
+                if legacy:
+                    session.rollback()
+                    return None
+                session.add(PositionReservation(user_id=t.user_id, pair=owner_pair,
+                                                trade_id=t.id, venue_account=t.venue_account))
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
                     'amount': t.amount, 'entry_price': t.entry_price,
@@ -1209,18 +1279,18 @@ class DBHandler:
             self.Session.remove()
 
     def set_entry_order_id(self, trade_id: int, order_id):
-        session = self.get_session()
-        try:
-            t = session.query(Trade).filter_by(id=trade_id).first()
-            if t:
-                t.entry_order_id = str(order_id) if order_id is not None else None
-                session.commit()
-            return True
-        except Exception as e:
-            session.rollback(); logger.error(f"set_entry_order_id failed: {e}")
+        if order_id is None:
             return False
-        finally:
-            self.Session.remove()
+        try:
+            with self.engine.begin() as conn:
+                result = conn.execute(Trade.__table__.update().where(
+                    Trade.id == trade_id, Trade.status.in_(('PENDING', 'OPEN')),
+                    (Trade.entry_order_id.is_(None) | (Trade.entry_order_id == str(order_id))),
+                ).values(entry_order_id=str(order_id)))
+            return bool(result.rowcount)
+        except Exception as exc:
+            logger.error('entry order ID could not be persisted (%s)', type(exc).__name__)
+            return False
 
     def update_open_amount(self, trade_id: int, new_amount: float):
         session = self.get_session()
@@ -1233,6 +1303,19 @@ class DBHandler:
             session.rollback(); logger.error(f"update_open_amount failed: {e}")
         finally:
             self.Session.remove()
+
+    def update_entry_fill(self, trade_id, amount, average):
+        try:
+            amount, average = float(amount), float(average)
+        except (TypeError, ValueError):
+            return False
+        if not all(math.isfinite(x) and x > 0 for x in (amount, average)):
+            return False
+        with self.engine.begin() as conn:
+            result = conn.execute(Trade.__table__.update().where(
+                Trade.id == trade_id, Trade.status == 'OPEN', Trade.amount < amount,
+            ).values(amount=amount, entry_price=average))
+        return result.rowcount == 1
 
     def clear_bracket_ids(self, trade_id: int, clear_sl: bool, clear_tp: bool):
         session = self.get_session()
@@ -1270,23 +1353,24 @@ class DBHandler:
         """
         session = self.get_session()
         try:
-            t = session.query(Trade).filter_by(id=trade_id).first()
-            if not t:
+            price, size = float(entry_price), float(amount)
+            if not all(math.isfinite(v) and v > 0 for v in (price, size)):
                 return None
-            t.entry_price = float(entry_price)
-            t.amount = float(amount)
-            t.status = 'OPEN'
-            # The EFFECTIVE fill time, not the discovery time: a paper entry
-            # recovered after an outage filled on a historical candle, and
-            # stamping "now" made every candle up to the restart invisible to
-            # the stop/target scan. Live callers keep discovery time.
-            t.entry_time = entry_time if entry_time is not None else datetime.now(timezone.utc)
+            session.query(Trade).filter_by(id=trade_id, status='PENDING').update({
+                Trade.entry_price: price, Trade.amount: size, Trade.initial_entry_price: price,
+                Trade.initial_amount: size, Trade.status: 'OPEN',
+                Trade.entry_time: entry_time if entry_time is not None else datetime.now(timezone.utc),
+            }, synchronize_session=False)
             session.commit()
+            t = session.get(Trade, trade_id)
+            if t is None or t.status != 'OPEN':
+                return None
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
                     'amount': t.amount, 'entry_price': t.entry_price,
                     'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
                     'user_id': t.user_id, 'strategy': t.strategy,
-                    'is_paper': t.is_paper, 'zone_key': t.zone_key}
+                    'is_paper': t.is_paper, 'zone_key': t.zone_key,
+                    'stop_order_id': t.stop_order_id, 'tp_order_id': t.tp_order_id}
         except Exception as e:
             session.rollback(); logger.error(f"promote_pending failed: {e}")
             return None
@@ -1296,18 +1380,101 @@ class DBHandler:
     def cancel_pending(self, trade_id: int, reason: str = None):
         session = self.get_session()
         try:
-            t = session.query(Trade).filter_by(id=trade_id).first()
-            if t and t.status == 'PENDING':
-                t.status = 'CANCELLED'
-                t.exit_reason = _fit_exit_reason(reason)
-                t.exit_time = datetime.now(timezone.utc)
-                session.commit()
-            return True
+            cancelled = session.query(Trade).filter_by(id=trade_id, status='PENDING').update({
+                Trade.status: 'CANCELLED', Trade.exit_reason: _fit_exit_reason(reason),
+                Trade.exit_time: datetime.now(timezone.utc),
+            }, synchronize_session=False)
+            if cancelled:
+                session.query(PositionReservation).filter_by(trade_id=trade_id).delete()
+            session.commit()
+            return bool(cancelled)
         except Exception as e:
             session.rollback(); logger.error(f"cancel_pending failed: {e}")
             return False
         finally:
             self.Session.remove()
+
+    def claim_protection_intent(self, trade_id, client_id):
+        """At most one worker submits a conditional order for this intent."""
+        from sqlalchemy.exc import IntegrityError
+
+        try:
+            with self.engine.begin() as conn:
+                conn.execute(ProtectionIntent.__table__.insert().values(
+                    trade_id=trade_id, client_id=client_id,
+                ))
+            return True
+        except IntegrityError:
+            return False
+
+    def set_execution_state(self, trade_id, **values):
+        with self.engine.begin() as conn:
+            conn.execute(Trade.__table__.update().where(
+                Trade.id == trade_id, Trade.status.in_(('OPEN', 'PENDING')),
+            ).values(**values))
+
+    def record_venue_events(self, trade_id, account, venue, pair, kind, events):
+        """Persist exchange events once. Conflicting evidence waits for review."""
+        from sqlalchemy.exc import IntegrityError
+        session = self.get_session()
+        try:
+            for eid, payload in events.items():
+                # Some venues allocate trade identities per contract.
+                scope = (account, venue, pair if kind in ('fill', 'exit_order') else '', kind, eid)
+                key = hashlib.sha256(json.dumps(scope).encode()).hexdigest()
+                serialized = json.dumps(payload, sort_keys=True, default=str)
+                existing = session.get(VenueExecutionEvent, key)
+                if existing is None:
+                    try:
+                        with session.begin_nested():
+                            session.add(VenueExecutionEvent(
+                                key=key, trade_id=trade_id, kind=kind, payload=serialized,
+                            ))
+                            session.flush()
+                        continue
+                    except IntegrityError:
+                        existing = session.get(VenueExecutionEvent, key, with_for_update=True)
+                if existing is None or existing.trade_id != trade_id or existing.payload != serialized:
+                    raise ValueError('conflicting or multiply attributed venue event')
+            session.commit()
+            return [json.loads(row.payload) for row in session.query(VenueExecutionEvent)
+                    .filter_by(trade_id=trade_id, kind=kind)]
+        finally:
+            self.Session.remove()
+
+    def exit_order_evidence(self, trade_id):
+        session = self.get_session()
+        try:
+            rows = session.query(VenueExecutionEvent.payload).filter_by(
+                trade_id=trade_id, kind='exit_order',
+            ).all()
+            return {json.loads(payload) for payload, in rows}
+        finally:
+            self.Session.remove()
+
+    def get_pending_cleanup(self, user_id=None, strategy=None):
+        session = self.get_session()
+        try:
+            query = session.query(Trade).filter_by(cleanup_pending=True)
+            if user_id is not None:
+                query = query.filter_by(user_id=user_id)
+            if strategy is not None:
+                query = query.filter_by(strategy=strategy)
+            rows = query.all()
+            session.expunge_all()
+            return rows
+        finally:
+            self.Session.remove()
+
+    def complete_cleanup(self, trade_id):
+        with self.engine.begin() as conn:
+            updated = conn.execute(Trade.__table__.update().where(
+                Trade.id == trade_id, Trade.status == 'CLOSED', Trade.cleanup_pending.is_(True),
+            ).values(cleanup_pending=False))
+            if updated.rowcount:
+                conn.execute(PositionReservation.__table__.delete().where(
+                    PositionReservation.trade_id == trade_id,
+                ))
 
     def get_open_trades(self, user_id=None, include_paper=False):
         """Open positions. Paper rows are excluded by default — callers here
@@ -1387,6 +1554,15 @@ class DBHandler:
     # see the same money a live account would.
     # -------------------------------------------------------------
 
+    def has_paper_funding(self, user_id, trade_id, settlement_ms):
+        session = self.get_session()
+        try:
+            return session.query(PaperFunding.id).filter_by(
+                user_id=user_id, trade_id=trade_id, settlement_ms=settlement_ms,
+            ).first() is not None
+        finally:
+            self.Session.remove()
+
     def record_paper_funding(self, data: dict):
         """Record one settlement idempotently. Returns (row_dict, applied).
 
@@ -1397,11 +1573,19 @@ class DBHandler:
         """
         session = self.get_session()
         try:
-            sid = data.get('settlement_id')
-            if not sid:
-                raise ValueError('paper funding requires settlement_id')
+            trade = session.get(Trade, int(data['trade_id']))
+            sid = f"{data['trade_id']}:{int(data['settlement_ms'])}"
+            if (trade is None or not trade.is_paper or trade.user_id != int(data['user_id'])
+                    or trade.strategy != data['strategy'] or trade.pair != data['pair']
+                    or trade.side != data.get('side', trade.side)
+                    or data.get('settlement_id', sid) != sid):
+                raise ValueError('paper settlement does not match trade ownership')
             existing = session.query(PaperFunding).filter_by(settlement_id=sid).first()
             if existing:
+                if (existing.user_id != trade.user_id or
+                        (float(existing.amount), float(existing.rate), float(existing.notional))
+                        != tuple(float(data[k]) for k in ('amount', 'rate', 'notional'))):
+                    raise ValueError('conflicting paper settlement evidence')
                 return ({'id': existing.id, 'settlement_id': existing.sid
                          if hasattr(existing, 'sid') else existing.settlement_id,
                          'amount': float(existing.amount)}, False)
@@ -1411,7 +1595,7 @@ class DBHandler:
             row = PaperFunding(
                 user_id=int(data['user_id']), trade_id=int(data['trade_id']),
                 strategy=data['strategy'], pair=data['pair'],
-                side=data['side'], settlement_ms=int(data['settlement_ms']),
+                side=trade.side, settlement_ms=int(data['settlement_ms']),
                 rate=float(data['rate']), notional=float(data['notional']),
                 amount=amount, mark_source=data.get('mark_source'),
                 settlement_id=sid, created_at=datetime.now(timezone.utc))

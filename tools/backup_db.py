@@ -9,6 +9,7 @@ are then deleted.
     venv/bin/python tools/backup_db.py
 """
 import gzip
+import json
 import logging
 import os
 import pathlib
@@ -19,6 +20,11 @@ import time
 
 from dotenv import dotenv_values
 from sqlalchemy.engine import make_url
+
+try:
+    from .backup_manifest import DUMP_FLAGS, manifest_for, manifest_path
+except ImportError:
+    from backup_manifest import DUMP_FLAGS, manifest_for, manifest_path
 
 RETENTION_DAYS = 30
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -43,7 +49,7 @@ def main():
         os.umask(0o077)
         with open(part, 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb') as gz:
             p = subprocess.Popen(['mysqldump', f'--defaults-extra-file={cnf}', '--single-transaction',
-                                  '--no-tablespaces', '--routines', '--triggers', url.database],
+                                  *DUMP_FLAGS, '--routines', '--triggers', url.database],
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             for chunk in iter(lambda: p.stdout.read(1 << 16), b''):
                 gz.write(chunk)
@@ -58,7 +64,15 @@ def main():
     if b'CREATE TABLE `trades`' not in body or b'Dump completed' not in body[-300:]:
         part.unlink()
         raise RuntimeError('dump is incomplete - discarded')
-    part.rename(out)
+    manifest = manifest_path(out)
+    manifest_part = manifest.with_suffix('.json.part')
+    try:
+        manifest_part.write_text(json.dumps(manifest_for(body), indent=2, sort_keys=True) + '\n')
+        manifest_part.rename(manifest)
+        part.rename(out)
+    finally:
+        manifest_part.unlink(missing_ok=True)
+        part.unlink(missing_ok=True)
     os.chmod(out, 0o600)
     log.info(f'wrote {out} ({out.stat().st_size} bytes, {len(body)} uncompressed)')
 
@@ -66,6 +80,7 @@ def main():
     for old in DEST.glob(f'{url.database}-*.sql.gz'):
         if old.stat().st_mtime < cutoff:
             old.unlink()
+            manifest_path(old).unlink(missing_ok=True)
             log.info(f'deleted {old.name} (older than {RETENTION_DAYS} days)')
     return 0
 

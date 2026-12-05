@@ -545,6 +545,9 @@ class UserRuntime:
             # trades are open; that floating loss belongs in the drawdown.
             if current < equity:
                 peak = max(peak, equity)
+            if not is_paper and current_equity is not None and callable(
+                    getattr(type(db), 'observe_marked_equity', None)):
+                peak = max(peak, db.observe_marked_equity(self.user_id, current))
             dd = (peak - current) / peak * 100.0 if peak > 0 else 0.0
             reached = dd >= limit
         except Exception as e:
@@ -557,11 +560,20 @@ class UserRuntime:
         self._drawdown_held = reached
         return reached
 
+    marked_equity = float('nan')
+
     def refresh_balances(self):
         if self.credentialless:
             return
         self.available_balance = self.exchange.get_balance()
         self.wallet_balance = self.exchange.get_wallet_balance()
+        self.marked_equity = float('nan')
+        if self.config.get('risk', {}).get('max_drawdown_percent'):
+            try:
+                self.marked_equity = self.exchange.get_marked_equity()
+            except Exception as exc:
+                logger.warning("[user %s] marked equity unavailable (%s)",
+                               self.user_id, type(exc).__name__)
 
     def __repr__(self):
         return f'<UserRuntime {self.user_id} {self.email}>'
@@ -603,6 +615,8 @@ class RuntimeRegistry:
             # dropped, and a later fill was a position with no stop.
             with_open |= {t.user_id for t in db.get_pending_trades()
                           if t.user_id and not getattr(t, 'is_paper', False)}
+            if callable(getattr(type(db), 'get_pending_cleanup', None)):
+                with_open |= {t.user_id for t in db.get_pending_cleanup() if t.user_id}
         except Exception as e:
             logger.error(f'Could not load users: {e}')
             # Without the roster nobody's plan is known: no Pro-only entries

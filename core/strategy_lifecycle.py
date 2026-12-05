@@ -32,17 +32,16 @@ MANDATORY_GATES = ('backtest_positive', 'costs_and_funding', 'doubled_costs',
 OWNER_META_KEY = 'owner_user_id'
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARTIFACT_ROOT = REPO_ROOT
+_SHARED_EXECUTION = (
+    'main.py', 'core/supply_demand.py', 'core/order_constraints.py',
+    'core/execution_settlement.py', 'core/exchange_handler.py', 'core/gateio_handler.py',
+    'core/user_runtime.py', 'database/db_handler.py', 'database/models.py',
+)
 SOURCE_FILES = {
-    # core/order_constraints.py is the SHARED risk implementation (order
-    # rules, liquidation-stop check, concurrent stop-risk cap) that every
-    # entry path calls: an approval fingerprint that skipped it would stay
-    # valid after a change to the very code the approval vouches for.
-    'supply_demand': ('core/supply_demand.py', 'core/order_constraints.py'),
-    'supply_demand_v2': ('core/supply_demand_v2.py', 'core/order_constraints.py'),
-    'adaptive': ('core/adaptive_strategy.py', 'core/supply_demand.py',
-                 'core/order_constraints.py'),
-    'gold_oil': ('core/gold_oil.py', 'core/supply_demand.py',
-                 'core/order_constraints.py'),
+    'supply_demand': _SHARED_EXECUTION,
+    'supply_demand_v2': (*_SHARED_EXECUTION, 'core/supply_demand_v2.py'),
+    'adaptive': (*_SHARED_EXECUTION, 'core/adaptive_strategy.py'),
+    'gold_oil': (*_SHARED_EXECUTION, 'core/gold_oil.py'),
 }
 
 RESEARCH = 'RESEARCH'
@@ -169,7 +168,7 @@ def state_of(registry, strategy):
         return PAPER_TEST
 
 
-def live_entries_allowed(registry, strategy, verify_code=False):
+def live_entries_allowed(registry, strategy, verify_code=False, active_fingerprints=None):
     """Only APPROVED_FOR_LIVE. Missing/unknown -> False.
 
     `verify_code=True` additionally invalidates an approval whose stored code
@@ -185,8 +184,9 @@ def live_entries_allowed(registry, strategy, verify_code=False):
     saved_code, saved_config = row.get('code_sha256'), row.get('config_sha256')
     if not saved_code or not saved_config:
         return False
-    return (str(saved_code) == str(code_fingerprint(strategy))
-            and str(saved_config) == str(config_fingerprint()))
+    if active_fingerprints is not None:
+        return (saved_code, saved_config) == active_fingerprints
+    return (saved_code, saved_config) == (code_fingerprint(strategy), config_fingerprint())
 
 
 def _normalise_evidence(evidence):
@@ -224,11 +224,11 @@ def code_fingerprint(strategy):
     return h.hexdigest()
 
 
-def config_fingerprint():
+def config_fingerprint(config=None):
     """SHA-256 of the effective strategy configuration, comments excluded."""
     try:
         from core.config_writer import ConfigWriter
-        cfg = ConfigWriter().load_config() or {}
+        cfg = (ConfigWriter().load_config() or {}) if config is None else config
         blob = json.dumps(cfg, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode()).hexdigest()
     except Exception as e:
@@ -345,7 +345,12 @@ def _persist_transition(db, strategy, new_state, actor, reason, evidence):
             row['config_sha256'] = evidence.get('config_sha256')
         row['history'] = (list(row.get('history') or []) + [entry])[-20:]
         new_raw = json.dumps(registry, sort_keys=True)
-        if db.compare_and_set_meta(KEY, raw, new_raw):
+        try:
+            written = db.compare_and_set_meta(KEY, raw, new_raw)
+        except Exception as exc:
+            logger.error('strategy lifecycle write failed: %s', type(exc).__name__)
+            return False, load(db)[0], 'strategy lifecycle storage write failed'
+        if written:
             logger.warning(f"[lifecycle] {strategy} {old} -> {new_state} by "
                            f"{entry['by']}: {reason}")
             return True, registry, f'{old} -> {new_state}'
