@@ -5,7 +5,7 @@ import math
 from core.exchange_handler import ExchangeHandler
 from core.config_writer import ConfigWriter
 from core.exchange_factory import (has_execution_adapter, live_execution_enabled,
-                                   user_exchange_id)
+                                   paper_exchange_id, user_exchange_id)
 from core.strategy_access import live_map, pro_map
 from core.supply_demand import user_risk_percent
 
@@ -52,13 +52,19 @@ class UserRuntime:
             risk['daily_loss_limit_percent'] = float(settings['daily_loss_limit_percent'])
         self.paper = bool(settings.get('paper_mode'))
         self.credentialless = self.paper and not (api_key and api_secret)
-        if exchange_id and not self.credentialless:
-            cfg['exchange'] = exchange_id      # this user's own exchange
+        # The venue this runtime trades, whatever the platform's own exchange
+        # is. A paper account that chose Gate.io must see GATE's candles and
+        # size its stops from them - falling back to the platform exchange is
+        # a different market, not a safer default.
+        if exchange_id:
+            cfg['exchange'] = exchange_id
         self.config = cfg
 
-        if cfg.get('exchange') == 'gateio' and not self.credentialless:
+        if cfg.get('exchange') == 'gateio':
             # Gate.io sizes, symbols and protective orders differ from
-            # Binance's; all of that is inside the adapter.
+            # Binance's; all of that is inside the adapter. A credentialless
+            # paper account gets a PUBLIC-DATA-ONLY Gate client: the adapter
+            # never takes the platform's .env credentials.
             from core.gateio_handler import GateioHandler
             self.exchange = GateioHandler(
                 cfg, api_key=api_key, api_secret=api_secret, user_id=user_id)
@@ -66,6 +72,9 @@ class UserRuntime:
             self.exchange = ExchangeHandler(
                 cfg, api_key=api_key, api_secret=api_secret, user_id=user_id,
                 allow_env_fallback=not self.credentialless)
+        # Read back from the adapter rather than the config: that is the venue
+        # whose data and rules this runtime actually uses.
+        self.venue = getattr(self.exchange, 'exchange_id', cfg.get('exchange'))
         self.exchange.ensure_one_way_position_mode()    # engine-only; was inside the constructor
 
         self.wallet_balance = 0.0
@@ -572,6 +581,9 @@ class RuntimeRegistry:
         self.config = config
         self._runtimes = {}
         self._cw = ConfigWriter()
+        # (user, reason) warnings already logged once, so a held venue switch
+        # does not repeat itself every cycle.
+        self._warned = set()
 
     def _can_enter(self, u, live_ok=None):
         if u['status'] != 'active' or not u['bot_enabled']:
@@ -641,12 +653,41 @@ class RuntimeRegistry:
                 logger.error(f'[user {uid}] could not read settings: {e}')
                 continue
 
+            # The venue THIS account must trade, resolved before the rebuild
+            # decision: a paper account that switched to Gate.io has to be
+            # rebuilt onto Gate data, not left on the platform's.
+            platform_exchange = self.config.get('exchange', 'binance')
+            if st.get('paper_mode'):
+                want_venue = paper_exchange_id(db, uid, platform_exchange)
+            else:
+                want_venue = user_exchange_id(db, uid, platform_exchange)
+
             existing = self._runtimes.get(uid)
             if existing is not None:
-                if existing.fingerprint == settings_fingerprint(st):
+                held_venue = (getattr(existing, 'venue', None)
+                              or getattr(existing.exchange, 'exchange_id', platform_exchange))
+                venue_changed = held_venue != want_venue
+                if not venue_changed and existing.fingerprint == settings_fingerprint(st):
                     existing.can_enter = self._can_enter(u, live_ok)
                     continue
-                logger.info(f'[user {uid}] settings changed — rebuilding runtime')
+                if venue_changed and uid in with_open:
+                    # Switching venue under an open position would hand it to
+                    # an engine reading another market: the old venue's stop
+                    # would then be managed against someone else's candles.
+                    # The old runtime keeps managing - entries are held until
+                    # the book is flat, exactly as the dashboard refuses to
+                    # swap a live connection with positions open.
+                    existing.can_enter = False
+                    if (uid, 'venue_switch') not in self._warned:
+                        self._warned.add((uid, 'venue_switch'))
+                        logger.warning(
+                            f'[user {uid}] venue change {held_venue} -> {want_venue} held: '
+                            f'positions are still open on {held_venue}. Entries are '
+                            f'blocked until that book is flat; the switch is applied '
+                            f'by the next runtime build.')
+                    continue
+                logger.info(f'[user {uid}] settings changed - rebuilding runtime'
+                            + (f' ({held_venue} -> {want_venue})' if venue_changed else ''))
                 old_rt = self._runtimes.pop(uid, None)
                 if old_rt and hasattr(old_rt.exchange, 'close'):
                     old_rt.exchange.close()
@@ -662,15 +703,19 @@ class RuntimeRegistry:
                 # The key belongs to ONE exchange: the user's active connection.
                 # It is only ever given to that exchange's adapter, and a key
                 # for an exchange without one never reaches a live runtime.
-                platform_exchange = self.config.get('exchange', 'binance')
-                exchange_id = (user_exchange_id(db, uid, platform_exchange)
-                               if key else platform_exchange)
+                exchange_id = want_venue
                 if exchange_id != platform_exchange and not has_execution_adapter(exchange_id):
                     if not st.get('paper_mode'):
                         logger.warning(f'[user {uid}] connected to {exchange_id}, which has no '
                                        f'live execution adapter - no runtime')
                         continue
-                    key = secret = ''          # paper needs no key; never send it elsewhere
+                    # Paper needs no key; never send it elsewhere. There is
+                    # also no adapter for this venue's market data, so the
+                    # platform's is used - loudly, never silently.
+                    key = secret = ''
+                    logger.warning(f'[user {uid}] paper venue {exchange_id} has no market-data '
+                                   f'adapter in this release - falling back to '
+                                   f'{platform_exchange} data and saying so')
                     exchange_id = platform_exchange
                 elif (exchange_id != platform_exchange and not st.get('paper_mode')
                         and not live_execution_enabled(exchange_id, self.config)):

@@ -43,9 +43,12 @@ def test_engine_and_dashboard_hold_the_same_gate():
 
 def test_the_engine_skips_real_entries_of_a_switched_off_strategy():
     src = (ROOT / 'main.py').read_text(encoding='utf-8')
+    # The gate is unchanged; 2026-12-05 it also records WHY it held
+    # (gate_reason, read by tools/no_trade_diagnostics.py).
     assert ("if (run_can_enter and live_mode and s_name in LIVE_OPT_IN_STRATEGIES\n"
             "                                    and s_name not in LIVE_ENABLED_STRATEGIES):\n"
-            "                                run_can_enter = False") in src
+            "                                run_can_enter, gate_reason = False, 'live_opt_in'"
+            ) in src
 
 
 def _paper_user(env, strategy):

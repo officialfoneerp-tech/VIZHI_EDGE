@@ -331,9 +331,13 @@ def test_market_dict_shape_is_identical_from_either_venue(engine):
     seen = engine([FakeRuntime(1, platform), FakeRuntime(24, gate)], platform=platform)
 
     shapes = [set(m['AAA/USDT'].keys()) for _, m, _ in seen['live']]
+    # `exchange` is the venue provenance the engine stamps on every pair's
+    # entry (main.py build_market), so a trade or signal row written from this
+    # data records which venue's candles produced it. Both venues carry it,
+    # which is the point of this test.
     assert shapes[0] == shapes[1] == {
         'df', 'htf', 'last', 'price', 'atr', 'atr_pct', 'volume_24h', 'volume_rank',
-        'pair_universe_size'}
+        'pair_universe_size', 'exchange'}
     gate_row = [m for uid, m, _ in seen['live'] if uid == 24][0]['AAA/USDT']
     assert gate_row['volume_24h'] == 5_250_000.0        # metadata still carried
     assert gate_row['atr_pct'] == pytest.approx(1.0)

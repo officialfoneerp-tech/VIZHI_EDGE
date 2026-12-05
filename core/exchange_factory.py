@@ -90,6 +90,40 @@ def user_exchange_id(db, user_id, default='binance'):
     return default
 
 
+def selected_exchange_id(db, user_id):
+    """The venue this account PICKED in the UI (`exsel:<uid>`), or None.
+
+    A selection is not a connection: it is stored before any key exists, which
+    is exactly the case a credentialless paper account is in."""
+    try:
+        raw = db.get_meta(f'exsel:{int(user_id)}')
+        return str(raw).strip().lower() or None if raw else None
+    except Exception as e:
+        logger.warning(f"[user {user_id}] exchange selection unreadable "
+                       f"({type(e).__name__})")
+        return None
+
+
+def paper_exchange_id(db, user_id, default='binance'):
+    """The venue a PAPER runtime must trade - which is NOT always the
+    platform's.
+
+    1. the venue of the account's active connection (`excred:<uid>`), because
+       a connected key names the venue the owner is looking at; else
+    2. the venue the account selected (`exsel:<uid>`), which is the only
+       signal a credentialless paper account can give; else
+    3. the platform exchange, exactly as before.
+
+    Without step 2 a paper account that chose Gate.io silently traded Binance
+    data: different prices, different stops, and a record of trades that were
+    never available on the venue the owner was watching.
+    """
+    connected = user_exchange_id(db, user_id, None)
+    if connected:
+        return connected
+    return selected_exchange_id(db, user_id) or default
+
+
 def build_exchange_handler(config, exchange_id=None, **kwargs):
     """The adapter for `exchange_id` (default: the config's own exchange)."""
     exchange_id = exchange_id or (config or {}).get('exchange', 'binance')

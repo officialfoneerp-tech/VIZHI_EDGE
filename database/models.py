@@ -126,6 +126,13 @@ class Trade(Base):
     # calculated fee; live trades store the actual exchange-reported fee when
     # available, otherwise NULL. Never fabricated.
     fees = Column(Float, nullable=True)
+    # Which venue this row was opened on. NULL only for rows written before
+    # this column existed. A trade's prices, stops and notional rules are
+    # venue-native, so the venue travels with the row: reconciling a Gate
+    # position against Binance data is reconciling two different markets.
+    # Deliberately not indexed: a migrated database gets the COLUMN only
+    # (database/db_handler.py._migrate), and the two schemas must not differ.
+    exchange = Column(String(16), nullable=True)
 
 class BotState(Base):
     __tablename__ = 'bot_state'
@@ -268,6 +275,8 @@ class SignalEvent(Base):
     shadow_quality_score = Column(Float, nullable=True)
     shadow_quality_status = Column(String(16), nullable=True)
     shadow_reject_reason = Column(String(255), nullable=True)
+    # The venue whose candles produced this signal (see Trade.exchange).
+    exchange = Column(String(16), nullable=True)
 
 
 class PaperFunding(Base):

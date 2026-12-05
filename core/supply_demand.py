@@ -124,6 +124,22 @@ class _ZoneList(list):
     structure = None
 
 
+def venue_of(market, pair, sig=None):
+    """The venue that produced this pair's candles.
+
+    `main.py` stamps every pair's market entry with the adapter that fetched
+    it, so provenance travels with the data instead of being re-derived from
+    a config that another account may have changed. Returns None when it is
+    genuinely unknown (an older caller, a synthetic test): an unknown venue is
+    recorded as NULL, never guessed.
+    """
+    m = (market or {}).get(pair) or {}
+    ex = m.get('exchange')
+    if ex is None and sig:
+        ex = sig.get('exchange')
+    return ex or None
+
+
 def record_gate_rejection(db, user_id, pair, strategy_name, payload, reason,
                           m=None, timeframe='1h'):
     """Write a gate rejection (LOW_ZONE_SCORE / LOW_ADX) to `signal_events`
@@ -158,6 +174,7 @@ def record_gate_rejection(db, user_id, pair, strategy_name, payload, reason,
             'signal_status': 'REJECTED',
             'rejection_reason': reason,
             'source_candle_time': src,
+            'exchange': (m or {}).get('exchange'),
         })
     except Exception as e:
         logger.warning(f"[user {user_id}][{pair}] gate rejection log failed (continuing): {e}")
@@ -2394,6 +2411,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 'market_regime': sig.get('market_regime'),
                 'signal_status': 'DETECTED',
                 'source_candle_time': source_candle,
+                'exchange': (m or {}).get('exchange'),
             })
         except Exception as e:
             logger.warning(f"[user {user_id}][SD LIVE] {pair} signal event logging failed (continuing): {e}")
@@ -2554,6 +2572,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             'amount': amount, 'entry_price': sig['entry_price'],
             'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
             'entry_atr': sig['entry_atr'], 'strategy': strategy_name,
+            'exchange': venue_of(market, pair, sig),
             'is_paper': False, 'zone_key': sig.get('zone_key'),
             # V3.1 intelligence metadata
             'signal_score': sig.get('signal_score'),
@@ -3208,7 +3227,8 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
                 'source_candle_time': sig.get('source_candle_time'),
                 'shadow_quality_score': sig.get('shadow_quality_score'),
                 'shadow_quality_status': sig.get('shadow_quality_status'),
-                'shadow_reject_reason': sig.get('shadow_reject_reason')
+                'shadow_reject_reason': sig.get('shadow_reject_reason'),
+                'exchange': venue_of(market, pair, sig),
             })
         except Exception as e:
             logger.warning(f"[user {user_id}][SD] {pair} signal event logging failed (continuing): {e}")
@@ -3464,6 +3484,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
             'entry_atr': sig['entry_atr'], 'zone_key': sig.get('zone_key'),
             'strategy': strategy_name, 'is_paper': True,
+            'exchange': venue_of(market, pair, sig),
             # V3.1 intelligence metadata
             'signal_score': sig.get('signal_score'),
             'entry_reason': sig.get('entry_reason'),

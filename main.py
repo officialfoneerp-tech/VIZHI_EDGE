@@ -342,6 +342,24 @@ def trading_loop(config, db, exchange, notifier):
             # ---------- 1. Market data: fetched ONCE, shared by everyone ----------
             active_pairs = pair_manager.get_tradeable_pairs()
             trading_pairs = [p['symbol'] for p in active_pairs] if active_pairs else config.get('trading_pairs', [])
+            # A strategy that reads the market as a whole (Adaptive's leader
+            # filter) is judged against ONE leader pair. If the ranked
+            # universe did not include it - a missing ticker that cycle, a
+            # filter, the cap - the filter reads "leader data unavailable"
+            # and holds every entry: a total silence that looks like the
+            # strategy having nothing to do. Fetch the leader explicitly.
+            # Only when an account is actually running Adaptive this cycle:
+            # the leader is that strategy's input, not a trading pair, and
+            # every other account must not pay for it.
+            _adaptive_running = (ADAPTIVE in {
+                (getattr(rt, 'settings', {}) or {}).get('strategy_mode')
+                for rt in runtimes} or config.get('strategy_mode') == ADAPTIVE)
+            _leader_pair = getattr(adaptive, 'mf_leader', None) if _adaptive_running else None
+            if _leader_pair and _leader_pair not in trading_pairs:
+                trading_pairs = list(trading_pairs) + [_leader_pair]
+                logger.warning(f"market leader {_leader_pair} was not in the ranked "
+                               f"universe - fetched explicitly so the Adaptive "
+                               f"leader filter can read it")
             # PairManager names the field volume_24h; reading 'volume' stored 0
             # for every signal's volume_24h. Recorded on signals only — no
             # entry, sizing or filter decision reads it.
@@ -387,7 +405,15 @@ def trading_loop(config, db, exchange, notifier):
                 worker count, the same completion handling, the same
                 skip-on-None filter. A venue that throttles harder than the
                 platform's gets fewer workers, never more.
+
+                Every pair's entry also carries the venue that produced it
+                (`exchange`), so a trade or signal row written from this data
+                records WHERE its candles came from. Prices, stops and
+                notional rules are venue-native; a row without provenance is
+                a row nobody can reconcile.
                 """
+                venue = getattr(src, 'exchange_id', None) or str(
+                    config.get('exchange', 'binance'))
                 out = {}
                 with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
                     u_size = len(pairs)
@@ -395,6 +421,10 @@ def trading_loop(config, db, exchange, notifier):
                     for future in concurrent.futures.as_completed(futures):
                         pair, result = future.result()
                         if result:
+                            try:
+                                result['exchange'] = venue
+                            except TypeError:
+                                pass          # a read-only mapping is still usable
                             out[pair] = result
                 return out
 
@@ -451,6 +481,18 @@ def trading_loop(config, db, exchange, notifier):
                     # venue's own fail-closed answer; no key from another
                     # exchange is ever assumed.
                     supports = getattr(rt.exchange, 'supports_symbol', None)
+                    # Same reason as the platform list above: the leader pair
+                    # must be present on THIS venue too, or its Adaptive
+                    # filter cannot read a trend and blocks every entry.
+                    leader = (getattr(adaptive, 'mf_leader', None)
+                              if _adaptive_running else None)
+                    if (leader and leader not in pairs
+                            and len(pairs) < NON_PLATFORM_MARKET_PAIR_CAP):
+                        ok = supports(leader) if callable(supports) else (leader in tradable)
+                        if ok:
+                            pairs.append(leader)
+                            logger.info(f"Universe for {ex_id}: +{leader} "
+                                        f"(market leader for Adaptive)")
                     for p in included_pairs:
                         if p in pairs or len(pairs) >= NON_PLATFORM_MARKET_PAIR_CAP:
                             continue
@@ -671,27 +713,43 @@ def trading_loop(config, db, exchange, notifier):
 
                             # If it's an old strategy, force can_enter=False so it only manages/closes
                             # existing trades and never opens new ones.
-                            # Also enforce safety gate preconditions:
-                            run_can_enter = (is_active and bot_state != 'paused' and rt.can_enter
-                                             and rt.startup_preflight_complete and rt.health_status != 'SAFE')
+                            # Also enforce safety gate preconditions. The
+                            # reason is kept, not just the boolean: when an
+                            # account does not trade for days, "which gate"
+                            # is the whole answer (core/entry_diagnostics.py).
+                            # A gate never opens here - it only says why it
+                            # held.
+                            gate_reason = None
+                            if not is_active:
+                                run_can_enter, gate_reason = False, 'strategy_inactive'
+                            elif bot_state == 'paused':
+                                run_can_enter, gate_reason = False, 'paused'
+                            elif not rt.can_enter:
+                                run_can_enter, gate_reason = False, 'account_cannot_enter'
+                            elif not rt.startup_preflight_complete:
+                                run_can_enter, gate_reason = False, 'preflight_incomplete'
+                            elif rt.health_status == 'SAFE':
+                                run_can_enter, gate_reason = False, 'safe_mode'
+                            else:
+                                run_can_enter = True
                             # A Pro-only strategy opens nothing for an account
                             # that is not Pro right now (rt.pro is refreshed
                             # every cycle and is False whenever it could not
                             # be worked out). Entries only: what the account
                             # already holds is still managed below.
                             if run_can_enter and not strategy_allowed(s_name, getattr(rt, 'pro', False)):
-                                run_can_enter = False
+                                run_can_enter, gate_reason = False, 'pro_required'
                             # Real-money entries of an opt-in strategy stay
                             # off until it is switched on. Entries only, again.
                             if (run_can_enter and live_mode and s_name in LIVE_OPT_IN_STRATEGIES
                                     and s_name not in LIVE_ENABLED_STRATEGIES):
-                                run_can_enter = False
+                                run_can_enter, gate_reason = False, 'live_opt_in'
                             if run_can_enter and live_mode and not strategy_saved:
                                 if (uid, 'unsaved') not in unknown_logged:
                                     unknown_logged.add((uid, 'unsaved'))
                                     logger.warning(f"[user {uid}] real-money account has no saved strategy - "
                                                    f"no new entries until one is chosen (press Start or pick one)")
-                                run_can_enter = False
+                                run_can_enter, gate_reason = False, 'strategy_unsaved'
 
                             # Persistent lifecycle: only an explicitly approved
                             # strategy may OPEN a real-money position. Rejected,
@@ -708,10 +766,20 @@ def trading_loop(config, db, exchange, notifier):
                                             f"'{s_name}' blocked by lifecycle state "
                                             f"{state}" + (f" ({lc_err})" if lc_err else "")
                                             + " - existing positions still managed")
-                                    run_can_enter = False
+                                    run_can_enter, gate_reason = False, 'lifecycle'
                                     pending_cancel_reason = (
                                         f'Strategy {s_name} lifecycle {state} '
                                         f'does not permit entries')
+
+                            # Record WHY entries were held, once per cycle.
+                            # Counters are per account and strategy, kept in
+                            # bot_state, and read by tools/no_trade_diagnostics.py.
+                            if not run_can_enter and gate_reason:
+                                try:
+                                    from core.entry_diagnostics import record_block
+                                    record_block(db, uid, s_name, gate_reason)
+                                except Exception as e:
+                                    logger.debug(f"[user {uid}] diagnostics: {e}")
 
                             if live_mode and s_name == 'gold_oil' and not gold_oil.live_enabled:
                                 # Paper-only release: this engine has no
@@ -877,6 +945,11 @@ def trading_loop(config, db, exchange, notifier):
                         _ms = adaptive.market_state(uid)
                         if _ms:
                             db.set_meta(f'adaptive_market:{uid}', json.dumps(_ms, default=str))
+                    # Per-stage rejection counts: which stage refused this
+                    # account's Adaptive setups since the engine started.
+                    _stages = adaptive.stage_counts(uid) if hasattr(adaptive, 'stage_counts') else {}
+                    if _stages:
+                        db.set_meta(f'adaptive_stages:{uid}', json.dumps(_stages, default=str))
                 except Exception as e:
                     logger.debug(f"[user {uid}] could not publish adaptive market state: {e}")
 

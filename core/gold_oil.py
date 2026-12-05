@@ -220,10 +220,11 @@ def _leverage(exchange):
     return lev if math.isfinite(lev) else 1.0
 
 
-def _log_signal(db, user_id, sig, strategy_name):
+def _log_signal(db, user_id, sig, strategy_name, venue=None):
     try:
         return db.log_signal_event({
             'user_id': user_id, 'symbol': sig['pair'], 'side': sig['side'],
+            'exchange': venue,
             'strategy': strategy_name, 'timeframe': '4h',
             'entry_price': sig['entry_price'], 'stop_loss': sig['stop_loss'],
             'take_profit': sig['take_profit'],
@@ -280,7 +281,8 @@ def run_paper(engine, user_id, db, exchange, equity, notifier=None, max_open=Non
         if db.has_signal_for_candle(user_id, pair, strategy_name, sig['side'],
                                     sig['source_candle_time']):
             continue
-        sig_evt = _log_signal(db, user_id, sig, strategy_name)
+        sig_evt = _log_signal(db, user_id, sig, strategy_name,
+                               venue=getattr(exchange, 'exchange_id', None))
 
         entry = float(sig['entry_price'])
         try:
@@ -325,6 +327,7 @@ def run_paper(engine, user_id, db, exchange, equity, notifier=None, max_open=Non
             'strategy': strategy_name, 'is_paper': True,
             'entry_reason': sig.get('entry_reason'),
             'market_regime': sig.get('market_regime'),
+            'exchange': getattr(exchange, 'exchange_id', None),
         })
         if not trade:
             try:

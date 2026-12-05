@@ -130,3 +130,28 @@ def test_a_strategy_without_the_hook_is_untouched():
     market = {'UB/USDT': {'df': candles([100.0])}}
     sd_mod.run_paper(PaperSD(resting_sig()), 7, paper_db(), market, 1000.0, notifier=None,
                      strategy_name='supply_demand_v2', max_margin_usage_percent=50.0)
+
+
+def test_a_filter_rejection_is_counted_where_the_owner_can_see_it(monkeypatch):
+    """A setup the leader filter turned away must leave a counter, not just a
+    log line: otherwise "no trades for five days" cannot be told apart from
+    "the strategy found nothing"."""
+    s = strategy()
+    sig = {'side': 'LONG', 'entry_price': 100.0, 'stop_loss': 98.0, 'take_profit': 104.4}
+    monkeypatch.setattr(s, '_check_entry', lambda *a, **k: dict(sig))
+    s.prepare_market(3, leader_market(choppy(), trending(250)))
+    assert s.check_entry(3, 'ETH/USDT', None) is None
+    assert s.stage_counts(3).get('market_filter') == 1
+    # The allowed one is not counted as a refusal.
+    s.prepare_market(3, leader_market(trending(), trending(250)))
+    assert s.check_entry(3, 'ETH/USDT', None) == sig
+    assert s.stage_counts(3) == {'market_filter': 1}
+
+
+def test_missing_leader_data_blocks_entry_with_an_actionable_reason():
+    s = strategy()
+    s.prepare_market(4, {})                       # the leader never arrived
+    ok, why = s.market_allows(4, 'LONG')
+    assert not ok and 'unavailable' in (why or '')
+    st = s.market_state(4)
+    assert st.get('adx') is None and 'unavailable' in (st.get('why') or '')

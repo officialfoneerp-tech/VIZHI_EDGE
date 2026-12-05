@@ -34,6 +34,10 @@ on backtest evidence, because there isn't any.
 import logging
 import pandas as pd
 
+# The same provenance helper the S&D engine uses: the venue that fetched a
+# pair's candles, stamped into the market entry by main.py.
+from core.supply_demand import venue_of
+
 logger = logging.getLogger(__name__)
 
 TAKER_FEE = 0.0005
@@ -1123,6 +1127,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
             'entry_atr': sig['entry_atr'], 'strategy': strategy_name,
             'is_paper': False, 'zone_key': sig.get('zone_key'),
+            'exchange': venue_of(market, pair, sig),
             # V3.1 intelligence metadata
             'signal_score': sig.get('signal_score'),
             'entry_reason': sig.get('entry_reason'),
@@ -1381,6 +1386,7 @@ def run_paper(sd, user_id, db, market, equity, notifier=None, max_open=3,
             'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
             'entry_atr': sig['entry_atr'], 'zone_key': sig.get('zone_key'),
             'strategy': strategy_name, 'is_paper': True,
+            'exchange': venue_of(market, pair, sig),
             # V3.1 intelligence metadata
             'signal_score': sig.get('signal_score'),
             'entry_reason': sig.get('entry_reason'),

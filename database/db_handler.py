@@ -111,6 +111,12 @@ class DBHandler:
                 'original_stop_loss': 'FLOAT',
                 'fees': 'FLOAT',
                 'be_stop_order_id': varchar,
+                # venue provenance (Phase 2 exchange isolation)
+                'exchange': varchar,
+            },
+            'signal_events': {
+                # venue provenance (Phase 2 exchange isolation)
+                'exchange': varchar,
             },
             'user_settings': {
                 'strategy_mode': varchar,
@@ -963,6 +969,7 @@ class DBHandler:
                 market_regime=trade_data.get('market_regime'),
                 signal_metadata=trade_data.get('signal_metadata'),
                 original_stop_loss=trade_data.get('stop_loss'),  # snapshot before trailing
+                exchange=trade_data.get('exchange'),
             )
             session.add(trade)
             session.commit()
@@ -1177,6 +1184,7 @@ class DBHandler:
                       market_regime=data.get('market_regime'),
                       signal_metadata=data.get('signal_metadata'),
                       original_stop_loss=data.get('stop_loss'),
+                      exchange=data.get('exchange'),
                       )
             session.add(t)
             session.commit()
@@ -2102,7 +2110,8 @@ class DBHandler:
                 source_candle_time=candle_time,
                 shadow_quality_score=data.get('shadow_quality_score'),
                 shadow_quality_status=data.get('shadow_quality_status'),
-                shadow_reject_reason=data.get('shadow_reject_reason')
+                shadow_reject_reason=data.get('shadow_reject_reason'),
+                exchange=data.get('exchange'),
             )
             session.add(evt)
             session.commit()
