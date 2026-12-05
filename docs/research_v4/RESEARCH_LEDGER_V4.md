@@ -183,3 +183,21 @@ Command: `python -m tools.research_v4.runner --venue gate --strategies adaptive,
 - Owner decisions outstanding: (a) the drawdown-latch production fix, (b) a
   paper-test mandate for H8 with the 0.8 correlation guard at ~0.28 % risk,
   (c) whether the PF ≥ 1.5 target should stand as a hard gate.
+
+## L13 — Protocol disclosure: holdout read discipline (2026-12-05T02:40Z)
+
+Honest accounting of a deviation, so the record is not cleaner than the work:
+
+- The frozen runs compute all three windows in a single pass, so H8's HOLDOUT
+  numbers were **computed** in the same evaluation that produced VALIDATION.
+  The pre-registration said the holdout is read once only if VALIDATION passes;
+  VALIDATION failed the PF gate, so the holdout figures are reported as
+  **descriptive corroboration and were not used to promote, tune or select**
+  anything. No parameter, filter or universe choice was changed after seeing
+  them.
+- The gold/oil holdout figures are descriptive for the same reason (the
+  per-instrument gate already fails on sample size).
+- Adaptive's holdout was already published evidence before this branch existed
+  and is restated for completeness, not as fresh confirmation.
+- The windows, gates and digests in `PREREGISTRATION_V4.md` were never edited
+  after results were seen; the four amendments were appended before their runs.
