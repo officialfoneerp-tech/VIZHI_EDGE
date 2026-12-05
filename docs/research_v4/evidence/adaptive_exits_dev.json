@@ -1,0 +1,404 @@
+{
+  "window": "development",
+  "venue": "binance",
+  "variants": {
+    "base": {
+      "metrics": {
+        "n": 152,
+        "win_pct": 28.95,
+        "expectancy_r": -0.0054,
+        "total_r": -0.82,
+        "pf": 0.9928,
+        "maxdd_r": -20.885,
+        "avg_bars": 16.89
+      },
+      "concentration": {
+        "total_r": -0.82,
+        "best_two": {
+          "BTC/USDT:USDT": 5.979,
+          "ETH/USDT:USDT": 13.07
+        },
+        "total_r_without_top2": -19.869,
+        "n_without_top2": 119,
+        "pairs_positive": 3,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -5.489,
+          "BNB/USDT:USDT": -2.642,
+          "BTC/USDT:USDT": 5.979,
+          "DOGE/USDT:USDT": 0.347,
+          "ETH/USDT:USDT": 13.07,
+          "LTC/USDT:USDT": -8.063,
+          "SOL/USDT:USDT": -1.601,
+          "XRP/USDT:USDT": -2.422
+        }
+      },
+      "quality": {
+        "n": 152,
+        "mfe_mean_r": 1.155,
+        "mae_mean_r": -0.581,
+        "hit_1r_pct": 50.0,
+        "mean_captured_frac": -0.411,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 108,
+            "total_r": -113.73
+          },
+          "Take Profit": {
+            "n": 44,
+            "total_r": 112.91
+          }
+        },
+        "cost_r_mean": 0.0383,
+        "funding_r_mean": 0.0092,
+        "gross_exp_r": 0.0421
+      },
+      "bootstrap": {
+        "mean": -0.0054,
+        "ci95_low": -0.2648,
+        "ci95_high": 0.26,
+        "p_positive": 0.465
+      }
+    },
+    "trail_atr2.0": {
+      "metrics": {
+        "n": 154,
+        "win_pct": 37.66,
+        "expectancy_r": 0.1295,
+        "total_r": 19.943,
+        "pf": 1.289,
+        "maxdd_r": -11.744,
+        "avg_bars": 10.25
+      },
+      "concentration": {
+        "total_r": 19.943,
+        "best_two": {
+          "ETH/USDT:USDT": 12.906,
+          "BTC/USDT:USDT": 15.044
+        },
+        "total_r_without_top2": -8.006,
+        "n_without_top2": 120,
+        "pairs_positive": 4,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -1.019,
+          "BNB/USDT:USDT": 0.262,
+          "BTC/USDT:USDT": 15.044,
+          "DOGE/USDT:USDT": 0.742,
+          "ETH/USDT:USDT": 12.906,
+          "LTC/USDT:USDT": -4.228,
+          "SOL/USDT:USDT": -2.151,
+          "XRP/USDT:USDT": -1.613
+        }
+      },
+      "quality": {
+        "n": 154,
+        "mfe_mean_r": 1.407,
+        "mae_mean_r": -0.401,
+        "hit_1r_pct": 45.45,
+        "mean_captured_frac": -0.354,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 154,
+            "total_r": 19.94
+          }
+        },
+        "cost_r_mean": 0.0447,
+        "funding_r_mean": 0.0046,
+        "gross_exp_r": 0.1788
+      },
+      "bootstrap": {
+        "mean": 0.1295,
+        "ci95_low": -0.0839,
+        "ci95_high": 0.3635,
+        "p_positive": 0.873
+      }
+    },
+    "trail_atr1.5": {
+      "metrics": {
+        "n": 156,
+        "win_pct": 36.54,
+        "expectancy_r": 0.0773,
+        "total_r": 12.051,
+        "pf": 1.2142,
+        "maxdd_r": -11.298,
+        "avg_bars": 6.22
+      },
+      "concentration": {
+        "total_r": 12.051,
+        "best_two": {
+          "ETH/USDT:USDT": 5.131,
+          "BTC/USDT:USDT": 15.546
+        },
+        "total_r_without_top2": -8.626,
+        "n_without_top2": 121,
+        "pairs_positive": 4,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -1.456,
+          "BNB/USDT:USDT": -1.558,
+          "BTC/USDT:USDT": 15.546,
+          "DOGE/USDT:USDT": 2.256,
+          "ETH/USDT:USDT": 5.131,
+          "LTC/USDT:USDT": -2.624,
+          "SOL/USDT:USDT": -5.378,
+          "XRP/USDT:USDT": 0.134
+        }
+      },
+      "quality": {
+        "n": 156,
+        "mfe_mean_r": 1.106,
+        "mae_mean_r": -0.319,
+        "hit_1r_pct": 36.54,
+        "mean_captured_frac": -0.178,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 156,
+            "total_r": 12.05
+          }
+        },
+        "cost_r_mean": 0.0446,
+        "funding_r_mean": 0.0024,
+        "gross_exp_r": 0.1243
+      },
+      "bootstrap": {
+        "mean": 0.0773,
+        "ci95_low": -0.0936,
+        "ci95_high": 0.2675,
+        "p_positive": 0.806
+      }
+    },
+    "trail_atr3.0": {
+      "metrics": {
+        "n": 149,
+        "win_pct": 31.54,
+        "expectancy_r": 0.0702,
+        "total_r": 10.455,
+        "pf": 1.1185,
+        "maxdd_r": -20.052,
+        "avg_bars": 15.89
+      },
+      "concentration": {
+        "total_r": 10.455,
+        "best_two": {
+          "ETH/USDT:USDT": 12.899,
+          "BTC/USDT:USDT": 18.439
+        },
+        "total_r_without_top2": -20.883,
+        "n_without_top2": 117,
+        "pairs_positive": 4,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -3.862,
+          "BNB/USDT:USDT": 1.171,
+          "BTC/USDT:USDT": 18.439,
+          "DOGE/USDT:USDT": 4.095,
+          "ETH/USDT:USDT": 12.899,
+          "LTC/USDT:USDT": -10.642,
+          "SOL/USDT:USDT": -4.591,
+          "XRP/USDT:USDT": -7.055
+        }
+      },
+      "quality": {
+        "n": 149,
+        "mfe_mean_r": 1.738,
+        "mae_mean_r": -0.508,
+        "hit_1r_pct": 51.01,
+        "mean_captured_frac": -0.593,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 149,
+            "total_r": 10.45
+          }
+        },
+        "cost_r_mean": 0.0445,
+        "funding_r_mean": 0.0084,
+        "gross_exp_r": 0.1231
+      },
+      "bootstrap": {
+        "mean": 0.0702,
+        "ci95_low": -0.1927,
+        "ci95_high": 0.3691,
+        "p_positive": 0.686
+      }
+    },
+    "hybrid_atr2.0": {
+      "metrics": {
+        "n": 155,
+        "win_pct": 37.42,
+        "expectancy_r": 0.1114,
+        "total_r": 17.264,
+        "pf": 1.2494,
+        "maxdd_r": -13.482,
+        "avg_bars": 9.31
+      },
+      "concentration": {
+        "total_r": 17.264,
+        "best_two": {
+          "BTC/USDT:USDT": 7.842,
+          "ETH/USDT:USDT": 12.383
+        },
+        "total_r_without_top2": -2.961,
+        "n_without_top2": 120,
+        "pairs_positive": 5,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -4.122,
+          "BNB/USDT:USDT": 2.629,
+          "BTC/USDT:USDT": 7.842,
+          "DOGE/USDT:USDT": 0.877,
+          "ETH/USDT:USDT": 12.383,
+          "LTC/USDT:USDT": -2.596,
+          "SOL/USDT:USDT": -1.548,
+          "XRP/USDT:USDT": 1.799
+        }
+      },
+      "quality": {
+        "n": 155,
+        "mfe_mean_r": 1.042,
+        "mae_mean_r": -0.398,
+        "hit_1r_pct": 44.52,
+        "mean_captured_frac": -0.201,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 129,
+            "total_r": -49.57
+          },
+          "Take Profit": {
+            "n": 26,
+            "total_r": 66.84
+          }
+        },
+        "cost_r_mean": 0.0413,
+        "funding_r_mean": 0.004,
+        "gross_exp_r": 0.1567
+      },
+      "bootstrap": {
+        "mean": 0.1114,
+        "ci95_low": -0.0764,
+        "ci95_high": 0.3204,
+        "p_positive": 0.873
+      }
+    },
+    "H6_ext_le_1.0atr": {
+      "metrics": {
+        "n": 152,
+        "win_pct": 28.95,
+        "expectancy_r": -0.0054,
+        "total_r": -0.82,
+        "pf": 0.9928,
+        "maxdd_r": -20.885,
+        "avg_bars": 16.89
+      },
+      "concentration": {
+        "total_r": -0.82,
+        "best_two": {
+          "BTC/USDT:USDT": 5.979,
+          "ETH/USDT:USDT": 13.07
+        },
+        "total_r_without_top2": -19.869,
+        "n_without_top2": 119,
+        "pairs_positive": 3,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -5.489,
+          "BNB/USDT:USDT": -2.642,
+          "BTC/USDT:USDT": 5.979,
+          "DOGE/USDT:USDT": 0.347,
+          "ETH/USDT:USDT": 13.07,
+          "LTC/USDT:USDT": -8.063,
+          "SOL/USDT:USDT": -1.601,
+          "XRP/USDT:USDT": -2.422
+        }
+      },
+      "quality": {
+        "n": 152,
+        "mfe_mean_r": 1.155,
+        "mae_mean_r": -0.581,
+        "hit_1r_pct": 50.0,
+        "mean_captured_frac": -0.411,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 108,
+            "total_r": -113.73
+          },
+          "Take Profit": {
+            "n": 44,
+            "total_r": 112.91
+          }
+        },
+        "cost_r_mean": 0.0383,
+        "funding_r_mean": 0.0092,
+        "gross_exp_r": 0.0421
+      },
+      "bootstrap": {
+        "mean": -0.0054,
+        "ci95_low": -0.2648,
+        "ci95_high": 0.26,
+        "p_positive": 0.465
+      },
+      "signals_kept": 349,
+      "signals_total": 349
+    },
+    "H7_funding_paid_le_3bp": {
+      "metrics": {
+        "n": 145,
+        "win_pct": 28.28,
+        "expectancy_r": -0.0275,
+        "total_r": -3.987,
+        "pf": 0.9635,
+        "maxdd_r": -20.885,
+        "avg_bars": 16.92
+      },
+      "concentration": {
+        "total_r": -3.987,
+        "best_two": {
+          "BTC/USDT:USDT": 7.047,
+          "ETH/USDT:USDT": 7.974
+        },
+        "total_r_without_top2": -19.008,
+        "n_without_top2": 115,
+        "pairs_positive": 3,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": -5.874,
+          "BNB/USDT:USDT": -1.395,
+          "BTC/USDT:USDT": 7.047,
+          "DOGE/USDT:USDT": 0.347,
+          "ETH/USDT:USDT": 7.974,
+          "LTC/USDT:USDT": -8.063,
+          "SOL/USDT:USDT": -1.601,
+          "XRP/USDT:USDT": -2.422
+        }
+      },
+      "quality": {
+        "n": 145,
+        "mfe_mean_r": 1.126,
+        "mae_mean_r": -0.59,
+        "hit_1r_pct": 48.97,
+        "mean_captured_frac": -0.423,
+        "by_reason": {
+          "Stop Loss": {
+            "n": 104,
+            "total_r": -109.25
+          },
+          "Take Profit": {
+            "n": 41,
+            "total_r": 105.26
+          }
+        },
+        "cost_r_mean": 0.0386,
+        "funding_r_mean": 0.0068,
+        "gross_exp_r": 0.0179
+      },
+      "bootstrap": {
+        "mean": -0.0275,
+        "ci95_low": -0.2774,
+        "ci95_high": 0.244,
+        "p_positive": 0.392
+      },
+      "signals_kept": 337,
+      "signals_total": 349
+    }
+  }
+}

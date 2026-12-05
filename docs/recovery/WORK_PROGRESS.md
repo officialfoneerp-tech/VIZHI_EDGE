@@ -639,3 +639,27 @@ Date: 2026-12-05 · audit finding, fixed and tested
   deployment HOLD (unchanged).
 - Commits: `7e4e550` (batch A/B), `850c0a2` (batch C), `e179f45` (docs/deps),
   plus the docs commit recorded after this entry.
+
+## Milestone: V4 strategy research (branch `research/strategy-v4`, 2026-12-05)
+
+Isolated worktree `~/edge-research-v4` from `1b82159`; `~/edge` untouched.
+Harness in `tools/research_v4/`; pre-registration, ledger and master plan in
+`docs/research_v4/`.
+
+- V4 replay reproduces `strategy_matrix.replay_pair` trade-for-trade at zero
+  fees (3 pairs, 2 strategies, 0 mismatches) before adding all-in costs.
+- Adaptive, corrected timestamp-aligned BTC leader, 8 pairs × 36,792 bars:
+  +17.92 R / 318 trades (PF 1.077); VALIDATION −25.76 R (PF 0.565). **REJECTED
+  as shipped**; the previously cited edge is a 2026-only phenomenon.
+- S&D V1/V2/Unified re-confirmed negative under real funding (PF 0.75/0.84/0.89).
+- Gold/oil with all-in costs: positive everywhere, PAXG 5-year PF 1.863, but
+  per-instrument n = 9–19 → INSUFFICIENT_EVIDENCE.
+- New pre-registered family H8 (4h Donchian trend on crypto): all 8 pairs
+  positive, +138.5 R / 1,390 trades, PF 1.130; Binance vs Gate same dates
+  PF 1.407 vs 1.396. Fails the PF ≥ 1.5 gate → not promoted.
+- H3/H4/H6/H7/H10/H11 improvement hypotheses all rejected on validation.
+- Portfolio finding: the 10 % `max_drawdown_percent` brake is a permanent latch
+  (+1.0 % vs +170.8 % return on the same trades). Risk budget for a 10 % DD
+  ceiling is ~0.28 %/trade, not 3 %.
+- Tests: `tests/test_research_v4.py` 14 passed. Evidence:
+  `docs/research_v4/evidence/`. No strategy promoted; live trading unchanged.

@@ -1,0 +1,456 @@
+{
+  "policies": {
+    "base": {
+      "metrics": {
+        "n": 1390,
+        "win_pct": 26.33,
+        "expectancy_r": 0.0996,
+        "total_r": 138.48,
+        "pf": 1.1297,
+        "maxdd_r": -67.215,
+        "avg_bars": 16.65
+      },
+      "by_window": {
+        "development": {
+          "n": 705,
+          "win_pct": 26.1,
+          "expectancy_r": 0.0857,
+          "total_r": 60.389,
+          "pf": 1.1109,
+          "maxdd_r": -49.94,
+          "avg_bars": 16.95
+        },
+        "validation": {
+          "n": 304,
+          "win_pct": 26.97,
+          "expectancy_r": 0.1294,
+          "total_r": 39.341,
+          "pf": 1.1701,
+          "maxdd_r": -29.7,
+          "avg_bars": 13.38
+        },
+        "holdout": {
+          "n": 381,
+          "win_pct": 26.25,
+          "expectancy_r": 0.1017,
+          "total_r": 38.749,
+          "pf": 1.1327,
+          "maxdd_r": -67.215,
+          "avg_bars": 18.7
+        }
+      },
+      "concentration": {
+        "total_r": 138.48,
+        "best_two": {
+          "DOGE/USDT:USDT": 27.487,
+          "ADA/USDT:USDT": 41.086
+        },
+        "total_r_without_top2": 69.906,
+        "n_without_top2": 997,
+        "pairs_positive": 8,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": 41.086,
+          "BNB/USDT:USDT": 19.138,
+          "BTC/USDT:USDT": 21.377,
+          "DOGE/USDT:USDT": 27.487,
+          "ETH/USDT:USDT": 3.761,
+          "LTC/USDT:USDT": 14.11,
+          "SOL/USDT:USDT": 1.932,
+          "XRP/USDT:USDT": 9.588
+        }
+      },
+      "stress": {
+        "1.0": {
+          "n": 1390,
+          "win_pct": 26.33,
+          "expectancy_r": 0.0996,
+          "total_r": 138.48,
+          "pf": 1.1297,
+          "maxdd_r": -67.215,
+          "avg_bars": null
+        },
+        "2.0": {
+          "n": 1390,
+          "win_pct": 26.33,
+          "expectancy_r": 0.0969,
+          "total_r": 134.728,
+          "pf": 1.1258,
+          "maxdd_r": -67.455,
+          "avg_bars": null
+        },
+        "3.0": {
+          "n": 1390,
+          "win_pct": 26.33,
+          "expectancy_r": 0.0942,
+          "total_r": 130.977,
+          "pf": 1.122,
+          "maxdd_r": -67.695,
+          "avg_bars": null
+        }
+      }
+    },
+    "trail_atr2.0": {
+      "metrics": {
+        "n": 1665,
+        "win_pct": 34.47,
+        "expectancy_r": 0.0563,
+        "total_r": 93.807,
+        "pf": 1.116,
+        "maxdd_r": -62.682,
+        "avg_bars": 7.12
+      },
+      "by_window": {
+        "development": {
+          "n": 838,
+          "win_pct": 34.13,
+          "expectancy_r": 0.0703,
+          "total_r": 58.911,
+          "pf": 1.1431,
+          "maxdd_r": -38.349,
+          "avg_bars": 7.22
+        },
+        "validation": {
+          "n": 343,
+          "win_pct": 34.99,
+          "expectancy_r": 0.0891,
+          "total_r": 30.549,
+          "pf": 1.1761,
+          "maxdd_r": -17.807,
+          "avg_bars": 6.68
+        },
+        "holdout": {
+          "n": 484,
+          "win_pct": 34.71,
+          "expectancy_r": 0.009,
+          "total_r": 4.347,
+          "pf": 1.0194,
+          "maxdd_r": -62.682,
+          "avg_bars": 7.25
+        }
+      },
+      "concentration": {
+        "total_r": 93.807,
+        "best_two": {
+          "XRP/USDT:USDT": 36.346,
+          "ADA/USDT:USDT": 39.622
+        },
+        "total_r_without_top2": 17.838,
+        "n_without_top2": 1262,
+        "pairs_positive": 4,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": 39.622,
+          "BNB/USDT:USDT": -0.357,
+          "BTC/USDT:USDT": 20.235,
+          "DOGE/USDT:USDT": 30.106,
+          "ETH/USDT:USDT": -14.333,
+          "LTC/USDT:USDT": -8.939,
+          "SOL/USDT:USDT": -8.874,
+          "XRP/USDT:USDT": 36.346
+        }
+      },
+      "stress": {
+        "1.0": {
+          "n": 1665,
+          "win_pct": 34.47,
+          "expectancy_r": 0.0563,
+          "total_r": 93.807,
+          "pf": 1.116,
+          "maxdd_r": -62.682,
+          "avg_bars": null
+        },
+        "2.0": {
+          "n": 1665,
+          "win_pct": 34.41,
+          "expectancy_r": 0.0533,
+          "total_r": 88.674,
+          "pf": 1.1092,
+          "maxdd_r": -63.045,
+          "avg_bars": null
+        },
+        "3.0": {
+          "n": 1665,
+          "win_pct": 34.35,
+          "expectancy_r": 0.0502,
+          "total_r": 83.541,
+          "pf": 1.1024,
+          "maxdd_r": -63.407,
+          "avg_bars": null
+        }
+      }
+    },
+    "hybrid_atr2.0": {
+      "metrics": {
+        "n": 1736,
+        "win_pct": 34.16,
+        "expectancy_r": 0.0367,
+        "total_r": 63.786,
+        "pf": 1.0744,
+        "maxdd_r": -64.872,
+        "avg_bars": 6.6
+      },
+      "by_window": {
+        "development": {
+          "n": 870,
+          "win_pct": 34.37,
+          "expectancy_r": 0.0468,
+          "total_r": 40.681,
+          "pf": 1.0943,
+          "maxdd_r": -41.927,
+          "avg_bars": 6.74
+        },
+        "validation": {
+          "n": 364,
+          "win_pct": 33.52,
+          "expectancy_r": 0.0317,
+          "total_r": 11.555,
+          "pf": 1.0612,
+          "maxdd_r": -20.258,
+          "avg_bars": 6.11
+        },
+        "holdout": {
+          "n": 502,
+          "win_pct": 34.26,
+          "expectancy_r": 0.023,
+          "total_r": 11.55,
+          "pf": 1.0486,
+          "maxdd_r": -64.872,
+          "avg_bars": 6.7
+        }
+      },
+      "concentration": {
+        "total_r": 63.786,
+        "best_two": {
+          "BTC/USDT:USDT": 25.347,
+          "ADA/USDT:USDT": 27.36
+        },
+        "total_r_without_top2": 11.078,
+        "n_without_top2": 1313,
+        "pairs_positive": 5,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": 27.36,
+          "BNB/USDT:USDT": 4.59,
+          "BTC/USDT:USDT": 25.347,
+          "DOGE/USDT:USDT": 22.496,
+          "ETH/USDT:USDT": -14.884,
+          "LTC/USDT:USDT": -3.505,
+          "SOL/USDT:USDT": -5.029,
+          "XRP/USDT:USDT": 7.409
+        }
+      },
+      "stress": {
+        "1.0": {
+          "n": 1736,
+          "win_pct": 34.16,
+          "expectancy_r": 0.0367,
+          "total_r": 63.786,
+          "pf": 1.0744,
+          "maxdd_r": -64.872,
+          "avg_bars": null
+        },
+        "2.0": {
+          "n": 1736,
+          "win_pct": 34.1,
+          "expectancy_r": 0.0338,
+          "total_r": 58.731,
+          "pf": 1.0682,
+          "maxdd_r": -65.243,
+          "avg_bars": null
+        },
+        "3.0": {
+          "n": 1736,
+          "win_pct": 34.04,
+          "expectancy_r": 0.0309,
+          "total_r": 53.676,
+          "pf": 1.0621,
+          "maxdd_r": -65.615,
+          "avg_bars": null
+        }
+      }
+    },
+    "trail_atr1.5": {
+      "metrics": {
+        "n": 1880,
+        "win_pct": 35.8,
+        "expectancy_r": 0.0218,
+        "total_r": 41.02,
+        "pf": 1.054,
+        "maxdd_r": -47.764,
+        "avg_bars": 4.57
+      },
+      "by_window": {
+        "development": {
+          "n": 946,
+          "win_pct": 35.62,
+          "expectancy_r": 0.0287,
+          "total_r": 27.117,
+          "pf": 1.0702,
+          "maxdd_r": -47.764,
+          "avg_bars": 4.66
+        },
+        "validation": {
+          "n": 390,
+          "win_pct": 35.9,
+          "expectancy_r": 0.0231,
+          "total_r": 8.99,
+          "pf": 1.0543,
+          "maxdd_r": -21.074,
+          "avg_bars": 4.3
+        },
+        "holdout": {
+          "n": 544,
+          "win_pct": 36.03,
+          "expectancy_r": 0.009,
+          "total_r": 4.913,
+          "pf": 1.0237,
+          "maxdd_r": -45.574,
+          "avg_bars": 4.6
+        }
+      },
+      "concentration": {
+        "total_r": 41.02,
+        "best_two": {
+          "ADA/USDT:USDT": 24.337,
+          "DOGE/USDT:USDT": 30.76
+        },
+        "total_r_without_top2": -14.078,
+        "n_without_top2": 1414,
+        "pairs_positive": 5,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": 24.337,
+          "BNB/USDT:USDT": 4.755,
+          "BTC/USDT:USDT": 13.135,
+          "DOGE/USDT:USDT": 30.76,
+          "ETH/USDT:USDT": -13.451,
+          "LTC/USDT:USDT": -1.23,
+          "SOL/USDT:USDT": -27.14,
+          "XRP/USDT:USDT": 9.853
+        }
+      },
+      "stress": {
+        "1.0": {
+          "n": 1880,
+          "win_pct": 35.8,
+          "expectancy_r": 0.0218,
+          "total_r": 41.02,
+          "pf": 1.054,
+          "maxdd_r": -47.764,
+          "avg_bars": null
+        },
+        "2.0": {
+          "n": 1880,
+          "win_pct": 35.74,
+          "expectancy_r": 0.0187,
+          "total_r": 35.211,
+          "pf": 1.0461,
+          "maxdd_r": -48.585,
+          "avg_bars": null
+        },
+        "3.0": {
+          "n": 1880,
+          "win_pct": 35.59,
+          "expectancy_r": 0.0156,
+          "total_r": 29.403,
+          "pf": 1.0383,
+          "maxdd_r": -50.269,
+          "avg_bars": null
+        }
+      }
+    },
+    "trail_atr3.0": {
+      "metrics": {
+        "n": 1413,
+        "win_pct": 30.93,
+        "expectancy_r": 0.0814,
+        "total_r": 114.981,
+        "pf": 1.1321,
+        "maxdd_r": -76.567,
+        "avg_bars": 12.29
+      },
+      "by_window": {
+        "development": {
+          "n": 722,
+          "win_pct": 31.58,
+          "expectancy_r": 0.0907,
+          "total_r": 65.472,
+          "pf": 1.1456,
+          "maxdd_r": -50.543,
+          "avg_bars": 12.01
+        },
+        "validation": {
+          "n": 292,
+          "win_pct": 32.53,
+          "expectancy_r": 0.1478,
+          "total_r": 43.168,
+          "pf": 1.244,
+          "maxdd_r": -20.95,
+          "avg_bars": 10.93
+        },
+        "holdout": {
+          "n": 399,
+          "win_pct": 28.57,
+          "expectancy_r": 0.0159,
+          "total_r": 6.34,
+          "pf": 1.026,
+          "maxdd_r": -76.567,
+          "avg_bars": 13.79
+        }
+      },
+      "concentration": {
+        "total_r": 114.981,
+        "best_two": {
+          "BNB/USDT:USDT": 29.927,
+          "DOGE/USDT:USDT": 35.511
+        },
+        "total_r_without_top2": 49.542,
+        "n_without_top2": 1062,
+        "pairs_positive": 6,
+        "pairs_total": 8,
+        "per_pair": {
+          "ADA/USDT:USDT": 24.678,
+          "BNB/USDT:USDT": 29.927,
+          "BTC/USDT:USDT": 22.397,
+          "DOGE/USDT:USDT": 35.511,
+          "ETH/USDT:USDT": 5.36,
+          "LTC/USDT:USDT": -8.346,
+          "SOL/USDT:USDT": -19.138,
+          "XRP/USDT:USDT": 24.59
+        }
+      },
+      "stress": {
+        "1.0": {
+          "n": 1413,
+          "win_pct": 30.93,
+          "expectancy_r": 0.0814,
+          "total_r": 114.981,
+          "pf": 1.1321,
+          "maxdd_r": -76.567,
+          "avg_bars": null
+        },
+        "2.0": {
+          "n": 1413,
+          "win_pct": 30.93,
+          "expectancy_r": 0.0783,
+          "total_r": 110.611,
+          "pf": 1.1266,
+          "maxdd_r": -77.362,
+          "avg_bars": null
+        },
+        "3.0": {
+          "n": 1413,
+          "win_pct": 30.86,
+          "expectancy_r": 0.0752,
+          "total_r": 106.241,
+          "pf": 1.1212,
+          "maxdd_r": -78.158,
+          "avg_bars": null
+        }
+      }
+    }
+  },
+  "venue": "binance",
+  "note": "per-policy trade streams omitted for repository size; base trades are in crypto_trend_v4.json and every variant is reproducible with: python -m tools.research_v4.crypto_trend --policies"
+}

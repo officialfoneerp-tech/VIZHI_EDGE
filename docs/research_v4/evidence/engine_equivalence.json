@@ -1,0 +1,64 @@
+{
+  "venue": "binance",
+  "bars": 3000,
+  "checks": [
+    {
+      "pair": "BTC/USDT:USDT",
+      "supply_demand": {
+        "legacy_n": 8,
+        "v4_n": 8,
+        "mismatches": 0,
+        "legacy_total_r_fee0": -2.7223,
+        "v4_total_gross_r": -2.7223,
+        "v4_total_net_r": -4.11
+      },
+      "adaptive": {
+        "legacy_n": 4,
+        "v4_n": 4,
+        "mismatches": 0,
+        "legacy_total_r_fee0": -4.0,
+        "v4_total_gross_r": -4.0,
+        "v4_total_net_r": -4.2738
+      }
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "supply_demand": {
+        "legacy_n": 11,
+        "v4_n": 11,
+        "mismatches": 0,
+        "legacy_total_r_fee0": -5.5344,
+        "v4_total_gross_r": -5.5344,
+        "v4_total_net_r": -6.8432
+      },
+      "adaptive": {
+        "legacy_n": 4,
+        "v4_n": 4,
+        "mismatches": 0,
+        "legacy_total_r_fee0": 3.2,
+        "v4_total_gross_r": 3.2,
+        "v4_total_net_r": 3.1013
+      }
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "supply_demand": {
+        "legacy_n": 14,
+        "v4_n": 14,
+        "mismatches": 0,
+        "legacy_total_r_fee0": 4.0395,
+        "v4_total_gross_r": 4.0395,
+        "v4_total_net_r": 2.8874
+      },
+      "adaptive": {
+        "legacy_n": 4,
+        "v4_n": 4,
+        "mismatches": 0,
+        "legacy_total_r_fee0": -0.4,
+        "v4_total_gross_r": -0.4,
+        "v4_total_net_r": -0.5618
+      }
+    }
+  ],
+  "all_equivalent": true
+}

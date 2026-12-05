@@ -1,0 +1,116 @@
+{
+  "development": {
+    "research_1pct": {
+      "closed": 19,
+      "final_equity": 962.0299,
+      "return_pct": -3.797,
+      "max_drawdown_pct": 11.964,
+      "pf": 0.7752,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 6,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 680,
+        "daily_loss": 0,
+        "correlated": 0
+      },
+      "validation_ok": true
+    },
+    "research_3pct": {
+      "closed": 10,
+      "final_equity": 1063.0557,
+      "return_pct": 6.306,
+      "max_drawdown_pct": 16.046,
+      "pf": 1.2555,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 5,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 690,
+        "daily_loss": 0,
+        "correlated": 0
+      },
+      "validation_ok": true
+    }
+  },
+  "validation": {
+    "research_1pct": {
+      "closed": 25,
+      "final_equity": 912.3331,
+      "return_pct": -8.767,
+      "max_drawdown_pct": 11.88,
+      "pf": 0.5933,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 5,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 274,
+        "daily_loss": 0,
+        "correlated": 0
+      },
+      "validation_ok": true
+    },
+    "research_3pct": {
+      "closed": 19,
+      "final_equity": 905.4779,
+      "return_pct": -9.452,
+      "max_drawdown_pct": 19.791,
+      "pf": 0.8064,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 12,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 273,
+        "daily_loss": 0,
+        "correlated": 0
+      },
+      "validation_ok": true
+    }
+  },
+  "holdout": {
+    "research_1pct": {
+      "closed": 31,
+      "final_equity": 1022.1739,
+      "return_pct": 2.217,
+      "max_drawdown_pct": 10.721,
+      "pf": 1.0888,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 37,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 313,
+        "daily_loss": 0,
+        "correlated": 0
+      },
+      "validation_ok": true
+    },
+    "research_3pct": {
+      "closed": 20,
+      "final_equity": 1128.3438,
+      "return_pct": 12.834,
+      "max_drawdown_pct": 20.051,
+      "pf": 1.2421,
+      "rejected": {
+        "slot": 0,
+        "margin": 0,
+        "same_side": 31,
+        "same_pair": 0,
+        "invalid": 0,
+        "drawdown": 330,
+        "daily_loss": 0,
+        "correlated": 0
+      },
+      "validation_ok": true
+    }
+  }
+}

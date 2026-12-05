@@ -1,0 +1,159 @@
+# V4 RESEARCH LEDGER (append-only)
+
+Branch: `research/strategy-v4` · Worktree: `~/edge-research-v4` · Base `1b82159`
+Rules: nothing above is edited. Each entry records the command, the outcome and
+the verdict. A rejected hypothesis stays in this file.
+
+Window/timestamp conventions: candle stamps are OPEN times; everything is UTC.
+
+---
+
+## L0 — Provenance and isolation (2026-12-05T00:00Z)
+
+- Worktree created from `1b82159` on `research/strategy-v4`; the live
+  `~/edge` checkout was never modified (it stays on `recovery/production-v2`).
+- Reference venv `~/edge/.venv` is used read-only (no installs); all new code
+  lives under `tools/research_v4/` in this branch.
+- First gate: `python -m pytest tests/test_research_v4.py -q` → **10 passed**.
+
+## L1 — Pre-registration (2026-12-05T00:05Z)
+
+- `docs/research_v4/PREREGISTRATION_V4.md` written before any V4 result:
+  frozen windows (DEVELOPMENT 2022-09-24→2024-12-31, VALIDATION
+  2025-01-01→2025-10-31, HOLDOUT 2025-11-01→2026-12-04), acceptance gates
+  (expectancy > 0, PF ≥ 1.5, portfolio DD ≤ 10 %, both halves positive, 2x cost
+  survival, not-top2-dependent, n ≥ 30, same sign on holdout) and hypothesis
+  families H1–H7.
+- Digest recorded: `67cd1ec3…60dba6` (`windows.preregistration_digest()`).
+
+## L2 — Datasets (2026-12-05T00:30Z)
+
+- Binance USDT-M 1h, 8 core pairs, **36,792 bars each (2022-09-24 → 2026-12-04)**,
+  0 gaps, 0 duplicates; settled funding complete for all 8 (4,599–4,674 events).
+- Gate.io 1h, 20 pairs, 9,000 bars each (2025-11-25 → 2026-12-04); Gate funding
+  endpoint refuses `since` older than 180 days → coverage starts **2026-06-09**.
+  Any Gate number before that date is inspection-only for costs, and is labelled
+  so everywhere.
+- Manifest with per-series sha256: `evidence/dataset_manifest_v4.json`.
+- **Found and fixed a research defect:** `tools/gold_oil_lab.py`'s paging
+  produced only 3,704 PAXG bars (2025-03-27 →). A correct paged fetch returns
+  **12,985 bars from 2021-01-01**. The committed gold/oil artifact therefore
+  covered a single regime; V4 re-fetches the full history (V4 only, the old
+  artifact is left untouched).
+
+## L3 — Gold/Oil under all-in costs (2026-12-05T00:10Z)
+
+Command: `python -m tools.research_v4.gold_oil --json docs/research_v4/evidence/gold_oil_v4.json`
+
+| Instrument | Bars | n | Exp R | PF | Total R | Funding/trade | Slip/trade |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Binance PAXG spot (proxy, 2021→2026) | 12,985 | 54 | +0.567 | 1.863 | +30.6 | n/a (spot) | +0.008 |
+| Binance XAU perp | 2,153 | 15 | +0.363 | 1.489 | +5.4 | +0.045 | +0.007 |
+| Binance CL perp | 1,487 | 19 | +0.407 | 1.619 | +7.7 | −0.037 | +0.007 |
+| Gate XAU perp | 1,949 | 9 | +0.965 | 2.716 | +8.7 | −0.075 | +0.007 |
+| Gate CL perp | 1,314 | 17 | +0.587 | 1.962 | +10.0 | −0.049 | +0.007 |
+
+- PAXG by frozen window: development +1.72 R (PF 1.15, n=15), validation
+  +15.66 R (PF 4.76, n=10), holdout +17.06 R (PF 2.82, n=17).
+- Cost stress 2×/3× changes PF by <0.04: spread and impact are **small** against
+  a 3 % stop / 10 % target; funding is the larger of the two new costs.
+- **Verdict:** `INSUFFICIENT_EVIDENCE` for promotion (per-instrument n = 9–19;
+  Binance XAU PF 1.489 misses the 1.5 gate). The 5-year PAXG series is the only
+  evidence this rule works outside one regime, and it is a token proxy, not the
+  perp. Gate XAU is partially unfunded (funding starts 2026-06).
+
+## L4 — Adaptive with timestamp-aligned BTC leader (in progress)
+
+Command: `python -m tools.research_v4.runner --venue binance --strategies adaptive --pairs 8 --out docs/research_v4/evidence/binance_adaptive_long.json`
+
+- Leader join is by closed timestamp (`searchsorted` on close times), verified
+  per decision; `assert_leader_causality` raises on any future bar.
+- Engine equivalence: v4 replay reproduces `tools/strategy_matrix.replay_pair`
+  trade-for-trade at zero fees (entries, exits, reasons identical) before adding
+  costs and funding, so the strategy's behaviour has not drifted.
+
+## L4 — Adaptive, corrected leader join, complete (2026-12-05T00:55Z)
+
+Command: `python -m tools.research_v4.runner --venue binance --strategies adaptive --pairs 8 --out evidence/binance_adaptive_long.json`
+
+- 8 pairs × 36,792 bars, 318 trades, +17.92 R, expectancy +0.056 R, PF 1.077,
+  max drawdown −44.7 R. Every decision passed the leader-causality assertion
+  (36,542 leader reads per pair).
+- Frozen windows: DEV −0.82 R (PF 0.993), VAL **−25.76 R (PF 0.565)**, HOLD
+  +44.49 R (PF 1.758). Removing ETH+BNB: −22.9 R over 240 trades.
+- Last 12,000 bars slice: 126 trades, +0.248 R, PF 1.369 (the committed sample
+  size reproduced exactly).
+- **Verdict: REJECT as shipped.** Prior profitability is a 2026 phenomenon.
+- Engine equivalence evidence: `evidence/engine_equivalence.json` — 3 pairs,
+  both strategies, 0 mismatches at zero fees.
+
+## L5 — Gold/oil, final (2026-12-05T00:10Z)
+
+As L3; the PAXG leg now uses the corrected 12,985-bar fetch and is positive in
+all three frozen windows (DEV +1.72 R, VAL +15.66 R, HOLD +17.06 R).
+**Verdict: INSUFFICIENT_EVIDENCE** (n = 9–19 per perp instrument).
+
+## L6 — Pre-registered improvement hypotheses (2026-12-05T02:00Z)
+
+Command: `python -m tools.research_v4.run_exits` (H3/H4/H6/H7),
+`python -m tools.research_v4.crypto_trend --policies` (H10/H11),
+`python -m tools.research_v4.trend_book` (H12).
+
+| H | Change | DEV | VAL | Verdict |
+|---|---|---|---|---|
+| H3 | trail 2×ATR, no target | +19.9 R, PF 1.289 | −20.6 R, PF 0.453 | REJECT |
+| H4 | target + trail | +17.3 R, PF 1.249 | −20.3 R, PF 0.487 | REJECT |
+| H6 | skip extension > 1 ATR | no-op (median extension −1.46 ATR) | — | INAPPLICABLE |
+| H7 | funding-paid filter | −4.0 R (worse) | no-op | REJECT |
+| H8 | 4h Donchian trend on crypto | +60.4 R, PF 1.111 | +39.3 R, PF 1.170 | FAIL on PF gate only |
+| H10 | trend + trail 2×ATR | full PF 1.116, HOLD +4.3 R | — | REJECT |
+| H11 | trend + hybrid | full PF 1.074 | — | REJECT |
+| H12 | drawdown ladder | combined book −7.4 % → +17.8 % | — | PARTIAL (safety only) |
+
+- H8 detail: all 8 pairs positive; same-date cross-venue Binance PF 1.407 vs
+  Gate PF 1.396; validation fails only `pf_ge_1_5` and `survives_2x_cost`.
+- H6's premise was wrong for this strategy (retest entries, never above the
+  range). Recorded, not silently dropped.
+
+## L7 — Portfolio layer (2026-12-05T01:55Z)
+
+Command: `python -m tools.research_v4.portfolio_study ...`, `tools/research_v4/trend_book.py`.
+
+- **The shipped `max_drawdown_percent` brake is a latch.** With the 10 % limit,
+  the crypto trend book earns +1.0 % instead of +170.8 % (1,155 entries
+  rejected, book never resumes). Reported to production as a safety issue.
+- Risk budget: 0.28 %/trade keeps natural drawdown ≈ 10–11 %; the shipped 3 %
+  implies 66 % drawdown on the same trades.
+- Correlation guard 0.8: DD 10.94 % → 9.54 %, PF 1.173 → 1.199.
+- Small accounts: identical results at $100/$250/$1,000/$5,000 (no minimum or
+  margin rejections at 0.28 % risk).
+- Combined crypto+gold daily correlation +0.05; gold-only PF 1.754 over 94
+  trades / 2 years.
+
+## L8 — Gate.io baseline (2026-12-05T02:01Z)
+
+Command: `python -m tools.research_v4.runner --venue gate --strategies adaptive,supply_demand,supply_demand_v2,supply_demand_unified --pairs 8 --out evidence/gate_all_8p.json`
+
+- Funding-covered window 2026-06-09 → 2026-12-04 only (venue limit):
+  S&D V1 PF 0.684 (−34.6 R, n=140), V2 PF 1.071 (+1.9 R, n=42), Unified
+  PF 1.060 (+1.5 R, n=39), Adaptive PF **2.080** (+21.4 R, n=35).
+- Binance same dates: Adaptive PF 1.508 (+13.9 R, n=42) but −1.35 R without its
+  top-2 pairs → cross-venue agreement does not fix concentration.
+
+## L9 — Verification (2026-12-05T02:05Z)
+
+- `python -m pytest tests/test_research_v4.py -q` → **14 passed**.
+- `python -m tools.research_v4.verify_engine --pairs 3 --bars 3000` →
+  **all_equivalent: True**, 0 mismatches.
+- Pre-registration digest `67cd1ec3…60dba6` unchanged for windows/gates;
+  amendments 1–3 appended before their runs (timestamps in the file).
+
+## L10 — Verdicts (2026-12-05T02:10Z)
+
+- Adaptive (shipped): **REJECT** — fails 6 of 9 gates on validation.
+- S&D V1/V2/Unified: **REJECTED** (unchanged, re-confirmed with real funding).
+- H8 crypto trend: **FAIL ON GATE** (PF 1.13–1.17 vs 1.5) but durable and
+  cross-venue; remains research-only / paper candidate.
+- Gold/oil: **INSUFFICIENT_EVIDENCE**.
+- No strategy is promoted to live trading. Owner decision required for anything
+  beyond paper.

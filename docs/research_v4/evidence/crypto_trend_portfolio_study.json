@@ -1,0 +1,152 @@
+{
+  "tag": "crypto_trend_v4.json",
+  "n_trades": 1390,
+  "target_dd": 10.0,
+  "at_1pct": {
+    "final_equity": 2707.8391,
+    "return_pct": 170.784,
+    "max_drawdown_pct": 33.897,
+    "validation_ok": true,
+    "closed": 906,
+    "pf": 1.1406
+  },
+  "drawdown_budget": {
+    "risk_pct": 0.282,
+    "max_drawdown_pct": 10.952,
+    "return_pct": 40.128,
+    "pf": 1.1729,
+    "closed": 906
+  },
+  "risk_grid": [
+    {
+      "risk_pct": 2.525,
+      "max_drawdown_pct": 72.295,
+      "return_pct": 154.587,
+      "pf": 1.0609,
+      "closed": 660
+    },
+    {
+      "risk_pct": 1.2875,
+      "max_drawdown_pct": 41.395,
+      "return_pct": 226.139,
+      "pf": 1.1281,
+      "closed": 906
+    },
+    {
+      "risk_pct": 0.6687,
+      "max_drawdown_pct": 24.12,
+      "return_pct": 106.935,
+      "pf": 1.1553,
+      "closed": 906
+    },
+    {
+      "risk_pct": 0.3594,
+      "max_drawdown_pct": 13.749,
+      "return_pct": 52.503,
+      "pf": 1.1694,
+      "closed": 906
+    },
+    {
+      "risk_pct": 0.2047,
+      "max_drawdown_pct": 8.069,
+      "return_pct": 28.323,
+      "pf": 1.1765,
+      "closed": 906
+    },
+    {
+      "risk_pct": 0.282,
+      "max_drawdown_pct": 10.952,
+      "return_pct": 40.128,
+      "pf": 1.1729,
+      "closed": 906
+    }
+  ],
+  "final_with_brake": {
+    "risk_pct": 0.282,
+    "final_equity": 1010.3016,
+    "return_pct": 1.03,
+    "max_drawdown_pct": 10.554,
+    "closed": 169,
+    "pf": 1.0263,
+    "rejected": {
+      "same_side": 66,
+      "drawdown": 1155
+    }
+  },
+  "with_correlation_guard_0.8": {
+    "risk_pct": 0.282,
+    "return_pct": 37.481,
+    "max_drawdown_pct": 9.541,
+    "closed": 772,
+    "pf": 1.1986
+  },
+  "small_accounts": {
+    "100": {
+      "closed": 772,
+      "return_pct": 37.481,
+      "max_drawdown_pct": 9.541,
+      "pf": 1.1986,
+      "final_equity": 137.4812,
+      "rejected": {
+        "slot": 1,
+        "same_side": 240,
+        "correlated": 377
+      }
+    },
+    "250": {
+      "closed": 772,
+      "return_pct": 37.481,
+      "max_drawdown_pct": 9.541,
+      "pf": 1.1986,
+      "final_equity": 343.703,
+      "rejected": {
+        "slot": 1,
+        "same_side": 240,
+        "correlated": 377
+      }
+    },
+    "1000": {
+      "closed": 772,
+      "return_pct": 37.481,
+      "max_drawdown_pct": 9.541,
+      "pf": 1.1986,
+      "final_equity": 1374.8119,
+      "rejected": {
+        "slot": 1,
+        "same_side": 240,
+        "correlated": 377
+      }
+    },
+    "5000": {
+      "closed": 772,
+      "return_pct": 37.481,
+      "max_drawdown_pct": 9.541,
+      "pf": 1.1986,
+      "final_equity": 6874.0595,
+      "rejected": {
+        "slot": 1,
+        "same_side": 240,
+        "correlated": 377
+      }
+    }
+  },
+  "vol_target": {
+    "vol_target_at_1pct": {
+      "return_pct": 267.127,
+      "max_drawdown_pct": 44.869,
+      "pf": 1.1655,
+      "closed": 1215
+    },
+    "vol_target_scaled_to_10dd": {
+      "return_pct": 48.707,
+      "max_drawdown_pct": 11.689,
+      "pf": 1.2002,
+      "closed": 1215
+    },
+    "fixed_size_at_same_risk": {
+      "return_pct": 30.909,
+      "max_drawdown_pct": 8.353,
+      "pf": 1.1753
+    }
+  }
+}

@@ -1,0 +1,285 @@
+"""H8 — 4h Donchian-20 trend following on crypto, all-in costs (pre-registered).
+
+Rule (frozen in PREREGISTRATION_V4.md AMENDMENT 1, identical to the gold/oil
+rule already used):
+    long  : 4h close > previous 20-bar 4h high AND EMA50 > EMA200
+    short : 4h close < previous 20-bar 4h low  AND EMA50 < EMA200
+    entry : next 4h bar open (taker)
+    stop  : 3 % (taker)   target: 10 % (maker)
+    stop wins when one bar prints both; a gap through a level fills at the open.
+
+Costs: venue fees, half-spread by tier, square-root impact on the sized
+notional, and the venue's real funding settlements over the holding period.
+
+This module is rule-driven and reuses `gold_oil_lab.simulate` for the
+signal/exit engine, so the behaviour cannot drift from the gold study.
+
+    python -m tools.research_v4.crypto_trend --venue binance --pairs 8 \
+        --json docs/research_v4/evidence/crypto_trend_v4.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+
+from gold_oil_lab import indicators, simulate              # noqa: E402
+from tools.research_v4 import analyze, dataset              # noqa: E402
+from tools.research_v4.replay import execution_costs        # noqa: E402
+from tools.strategy_replay import funding_cost_r            # noqa: E402
+
+SL_PCT = 0.03
+TP_PCT = 0.10
+TF = 4
+EQUITY = 1000.0
+RISK_PCT = 1.0
+
+
+def resample_4h(raw):
+    d = raw.copy()
+    d['dt'] = pd.to_datetime(d['ts'], unit='ms', utc=True)
+    d = d.set_index('dt')
+    o = pd.DataFrame({
+        'o': d['open'].resample('4h').first(),
+        'h': d['high'].resample('4h').max(),
+        'l': d['low'].resample('4h').min(),
+        'c': d['close'].resample('4h').last(),
+        'v': d['volume'].resample('4h').sum(),
+    }).dropna().reset_index()
+    o['ts'] = o['dt'].astype('int64') // 10 ** 6
+    return o
+
+
+def run_pair(venue, pair, equity=EQUITY, risk_pct=RISK_PCT):
+    raw = dataset.load_candles(venue, pair)
+    df = resample_4h(raw)
+    funding, _ = dataset.fetch_funding(venue, pair, int(df.ts.iloc[0]),
+                                       int(df.ts.iloc[-1]) + TF * 3600000)
+    audit = dataset.audit_funding(pair, funding, int(df.ts.iloc[0]),
+                                  int(df.ts.iloc[-1]), venue)
+    base = simulate(indicators(df), sl_pct=SL_PCT, tp_pct=TP_PCT, fee=0.0,
+                    pair_tag=pair)
+    rows = []
+    for _, t in base.iterrows():
+        side = int(t['side'])
+        entry, risk0 = float(t['entry']), float(t['risk0'])
+        stop_lvl = entry * (1 - SL_PCT * side)
+        exit_px = float(t['exit'])
+        is_stop = (exit_px <= stop_lvl * (1 + 1e-9)) if side == 1 \
+            else (exit_px >= stop_lvl * (1 - 1e-9))
+        reason = 'Stop Loss' if is_stop else 'Take Profit'
+        j = df.index[df['dt'] == pd.Timestamp(t['entry_dt'])]
+        hour_vol = float(df.v.iloc[int(j[0])]) * float(df.c.iloc[int(j[0])]) / TF \
+            if len(j) else None
+        costs = execution_costs(pair, entry, exit_px, risk0 / entry, hour_vol,
+                                equity, risk_pct,
+                                entry_is_maker=False,
+                                exit_is_maker=(reason == 'Take Profit'),
+                                venue=venue)
+        fr = funding_cost_r('LONG' if side == 1 else 'SHORT', entry, risk0,
+                            int(pd.Timestamp(t['entry_dt']).timestamp() * 1000),
+                            int(pd.Timestamp(t['exit_available_dt']).timestamp() * 1000),
+                            funding) if funding else 0.0
+        r_gross = float(t['r'])
+        rows.append({
+            'pair': pair, 'venue': venue, 'side': side, 'entry': entry,
+            'exit': exit_px, 'risk0': risk0, 'r': r_gross - costs['cost_r'] - fr,
+            'r_gross': r_gross, 'cost_r': costs['cost_r'],
+            'slippage_r': costs['slippage_r'], 'fee_r': costs['fee_r'],
+            'funding_r': fr, 'reason': reason,
+            'entry_dt': str(t['entry_dt']),
+            'exit_available_dt': str(t['exit_available_dt']),
+            'bars': int(t['bars']),
+            'funding_complete': bool(audit['complete']),
+            'stress_r': {k: r_gross - costs['fee_r'] - costs['slippage_r'] * k - fr
+                         for k in (1.0, 2.0, 3.0)},
+        })
+    return rows, audit, len(df)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--venue', default='binance')
+    ap.add_argument('--pairs', type=int, default=8)
+    ap.add_argument('--json', default=None)
+    ap.add_argument('--policies', action='store_true',
+                    help='run H10/H11 exit variants instead of the base report')
+    ap.add_argument('--out', default=None)
+    args = ap.parse_args()
+    if args.policies:
+        run_policies(args.venue, args.pairs, [
+            ('base', 'base', 2.0),
+            ('trail_atr2.0', 'trail', 2.0),
+            ('hybrid_atr2.0', 'hybrid', 2.0),
+            ('trail_atr1.5', 'trail', 1.5),
+            ('trail_atr3.0', 'trail', 3.0),
+        ], json_path=args.out or args.json)
+        return
+    from strategy_replay import DEFAULT_PAIRS
+    plist = DEFAULT_PAIRS[:args.pairs]
+    out = {'venue': args.venue, 'rule': {'donchian': 20, 'sl': SL_PCT, 'tp': TP_PCT},
+           'pairs': {}, 'trades': []}
+    all_rows = []
+    for pair in plist:
+        rows, audit, bars = run_pair(args.venue, pair)
+        all_rows.extend(rows)
+        m = analyze.metrics(rows)
+        out['pairs'][pair] = {'bars_4h': bars, 'metrics': m,
+                              'funding': audit,
+                              'metrics_by_window': {w: analyze.metrics(
+                                  analyze.in_window(rows, w))
+                                  for w in ('development', 'validation', 'holdout')}}
+        print(f'{pair:18} 4h={bars:5d} n={m["n"]:3d} exp={m["expectancy_r"]:+.3f} '
+              f'PF={m["pf"]} tot={m["total_r"]:+.1f} '
+              f'funding_ok={audit["complete"]}')
+    out['trades'] = all_rows
+    out['combined'] = analyze.metrics(all_rows)
+    out['by_window'] = {w: analyze.metrics(analyze.in_window(all_rows, w))
+                        for w in ('development', 'validation', 'holdout')}
+    out['concentration'] = analyze.concentration(all_rows)
+    out['stress'] = {str(k): analyze.metrics(
+        [{'r': t['stress_r'][k], 'entry_dt': t['entry_dt']} for t in all_rows])
+        for k in (1.0, 2.0, 3.0)}
+    print('COMBINED', out['combined'])
+    for w, m in out['by_window'].items():
+        print(' ', w, m)
+    if args.json:
+        os.makedirs(os.path.dirname(args.json), exist_ok=True)
+        json.dump(out, open(args.json, 'w'), indent=2, default=str)
+        print('written', args.json)
+
+
+
+# ---------------------------------------------------------------------------
+# H10/H11 — exit variants on the identical H8 entries.
+# ---------------------------------------------------------------------------
+
+def _atr(df, n=14):
+    import ta
+    return ta.volatility.average_true_range(df['h'], df['l'], df['c'], window=n)
+
+
+def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
+                    equity=EQUITY, risk_pct=RISK_PCT):
+    """H8 entries under an exit policy. `base` reproduces `simulate()`.
+
+    Policies: base (fixed 10 % target), trail (no target, 2xATR trail),
+    hybrid (10 % target + 2xATR trail that only tightens).
+    """
+    raw = dataset.load_candles(venue, pair)
+    df = resample_4h(raw)
+    d = indicators(df)
+    d['atr'] = _atr(d)
+    funding, _ = dataset.fetch_funding(venue, pair, int(d.ts.iloc[0]),
+                                       int(d.ts.iloc[-1]) + TF * 3600000)
+    audit = dataset.audit_funding(pair, funding, int(d.ts.iloc[0]),
+                                  int(d.ts.iloc[-1]), venue)
+    up = d['ema50'] > d['ema200']
+    dn = d['ema50'] < d['ema200']
+    long_sig = up & (d['c'] > d['dc20h'])
+    short_sig = dn & (d['c'] < d['dc20l'])
+    n = len(d)
+    rows = []
+    i = 210
+    while i < n - 1:
+        side = 1 if long_sig.iloc[i] else (-1 if short_sig.iloc[i] else 0)
+        if not side:
+            i += 1
+            continue
+        entry = float(d['o'].iloc[i + 1])
+        stop = entry * (1 - SL_PCT * side)
+        target = None if policy == 'trail' else entry * (1 + TP_PCT * side)
+        atr = float(d['atr'].iloc[i + 1])
+        best = entry
+        exit_px = exit_i = why = None
+        for j in range(i + 1, n):
+            op, hi, lo = float(d['o'].iloc[j]), float(d['h'].iloc[j]), float(d['l'].iloc[j])
+            if (op <= stop) if side == 1 else (op >= stop):
+                exit_px, exit_i, why = op, j, 'Stop Loss'
+                break
+            if target is not None and ((op >= target) if side == 1 else (op <= target)):
+                exit_px, exit_i, why = op, j, 'Take Profit'
+                break
+            if (lo <= stop) if side == 1 else (hi >= stop):
+                exit_px, exit_i, why = stop, j, 'Stop Loss'
+                break
+            if target is not None and ((hi >= target) if side == 1 else (lo <= target)):
+                exit_px, exit_i, why = target, j, 'Take Profit'
+                break
+            best = max(best, hi) if side == 1 else min(best, lo)
+            if policy in ('trail', 'hybrid') and atr > 0:
+                trail = best - side * trail_atr * atr
+                stop = max(stop, trail) if side == 1 else min(stop, trail)
+        if exit_px is None:
+            exit_i = n - 1
+            exit_px, why = float(d['c'].iloc[exit_i]), 'End of data'
+        risk0 = abs(entry - (entry * (1 - SL_PCT * side)))
+        hour_vol = float(d.v.iloc[exit_i]) * float(d.c.iloc[exit_i]) / TF
+        costs = execution_costs(pair, entry, exit_px, risk0 / entry, hour_vol,
+                                equity, risk_pct,
+                                entry_is_maker=False,
+                                exit_is_maker=(why == 'Take Profit'),
+                                venue=venue)
+        entry_dt = pd.Timestamp(d['dt'].iloc[i + 1])
+        exit_dt = pd.Timestamp(d['dt'].iloc[exit_i]) + pd.Timedelta(hours=TF)
+        fr = funding_cost_r('LONG' if side == 1 else 'SHORT', entry, risk0,
+                            int(entry_dt.timestamp() * 1000),
+                            int(exit_dt.timestamp() * 1000), funding) if funding else 0.0
+        r_gross = (side * (exit_px - entry) / entry - 2 * fee) / SL_PCT
+        rows.append({
+            'pair': pair, 'venue': venue, 'side': side, 'entry': entry,
+            'exit': exit_px, 'risk0': risk0, 'r': r_gross - costs['cost_r'] - fr,
+            'r_gross': r_gross, 'cost_r': costs['cost_r'],
+            'slippage_r': costs['slippage_r'], 'fee_r': costs['fee_r'],
+            'funding_r': fr, 'reason': why, 'entry_dt': str(entry_dt),
+            'exit_available_dt': str(exit_dt), 'bars': exit_i - i,
+            'funding_complete': bool(audit['complete']),
+            'stress_r': {k: r_gross - costs['fee_r'] - costs['slippage_r'] * k - fr
+                         for k in (1.0, 2.0, 3.0)},
+        })
+        i = exit_i + 1
+    return rows
+
+
+def run_policies(venue, pairs, policies, json_path=None):
+    from strategy_replay import DEFAULT_PAIRS
+    plist = DEFAULT_PAIRS[:pairs]
+    out = {'venue': venue, 'policies': {}, 'trades': {}}
+    for label, policy, atr in policies:
+        rows = []
+        for pair in plist:
+            rows.extend(simulate_policy(venue, pair, policy=policy, trail_atr=atr))
+        rows.sort(key=lambda r: r['entry_dt'])
+        out['trades'][label] = rows
+        out['policies'][label] = {
+            'metrics': analyze.metrics(rows),
+            'by_window': {w: analyze.metrics(analyze.in_window(rows, w))
+                          for w in ('development', 'validation', 'holdout')},
+            'concentration': analyze.concentration(rows),
+            'stress': {str(k): analyze.metrics(
+                [{'r': t['stress_r'][k], 'entry_dt': t['entry_dt']} for t in rows])
+                for k in (1.0, 2.0, 3.0)},
+        }
+        m = out['policies'][label]['metrics']
+        print(f'{label:14} n={m["n"]:4d} exp={m["expectancy_r"]:+.3f} PF={m["pf"]} '
+              f'tot={m["total_r"]:+.1f} DD={m["maxdd_r"]:+.1f}')
+        for w, wm in out['policies'][label]['by_window'].items():
+            print(f'   {w:12} n={wm["n"]:4d} exp={wm["expectancy_r"]:+.3f} '
+                  f'PF={wm["pf"]} tot={wm["total_r"]:+.1f}')
+    if json_path:
+        import json
+        os.makedirs(os.path.dirname(json_path), exist_ok=True)
+        json.dump(out, open(json_path, 'w'), indent=2, default=str)
+        print('written', json_path)
+    return out
+
+
+if __name__ == '__main__':
+    main()
