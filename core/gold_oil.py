@@ -105,7 +105,8 @@ class GoldOil:
             df[col] = pd.to_numeric(df[col], errors='coerce')
         cutoff = pd.Timestamp.now(tz='UTC') - pd.Timedelta(seconds=self.tf_seconds)
         df = df[df['timestamp'] <= cutoff].reset_index(drop=True)
-        if df.empty:
+        df = df.sort_values('timestamp').drop_duplicates('timestamp').reset_index(drop=True)
+        if df.empty or cutoff - df['timestamp'].iloc[-1] >= pd.Timedelta(seconds=self.tf_seconds):
             return None
         df['ema_fast'] = df['close'].ewm(span=self.ema_fast, adjust=False).mean()
         df['ema_slow'] = df['close'].ewm(span=self.ema_slow, adjust=False).mean()

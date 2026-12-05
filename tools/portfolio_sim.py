@@ -173,8 +173,17 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
              candles=None, max_drawdown_percent=15.0,
              daily_loss_limit_percent=10.0, bar_seconds=3600,
              require_complete_data=True, derisk_schedule=None,
-             correlation_limit=None, correlation_window=120):
+             correlation_limit=None, correlation_window=120,
+             halt_resume_days=None, halt_resume_risk_mult=0.5,
+             recovery_fraction=0.5):
     """Run the portfolio. `candles` turns on mark-to-market and margin marks.
+
+    `halt_resume_days` turns the binary drawdown halt into a resumable one:
+    at the limit the book stops taking entries, then after that many days it
+    resumes at `halt_resume_risk_mult` of normal risk and returns to full risk
+    once the drawdown recovers below `recovery_fraction` of the limit. When it
+    is None the historical behaviour (halt until equity recovers, which a
+    halted book cannot do) is unchanged.
 
     Candle marks use open-time + one bar, never the still-forming bar. When
     `require_complete_data` is true, any pair without candles covering its
@@ -252,6 +261,10 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
     day_low_equity = realized
     day_loss_held = False
     pending_entries = list(ev)
+    # Resumable drawdown halt state ('normal' | 'halted' | 'reduced'). Inactive
+    # unless halt_resume_days is set, so every existing caller is unaffected.
+    halt_state = {'mode': 'normal', 'until': None,
+                  'halts': 0, 'resumes': 0, 'blocked_by_floor': 0}
 
     def mark_state(now):
         unreal = 0.0
@@ -321,7 +334,31 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
         # New entries due at this timestamp, after the mark and the guard.
         while pending_entries and _ts(pending_entries[0]['entry_dt']) <= now:
             t = pending_entries.pop(0)
-            if max_drawdown_percent and dd_pct >= float(max_drawdown_percent):
+            extra_risk_mult = 1.0
+            if max_drawdown_percent and halt_resume_days:
+                if halt_state['mode'] == 'normal' and \
+                        dd_pct >= float(max_drawdown_percent):
+                    halt_state['mode'] = 'halted'
+                    halt_state['until'] = now + pd.Timedelta(days=float(halt_resume_days))
+                    halt_state['halts'] += 1
+                if halt_state['mode'] == 'halted':
+                    # A deeper loss floor keeps the book closed until a human
+                    # looks at it: the resume path must never re-risk through
+                    # an accelerating drawdown.
+                    if dd_pct >= float(max_drawdown_percent) * 1.5:
+                        halt_state['blocked_by_floor'] += 1
+                    if halt_state['until'] is not None and now >= halt_state['until']:
+                        halt_state['mode'] = 'reduced'
+                        halt_state['resumes'] += 1
+                if halt_state['mode'] == 'halted':
+                    rejected['drawdown'] += 1
+                    continue
+                if halt_state['mode'] == 'reduced':
+                    extra_risk_mult = float(halt_resume_risk_mult)
+                    if dd_pct <= float(max_drawdown_percent) * float(recovery_fraction):
+                        halt_state['mode'] = 'normal'
+                        extra_risk_mult = 1.0
+            elif max_drawdown_percent and dd_pct >= float(max_drawdown_percent):
                 rejected['drawdown'] += 1
                 continue
             if day_held:
@@ -369,7 +406,7 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             # Shared stop-risk cap, in live-equity terms. An optional
             # de-risking schedule scales the risk down with the current
             # drawdown (never up), before the stop-risk cap is applied.
-            risk_mult = derisk_multiplier(derisk_schedule, dd_pct)
+            risk_mult = derisk_multiplier(derisk_schedule, dd_pct) * extra_risk_mult
             risk_dollars = eq * risk_pct / 100.0 * risk_mult
             if risk_mult <= 0:
                 rejected['slot'] += 1
@@ -434,6 +471,7 @@ def simulate(trades, start_equity=100.0, risk_pct=2.0, max_open=5,
             'bar_seconds': int(bar_seconds),
             'slots': slots, 'side_cap': side_cap, 'closed': len(closed),
             'rejected': rejected, 'dollar_metrics': dollar,
+            'halt_state': dict(halt_state),
             'equity_curve': equity_curve, 'trades': closed}
 
 

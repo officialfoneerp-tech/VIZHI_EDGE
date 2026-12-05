@@ -55,16 +55,22 @@ def _sha(path):
     return h.hexdigest()
 
 
-def _candle_path(venue, pair):
+def _candle_path(venue, pair, tag=''):
     d = os.path.join(OUT, venue)
     os.makedirs(d, exist_ok=True)
-    return os.path.join(d, pair.replace('/', '_').replace(':', '-') + '_1h.csv.gz')
+    suffix = f'_{tag}' if tag else ''
+    return os.path.join(d, pair.replace('/', '_').replace(':', '-') + f'_1h{suffix}.csv.gz')
 
 
-def fetch_candles(venue, pair, start_ms, end_ms=None, limit_bars=40000):
-    """Paged 1h OHLCV from `start_ms`, cached. Returns (df, meta)."""
+def fetch_candles(venue, pair, start_ms, end_ms=None, limit_bars=40000, tag=''):
+    """Paged 1h OHLCV from `start_ms`, cached. Returns (df, meta).
+
+    `tag` keeps a disjoint research era in its own file (e.g. `pre2022`) so a
+    fresh validation period can never overwrite the series an earlier result
+    was produced from.
+    """
     end_ms = end_ms or int(time.time() * 1000)
-    path = _candle_path(venue, pair)
+    path = _candle_path(venue, pair, tag)
     ex = _venue(venue)
     ex.load_markets()
     rows = {}
@@ -84,7 +90,10 @@ def fetch_candles(venue, pair, start_ms, end_ms=None, limit_bars=40000):
         if len(rows) >= limit_bars:
             break
         time.sleep(ex.rateLimit / 1000.0)
-    data = [rows[k] for k in sorted(rows)]
+    # A page can overshoot `end_ms` by up to 1000 bars; the requested era is
+    # half-open [start_ms, end_ms) so a disjoint era never leaks into the next.
+    data = [rows[k] for k in sorted(rows)
+            if int(start_ms) <= k < int(end_ms)]
     if not data:
         raise RuntimeError(f'{venue} {pair}: no candles from {start_ms}')
     df = pd.DataFrame(data, columns=['ts', 'open', 'high', 'low', 'close', 'volume'])
@@ -103,21 +112,22 @@ def fetch_candles(venue, pair, start_ms, end_ms=None, limit_bars=40000):
     return df, meta
 
 
-def load_candles(venue, pair):
-    path = _candle_path(venue, pair)
+def load_candles(venue, pair, tag=''):
+    path = _candle_path(venue, pair, tag)
     if not os.path.exists(path):
         raise FileNotFoundError(path)
     df = pd.read_csv(path)
     return df
 
 
-def funding_path(venue, pair):
+def funding_path(venue, pair, tag=''):
     d = os.path.join(OUT, 'funding')
     os.makedirs(d, exist_ok=True)
-    return os.path.join(d, f'funding_{venue}_{pair.replace("/", "_").replace(":", "-")}.csv')
+    suffix = f'_{tag}' if tag else ''
+    return os.path.join(d, f'funding_{venue}_{pair.replace("/", "_").replace(":", "-")}{suffix}.csv')
 
 
-def fetch_funding(venue, pair, start_ms, end_ms, refresh=False):
+def fetch_funding(venue, pair, start_ms, end_ms, refresh=False, tag=''):
     """Settled funding events for `pair`, cached.
 
     Gate.io's public endpoint refuses a `since` older than 180 days. The
@@ -125,7 +135,7 @@ def fetch_funding(venue, pair, start_ms, end_ms, refresh=False):
     the caller decides whether the clamped coverage is enough to validate a
     result or only to inspect it.
     """
-    path = funding_path(venue, pair)
+    path = funding_path(venue, pair, tag)
     now = int(time.time() * 1000)
     requested = int(start_ms)
     if os.path.exists(path) and not refresh:
@@ -246,10 +256,54 @@ def _main():
     ap.add_argument('--years', type=float, default=4.0)
     ap.add_argument('--funding', action='store_true',
                     help='fetch funding for every cached candle series')
+    ap.add_argument('--fresh-pre2022', action='store_true',
+                    help='fetch the disjoint 2019-09..2022-09 era for the 8 core pairs')
+    ap.add_argument('--tag', default='',
+                    help='cache tag for a disjoint era (e.g. pre2022)')
     ap.add_argument('--manifest', default=os.path.join(OUT, 'manifest_v4.json'))
     args = ap.parse_args()
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     from strategy_replay import DEFAULT_PAIRS
+
+    if args.fresh_pre2022:
+        import time as _t
+        end = int(pd.Timestamp('2022-09-24T00:00:00Z').timestamp() * 1000)
+        starts = {'BTC/USDT:USDT': '2019-09-08', 'ETH/USDT:USDT': '2019-11-27',
+                  'BNB/USDT:USDT': '2020-02-10', 'XRP/USDT:USDT': '2020-01-06',
+                  'LTC/USDT:USDT': '2020-01-08', 'ADA/USDT:USDT': '2020-01-31',
+                  'DOGE/USDT:USDT': '2020-07-10', 'SOL/USDT:USDT': '2020-09-14'}
+        entries = []
+        for pair, start_iso in starts.items():
+            start = int(pd.Timestamp(start_iso, tz='UTC').timestamp() * 1000)
+            try:
+                df, meta = fetch_candles('binance', pair, start, end, tag='pre2022')
+                rows, info = fetch_funding('binance', pair, int(meta['first']),
+                                           int(meta['last']) + BAR_MS, tag='pre2022')
+                audit = audit_funding(pair, rows, int(meta['first']),
+                                      int(meta['last']), 'binance')
+                if not audit['complete'] and rows and \
+                        audit['errors'] == ['funding starts after first bar']:
+                    # The perpetual's funding record can begin after its first
+                    # candle. Start the evaluated era at the first settlement
+                    # rather than flagging a coverage error the era cannot fix.
+                    cut = int(rows[0][0])
+                    keep = df[df['ts'] >= cut].reset_index(drop=True)
+                    keep.to_csv(meta['path'], index=False, compression='gzip')
+                    meta.update({'bars': len(keep), 'first': int(keep['ts'].iloc[0]),
+                                 'first_iso': datetime.fromtimestamp(
+                                     int(keep['ts'].iloc[0]) / 1000, timezone.utc).isoformat(),
+                                 'sha256': _sha(meta['path'])})
+                    audit = audit_funding(pair, rows, int(meta['first']),
+                                          int(meta['last']), 'binance')
+                meta['funding'] = {**info, **audit}
+                entries.append(meta)
+                print(f"pre2022 {pair:18} {meta['bars']:6d} bars "
+                      f"{meta['first_iso'][:10]} -> {meta['last_iso'][:10]} "
+                      f"gaps={meta['gaps']} funding={audit['n']} complete={audit['complete']}")
+            except Exception as e:
+                print(f'pre2022 {pair}: {type(e).__name__}: {str(e)[:120]}')
+        print('manifest:', build_manifest(entries, os.path.join(OUT, 'manifest_pre2022.json')))
+        return
 
     if args.funding:
         doc = json.load(open(args.manifest))

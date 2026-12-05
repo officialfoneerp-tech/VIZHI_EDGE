@@ -1,0 +1,131 @@
+{
+  "adaptive_binance_12k_nextopen": {
+    "label": "adaptive_binance_12k_nextopen",
+    "n": 318,
+    "levels": {
+      "1x": {
+        "n": 318,
+        "expectancy_r": 0.0731,
+        "pf": 1.0998,
+        "total_r": 23.24,
+        "delta_expectancy_vs_1x": 0.0,
+        "pf_delta_vs_1x": 0.0
+      },
+      "2x": {
+        "n": 318,
+        "expectancy_r": 0.0708,
+        "pf": 1.0964,
+        "total_r": 22.522,
+        "delta_expectancy_vs_1x": -0.0023,
+        "pf_delta_vs_1x": -0.0034
+      },
+      "3x": {
+        "n": 318,
+        "expectancy_r": 0.0686,
+        "pf": 1.093,
+        "total_r": 21.803,
+        "delta_expectancy_vs_1x": -0.0045,
+        "pf_delta_vs_1x": -0.0068
+      }
+    },
+    "definition": "stressed_r = r_gross - fees - k*(half_spread+impact) - funding; fees and funding are not multiplied",
+    "cost_fraction_of_gross": 0.0306
+  },
+  "h8_trend_binance_2022_2026": {
+    "label": "h8_trend_binance_2022_2026",
+    "n": 1390,
+    "levels": {
+      "1x": {
+        "n": 1390,
+        "expectancy_r": 0.0996,
+        "pf": 1.1297,
+        "total_r": 138.456,
+        "delta_expectancy_vs_1x": 0.0,
+        "pf_delta_vs_1x": 0.0
+      },
+      "2x": {
+        "n": 1390,
+        "expectancy_r": 0.0969,
+        "pf": 1.1258,
+        "total_r": 134.681,
+        "delta_expectancy_vs_1x": -0.0027,
+        "pf_delta_vs_1x": -0.0039
+      },
+      "3x": {
+        "n": 1390,
+        "expectancy_r": 0.0942,
+        "pf": 1.1219,
+        "total_r": 130.906,
+        "delta_expectancy_vs_1x": -0.0054,
+        "pf_delta_vs_1x": -0.0078
+      }
+    },
+    "definition": "stressed_r = r_gross - fees - k*(half_spread+impact) - funding; fees and funding are not multiplied",
+    "cost_fraction_of_gross": 0.0299
+  },
+  "h8_trend_binance_2019_2022_fresh": {
+    "label": "h8_trend_binance_2019_2022_fresh",
+    "n": 1138,
+    "levels": {
+      "1x": {
+        "n": 1138,
+        "expectancy_r": 0.1585,
+        "pf": 1.2079,
+        "total_r": 180.397,
+        "delta_expectancy_vs_1x": 0.0,
+        "pf_delta_vs_1x": 0.0
+      },
+      "2x": {
+        "n": 1138,
+        "expectancy_r": 0.1558,
+        "pf": 1.2038,
+        "total_r": 177.322,
+        "delta_expectancy_vs_1x": -0.0027,
+        "pf_delta_vs_1x": -0.0041
+      },
+      "3x": {
+        "n": 1138,
+        "expectancy_r": 0.1531,
+        "pf": 1.1997,
+        "total_r": 174.247,
+        "delta_expectancy_vs_1x": -0.0054,
+        "pf_delta_vs_1x": -0.0082
+      }
+    },
+    "definition": "stressed_r = r_gross - fees - k*(half_spread+impact) - funding; fees and funding are not multiplied",
+    "cost_fraction_of_gross": 0.0394
+  },
+  "sd_unified_12k_nextopen": {
+    "label": "sd_unified_12k_nextopen",
+    "n": 144,
+    "levels": {
+      "1x": {
+        "n": 144,
+        "expectancy_r": -0.0657,
+        "pf": 0.8938,
+        "total_r": -9.459,
+        "delta_expectancy_vs_1x": 0.0,
+        "pf_delta_vs_1x": 0.0
+      },
+      "2x": {
+        "n": 144,
+        "expectancy_r": -0.0733,
+        "pf": 0.8825,
+        "total_r": -10.55,
+        "delta_expectancy_vs_1x": -0.0076,
+        "pf_delta_vs_1x": -0.0113
+      },
+      "3x": {
+        "n": 144,
+        "expectancy_r": -0.0808,
+        "pf": 0.8713,
+        "total_r": -11.641,
+        "delta_expectancy_vs_1x": -0.0151,
+        "pf_delta_vs_1x": -0.0225
+      }
+    },
+    "definition": "stressed_r = r_gross - fees - k*(half_spread+impact) - funding; fees and funding are not multiplied",
+    "cost_fraction_of_gross": 0.0788
+  },
+  "definition": "stressed_r(k) = r_gross - fees - k*(half_spread+impact) - funding; fees and funding measured, never multiplied"
+}

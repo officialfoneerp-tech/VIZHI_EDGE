@@ -1,0 +1,103 @@
+{
+  "old": {
+    "full": {
+      "n": 318,
+      "win_pct": 30.5,
+      "expectancy_r": 0.0563,
+      "total_r": 17.915,
+      "pf": 1.0774,
+      "maxdd_r": -44.697,
+      "avg_bars": 18.23
+    },
+    "windows": {
+      "development": {
+        "n": 152,
+        "win_pct": 28.95,
+        "expectancy_r": -0.0054,
+        "total_r": -0.82,
+        "pf": 0.9928,
+        "maxdd_r": -20.885,
+        "avg_bars": 16.89
+      },
+      "validation": {
+        "n": 70,
+        "win_pct": 18.57,
+        "expectancy_r": -0.3679,
+        "total_r": -25.755,
+        "pf": 0.5648,
+        "maxdd_r": -28.332,
+        "avg_bars": 21.79
+      },
+      "holdout": {
+        "n": 96,
+        "win_pct": 41.67,
+        "expectancy_r": 0.4634,
+        "total_r": 44.49,
+        "pf": 1.7583,
+        "maxdd_r": -9.664,
+        "avg_bars": 17.75
+      }
+    }
+  },
+  "new": {
+    "full": {
+      "n": 318,
+      "win_pct": 30.5,
+      "expectancy_r": 0.0731,
+      "total_r": 23.24,
+      "pf": 1.0998,
+      "maxdd_r": -58.728,
+      "avg_bars": 17.23
+    },
+    "windows": {
+      "development": {
+        "n": 152,
+        "win_pct": 28.95,
+        "expectancy_r": -0.0851,
+        "total_r": -12.939,
+        "pf": 0.8869,
+        "maxdd_r": -28.594,
+        "avg_bars": 15.89
+      },
+      "validation": {
+        "n": 70,
+        "win_pct": 18.57,
+        "expectancy_r": -0.3763,
+        "total_r": -26.338,
+        "pf": 0.5565,
+        "maxdd_r": -29.543,
+        "avg_bars": 20.79
+      },
+      "holdout": {
+        "n": 96,
+        "win_pct": 41.67,
+        "expectancy_r": 0.6512,
+        "total_r": 62.517,
+        "pf": 2.0563,
+        "maxdd_r": -11.706,
+        "avg_bars": 16.75
+      }
+    }
+  },
+  "concentration_new": {
+    "total_r": 23.24,
+    "best_two": {
+      "BNB/USDT:USDT": 16.037,
+      "ETH/USDT:USDT": 33.667
+    },
+    "total_r_without_top2": -26.464,
+    "n_without_top2": 240,
+    "pairs_positive": 4,
+    "pairs_total": 8,
+    "per_pair": {
+      "ADA/USDT:USDT": -5.624,
+      "BNB/USDT:USDT": 16.037,
+      "BTC/USDT:USDT": -0.095,
+      "DOGE/USDT:USDT": -10.514,
+      "ETH/USDT:USDT": 33.667,
+      "LTC/USDT:USDT": -11.944,
+      "SOL/USDT:USDT": 0.176,
+      "XRP/USDT:USDT": 1.537
+    }
+  }
+}

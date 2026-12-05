@@ -1,0 +1,78 @@
+{
+  "era": "adaptive",
+  "risk_pct": 0.2157,
+  "policies": {
+    "none": {
+      "closed": 239,
+      "return_pct": 0.771,
+      "max_drawdown_pct": 9.872,
+      "final_equity": 1007.7078,
+      "pf": 1.0206,
+      "rejected": {
+        "same_side": 5,
+        "correlated": 74
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    },
+    "latch": {
+      "closed": 239,
+      "return_pct": 0.771,
+      "max_drawdown_pct": 9.872,
+      "final_equity": 1007.7078,
+      "pf": 1.0206,
+      "rejected": {
+        "same_side": 5,
+        "correlated": 74
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    },
+    "ladder": {
+      "closed": 239,
+      "return_pct": -1.487,
+      "max_drawdown_pct": 8.033,
+      "final_equity": 985.1297,
+      "pf": 0.949,
+      "rejected": {
+        "same_side": 5,
+        "correlated": 74
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    },
+    "cooldown_resume": {
+      "closed": 239,
+      "return_pct": 0.771,
+      "max_drawdown_pct": 9.872,
+      "final_equity": 1007.7078,
+      "pf": 1.0206,
+      "rejected": {
+        "same_side": 5,
+        "correlated": 74
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    }
+  }
+}

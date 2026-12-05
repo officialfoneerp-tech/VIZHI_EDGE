@@ -40,6 +40,7 @@ graze it (best was roughly flat with a wide stop). It runs here in PAPER so
 forward data gets a vote on that, at no risk. Do not switch it to real money
 on backtest evidence, because there isn't any.
 """
+import hashlib
 import logging
 import math
 import pandas as pd
@@ -1006,11 +1007,14 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             raise ValueError(f'position read returned {type(rows).__name__}, not a list')
         out = {}
         for p in rows:
-            size = abs(float(p.get('contracts') or 0))
+            size = abs(float(p['contracts']))
             if not math.isfinite(size):
                 raise ValueError('a position size is not a finite number')
             if size > 0:
-                out[exchange.normalize_symbol(p.get('symbol', ''))] = size
+                symbol = exchange.normalize_symbol(p['symbol'])
+                if not symbol or symbol in out:
+                    raise ValueError('position symbol absent or ambiguous')
+                out[symbol] = size
         return out
 
     def _bracket_status(oid, pair):
@@ -1040,6 +1044,63 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         if safe_mode_trigger is None:
             safe_mode_trigger = reason
 
+    venue_account = None
+    native_lookup = getattr(type(exchange), 'fetch_venue_account_id', None)
+    if callable(native_lookup) and not exchange.dry_run:
+        try:
+            native = exchange.fetch_venue_account_id()
+            if not native:
+                raise ValueError('empty account identity')
+            venue_account = hashlib.sha256(f'{exchange.exchange_id}:{native}'.encode()).hexdigest()
+        except Exception:
+            _flag_safe('VENUE_ACCOUNT_UNVERIFIED')
+        tracked = db.get_open_trades(user_id=user_id) + db.get_pending_trades(user_id=user_id)
+        if callable(getattr(type(db), 'get_pending_cleanup', None)):
+            tracked += db.get_pending_cleanup(user_id)
+        if any(getattr(row, 'venue_account', None) not in (None, venue_account) for row in tracked):
+            _flag_safe('VENUE_ACCOUNT_MISMATCH')
+            return {'placed': [], 'filled': filled_now, 'bracketed': bracketed,
+                    'dropped': dropped, 'reconciled': reconciled, 'errors': errors,
+                    'safe_mode_trigger': safe_mode_trigger}
+
+    class ProtectionUnknown(RuntimeError):
+        pass
+
+    def save_exit_order(trade_id, pair, order_id):
+        if (order_id and venue_account is not None and
+                callable(getattr(type(db), 'record_venue_events', None))):
+            try:
+                db.record_venue_events(trade_id, venue_account, exchange.exchange_id,
+                                       pair, 'exit_order', {str(order_id): str(order_id)})
+            except Exception as exc:
+                raise ProtectionUnknown('venue exit order journal unavailable') from exc
+
+    def ensure_protection(kind, trade_id, pair, side, amount, price, predecessor=None,
+                          generation=0):
+        placer = (exchange.place_stop_loss_order if kind in ('sl', 'be')
+                  else exchange.place_take_profit_order)
+        claim = getattr(type(db), 'claim_protection_intent', None)
+        finder = getattr(type(exchange), 'find_protection_by_client_id', None)
+        if not callable(claim) or not callable(finder) or exchange.dry_run:
+            return placer(pair, side, amount, price)
+        token = hashlib.sha256(f'{trade_id}:{pair}:{kind}:{predecessor or ""}'.encode())
+        client_id = f've-{kind}-{token.hexdigest()[:22]}'
+        state, found = exchange.find_protection_by_client_id(pair, client_id)
+        if state == 'found':
+            save_exit_order(trade_id, pair, found)
+            return found
+        if state != 'absent' or not db.claim_protection_intent(trade_id, client_id):
+            raise ProtectionUnknown(f'{kind} client identity lookup unresolved')
+        placed = placer(pair, side, amount, price, client_id=client_id)
+        if placed:
+            save_exit_order(trade_id, pair, placed.get('id') if isinstance(placed, dict) else placed)
+            return placed
+        state, found = exchange.find_protection_by_client_id(pair, client_id)
+        if state == 'found':
+            save_exit_order(trade_id, pair, found)
+            return found
+        raise ProtectionUnknown(f'{kind} placement outcome unresolved')
+
     def bracket(trade_row):
         """Attach stop and target to a position that has none, idempotently."""
         try:
@@ -1068,9 +1129,10 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
 
             sl_id = existing_sl
             if not sl_id:
-                sl = exchange.place_stop_loss_order(
-                    trade_row['pair'], trade_row['side'], trade_row['amount'],
-                    trade_row['stop_loss'])
+                sl = ensure_protection(
+                    'sl', trade_row['id'], trade_row['pair'], trade_row['side'],
+                    trade_row['amount'], trade_row['stop_loss'], trade_row.get('stop_order_id'),
+                    trade_row.get('stop_generation', 0))
                 sl_id = sl.get('id') if isinstance(sl, dict) else sl
                 if sl_id:
                     placed_now.add(str(sl_id))
@@ -1084,6 +1146,11 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # name is a stop the book cannot manage, renew or cancel - it
             # must be treated exactly like a stop that failed to place.
             read_ok, stored_id = _persisted_stop_order_id(db, trade_row['id'])
+            if sl_id and not read_ok:
+                from sqlalchemy.engine import Engine
+                if isinstance(getattr(db, 'engine', None), Engine):
+                    errors.append(f"{trade_row['pair']}: stop ID persistence could not be verified")
+                    return 'persistence_unverified'
             if sl_id and read_ok and stored_id != str(sl_id):
                 raise Exception(
                     f"stop order id {sl_id} could not be persisted to the book")
@@ -1091,9 +1158,10 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             tp_id = existing_tp
             if not tp_id:
                 try:
-                    tp = exchange.place_take_profit_order(
-                        trade_row['pair'], trade_row['side'], trade_row['amount'],
-                        trade_row['take_profit'])
+                    tp = ensure_protection(
+                        'tp', trade_row['id'], trade_row['pair'], trade_row['side'],
+                        trade_row['amount'], trade_row['take_profit'], trade_row.get('tp_order_id'),
+                        trade_row.get('target_generation', 0))
                     tp_id = tp.get('id') if isinstance(tp, dict) else tp
                     if tp_id:
                         placed_now.add(str(tp_id))
@@ -1150,43 +1218,79 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         f"{trade_row['pair']} sl {trade_row['stop_loss']:.6g} "
                         f"tp {trade_row['take_profit']:.6g} (verified)")
             return 'ok'
+        except ProtectionUnknown as exc:
+            errors.append(f"{trade_row['pair']}: {exc}")
+            return 'sl_unverified'
         except Exception as e:
             logger.critical(f"[user {user_id}][SD LIVE] {trade_row['pair']} IS "
                             f"OPEN WITHOUT A STOP — bracket failed: {e}")
             errors.append(f"CRITICAL: {trade_row['pair']} STOP FAILED — {e}")
             return 'sl_failed'
 
-    def protect(trade_row):
-        """bracket(), and if the STOP could not be placed and verified, never
-        leave the position naked: flatten it with the existing reduceOnly
-        close_position() and raise SAFE_MODE.
-
-        If the flatten works, step 0 of the next cycle sees the position gone
-        and closes the row from the real fill (and cancels any half-bracket),
-        the same path as an exchange-side stop. If it fails, SAFE_MODE blocks
-        new entries while step 2 keeps retrying the stop every cycle, and the
-        SAFE alert tells the operator a position is exposed.
-        """
-        result = bracket(trade_row)
-        if result != 'sl_failed':
-            return result
+    def emergency_reduce(trade_row):
         pair = trade_row['pair']
-        closed = False
         try:
-            closed = bool(exchange.close_position(pair, trade_row['side'],
-                                                  trade_row['amount']))
-        except Exception as e:
-            errors.append(f'CRITICAL: {pair} emergency close raised - {e}')
-        if closed:
-            logger.critical(f"[user {user_id}][SD LIVE] {pair} had no verified "
-                            f"stop - EMERGENCY CLOSED (reduceOnly)")
-            _flag_safe('UNPROTECTED_POSITION_FLATTENED')
-            flattened.add(trade_row['id'])
-        else:
-            logger.critical(f"[user {user_id}][SD LIVE] {pair} has no verified "
-                            f"stop AND the emergency close failed - EXPOSED")
-            _flag_safe('UNPROTECTED_POSITION_CLOSE_FAILED')
+            remaining = _read_positions().get(pair, 0)
+            if remaining <= 0:
+                raise ProtectionUnknown('no current position for emergency reduction')
+            response = exchange.close_position(pair, trade_row['side'], remaining)
+            if isinstance(response, dict) and response.get('id') and callable(
+                    getattr(type(db), 'set_execution_state', None)):
+                db.set_execution_state(trade_row['id'], emergency_order_id=str(response['id']))
+                save_exit_order(trade_row['id'], pair, response['id'])
+            if response and pair not in _read_positions():
+                _flag_safe('UNPROTECTED_POSITION_FLATTENED')
+                flattened.add(trade_row['id'])
+                return True
+        except Exception as exc:
+            errors.append(f'CRITICAL: {pair}: emergency reduction unverified ({type(exc).__name__})')
+        _flag_safe('UNPROTECTED_POSITION_CLOSE_FAILED')
+        errors.append(f'CRITICAL: {pair}: emergency reduction not verified; exposure is unresolved')
+        return False
+
+    def protect(trade_row):
+        result = bracket(trade_row)
+        if result == 'sl_failed':
+            emergency_reduce(trade_row)
+        elif result in ('sl_unverified', 'persistence_unverified'):
+            _flag_safe('PROTECTION_UNVERIFIED')
         return result
+
+    def retire_bracket(trade, kind, order_id):
+        save_exit_order(trade.id, trade.pair, order_id)
+        flags = {'clear_sl': kind == 'SL', 'clear_tp': kind == 'TP'}
+        if callable(getattr(type(db), 'claim_protection_intent', None)):
+            flags['observed_id'] = order_id
+        db.clear_bracket_ids(trade.id, **flags)
+
+    def cleanup_closed_orders(t):
+        for oid in (t.stop_order_id, t.tp_order_id, getattr(t, 'be_stop_order_id', None)):
+            if not oid:
+                continue
+            try:
+                acknowledged = exchange.cancel_order(oid, t.pair)
+                if acknowledged and not callable(native_lookup):
+                    continue
+                if _bracket_status(oid, t.pair) in ('gone', 'stale', 'closed'):
+                    continue
+            except Exception:
+                pass
+            errors.append(f'{t.pair}: cleanup of order {oid} requires retry')
+            return False
+        if callable(getattr(type(db), 'complete_cleanup', None)):
+            try:
+                db.complete_cleanup(t.id)
+            except Exception as exc:
+                errors.append(f'{t.pair}: failed to record cleanup ({type(exc).__name__})')
+                return False
+        return True
+
+    # Cleanup is independent of settlement and is retried from a durable row
+    # even if the position has already left the venue.
+    if callable(getattr(type(db), 'get_pending_cleanup', None)):
+        for row in db.get_pending_cleanup(user_id, strategy_name):
+            if not cleanup_closed_orders(row):
+                _flag_safe('EXIT_CLEANUP_PENDING')
 
     # ---- 0. positions that closed on the exchange ----
     # The bracket lives on Binance, so a stop or target fills without the bot
@@ -1199,6 +1303,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
         live_syms = _read_positions()
     except Exception as e:
         live_syms = None
+        _flag_safe('POSITION_READ_UNVERIFIED')
         errors.append(f'position read failed ΓÇö skipping reconcile: {e}')
 
     if live_syms is not None:
@@ -1207,157 +1312,119 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                   and not getattr(x, 'is_paper', False)]:
             if t.pair in live_syms:
                 continue
-            # Gone from the exchange: work out where it actually left, rather
-            # than assuming the stop price ΓÇö a market stop can slip.
-            exit_px, reason = t.stop_loss, 'Stop Loss'
-            fees = None
-            d = 1.0 if t.side == 'LONG' else -1.0
-            fills_gross = fills_fees = None
+            # Flatness and financial closure are independent. A missing fill,
+            # a pending funding query, or an unverified fee keeps this row
+            # unavailable for new ownership and does not post any P&L.
+            from dataclasses import asdict
+            from decimal import Decimal
+            from core.execution_settlement import (
+                Execution, IncompleteSettlement, executions, funding_events, require_funding, summarize,
+            )
             try:
-                fills = exchange.exchange.fetch_my_trades(t.pair, limit=20) or []
-                closing = 'sell' if t.side == 'LONG' else 'buy'
-                outs = [f for f in fills if f.get('side') == closing]
-                if outs:
-                    # A position can leave in several fills at different
-                    # prices. The LAST fill's price is not the position's
-                    # exit: the realised exit is the volume-weighted average
-                    # of the closing fills, and the realised cost is the fees
-                    # those fills actually charged - not an estimate.
-                    amounts = [float(f.get('amount') or 0.0) for f in outs]
-                    total = sum(amounts)
-                    if len(outs) == 1:
-                        exit_px = float(outs[0]['price'])
-                    elif total > 0:
-                        exit_px = sum(float(f['price']) * a
-                                      for f, a in zip(outs, amounts)) / total
-                    # The closing fills are the ledger's evidence: the
-                    # lifecycle P&L is booked from what the fills say closed,
-                    # not from the row's (possibly reduced) amount. Fees are
-                    # the round-trip taker estimate over the FILLS' own
-                    # quantities - a row whose amount was reduced during its
-                    # life (partial management) must not shrink the lifecycle
-                    # P&L or its fee basis.
-                    fills_gross = sum((float(f['price']) - float(t.entry_price))
-                                      * a for f, a in zip(outs, amounts)) * d
-                    close_notional = sum(float(f['price']) * a
-                                         for f, a in zip(outs, amounts))
-                    fills_fees = (float(t.entry_price) * total
-                                  + close_notional) * TAKER_FEE
-            except Exception as e:
-                # A history outage must not finalise the P&L on a guessed
-                # price: the row stays OPEN and the read is retried next
-                # cycle, when the exchange can answer again.
-                errors.append(f'{t.pair}: could not read the closing fill - '
-                              f'{e}; row stays OPEN, retried next cycle')
-                continue
-            if t.take_profit and t.stop_loss:
-                # Name it by which level it landed nearer.
-                reason = ('Take Profit'
-                          if abs(exit_px - t.take_profit) < abs(exit_px - t.stop_loss)
-                          else 'Stop Loss')
-            if fills_gross is not None:
-                # The closing fills are the ledger's evidence: book what they
-                # actually did, not what the (possibly reduced) row claims.
-                gross, fees = fills_gross, fills_fees
-            else:
-                gross = (exit_px - t.entry_price) * t.amount * d
-                fees = (t.entry_price + exit_px) * t.amount * TAKER_FEE
-            # Settled funding belongs to the trade's realized result: the
-            # wallet already paid it, so a ledger that books only price and
-            # fees overstates every carrying cost's absence. Signed amounts
-            # (negative = paid) are imported once per event id, scoped to the
-            # trade's symbol, quote currency and entry window.
-            funding_cash = 0.0
-            fetch_funding = (getattr(exchange, 'fetch_funding_history', None)
-                             or getattr(getattr(exchange, 'exchange', None),
-                                        'fetch_funding_history', None))
-            if fetch_funding is not None:
-                try:
-                    events = fetch_funding() or []
-                except Exception as e:
-                    # Best effort: a venue whose funding endpoint cannot be
-                    # read must still settle - stranding an exchange-closed
-                    # position on a supplementary cashflow read would leave
-                    # its remaining bracket resting for ever. The omission is
-                    # logged loudly every time it happens.
-                    errors.append(f'{t.pair}: funding history unreadable '
-                                  f'({type(e).__name__}) - booked without '
-                                  'funding cashflow')
-                    events = []
-                quote = t.pair.split('/')[-1] if '/' in t.pair else None
-                entry_ms = None
-                entry_time = getattr(t, 'entry_time', None)
-                if entry_time is not None:
-                    dt = entry_time
-                    if getattr(dt, 'tzinfo', None) is None:
-                        dt = dt.replace(tzinfo=timezone.utc)
-                    entry_ms = int(dt.timestamp() * 1000)
-                seen_ids = set()
-                for ev in events:
-                    if not isinstance(ev, dict):
-                        continue
-                    if ev.get('symbol') and ev['symbol'] != t.pair:
-                        continue
-                    if ev.get('currency') and quote and ev['currency'] != quote:
-                        continue
-                    eid = ev.get('id')
-                    if eid is not None:
-                        if eid in seen_ids:
-                            continue
-                        seen_ids.add(eid)
-                    ts = ev.get('timestamp')
-                    if ts is not None and entry_ms is not None and int(ts) < entry_ms:
-                        continue
-                    amt = ev.get('amount')
-                    if amt is None:
-                        continue
-                    amt = float(amt)
-                    if not math.isfinite(amt):
-                        errors.append(f'{t.pair}: non-finite funding event '
-                                      'ignored - row stays OPEN, retried next cycle')
-                        funding_cash = None
-                        break
-                    funding_cash += amt
-                if funding_cash is None:
-                    continue
-            realized = gross - fees + funding_cash
-            # The close is the destructive bookkeeping step: everything after
-            # it (cancelling the surviving bracket half, cooldown) must only
-            # run once the close is actually recorded. If it fails, the row
-            # stays OPEN and is RETRIED next cycle - cancelling the stop on a
-            # failed close would leave the position's protection gone and its
-            # record still open, with no way back.
-            try:
-                closed_row = db.close_trade(t.id, exit_px, realized, reason,
-                                        fees=fees)
-            except Exception as e:
-                errors.append(f'{t.pair}: close failed ({type(e).__name__}) - '
-                              'row stays OPEN, retried next cycle')
+                entry_id = getattr(t, 'entry_order_id', None)
+                ids = {str(oid) for oid in (t.stop_order_id, t.tp_order_id,
+                        getattr(t, 'be_stop_order_id', None),
+                        getattr(t, 'emergency_order_id', None)) if oid}
+                if callable(getattr(type(db), 'exit_order_evidence', None)):
+                    ids.update(db.exit_order_evidence(t.id))
+                lookup = getattr(exchange, 'fetch_order_status', None)
+                if lookup:
+                    for oid in tuple(ids):
+                        order = lookup(oid, t.pair) or {}
+                        child = order.get('execution_order_id')
+                        if child and str(child) != '0':
+                            ids.add(str(child))
+                if not entry_id or not ids:
+                    raise IncompleteSettlement('entry or exit order identity unavailable; could not read the closing fill')
+                ids.add(str(entry_id))
+                venue = getattr(exchange, 'exchange_id', 'unknown')
+                account = getattr(t, 'venue_account', None) or venue_account
+                if callable(native_lookup) and account is None:
+                    raise IncompleteSettlement('venue account identity unavailable')
+                account = account or user_id
+                quote = t.pair.split('/')[-1].split(':')[0]
+                symbol = (exchange.get_exchange_symbol(t.pair)
+                          if callable(getattr(exchange, 'get_exchange_symbol', None)) else t.pair)
+                history_reader = getattr(exchange, 'fetch_execution_history', None)
+                intent_time = getattr(t, 'intent_time', None)
+                if callable(history_reader) and intent_time is not None:
+                    if intent_time.tzinfo is None:
+                        intent_time = intent_time.replace(tzinfo=timezone.utc)
+                    since = int(intent_time.timestamp() * 1000) - 60_000
+                    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+                    history = history_reader(symbol, since, now_ms)
+                else:
+                    history = exchange.exchange.fetch_my_trades(symbol, limit=1000)
+                    if history is None or len(history) >= 1000:
+                        raise IncompleteSettlement('fill history is unavailable or saturated')
+                fills = executions(history, ids, quote)
+                if callable(getattr(type(db), 'record_venue_events', None)):
+                    rows = db.record_venue_events(t.id, account, venue, t.pair, 'fill',
+                                                  {f.event_id: asdict(f) for f in fills})
+                    fills = [Execution(**{**r, **{k: Decimal(r[k]) for k in
+                                                ('quantity', 'price', 'fee')}}) for r in rows]
+                exit_px, gross, fees, opened_at, closed_at = summarize(fills, t.side)
+                expected_entry = 'buy' if t.side == 'LONG' else 'sell'
+                if callable(native_lookup):
+                    state, size, _ = exchange.fetch_entry_order(t.pair, entry_id)
+                    entry_quantity = sum((f.quantity for f in fills if f.side == expected_entry), Decimal(0))
+                    if state != 'closed' or entry_quantity != Decimal(str(size)):
+                        raise IncompleteSettlement('entry order total or terminal state is unverified')
+                if any((str(f.order_id) == str(entry_id)) != (f.side == expected_entry) for f in fills):
+                    raise IncompleteSettlement('fill side does not match entry or exit order')
+                fetch_funding = (getattr(exchange, 'fetch_funding_history', None)
+                                 or getattr(exchange.exchange, 'fetch_funding_history', None))
+                if not callable(fetch_funding):
+                    raise IncompleteSettlement('funding history interface unavailable')
+                funding = fetch_funding(symbol, since=opened_at, limit=1000)
+                if funding is None or len(funding) >= 1000:
+                    raise IncompleteSettlement('funding history coverage unavailable')
+                normalized_pair = t.pair.split(':', 1)[0]
+                cash = funding_events(funding, normalized_pair, opened_at, closed_at, quote)
+                schedule = getattr(exchange, 'fetch_settlement_schedule', None)
+                if callable(schedule):
+                    require_funding(schedule(symbol, opened_at, closed_at), cash, fills, t.side,
+                                    opened_at, closed_at)
+                if callable(getattr(type(db), 'record_venue_events', None)):
+                    rows = db.record_venue_events(t.id, account, venue, normalized_pair, 'funding', cash)
+                    funding_cash = sum((Decimal(row[1]) for row in rows), Decimal(0))
+                else:
+                    funding_cash = sum((row[1] for row in cash.values()), Decimal(0))
+                realized = gross - fees + funding_cash
+                qty_in = sum((f.quantity for f in fills if f.side == expected_entry), Decimal(0))
+                cost_basis = sum((f.quantity * f.price for f in fills if f.side == expected_entry), Decimal(0))
+                exact = {'currency': quote, 'venue_account': account, 'entry_quantity': qty_in,
+                         'exit_quantity': qty_in, 'entry_cost_basis': cost_basis,
+                         'entry_vwap': cost_basis / qty_in, 'exit_vwap': exit_px,
+                         'gross': gross, 'fees': fees, 'funding': funding_cash, 'net': realized,
+                         'opened_at_ms': opened_at, 'closed_at_ms': closed_at}
+                reason = 'Venue fill'
+                effective_at = datetime.fromtimestamp(closed_at / 1000, tz=timezone.utc)
+                closed_row = db.close_trade(t.id, float(exit_px), float(realized), reason,
+                                            fees=float(fees), effective_at=effective_at,
+                                            settlement_evidence=exact)
+            except Exception as exc:
+                errors.append(f'{t.pair}: could not read the closing fill settlement ({type(exc).__name__}): {exc}')
+                if callable(getattr(type(db), 'set_execution_state', None)):
+                    try:
+                        db.set_execution_state(t.id, settlement_status='UNSETTLED')
+                    except Exception:
+                        errors.append(f'{t.pair}: unsettled state write failed')
+                _flag_safe('SETTLEMENT_UNVERIFIED')
                 continue
             if not closed_row:
                 errors.append(f'{t.pair}: close did not record - row stays OPEN, '
                               'retried next cycle')
                 continue
-            if notifier and closed_row:
+            if notifier and not closed_row.get('already_closed'):
                 # The protective order that fired is the closing order, so it
                 # is the id worth reporting; a close from anywhere else has none.
                 exit_oid = t.stop_order_id if reason == 'Stop Loss' else t.tp_order_id
-                _notify(notifier.notify_trade_close, closed_row, realized, reason,
+                _notify(notifier.notify_trade_close, closed_row, float(realized), reason,
                                             'LIVE', db=db, balance=equity,
-                                            exchange=exchange, fee=fees, order_id=exit_oid)
-            # Whichever half of the bracket did not fire is still resting and
-            # would trigger against the NEXT position on this symbol. The
-            # break-even stop, if one was mid-swap, is in the same position.
-            for oid in (t.stop_order_id, t.tp_order_id, getattr(t, 'be_stop_order_id', None)):
-                if oid:
-                    try:
-                        exchange.cancel_order(oid, t.pair)
-                    except Exception as e:
-                        # Not silent: an order left resting would fire against the
-                        # next position on this symbol.
-                        logger.error(f"[user {user_id}][SD LIVE] {t.pair} leftover order {oid} "
-                                     f"could not be cancelled - {type(e).__name__}: {str(e)[:150]}")
-                        errors.append(f'{t.pair}: leftover order {oid} cancel failed - check the exchange')
+                                            exchange=exchange, fee=float(fees), order_id=exit_oid)
+            if not cleanup_closed_orders(t):
+                _flag_safe('EXIT_CLEANUP_PENDING')
             sd.start_cooldown(user_id, t.pair,
                               (market.get(t.pair) or {}).get('df'))
             reconciled.append(t.pair)
@@ -1530,21 +1597,13 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                               'entry_price': avg or t.entry_price,
                               'stop_loss': t.stop_loss,
                               'take_profit': t.take_profit}
+                intent_row.update(stop_order_id=t.stop_order_id, tp_order_id=t.tp_order_id)
+                _flag_safe('ENTRY_RECORDING_PENDING')
                 if not intent_row['stop_loss']:
-                    try:
-                        exchange.close_position(t.pair, t.side, amt)
-                        errors.append(f'{t.pair}: promotion failed with no stop '
-                                      'on the row - position emergency-closed')
-                        _flag_safe('PROMOTION_FAILED_NO_STOP')
-                    except Exception as e:
-                        errors.append(f'{t.pair}: promotion failed, no stop on row, '
-                                      f'emergency close failed ({type(e).__name__})')
-                        _flag_safe('PROMOTION_FAILED_UNPROTECTED')
+                    emergency_reduce(intent_row)
                 else:
-                    guard = protect(intent_row)
-                    errors.append(f'{t.pair}: filled but promotion failed - exposure '
-                                  f'protected from the row intent (guard={guard}); '
-                                  'reconciles when the DB recovers')
+                    protect(intent_row)
+                errors.append(f'{t.pair}: confirmed fill awaits durable promotion')
             if row:
                 promoted_now.add(t.id)
                 filled_now.append(t.pair)
@@ -1726,7 +1785,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         pass
                     db.set_be_stop_order_id(t.id, None)
                     t.be_stop_order_id = None
-                db.clear_bracket_ids(t.id, clear_sl=True, clear_tp=False)
+                retire_bracket(t, 'SL', t.stop_order_id)
                 t.stop_order_id = None
             if t.tp_order_id:
                 try:
@@ -1734,11 +1793,15 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 except Exception:
                     tp_gone = False
                 if tp_gone:
-                    db.clear_bracket_ids(t.id, clear_sl=False, clear_tp=True)
+                    retire_bracket(t, 'TP', t.tp_order_id)
                     t.tp_order_id = None
             logger.info(f"[user {user_id}][SD LIVE] trade #{t.id} {t.pair}: entry order {oid} filled further - "
                         f"position {t.amount} -> {e_amt}; stop re-placed for the whole position")
-            db.update_open_amount(t.id, e_amt)
+            if callable(getattr(type(db), 'update_entry_fill', None)):
+                if not db.update_entry_fill(t.id, e_amt, _e_avg):
+                    _flag_safe('ENTRY_RECORDING_PENDING')
+            else:
+                db.update_open_amount(t.id, e_amt)
             t.amount = e_amt
         if e_status in ('closed', 'gone'):
             settled_entries.add((user_id, t.id))
@@ -1794,11 +1857,11 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                                 t.be_stop_order_id = None
                         if t.stop_order_id:
                             if exchange.cancel_entry_order(t.pair, t.stop_order_id):
-                                db.clear_bracket_ids(t.id, clear_sl=True, clear_tp=False)
+                                retire_bracket(t, 'SL', t.stop_order_id)
                                 t.stop_order_id = None
                         if t.tp_order_id:
                             if exchange.cancel_entry_order(t.pair, t.tp_order_id):
-                                db.clear_bracket_ids(t.id, clear_sl=False, clear_tp=True)
+                                retire_bracket(t, 'TP', t.tp_order_id)
                                 t.tp_order_id = None
 
             for b_type, b_id in [('SL', t.stop_order_id), ('TP', t.tp_order_id)]:
@@ -1814,7 +1877,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     # 'unknown' (read failed / unparseable) keeps the id:
                     # re-placing a stop that may still be live duplicates it.
                     if b_st in ('stale', 'closed', 'gone'):
-                        db.clear_bracket_ids(t.id, clear_sl=(b_type=='SL'), clear_tp=(b_type=='TP'))
+                        retire_bracket(t, b_type, b_id)
                         if b_type == 'SL': t.stop_order_id = None
                         if b_type == 'TP': t.tp_order_id = None
                     elif b_st == 'unknown':
@@ -1969,7 +2032,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 # 2) Place the new stop at the entry price.
                 new_id = None
                 try:
-                    sl = exchange.place_stop_loss_order(t.pair, t.side, t.amount, entry_px)
+                    sl = ensure_protection('be', t.id, t.pair, t.side, t.amount,
+                                           entry_px, t.stop_order_id)
                     new_id = sl.get('id') if isinstance(sl, dict) else sl
                 except Exception as e:
                     errors.append(f'{t.pair}: break-even stop placement raised - {type(e).__name__}')
@@ -2037,11 +2101,15 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                            f"unresolved (stop {t.be_stop_order_id}) - no second stop placed")
             continue
         if (not t.stop_order_id and t.stop_loss) or (t.take_profit and not t.tp_order_id):
+            if live_syms is None or t.pair not in live_syms:
+                continue
             protect({'id': t.id, 'pair': t.pair, 'side': t.side,
                      'amount': t.amount, 'stop_loss': t.stop_loss,
                      'take_profit': t.take_profit,
                      'stop_order_id': t.stop_order_id,
-                     'tp_order_id': t.tp_order_id})
+                     'tp_order_id': t.tp_order_id,
+                     'stop_generation': getattr(t, 'stop_generation', 0),
+                     'target_generation': getattr(t, 'target_generation', 0)})
 
     # ---- 3/4. new orders ----
     # entry_hold is asked HERE, after everything above has been settled, and
@@ -2077,7 +2145,6 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 'safe_mode_trigger': safe_mode_trigger}
 
     import time
-    import hashlib
 
     still_pending = [t for t in
                      db.get_pending_trades(user_id=user_id, strategy=strategy_name)
@@ -2330,23 +2397,12 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                           'entry_price': avg or entry_price,
                           'stop_loss': (intent or {}).get('stop_loss'),
                           'take_profit': (intent or {}).get('take_profit')}
+            _flag_safe('ENTRY_RECORDING_PENDING')
             if not intent_row['stop_loss']:
-                # No stop in the intent either: the only safe action is to
-                # remove the exposure and hold the rest of the cycle.
-                try:
-                    exchange.close_position(pair, intent_row['side'], amt)
-                    errors.append(f'{pair}: promotion failed with no stop in the '
-                                  'intent - position emergency-closed')
-                    _flag_safe('PROMOTION_FAILED_NO_STOP')
-                except Exception as e:
-                    errors.append(f'{pair}: promotion failed, no stop in intent, '
-                                  f'emergency close failed ({type(e).__name__})')
-                    _flag_safe('PROMOTION_FAILED_UNPROTECTED')
-                return
-            guard = protect(intent_row)
-            errors.append(f'{pair}: filled on placement but promotion failed - '
-                          f'exchange exposure protected from the intent '
-                          f'(guard={guard}); reconciles when the DB recovers')
+                emergency_reduce(intent_row)
+            else:
+                protect(intent_row)
+            errors.append(f'{pair}: confirmed fill awaits durable promotion')
             return
         filled_now.append(pair)
         if pair in placed:
@@ -2537,15 +2593,6 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         except Exception:
                             pass
                         continue
-        if not exchange.setup_futures_symbol(pair, None):
-            errors.append(f'{pair}: leverage setup failed')
-            try:
-                if sig_evt:
-                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='LEVERAGE_SETUP_FAILED')
-            except Exception:
-                pass
-            continue
-
         # Row BEFORE order. If the order lands and the process dies before
         # the id is saved, step 1 next cycle finds a pending row with no id
         # and cancels it — a stale row, not a naked position.
@@ -2555,6 +2602,7 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             'stop_loss': sig['stop_loss'], 'take_profit': sig['take_profit'],
             'entry_atr': sig['entry_atr'], 'strategy': strategy_name,
             'is_paper': False, 'zone_key': sig.get('zone_key'),
+            'venue_account': venue_account,
             # V3.1 intelligence metadata
             'signal_score': sig.get('signal_score'),
             'entry_reason': sig.get('entry_reason'),
@@ -2567,6 +2615,16 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             try:
                 if sig_evt:
                     db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='DB_CREATE_PENDING_FAILED')
+            except Exception:
+                pass
+            continue
+
+        if not exchange.setup_futures_symbol(pair, None):
+            db.cancel_pending(row['id'], 'Leverage setup failed before placement')
+            errors.append(f'{pair}: leverage setup failed')
+            try:
+                if sig_evt:
+                    db.update_signal_event(sig_evt['id'], 'REJECTED', rejection_reason='LEVERAGE_SETUP_FAILED')
             except Exception:
                 pass
             continue
@@ -2597,7 +2655,9 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 pass
             continue
 
-        db.set_entry_order_id(row['id'], order.get('id'))
+        recorded = db.set_entry_order_id(row['id'], order.get('id'))
+        if recorded is False:
+            _flag_safe('ENTRY_RECORDING_PENDING')
         placed.append(pair)
         b['cap_left'] -= margin_needed
         b['spendable'] -= margin_needed
@@ -2633,7 +2693,9 @@ def paper_r_multiple(t, pnl):
     cannot be worked out. Reporting only - nothing is sized or decided from it."""
     try:
         stop0 = getattr(t, 'original_stop_loss', None) or t.stop_loss
-        risk = abs(float(t.entry_price) - float(stop0)) * float(t.amount)
+        initial_price = getattr(t, 'initial_entry_price', None) or t.entry_price
+        initial_amount = getattr(t, 'initial_amount', None) or t.amount
+        risk = abs(float(initial_price) - float(stop0)) * float(initial_amount)
         if not (risk > 0):
             return None
         r = float(pnl) / risk

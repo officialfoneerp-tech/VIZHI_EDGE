@@ -1,0 +1,105 @@
+{
+  "fresh_era": {
+    "first": "2019-09-10",
+    "last": "2022-09-23",
+    "pairs": 8,
+    "n": 1138,
+    "metrics": {
+      "n": 1138,
+      "win_pct": 28.12,
+      "expectancy_r": 0.1585,
+      "total_r": 180.397,
+      "pf": 1.2079,
+      "maxdd_r": -28.976,
+      "avg_bars": 8.72
+    },
+    "stress": {
+      "1.0": {
+        "n": 1138,
+        "win_pct": 28.12,
+        "expectancy_r": 0.1585,
+        "total_r": 180.397,
+        "pf": 1.2079,
+        "maxdd_r": -28.976,
+        "avg_bars": 8.72
+      },
+      "2.0": {
+        "n": 1138,
+        "win_pct": 28.12,
+        "expectancy_r": 0.1558,
+        "total_r": 177.322,
+        "pf": 1.2038,
+        "maxdd_r": -29.217,
+        "avg_bars": 8.72
+      },
+      "3.0": {
+        "n": 1138,
+        "win_pct": 28.12,
+        "expectancy_r": 0.1531,
+        "total_r": 174.247,
+        "pf": 1.1997,
+        "maxdd_r": -29.459,
+        "avg_bars": 8.72
+      }
+    },
+    "concentration": {
+      "total_r": 180.397,
+      "best_two": {
+        "ETH/USDT:USDT": 34.181,
+        "XRP/USDT:USDT": 35.97
+      },
+      "total_r_without_top2": 110.246,
+      "n_without_top2": 839,
+      "pairs_positive": 7,
+      "pairs_total": 8,
+      "per_pair": {
+        "ADA/USDT:USDT": 25.98,
+        "BNB/USDT:USDT": 25.095,
+        "BTC/USDT:USDT": 12.541,
+        "DOGE/USDT:USDT": 24.404,
+        "ETH/USDT:USDT": 34.181,
+        "LTC/USDT:USDT": -8.174,
+        "SOL/USDT:USDT": 30.4,
+        "XRP/USDT:USDT": 35.97
+      }
+    },
+    "gates": {
+      "verdict": "FAIL",
+      "failed": [
+        "pf_ge_1_5",
+        "maxdd_le_10pct",
+        "survives_2x_cost",
+        "holdout_same_sign"
+      ]
+    },
+    "sub_periods": {
+      "covid": {
+        "n": 307,
+        "win_pct": 27.36,
+        "expectancy_r": 0.1191,
+        "total_r": 36.56,
+        "pf": 1.1539,
+        "maxdd_r": -24.846,
+        "avg_bars": 12.09
+      },
+      "bull_2021": {
+        "n": 548,
+        "win_pct": 27.55,
+        "expectancy_r": 0.1284,
+        "total_r": 70.365,
+        "pf": 1.1664,
+        "maxdd_r": -26.364,
+        "avg_bars": 5.95
+      },
+      "bear_2022": {
+        "n": 283,
+        "win_pct": 30.04,
+        "expectancy_r": 0.2596,
+        "total_r": 73.472,
+        "pf": 1.3546,
+        "maxdd_r": -14.639,
+        "avg_bars": 10.43
+      }
+    }
+  }
+}

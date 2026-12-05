@@ -147,34 +147,58 @@ def quality(trades):
 
 def gate_report(validation_trades, stress_trades=None, holdout_trades=None,
                 gate_trades=None, portfolio=None, min_n=30):
-    """Evaluate the frozen gates. Returns per-gate status, never a single score."""
+    """Evaluate the frozen gates. Returns per-gate status, never a single score.
+
+    A gate whose input was not supplied is `None` (NOT EVALUATED) rather than
+    False: conflating "failed" with "not measured" was an inconsistency in the
+    first V4 report and is fixed here. `verdict` is PASS only when every gate
+    was evaluated and passed; otherwise FAIL, or INSUFFICIENT_EVIDENCE when the
+    sample is too small to judge at all.
+    """
     v = validation_trades or []
     m = metrics(v) or {}
     h1, h2 = halves(v)
     mh1, mh2 = metrics(h1) or {}, metrics(h2) or {}
     conc = concentration(v) if v else {}
+
+    def _stress_pf(trades):
+        if not trades:
+            return None
+        mm = metrics(trades) or {}
+        return mm.get('pf')
+
+    stress_pf = _stress_pf(stress_trades) if stress_trades is not None else None
+    holdout_m = metrics(holdout_trades) if holdout_trades is not None else None
+    gate_m = metrics(gate_trades) if gate_trades is not None else None
+    portfolio_dd = None
+    if portfolio and portfolio.get('max_drawdown_pct') is not None:
+        portfolio_dd = float(portfolio['max_drawdown_pct'])
+
     gates = {
         'expectancy_positive': (m.get('expectancy_r') or 0) > 0,
         'pf_ge_1_5': (m.get('pf') or 0) >= 1.5,
-        'maxdd_le_10pct': bool(portfolio and portfolio.get('max_drawdown_pct') is not None
-                               and portfolio['max_drawdown_pct'] <= 10.0),
+        'maxdd_le_10pct': None if portfolio_dd is None else portfolio_dd <= 10.0,
         'both_halves_positive': (mh1.get('total_r') or 0) > 0 and (mh2.get('total_r') or 0) > 0,
-        'survives_2x_cost': bool(stress_trades and (metrics(stress_trades).get('pf') or 0) >= 1.5),
+        'survives_2x_cost': None if stress_pf is None else stress_pf >= 1.5,
         'not_top2_dependent': (conc.get('total_r_without_top2') or 0) > 0,
         'n_ge_min': (m.get('n') or 0) >= min_n,
-        'holdout_same_sign': bool(holdout_trades is not None
-                                  and (metrics(holdout_trades) or {}).get('total_r', 0) > 0),
-        'gate_venue_same_sign': bool(gate_trades is None
-                                     or (metrics(gate_trades) or {}).get('total_r', 0) > 0),
+        'holdout_same_sign': None if holdout_m is None else (holdout_m.get('total_r') or 0) > 0,
+        'gate_venue_same_sign': None if gate_m is None else (gate_m.get('total_r') or 0) > 0,
     }
-    failed = [k for k, ok in gates.items() if not ok]
+    failed = [k for k, ok in gates.items() if ok is False]
+    not_evaluated = [k for k, ok in gates.items() if ok is None]
+    counts = {'passed': sum(1 for ok in gates.values() if ok is True),
+              'failed': len(failed), 'not_evaluated': len(not_evaluated)}
     if (m.get('n') or 0) < min_n:
         verdict = 'INSUFFICIENT_EVIDENCE'
     elif failed:
         verdict = 'FAIL'
+    elif not_evaluated:
+        verdict = 'PASS_PARTIAL'
     else:
         verdict = 'PASS'
-    return {'verdict': verdict, 'failed': failed, 'gates': gates,
+    return {'verdict': verdict, 'failed': failed, 'not_evaluated': not_evaluated,
+            'counts': counts, 'gates': gates, 'stress_pf_2x': stress_pf,
             'validation': m, 'halves': {'first': mh1, 'second': mh2},
             'concentration': conc,
             'portfolio': portfolio,

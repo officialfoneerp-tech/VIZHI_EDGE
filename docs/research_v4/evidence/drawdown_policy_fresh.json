@@ -1,0 +1,161 @@
+{
+  "era": "2019-09-10..2022-09-23",
+  "configs": {
+    "dd_budget_10pct": {
+      "risk_pct": 0.3672,
+      "policies": {
+        "none": {
+          "closed": 723,
+          "return_pct": 50.053,
+          "max_drawdown_pct": 10.095,
+          "final_equity": 1500.5349,
+          "pf": 1.2068,
+          "rejected": {
+            "same_side": 134,
+            "correlated": 281
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        },
+        "latch": {
+          "closed": 723,
+          "return_pct": 50.053,
+          "max_drawdown_pct": 10.095,
+          "final_equity": 1500.5349,
+          "pf": 1.2068,
+          "rejected": {
+            "same_side": 134,
+            "correlated": 281
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        },
+        "ladder": {
+          "closed": 723,
+          "return_pct": 28.848,
+          "max_drawdown_pct": 8.4,
+          "final_equity": 1288.4829,
+          "pf": 1.1553,
+          "rejected": {
+            "same_side": 134,
+            "correlated": 281
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        },
+        "cooldown_resume": {
+          "closed": 723,
+          "return_pct": 50.053,
+          "max_drawdown_pct": 10.095,
+          "final_equity": 1500.5349,
+          "pf": 1.2068,
+          "rejected": {
+            "same_side": 134,
+            "correlated": 281
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        }
+      }
+    },
+    "double_risk_~20dd": {
+      "risk_pct": 0.75,
+      "policies": {
+        "none": {
+          "closed": 723,
+          "return_pct": 118.027,
+          "max_drawdown_pct": 19.473,
+          "final_equity": 2180.2666,
+          "pf": 1.2,
+          "rejected": {
+            "same_side": 134,
+            "correlated": 281
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        },
+        "latch": {
+          "closed": 51,
+          "return_pct": 7.736,
+          "max_drawdown_pct": 12.195,
+          "final_equity": 1077.3649,
+          "pf": 1.2532,
+          "rejected": {
+            "same_side": 3,
+            "drawdown": 1051,
+            "correlated": 33
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        },
+        "ladder": {
+          "closed": 723,
+          "return_pct": 10.787,
+          "max_drawdown_pct": 11.187,
+          "final_equity": 1107.8736,
+          "pf": 1.0862,
+          "rejected": {
+            "same_side": 134,
+            "correlated": 281
+          },
+          "halt_state": {
+            "mode": "normal",
+            "until": null,
+            "halts": 0,
+            "resumes": 0,
+            "blocked_by_floor": 0
+          }
+        },
+        "cooldown_resume": {
+          "closed": 704,
+          "return_pct": 50.183,
+          "max_drawdown_pct": 14.928,
+          "final_equity": 1501.832,
+          "pf": 1.1439,
+          "rejected": {
+            "same_side": 133,
+            "drawdown": 29,
+            "correlated": 272
+          },
+          "halt_state": {
+            "mode": "reduced",
+            "until": "2022-05-10 16:00:00+00:00",
+            "halts": 5,
+            "resumes": 5,
+            "blocked_by_floor": 0
+          }
+        }
+      }
+    }
+  }
+}

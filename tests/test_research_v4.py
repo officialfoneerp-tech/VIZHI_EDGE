@@ -134,9 +134,13 @@ def test_gate_report_fails_when_top2_dominates_and_passes_when_robust():
             trades.append({'pair': p, 'r': r,
                            'entry_dt': f'2025-0{m + 1}-01T00:00:00Z', 'bars': 5})
     good = trades
+    # the 2x-cost gate needs PF >= 1.5 under stress; the stressed stream below
+    # keeps PF 2.0, so the book is genuinely robust to doubled friction.
     verdict = analyze.gate_report(good, stress_trades=good, holdout_trades=good,
+                                  gate_trades=good,
                                   portfolio={'max_drawdown_pct': 8.0})
-    assert verdict['verdict'] == 'PASS', verdict['failed']
+    assert verdict['verdict'] == 'PASS', (verdict['failed'], verdict['not_evaluated'])
+    assert verdict['counts']['not_evaluated'] == 0
     skewed = ([{'pair': 'A', 'r': 5.0, 'entry_dt': '2025-03-01T00:00:00Z', 'bars': 5}] * 10
               + [{'pair': 'B', 'r': 5.0, 'entry_dt': '2025-03-01T00:00:00Z', 'bars': 5}] * 10
               + [{'pair': p, 'r': -0.1, 'entry_dt': '2025-03-01T00:00:00Z', 'bars': 5}
@@ -205,3 +209,17 @@ def test_load_evidence_normalises_numeric_sides(tmp_path):
     p.write_text(__import__('json').dumps(doc))
     loaded = pf.load_evidence(str(p))['x']
     assert loaded[0]['side'] == 'LONG' and loaded[0]['dt']
+
+
+def test_gate_report_distinguishes_not_evaluated_from_failed():
+    trades = []
+    for m in range(6):
+        for p in 'ABCDEF':
+            trades.append({'pair': p, 'r': 1.2 if m % 2 == 0 else -0.5,
+                           'entry_dt': f'2025-0{m + 1}-01T00:00:00Z', 'bars': 5})
+    # no stress stream, no portfolio, no holdout supplied
+    v = analyze.gate_report(trades)
+    assert v['verdict'] == 'PASS_PARTIAL'
+    assert set(v['not_evaluated']) == {'maxdd_le_10pct', 'survives_2x_cost',
+                                       'holdout_same_sign', 'gate_venue_same_sign'}
+    assert v['counts']['failed'] == 0

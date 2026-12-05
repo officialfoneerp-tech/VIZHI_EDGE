@@ -188,9 +188,16 @@ def replay_pair(model, name, raw, config, venue='binance', leader=None, pair='PA
                 p['be_moved'], p['be_pending'] = True, False
             d = 1.0 if p['side'] == 'LONG' else -1.0
             exit_px = why = None
+            # next-open-v4 chronology (recovery/final-acceptance-v4 f3625f7):
+            # an opening stop or target takes precedence over intrabar touches;
+            # an ambiguous intrabar bar still resolves stop first.
             if (p['side'] == 'LONG' and op <= p['stop']) or \
                     (p['side'] == 'SHORT' and op >= p['stop']):
                 exit_px, why = op, 'Stop Loss'
+                p['gapped'] = True
+            elif (p['side'] == 'LONG' and op >= p['tp']) or \
+                    (p['side'] == 'SHORT' and op <= p['tp']):
+                exit_px, why = op, 'Take Profit'
                 p['gapped'] = True
             elif (p['side'] == 'LONG' and lo <= p['stop']) or \
                     (p['side'] == 'SHORT' and hi >= p['stop']):
@@ -198,9 +205,6 @@ def replay_pair(model, name, raw, config, venue='binance', leader=None, pair='PA
             elif (p['side'] == 'LONG' and hi >= p['tp']) or \
                     (p['side'] == 'SHORT' and lo <= p['tp']):
                 exit_px, why = p['tp'], 'Take Profit'
-                if (p['side'] == 'LONG' and op >= p['tp']) or \
-                        (p['side'] == 'SHORT' and op <= p['tp']):
-                    exit_px, p['gapped'] = op, True
             if exit_px is not None:
                 risk0 = p['risk0']
                 gross = (exit_px - p['entry']) * d
@@ -281,6 +285,14 @@ def replay_pair(model, name, raw, config, venue='binance', leader=None, pair='PA
             lhw = lhtf.iloc[max(0, kh - 300):kh].reset_index(drop=True)
             if not len(lw) or not len(lhw):
                 continue
+            # The corrected engine requires the leader's last CLOSED lower-
+            # timeframe print to align exactly with the decision time and its
+            # higher timeframe to be current; a stale leader skips, it does not
+            # trade on an old read.
+            if int(l_ts_ns.iloc[kl - 1]) + int(bar_seconds) * 10 ** 9 != cut_ns:
+                continue
+            if cut_ns - (int(lh_ts.iloc[kh - 1]) + htf_step_ns) >= htf_step_ns:
+                continue
             if record_diagnostics:
                 leader_checks.append((cut.isoformat(),
                                       str(lw['timestamp'].iloc[-1])))
@@ -291,16 +303,21 @@ def replay_pair(model, name, raw, config, venue='binance', leader=None, pair='PA
             sig = None
         if not sig:
             continue
-        if name == 'adaptive':
-            entry = float(sig['entry_price'])
-        else:
-            # shipped fill-or-cancel: a close at/through the level, filled there
-            ep = float(sig['entry_price'])
-            through = (close <= ep) if sig['side'] == 'LONG' else (close >= ep)
-            if not through:
-                continue
-            entry = close
         if sig.get('stopped_on_entry_bar'):
+            continue
+        if name != 'adaptive':
+            # shipped fill-or-cancel: only a close at/through the level signals
+            ep = float(sig['entry_price'])
+            if not ((close <= ep) if sig['side'] == 'LONG' else (close >= ep)):
+                continue
+        # next-open-v4: the signal is decided on the closed bar; execution is
+        # the NEXT CONTIGUOUS bar's open. A missing or non-contiguous next bar
+        # skips the trade rather than inventing a fill.
+        if i + 1 >= n:
+            continue
+        opening = df.iloc[i + 1]
+        entry = float(opening['open'])
+        if pd.Timestamp(opening['timestamp']) != cut or not math.isfinite(entry) or entry <= 0:
             continue
         stop0 = float(sig['stop_loss'])
         risk0 = abs(entry - stop0)
@@ -309,10 +326,10 @@ def replay_pair(model, name, raw, config, venue='binance', leader=None, pair='PA
         atr = float(bar.get('atr') or bar.get('atr14') or 0) or 0.0
         if not atr:
             atr = float(df['close'].iloc[max(0, i - 14):i + 1].std() or 0) or risk0
-        qv = float(bar.get('volume') or 0) * float(bar['close'])
+        qv = float(opening.get('volume') or 0) * float(opening['open'])
         pos = {'side': sig['side'], 'entry': entry, 'stop': stop0,
                'tp': float(sig['take_profit']), 'risk0': risk0,
-               'entry_i': i, 'entry_dt': str(cut), 'atr': atr,
+               'entry_i': i + 1, 'entry_dt': str(cut), 'atr': atr,
                'best': entry, 'worst': entry, 'quote_vol': qv,
                'be_moved': False, 'be_pending': False, 'gapped': False,
                'regime': regime[i], 'bars_to_1r': None}

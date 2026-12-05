@@ -17,6 +17,7 @@ the pre-registration before it is run.
 """
 from __future__ import annotations
 
+import math
 import os
 import sys
 
@@ -91,6 +92,12 @@ def capture_signals(model, name, raw, config, venue='binance', leader=None,
             lhw = lhtf.iloc[max(0, kh - 300):kh].reset_index(drop=True)
             if not len(lw) or not len(lhw):
                 continue
+            # Matches the corrected engine: the leader's last closed lower
+            # timeframe print must align with the decision time exactly.
+            if int(l_ts_ns.iloc[kl - 1]) + BAR_SECONDS * 10 ** 9 != cut_ns:
+                continue
+            if cut_ns - (int(lh_ts.iloc[kh - 1]) + htf_step_ns) >= htf_step_ns:
+                continue
             if record_diagnostics:
                 checks.append((cut.isoformat(), str(lw['timestamp'].iloc[-1])))
             model.prepare_market(1, {'BTC/USDT': {'df': lw, 'htf': lhw}})
@@ -106,9 +113,12 @@ def capture_signals(model, name, raw, config, venue='binance', leader=None,
             through = (close <= ep) if sig['side'] == 'LONG' else (close >= ep)
             if not through:
                 continue
-            entry = close
-        else:
-            entry = ep
+        if i + 1 >= n:
+            continue
+        opening = df.iloc[i + 1]
+        entry = float(opening['open'])
+        if pd.Timestamp(opening['timestamp']) != cut or not math.isfinite(entry) or entry <= 0:
+            continue
         stop0 = float(sig['stop_loss'])
         risk0 = abs(entry - stop0)
         if risk0 <= 0:
@@ -128,11 +138,11 @@ def capture_signals(model, name, raw, config, venue='binance', leader=None,
         ext_atr = ((entry - dc20h) if sig['side'] == 'LONG'
                    else (dc20l - entry)) / atr if atr else None
         out.append({
-            'pair': pair, 'venue': venue, 'strategy': name, 'i': i,
+            'pair': pair, 'venue': venue, 'strategy': name, 'i': i + 1,
             'side': sig['side'], 'entry': entry, 'stop0': stop0,
             'tp': float(sig['take_profit']), 'risk0': risk0,
             'entry_dt': str(cut), 'atr': atr,
-            'quote_vol': float(bar.get('volume') or 0) * close,
+            'quote_vol': float(opening.get('volume') or 0) * entry,
             'entry_style': entry_style,
             'signal_dt': str(bar['timestamp']),
             'rsi': float(bar['rsi']) if 'rsi' in bar and pd.notna(bar['rsi']) else None,
@@ -196,6 +206,9 @@ def simulate_exit_policy(signals, raw, config, policy='base', cooldown_bars=3,
             if (p['side'] == 'LONG' and op <= p['stop']) or \
                     (p['side'] == 'SHORT' and op >= p['stop']):
                 exit_px, why, gapped = op, 'Stop Loss', True
+            elif (p['side'] == 'LONG' and op >= p['tp']) or \
+                    (p['side'] == 'SHORT' and op <= p['tp']):
+                exit_px, why, gapped = op, 'Take Profit', True
             elif (p['side'] == 'LONG' and lo <= p['stop']) or \
                     (p['side'] == 'SHORT' and hi >= p['stop']):
                 exit_px, why = p['stop'], 'Stop Loss'
@@ -203,9 +216,6 @@ def simulate_exit_policy(signals, raw, config, policy='base', cooldown_bars=3,
                     (p['side'] == 'LONG' and hi >= p['tp']) or
                     (p['side'] == 'SHORT' and lo <= p['tp'])):
                 exit_px, why = p['tp'], 'Take Profit'
-                if (p['side'] == 'LONG' and op >= p['tp']) or \
-                        (p['side'] == 'SHORT' and op <= p['tp']):
-                    exit_px, gapped = op, True
             if exit_px is None and policy_has_time and p.get('time_limit'):
                 if i - p['entry_i'] >= p['time_limit']:
                     exit_px, why = close, 'Time'

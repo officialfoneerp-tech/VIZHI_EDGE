@@ -1,0 +1,83 @@
+{
+  "era": "2022-09-24..2026-12-04",
+  "risk_pct": 0.299,
+  "policies": {
+    "none": {
+      "closed": 772,
+      "return_pct": 39.988,
+      "max_drawdown_pct": 10.089,
+      "final_equity": 1399.8797,
+      "pf": 1.1982,
+      "rejected": {
+        "slot": 1,
+        "same_side": 240,
+        "correlated": 377
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    },
+    "latch": {
+      "closed": 168,
+      "return_pct": -2.377,
+      "max_drawdown_pct": 10.462,
+      "final_equity": 976.2284,
+      "pf": 0.9424,
+      "rejected": {
+        "same_side": 49,
+        "drawdown": 1130,
+        "correlated": 43
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    },
+    "ladder": {
+      "closed": 772,
+      "return_pct": 21.814,
+      "max_drawdown_pct": 8.464,
+      "final_equity": 1218.1424,
+      "pf": 1.1354,
+      "rejected": {
+        "slot": 1,
+        "same_side": 240,
+        "correlated": 377
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": null,
+        "halts": 0,
+        "resumes": 0,
+        "blocked_by_floor": 0
+      }
+    },
+    "cooldown_resume": {
+      "closed": 769,
+      "return_pct": 32.342,
+      "max_drawdown_pct": 10.055,
+      "final_equity": 1323.4228,
+      "pf": 1.1745,
+      "rejected": {
+        "slot": 1,
+        "same_side": 238,
+        "drawdown": 5,
+        "correlated": 377
+      },
+      "halt_state": {
+        "mode": "normal",
+        "until": "2023-08-19 00:00:00+00:00",
+        "halts": 1,
+        "resumes": 1,
+        "blocked_by_floor": 0
+      }
+    }
+  }
+}

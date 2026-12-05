@@ -37,6 +37,7 @@ from tools.strategy_replay import funding_cost_r            # noqa: E402
 
 SL_PCT = 0.03
 BARS_TRIM = 0  # optional common-window truncation for breadth runs
+DATA_TAG = ''  # cache tag for a disjoint era (e.g. 'pre2022')
 TP_PCT = 0.10
 TF = 4
 EQUITY = 1000.0
@@ -59,12 +60,13 @@ def resample_4h(raw):
 
 
 def run_pair(venue, pair, equity=EQUITY, risk_pct=RISK_PCT):
-    raw = dataset.load_candles(venue, pair)
+    raw = dataset.load_candles(venue, pair, tag=DATA_TAG)
     if BARS_TRIM:
         raw = raw.tail(int(BARS_TRIM)).reset_index(drop=True)
     df = resample_4h(raw)
     funding, _ = dataset.fetch_funding(venue, pair, int(df.ts.iloc[0]),
-                                       int(df.ts.iloc[-1]) + TF * 3600000)
+                                       int(df.ts.iloc[-1]) + TF * 3600000,
+                                       tag=DATA_TAG)
     audit = dataset.audit_funding(pair, funding, int(df.ts.iloc[0]),
                                   int(df.ts.iloc[-1]), venue)
     base = simulate(indicators(df), sl_pct=SL_PCT, tp_pct=TP_PCT, fee=0.0,
@@ -119,9 +121,12 @@ def main():
                     help='H13: require daily close vs 200-day EMA alignment')
     ap.add_argument('--bars', type=int, default=0,
                     help='truncate every pair to the last N 1h bars (common window)')
+    ap.add_argument('--data-tag', default='',
+                    help="cache tag for a disjoint era (e.g. pre2022)")
     args = ap.parse_args()
-    global BARS_TRIM
+    global BARS_TRIM, DATA_TAG
     BARS_TRIM = args.bars
+    DATA_TAG = args.data_tag
     if args.policies and args.regime_filter:
         run_policies(args.venue, args.pairs, [('base_daily_filter', 'base', 2.0)],
                      json_path=args.out or args.json, regime_filter=True)
@@ -200,7 +205,7 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
     Policies: base (fixed 10 % target), trail (no target, 2xATR trail),
     hybrid (10 % target + 2xATR trail that only tightens).
     """
-    raw = dataset.load_candles(venue, pair)
+    raw = dataset.load_candles(venue, pair, tag=DATA_TAG)
     if BARS_TRIM:
         raw = raw.tail(int(BARS_TRIM)).reset_index(drop=True)
     df = resample_4h(raw)

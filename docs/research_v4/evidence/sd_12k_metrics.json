@@ -1,0 +1,161 @@
+{
+  "supply_demand": {
+    "full": {
+      "n": 329,
+      "win_pct": 31.0,
+      "expectancy_r": -0.1928,
+      "total_r": -63.446,
+      "pf": 0.7477,
+      "maxdd_r": -72.169,
+      "avg_bars": 10.39
+    },
+    "windows": {
+      "development": null,
+      "validation": {
+        "n": 54,
+        "win_pct": 27.78,
+        "expectancy_r": -0.3068,
+        "total_r": -16.567,
+        "pf": 0.6162,
+        "maxdd_r": -15.506,
+        "avg_bars": 11.39
+      },
+      "holdout": {
+        "n": 275,
+        "win_pct": 31.64,
+        "expectancy_r": -0.1705,
+        "total_r": -46.879,
+        "pf": 0.775,
+        "maxdd_r": -72.169,
+        "avg_bars": 10.19
+      }
+    },
+    "concentration": {
+      "total_r": -63.446,
+      "best_two": {
+        "ADA/USDT:USDT": 8.311,
+        "SOL/USDT:USDT": 8.38
+      },
+      "total_r_without_top2": -80.137,
+      "n_without_top2": 239,
+      "pairs_positive": 2,
+      "pairs_total": 8,
+      "per_pair": {
+        "ADA/USDT:USDT": 8.311,
+        "BNB/USDT:USDT": -19.808,
+        "BTC/USDT:USDT": -11.356,
+        "DOGE/USDT:USDT": -11.686,
+        "ETH/USDT:USDT": -22.687,
+        "LTC/USDT:USDT": -4.922,
+        "SOL/USDT:USDT": 8.38,
+        "XRP/USDT:USDT": -9.677
+      }
+    }
+  },
+  "supply_demand_v2": {
+    "full": {
+      "n": 143,
+      "win_pct": 41.26,
+      "expectancy_r": -0.1032,
+      "total_r": -14.753,
+      "pf": 0.8401,
+      "maxdd_r": -21.808,
+      "avg_bars": 12.62
+    },
+    "windows": {
+      "development": null,
+      "validation": {
+        "n": 23,
+        "win_pct": 30.43,
+        "expectancy_r": -0.0791,
+        "total_r": -1.819,
+        "pf": 0.8964,
+        "maxdd_r": -10.102,
+        "avg_bars": 12.61
+      },
+      "holdout": {
+        "n": 120,
+        "win_pct": 43.33,
+        "expectancy_r": -0.1078,
+        "total_r": -12.933,
+        "pf": 0.8269,
+        "maxdd_r": -21.808,
+        "avg_bars": 12.62
+      }
+    },
+    "concentration": {
+      "total_r": -14.753,
+      "best_two": {
+        "ADA/USDT:USDT": 5.589,
+        "XRP/USDT:USDT": 6.732
+      },
+      "total_r_without_top2": -27.074,
+      "n_without_top2": 114,
+      "pairs_positive": 4,
+      "pairs_total": 8,
+      "per_pair": {
+        "ADA/USDT:USDT": 5.589,
+        "BNB/USDT:USDT": -14.959,
+        "BTC/USDT:USDT": 4.295,
+        "DOGE/USDT:USDT": 3.83,
+        "ETH/USDT:USDT": -2.279,
+        "LTC/USDT:USDT": -11.547,
+        "SOL/USDT:USDT": -6.415,
+        "XRP/USDT:USDT": 6.732
+      }
+    }
+  },
+  "supply_demand_unified": {
+    "full": {
+      "n": 144,
+      "win_pct": 43.75,
+      "expectancy_r": -0.0657,
+      "total_r": -9.459,
+      "pf": 0.8938,
+      "maxdd_r": -14.076,
+      "avg_bars": 13.19
+    },
+    "windows": {
+      "development": null,
+      "validation": {
+        "n": 26,
+        "win_pct": 30.77,
+        "expectancy_r": -0.2397,
+        "total_r": -6.232,
+        "pf": 0.6826,
+        "maxdd_r": -14.076,
+        "avg_bars": 12.04
+      },
+      "holdout": {
+        "n": 118,
+        "win_pct": 46.61,
+        "expectancy_r": -0.0274,
+        "total_r": -3.228,
+        "pf": 0.9535,
+        "maxdd_r": -12.25,
+        "avg_bars": 13.44
+      }
+    },
+    "concentration": {
+      "total_r": -9.459,
+      "best_two": {
+        "XRP/USDT:USDT": 7.177,
+        "ADA/USDT:USDT": 11.643
+      },
+      "total_r_without_top2": -28.279,
+      "n_without_top2": 114,
+      "pairs_positive": 3,
+      "pairs_total": 8,
+      "per_pair": {
+        "ADA/USDT:USDT": 11.643,
+        "BNB/USDT:USDT": -15.143,
+        "BTC/USDT:USDT": -0.703,
+        "DOGE/USDT:USDT": -0.753,
+        "ETH/USDT:USDT": 2.314,
+        "LTC/USDT:USDT": -8.969,
+        "SOL/USDT:USDT": -5.026,
+        "XRP/USDT:USDT": 7.177
+      }
+    }
+  }
+}
