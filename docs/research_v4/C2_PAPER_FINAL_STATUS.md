@@ -21,7 +21,7 @@ Date: 2026-12-06 · Branch `research/strategy-v4`
 | Monthly returns | not yet defined |
 | Max drawdown | 0.00 % |
 | Service status | ok |
-| Cycles | 15 |
+| Cycles | 16 |
 
 No C2 signal has fired on the initial closed bars; the first 8 market
 observations were `trend` with no pullback trigger. Nothing was forced.
