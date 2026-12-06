@@ -383,11 +383,11 @@ def audit_funding(pair, events, first_ms, last_ms, venue='gateio'):
     max_gap = max(diffs) if diffs else 0.0
     if not (3.5 <= interval <= 8.5):
         errors.append(f'unexpected settlement interval {interval:.2f}h')
-    if max_gap > max(12.0, interval * 1.5):
+    if max_gap > interval * 1.05:
         errors.append(f'funding gap {max_gap:.2f}h')
-    if ev[0][0] > first_ms + interval * 1.5 * 3600000:
+    if ev[0][0] > first_ms + interval * 1.05 * 3600000:
         errors.append('funding starts after first entry')
-    if ev[-1][0] < last_ms - interval * 1.5 * 3600000:
+    if ev[-1][0] < last_ms - interval * 1.05 * 3600000:
         errors.append('funding ends before last exit')
     for ts, rate in ev:
         if not math.isfinite(rate) or abs(rate) > 0.05:

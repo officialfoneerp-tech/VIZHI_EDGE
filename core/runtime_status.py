@@ -93,6 +93,8 @@ def describe(settings, registry, now=None, heartbeat=None, open_count=0,
     paper = bool(s.get('paper_mode'))
     state = lifecycle.state_of(registry, strategy) if strategy else None
     approved = bool(strategy) and lifecycle.live_entries_allowed(registry, strategy, verify_code=True)
+    if 'live_approval_active' in risk:
+        approved = approved and risk['live_approval_active'] is True
     restrictions = _restrictions(s, risk)
 
     hb, hb_err = _parse_heartbeat(heartbeat)

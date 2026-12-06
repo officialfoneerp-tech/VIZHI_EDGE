@@ -6,8 +6,8 @@ rolling 250-bar window, exactly the frame the engine hands it each cycle.
 Fills follow the shipped rule (`entry_fill_or_cancel`):
 
   * the entry exists only when the signal bar CLOSED at or through the level;
-  * the fill is the close, and the bar already ran the stop -> no trade;
-  * exits are stop-first, then target (conservative when a bar prints both);
+  * the next contiguous opening print is the simulated execution;
+  * opening stop and target events precede stop-first intrabar handling;
   * break-even is applied chronologically, from the bar AFTER the one that
     reached `risk.breakeven_at_r` (the parity bug fixed 2026-12).
 
@@ -259,6 +259,9 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
             if (p['side'] == 'LONG' and op <= p['stop']) or \
                     (p['side'] == 'SHORT' and op >= p['stop']):
                 exit_px, reason = op, 'Stop Loss'
+            elif (p['side'] == 'LONG' and op >= p['tp']) or (
+                    p['side'] == 'SHORT' and op <= p['tp']):
+                exit_px, reason = op, 'Take Profit'
             elif (p['side'] == 'LONG' and lo <= p['stop']) or \
                     (p['side'] == 'SHORT' and hi >= p['stop']):
                 exit_px, reason = p['stop'], 'Stop Loss'
@@ -322,7 +325,13 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
         through = (close <= ep) if sig['side'] == 'LONG' else (close >= ep)
         if not through or sig.get('stopped_on_entry_bar'):
             continue
-        entry = close
+        if i + 1 >= n:
+            continue
+        opening = df.iloc[i + 1]
+        entry_dt = bar['timestamp'] + pd.Timedelta(seconds=tf_s)
+        entry = float(opening['open'])
+        if opening['timestamp'] != entry_dt or not math.isfinite(entry) or entry <= 0:
+            continue
         stop0 = float(sig['stop_loss'])
         risk0 = abs(entry - stop0)
         if risk0 <= 0:
@@ -330,12 +339,8 @@ def simulate_pair(sd, df, htf, config, fee, strategy='supply_demand',
         # Sizing is not modelled in R; the risk distance is the denominator.
         open_pos = {'pair': 'PAIR', 'side': sig['side'], 'entry': entry,
                     'stop': stop0, 'stop0': stop0, 'tp': float(sig['take_profit']),
-                    'risk0': risk0, 'entry_i': i,
-                    # The entry fills on THIS bar's close, which is only
-                    # observable when the bar closes - label it then, or
-                    # every downstream window (funding, attribution)
-                    # silently starts an hour early.
-                    'entry_dt': bar['timestamp'] + pd.Timedelta(seconds=tf_s),
+                    'risk0': risk0, 'entry_i': i + 1,
+                    'entry_dt': entry_dt,
                     'best': None,
                     'regime': regimes[i],
                     'be_moved': False, 'be_pending': False}

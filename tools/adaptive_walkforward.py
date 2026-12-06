@@ -59,18 +59,14 @@ def _fold_trades(model, cfg, pair, raw, htf, leader, funding, fee,
                  lo, hi, warm=250):
     """Replay one fold and keep entries inside its calendar window.
 
-    The window starts `warm` bars before the fold so indicators are warm on
-    the first fold too. The leader (BTC) is joined on TIMESTAMP, not by row
-    index: two pairs can have different history lengths, and an index slice
-    silently hands Adaptive another day's trend.
+    Keep the original BTC timestamps so missing observations stay missing.
     """
     s0 = max(0, lo - warm)
     window = raw.iloc[s0:hi].reset_index(drop=True)
     lead = None
-    if leader is not None and len(leader):
-        lead = pd.merge_asof(
-            window[['ts']], leader.sort_values('ts'),
-            on='ts', direction='backward')
+    if leader is not None:
+        lead = leader.loc[leader['ts'] <= window['ts'].iloc[-1]].sort_values('ts')
+        lead = lead.reset_index(drop=True)
     tr = replay_pair(model, 'adaptive', window, htf, lead, cfg, fee,
                      pair=pair, warm=warm)
     start = pd.Timestamp(int(raw['ts'].iloc[lo]), unit='ms', tz='UTC')

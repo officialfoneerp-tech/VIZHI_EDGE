@@ -27,10 +27,13 @@ import subprocess
 import sys
 import tempfile
 
-from dotenv import dotenv_values
 from sqlalchemy.engine import make_url
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+try:
+    from .backup_manifest import DUMP_FLAGS, load_manifest, manifest_path, table_fingerprints
+except ImportError:
+    from backup_manifest import DUMP_FLAGS, load_manifest, manifest_path, table_fingerprints
+
 logging.basicConfig(format='%(asctime)s [%(levelname)s] restore_db: %(message)s',
                     level=logging.INFO)
 log = logging.getLogger()
@@ -81,8 +84,11 @@ def _count(cnf, database, run=subprocess.run):
         return None
 
 
-def restore(path, database_url, yes=False, run=subprocess.run):
+def restore(path, database_url, yes=False, run=subprocess.run, manifest=None):
     body = verify_dump(path)
+    if manifest is None and manifest_path(path).is_file():
+        manifest = manifest_path(path)
+    expected = load_manifest(manifest, body) if manifest is not None else None
     url = make_url(database_url)
     database = url.database
     if not database:
@@ -112,8 +118,21 @@ def restore(path, database_url, yes=False, run=subprocess.run):
             raise RuntimeError(
                 f'restore could not verify the post-import row count of '
                 f'{target} - treat the database as unverified')
-        log.info(f'restore complete: trades rows now {after}')
-        return {'target': target, 'before': before, 'after': after}
+        if expected:
+            output = run(['mysqldump', f'--defaults-extra-file={cnf}', '--single-transaction',
+                          *DUMP_FLAGS, database], capture_output=True)
+            if output.returncode:
+                raise RuntimeError('restore could not read target tables for verification')
+            actual = table_fingerprints(output.stdout.splitlines(keepends=True))
+            changed = sorted(table for table in expected['tables'].keys() | actual.keys()
+                             if expected['tables'].get(table) != actual.get(table))
+            if changed:
+                raise RuntimeError(f'restore table verification failed: {", ".join(changed)}')
+            log.info('verified schema and row fingerprints for %d tables', len(actual))
+        else:
+            log.warning('legacy import has no trusted manifest; integrity is unverified')
+        return {'target': target, 'before': before, 'after': after,
+                'verified': bool(expected), 'verified_tables': sorted(expected['tables']) if expected else []}
     finally:
         os.remove(cnf)
 
@@ -121,16 +140,19 @@ def restore(path, database_url, yes=False, run=subprocess.run):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('dump')
+    ap.add_argument('--manifest', help='trusted manifest path (defaults to the dump sidecar)')
+    ap.add_argument('--database-url-env', default='RESTORE_DATABASE_URL',
+                    help='environment variable naming a disposable restore target')
     ap.add_argument('--yes', action='store_true',
                     help='confirm overwriting the database DATABASE_URL names')
     args = ap.parse_args(argv)
-    env = dotenv_values(ROOT / '.env')
-    database_url = env.get('DATABASE_URL') or os.environ.get('DATABASE_URL')
-    if not database_url:
-        log.error('DATABASE_URL is not set in .env')
+    database_url = os.environ.get(args.database_url_env)
+    manifest = pathlib.Path(args.manifest) if args.manifest else manifest_path(args.dump)
+    if not database_url or not manifest.is_file():
+        log.error('set the explicit restore target and provide a trusted backup manifest')
         return 1
     try:
-        restore(args.dump, database_url, yes=args.yes)
+        restore(args.dump, database_url, yes=args.yes, manifest=manifest)
     except Exception as e:
         log.error(str(e))
         return 1

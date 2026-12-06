@@ -27,36 +27,44 @@ def main():
     args = ap.parse_args()
     d = json.load(open(args.input))
     per = {}
-    # The dataset start, not the first trade: generated-at minus the number of
-    # 1h bars fetched. Falls back to the first trade if the metadata is absent.
-    start = None
-    if d.get('generated') and d.get('bars'):
-        start = pd.Timestamp(d['generated']) - pd.Timedelta(hours=int(d['bars']))
-        if start.tzinfo is None:
-            start = start.tz_localize('UTC')
-        start = start.tz_convert(timezone.utc)
+    manifest = d.get('dataset_manifest')
+    if manifest is not None:
+        if (manifest.get('semantics') != 'next-open-v4'
+                or manifest.get('crossing_policy') != 'both_entry_and_exit_inside'
+                or not manifest.get('source_sha256')):
+            ap.error('unsupported or incomplete replay manifest')
+        start = pd.to_datetime(manifest['holdout_start'], utc=True)
+        end = pd.to_datetime(manifest['holdout_end'], utc=True)
+        if not start < end:
+            ap.error('invalid holdout bounds')
+    else:
+        # Legacy attribution is kept available for diagnosis only.
+        start = (pd.to_datetime(d['generated'], utc=True) - pd.Timedelta(hours=int(d['bars']))
+                 if d.get('generated') and d.get('bars') else None)
+        end = None
     for name, v in (d.get('strategies') or {}).items():
         tr = v.get('trades') or []
         if not tr:
             continue
-        if start is None:
-            starts = [pd.Timestamp(t['entry_dt']) for t in tr]
-            start = min(starts).tz_convert(timezone.utc) if min(starts).tzinfo else min(starts).tz_localize('UTC')
-        end = start + pd.Timedelta(hours=args.holdout_hours)
-
-        def _naive(ts):
-            ts = pd.Timestamp(ts)
-            return ts.tz_localize(None) if ts.tzinfo is not None else ts
-        start_n, end_n = _naive(start), _naive(end)
-        # Both ends bound the holdout: a start-only filter pulled trades
-        # from BEFORE the window into the holdout slice, so the "frozen
-        # strategy" evidence included data the freeze had not seen.
+        book_start = start if start is not None else min(
+            pd.to_datetime(t['entry_dt'], utc=True) for t in tr)
+        book_end = end if end is not None else book_start + pd.Timedelta(hours=args.holdout_hours)
         hold, post = [], []
+        boundary_excluded = 0
         for t in tr:
-            e = _naive(t['entry_dt'])
-            (hold if start_n <= e < end_n else post).append(t)
-        per[name] = {'window': f'{start.date()} -> {end.date()}',
-                     'holdout': metrics(hold), 'after': metrics(post)}
+            entry = pd.to_datetime(t['entry_dt'], utc=True)
+            if entry < book_start:
+                boundary_excluded += 1
+            elif entry >= book_end:
+                post.append(t)
+            elif manifest is not None and (not t.get('exit_available_dt') or not
+                    entry <= pd.to_datetime(t['exit_available_dt'], utc=True) < book_end):
+                boundary_excluded += 1
+            else:
+                hold.append(t)
+        per[name] = {'window': f'{book_start.isoformat()} -> {book_end.isoformat()}',
+                     'holdout': metrics(hold), 'after': metrics(post),
+                     'boundary_excluded': boundary_excluded}
         m = per[name]['holdout']; a = per[name]['after']
         if m:
             print(f"{name:18} holdout n={m['n']:3d} exp={m['exp']:+.4f}R "
@@ -65,6 +73,7 @@ def main():
         else:
             print(f'{name:18} no trades in holdout')
     out = {'input': args.input, 'holdout_hours': args.holdout_hours,
+           'manifest_validated': bool(manifest and d.get('validation_ok')),
            'strategies': per}
     json.dump(out, open(args.json, 'w'), indent=2)
     print('written', args.json)

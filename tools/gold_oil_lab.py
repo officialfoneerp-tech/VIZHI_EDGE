@@ -17,6 +17,9 @@ The rules being tested (exactly what the engine would run):
   fees   : 0.07% per side (0.05% taker + 0.02% slippage)
 """
 import argparse
+import hashlib
+import math
+from pathlib import Path
 import json
 import os
 import sys
@@ -95,6 +98,7 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None, pair_tag='GOLD/OIL'):
         stop = entry * (1 - sl_pct * side)
         target = entry * (1 + tp_pct * side)
         exit_price = exit_i = None
+        opening_exit = False
         for j in range(i + 1, n):
             op, hi, lo = float(df['o'].iloc[j]), float(df['h'].iloc[j]), float(df['l'].iloc[j])
             # Events known at the OPEN print come first: a resting target
@@ -103,9 +107,11 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None, pair_tag='GOLD/OIL'):
             # stop before target (the ambiguous-bar rule).
             if (op <= stop) if side == 1 else (op >= stop):
                 exit_price, exit_i = op, j
+                opening_exit = True
                 break
             if (op >= target) if side == 1 else (op <= target):
                 exit_price, exit_i = op, j
+                opening_exit = True
                 break
             if (lo <= stop) if side == 1 else (hi >= stop):
                 exit_price, exit_i = stop, j
@@ -113,13 +119,15 @@ def simulate(df, sl_pct=None, tp_pct=None, fee=None, pair_tag='GOLD/OIL'):
             if (hi >= target) if side == 1 else (lo <= target):
                 exit_price, exit_i = target, j
                 break
-        if exit_price is None:
+        forced_exit = exit_price is None
+        if forced_exit:
             exit_i = n - 1
             exit_price = df['c'].iloc[exit_i]
-        r = (side * (exit_price - entry) / entry - 2 * fee) / sl_pct
+        r = (side * (exit_price - entry) - (entry + exit_price) * fee) / (entry * sl_pct)
         trades.append({'dt': df['dt'].iloc[exit_i], 'side': side, 'r': r,
                        'exit_available_dt': str(df['dt'].iloc[exit_i] +
-                                                pd.Timedelta(hours=4)),
+                                                pd.Timedelta(hours=0 if opening_exit else 4)),
+                       'forced_exit': forced_exit,
                        'exit_bar_dt': str(df['dt'].iloc[exit_i]),
                        'bars': exit_i - i,
                        # Needed to place these trades in a shared portfolio
@@ -165,9 +173,83 @@ def _doubled(tr, df, args):
             'pf': round(float(d2.loc[d2.r > 0, 'r'].sum() / neg), 4) if neg else None}
 
 
+def evaluate_frozen(trades, contract, root):
+    """Validate dated partitions and venue mark funding from frozen inputs."""
+    if not contract.get('funding_file'):
+        raise ValueError('a settlement schedule with actual venue marks is required')
+    payload = (root / contract['funding_file']).read_bytes()
+    if hashlib.sha256(payload).hexdigest() != contract['funding_sha256']:
+        raise ValueError('funding input hash differs from preregistration')
+    funding = json.loads(payload)
+    events = {}
+    for row in funding:
+        timestamp, rate, mark = int(row['timestamp']), float(row['rate']), float(row['mark'])
+        if (timestamp in events or not math.isfinite(rate) or abs(rate) > .05
+                or not math.isfinite(mark) or mark <= 0):
+            raise ValueError(f'invalid or duplicate settlement at {timestamp}')
+        events[timestamp] = (rate, mark)
+    cadence = int(contract['funding_cadence_ms'])
+    anchor = int(contract['funding_anchor_ms'])
+    fee = float(contract['taker_fee_per_side'])
+    slippage = float(contract['slippage_per_side'])
+    if (cadence <= 0 or not all(math.isfinite(x) and 0 <= x < 1 for x in (fee, slippage))):
+        raise ValueError('invalid funding cadence, fee or slippage')
+    if len(contract['partitions']) < 3:
+        raise ValueError('freeze at least three chronological partitions')
+    previous_end = None
+    results = {}
+    for part in contract['partitions']:
+        start, end = (pd.to_datetime(part[key], utc=True) for key in ('start', 'end'))
+        if (not start < end or previous_end is not None and start < previous_end
+                or part['name'] in results):
+            raise ValueError('partitions overlap or are unordered')
+        previous_end = end
+        start_ms, end_ms = start.value // 10**6, end.value // 10**6
+        first = anchor + ((start_ms - anchor + cadence - 1) // cadence) * cadence
+        required = set(range(first, end_ms, cadence))
+        if required != {t for t in events if start_ms <= t < end_ms}:
+            raise ValueError(f'{part["name"]}: missing or unexpected funding settlement')
+        normal, stress = [], []
+        for trade in trades:
+            entry_time = pd.to_datetime(trade['entry_dt'], utc=True)
+            exit_time = pd.to_datetime(trade['exit_available_dt'], utc=True)
+            if trade['forced_exit'] or not start <= entry_time <= exit_time < end:
+                continue
+            side, entry, exit_px = trade['side'], trade['entry'], trade['exit']
+            funding_cash = -side * sum(
+                rate * mark for ts, (rate, mark) in events.items()
+                if entry_time.value // 10**6 < ts <= exit_time.value // 10**6
+            )
+            for factor, results_r in ((1, normal), (2, stress)):
+                paid_entry = entry * (1 + factor * side * slippage)
+                received_exit = exit_px * (1 - factor * side * slippage)
+                costs = factor * fee * (paid_entry + received_exit)
+                net = side * (received_exit - paid_entry) + funding_cash - costs
+                results_r.append(net / trade['risk0'])
+        n = len(normal)
+        expectancy = sum(normal) / n if n else None
+        doubled = sum(stress) / n if n else None
+        def profit_factor(values):
+            gains = sum(value for value in values if value > 0)
+            losses = -sum(value for value in values if value < 0)
+            return gains / losses if losses else math.inf if gains else 0.0
+
+        pf, doubled_pf = profit_factor(normal), profit_factor(stress)
+        passed = bool(n >= int(part['min_trades']) > 0 and
+                      expectancy >= float(part['min_expectancy_r']) and
+                      doubled >= float(part['min_doubled_expectancy_r']) and
+                      pf >= float(part['min_pf']) and doubled_pf >= float(part['min_doubled_pf']))
+        results[part['name']] = {'n': n, 'expectancy_r': expectancy,
+                                 'doubled_expectancy_r': doubled, 'passed': passed,
+                                 'pf': pf if math.isfinite(pf) else None,
+                                 'doubled_pf': doubled_pf if math.isfinite(doubled_pf) else None}
+    return {'accepted': all(item['passed'] for item in results.values()), 'partitions': results}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cached', action='store_true')
+    ap.add_argument('--validation-manifest', type=Path)
     ap.add_argument('--tp', type=float, default=TP_PCT,
                     help='take-profit %% as a fraction (default %(default)s)')
     ap.add_argument('--sl', type=float, default=SL_PCT,
@@ -178,6 +260,10 @@ def main():
     ap.add_argument('--dump-trades', default=None,
                     help='write every trade (for cross-asset portfolio work)')
     args = ap.parse_args()
+    manifest = json.loads(args.validation_manifest.read_text()) if args.validation_manifest else None
+    if manifest and (not args.cached or args.sweep or
+                     (args.sl, args.tp) != (manifest['sl_pct'], manifest['tp_pct'])):
+        ap.error('validation requires the frozen cached bars and exact SL/TP')
 
     jobs = [
         ('gate', 'XAU/USDT:USDT', 'XAU_gate_4h', '2026-01-14T00:00:00Z', '4h'),
@@ -192,7 +278,7 @@ def main():
     evidence = {'generated': __import__('datetime').datetime.now(
                     __import__('datetime').timezone.utc).isoformat(),
                 'sl_pct': args.sl, 'tp_pct': args.tp, 'fee_per_side': FEE,
-                'instruments': [], '_trades': []}
+                'instruments': [], '_trades': [], 'validation': {}, 'validation_ok': False}
     for venue, symbol, tag, start, tf in jobs:
         path = os.path.join(CACHE, tag + '.csv')
         if args.cached and os.path.exists(path):
@@ -205,6 +291,19 @@ def main():
             ex.load_markets()
             df = fetch_paged(ex, symbol, tf, start)
             df.to_csv(path, index=False)
+        contract_key = f'{venue}:{symbol}'
+        contract = (manifest.get('contracts') or {}).get(contract_key) if manifest else None
+        if contract:
+            if hashlib.sha256(Path(path).read_bytes()).hexdigest() != contract['ohlcv_sha256']:
+                raise ValueError(f'{contract_key}: frozen candle hash differs')
+            stamp = pd.to_datetime(df['dt'], utc=True)
+            if (stamp.duplicated().any() or
+                    (stamp.diff().dropna() != pd.Timedelta(hours=4)).any()):
+                raise ValueError(f'{contract_key}: non-contiguous candle coverage')
+            for part in contract['partitions']:
+                if (stamp.iloc[START_BAR] >= pd.to_datetime(part['start'], utc=True) or
+                        stamp.iloc[-1] < pd.to_datetime(part['end'], utc=True)):
+                    raise ValueError(f'{contract_key}: partition has inadequate candle coverage')
         d = indicators(df)
         bh = (float(df['c'].iloc[-1]) / float(df['c'].iloc[0]) - 1) * 100
         print(f'--- {venue} {symbol} ({len(df)} bars, '
@@ -212,6 +311,9 @@ def main():
               f'buy-hold {bh:+.1f}%) ---')
         tr = simulate(d, sl_pct=args.sl, tp_pct=args.tp,
                       pair_tag=f'{venue}:{symbol}')
+        if contract:
+            evidence['validation'][contract_key] = evaluate_frozen(
+                tr.to_dict('records'), contract, args.validation_manifest.parent)
         if len(tr):
             neg = abs(tr.loc[tr.r < 0, 'r'].sum())
             def part_stats(part):
@@ -268,8 +370,12 @@ def main():
         else:
             report(symbol.split('/')[0], simulate(d, sl_pct=args.sl, tp_pct=args.tp))
         print()
+    if manifest:
+        expected = {f'{venue}:{symbol}' for venue, symbol, *_ in jobs if ':' in symbol}
+        evidence['validation_ok'] = (expected == evidence['validation'].keys()
+                                     and all(item['accepted'] for item in evidence['validation'].values()))
     if args.json:
-        os.makedirs(os.path.dirname(args.json), exist_ok=True)
+        os.makedirs(os.path.dirname(args.json) or '.', exist_ok=True)
         __import__('json').dump(evidence, open(args.json, 'w'), indent=2)
         print('written', args.json)
     if args.dump_trades:
@@ -280,6 +386,7 @@ def main():
         os.makedirs(os.path.dirname(args.dump_trades) or '.', exist_ok=True)
         json.dump(payload, open(args.dump_trades, 'w'), indent=2, default=str)
         print('trades written', args.dump_trades, len(out_trades))
+    return 2 if manifest and not evidence['validation_ok'] else 0
 
 
 if __name__ == '__main__':

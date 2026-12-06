@@ -42,7 +42,7 @@ import time
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 
-from sqlalchemy import or_, update
+from sqlalchemy import or_
 
 from database.models import (User, Subscription, UserSettings, AuditLog, Trade,
                              BotState)
@@ -625,25 +625,37 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
         return {'ok': False, 'error': 'Unknown action.'}
     session = db.get_session()
     try:
-        row = session.query(Subscription).filter_by(id=payment_id, status='pending').first()
+        row = session.query(Subscription).filter_by(id=payment_id).with_for_update().first()
         if not row or not (row.notes or '').startswith('payment '):
             return {'ok': False, 'error': 'No pending payment with that ID.'}
+        recovery = action == 'confirm' and row.status == 'confirmed'             and 'confirmed-once' not in (row.notes or '')
+        if action == 'confirm' and row.status == 'confirmed' and not recovery:
+            return {'ok': False, 'error': 'That payment is already confirmed.'}
+        if not recovery and row.status != 'pending':
+            return {'ok': False, 'error': 'No pending payment with that ID.'}
         info = _payment_dict(row)
-        # The decision is a CONDITIONAL transition (`WHERE status='pending'`),
-        # not a Python re-check. Two admins - or one admin whose page posted
-        # twice - both read `pending`, both flipped the row and BOTH granted
-        # the plan: one payment advanced paid access twice (measured: 68 days
-        # for one 30-day payment) and the dashboard listed two confirmed
-        # payments for one transfer. Only the writer whose rowcount is 1 may
-        # grant; the loser is told the payment was already decided.
-        won = session.execute(
-            update(Subscription)
-            .where(Subscription.id == payment_id, Subscription.status == 'pending')
-            .values(status='confirmed' if action == 'confirm' else 'rejected')
-        ).rowcount == 1
-        if not won:
-            session.rollback()
-            return {'ok': False, 'error': 'That payment was already decided.'}
+        if row.status == 'pending':
+            decided = session.query(Subscription).filter_by(
+                id=payment_id, status='pending',
+            ).update({Subscription.status: 'confirmed' if action == 'confirm' else 'rejected',
+                      Subscription.notes: (row.notes or '') + (' [confirmed-once]'
+                                                              if action == 'confirm' else '')},
+                     synchronize_session=False)
+            if not decided:
+                session.rollback()
+                return {'ok': False, 'error': 'Payment changed concurrently. Retry the operation.'}
+        if recovery:
+            # The payment was committed before its entitlement write finished
+            # (process death, database failure). Re-running the grant is
+            # idempotent on payment_id; if the entitlement already exists this
+            # is a pure retry and must not extend the period again.
+            from database.models import PaymentEntitlement
+            exists = session.query(PaymentEntitlement).filter_by(
+                payment_id=payment_id).first()
+            if exists is not None:
+                session.commit()
+                db.log_action(actor_id, 'payment_confirmed', f'user={info["user_id"]} payment={payment_id}', ip)
+                return {'ok': True, 'error': None, 'user_id': info['user_id']}
         session.commit()
     except Exception as e:
         session.rollback(); logger.error(f"decide_payment failed: {e}")
@@ -656,7 +668,7 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
     if action == 'reject':
         db.log_action(actor_id, 'payment_rejected', detail, ip)
         return {'ok': True, 'error': None, 'user_id': uid}
-    if not grant_paid(db, uid, f'Payment #{payment_id} confirmed'):
+    if not grant_paid(db, uid, f'Payment #{payment_id} confirmed', payment_id=payment_id):
         # Provisioning failed AFTER the confirmation committed. Leave the row
         # pending again so a legitimate retry - once the grant service
         # recovers - can complete it; refusing the retry left a customer who
@@ -680,9 +692,10 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
     return {'ok': True, 'error': None, 'user_id': uid}
 
 
-def grant_paid(db, uid, note, days=PLAN_DAYS, amount=PRICE_USD):
+def grant_paid(db, uid, note, days=PLAN_DAYS, amount=PRICE_USD, payment_id=None):
     """Start or extend the paid plan and record it as CONFIRMED paid access."""
-    if not db.grant_subscription(uid, PAID_PLAN, days, float(amount), notes=note):
+    payment = {'payment_id': payment_id} if payment_id is not None else {}
+    if not db.grant_subscription(uid, PAID_PLAN, days, float(amount), notes=note, **payment):
         return False
     sub = db.active_subscription(uid)
     return bool(sub) and mark_paid(db, uid, sub['expires_at'])

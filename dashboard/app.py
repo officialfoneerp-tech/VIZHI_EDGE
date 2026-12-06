@@ -741,6 +741,7 @@ def get_status():
     return jsonify({
         # Global state is the admin kill-switch; a user's own switch is bot_enabled
         'status': 'running' if st.get('bot_enabled') else 'paused',
+        'runtime': _describe_runtime(db_instance, uid, st),
         'platform_status': db_instance.get_bot_state(),
         'paper_mode': paper,
         'dry_run': bool(cfg_all.get('dry_run', True)),
@@ -3059,7 +3060,7 @@ def api_bot_health():
     reg, lc_err = lifecycle.load(db)
     lc_name = (st or {}).get('strategy_mode')
     return jsonify({
-        'status': 'RUNNING' if db.get_meta('last_heartbeat') else 'UNKNOWN',
+        'status': _describe_runtime(db, uid, st)['state'],
         'lifecycle': {'strategy': lc_name,
                       'state': lifecycle.state_of(reg, lc_name) if lc_name else None,
                       'error': lc_err},
@@ -3122,6 +3123,10 @@ def api_runtime_status():
     db = _db()
     uid = _scope_uid()
     st = db.get_user_settings(uid) if uid else {}
+    return jsonify(_describe_runtime(db, uid, st))
+
+
+def _describe_runtime(db, uid, st):
     reg, lc_err = lifecycle.load(db)
     hb = None
     try:
@@ -3165,7 +3170,7 @@ def api_runtime_status():
     out['strategy'] = (st or {}).get('strategy_mode')
     out['paper_mode'] = bool((st or {}).get('paper_mode'))
     out['heartbeat'] = hb.isoformat() if hb else None
-    return jsonify(out)
+    return out
 
 
 @app.route('/api/signals')

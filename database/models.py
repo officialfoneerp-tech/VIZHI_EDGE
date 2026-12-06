@@ -1,5 +1,5 @@
 from sqlalchemy import (BigInteger, Boolean, Column, DateTime, Float,
-                        Integer, String, Text)
+                        Integer, String, Text, UniqueConstraint)
 from sqlalchemy.orm import declarative_base
 from datetime import datetime, timezone
 
@@ -39,6 +39,13 @@ class Subscription(Base):
     currency = Column(String(8), default='INR')
     notes = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=_utcnow)
+
+
+class PaymentEntitlement(Base):
+    __tablename__ = 'payment_entitlements'
+    payment_id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    subscription_id = Column(Integer, nullable=False)
 
 
 class UserSettings(Base):
@@ -104,6 +111,7 @@ class Trade(Base):
     is_paper = Column(Boolean, default=False, index=True)
     pnl = Column(Float, nullable=True)
     status = Column(String(16), default='OPEN', index=True)
+    exchange = Column(String(16), nullable=True)
     entry_time = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     exit_time = Column(DateTime, nullable=True)
     # ── V3.1 intelligence metadata ──
@@ -126,13 +134,42 @@ class Trade(Base):
     # calculated fee; live trades store the actual exchange-reported fee when
     # available, otherwise NULL. Never fabricated.
     fees = Column(Float, nullable=True)
-    # Which venue this row was opened on. NULL only for rows written before
-    # this column existed. A trade's prices, stops and notional rules are
-    # venue-native, so the venue travels with the row: reconciling a Gate
-    # position against Binance data is reconciling two different markets.
-    # Deliberately not indexed: a migrated database gets the COLUMN only
-    # (database/db_handler.py._migrate), and the two schemas must not differ.
-    exchange = Column(String(16), nullable=True)
+    initial_amount = Column(Float, nullable=True)
+    initial_entry_price = Column(Float, nullable=True)
+    cleanup_pending = Column(Boolean, nullable=False, default=False, server_default='0')
+    settlement_status = Column(String(32), nullable=True)
+    emergency_order_id = Column(String(64), nullable=True)
+    venue_account = Column(String(64), nullable=True)
+    intent_time = Column(DateTime, nullable=True)
+    settlement_evidence = Column(Text, nullable=True)
+    stop_generation = Column(Integer, nullable=False, default=0, server_default='0')
+    target_generation = Column(Integer, nullable=False, default=0, server_default='0')
+
+
+class VenueExecutionEvent(Base):
+    __tablename__ = 'venue_execution_events'
+    key = Column(String(64), primary_key=True)
+    trade_id = Column(Integer, nullable=False, index=True)
+    kind = Column(String(16), nullable=False)
+    payload = Column(Text, nullable=False)
+
+
+class PositionReservation(Base):
+    __tablename__ = 'position_reservations'
+    __table_args__ = (UniqueConstraint('venue_account', 'pair', name='uq_reservation_venue_pair'),)
+    # The platform manages one connection per user. Retain the reservation
+    # across key rotations and mode changes until the old exposure is resolved.
+    user_id = Column(Integer, primary_key=True)
+    pair = Column(String(32), primary_key=True)
+    trade_id = Column(Integer, nullable=False, unique=True)
+    venue_account = Column(String(64), nullable=True)
+
+
+class ProtectionIntent(Base):
+    __tablename__ = 'protection_intents'
+    client_id = Column(String(32), primary_key=True)
+    trade_id = Column(Integer, nullable=False, index=True)
+
 
 class BotState(Base):
     __tablename__ = 'bot_state'
@@ -244,36 +281,6 @@ class ShadowSignal(Base):
     outcome_confidence = Column(String(32), nullable=True) # DETERMINISTIC, CONSERVATIVE, AMBIGUOUS
 
 
-class EquitySnapshot(Base):
-    """One observed (wallet, floating P&L, realized total) point per account.
-
-    Exists for ONE question the trade table cannot answer: did the account's
-    equity move because it TRADED, or because money entered or left it?
-
-    `wallet - realized_total` is the account's own baseline. Trading moves
-    `wallet` only when a position closes, and moves `realized_total` by the
-    same amount, so the baseline is untouched by trading. A deposit or a
-    withdrawal moves `wallet` alone, which shows up here as an `external_flow`
-    and rebases the equity curve from that moment on.
-
-    Without this, the peak-to-trough drawdown brake charges a withdrawal as a
-    trading LOSS (a 300 withdrawal on a 1,000 account read as a 30 % drawdown)
-    and lets a deposit MASK a real breach. The detection is deliberately
-    conservative: anything below `MIN_FLOW_FRACTION` of the wallet is treated
-    as trading (funding, fees, rounding) and never as a flow.
-    """
-    __tablename__ = 'equity_snapshots'
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, nullable=False, index=True)
-    at = Column(DateTime, nullable=False, index=True)
-    wallet = Column(Float, nullable=False)
-    floating_pnl = Column(Float, nullable=True)
-    realized_total = Column(Float, nullable=False)
-    # Signed money that entered (+) or left (-) the account between this
-    # snapshot and the previous one. NULL when nothing was detected.
-    external_flow = Column(Float, nullable=True)
-
-
 class SignalEvent(Base):
     """Every S&D signal detected by the strategy, whether accepted or rejected.
     Persisted BEFORE paper/live trade creation so that metadata or execution
@@ -305,7 +312,6 @@ class SignalEvent(Base):
     shadow_quality_score = Column(Float, nullable=True)
     shadow_quality_status = Column(String(16), nullable=True)
     shadow_reject_reason = Column(String(255), nullable=True)
-    # The venue whose candles produced this signal (see Trade.exchange).
     exchange = Column(String(16), nullable=True)
 
 
@@ -340,14 +346,9 @@ class PaperFunding(Base):
 
 
 class RateLimitCounter(Base):
-    """Fixed-window atomic counter shared by all web workers.
-
-    The key already contains the window bucket; the unique key is the
-    primary key. An UPSERT increments it atomically in MariaDB/SQLite, so two
-    workers cannot both believe a login attempt is the first one.
-    """
+    """Fixed-window atomic counter shared by all web workers."""
     __tablename__ = 'rate_limit_counters'
     key = Column(String(191), primary_key=True)
     count = Column(Integer, nullable=False, default=0)
     bucket_start = Column(DateTime, nullable=False)
-    expires_at = Column(DateTime, nullable=False, index=True)
+    expires_at = Column(DateTime, nullable=True)
