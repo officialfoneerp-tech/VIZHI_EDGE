@@ -240,3 +240,17 @@ Adaptive signal stream for H5.
   genuinely low; no threshold changed and no trade forced. Evidence:
   `evidence/adaptive_frequency_v4.json`.
 
+## L14 — Engine/diagnostic sync from production (2026-12-05T04:15Z)
+
+- Synced verbatim from `origin/recovery/production-v2` (`661f9af`):
+  `core/adaptive_strategy.py` (per-stage counters only, +24 lines) and
+  `core/entry_diagnostics.py` (new helper). No entry, exit, stop, target or
+  sizing code changed.
+- A full merge was attempted and **aborted**: `core/supply_demand.py` conflicted
+  with the research branch's next-open-v4 execution semantics. Replacing them
+  after pre-registration would invalidate every replay result. The unsynced
+  production changes are execution/reconciliation-only and are covered on that
+  branch.
+- `python -m pytest tests/test_research_v4.py -q` → **15 passed** after the
+  sync. See `docs/research_v4/ENGINE_SYNC_V4.md`.
+

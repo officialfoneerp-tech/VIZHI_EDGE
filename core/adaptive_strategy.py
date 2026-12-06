@@ -207,6 +207,20 @@ class AdaptiveStrategy(SupplyDemandPro):
         self._zone_fills = {}
         self._cooldown = {}
         self._blocked = {}       # user_id -> pairs held live by another strategy
+        # user_id -> {stage: count}: why this account's setups did not become
+        # entries, counted in the runtime path rather than inferred after the
+        # fact. The owner's "five days without a trade" question is answered
+        # here - starvation (no_setup) and rejection (a gate) are different
+        # repairs and must never be guessed between.
+        self._stage_counts = {}
+
+    def _count(self, user_id, stage):
+        d = self._stage_counts.setdefault(user_id, {})
+        d[stage] = d.get(stage, 0) + 1
+
+    def stage_counts(self, user_id):
+        """(dict) stage -> count since this engine started."""
+        return dict(self._stage_counts.get(user_id) or {})
 
     @staticmethod
     def _resting_bars(config):
@@ -746,34 +760,43 @@ class AdaptiveStrategy(SupplyDemandPro):
             return sig
         ok, why = self.market_allows(user_id, sig.get("side"))
         if not ok:
+            self._count(user_id, 'market_filter')
             logger.info(f"[user {user_id}][ADAPTIVE] {pair} {sig.get('side')} setup not taken: {why}")
             return None
         return sig
 
     def _check_entry(self, user_id, pair, df, htf_df=None, is_paper=False):
         if df is None or len(df) < self._min_bars:
+            self._count(user_id, 'insufficient_bars')
             return None
         i = len(df) - 1
         bar_ts = df["timestamp"].iloc[i]
         key = (user_id, pair)
         if self._last_bar.get(key) == bar_ts:
+            # Not a rejection: the same closed bar is judged once. Counted
+            # separately so it never looks like the market refused a setup.
+            self._count(user_id, 'bar_already_judged')
             return None
         self._last_bar[key] = bar_ts
         until = self._cooldown.get(key)
         if until is not None and bar_ts <= until:
+            self._count(user_id, 'cooldown')
             return None
         if pair in self._blocked.get(user_id, ()):
+            self._count(user_id, 'foreign_owner')
             return None
 
         fr = _Frame(df, htf_df, self.pivot_left, self.pivot_right, self.trend_ema)
         if is_paper:
             found = self._paper_fill(fr, until)
             if found is None:
+                self._count(user_id, 'no_setup')
                 return None
             setup, k = found
         else:
             setup, k = self._setup(fr, i), i
             if setup is None:
+                self._count(user_id, 'no_setup')
                 return None
 
         side, stop = setup["side"], setup["stop_loss"]
@@ -783,6 +806,7 @@ class AdaptiveStrategy(SupplyDemandPro):
         # One trade per setup. The count is reloaded from the trades table at
         # startup (hydrate_zone_fills), so this also holds across a restart.
         if self._zone_fills.get(zone_key, 0) >= max(1, self.max_fills):
+            self._count(user_id, 'zone_exhausted')
             return None
 
         # Live: the setup bar. Paper: the bar the order filled on - the rest
