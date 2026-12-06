@@ -106,7 +106,23 @@ evidence of a better rule. The measurable effect is the drawdown control; the
 experiment is recorded as **INCONCLUSIVE for return, effective for risk
 capping** and would need a walk-forward test before any use.
 
-### 2.3 Validation and limitations
+### 2.3 Window stability (MTM, 0.10 % risk)
+
+Split at 2024-01-01 by exit date:
+
+| Book | First half n / final / MTM DD | Second half n / final / MTM DD |
+|---|---|---|
+| H8 | 351 / 1.017 / 4.6 % | 1 033 / 1.099 / 6.8 % |
+| Adaptive | 72 / **0.983** / 3.0 % | 246 / 1.040 / 4.9 % |
+| C2 dev | 439 / 1.009 / 4.0 % | 394 / 1.041 / 3.8 % |
+
+H8 and C2 are positive in both halves with a stable drawdown. **Adaptive's
+first half is negative** (0.983) and the 2022-2023 sample is small (72 trades);
+its positive full-window result depends on the second half. This is consistent
+with the earlier per-pair concentration finding and reinforces PAPER_ONLY; no
+new claim is made from these sub-windows beyond window sensitivity.
+
+### 2.4 Validation and limitations
 
 * Reconciliation: final MTM equity equals `prod(1+f·r)` for the identical
   trade set (synthetic test, exact; real books, ≤1e-12 excluding funding

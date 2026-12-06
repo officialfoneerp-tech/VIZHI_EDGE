@@ -358,21 +358,37 @@ def main(argv=None):
     ap.add_argument('--max-positions', type=int, default=0)
     ap.add_argument('--runs', type=int, default=3000)
     ap.add_argument('--dd-limit', type=float, default=0.10)
+    ap.add_argument('--start', default=None, help='ISO start (exit date)')
+    ap.add_argument('--end', default=None, help='ISO end (exit date)')
+    ap.add_argument('--no-bootstrap', action='store_true',
+                    help='skip the resampling comparison (window studies)')
     ap.add_argument('--json', default='/tmp/ve/portfolio_mtm.json')
     args = ap.parse_args(argv)
     grid = [float(x) for x in args.risk.split(',')]
     trades = load_family(args.family)
+    if args.start or args.end:
+        lo = pd.Timestamp(args.start, tz='UTC') if args.start else None
+        hi = pd.Timestamp(args.end, tz='UTC') if args.end else None
+        m = pd.Series(True, index=trades.index)
+        if lo is not None:
+            m &= trades['exit_dt'] >= lo
+        if hi is not None:
+            m &= trades['exit_dt'] < hi
+        trades = trades[m]
     out = {'family': args.family, 'data_quality': trades.attrs.get('quality', {}),
            'mtm': simulate_book(trades, grid, args.risk_mode,
                                 args.risk_budget, args.leverage,
                                 max_positions=args.max_positions),
-           'resampled': _bootstrap_compare(trades, grid, args.runs,
-                                           args.dd_limit)}
+           'resampled': ({} if args.no_bootstrap else
+                         _bootstrap_compare(trades, grid, args.runs,
+                                            args.dd_limit))}
     # coverage: where does the one historical MTM path sit in the bootstrap
     # drawdown distribution? A value near 0.99 would mean the bootstrap is
     # optimistic for this book.
     daily = daily_r(trades.sort_values('exit_dt'), 4).to_numpy()
     for k, v in out['mtm']['levels'].items():
+        if args.no_bootstrap:
+            continue
         samples = bootstrap_dd_samples(daily, float(k), runs=args.runs) \
             if daily.size else np.array([0.0])
         v['historical_dd_percentile_in_bootstrap'] = float(
@@ -392,6 +408,9 @@ def main(argv=None):
               f"worst_unreal={v['worst_unrealized_fraction']:+.3f} "
               f"admitted={v['admitted']} skipped={sum(v['skipped'].values())} "
               f"gap={v['gap_losses']} liq={v['liquidated']}")
+        if args.no_bootstrap:
+            print(f"    MTM/realised={v['dd_mtm_over_dd_realized']:.2f}")
+            continue
         r = out['resampled'][k]
         print(f"    bootstrap DD95={r['bootstrap']['dd_p95']:.3f} "
               f"P(DD>={args.dd_limit:.0%})={r['bootstrap']['prob_dd_ge_limit']:.3f}"
