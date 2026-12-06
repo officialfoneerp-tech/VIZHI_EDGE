@@ -3192,6 +3192,11 @@ def _describe_runtime(db, uid, st):
                                   connected=connected, market_filter=mf,
                                   risk=entry_risk)
     out['lifecycle_error'] = lc_err
+    try:
+        raw_scan = db.get_meta(f'last_scan:{uid}') if uid else None
+        out['last_scan'] = json.loads(raw_scan) if raw_scan else None
+    except (TypeError, ValueError):
+        out['last_scan'] = None
     out['market_filter'] = mf
     out['entry_risk'] = entry_risk
     out['strategy'] = (st or {}).get('strategy_mode')

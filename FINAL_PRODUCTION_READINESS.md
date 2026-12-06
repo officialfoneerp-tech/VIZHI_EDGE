@@ -149,10 +149,24 @@ regression tests; see `docs/recovery/RECONCILIATION_FIX.md`.
   qualification labels (REJECTED / PAPER ONLY — TESTING) instead of
   "PAPER OR REAL"; runtime shows real heartbeat, blockers, market filter,
   risk state and eligibility.
-- **Same database verified:** `vizhi-staging-paper.service` now writes to the
-  dashboard's SQLite database (`--db-url .../staging.db`) and publishes
-  `last_heartbeat`, `last_cycle` and `entry_risk:1`, so the dashboard shows
-  PAPER RUNNING with a fresh heartbeat.
+- **Production multi-user engine on staging:** the research runner is
+  disabled. `vizhi-staging-engine.service` runs `main.py` with an isolated
+  staged config (`dry_run: true`, `use_testnet: true`) against the dashboard's
+  SQLite database. It builds each runtime from that customer's own strategy,
+  paper mode, risk %, max-open, daily-loss and start/stop settings.
+- **Settings consumed:** cust1 changed risk from 1.0→1.6, max-open 2 and
+  strategy supply_demand→gold_oil through the UI; the next cycle published
+  `entry_risk:2` with 1.6/2 and ran gold_oil. Cust2 independently runs 3.0/4.
+  Admin runs adaptive at 2.0/3.
+- **Per-account scans:** each runtime publishes `last_scan:<uid>` with its
+  strategy and 500-market scan; no hardcoded user 1 or shared risk values.
+- **Multi-account mobile audit:** admin, cust1 and cust2 logged in separately
+  on a 390×844 browser with 0 JS errors; runtime cards show their own
+  qualification, risk and scan state. Screenshots:
+  `docs/recovery/screenshots/staging-mobile/{admin,cust1,cust2}-mybot.png`.
+- **Same database verified:** dashboard and engine both use
+  `/home/ubuntu/edge-staging/data/staging.db`; heartbeat and risk state are
+  visible immediately in `/api/runtime_status`.
 - **Mobile Playwright audit:** 390×844 viewport, actual login, seven pages
   (`/`, `/mybot`, `/billing`, `/reports`, `/admin`, `/settings`, `/lab`), all
   200, **0 console errors, 0 page errors, 0 failed API responses**. Screenshots:

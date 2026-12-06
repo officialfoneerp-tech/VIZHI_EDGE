@@ -641,7 +641,13 @@ def trading_loop(config, db, exchange, notifier):
                     # Peak-to-trough drawdown hold: catches a slow bleed that
                     # never trips the same-day limit. Entries only; management
                     # below still runs. Config: risk.max_drawdown_percent.
-                    if rt.can_enter and rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', float('nan'))):
+                    # Paper books are guarded below with their OWN start
+                    # equity and strategy scope. Running the real-money form
+                    # here (no start equity) made every paper account fail
+                    # closed before its strategy was reached.
+                    if (rt.can_enter and not rt.paper
+                            and rt.peak_drawdown_limit_reached(
+                                db, current_equity=getattr(rt, 'marked_equity', float('nan')))):
                         rt.can_enter = False
 
                     # ---- the user's own strategy ----
@@ -1044,10 +1050,25 @@ def trading_loop(config, db, exchange, notifier):
                     except Exception:
                         pass
 
-                    # The legacy engine publishes its own status surfaces;
-                    # everything above already ran for it this cycle.
-                    if strat_mode in ('supply_demand',):
-                        continue
+                # Genuine per-account scan receipt: which markets this
+                # account's runtime just evaluated and under which strategy.
+                # The dashboard shows it instead of a global guess.
+                try:
+                    _scan_pairs = sorted(market_for(rt).keys())
+                    db.set_meta(f'last_scan:{uid}', json.dumps({
+                        'at': datetime.now(tz.utc).isoformat(timespec='seconds'),
+                        'strategy': strat_mode,
+                        'paper': _paper,
+                        'pairs': len(_scan_pairs),
+                        'sample': _scan_pairs[:8],
+                    }, default=str))
+                except Exception as e:
+                    logger.debug(f"[user {uid}] could not publish scan receipt: {e}")
+
+                # The legacy engine publishes its own status surfaces;
+                # everything above already ran for it this cycle.
+                if strat_mode in ('supply_demand',):
+                    continue
 
             # Heartbeat for dashboard "last scan" indicator
             _now = datetime.now(tz.utc).isoformat()

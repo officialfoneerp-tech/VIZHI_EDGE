@@ -546,6 +546,7 @@ function loadRuntimeStatus() {
       var bits = [];
       if (d.blockers && d.blockers.length) bits.push(d.blockers.join(' · '));
       if (d.market_filter) bits.push('Market: ' + (d.market_filter.regime || d.market_filter.state || d.market_filter.reason || 'filter active'));
+      if (d.last_scan) bits.push('Scanned ' + (d.last_scan.pairs || 0) + ' pairs for ' + (d.last_scan.strategy || 'strategy'));
       if (d.entry_risk && d.entry_risk.kill_switch) bits.push('Kill switch active');
       detail.textContent = bits.length ? bits.join(' · ') : (d.action || 'No blockers reported.');
       pill.textContent = d.entries_allowed ? 'Eligible' : 'Not entering';

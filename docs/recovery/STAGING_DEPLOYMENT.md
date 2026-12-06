@@ -14,9 +14,14 @@
 - Staging environment: `/home/ubuntu/edge-staging/staging.env` (600).
 - Session key: `/home/ubuntu/edge-staging/data/session.key`.
 - Paper state/logs: `/home/ubuntu/edge-staging/paper/`.
-- The paper worker uses the SAME staging database as the dashboard
-  (`--db-url sqlite:////home/ubuntu/edge-staging/data/staging.db`) and writes
-  heartbeat, last cycle and entry-risk state for runtime status.
+- `vizhi-staging-engine.service` runs the production multi-user engine
+  (`main.py`) with staged `dry_run: true` and `use_testnet: true`. It creates
+  one runtime per customer from their own `user_settings` (strategy, paper
+  mode, risk %, max-open, daily-loss, start/stop) and the SAME staging
+  database as the dashboard.
+- The old research runner `vizhi-staging-paper.service` is disabled.
+- Each account publishes its own `entry_risk:<uid>`, `last_scan:<uid>` and
+  heartbeat; signals and trades are stored per `user_id`.
 - No production credentials, no production `.env`, no Gate.io execution, no
   Telegram/SMTP configured.
 

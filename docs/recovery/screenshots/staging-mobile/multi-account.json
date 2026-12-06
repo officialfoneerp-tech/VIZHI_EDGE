@@ -1,0 +1,52 @@
+{
+  "admin": {
+    "url": "https://staging-edge.140-245-240-222.sslip.io/mybot",
+    "runtime": "PAPER RUNNING \u2014 WAITING FOR A VALID SIGNAL",
+    "detail": "Market: filter active \u00b7 Scanned 500 pairs for adaptive",
+    "pill": "ELIGIBLE",
+    "qualification": [
+      "REJECTED \u2014 NOT LIVE-READY",
+      "PAPER ONLY \u2014 TESTING",
+      "PAPER ONLY \u2014 TESTING",
+      "PRO"
+    ],
+    "errors": [],
+    "risk": [
+      "2",
+      "3",
+      "10"
+    ]
+  },
+  "cust1": {
+    "url": "https://staging-edge.140-245-240-222.sslip.io/mybot",
+    "runtime": "PAPER RUNNING \u2014 WAITING FOR A VALID SIGNAL",
+    "detail": "Scanned 500 pairs for gold_oil",
+    "pill": "ELIGIBLE",
+    "qualification": [
+      "REJECTED \u2014 NOT LIVE-READY",
+      "PAPER ONLY \u2014 TESTING"
+    ],
+    "errors": [],
+    "risk": [
+      "1.6",
+      "2",
+      "8"
+    ]
+  },
+  "cust2": {
+    "url": "https://staging-edge.140-245-240-222.sslip.io/mybot",
+    "runtime": "PAPER RUNNING \u2014 WAITING FOR A VALID SIGNAL",
+    "detail": "Scanned 500 pairs for gold_oil",
+    "pill": "ELIGIBLE",
+    "qualification": [
+      "REJECTED \u2014 NOT LIVE-READY",
+      "PAPER ONLY \u2014 TESTING"
+    ],
+    "errors": [],
+    "risk": [
+      "3",
+      "4",
+      "8"
+    ]
+  }
+}
