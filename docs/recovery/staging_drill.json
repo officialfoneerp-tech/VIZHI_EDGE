@@ -1,0 +1,110 @@
+{
+  "generated": "2026-12-06T08:57:54Z",
+  "head": "98e41a58cb2fa8f2fd50966dd0cce34517bbc41f",
+  "previous": "eb7744fe5bd69580d9a36f942805ce153f983787",
+  "counts": {
+    "PASS": 20
+  },
+  "checks": [
+    {
+      "check": "releases exported",
+      "status": "PASS",
+      "value": "current=98e41a5 previous=eb7744f"
+    },
+    {
+      "check": "current(98e41a5) /health 200 with DB probe",
+      "status": "PASS",
+      "value": "code=200 status=ok version=3.4"
+    },
+    {
+      "check": "current(98e41a5) CSP nonce, no script-src unsafe-inline",
+      "status": "PASS",
+      "value": "nonce=True script_src=script-src 'self' 'nonce-VDu2FGx6ahQ6favUe5UIM16D' https://cdnjs.cloud"
+    },
+    {
+      "check": "current(98e41a5) clickjacking/sniffing headers",
+      "status": "PASS",
+      "value": "frame=DENY nosniff=nosniff"
+    },
+    {
+      "check": "current(98e41a5) unauthenticated /admin refused",
+      "status": "PASS",
+      "value": "code=200 final=http://127.0.0.1:48100/login?next=/admin login_form=True leaked=False body=9650B"
+    },
+    {
+      "check": "current(98e41a5) /login serves",
+      "status": "PASS",
+      "value": "code=200"
+    },
+    {
+      "check": "current(98e41a5) monitoring probe stability",
+      "status": "PASS",
+      "value": "ok=5/5 max_latency=2ms"
+    },
+    {
+      "check": "current(98e41a5) runtime status endpoint answers",
+      "status": "PASS",
+      "value": "code=401 bytes=26"
+    },
+    {
+      "check": "rollback(eb7744f) /health 200 with DB probe",
+      "status": "PASS",
+      "value": "code=200 status=ok version=3.4"
+    },
+    {
+      "check": "rollback(eb7744f) CSP nonce, no script-src unsafe-inline",
+      "status": "PASS",
+      "value": "nonce=True script_src=script-src 'self' 'nonce-ZCn3w_NwPy3xM7anXKa5Pr9T' https://cdnjs.cloud"
+    },
+    {
+      "check": "rollback(eb7744f) clickjacking/sniffing headers",
+      "status": "PASS",
+      "value": "frame=DENY nosniff=nosniff"
+    },
+    {
+      "check": "rollback(eb7744f) unauthenticated /admin refused",
+      "status": "PASS",
+      "value": "code=200 final=http://127.0.0.1:48100/login?next=/admin login_form=True leaked=False body=9650B"
+    },
+    {
+      "check": "rollback(eb7744f) /login serves",
+      "status": "PASS",
+      "value": "code=200"
+    },
+    {
+      "check": "rollback(eb7744f) monitoring probe stability",
+      "status": "PASS",
+      "value": "ok=5/5 max_latency=2ms"
+    },
+    {
+      "check": "rollback(eb7744f) runtime status endpoint answers",
+      "status": "PASS",
+      "value": "code=401 bytes=26"
+    },
+    {
+      "check": "rollback serves from the previous release",
+      "status": "PASS",
+      "value": "/home/ubuntu/edge\n/home/ubuntu/edge\n/tmp/ve/staging/releases/eb7744fe5bd69580d9a36f942805ce153f983787\n/tmp/ve/staging/releases/eb7744fe5bd69580d9a36f942805ce153"
+    },
+    {
+      "check": "roll-forward restored current release",
+      "status": "PASS",
+      "value": "code=200"
+    },
+    {
+      "check": "bandit HIGH severity",
+      "status": "PASS",
+      "value": ""
+    },
+    {
+      "check": "pip check (dependency consistency)",
+      "status": "PASS",
+      "value": "No broken requirements found."
+    },
+    {
+      "check": "pip-audit known vulnerabilities",
+      "status": "PASS",
+      "value": "No known vulnerabilities found"
+    }
+  ]
+}

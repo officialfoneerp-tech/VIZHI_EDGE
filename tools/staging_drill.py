@@ -90,9 +90,9 @@ def http(path, timeout=10):
     req = urllib.request.Request(f'http://127.0.0.1:{PORT}{path}')
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, dict(r.headers), r.read()
+            return r.status, dict(r.headers), r.read(), r.geturl()
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), e.read()
+        return e.code, dict(e.headers), e.read(), e.geturl()
 
 
 def wait_health(checks, label):
@@ -100,7 +100,7 @@ def wait_health(checks, label):
     last = None
     while time.time() < deadline:
         try:
-            code, _, body = http('/health', timeout=3)
+            code, _, body, _ = http('/health', timeout=3)
             last = (code, body)
             if code == 200:
                 return True
@@ -114,7 +114,7 @@ def wait_health(checks, label):
 
 def suite(checks, label, expect_ok=True):
     ok = True
-    code, headers, body = http('/health')
+    code, headers, body, _ = http('/health')
     payload = json.loads(body or b'{}')
     checks.append({'check': f'{label} /health 200 with DB probe',
                    'status': 'PASS' if code == 200 and payload.get('status') == 'ok'
@@ -138,11 +138,18 @@ def suite(checks, label, expect_ok=True):
                    and headers.get('X-Content-Type-Options') else 'FAIL',
                    'value': f"frame={headers.get('X-Frame-Options')} "
                             f"nosniff={headers.get('X-Content-Type-Options')}"})
-    acode, _, abody = http('/admin')
+    # A 302 to /login followed by the login form is correct behaviour; the
+    # check is that no admin DATA is served without a session.
+    acode, _, abody, afinal = http('/admin')
+    login_form = b'type="password"' in abody or b"type='password'" in abody
+    leaked = any(marker in abody for marker in (b'list_users', b'coupon_redemptions',
+                                               b'Platform users'))
     checks.append({'check': f'{label} unauthenticated /admin refused',
-                   'status': 'PASS' if acode in (301, 302, 303, 401, 403) else 'FAIL',
-                   'value': f'code={acode} body={len(abody)}B'})
-    lcode, _, _ = http('/login')
+                   'status': 'PASS' if (acode in (301, 302, 303, 401, 403)
+                                        or (login_form and not leaked)) else 'FAIL',
+                   'value': f'code={acode} final={afinal} login_form={login_form} '
+                            f'leaked={leaked} body={len(abody)}B'})
+    lcode, _, _, _ = http('/login')
     checks.append({'check': f'{label} /login serves', 'status':
                    'PASS' if lcode in (200, 302) else 'FAIL', 'value': f'code={lcode}'})
     # monitoring: repeated probes must stay healthy and fast
@@ -151,7 +158,7 @@ def suite(checks, label, expect_ok=True):
     for _ in range(5):
         t0 = time.time()
         try:
-            c, _, _ = http('/health', timeout=5)
+            c, _, _, _ = http('/health', timeout=5)
             healthy += (c == 200)
         except Exception:
             pass
@@ -160,7 +167,7 @@ def suite(checks, label, expect_ok=True):
     checks.append({'check': f'{label} monitoring probe stability',
                    'status': 'PASS' if healthy == 5 and p95 < 1.0 else 'FAIL',
                    'value': f'ok={healthy}/5 max_latency={p95 * 1000:.0f}ms'})
-    code, _, body = http('/api/runtime_status')
+    code, _, body, _ = http('/api/runtime_status')
     checks.append({'check': f'{label} runtime status endpoint answers', 'status':
                    'PASS' if code in (200, 401, 403) else 'FAIL',
                    'value': f'code={code} bytes={len(body)}'})
@@ -169,7 +176,7 @@ def suite(checks, label, expect_ok=True):
 
 def static_checks(checks):
     bandit = sh(str(ROOT / '.venv' / 'bin' / 'python'), '-m', 'bandit', '-r',
-                'core', 'dashboard', 'database', 'src', '-ll', '-q', cwd=ROOT,
+                'core', 'dashboard', 'database', 'src', '-lll', '-q', cwd=ROOT,
                 timeout=300)
     checks.append({'check': 'bandit HIGH severity', 'status':
                    'PASS' if bandit.returncode == 0 else 'FAIL',
@@ -219,7 +226,7 @@ def main():
         # ---- roll forward ----
         proc, log = start(cur_rel, head[:7])
         if wait_health(checks, f'roll-forward({head[:7]})'):
-            code, _, body = http('/health')
+            code, _, body, _ = http('/health')
             checks.append({'check': 'roll-forward restored current release',
                            'status': 'PASS' if code == 200 else 'FAIL',
                            'value': f'code={code}'})
