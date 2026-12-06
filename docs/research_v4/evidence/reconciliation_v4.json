@@ -324,9 +324,60 @@
       "stated": 11.187,
       "actual": 11.187,
       "ok": true
+    },
+    {
+      "claim": "C2 unseen PF",
+      "artifact": "regime_unseen_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "pf"
+      ],
+      "stated": 1.2454,
+      "actual": 1.2454,
+      "ok": true
+    },
+    {
+      "claim": "C2 unseen monthly win",
+      "artifact": "regime_unseen_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "monthly",
+        "monthly_win_pct"
+      ],
+      "stated": 71.88,
+      "actual": 71.88,
+      "ok": true
+    },
+    {
+      "claim": "C2 unseen DD",
+      "artifact": "regime_unseen_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "monthly",
+        "portfolio",
+        "max_drawdown_pct"
+      ],
+      "stated": 13.045,
+      "actual": 13.045,
+      "ok": true
+    },
+    {
+      "claim": "C1 unseen PF",
+      "artifact": "regime_unseen_v4.json",
+      "path": [
+        "results",
+        "range_meanrev",
+        "pf"
+      ],
+      "stated": 0.6525,
+      "actual": 0.6525,
+      "ok": true
     }
   ],
-  "passed": 27,
+  "passed": 31,
   "failed": [],
   "verdict": "RECONCILED"
 }
