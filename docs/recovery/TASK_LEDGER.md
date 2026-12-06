@@ -208,3 +208,7 @@ Severity: Critical · High · Medium · Low · Info
 | T199 | SIGKILL open-position restart | Critical | DONE | position + SL/TP recovered; DB reconciled CLOSED |
 | T200 | Funding across timestamp | Critical | BLOCKED | no settlement crossed; probe ready, not marked PASS |
 | T201 | Rollback and security verification | High | DONE | prior commit worktree 30 passed; pip check/bandit clean |
+| T202 | Reconciler queried spot symbol, no `since`, and could not bind Binance child fills → closed rows at the stop price (fabricated loss) | Critical | DONE | `RECONCILIATION_FIX.md`; Demo restart DB_EQUALS_VENUE (exit 43929.1, pnl −0.16032 = venue net); 2 regression tests |
+| T203 | Isolated staging deployment drill: two git releases, own DB/port, security headers, monitoring, rollback + roll-forward | High | DONE | `tools/staging_drill.py` 20/20 PASS; `staging_drill.json`; bandit HIGH 0, pip check clean, pip-audit 0 |
+| T204 | Binance Demo funding settlement across a funding timestamp | Critical | BLOCKED | holder started 08:58Z for the 16:00Z settlement; no cashflow observed yet — not marked PASS |
+| T205 | Paper-forward validation continued without forcing signals | High | DONE (ongoing) | 263 cycles, 3 isolated books, 0 trades, 0 errors, equity 100.0; genuine signal starvation |

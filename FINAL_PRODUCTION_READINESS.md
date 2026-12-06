@@ -122,9 +122,15 @@ Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
 Final full run with MariaDB staging, the disposable audit schema and the
-disposable native-account schema: **1416 passed / 0 skipped / 0 failed /
-31 subtests** in 189.66 s. The 1392-test baseline is fully preserved and
-extended by 24 tests. No assertion was weakened or removed.
+disposable native-account schema: **1418 passed / 0 skipped / 0 failed /
+31 subtests** in 198.54 s. The 1392-test baseline is fully preserved and
+extended by 26 tests. No assertion was weakened or removed.
+
+Reconciliation is asserted against the venue, not assumed: the Demo restart
+probe now requires the database row to equal the actual fills
+(`DB_EQUALS_VENUE`). Two defects that booked the stop price as the exit — a
+spot-symbol fill query and a missing `since` window — are fixed and pinned by
+regression tests; see `docs/recovery/RECONCILIATION_FIX.md`.
 
 ## 4a. Persistent staging deployment (current VPS)
 - HTTPS: https://staging-edge.140-245-240-222.sslip.io/login
@@ -146,7 +152,7 @@ extended by 24 tests. No assertion was weakened or removed.
 3. **Production deploy/restore drill** — staging host and owner approval.
 4. **Live payment processor/SMTP/Telegram delivery** — deferred by owner; admin notification code paths are implemented.
 5. **Human pixel UI review** — screenshot evidence exists; vision review blocked.
-6. **Live funding settlement** — funding history is readable, but the short Demo holds did not cross a funding timestamp. Replay/paper funding accounting and unit tests pass.
+6. **Live funding settlement** — funding history is readable, but the Demo holds have not yet crossed a funding timestamp. A holder was opened at 08:58Z for the 16:00Z settlement; the result is pending and is NOT marked PASS. Replay/paper funding accounting and unit tests pass.
 7. **Forward paper trade record** — 0 trades at the last check; Adaptive reports
    signal starvation honestly, not forced.
 
@@ -165,6 +171,7 @@ extended by 24 tests. No assertion was weakened or removed.
 | STRATEGY PROFITABILITY | **NOT PROVEN**; no strategy promoted |
 | AUTHENTICATED EXCHANGE EXECUTION | **PASS — Binance Futures Demo (funding-across-timestamp NOT VERIFIED); Gate.io deferred** |
 | SECURITY ACCEPTANCE | **PARTIAL** — inline `on*` attribute residual; external pen test absent |
+| RECONCILIATION | **PASS** — DB row equals venue fills on a killed/restarted Demo position |
 | PRODUCTION DEPLOYMENT | **HOLD** |
 | LIVE TRADING | **NOT APPROVED** |
 
