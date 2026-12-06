@@ -108,7 +108,8 @@ def child_open():
     handle.set_tp_order_id(tid, tp)
     STATE.write_text(json.dumps({'trade_id': tid, 'entry_id': order['id'],
                                  'stop_id': sl, 'tp_id': tp,
-                                 'amount': filled, 'entry': avg}))
+                                 'amount': filled, 'entry': avg,
+                                 'opened_ms': int(time.time() * 1000)}))
     print('READY', flush=True)
     time.sleep(300)
 
@@ -150,8 +151,33 @@ def child_verify():
         if t.pnl is None or t.fees is None:
             cleanup(ex)
             raise SystemExit('database PNL/fees missing')
+        # The database row must equal the venue's actual fills, not an
+        # estimate: realised gross from the closing fills, fees from both legs.
+        fills = ex.exchange.fetch_my_trades(ex.get_exchange_symbol(PAIR),
+                                           since=int(state['opened_ms']) - 5000,
+                                           limit=200) or []
+        mine = [f for f in fills if int(f.get('timestamp') or 0)
+                >= int(state['opened_ms']) - 2000]
+        for f in mine:
+            print(f"  FILL {f.get('side')} px={f.get('price')} qty={f.get('amount')} "
+                  f"order={f.get('order')} ts={f.get('timestamp')} "
+                  f"fee={(f.get('fee') or {}).get('cost')}")
+        closes = [f for f in mine if (f.get('side') or '').lower() == 'sell']
+        gross = sum((float(f.get('price') or 0) - float(state['entry']))
+                    * float(f.get('amount') or 0) for f in closes)
+        fee_sum = sum(float((f.get('fee') or {}).get('cost') or 0) for f in mine)
+        net = gross - fee_sum     # the ledger books realised PnL net of fees
+        pnl_ok = abs(float(t.pnl) - net) <= max(0.02, abs(net) * 0.01)
+        fee_ok = abs(float(t.fees) - fee_sum) <= max(0.02, abs(fee_sum) * 0.01)
         print(f"RECONCILED status=CLOSED exit={t.exit_price} pnl={t.pnl} "
               f"fees={t.fees}")
+        print(f"VENUE_FILLS closes={len(closes)} gross={gross:.6f} "
+              f"fees={fee_sum:.6f} net={net:.6f}")
+        if not (pnl_ok and fee_ok):
+            cleanup(ex)
+            raise SystemExit(f'database != venue fills (pnl_ok={pnl_ok} '
+                             f'fee_ok={fee_ok})')
+        print('DB_EQUALS_VENUE')
     finally:
         handle.Session.remove()
     left = cleanup(ex)

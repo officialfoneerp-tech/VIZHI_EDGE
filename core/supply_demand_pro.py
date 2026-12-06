@@ -832,9 +832,31 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # than assuming the stop price ΓÇö a market stop can slip.
             exit_px, reason = t.stop_loss, 'Stop Loss'
             try:
-                fills = exchange.exchange.fetch_my_trades(t.pair, limit=20) or []
+                # Futures fills live under the settled contract symbol
+                # ('BTC/USDT:USDT'), not the bare pair: querying the raw
+                # pair silently resolved to the SPOT market, returned no
+                # fills, and the row was then closed on the stop price
+                # instead of the real exit (a fabricated loss).
+                _symbol = t.pair
+                try:
+                    _symbol = exchange.get_exchange_symbol(t.pair) or t.pair
+                except Exception:
+                    pass
                 closing = 'sell' if t.side == 'LONG' else 'buy'
-                outs = [f for f in fills if f.get('side') == closing]
+                _et = getattr(t, 'entry_time', None)
+                _entry_ms = None
+                if _et is not None:
+                    if getattr(_et, 'tzinfo', None) is None:
+                        _et = _et.replace(tzinfo=timezone.utc)
+                    _entry_ms = int(_et.timestamp() * 1000)
+                # Without `since` ccxt returns the OLDEST page of history, so
+                # the closing fill was never in the window.
+                _since = max(0, _entry_ms - 60000) if _entry_ms else None
+                fills = (exchange.exchange.fetch_my_trades(_symbol, _since, 200)
+                         or [])
+                outs = [f for f in fills if f.get('side') == closing
+                        and (_entry_ms is None or f.get('timestamp') is None
+                             or int(f.get('timestamp') or 0) >= _entry_ms - 1000)]
                 if outs:
                     exit_px = float(outs[-1]['price'])
             except Exception as e:

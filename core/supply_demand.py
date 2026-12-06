@@ -1288,7 +1288,11 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             fills_gross = fills_fees = None
             exact_fills = exact_opened = exact_closed = None
             try:
-                fills = exchange.exchange.fetch_my_trades(t.pair, limit=20) or []
+                # Futures fills live under the settled contract symbol
+                # ('BTC/USDT:USDT'), not the bare pair: querying the raw
+                # pair silently resolved to the SPOT market, returned no
+                # fills, and the row was then closed on the stop price
+                # instead of the real exit (a fabricated loss).
                 closing = 'sell' if t.side == 'LONG' else 'buy'
                 entry_ms = None
                 et = getattr(t, 'entry_time', None)
@@ -1296,6 +1300,18 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                     if getattr(et, 'tzinfo', None) is None:
                         et = et.replace(tzinfo=timezone.utc)
                     entry_ms = int(et.timestamp() * 1000)
+                _symbol = t.pair
+                try:
+                    _symbol = exchange.get_exchange_symbol(t.pair) or t.pair
+                except Exception:
+                    pass
+                # Ask for the fills of THIS position's life. Without `since`
+                # ccxt returns the OLDEST page of the account's history, so
+                # the closing fill was never in the window and the row was
+                # closed on the stop price instead of the real exit.
+                _since = max(0, entry_ms - 60000) if entry_ms else None
+                fills = (exchange.exchange.fetch_my_trades(_symbol, _since, 200)
+                         or [])
                 outs = [f for f in fills if f.get('side') == closing
                         and (entry_ms is None or f.get('timestamp') is None
                              or int(f.get('timestamp') or 0) >= entry_ms - 1000)]
@@ -1340,19 +1356,35 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         str(f.get('order')) == str(t.entry_order_id)
                         for f in fills if t.entry_order_id
                     )
-                    protective = {str(x) for x in (
-                        getattr(t, 'stop_order_id', None),
-                        getattr(t, 'tp_order_id', None),
-                        getattr(t, 'be_stop_order_id', None)) if x}
-                    has_exit_fill = any(str(f.get('order')) in protective
-                                        for f in fills)
+                    # Binance turns a protective conditional order into a NEW
+                    # child market order, so the closing fill never carries the
+                    # algo id held on the row. Requiring an id match here made
+                    # this branch unreachable on the real venue and left every
+                    # stop/target settled on estimated fees. Bind the child
+                    # fills to this row by quantity instead: take them in time
+                    # order (deduplicated by event id) until the row's amount
+                    # is accounted for, so unrelated fills are not pulled in.
+                    target_qty = abs(float(t.amount or 0))
+                    seen_ids, picked, cum = set(), [], 0.0
+                    for f in sorted(outs, key=lambda x: int(x.get('timestamp') or 0)):
+                        fid = str(f.get('id'))
+                        if fid in seen_ids:
+                            continue
+                        seen_ids.add(fid)
+                        picked.append(f)
+                        cum += float(f.get('amount') or 0)
+                        if target_qty and cum >= target_qty - 1e-12:
+                            break
+                    child_ids = {str(f.get('order')) for f in picked if f.get('order')}
+                    has_exit_fill = bool(child_ids)
                     if ids and has_entry_fill and has_exit_fill:
+                        assigned = ids | child_ids
                         try:
                             from core.execution_settlement import (IncompleteSettlement,
                                                                    executions,
                                                                    summarize)
                             quote = t.pair.split('/')[-1]
-                            exact_fills = executions(fills, ids, quote)
+                            exact_fills = executions(fills, assigned, quote)
                             exact = summarize(exact_fills, t.side)
                             exit_px, fills_gross, fills_fees = (
                                 float(exact[0]), float(exact[1]), float(exact[2]))

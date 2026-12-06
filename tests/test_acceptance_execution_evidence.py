@@ -255,3 +255,79 @@ def test_protective_lookup_resumes_by_native_client_id_after_write_fault(db):
     live, = db.get_open_trades(user_id=1)
     assert live.id == tid and live.stop_order_id == 'test-stop'
     assert ex.sl_submissions == 1
+
+
+def test_protective_exit_bound_by_child_fill_not_algo_id(db):
+    """Binance fires a conditional order into a NEW child order.
+
+    The closing fill therefore never carries the algo id stored on the row
+    (stop_order_id/tp_order_id). The reconciler must still settle from the
+    actual fills, not fall back to estimated taker fees, or every real
+    stop/target exit books a fee that was never charged.
+    """
+    import time as _time
+    tid = trade(db, amount=1)
+    with db.engine.begin() as conn:
+        conn.execute(Trade.__table__.update().where(Trade.id == tid).values(
+            entry_order_id='entry-order', stop_order_id='1000000317469095',
+            tp_order_id='1000000317469196',
+        ))
+    now = int(_time.time() * 1000)
+    rows = [
+        fill('entry-a', 'entry-order', 'buy', now - 500, '100', '.05'),
+        # child market order produced by the triggered algo order
+        fill('exit-child', '28712692628', 'sell', now + 500, '101', '.10'),
+    ]
+    ex = FlatVenue(rows)
+    ex.exchange.fetch_funding_history = lambda *args, **kwargs: []
+    settle(db, ex)
+    row, = db.strategy_trades(1, 'supply_demand', False)
+    assert row['exit_price'] == pytest.approx(101)
+    # gross 1.00 minus the ACTUAL 0.05 + 0.10 fees; the taker estimate would
+    # have been ~0.0804 and is deliberately different.
+    assert row['pnl'] == pytest.approx(0.85)
+
+
+def test_reconciler_queries_settled_symbol_since_entry(db):
+    """The fill query must use the contract symbol and a `since` window.
+
+    On Binance futures the bare pair resolves to the SPOT market, and ccxt
+    returns the OLDEST trade page when no `since` is given. Either mistake
+    left the closing fill out of the window, so the row was closed on the
+    stop price - a fabricated loss - instead of the real exit.
+    """
+    import time as _time
+    tid = trade(db, amount=1)
+    with db.engine.begin() as conn:
+        conn.execute(Trade.__table__.update().where(Trade.id == tid).values(
+            entry_order_id='entry-order', stop_order_id='1000000317469095',
+        ))
+    now = int(_time.time() * 1000)
+    rows = [
+        fill('entry-a', 'entry-order', 'buy', now - 500, '100', '.05'),
+        fill('exit-child', 'child-order', 'sell', now + 500, '90', '.10'),
+    ]
+
+    class Strict(FlatVenue):
+        def __init__(self, rows):
+            super().__init__(rows)
+            self.calls = []
+
+        def get_exchange_symbol(self, pair):
+            return pair + ':USDT'
+
+        def history(self, *args, **kwargs):
+            self.calls.append((args, kwargs))
+            return self.fills
+
+    ex = Strict(rows)
+    ex.exchange.fetch_funding_history = lambda *args, **kwargs: []
+    settle(db, ex)
+    assert ex.calls, 'no fill history was queried'
+    called_symbol = ex.calls[0][0][0]
+    called_since = ex.calls[0][0][1] if len(ex.calls[0][0]) > 1 else None
+    assert called_symbol == PAIR + ':USDT', called_symbol
+    assert called_since, 'no since window: ccxt would return the oldest page'
+    row, = db.strategy_trades(1, 'supply_demand', False)
+    assert row['exit_price'] == pytest.approx(90)   # the real fill, not the stop
+    assert row['pnl'] == pytest.approx(-10 - .15)
