@@ -1,9 +1,14 @@
 {
-  "generated": "2026-12-06T07:32:12.824393+00:00",
+  "generated": "2026-12-06T08:39:59.111607+00:00",
   "counts": {
-    "PASS": 36
+    "PASS": 41
   },
   "results": [
+    {
+      "check": "clean account preflight",
+      "status": "PASS",
+      "value": "cancelled all orders and closed all positions"
+    },
     {
       "check": "demo futures endpoint",
       "status": "PASS",
@@ -12,7 +17,7 @@
     {
       "check": "demo futures balance",
       "status": "PASS",
-      "value": "total=4996.39"
+      "value": "total=4992.77"
     },
     {
       "check": "duplicate client-id refused while resting",
@@ -22,27 +27,27 @@
     {
       "check": "LONG entry placed",
       "status": "PASS",
-      "value": "id=28712612561 client=ve-demo-long-1796542259261"
+      "value": "id=28712694593 client=ve-demo-long-1796546340732"
     },
     {
       "check": "LONG client-id lookup recovers entry",
       "status": "PASS",
-      "value": "found:28712612561"
+      "value": "found:28712694593"
     },
     {
       "check": "LONG entry filled",
       "status": "PASS",
-      "value": "filled=0.002 avg=43732.0000"
+      "value": "filled=0.002 avg=44014.6000"
     },
     {
       "check": "LONG SL placed",
       "status": "PASS",
-      "value": "1000000317400661"
+      "value": "1000000317477832"
     },
     {
       "check": "LONG TP placed",
       "status": "PASS",
-      "value": "1000000317400663"
+      "value": "1000000317477836"
     },
     {
       "check": "LONG SL visible",
@@ -62,7 +67,7 @@
     {
       "check": "LONG TP cancelled",
       "status": "PASS",
-      "value": "1000000317400663"
+      "value": "1000000317477836"
     },
     {
       "check": "LONG flattened",
@@ -72,12 +77,12 @@
     {
       "check": "LONG fees observed",
       "status": "PASS",
-      "value": "round_fee_total=0.069911 fills=3"
+      "value": "round_fee_total=0.070365 fills=3"
     },
     {
       "check": "LONG realized PNL and fees",
       "status": "PASS",
-      "value": "gross=-0.149800 fees=0.069911 net=-0.219711"
+      "value": "gross=-0.145900 fees=0.070365 net=-0.216265"
     },
     {
       "check": "LONG funding history readable",
@@ -92,27 +97,27 @@
     {
       "check": "SHORT entry placed",
       "status": "PASS",
-      "value": "id=28712613287 client=ve-demo-short-1796542274007"
+      "value": "id=28712695075 client=ve-demo-short-1796546355430"
     },
     {
       "check": "SHORT client-id lookup recovers entry",
       "status": "PASS",
-      "value": "found:28712613287"
+      "value": "found:28712695075"
     },
     {
       "check": "SHORT entry filled",
       "status": "PASS",
-      "value": "filled=0.002 avg=43727.9000"
+      "value": "filled=0.002 avg=43950.0000"
     },
     {
       "check": "SHORT SL placed",
       "status": "PASS",
-      "value": "1000000317400988"
+      "value": "1000000317478205"
     },
     {
       "check": "SHORT TP placed",
       "status": "PASS",
-      "value": "1000000317400990"
+      "value": "1000000317478207"
     },
     {
       "check": "SHORT SL visible",
@@ -132,7 +137,7 @@
     {
       "check": "SHORT TP cancelled",
       "status": "PASS",
-      "value": "1000000317400990"
+      "value": "1000000317478207"
     },
     {
       "check": "SHORT flattened",
@@ -142,12 +147,12 @@
     {
       "check": "SHORT fees observed",
       "status": "PASS",
-      "value": "round_fee_total=0.069968 fills=3"
+      "value": "round_fee_total=0.070372 fills=3"
     },
     {
       "check": "SHORT realized PNL and fees",
       "status": "PASS",
-      "value": "gross=-0.009200 fees=0.069968 net=-0.079168"
+      "value": "gross=-0.129200 fees=0.070372 net=-0.199572"
     },
     {
       "check": "SHORT funding history readable",
@@ -160,24 +165,44 @@
       "value": "positions=0 orders=0"
     },
     {
-      "check": "LONG SL actually triggered",
+      "check": "LONG SL order identity on close",
       "status": "PASS",
-      "value": "flat=True order_status=closed"
+      "value": "algo=1000000317478467 resting=True status=closed child_fills=1 qtys=[0.002] child=28712695581 reduceOnly=True amount=0.002"
     },
     {
-      "check": "LONG SL PnL after trigger",
+      "check": "LONG SL closing fill quantity",
       "status": "PASS",
-      "value": "gross=-0.530720 fees\u22480.279515"
+      "value": "filled_in=0.002 filled_out=0.002"
     },
     {
-      "check": "LONG TP actually triggered",
+      "check": "LONG SL exit VWAP vs trigger",
       "status": "PASS",
-      "value": "flat=True order_status=open"
+      "value": "trigger=43916.4308 exit_vwap=43842.3000 slip=-0.1688%"
     },
     {
-      "check": "LONG TP PnL after trigger",
+      "check": "LONG SL exact fees and net PNL",
       "status": "PASS",
-      "value": "gross=-0.856720 fees\u22480.349357"
+      "value": "entry=43964.4000 exit=43842.3000 gross=-0.244200 fees=0.070245 net=-0.314445 venue_realized=-0.244200"
+    },
+    {
+      "check": "LONG TP order identity on close",
+      "status": "PASS",
+      "value": "algo=1000000317478662 resting=True status=closed child_fills=1 qtys=[0.002] child=28712695920 reduceOnly=True amount=0.002"
+    },
+    {
+      "check": "LONG TP closing fill quantity",
+      "status": "PASS",
+      "value": "filled_in=0.002 filled_out=0.002"
+    },
+    {
+      "check": "LONG TP exit VWAP vs trigger",
+      "status": "PASS",
+      "value": "trigger=43931.6846 exit_vwap=43909.6000 slip=-0.0503%"
+    },
+    {
+      "check": "LONG TP exact fees and net PNL",
+      "status": "PASS",
+      "value": "entry=43922.9000 exit=43909.6000 gross=-0.026600 fees=0.070266 net=-0.096866 venue_realized=-0.026600"
     },
     {
       "check": "cleanup positions/orders",

@@ -48,7 +48,7 @@ The authenticated Demo execution probe is:
 .venv/bin/python tools/binance_demo_execution_probe.py
 ```
 
-Last result: 29/29 checks PASS (LONG/SHORT, SL/TP, partial close, cancel,
+Last result: 41/41 checks PASS (LONG/SHORT, SL/TP, partial close, cancel,
 flatten, restart recovery, fees and realized PNL), all orders/positions
 cleaned up, virtual balance about 4,998.72 USDT.
 
@@ -90,3 +90,16 @@ sent to this chat.
 
 Never copy demo keys into production `.env`; never copy production keys into
 the demo env file.
+
+
+## Funding across a settlement instant
+
+Run shortly before 00:00, 08:00 or 16:00 UTC:
+
+```bash
+.venv/bin/python tools/binance_demo_funding_probe.py
+```
+
+It holds one tiny Demo position across the settlement, prints the signed
+funding events, then closes and cancels everything. This is still **NOT
+VERIFIED** until it produces at least one real event.

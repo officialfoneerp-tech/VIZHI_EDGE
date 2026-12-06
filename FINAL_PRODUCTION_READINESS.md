@@ -89,20 +89,33 @@ Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 - Demo credentials live only in `~/.config/vizhi-edge/binance-demo.env`
   (mode 600) and use `https://demo-fapi.binance.com`; production credentials
   are never read by the demo tools.
-- **Authenticated Demo execution: PASS (36/36 checks).** Through the real
+- **Authenticated Demo execution: PASS (41/41 checks).** Through the real
   `ExchangeHandler`: LONG and SHORT entry; SL and TP placement, visibility and
-  **actual market trigger**; partial close; cancellation; flatten; position
-  reconciliation; fee and realized-PNL arithmetic; open-position crash
+  **actual market trigger with exact venue child-order identity, closing fill
+  quantity, exit VWAP, fees and venue realized PNL**; partial close;
+  cancellation; flatten; position reconciliation; open-position crash
   recovery; duplicate client-id refusal while resting; client-id recovery and
-  restart recovery. Funding history endpoint is readable (0 settlement events
-  during the short holds; multi-hour funding settlement was not observed).
-  Every test position/order was cleaned up. Virtual balance ended near
-  4,996 USDT after test fees.
+  restart recovery. All test positions/orders were cleaned up.
+- **Process termination/restart: PASS.** A child process opened a real Demo
+  position and persisted the trade row, then was killed with SIGKILL. A fresh
+  process recovered the open position and both protective orders from the
+  database and exchange, closed it and reconciled the database row to CLOSED
+  with fees/PnL. Evidence: `docs/recovery/binance_demo_restart.log`.
+- **Exchange-to-database reconciliation: PASS.** The real `run_live` reconciler
+  booked the closing fills, scoped them to the trade's entry time and wrote
+  CLOSED/PnL/fees into SQLite. A timestamp-filter defect that could mix prior
+  fills into a new close was fixed and regression-tested.
+- **Funding settlement across a timestamp: NOT VERIFIED.** The funding-history
+  endpoint is readable and returns 0 events during short holds. The Demo
+  position did not span a funding instant. `tools/binance_demo_funding_probe.py`
+  is ready to run across the next 00/08/16 UTC settlement; it is a blocker, not
+  a PASS.
 - **Demo defects fixed:** futures symbol selection preferred spot over the
   settled perpetual; order lookup/cancel/client-id recovery used the spot
-  symbol; Binance SL used the obsolete `stopLossPrice`/algo form. Now the
-  engine uses `BTC/USDT:USDT`, `STOP_MARKET` + `stopPrice`, and the mapped
-  symbol for every fetch/cancel.
+  symbol; Binance SL used the obsolete `stopLossPrice`/algo form; closing-fill
+  reconciliation could include fills from before the trade. Now the engine uses
+  `BTC/USDT:USDT`, `STOP_MARKET` + `stopPrice`, the mapped symbol for every
+  fetch/cancel and entry-time-scoped closing fills.
 
 ## 4. Final verification
 ```
@@ -136,7 +149,7 @@ extended by 24 tests. No assertion was weakened or removed.
 | SOFTWARE QUALITY | **PASS for paper/internal scope** |
 | PAPER PLATFORM | **PASS** |
 | STRATEGY PROFITABILITY | **NOT PROVEN**; no strategy promoted |
-| AUTHENTICATED EXCHANGE EXECUTION | **PASS — Binance Futures Demo; Gate.io deferred** |
+| AUTHENTICATED EXCHANGE EXECUTION | **PASS — Binance Futures Demo (funding-across-timestamp NOT VERIFIED); Gate.io deferred** |
 | SECURITY ACCEPTANCE | **PARTIAL** — inline `on*` attribute residual; external pen test absent |
 | PRODUCTION DEPLOYMENT | **HOLD** |
 | LIVE TRADING | **NOT APPROVED** |

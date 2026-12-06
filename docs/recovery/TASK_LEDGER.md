@@ -204,3 +204,7 @@ Severity: Critical · High · Medium · Low · Info
 | T195 | Demo execution regression | Critical | DONE | 1416 passed / 0 failed / 31 subtests |
 | T196 | Demo SL/TP actual trigger and crash recovery | Critical | DONE | 36/36 checks including market triggers, open-position restart, duplicate refusal |
 | T197 | Final blocker correction and regression | Critical | DONE | final report updated; 1416 passed / 0 failed |
+| T198 | Exact trigger identity and DB reconciliation | Critical | DONE | 41/41 Demo checks; exact child order, fills, fees, PNL |
+| T199 | SIGKILL open-position restart | Critical | DONE | position + SL/TP recovered; DB reconciled CLOSED |
+| T200 | Funding across timestamp | Critical | BLOCKED | no settlement crossed; probe ready, not marked PASS |
+| T201 | Rollback and security verification | High | DONE | prior commit worktree 30 passed; pip check/bandit clean |

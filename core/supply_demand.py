@@ -1290,7 +1290,15 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             try:
                 fills = exchange.exchange.fetch_my_trades(t.pair, limit=20) or []
                 closing = 'sell' if t.side == 'LONG' else 'buy'
-                outs = [f for f in fills if f.get('side') == closing]
+                entry_ms = None
+                et = getattr(t, 'entry_time', None)
+                if et is not None:
+                    if getattr(et, 'tzinfo', None) is None:
+                        et = et.replace(tzinfo=timezone.utc)
+                    entry_ms = int(et.timestamp() * 1000)
+                outs = [f for f in fills if f.get('side') == closing
+                        and (entry_ms is None or f.get('timestamp') is None
+                             or int(f.get('timestamp') or 0) >= entry_ms - 1000)]
                 if outs:
                     # A position can leave in several fills at different
                     # prices. The LAST fill's price is not the position's
@@ -1332,7 +1340,13 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         str(f.get('order')) == str(t.entry_order_id)
                         for f in fills if t.entry_order_id
                     )
-                    if ids and has_entry_fill:
+                    protective = {str(x) for x in (
+                        getattr(t, 'stop_order_id', None),
+                        getattr(t, 'tp_order_id', None),
+                        getattr(t, 'be_stop_order_id', None)) if x}
+                    has_exit_fill = any(str(f.get('order')) in protective
+                                        for f in fills)
+                    if ids and has_entry_fill and has_exit_fill:
                         try:
                             from core.execution_settlement import (IncompleteSettlement,
                                                                    executions,

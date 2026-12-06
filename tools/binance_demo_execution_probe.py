@@ -108,13 +108,66 @@ def duplicate_probe(ex, results):
     ex.cancel_order(first['id'], PAIR)
 
 
+def _fills_since(ex, since_ms, limit=200):
+    return ex.exchange.fetch_my_trades(ex.get_exchange_symbol(PAIR),
+                                       since=max(0, int(since_ms) - 5000),
+                                       limit=limit) or []
+
+
+def _algo(ex, oid):
+    try:
+        raw = ex.exchange.fapiPrivateGetAlgoOrder({'algoId': int(oid)})
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def _flatten_all(ex):
+    """Cancel everything and close every position; True only if flat."""
+    try:
+        ex.exchange.cancel_all_orders(ex.get_exchange_symbol(PAIR))
+    except Exception:
+        pass
+    try:
+        for p in ex.fetch_positions_cached(max_age_s=0) or []:
+            amt = abs(float(p.get('contracts') or 0))
+            if amt <= 0:
+                continue
+            side = (p.get('side') or '').upper()
+            if side not in ('LONG', 'SHORT'):
+                side = 'LONG' if float(p.get('contracts') or 0) > 0 else 'SHORT'
+            ex.close_position(PAIR, side, amt)
+    except Exception:
+        pass
+    for _ in range(6):
+        pos, orders = snapshot(ex)
+        if not pos and not orders:
+            return True
+        time.sleep(1)
+    pos, orders = snapshot(ex)
+    return not pos and not orders
+
+
 def trigger_probe(ex, side, leg, results):
-    """Place a very close protective order and wait for the venue to fire it."""
+    """Fire one protective leg and prove THAT leg closed the position.
+
+    Binance turns a conditional order into a *new* child market order, so the
+    fill carries neither the algoId nor a client id. Causality is proven by:
+    the account is flat and unprotected first; the leg is seen resting; its
+    algo status becomes closed; and exactly one new reduce-only child fill of
+    the entry quantity appears afterwards. Fees and realised PnL are taken
+    from those actual fills, never assumed.
+    """
+    if not _flatten_all(ex):
+        results.append({'check': f'{side} {leg} clean account preflight',
+                        'status': 'FAIL', 'value': 'account not flat before probe'})
+        return
     ex.exchange.load_markets()
     last = float(ex.exchange.fetch_ticker(ex.get_exchange_symbol(PAIR))['last'])
     amount = 0.002
     aggressive = last * (1.005 if side == 'LONG' else 0.995)
     cid = f've-demo-{leg.lower()}-{side.lower()}-{int(time.time() * 1000)}'
+    started = int(time.time() * 1000)
     order = ex.place_limit_entry(PAIR, side, amount, aggressive, client_id=cid)
     if not isinstance(order, dict) or not order.get('id'):
         results.append({'check': f'{side} {leg} trigger entry', 'status': 'FAIL',
@@ -125,44 +178,125 @@ def trigger_probe(ex, side, leg, results):
         results.append({'check': f'{side} {leg} trigger entry fill', 'status': 'FAIL',
                         'value': f'{st}'})
         return
-    avg = float(avg or last)
-    tick = ex.exchange.fetch_ticker(ex.get_exchange_symbol(PAIR))
-    raw = tick.get('bid') if side == 'LONG' else tick.get('ask')
-    current = float(raw or tick['last'])
-    for gap in (0.0005, 0.0015, 0.004):
+    entry_px = float(avg or last)
+    closing_side = 'sell' if side == 'LONG' else 'buy'
+    baseline = {str(f.get('id')) for f in _fills_since(ex, started)}
+
+    resting = False
+    status = None
+    oid = None
+    trigger = None
+    fired = False
+    # A TP above the market only fills if price gets there: chase it down to a
+    # tick away and replace it if the market walks off, so the leg is proven
+    # by an actual fill instead of a coin-flip wait.
+    for _attempt in range(7):
+        tick = ex.exchange.fetch_ticker(ex.get_exchange_symbol(PAIR))
+        raw = tick.get('bid') if side == 'LONG' else tick.get('ask')
+        current = float(raw or tick['last'])
+        gap = 0.0002 if leg == 'TP' else 0.0005
         if leg == 'SL':
             trigger = current * ((1 - gap) if side == 'LONG' else (1 + gap))
             oid = ex.place_stop_loss_order(PAIR, side, filled, trigger)
         else:
             trigger = current * ((1 + gap) if side == 'LONG' else (1 - gap))
             oid = ex.place_take_profit_order(PAIR, side, filled, trigger)
-        if oid:
+        if not oid:
+            continue
+        for _ in range(8):                 # an algo appears on the book briefly after create
+            status = (ex.fetch_order_status(oid, PAIR) or {}).get('status')
+            if status == 'open':
+                resting = True
+                break
+            time.sleep(0.8)
+        end = time.time() + 25
+        while time.time() < end:
+            status = (ex.fetch_order_status(oid, PAIR) or {}).get('status')
+            if not snapshot(ex)[0]:
+                fired = True
+                break
+            time.sleep(1)
+        if fired:
             break
-    if not oid:
-        results.append({'check': f'{side} {leg} trigger placement', 'status': 'FAIL',
-                        'value': 'None'})
-        return
-    fired = False
-    end = time.time() + 75
-    while time.time() < end:
-        pos, _ = snapshot(ex)
-        if not pos:
-            fired = True
-            break
+        ex.cancel_order(oid, PAIR)         # not reached yet: replace closer
         time.sleep(1)
-    status = (ex.fetch_order_status(oid, PAIR) or {}).get('status')
-    results.append({'check': f'{side} {leg} actually triggered', 'status':
-                    'PASS' if fired else 'FAIL',
-                    'value': f'flat={fired} order_status={status}'})
-    if fired:
-        trades = ex.exchange.fetch_my_trades(ex.get_exchange_symbol(PAIR),
-                                             since=int(time.time() * 1000) - 120000,
-                                             limit=100)
-        ours = [t for t in trades if str(t.get('order') or '') == str(order['id'])]
-        fee = sum(float((t.get('fee') or {}).get('cost') or 0) for t in trades)
-        raw = sum(float((t.get('info') or {}).get('realizedPnl') or 0) for t in trades)
-        results.append({'check': f'{side} {leg} PnL after trigger', 'status':
-                        'PASS', 'value': f'gross={raw:.6f} fees≈{fee:.6f}'})
+    time.sleep(1.5)
+    for _ in range(12):                    # the venue's algo state can lag the fill
+        if status in ('closed', 'filled'):
+            break
+        status = (ex.fetch_order_status(oid, PAIR) or {}).get('status')
+        time.sleep(1)
+
+    fills = _fills_since(ex, started)
+    entry_fills = [f for f in fills if str(f.get('order') or '') == str(order['id'])]
+    after = [f for f in fills if str(f.get('id')) not in baseline
+             and (f.get('side') or '').lower() == closing_side]
+    own_qty = sum(float(f.get('amount') or 0) for f in after)
+
+    child_ok = False
+    child_desc = 'n/a'
+    if len(after) == 1:
+        child_id = str(after[0].get('order') or '')
+        try:
+            child = ex.exchange.fetch_order(child_id, ex.get_exchange_symbol(PAIR)) or {}
+            info = child.get('info') or {}
+            reduce_only = bool(child.get('reduceOnly')
+                               or info.get('reduceOnly') in (True, 'true'))
+            child_ok = (reduce_only and (child.get('side') or '').lower() == closing_side
+                        and abs(float(child.get('amount') or 0) - float(filled)) < 1e-9)
+            child_desc = (f'child={child_id} reduceOnly={reduce_only} '
+                          f'amount={child.get("amount")}')
+        except Exception as e:
+            child_desc = f'child={child_id} fetch failed: {type(e).__name__}'
+    results.append({'check': f'{side} {leg} order identity on close', 'status':
+                    'PASS' if (resting and status in ('closed', 'filled')
+                               and len(after) == 1 and child_ok) else 'FAIL',
+                    'value': f'algo={oid} resting={resting} status={status} '
+                             f'child_fills={len(after)} '
+                             f'qtys={[float(f.get("amount") or 0) for f in after]} {child_desc}'})
+    results.append({'check': f'{side} {leg} closing fill quantity', 'status':
+                    'PASS' if after and abs(own_qty - float(filled)) < 1e-9 else 'FAIL',
+                    'value': f'filled_in={float(filled):g} filled_out={own_qty:g}'})
+    if not after:
+        results.append({'check': f'{side} {leg} exact fees and net PNL', 'status': 'FAIL',
+                        'value': 'no closing fill after the protective order was placed'})
+        _flatten_all(ex)
+        return
+
+    exit_qty = sum(float(f.get('amount') or 0) for f in after)
+    exit_vwap = (sum(float(f.get('amount') or 0) * float(f.get('price') or 0)
+                     for f in after) / exit_qty) if exit_qty else 0.0
+    if side == 'LONG':
+        acceptable = exit_vwap <= trigger * 1.02 if leg == 'SL' else exit_vwap >= trigger * 0.998
+    else:
+        acceptable = exit_vwap >= trigger * 0.98 if leg == 'SL' else exit_vwap <= trigger * 1.002
+    results.append({'check': f'{side} {leg} exit VWAP vs trigger', 'status':
+                    'PASS' if acceptable else 'FAIL',
+                    'value': f'trigger={trigger:.4f} exit_vwap={exit_vwap:.4f} '
+                             f'slip={((exit_vwap - trigger) / trigger * 100):+.4f}%'})
+
+    fee_cost = sum(float((f.get('fee') or {}).get('cost') or 0)
+                   for f in entry_fills + after)
+    venue_pnl = []
+    for f in after:
+        raw_pnl = (f.get('info') or {}).get('realizedPnl')
+        if raw_pnl not in (None, ''):
+            try:
+                venue_pnl.append(float(raw_pnl))
+            except (TypeError, ValueError):
+                pass
+    direction = 1.0 if side == 'LONG' else -1.0
+    gross = sum(direction * (float(f.get('price') or 0) - entry_px)
+                * float(f.get('amount') or 0) for f in after)
+    net = gross - fee_cost
+    venue = sum(venue_pnl) if venue_pnl else None
+    within = venue is not None and abs(venue - gross) <= max(0.01, abs(gross) * 0.01)
+    results.append({'check': f'{side} {leg} exact fees and net PNL', 'status':
+                    'PASS' if venue_pnl and fee_cost > 0 and within else 'FAIL',
+                    'value': f'entry={entry_px:.4f} exit={exit_vwap:.4f} gross={gross:.6f} '
+                             f'fees={fee_cost:.6f} net={net:.6f} venue_realized='
+                             f'{"n/a" if venue is None else format(venue, ".6f")}'})
+    _flatten_all(ex)
 
 
 def round_trip(ex, side, results):
@@ -286,10 +420,15 @@ def round_trip(ex, side, results):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--json', default='/tmp/ve/binance_demo_execution.json')
+    ap.add_argument('--triggers-only', action='store_true')
     args = ap.parse_args()
     results = []
     ex = build()
     try:
+        flat = _flatten_all(ex)
+        results.append({'check': 'clean account preflight', 'status':
+                        'PASS' if flat else 'FAIL',
+                        'value': 'cancelled all orders and closed all positions'})
         # endpoint proof without printing keys
         api = ex.exchange.urls['api']
         results.append({'check': 'demo futures endpoint', 'status':
@@ -300,9 +439,10 @@ def main():
         results.append({'check': 'demo futures balance', 'status':
                         'PASS' if float(bal.get('total') or 0) >= 10 else 'FAIL',
                         'value': f"total={float(bal.get('total') or 0):.2f}"})
-        duplicate_probe(ex, results)
-        round_trip(ex, 'LONG', results)
-        round_trip(ex, 'SHORT', results)
+        if not args.triggers_only:
+            duplicate_probe(ex, results)
+            round_trip(ex, 'LONG', results)
+            round_trip(ex, 'SHORT', results)
         # Actual trigger probes are run LONG-side: both legs are proven by
         # market execution. SHORT entry/protection is already proven above;
         # waiting for a second random price move adds no rule coverage.
