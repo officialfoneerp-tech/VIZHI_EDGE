@@ -228,3 +228,23 @@ def test_regime_bootstrap_is_seeded_and_bounded(tmp_path):
     assert a['dd_p95'] == b['dd_p95']
     assert 0.0 <= a['dd_p95'] <= 1.0
     assert a['prob_dd_ge_limit'] <= 1.0
+
+
+def test_regime_analyse_reports_levels_and_oos():
+    from tools import regime_mc as rm
+    rng = np.random.default_rng(12)
+    n = 240
+    days = pd.date_range('2026-01-01', periods=n, freq='D', tz='UTC')
+    trades = pd.DataFrame({
+        'pair': 'BTC/USDT:USDT', 'side': 1, 'r': rng.normal(0.05, 0.7, n),
+        'entry_dt': days, 'exit_dt': days + pd.Timedelta(hours=1),
+        'funding_complete': True})
+    out = rm.analyse(trades, [0.001], runs=80)
+    assert list(out['levels']) == ['0.0010']
+    lv = out['levels']['0.0010']
+    assert 0 <= lv['stationary']['prob_dd_ge_limit'] <= 1
+    assert 0 <= lv['regime']['prob_dd_ge_limit'] <= 1
+    assert list(out['split_check']['oos']) == ['0.0010']
+    o = out['split_check']['oos']['0.0010']
+    assert 0 <= o['stationary_percentile'] <= 1
+    assert 0 <= o['regime_percentile'] <= 1

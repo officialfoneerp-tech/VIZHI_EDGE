@@ -131,7 +131,7 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 | 40 | Deep audit of all research engines; 8 confirmed defects fixed (D1–D9 in `RESEARCH_DEFECT_LEDGER.md`) | defect ledger + 18 tests | done |
 | 41 | New mark-to-market portfolio engine: lifecycles, concurrency, margin, fees, funding grid, gaps, liquidation | `tools/portfolio_mtm.py`, `evidence/mtm_*.json` | **ADOPTED** |
 | 42 | Gold/Oil validity correction: 21 non-executable spot shorts + 26 incomplete-funding trades removed (114→67) | `test_gold_oil_drops_spot_shorts...` | previous numbers **withdrawn** |
-| 43 | New regime-aware Monte Carlo (2-state HMM, Baum-Welch/Viterbi, validated to 0.943 state accuracy) | `tools/regime_mc.py`, `evidence/regime_*.json` | **ADOPTED as complementary** |
+| 43 | Regime-aware Monte Carlo (2-state HMM, validated to 0.943 state accuracy) — in-sample calibration gain fails out of sample on H8 | `tools/regime_mc.py`, `evidence/regime_*.json` | **NOT ADOPTED (diagnostic only)** |
 | 44 | Edge monitor: matched false-alarm calibration, detection probability, Bayesian monitor; baseline by exit | `evidence/edge_monitor_*.json` | **ADOPTED (tooling)** |
 | 45 | Meta-label re-test after the imputation-leak fix | `evidence/meta_label_*.json` | **REJECTED** |
 | 46 | 15.6× MTM speed-up with identical outputs (39 s → 2.5 s) | `INTEGRATION_BENCHMARKS.md` §B10 | done |
@@ -140,17 +140,19 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 
 ### Fifth-session decisions
 
-* **ADOPTED** — `portfolio_mtm` as the execution-aware risk engine; regime MC
-  as a second, complementary estimate (bootstrap remains the headline);
+* **ADOPTED** — `portfolio_mtm` as the execution-aware risk engine;
   matched-FA monitoring.
-* **REJECTED** — meta-label filters (again), dependency additions
-  (`hmmlearn`, `statsmodels`, portfolio-optimiser stacks).
+* **REJECTED / NOT ADOPTED** — meta-label filters (again); regime MC as a risk
+  estimate (OOS percentile 0.94 vs 0.80 on H8 — in-sample gain does not
+  replicate); dependency additions (`hmmlearn`, `statsmodels`,
+  portfolio-optimiser stacks).
 * **WITHDRAWN** — previous Gold/Oil risk numbers (114-trade book contained
   non-executable spot shorts and incomplete funding).
 * **KEY NUMBERS** — H8 MTM DD 6.8 % at 0.10 % risk and 16.2 % at 0.25 %
   (bootstrap DD95 15.7 % / 35.1 %); 31 % of H8 exits worse than −1 R;
-  regime model cuts H8 DD95 by ~⅓ and moves the historical percentile from
-  0.19 to 0.57; corrected Gold/Oil P(DD≥10 %) at 0.5 % = 0.003.
+  regime model cuts H8 DD95 by ~⅓ in-sample but fails the OOS check
+  (percentile 0.94 vs 0.80), so it is diagnostic only; corrected Gold/Oil
+  P(DD≥10 %) at 0.5 % = 0.003.
 * **NOT TOUCHED** — frozen strategies, config, registry, risk limits, paper
   and staging services (all active), databases. No order.
 

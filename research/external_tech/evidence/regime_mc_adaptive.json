@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T19:15:32.917527+00:00",
+  "generated": "2026-12-06T19:32:46.166191+00:00",
   "result": {
     "n_days": 1501,
     "fit": {
@@ -25,7 +25,7 @@
         1e-06,
         3.846606956545009
       ],
-      "loglik": 16014.58503043588,
+      "loglik": 16014.58503043589,
       "states": {
         "state0": {
           "days": 1320,
@@ -59,18 +59,19 @@
         "regime": {
           "runs": 3000,
           "risk_frac": 0.001,
-          "dd_p50": 0.038956296754369735,
-          "dd_p95": 0.07500988245806056,
+          "dd_p50": 0.039280282014574605,
+          "dd_p95": 0.07748408061474361,
           "prob_dd_ge_limit": 0.005,
-          "term_p05": 0.9465073084300007,
-          "term_p50": 1.0182823337692697,
-          "prob_terminal_below_start": 0.3466666666666667,
-          "historical_percentile": 0.8176666666666667
+          "term_p05": 0.9445440978823948,
+          "term_p50": 1.0182925001101146,
+          "prob_terminal_below_start": 0.3576666666666667,
+          "sampler": "regime-conditional iid",
+          "historical_percentile": 0.8083333333333333
         },
-        "dd_p95_ratio_regime_over_stationary": 0.9789639307594568,
+        "dd_p95_ratio_regime_over_stationary": 1.0112550192610088,
         "calibration_error": {
           "stationary": 0.29933333333333334,
-          "regime": 0.31766666666666665
+          "regime": 0.30833333333333335
         }
       },
       "0.0025": {
@@ -86,18 +87,19 @@
         "regime": {
           "runs": 3000,
           "risk_frac": 0.0025,
-          "dd_p50": 0.0952662088419089,
-          "dd_p95": 0.17810076240474124,
-          "prob_dd_ge_limit": 0.45866666666666667,
-          "term_p05": 0.8693477480609314,
-          "term_p50": 1.0414265162232212,
-          "prob_terminal_below_start": 0.36033333333333334,
-          "historical_percentile": 0.8166666666666667
+          "dd_p50": 0.0961327171047067,
+          "dd_p95": 0.18395897451909024,
+          "prob_dd_ge_limit": 0.45966666666666667,
+          "term_p05": 0.8655116974422439,
+          "term_p50": 1.0422533301243702,
+          "prob_terminal_below_start": 0.36966666666666664,
+          "sampler": "regime-conditional iid",
+          "historical_percentile": 0.8083333333333333
         },
-        "dd_p95_ratio_regime_over_stationary": 0.9780679609796167,
+        "dd_p95_ratio_regime_over_stationary": 1.010239241440766,
         "calibration_error": {
           "stationary": 0.30066666666666664,
-          "regime": 0.31666666666666665
+          "regime": 0.30833333333333335
         }
       }
     },
@@ -121,7 +123,19 @@
           0.6341460629681774,
           0.3658539370318167
         ]
-      ]
+      ],
+      "oos": {
+        "0.0010": {
+          "historical_dd": 0.019536468059969097,
+          "stationary_percentile": 0.3546666666666667,
+          "regime_percentile": 0.3273333333333333
+        },
+        "0.0025": {
+          "historical_dd": 0.04833358731284342,
+          "stationary_percentile": 0.354,
+          "regime_percentile": 0.3273333333333333
+        }
+      }
     },
     "validation": {
       "definition": "percentile of the one historical DD in each DD distribution; 0.5 is perfect calibration, values near 0 mean the model is too pessimistic"

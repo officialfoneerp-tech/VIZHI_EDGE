@@ -365,12 +365,15 @@ Gold/Oil (67 valid trades) 0.25 %: MTM 0.019, bootstrap DD95 0.035, pct 0.51.
 
 | Risk | Stationary DD95 | Regime DD95 | Ratio | Hist pct stationary | Hist pct regime |
 |---:|---:|---:|---:|---:|---:|
-| 0.10 % | 0.159 | 0.103 | 0.65 | 0.20 | 0.59 |
-| 0.25 % | 0.355 | 0.241 | 0.68 | 0.19 | 0.57 |
+| 0.10 % | 0.159 | 0.106 | 0.67 | 0.20 | 0.58 |
+| 0.25 % | 0.355 | 0.249 | 0.70 | 0.19 | 0.57 |
 
-Calibration error |pct−0.5|: 0.31 → 0.07 for H8; 0.93–1.06 ratio and equal
-calibration on the other books. HMM validation: state accuracy 0.943,
-|Δμ| ≤ 0.011 (`evidence/regime_hmm_validation.json`).
+In-sample calibration error |pct−0.5| falls 0.31 → 0.08 for H8, but the
+out-of-sample check (fit on the first 70 % of days, score the unseen 30 %)
+reverses it: OOS percentile **0.94 regime vs 0.80 stationary** for H8. The
+regime model is therefore **not adopted** as a risk estimate; it remains a
+diagnostic. HMM validation: state accuracy 0.943, |Δμ| ≤ 0.011
+(`evidence/regime_hmm_validation.json`).
 
 ### B10.3 Cost
 

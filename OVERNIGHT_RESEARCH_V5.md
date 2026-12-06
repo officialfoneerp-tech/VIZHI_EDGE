@@ -17,11 +17,11 @@ order, no database write. Services were only queried read-only (Phase 6).
 | Realised ordering | entry order in curves and monitors | exit order everywhere (D2) | tests + evidence |
 | Gold/Oil book | 114 trades incl. 21 spot shorts + 26 incomplete funding | 67 executable, fully funded trades (D5) | `portfolio_gold_oil.json` |
 | Portfolio risk | resampled realised R only, no unrealised P&L | mark-to-market engine with concurrency, margin, fees, funding, gaps, liquidation (D7) | `mtm_*.json` |
-| Regime risk | stationary bootstrap only | validated 2-state HMM regime bootstrap (no new dependency) | `regime_mc_*.json` |
+| Regime risk | stationary bootstrap only | validated 2-state HMM regime bootstrap (no new dependency); **not accepted as superior** after the out-of-sample check | `regime_mc_*.json` |
 | Decay monitoring | point rule + SPRT/CUSUM, censored delay | matched false-alarm calibration, detection probability, plus Bayesian monitor (D4) | `edge_monitor_*.json` |
 | Meta-label POC | test-median imputation leak (latent) | train-median imputation (D3); still rejected | `meta_label_*.json` |
 | MTM runtime | 39 s per book | 2.5 s per book, identical results (D9) | `/usr/bin/time -v` |
-| Tests | 11 research-tool tests | 18 (+MTM, +HMM recovery, +settlements, +gold validity) | pytest |
+| Tests | 11 research-tool tests | 19 (+MTM, +HMM recovery, +settlements, +gold validity, +regime OOS) | pytest |
 
 ---
 
@@ -151,24 +151,38 @@ HMM validation (`evidence/regime_hmm_validation.json`): on a simulated
 2-state series the fit recovers state accuracy 0.943, |Δμ| ≤ 0.011, relative
 σ error ≤ 0.011. **PASS.**
 
-| Book | Risk | Stationary DD95 | Regime DD95 | Ratio | Historical DD | Pct stationary | Pct regime |
+| Book | Risk | Stationary DD95 | Regime DD95 | Ratio | Hist DD | Pct stationary | Pct regime |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| H8 | 0.10 % | 0.159 | 0.103 | 0.65 | 0.064 | 0.20 | **0.59** |
-| H8 | 0.25 % | 0.355 | 0.241 | 0.68 | 0.153 | 0.19 | **0.57** |
-| Adaptive | 0.10 % | 0.077 | 0.075 | 0.98 | 0.057 | 0.80 | 0.82 |
-| Adaptive | 0.25 % | 0.182 | 0.178 | 0.98 | 0.138 | 0.80 | 0.82 |
-| C2 dev | 0.10 % | 0.095 | 0.088 | 0.93 | 0.035 | 0.16 | 0.22 |
-| C2 dev | 0.25 % | 0.223 | 0.208 | 0.93 | 0.086 | 0.17 | 0.22 |
-| Gold/Oil | 0.25 % | 0.035 | 0.037 | 1.06 | 0.014 | 0.19 | 0.15 |
+| H8 | 0.10 % | 0.159 | 0.106 | 0.67 | 0.064 | 0.20 | 0.58 |
+| H8 | 0.25 % | 0.355 | 0.249 | 0.70 | 0.153 | 0.19 | 0.57 |
+| Adaptive | 0.10 % | 0.077 | 0.077 | 1.01 | 0.057 | 0.80 | 0.81 |
+| Adaptive | 0.25 % | 0.182 | 0.184 | 1.01 | 0.138 | 0.80 | 0.81 |
+| C2 dev | 0.10 % | 0.095 | 0.089 | 0.94 | 0.035 | 0.16 | 0.23 |
+| C2 dev | 0.25 % | 0.223 | 0.211 | 0.95 | 0.086 | 0.17 | 0.24 |
+| Gold/Oil | 0.25 % | 0.035 | 0.038 | 1.07 | 0.014 | 0.19 | 0.14 |
 
-The regime model is materially better calibrated for H8 (percentile 0.57–0.59
-vs 0.19–0.20; |pct−0.5| falls from 0.31 to 0.07) and roughly equal elsewhere.
-**Decision: ADOPT as a second, complementary risk estimate — report both;
-never replace the bootstrap with it.** Its lower H8 tail is a model-dependent
-claim (2 states, daily, in-sample fit), so the conservative bootstrap stays
-the headline number.
+**In-sample**, the regime model looks better calibrated on H8 (|pct−0.5|
+0.31 → 0.08). That advantage does **not replicate out of sample**: fitting the
+models on the first 70 % of days and scoring the realised last-30 % drawdown
+gives
 
----
+| Book | Risk | OOS percentile, stationary | OOS percentile, regime |
+|---|---:|---:|---:|
+| H8 | 0.10 % | 0.80 | **0.94** |
+| Adaptive | 0.10 % | 0.35 | 0.33 |
+| C2 dev | 0.10 % | 0.46 | 0.51 |
+| Gold/Oil | 0.10 % | 0.97 | 0.97 |
+
+For H8 the regime model **understates** the unseen tail (the realised drawdown
+is larger than 94 % of its simulations), while the bootstrap is only mildly
+conservative (0.80). Its lower in-sample DD95 is therefore a model artifact,
+not evidence of lower risk.
+
+**Decision: NOT ADOPTED.** The regime model is kept as a diagnostic
+(`tools/regime_mc.py`) and its numbers are not used for sizing, promotion or
+any risk decision. The bootstrap stays the only accepted risk estimate. This
+is the same discipline applied to the crypto features and meta-labels: an
+in-sample calibration gain that fails out of sample is rejected.
 
 ## 4. Phase 4 — signal quality
 
@@ -258,7 +272,7 @@ gap count and admitted count exactly.
 ## 8. Phase 8 — final acceptance
 
 * `PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_v4_research_tools.py -q`
-  → **18 passed**.
+  → **19 passed**.
 * Full applicable suite (research + replay integrity + portfolio sim + crypto
   features + trial stats + funding) → see `FINAL_INDEPENDENT_AUDIT.md`.
 * Independent re-read of every new function and every new assertion is in the
@@ -279,8 +293,10 @@ gap count and admitted count exactly.
 1. C2 unseen is bootstrap-only (no 1 h cache for 2020-2022 alts).
 2. Gold/Oil corrected evidence is 67 trades — still too few for promotion.
 3. MTM cost timing within a trade is modelled, not observed.
-4. The regime model is 2-state and fitted in-sample; its H8 tail is a model
-   result, not a measurement.
+4. The regime model is 2-state and fitted in-sample; its lower H8 tail is a
+   model artifact that fails the out-of-sample check. It is a diagnostic only.
+   On homoscedastic i.i.d. input the 2-state split is unidentifiable, which is
+   a known limitation of the method, not of the code.
 5. The staging CL/USDT defect needs an owner decision outside this scope.
 
 ### Next actions (ordered)

@@ -80,9 +80,11 @@ order-book history) follows these rules:
    gaps). State the trade-level, bootstrap and MTM drawdowns together and say
    which one is the headline. Report MTM/realised and the count of exits worse
    than -1 R.
-6. A regime-aware estimate (`tools/regime_mc.py`) is a second opinion, never a
-   replacement: a 2-state HMM is a model, not a measurement. Any withdrawal or
-   promotion decision uses the conservative estimate.
+6. A regime-aware estimate (`tools/regime_mc.py`) is a diagnostic, not a risk
+   estimate: its in-sample calibration gain on H8 reversed out of sample
+   (0.94 vs 0.80 percentile). Do not use it to lower a risk number or to
+   justify sizing; the bootstrap stays the accepted estimate unless a future
+   regime model passes an explicit OOS calibration test.
 7. Validity before statistics: a trade must be executable on its venue (no
    spot shorts) and funding-complete, or it is excluded and counted in
    `data_quality`. A contaminated book's previous numbers are withdrawn, not

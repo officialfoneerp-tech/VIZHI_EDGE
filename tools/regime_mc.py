@@ -102,9 +102,33 @@ def fit_hmm(x, n_states=2, iters=200, tol=1e-9, seed=3):
         if abs(ll - prev) < tol:
             break
         prev = ll
-    states = viterbi(x, pi, A, mu, sd)
+    # Re-run the E-step with the FINAL parameters: the gamma left in the loop
+    # belongs to the parameters one update earlier, which on a spurious split
+    # can differ materially from the converged fit (defect found in V5 audit).
+    B = np.exp(np.array([_log_gauss(x, mu[k], sd[k])
+                         for k in range(n_states)]).T)
+    B = np.maximum(B, 1e-300)
+    alpha = np.empty((n, n_states))
+    c = np.empty(n)
+    alpha[0] = pi * B[0]
+    c[0] = alpha[0].sum()
+    alpha[0] /= c[0]
+    for t in range(1, n):
+        alpha[t] = (alpha[t - 1] @ A) * B[t]
+        c[t] = alpha[t].sum()
+        alpha[t] /= c[t]
+    beta = np.empty((n, n_states))
+    beta[-1] = 1.0
+    for t in range(n - 2, -1, -1):
+        beta[t] = (A @ (B[t + 1] * beta[t + 1])) / c[t + 1]
+    gamma = alpha * beta
+    gamma /= gamma.sum(axis=1, keepdims=True)
+    # hard posterior assignment (not Viterbi): pooling days by their maximum
+    # responsibility keeps each pool consistent with the fitted state mean
+    states = gamma.argmax(axis=1)
     return {'pi': pi, 'A': A, 'mu': mu, 'sigma': sd,
-            'loglik': float(np.log(c).sum()), 'states': states}
+            'loglik': float(np.log(c).sum()), 'states': states,
+            'viterbi': viterbi(x, pi, A, mu, sd)}
 
 
 def viterbi(x, pi, A, mu, sd):
@@ -126,16 +150,24 @@ def viterbi(x, pi, A, mu, sd):
 
 
 def regime_bootstrap(daily, params, risk, runs=5000, dd_limit=0.10, seed=7,
-                     return_samples=False):
-    """Compound Markov-regime paths and return drawdown/terminal statistics."""
+                     return_samples=False, horizon=None):
+    """Compound Markov-regime paths.
+
+    The state of each simulated day follows the fitted chain (so bad regimes
+    persist as they did); the day's R is drawn independently from the
+    empirical distribution of days assigned to that state. Drawing within a
+    state rather than from the pooled sample keeps state-specific fat tails
+    while imposing the fitted persistence.
+    """
     x = np.asarray(daily, float)
+    n_hist = x.size
     k = len(params['pi'])
-    pools = [x[params['states'] == j] for j in range(k)]
-    # a state with no assigned day borrows the unconditional sample
+    day_state = np.asarray(params['states'], int)
+    pools = [x[day_state == j] for j in range(k)]
     pools = [p if p.size else x for p in pools]
     A, pi = params['A'], params['pi']
     rng = np.random.default_rng(seed)
-    n = x.size
+    n = int(horizon or n_hist)
     dd = np.empty(runs)
     term = np.empty(runs)
     chunk = max(1, min(runs, 1_000_000 // max(1, n)))
@@ -145,15 +177,14 @@ def regime_bootstrap(daily, params, risk, runs=5000, dd_limit=0.10, seed=7,
         states = np.empty((size, n), int)
         states[:, 0] = rng.choice(k, size=size, p=pi)
         for t in range(1, n):
-            u = rng.random(size)
             cum = np.cumsum(A[states[:, t - 1]], axis=1)
-            states[:, t] = (u[:, None] > cum).sum(axis=1).clip(0, k - 1)
+            states[:, t] = (rng.random(size)[:, None] > cum).sum(
+                axis=1).clip(0, k - 1)
         sampled = np.empty((size, n))
-        for t in range(n):
-            for j in range(k):
-                m = states[:, t] == j
-                if m.any():
-                    sampled[m, t] = rng.choice(pools[j], size=int(m.sum()))
+        for j in range(k):
+            m = states == j
+            drawn = rng.choice(pools[j], size=int(m.sum()))
+            sampled[m] = drawn
         eq = np.cumprod(1.0 + risk * sampled, axis=1)
         eq = np.concatenate([np.ones((size, 1)), eq], axis=1)
         peak = np.maximum.accumulate(eq, axis=1)
@@ -167,19 +198,21 @@ def regime_bootstrap(daily, params, risk, runs=5000, dd_limit=0.10, seed=7,
            'dd_p95': q(dd, .95),
            'prob_dd_ge_limit': float((dd >= dd_limit).mean()),
            'term_p05': q(term, .05), 'term_p50': q(term, .5),
-           'prob_terminal_below_start': float((term < 1).mean())}
+           'prob_terminal_below_start': float((term < 1).mean()),
+           'sampler': 'regime-conditional iid'}
     if return_samples:
         out['_dd'] = dd
     return out
 
 
 def stationary_compare(daily, risk, runs=5000, dd_limit=0.10, seed=7,
-                       return_samples=False):
+                       return_samples=False, horizon=None):
     x = np.asarray(daily, float)
     b = optimal_block_length(x)['stationary']
     rng = np.random.default_rng(seed)
-    eq = np.cumprod(1.0 + risk * x[stationary_bootstrap_indices(
-        x.size, b, runs, rng)], axis=1)
+    n = int(horizon or x.size)
+    idx = stationary_bootstrap_indices(x.size, b, runs, rng)[:, :n]
+    eq = np.cumprod(1.0 + risk * x[idx], axis=1)
     eq = np.concatenate([np.ones((runs, 1)), eq], axis=1)
     peak = np.maximum.accumulate(eq, axis=1)
     dd = np.where(peak > 0, (peak - eq) / np.where(peak > 0, peak, 1.0),
@@ -214,7 +247,27 @@ def analyse(trades, risk_grid, runs=5000, dd_limit=0.10, symptom_cut=0.7):
     out['split_check'] = {
         'fit_days': cut, 'evaluated_days': int(daily.size - cut),
         'mu': fit_a['mu'].tolist(), 'sigma': fit_a['sigma'].tolist(),
-        'A': fit_a['A'].tolist()}
+        'A': fit_a['A'].tolist(), 'oos': {}}
+    # out-of-sample calibration: models fitted on the first 70 % of days
+    # simulate a path the length of the unseen 30 %, and the realised
+    # unseen drawdown is placed in each model's distribution
+    x_test = daily[cut:]
+    for risk in risk_grid:
+        eq_t = np.cumprod(1.0 + float(risk) * x_test)
+        eq_t = np.concatenate([[1.0], eq_t])
+        pk = np.maximum.accumulate(eq_t)
+        hist = float(((pk - eq_t) / np.where(pk > 0, pk, 1.0)).max())
+        st_samples = stationary_compare(
+            daily[:cut], float(risk), runs, dd_limit, seed=31,
+            return_samples=True, horizon=x_test.size)['_dd']
+        rg_samples = regime_bootstrap(
+            daily[:cut], fit_a, float(risk), runs, dd_limit, seed=31,
+            return_samples=True, horizon=x_test.size)['_dd']
+        out['split_check']['oos'][f'{risk:.4f}'] = {
+            'historical_dd': hist,
+            'stationary_percentile': float((st_samples <= hist).mean()),
+            'regime_percentile': float((rg_samples <= hist).mean())}
+    # full-sample comparison on the identical risk grid and seeds
     for risk in risk_grid:
         st = stationary_compare(daily, float(risk), runs, dd_limit,
                                 return_samples=True)

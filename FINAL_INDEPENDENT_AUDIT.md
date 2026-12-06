@@ -15,7 +15,7 @@ frozen (post-fix), by re-reading the code and re-deriving the checks below.
 | `tools/edge_monitor.py` | changed | exit-order stream, cutoff semantics, detection probability, matched FA calibration, Bayes monitor | pass (D4) |
 | `tools/meta_label.py` | changed | train-only imputation, purge by exit, no test-statistic tuning | pass (D3) |
 | `tools/stress_validation.py` | changed (prior) | empty/short stream guard retained | pass |
-| `tests/test_v4_research_tools.py` | changed | 18 assertions reviewed (below) | pass |
+| `tests/test_v4_research_tools.py` | changed | 19 assertions reviewed (below) | pass |
 
 ## 2. Test-assertion review
 
@@ -30,6 +30,7 @@ Each test was read for whether it can fail when the defect is present.
 | `test_settlement_sessions_counts_exchange_grid` | settlement grid is entry-relative | yes |
 | `test_hmm_recovers_known_regimes` | EM is broken / labels unswapped | yes (first broken run failed) |
 | `test_regime_bootstrap_is_seeded_and_bounded` | sampler is not seeded or returns impossible draws | yes |
+| `test_regime_analyse_reports_levels_and_oos` | the level block is dropped or the OOS split is missing (a regression introduced and fixed during this session) | yes |
 | `test_compound_stats_zero_and_known_loss` | DD excludes start (1−0.99⁴⁹ vs 1−0.99⁵⁰) | yes |
 | `test_daily_r_buckets_and_sums` | bucketing uses entry or wrong freq | yes |
 | `test_concurrency_counts_overlap` | overlap detection misses simultaneous trades | yes |
@@ -71,7 +72,7 @@ cache path, so it is hermetic.
 
 ```bash
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_v4_research_tools.py -q
-# 18 passed
+# 19 passed
 
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/ -q --ignore=tests/test_dashboard.py
 # 1454 passed, 8 skipped, 31 subtests passed in 227 s
@@ -95,6 +96,9 @@ PYTHONPATH=.:tests .venv/bin/python -m pytest tests/ -q --ignore=tests/test_dash
 
 * One historical path per book; all probabilities come from resampling.
 * Gold/Oil corrected sample is 67 trades.
+* The regime model failed its own out-of-sample calibration check on H8
+  (percentile 0.94 vs 0.80 for the bootstrap) and is therefore excluded from
+  risk decisions; only its diagnostic output remains.
 * C2 unseen has no MTM validation.
 * Cost timing inside a trade is modelled; total cost is exact.
 * Live staging defect (CL/USDT) left in place by rule.

@@ -46,7 +46,7 @@ the conditional structure of the edge:
 .venv/bin/python tools/portfolio_mtm.py --family <v4-family> \
   --risk 0.001,0.0025 --json /tmp/ve/mtm.json
 
-# complementary regime-persistent risk estimate (HMM validated on synthetic)
+# regime diagnostic only — NOT accepted as a risk estimate (fails OOS on H8)
 .venv/bin/python tools/regime_mc.py --family <v4-family> --risk 0.001,0.0025
 
 # sequential edge-decay monitor with false-alarm control
@@ -71,7 +71,8 @@ Rules for these tools:
   `P(DD >= limit)` at the proposed risk.
 - `trade_conditioning` is exploratory.
 - Report the bootstrap P(DD≥limit) **and** the MTM historical drawdown; if they
-  disagree by >2×, say which one you trust and why. Withdraw numbers from any
+  disagree by >2×, say which one you trust and why. Never use the regime model
+  to lower a risk number. Withdraw numbers from any
   book that fails validity (non-executable venue side, incomplete funding). A bucket is a candidate hypothesis, not
   a filter; it never enters a strategy without a trial ID and the gates below.
 - `crypto_features` pre-registers an effect-size floor (|IC| >= 0.05), uses
