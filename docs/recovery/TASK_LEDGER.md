@@ -105,7 +105,7 @@ Severity: Critical · High · Medium · Low · Info
 | T96 | Funding coverage/interval/calculation audit | Critical | DONE | per-trade audits, 4–8h median, gap/coverage/rate checks; tests |
 | T97 | Lower-turnover/price-channel/trailing/structure exits | High | DONE | M1/M3/H5 trails, M2 168h, H4 mean exit, H5 24-bar channel |
 | T98 | Benchmarks vs frozen Adaptive baseline | High | DONE | buy-hold, always-long, real AdaptiveStrategy on same candles |
-| T99 | Adaptive/Adaptive Pro extended Binance + Gate validation | High | DONE | Binance −14.57 %/DD 15.70 %; Gate +67.05 %/DD 11.13 %; PAPER_ONLY |
+| T99 | Adaptive/Adaptive Pro extended Binance + Gate validation (pre-R03; post-fix in T151) | High | DONE | pre-fix Binance −14.57 %/DD 15.70 %; Gate +67.05 %/DD 11.13 %; post-fix T151; PAPER_ONLY |
 | T100 | Independent Gold/Oil actual instruments | High | DONE | Gate + Binance XAU/CL actual perps; both positive, paper-only |
 | T101 | Point-in-time listing metadata + survivorship disclosure | High | DONE | `universe_audit.py`; onboarding dates; delisted limitation explicit |
 | T102 | SD Unified failure analysis + down-regime redesign test | High | DONE | independent 8p3k both venues; down-only worse; REJECTED |
@@ -163,3 +163,4 @@ Severity: Critical · High · Medium · Low · Info
 | T154 | Adaptive no-trade diagnostics: per-stage rejection counters + report tool | High | DONE | `core/entry_diagnostics.py`, gateway `gate_reason` chain, `AdaptiveStrategy.stage_counts`, explicit leader fetch, `tools/no_trade_diagnostics.py`; 11 tests |
 | T155 | Full suite after T152–T154 | Critical | DONE | 1346 passed / 0 failed / 5 skipped / 31 subtests (`PYTHONPATH=.:tests pytest tests -q`) |
 | T156 | MariaDB parity for the new provenance column | High | DONE | `tests/test_mariadb_staging.py` 2 passed against a disposable MariaDB schema + real mysqldump restore; schema and disposable user dropped afterwards |
+| T157 | Post-R03 Adaptive artifact regen, evidence corrections, final regression | High | DONE | `adaptive_root_*`, `adaptive_walkforward_unseen`, `adaptive_*` regenerated; 1367 passed / 3 skipped / 0 failed / 31 subtests |

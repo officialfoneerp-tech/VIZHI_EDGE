@@ -66,7 +66,7 @@ Corrected 12k Binance figures:
 | Scenario | Closed | Return | Max DD |
 |---|---:|---:|---:|
 | production (3 %, effective 3 slots) | 6 | **−16.95 %** | **17.34 %** |
-| research baseline (2 %, 5 slots) | 7 | −14.57 % | 15.71 % |
+| research baseline (2 %, 5 slots) | 7 | −14.58 % | 15.71 % |
 | conservative (0.5 %, 3 slots) | 93 | +10.84 % | 8.34 % |
 
 The correction is material: production is **worse** than the number previously

@@ -51,6 +51,14 @@ than hidden.
   (R03) on 2026-12-05; the committed root and walk-forward artifacts are
   post-fix.
 
+## Post-audit re-verification (2026-12-06)
+The only open research item in `FINAL_OWNER_HANDOFF.md` — the Adaptive replay
+through the corrected leader join (R03) — was rerun. Root and unseen-pair
+walk-forward artifacts were regenerated, and the conclusion is unchanged
+(PAPER_ONLY; fold 1 negative for every profile). Final regression after that
+work: **1367 passed / 3 environment-conditional skipped / 0 failed /
+31 subtests** with MariaDB staging.
+
 ## Release verdict
 
 **HOLD deployment and live trading** (unchanged from the Codex audit).

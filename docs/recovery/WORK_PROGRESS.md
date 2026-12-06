@@ -340,14 +340,14 @@ Date: 2026-12-04 · branch `recovery/production-v2`
 - **Benchmarks:** equal-weight buy-hold, always-long and the real frozen
   AdaptiveStrategy on the same candles. M1/M2/M3/H4/H5 do not beat them
   consistently; all **REJECTED**.
-- **Adaptive / Adaptive Pro family:** Binance 8p×12k raw +0.205 R/PF 1.29 but
-  portfolio **−14.57 %/DD 15.70 %** (drawdown hold); Gate 8p×3k raw +0.842
-  R/PF 2.68 and portfolio +67.05 %/DD 11.13 %. On identical 3k windows both
-  are positive (Binance +43.52 %/DD15.43 %). Root cause: early 2025 drawdown
-  cluster at 2 % risk; 118 later signals averaged +0.2925R but were correctly
-  held. Diagnostic only: 0.5 % risk / 3 slots +10.84 %/DD8.34 % on 12k.
-  Venue/window-unstable → **PAPER_ONLY**, no live default change.
-  `ADAPTIVE_ROOT_CAUSE.md`.
+- **Adaptive / Adaptive Pro family (post-R03):** Binance 8p×12k raw +0.205 R/PF
+  1.29 but production portfolio **−16.94 %/DD 17.33 %** (baseline 2 %
+  −14.58 %/15.71 %; drawdown hold). Gate 8p×3k raw +0.842 R/PF 2.68 and
+  production +89.45 %/DD 11.34 % (baseline +67.06 %/11.12 %). On identical 3k
+  windows all budgets are positive. Root cause: early 2025 drawdown cluster;
+  118 later signals averaged +0.2927R but were correctly held. Diagnostic only:
+  0.5 % risk / 3 slots +9.62 %/DD8.40 % on 12k. Venue/window-unstable →
+  **PAPER_ONLY**, no live default change. `ADAPTIVE_ROOT_CAUSE.md`.
 - **Gold/Oil actual instruments:** Gate and Binance XAU/CL perps both positive:
   XAU +0.532R Gate / +0.338R Binance; CL +0.239R / +0.181R. Small samples →
   **PAPER_ONLY**.
@@ -380,8 +380,9 @@ Date: 2026-12-04 · branch `recovery/production-v2` (resumed session)
   was therefore mislabelled. Detected because production and baseline returned
   *identical* numbers. Fixed by forwarding the config; regression test added
   (`test_root_cause_tool_passes_config_to_production_scenario`).
-  Corrected 12k Binance: **production −16.95 % / DD 17.34 %** (was reported
-  −14.57 %), baseline −14.57 % / DD 15.71 %, conservative +10.84 % / DD 8.34 %.
+  Post-R03 12k Binance: **production −16.94 % / DD 17.33 %** (old reports used
+  the mislabelled −14.57 %), baseline −14.58 % / DD 15.71 %, conservative
+  +9.62 % / DD 8.40 %.
   Note the production MTM drawdown exceeds the 15 % hold: the hold gates new
   entries and does not liquidate, so "production is capped at 15 %" is false.
 - **Isolated paper books:** `tools/paper_forward.py` now runs three separate
@@ -742,3 +743,8 @@ new provenance and diagnostics are now under live paper observation. Two pre-exi
 `exchange` stamp is now part of it, for both venues) and
 `test_sd_real_money_gate` asserts the opt-in gate's source line (the gate is
 unchanged; it now also records its reason).
+
+- Final regression after the post-R03 rerun and doc corrections:
+  **1367 passed / 3 environment-conditional skipped / 0 failed /
+  31 subtests** with MariaDB staging. No code was changed by this rerun; the
+  new tests from T152–T156 account for the delta.

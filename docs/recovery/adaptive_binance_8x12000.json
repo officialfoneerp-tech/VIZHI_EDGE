@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T12:20:11.522621+00:00",
+  "generated": "2026-12-05T17:30:56.458206+00:00",
   "engine": "adaptive",
   "product_label": "Adaptive / Adaptive Pro family",
   "exchange": "binance",
@@ -20,19 +20,19 @@
   "raw": {
     "n": 126,
     "win": 35.714285714285715,
-    "exp": 0.20451356016976627,
-    "tot": 25.76870858139055,
-    "pf": 1.2927150009545643,
-    "maxdd": -17.15808109976141,
+    "exp": 0.20480058810424429,
+    "tot": 25.80487410113478,
+    "pf": 1.2932056218724195,
+    "maxdd": -17.15796079884317,
     "avg_bars": 18.00793650793651
   },
   "portfolio": {
     "start_equity": 100.0,
-    "final_equity": 85.4324,
-    "peak_equity": 101.3451,
-    "return_pct": -14.568,
-    "max_drawdown_pct": 15.701,
-    "maxdd_dollars": 15.9126,
+    "final_equity": 85.4214,
+    "peak_equity": 101.3487,
+    "return_pct": -14.579,
+    "max_drawdown_pct": 15.715,
+    "maxdd_dollars": 15.9273,
     "unrealized_pnl": 0.0,
     "mtm": true,
     "validation_ok": true,
@@ -41,57 +41,57 @@
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "BTC/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "ETH/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "XRP/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "DOGE/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "LTC/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "ADA/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       },
       "SOL/USDT:USDT": {
         "candles": 12000,
         "gaps": 0,
         "complete": true,
-        "first_available": "2025-07-22T13:00:00+00:00",
-        "last_available": "2026-12-04T12:00:00+00:00"
+        "first_available": "2025-07-22T17:00:00+00:00",
+        "last_available": "2026-12-04T16:00:00+00:00"
       }
     },
     "data_errors": [],
@@ -106,15 +106,16 @@
       "same_pair": 0,
       "invalid": 0,
       "drawdown": 118,
-      "daily_loss": 0
+      "daily_loss": 0,
+      "correlated": 0
     },
     "dollar_metrics": {
       "n": 7,
       "win_pct": 0.0,
-      "net_pnl": -14.5676,
+      "net_pnl": -14.5786,
       "pf": 0.0,
       "avg_win": null,
-      "avg_loss": -2.0811,
+      "avg_loss": -2.0827,
       "max_consecutive_losses": 7
     }
   },
@@ -125,15 +126,16 @@
       "side": "SHORT",
       "entry": 112507.9,
       "exit_dt": "2025-08-03 03:00:00+00:00",
-      "r": -1.1495021153302596,
+      "exit_available_dt": "2025-08-03 04:00:00+00:00",
+      "r": -1.1495021154533471,
       "risk_dollars": 2.0,
-      "risk0": 1015.9364311285317,
-      "size": 0.001968627109649313,
-      "notional": 221.48610198971394,
-      "margin": 22.148610198971394,
+      "risk0": 1015.9364302881586,
+      "size": 0.0019686271112777432,
+      "notional": 221.4861021729252,
+      "margin": 22.14861021729252,
       "bars": 7,
-      "pnl": -2.299004230660519,
-      "equity_after": 97.70099576933949
+      "pnl": -2.2990042309066943,
+      "equity_after": 97.70099576909331
     },
     {
       "pair": "BNB/USDT:USDT",
@@ -141,15 +143,16 @@
       "side": "SHORT",
       "entry": 739.05,
       "exit_dt": "2025-08-03 11:00:00+00:00",
-      "r": -1.0766816343776782,
+      "exit_available_dt": "2025-08-03 12:00:00+00:00",
+      "r": -1.0766816343444527,
       "risk_dollars": 2.0,
-      "risk0": 13.259719138076093,
-      "size": 0.15083275740410504,
-      "notional": 111.47294935950383,
-      "margin": 11.147294935950383,
+      "risk0": 13.25971914387435,
+      "size": 0.15083275733814835,
+      "notional": 111.47294931075854,
+      "margin": 11.147294931075853,
       "bars": 15,
-      "pnl": -2.1533632687553563,
-      "equity_after": 95.54763250058413
+      "pnl": -2.1533632686889055,
+      "equity_after": 95.5476325004044
     },
     {
       "pair": "ETH/USDT:USDT",
@@ -157,15 +160,16 @@
       "side": "SHORT",
       "entry": 3428.86,
       "exit_dt": "2025-08-03 11:00:00+00:00",
-      "r": -1.0633702414158854,
-      "risk_dollars": 1.9779369769078787,
-      "risk0": 69.76693770788188,
-      "size": 0.028350634869336144,
-      "notional": 97.21035787807193,
-      "margin": 9.721035787807192,
+      "exit_available_dt": "2025-08-03 12:00:00+00:00",
+      "r": -1.063370241448786,
+      "risk_dollars": 1.984871076575059,
+      "risk0": 69.76693767125562,
+      "size": 0.028450024364375066,
+      "notional": 97.5511505420311,
+      "margin": 9.75511505420311,
       "bars": 14,
-      "pnl": -2.103279320639938,
-      "equity_after": 93.44435317994419
+      "pnl": -2.110652835942332,
+      "equity_after": 93.43697966446207
     },
     {
       "pair": "DOGE/USDT:USDT",
@@ -173,15 +177,16 @@
       "side": "LONG",
       "entry": 0.23825,
       "exit_dt": "2025-08-11 07:00:00+00:00",
-      "r": -1.0654231491676487,
-      "risk_dollars": 1.8679290372934099,
+      "exit_available_dt": "2025-08-11 08:00:00+00:00",
+      "r": -1.068933343772034,
+      "risk_dollars": 1.8746346745781495,
       "risk0": 0.00504437559612167,
-      "size": 370.29935652086516,
-      "notional": 88.22382169109612,
-      "margin": 8.822382169109613,
+      "size": 371.62868602001964,
+      "notional": 88.54053444426968,
+      "margin": 8.854053444426969,
       "bars": 2,
-      "pnl": -1.990134837334839,
-      "equity_after": 91.45421834260935
+      "pnl": -2.0038595110478203,
+      "equity_after": 91.43312015341425
     },
     {
       "pair": "XRP/USDT:USDT",
@@ -189,15 +194,16 @@
       "side": "LONG",
       "entry": 3.2619,
       "exit_dt": "2025-08-11 11:00:00+00:00",
+      "exit_available_dt": "2025-08-11 12:00:00+00:00",
       "r": -1.095767923446947,
-      "risk_dollars": 1.8688870635988837,
+      "risk_dollars": 1.8687395932892414,
       "risk0": 0.05071996810101176,
-      "size": 36.847165595153506,
-      "notional": 120.19176945483122,
-      "margin": 12.019176945483121,
+      "size": 36.84425805567421,
+      "notional": 120.1822853518037,
+      "margin": 12.01822853518037,
       "bars": 7,
-      "pnl": -2.0478664968366114,
-      "equity_after": 89.40635184577275
+      "pnl": -2.0477049036016446,
+      "equity_after": 89.38541524981261
     },
     {
       "pair": "LTC/USDT:USDT",
@@ -205,15 +211,16 @@
       "side": "SHORT",
       "entry": 114.2,
       "exit_dt": "2025-08-22 02:00:00+00:00",
+      "exit_available_dt": "2025-08-22 03:00:00+00:00",
       "r": -1.0801089975038323,
-      "risk_dollars": 1.788127036915455,
+      "risk_dollars": 1.787708304996252,
       "risk0": 1.9136830935646287,
-      "size": 0.9343903611463171,
-      "notional": 106.70737924290943,
-      "margin": 10.670737924290943,
+      "size": 0.9341715517098902,
+      "notional": 106.68239120526947,
+      "margin": 10.668239120526946,
       "bars": 9,
-      "pnl": -1.93137210125225,
-      "equity_after": 87.4749797445205
+      "pnl": -1.9309198251387771,
+      "equity_after": 87.45449542467384
     },
     {
       "pair": "BTC/USDT:USDT",
@@ -221,15 +228,16 @@
       "side": "SHORT",
       "entry": 112848.1,
       "exit_dt": "2025-08-22 14:00:00+00:00",
+      "exit_available_dt": "2025-08-22 15:00:00+00:00",
       "r": -1.1488983594837368,
-      "risk_dollars": 1.7778487429428456,
+      "risk_dollars": 1.7695853768930803,
       "risk0": 989.906571915184,
-      "size": 0.0017959763005747304,
-      "notional": 202.67251316488725,
-      "margin": 20.267251316488725,
+      "size": 0.0017876286784008742,
+      "notional": 201.73049986304972,
+      "margin": 20.17304998630497,
       "bars": 13,
-      "pnl": -2.042567504177259,
-      "equity_after": 85.43241224034324
+      "pnl": -2.03307373647887,
+      "equity_after": 85.42142168819497
     }
   ],
   "validation_ok": true
