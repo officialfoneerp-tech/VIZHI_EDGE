@@ -1,0 +1,63 @@
+{
+  "source": "binance_adaptive_long.json",
+  "trades": 318,
+  "pairs": [
+    "ADA/USDT:USDT",
+    "BNB/USDT:USDT",
+    "BTC/USDT:USDT",
+    "DOGE/USDT:USDT",
+    "ETH/USDT:USDT",
+    "LTC/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT"
+  ],
+  "months": 50,
+  "mean_trades_per_month_all_pairs": 6.36,
+  "median": 6.0,
+  "zero_pair_months_pct": 47.2,
+  "longest_zero_trade_months": 1,
+  "expected_trades_5d_8pairs": 1.06,
+  "prob_no_trade_5d": 0.346,
+  "per_pair_monthly": {
+    "ADA/USDT:USDT": {
+      "trades": 45,
+      "zero_months": 23,
+      "max_gap_days": 121.0
+    },
+    "BNB/USDT:USDT": {
+      "trades": 44,
+      "zero_months": 22,
+      "max_gap_days": 121.0
+    },
+    "BTC/USDT:USDT": {
+      "trades": 37,
+      "zero_months": 27,
+      "max_gap_days": 191.0
+    },
+    "DOGE/USDT:USDT": {
+      "trades": 40,
+      "zero_months": 25,
+      "max_gap_days": 132.0
+    },
+    "ETH/USDT:USDT": {
+      "trades": 34,
+      "zero_months": 26,
+      "max_gap_days": 152.0
+    },
+    "LTC/USDT:USDT": {
+      "trades": 37,
+      "zero_months": 22,
+      "max_gap_days": 164.0
+    },
+    "SOL/USDT:USDT": {
+      "trades": 33,
+      "zero_months": 25,
+      "max_gap_days": 137.0
+    },
+    "XRP/USDT:USDT": {
+      "trades": 48,
+      "zero_months": 19,
+      "max_gap_days": 130.0
+    }
+  }
+}

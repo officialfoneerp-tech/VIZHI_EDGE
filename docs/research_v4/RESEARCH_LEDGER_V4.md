@@ -201,3 +201,42 @@ Honest accounting of a deviation, so the record is not cleaner than the work:
   and is restated for completeness, not as fresh confirmation.
 - The windows, gates and digests in `PREREGISTRATION_V4.md` were never edited
   after results were seen; the four amendments were appended before their runs.
+
+## L13 — H1, H5 and H8 independent validation (2026-12-05T03:55Z)
+
+Commands:
+`python -m tools.research_v4.portfolio_study --evidence .../crypto_trend_v4.json ...`
+and the same for `binance_adaptive_long.json`; exit simulation on the frozen
+Adaptive signal stream for H5.
+
+- **H1 volatility-target sizing: REJECT.** Adaptive: fixed 1 % → +4.25 %
+  return / 10.62 % DD / PF 1.076; vol target at 1 % → +14.09 % / 38.14 % /
+  1.065; scaled to 10 % DD → +5.27 % / **11.08 %** / 1.086. H8: fixed
+  +30.91 % / 8.35 % / 1.175; scaled → +48.71 % / **11.69 %** / 1.200. PF does
+  not improve materially and the target-DD variant still breaches 10 %.
+  Evidence: `evidence/h1_vol_target_adaptive_v4.json`,
+  `evidence/h1_vol_target_crypto_v4.json`.
+- **H5 break-even removal: REJECT.** BE at 1R: DEV +12.21 R (PF 1.152),
+  VAL −22.96 R (PF 0.473), HOLD +39.56 R (PF 1.921). Removed: DEV −0.82 R
+  (PF 0.993), VAL −25.76 R (PF 0.565), HOLD +44.49 R (PF 1.758). Removal
+  improves only the holdout and worsens development/validation. Evidence:
+  `evidence/h5_break_even_v4.json`.
+- **H8 independent validation.** Fresh era 2019-09→2022-09: n=1,138,
+  PF **1.208**, +180.4 R, 7/8 pairs positive, +110.2 R without top-2.
+  Gate funding-covered 2026-06→2026-12: n=318, PF **1.163**, +39.3 R.
+  Binance 2022–2026: n=1,390, PF 1.130. Cost stress 2×/3× changes PF by
+  0.004–0.008. The edge is real and broad but fails PF ≥ 1.5 in every sample.
+  Tested improvements (H10 1.116, H11 1.074, H13 1.082, H1 1.200 @ 11.69 % DD)
+  all fail. **H8 stays RESEARCH-ONLY / paper candidate.**
+- **H2/H9 diversified portfolio: REJECT for promotion.** Combined no brake:
+  +33.57 % / DD 11.68 % / PF 1.159; risk ladder +17.76 % / DD 9.11 % /
+  PF 1.135; correlation guard −7.42 % / DD 10.50 % / PF 0.798. Gold-only
+  PF 1.754 is n=94 over two years. Diversification helps DD, not PF.
+- **H12 drawdown ladder (confirmation):** safety rule only — combined DD
+  11.68 % → 9.11 %, PF 1.135, below gate. Not an alpha source.
+- **Adaptive starvation: no defect.** 318 trades / 50 months / 8 pairs;
+  47.2 % of pair-months empty; 121–191 day per-pair gaps; expected 1.06 trades
+  per 5 days across the book, P(no trade in 5 days) = 0.346. Frequency is
+  genuinely low; no threshold changed and no trade forced. Evidence:
+  `evidence/adaptive_frequency_v4.json`.
+

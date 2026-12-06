@@ -296,6 +296,73 @@ and it is a reason not to promote the family even at its best PF.
 | Gold / oil trend | 5-year PAXG positive, perp n = 9–19 | INSUFFICIENT EVIDENCE |
 | Funding filter (H7) | no effect at realistic funding levels | REJECTED |
 | Extension filter (H6) | premise false for retest entries | INAPPLICABLE |
+| Volatility-target sizing (H1) | no PF gain; DD still 11.1–11.7 % at the 10 % target | REJECT |
+| Break-even removal (H5) | validation −25.8 R vs −23.0 R with BE; only holdout improves | REJECT |
+
+### 6.9 H1 — volatility-targeted sizing (closed)
+
+This overlay changes only position size; entries, stops and targets are
+untouched. Two books were measured with the same virtual equity, slots and
+drawdown brake. `target_vol` is the median trailing 20-day realised volatility,
+with the multiplier clamped to 0.5–1.5 (a frozen rule, not a tuned grid).
+
+| Book | Variant | Return | Max DD | PF |
+|---|---|---:|---:|---:|
+| Adaptive (318) | fixed 1 % risk | +4.25 % | 10.62 % | 1.076 |
+| Adaptive (318) | volatility target @1 % | +14.09 % | 38.14 % | 1.065 |
+| Adaptive (318) | volatility target scaled to 10 % DD | +5.27 % | **11.08 %** | 1.086 |
+| H8 crypto trend (1,390) | fixed 1 % risk | +30.91 % | 8.35 % | 1.175 |
+| H8 crypto trend (1,390) | volatility target @1 % | +267.1 % | 44.87 % | 1.166 |
+| H8 crypto trend (1,390) | volatility target scaled to 10 % DD | +48.71 % | **11.69 %** | 1.200 |
+
+**H1: REJECT.** Volatility targeting raises return but not profit factor, and
+the variant that uses the same risk budget still breaches the 10 % drawdown
+ceiling on both books. Against a fixed-size book at the same drawdown it is
+not superior (Adaptive PF 1.086 vs 1.076; H8 PF 1.200 vs 1.175), so the added
+complexity has no risk-adjusted justification. Evidence:
+`evidence/h1_vol_target_adaptive_v4.json`, `evidence/h1_vol_target_crypto_v4.json`.
+
+### 6.10 H5 — break-even removal (closed)
+
+The same Adaptive entries were replayed with break-even at 1R and with it
+removed. The current branch's `config.yaml` already has `breakeven_at_r: 0`;
+this run restores the shipped 1R rule to test the hypothesis itself.
+
+| Variant | DEV n / R / PF | VAL n / R / PF | HOLD n / R / PF |
+|---|---|---|---|
+| Break-even at 1R | 152 / +12.21 / 1.152 | 72 / −22.96 / 0.473 | 97 / +39.56 / 1.921 |
+| Break-even removed | 152 / −0.82 / 0.993 | 70 / −25.76 / 0.565 | 96 / +44.49 / 1.758 |
+
+**H5: REJECT.** Removing break-even improves only the holdout; it makes
+development and validation worse, and validation stays deeply negative under
+both variants. The apparent positive effect is a one-window artefact, exactly
+what the two-window protocol is meant to catch. Evidence:
+`evidence/h5_break_even_v4.json`.
+
+### 6.11 Independent validation of H8 (no promotion)
+
+H8 was re-measured outside the 2022–2026 sample and outside Binance:
+
+| Sample | n | Expectancy | PF | Total R | Result |
+|---|---:|---:|---:|---:|---|
+| Binance 2022-09 → 2026-12 | 1,390 | +0.100 | 1.130 | +138.5 | FAIL on PF |
+| Binance **2019-09 → 2022-09** (fresh era) | 1,138 | +0.159 | **1.208** | +180.4 | FAIL on PF |
+| Gate 2026-06 → 2026-12 (funding-covered) | 318 | +0.124 | **1.163** | +39.3 | FAIL on PF |
+| Binance 8 pairs, 2025-11 → 2026-12 | 315 | +0.131 | 1.173 | +41.4 | FAIL on PF |
+| Binance 20 pairs, same window | 883 | +0.031 | 1.040 | +27.6 | FAIL — breadth |
+
+The sign and magnitude are stable across two venues and a completely different
+market era; 7 of 8 pairs are positive in the fresh era and removing the two
+best pairs still leaves +110.2 R over 839 trades. 2×/3× cost stress moves PF by
+only 0.004–0.008. This is a **real, cost-robust, broad trend edge**, not a
+two-pair artefact. It nevertheless fails the owner's hard PF ≥ 1.5 gate in
+every sample, and the 10 % portfolio drawdown constraint requires ~0.28 %
+risk, at which the return is modest.
+
+All tested improvements made it worse: trailing 2×ATR (H10) PF 1.116, hybrid
+(H11) 1.074, daily 200-EMA alignment (H13) 1.082, volatility targeting (H1)
+1.200 but 11.69 % DD. **H8 remains RESEARCH-ONLY / paper candidate.** No
+parameter was re-tuned on validation or holdout after these reads.
 
 ---
 
@@ -359,6 +426,47 @@ Crypto trend and gold/oil trend have a daily return correlation of **+0.05**
 n=94, 2 years). Gold/oil is the higher-quality stream but cannot be validated on
 enough history to promote.
 
+### 7.7 H2 / H9 — diversified portfolio qualification
+
+The crypto trend book and the gold/oil book were combined with the engine's
+portfolio simulator (mark-to-market, slot and same-side limits, 0.282 % risk
+per trade so the unbraked book sits near the 10 % budget).
+
+| Book | Return | Max DD | PF | Closed |
+|---|---:|---:|---:|---:|
+| Crypto only, no brake | +40.05 % | 10.94 % | 1.173 | 906 |
+| Gold/oil only, no brake | +13.96 % | 5.10 % | **1.754** | 94 |
+| Combined, no brake | +33.57 % | 11.68 % | 1.159 | 876 |
+| Combined, risk ladder | +17.76 % | **9.11 %** | 1.135 | 774 |
+| Combined, correlation guard 0.8 | −7.42 % | 10.50 % | 0.798 | 158 |
+
+Daily correlation +0.05 / monthly −0.05 confirms genuine diversification, and
+the ladder does bring combined drawdown inside 10 %. But **H9 fails the PF gate
+in every configuration**, and the correlation guard turns the combined book
+negative because it rejects too many entries after the drawdown state has
+already tightened. Gold/oil alone is the only PF ≥ 1.5 stream (n=94, two
+years), and it is the sample that is least independently validated.
+
+**H2/H9: REJECT for promotion.** Diversification improves drawdown, not
+profit factor, and the only high-PF component lacks history.
+
+### 7.8 Adaptive signal starvation — diagnosed, not a defect
+
+Production's per-stage counters showed `no_setup` rather than a risk or
+execution gate. The research trade stream confirms the strategy is simply very
+sparse: 318 filled trades over 50 months across 8 pairs (0.16 trades per
+pair-month), **47.2 % of pair-months have no trade at all**, and individual
+pairs go 121–191 days between trades. Across the whole book the expected number
+of trades in any 5-day window is 1.06, so the probability of a 5-day window with
+no trade is **0.346** — a five-day quiet period is an ordinary outcome, not
+evidence that a gate is broken.
+
+Investigation result: **no defect found, no threshold changed, no trade
+forced.** Forcing frequency would require lowering `min_trade_score` or the
+market filter, which the evidence does not support (validation is already
+negative at the current selectivity). Evidence:
+`evidence/adaptive_frequency_v4.json`.
+
 ---
 
 ## 8. Reproducibility
@@ -392,13 +500,16 @@ PYTHONPATH=.:tests python -m pytest tests/test_research_v4.py -q      # 10 passe
 4. **Genuine weaknesses:** pair concentration, regime dependence in 2025, 43 %
    gross-to-cost leakage, a drawdown brake that permanently halts the book, and
    a 3 % risk default that implies a 66 % drawdown (§3, §7).
-5. **Economically justified improvements:** seven pre-registered hypotheses
+5. **Economically justified improvements:** nine pre-registered hypotheses
    tested; all failed the gates. The one positive structural finding — 4h
-   time-series trend on crypto (H8) — is durable but does not reach PF 1.5 (§6).
+   time-series trend on crypto (H8) — is durable across eras and venues but does
+   not reach PF 1.5, and every tested improvement reduced it (§6, §6.11).
 6. **Multi-regime / independent windows / both exchanges:** every family is
    reported by the three frozen windows and, where funding permits, on Binance
    and Gate on identical dates (§3–§6).
-7. **Portfolio, correlation, entry/exit quality, small accounts:** §7.
+7. **Portfolio, correlation, entry/exit quality, small accounts:** §7. H2/H9
+   diversification improves drawdown but not PF; Adaptive's quiet periods are
+   genuine low frequency, not a broken gate (§7.7–§7.8).
 8. **Pre-registration and untouched validation data:** `PREREGISTRATION_V4.md`
    with a digest, three amendments written before their runs, and no window or
    gate changed after results.

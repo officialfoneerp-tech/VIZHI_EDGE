@@ -183,27 +183,27 @@ class PaperBook:
                 'state_hash_matches': state['last_ledger_hash'] == prev}
 
     # ---------------------------------------------------------------- bars
-    def _frames(self, as_of, refresh=False):
+    def _frames_all(self, cfg):
+        """Signal frames for the whole cached series, computed once per run."""
+        if getattr(self, '_cache', None) is not None:
+            return self._cache
         out = {}
-        end = pd.Timestamp(as_of)
         for pair in UNIVERSE:
-            if refresh:
-                try:
-                    end_ms = int(end.timestamp() * 1000)
-                    dataset.fetch_candles('binance', pair,
-                                          end_ms - 400 * 86400_000, end_ms)
-                except Exception:
-                    pass
             raw = dataset.load_candles('binance', pair)
-            raw = raw[pd.to_datetime(raw['ts'], unit='ms', utc=True) < end]
-            out[pair] = _signals_4h(_resample_4h(raw), config_document()) \
-                if len(raw) else pd.DataFrame()
+            out[pair] = _signals_4h(_resample_4h(raw), cfg) if len(raw) else pd.DataFrame()
+        self._cache = out
         return out
+
+    def _frames(self, as_of, cfg=None):
+        cfg = cfg or config_document()
+        end = pd.Timestamp(as_of)
+        return {p: df[df['dt'] < end] if len(df) else df
+                for p, df in self._frames_all(cfg).items()}
 
     # ---------------------------------------------------------------- step
     def step(self, as_of, refresh=False, persist=True):
         cfg, state = self.load()
-        frames = self._frames(as_of, refresh=refresh)
+        frames = self._frames(as_of, cfg)
         events = []
 
         # 1. mark open positions and settle exits/funding on closed 4h bars

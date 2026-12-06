@@ -1,0 +1,64 @@
+{
+  "hypothesis": "H5",
+  "comparison": "break-even at 1R vs removed",
+  "variants": {
+    "break_even_1R": {
+      "development": {
+        "n": 152,
+        "win_pct": 23.68,
+        "expectancy_r": 0.0803,
+        "total_r": 12.212,
+        "pf": 1.1522,
+        "maxdd_r": -23.383,
+        "avg_bars": 13.38
+      },
+      "validation": {
+        "n": 72,
+        "win_pct": 11.11,
+        "expectancy_r": -0.3189,
+        "total_r": -22.961,
+        "pf": 0.473,
+        "maxdd_r": -22.922,
+        "avg_bars": 11.65
+      },
+      "holdout": {
+        "n": 97,
+        "win_pct": 32.99,
+        "expectancy_r": 0.4079,
+        "total_r": 39.564,
+        "pf": 1.9213,
+        "maxdd_r": -14.549,
+        "avg_bars": 12.13
+      }
+    },
+    "break_even_removed": {
+      "development": {
+        "n": 152,
+        "win_pct": 28.95,
+        "expectancy_r": -0.0054,
+        "total_r": -0.82,
+        "pf": 0.9928,
+        "maxdd_r": -20.885,
+        "avg_bars": 16.89
+      },
+      "validation": {
+        "n": 70,
+        "win_pct": 18.57,
+        "expectancy_r": -0.3679,
+        "total_r": -25.755,
+        "pf": 0.5648,
+        "maxdd_r": -28.332,
+        "avg_bars": 21.79
+      },
+      "holdout": {
+        "n": 96,
+        "win_pct": 41.67,
+        "expectancy_r": 0.4634,
+        "total_r": 44.49,
+        "pf": 1.7583,
+        "maxdd_r": -9.664,
+        "avg_bars": 17.75
+      }
+    }
+  }
+}
