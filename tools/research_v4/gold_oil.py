@@ -108,15 +108,34 @@ def _years(df):
     return (pd.Timestamp(df.dt.iloc[-1]) - pd.Timestamp(df.dt.iloc[0])).days / 365.25
 
 
+def _cached_meta(venue, symbol, tag, spot, path):
+    df = pd.read_csv(path)
+    df['dt'] = pd.to_datetime(df['ts'], unit='ms', utc=True)
+    ts = df['ts'].astype('int64').tolist()
+    return df, {
+        'venue': venue, 'pair': symbol, 'timeframe': '4h', 'spot': spot,
+        'bars': len(df), 'first': ts[0], 'last': ts[-1],
+        'first_iso': str(pd.Timestamp(ts[0], unit='ms', tz='UTC')),
+        'last_iso': str(pd.Timestamp(ts[-1], unit='ms', tz='UTC')),
+        'gaps': sum(1 for a, b in zip(ts, ts[1:]) if b - a > 1.5 * TF_HOURS * 3600_000),
+        'duplicates': len(ts) - len(set(ts)),
+        'path': path, 'sha256': _sha(path)}
+
+
 def run(spot_proxy=True, stress_levels=(1.0, 2.0, 3.0), equity=1000.0,
-        risk_pct=1.0, json_path=None):
+        risk_pct=1.0, json_path=None, cached=False):
     manifest = {'generated': datetime.now(timezone.utc).isoformat(),
                 'rule': {'donchian': 20, 'sl_pct': SL_PCT, 'tp_pct': TP_PCT},
+                'spot_short_policy': 'excluded: a spot token cannot be sold short',
                 'instruments': [], 'stress_levels': list(stress_levels)}
     all_trades = []
     for venue, symbol, tag, spot, start in JOBS:
+        path = os.path.join(OUT, tag + '_v4.csv')
         try:
-            df, meta = fetch_4h(venue, symbol, tag, spot=spot, start=start)
+            if cached and os.path.exists(path):
+                df, meta = _cached_meta(venue, symbol, tag, spot, path)
+            else:
+                df, meta = fetch_4h(venue, symbol, tag, spot=spot, start=start)
         except Exception as e:
             print(f'{venue} {symbol}: FETCH FAILED {type(e).__name__}: {str(e)[:120]}')
             continue
@@ -132,8 +151,15 @@ def run(spot_proxy=True, stress_levels=(1.0, 2.0, 3.0), equity=1000.0,
         base = simulate(indicators(df), sl_pct=SL_PCT, tp_pct=TP_PCT, fee=0.0,
                         pair_tag=f'{venue}:{symbol}')
         rows = []
+        excluded_short = 0
         for _, t in base.iterrows():
             side = int(t['side'])
+            if spot and side == -1:
+                # PAXG is a spot token: there is no borrow/short leg in the
+                # simulation's execution model. Counting those trades was a
+                # non-executable result. Keep the long leg only.
+                excluded_short += 1
+                continue
             entry, risk0 = float(t['entry']), float(t['risk0'])
             stop_lvl = entry * (1 - SL_PCT * side)
             tgt_lvl = entry * (1 + TP_PCT * side)
@@ -184,6 +210,8 @@ def run(spot_proxy=True, stress_levels=(1.0, 2.0, 3.0), equity=1000.0,
               f'funded={audit["complete"] if audit else "n/a"}')
         manifest['instruments'].append({
             **meta, 'funding': audit or finfo,
+            'spot_long_only': bool(spot),
+            'excluded_short_signals': excluded_short,
             'metrics': m, '_rows': rows})
     # combined book, and stressed book
     manifest['combined'] = _metrics(all_trades)
@@ -222,8 +250,10 @@ def main():
     ap.add_argument('--json', default=None)
     ap.add_argument('--stress', action='store_true', help='report 1x/2x/3x')
     ap.add_argument('--no-proxy', action='store_true')
+    ap.add_argument('--cached', action='store_true',
+                    help='reuse /tmp/ve-v4/*_v4.csv instead of refetching')
     args = ap.parse_args()
-    run(json_path=args.json)
+    run(json_path=args.json, cached=args.cached)
 
 
 if __name__ == '__main__':

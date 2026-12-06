@@ -289,3 +289,21 @@ Adaptive signal stream for H5.
   exposed. Tests `tests/test_entry_diagnostics.py` 3 passed.
 - Evidence: `evidence/adaptive_failure_v4.json`.
 
+## L17 — Gold/Oil executable-instrument correction (2026-12-05T06:45Z)
+
+- **Defect:** the earlier PAXG artifact simulated 21 short trades on a spot
+  token that cannot be sold short. Re-ran with spot shorts excluded (they are
+  counted in `excluded_short_signals`, never silently dropped).
+- PAXG long-only: n=33, +30.8 R, expectancy +0.933 R, PF 2.642. By frozen
+  window DEV +7.13 R/PF 1.760 (n=14), VAL +15.66 R/PF 4.756 (n=10), HOLD
+  +8.01 R/PF 2.538 (n=9). No funding (spot).
+- Tradable perps, funding-covered only: Binance XAU n=15 PF 1.489, Binance CL
+  n=19 PF 1.619; Gate XAU n=5 PF 2.391, Gate CL n=15 PF 2.459. Gate funding
+  starts 2026-06-09; earlier rows are not validated. Every perp sample is
+  below n≥30 except Binance XAU/CL (15/19), and Binance XAU misses PF 1.5.
+- **Verdict: INSUFFICIENT_EVIDENCE.** PAXG is a spot proxy, not a perp; no
+  tradable instrument has enough fully-funded history to qualify.
+- Evidence: `gold_oil_executable_v4.json`,
+  `gold_oil_executable_summary_v4.json`. The earlier artifact is retained for
+  audit trail but is superseded for PAXG.
+

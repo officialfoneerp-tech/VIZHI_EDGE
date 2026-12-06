@@ -20,7 +20,7 @@ parts that fail.
 | Adaptive | 2025-01→2025-10 (VAL) | 70 | −0.37 R | 0.565 | — | **loses** |
 | Adaptive | 2025-11→2026-12 (HOLD) | 96 | +0.46 R | 1.758 | — | only positive window |
 | S&D V1 / V2 / Unified | 12k-bar Binance + Gate | see §4 | negative | <1 | — | **REJECT** (unchanged) |
-| Gold/oil Donchian (all-in costs) | perps 2026 + PAXG 5 y | 9–54 | +0.36…+0.97 R | 1.49–2.72 | — | **INSUFFICIENT EVIDENCE** |
+| Gold/oil Donchian (all-in costs) | perps 2026 + PAXG 5 y | 5–33 | +0.36…+0.93 R | 1.49–2.64 | — | **INSUFFICIENT EVIDENCE** |
 
 The headline finding is uncomfortable and therefore stated first: **the
 shipped Adaptive rule's profitability does not survive a 4.2-year history with
@@ -162,19 +162,23 @@ entry, stop 3 %, target 10 %, stop wins ambiguous bars, gap fills at the open.
 
 | Instrument | Window | n | Exp R | PF | Total R | Funding/trade |
 |---|---|---:|---:|---:|---:|---:|
-| Binance PAXG (spot proxy) | 2021-01 → 2026-12 | 54 | +0.567 | 1.863 | +30.6 | n/a |
+| Binance PAXG (spot, **long-only**) | 2021-01 → 2026-12 | 33 | +0.933 | 2.642 | +30.8 | n/a |
 | Binance XAU perp | 2025-12 → 2026-12 | 15 | +0.363 | 1.489 | +5.4 | +0.045 |
 | Binance CL perp | 2026-04 → 2026-12 | 19 | +0.407 | 1.619 | +7.7 | −0.037 |
-| Gate XAU perp | 2026-01 → 2026-12 | 9 | +0.965 | 2.716 | +8.7 | −0.075 |
-| Gate CL perp | 2026-04 → 2026-12 | 17 | +0.587 | 1.962 | +10.0 | −0.049 |
+| Gate XAU perp, funding-covered | 2026-06 → 2026-12 | 5 | +0.829 | 2.391 | +4.1 | −0.131 |
+| Gate CL perp, funding-covered | 2026-06 → 2026-12 | 15 | +0.805 | 2.459 | +12.1 | −0.056 |
 
-PAXG by frozen window: DEV +1.72 R (PF 1.15, n=15), VAL +15.66 R (PF 4.76,
-n=10), HOLD +17.06 R (PF 2.82, n=17). Cost stress 2×/3× shifts PF by < 0.04 —
-against a 3 % stop the spread is noise; **funding is the larger new cost**.
+**PAXG non-executable shorts removed.** The earlier artifact simulated 21
+short trades on a spot token that cannot be sold short. Long-only by window:
+DEV +7.13 R (PF 1.760, n=14), VAL +15.66 R (PF 4.756, n=10), HOLD +8.01 R
+(PF 2.538, n=9). Cost stress 2×/3× shifts PF by < 0.04 — against a 3 % stop the
+spread is noise; **funding is the larger new cost on the perps**.
 
-Verdict `INSUFFICIENT_EVIDENCE`: per-instrument n = 9–19, Binance XAU misses
-the PF 1.5 gate at 1.489, and Gate's early trades are unfunded. The five-year
-PAXG record is the only multi-regime evidence, and it is a token proxy.
+Verdict `INSUFFICIENT_EVIDENCE`: tradable perp samples are n = 5–19, Binance
+XAU misses the PF 1.5 gate at 1.489, and Gate's funding-covered samples are far
+below n≥30. The five-year PAXG record is long-only and executable as spot, but
+it is a token proxy, not a perpetual, and has no funding cost. No gold/oil
+instrument reaches a validated PF ≥ 1.5 on adequate independent history.
 
 ---
 
@@ -293,7 +297,7 @@ and it is a reason not to promote the family even at its best PF.
 | Adaptive as shipped | validation −25.8 R, PF 0.57, top-2 dependent | REJECTED |
 | Adaptive + trailing exits | validation still negative | REJECTED |
 | Crypto trend (H8) | durable and broad, but PF 1.13 < 1.5 | FAIL ON GATE — do not promote |
-| Gold / oil trend | 5-year PAXG positive, perp n = 9–19 | INSUFFICIENT EVIDENCE |
+| Gold / oil trend | 5-year PAXG positive (spot long-only), perp n = 5–19 | INSUFFICIENT EVIDENCE |
 | Funding filter (H7) | no effect at realistic funding levels | REJECTED |
 | Extension filter (H6) | premise false for retest entries | INAPPLICABLE |
 | Volatility-target sizing (H1) | no PF gain; DD still 11.1–11.7 % at the 10 % target | REJECT |
