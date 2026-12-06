@@ -1,0 +1,151 @@
+{
+  "limit_pct": 10.0,
+  "sources": {
+    "drawdown_policy_original.json": {
+      "configs": {
+        "single": {
+          "none": {
+            "return_pct": 39.988,
+            "max_drawdown_pct": 10.089,
+            "pf": 1.1982,
+            "halts": 0,
+            "resumes": 0
+          },
+          "latch": {
+            "return_pct": -2.377,
+            "max_drawdown_pct": 10.462,
+            "pf": 0.9424,
+            "halts": 0,
+            "resumes": 0
+          },
+          "ladder": {
+            "return_pct": 21.814,
+            "max_drawdown_pct": 8.464,
+            "pf": 1.1354,
+            "halts": 0,
+            "resumes": 0
+          },
+          "cooldown_resume": {
+            "return_pct": 32.342,
+            "max_drawdown_pct": 10.055,
+            "pf": 1.1745,
+            "halts": 1,
+            "resumes": 1
+          }
+        }
+      }
+    },
+    "drawdown_policy_fresh.json": {
+      "configs": {
+        "dd_budget_10pct": {
+          "none": {
+            "return_pct": 50.053,
+            "max_drawdown_pct": 10.095,
+            "pf": 1.2068,
+            "halts": 0,
+            "resumes": 0
+          },
+          "latch": {
+            "return_pct": 50.053,
+            "max_drawdown_pct": 10.095,
+            "pf": 1.2068,
+            "halts": 0,
+            "resumes": 0
+          },
+          "ladder": {
+            "return_pct": 28.848,
+            "max_drawdown_pct": 8.4,
+            "pf": 1.1553,
+            "halts": 0,
+            "resumes": 0
+          },
+          "cooldown_resume": {
+            "return_pct": 50.053,
+            "max_drawdown_pct": 10.095,
+            "pf": 1.2068,
+            "halts": 0,
+            "resumes": 0
+          }
+        },
+        "double_risk_~20dd": {
+          "none": {
+            "return_pct": 118.027,
+            "max_drawdown_pct": 19.473,
+            "pf": 1.2,
+            "halts": 0,
+            "resumes": 0
+          },
+          "latch": {
+            "return_pct": 7.736,
+            "max_drawdown_pct": 12.195,
+            "pf": 1.2532,
+            "halts": 0,
+            "resumes": 0
+          },
+          "ladder": {
+            "return_pct": 10.787,
+            "max_drawdown_pct": 11.187,
+            "pf": 1.0862,
+            "halts": 0,
+            "resumes": 0
+          },
+          "cooldown_resume": {
+            "return_pct": 50.183,
+            "max_drawdown_pct": 14.928,
+            "pf": 1.1439,
+            "halts": 5,
+            "resumes": 5
+          }
+        }
+      }
+    },
+    "drawdown_policy_adaptive.json": {
+      "configs": {
+        "single": {
+          "none": {
+            "return_pct": 0.771,
+            "max_drawdown_pct": 9.872,
+            "pf": 1.0206,
+            "halts": 0,
+            "resumes": 0
+          },
+          "latch": {
+            "return_pct": 0.771,
+            "max_drawdown_pct": 9.872,
+            "pf": 1.0206,
+            "halts": 0,
+            "resumes": 0
+          },
+          "ladder": {
+            "return_pct": -1.487,
+            "max_drawdown_pct": 8.033,
+            "pf": 0.949,
+            "halts": 0,
+            "resumes": 0
+          },
+          "cooldown_resume": {
+            "return_pct": 0.771,
+            "max_drawdown_pct": 9.872,
+            "pf": 1.0206,
+            "halts": 0,
+            "resumes": 0
+          }
+        }
+      }
+    }
+  },
+  "verdict": "NO_RECOVERY_POLICY_QUALIFIED",
+  "breaches_over_10pct": [
+    "drawdown_policy_original.json:single:none DD 10.089",
+    "drawdown_policy_original.json:single:latch DD 10.462",
+    "drawdown_policy_original.json:single:cooldown_resume DD 10.055",
+    "drawdown_policy_fresh.json:dd_budget_10pct:none DD 10.095",
+    "drawdown_policy_fresh.json:dd_budget_10pct:latch DD 10.095",
+    "drawdown_policy_fresh.json:dd_budget_10pct:cooldown_resume DD 10.095",
+    "drawdown_policy_fresh.json:double_risk_~20dd:none DD 19.473",
+    "drawdown_policy_fresh.json:double_risk_~20dd:latch DD 12.195",
+    "drawdown_policy_fresh.json:double_risk_~20dd:ladder DD 11.187",
+    "drawdown_policy_fresh.json:double_risk_~20dd:cooldown_resume DD 14.928"
+  ],
+  "conclusion": "cooldown_resume resumes after the hard halt and ends above 10 % in the stress scenario; ladder also exceeds 10 % at double risk. No recovery policy is validated. The hard entry limit must not be replaced or weakened; the ladder is a capital-protection tool only."
+}

@@ -59,6 +59,12 @@ def simulate_policy(trades, candles, policy='none', dd_limit=10.0,
     elif policy == 'ladder':
         res = simulate(trades, max_drawdown_percent=0.0,
                        derisk_schedule=list(LADDER), **common)
+    elif policy == 'ladder_latch':
+        # Safety-first: throttle through the bands, then keep the hard halt.
+        # This is the only recovery-adjacent policy that does not remove the
+        # existing 10 % entry stop.
+        res = simulate(trades, max_drawdown_percent=dd_limit,
+                       derisk_schedule=list(LADDER), **common)
     elif policy == 'cooldown_resume':
         res = simulate(trades, max_drawdown_percent=dd_limit,
                        halt_resume_days=cooldown_days,

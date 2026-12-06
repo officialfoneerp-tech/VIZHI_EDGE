@@ -310,3 +310,15 @@ Adaptive signal stream for H5.
   `gold_oil_executable_summary_v4.json`, `trend_book_executable_v4.json`.
   The earlier artifact is retained for audit trail but is superseded for PAXG.
 
+## L18 — H12 recovery and hard-limit validation (2026-12-05T07:15Z)
+
+- Fresh-era 2019–2022 and original 2022–2026 artifacts re-audited. In the
+  0.75 %-risk stress scenario: latch DD 12.20 %, ladder 11.19 %, cooldown_resume
+  **14.93 % with 5 halts / 5 resumes**, all above the 10 % limit.
+- Recovery adds return only by resuming after the hard halt; that weakens the
+  safety limit and is rejected. Even latch can exceed 10 % mark-to-market
+  through gaps in open positions after entries stop.
+- **Verdict: NO_RECOVERY_POLICY_QUALIFIED.** Preserve the hard entry limit; the
+  ladder is a throttle only, never a replacement. Evidence:
+  `h12_validation_v4.json`.
+
