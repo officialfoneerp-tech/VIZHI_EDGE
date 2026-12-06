@@ -347,7 +347,7 @@ and it is a reason not to promote the family even at its best PF.
 | Supply & Demand Unified | PF 0.89 over 144 trades | REJECTED (unchanged) |
 | Adaptive as shipped | validation −25.8 R, PF 0.57, top-2 dependent | REJECTED |
 | Adaptive + trailing exits | validation still negative | REJECTED |
-| Crypto trend (H8) | durable and broad, but PF 1.13 < 1.5 | FAIL ON GATE — do not promote |
+| Crypto trend (H8) | corrected PF 1.111; holdout 1.065 | FAIL ON GATE — do not promote |
 | Gold / oil trend | 5-year PAXG positive (spot long-only), perp n = 5–19 | INSUFFICIENT EVIDENCE |
 | Funding filter (H7) | no effect at realistic funding levels | REJECTED |
 | Extension filter (H6) | premise false for retest entries | INAPPLICABLE |

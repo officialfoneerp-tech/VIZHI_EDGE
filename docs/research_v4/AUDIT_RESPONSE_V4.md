@@ -35,3 +35,17 @@ No strategy is promoted, no threshold relaxed, no trade forced.
   `gold_oil_executable_v4.json`, `gold_oil_executable_summary_v4.json`,
   `trend_book_executable_v4.json`, `h12_validation_v4.json`,
   `reconciliation_v4.json`.
+
+
+## Engine correction follow-up (2026-12-05)
+
+- Incomplete 4h buckets, entry-bar ATR, per-trade funding coverage, impact
+  volume and remaining diagnostic read errors are fixed with regression tests.
+- Corrected H8: PF **1.111**, total **+118.6 R**, holdout **1.065** (was 1.130 /
+  +138.5 / 1.133). Gate fully funded: n=158, PF 1.228.
+- Chronological 1h MFE: **371** losses genuinely reached +1R before the stop;
+  25 of the old 396 were post-stop artefacts. 405 losses never reached +0.5R.
+- H16 volatility stop: core PF 1.193, unseen 7 PF **1.026** → REJECT.
+- H17 breakout-failure exit: core 1.112, unseen **0.909** → REJECT.
+- H18 partial +1R/BE: core 1.063, unseen **0.941** → REJECT.
+- Unseen H8 base on 7 new instruments is PF **0.944**; no variant qualifies.

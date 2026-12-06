@@ -2,29 +2,29 @@
   "checks": [
     {
       "claim": "H8 combined PF",
-      "artifact": "crypto_trend_v4.json",
+      "artifact": "crypto_trend_v4_fixed.json",
       "path": [
         "combined",
         "pf"
       ],
-      "stated": 1.1297,
-      "actual": 1.1297,
+      "stated": 1.1111,
+      "actual": 1.1111,
       "ok": true
     },
     {
       "claim": "H8 combined n",
-      "artifact": "crypto_trend_v4.json",
+      "artifact": "crypto_trend_v4_fixed.json",
       "path": [
         "combined",
         "n"
       ],
-      "stated": 1390,
-      "actual": 1390,
+      "stated": 1384,
+      "actual": 1384,
       "ok": true
     },
     {
       "claim": "H8 validation PF",
-      "artifact": "crypto_trend_v4.json",
+      "artifact": "crypto_trend_v4_fixed.json",
       "path": [
         "by_window",
         "validation",
@@ -36,30 +36,30 @@
     },
     {
       "claim": "H8 holdout PF",
-      "artifact": "crypto_trend_v4.json",
+      "artifact": "crypto_trend_v4_fixed.json",
       "path": [
         "by_window",
         "holdout",
         "pf"
       ],
-      "stated": 1.1327,
-      "actual": 1.1327,
+      "stated": 1.0647,
+      "actual": 1.0647,
       "ok": true
     },
     {
       "claim": "H8 pre2022 PF",
-      "artifact": "crypto_trend_pre2022.json",
+      "artifact": "crypto_trend_pre2022_fixed.json",
       "path": [
         "combined",
         "pf"
       ],
-      "stated": 1.2079,
-      "actual": 1.2079,
+      "stated": 1.208,
+      "actual": 1.208,
       "ok": true
     },
     {
       "claim": "H8 pre2022 n",
-      "artifact": "crypto_trend_pre2022.json",
+      "artifact": "crypto_trend_pre2022_fixed.json",
       "path": [
         "combined",
         "n"
@@ -70,39 +70,39 @@
     },
     {
       "claim": "H8 Gate PF",
-      "artifact": "crypto_trend_gate_v4.json",
+      "artifact": "crypto_trend_gate_v4_fixed.json",
       "path": [
         "combined",
         "pf"
       ],
-      "stated": 1.1625,
-      "actual": 1.1625,
+      "stated": 1.2284,
+      "actual": 1.2284,
       "ok": true
     },
     {
       "claim": "H14 independent PF",
-      "artifact": "crypto_trend_h14_pre2022_v4.json",
+      "artifact": "crypto_trend_full_pre2022_fixed_v4.json",
       "path": [
         "policies",
         "base_quality",
         "metrics",
         "pf"
       ],
-      "stated": 1.1151,
-      "actual": 1.1151,
+      "stated": 1.0809,
+      "actual": 1.0809,
       "ok": true
     },
     {
       "claim": "H15 independent PF",
-      "artifact": "crypto_trend_h15_pre2022_v4.json",
+      "artifact": "crypto_trend_vol_ema_pre2022_fixed_v4.json",
       "path": [
         "policies",
         "base_quality",
         "metrics",
         "pf"
       ],
-      "stated": 1.1157,
-      "actual": 1.1157,
+      "stated": 1.0782,
+      "actual": 1.0782,
       "ok": true
     },
     {
@@ -119,7 +119,7 @@
     },
     {
       "claim": "H1 crypto DD",
-      "artifact": "h1_vol_target_crypto_v4.json",
+      "artifact": "h1_vol_target_crypto_fixed_v4.json",
       "path": [
         "vol_target",
         "vol_target_scaled_to_10dd",
@@ -227,19 +227,19 @@
     },
     {
       "claim": "H9 combined PF",
-      "artifact": "trend_book_executable_v4.json",
+      "artifact": "trend_book_fixed_v4.json",
       "path": [
         "combined",
         "no_brake",
         "pf"
       ],
-      "stated": 1.1891,
-      "actual": 1.1891,
+      "stated": 1.1804,
+      "actual": 1.1804,
       "ok": true
     },
     {
       "claim": "H9 ladder DD",
-      "artifact": "trend_book_executable_v4.json",
+      "artifact": "trend_book_fixed_v4.json",
       "path": [
         "combined",
         "risk_ladder_10dd",
@@ -247,6 +247,42 @@
       ],
       "stated": 8.871,
       "actual": 8.871,
+      "ok": true
+    },
+    {
+      "claim": "H16 unseen PF",
+      "artifact": "h8_variants_unseen_v4.json",
+      "path": [
+        "variants",
+        "vol_stop",
+        "pf"
+      ],
+      "stated": 1.0255,
+      "actual": 1.0255,
+      "ok": true
+    },
+    {
+      "claim": "H17 unseen PF",
+      "artifact": "h8_variants_unseen_v4.json",
+      "path": [
+        "variants",
+        "failure_exit",
+        "pf"
+      ],
+      "stated": 0.9091,
+      "actual": 0.9091,
+      "ok": true
+    },
+    {
+      "claim": "H18 unseen PF",
+      "artifact": "h8_variants_unseen_v4.json",
+      "path": [
+        "variants",
+        "partial",
+        "pf"
+      ],
+      "stated": 0.9414,
+      "actual": 0.9414,
       "ok": true
     },
     {
@@ -280,7 +316,7 @@
       "ok": true
     }
   ],
-  "passed": 23,
+  "passed": 26,
   "failed": [],
   "verdict": "RECONCILED"
 }
