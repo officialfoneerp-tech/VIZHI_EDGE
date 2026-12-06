@@ -20,10 +20,14 @@ Final documentation commit: see `git log -1`.
 6. **Adaptive no-trade root cause obtained from the running paper book** —
    per-profile stage counters now publish; both Adaptive books show
    `no_setup=8` per cycle: `SIGNAL_STARVATION`, not an execution gate.
-7. **Backup/restore/MariaDB** — 11 staging/restore tests pass.
-8. **Security scans** — bandit 0 HIGH; `pip check` clean; pip-audit 0 known
+7. **Exact execution evidence module** — `core/execution_settlement.py`
+   normalizes assigned fills, rejects missing identity/side/time/fee,
+   reconciles open/close quantity, applies actual fees and funding, and
+   refuses incomplete settlement. Six regression tests added.
+8. **Backup/restore/MariaDB** — 11 staging/restore tests pass.
+9. **Security scans** — bandit 0 HIGH; `pip check` clean; pip-audit 0 known
    vulnerabilities.
-9. **Full regression** — see §4.
+10. **Full regression** — see §4.
 
 ## 2. V4 integration — attempted, not accepted
 `recovery/final-acceptance-v4` was reviewed and merged in an isolated worktree,
