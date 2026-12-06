@@ -184,3 +184,6 @@ Severity: Critical · High · Medium · Low · Info
 | T175 | Final v4 integration attempt and adversarial review | Critical | REJECTED_INTEGRATION | isolated merge produced 67 failures in frozen contracts; reverted, documented |
 | T176 | Adaptive no-trade observable root cause | Critical | DONE | paper publishes per-profile stage counts; `no_setup=8` → SIGNAL_STARVATION, not a gate |
 | T177 | Final production closure report and owner actions | Critical | DONE | `FINAL_PRODUCTION_READINESS.md`, `FUTURE_ROADMAP.md` |
+| T178 | Exact execution evidence module | Critical | DONE | assigned fills, actual fees, funding reconciliation, incomplete-settlement rejection; 6 tests |
+| T179 | H8 final qualification | High | REJECTED | 4h Donchian DEV PF 1.111 / VALIDATION PF 1.170, below pre-registered 1.5 |
+| T180 | Full regression after execution module | Critical | DONE | 1395 passed / 3 skipped (audit URL absent), 0 failed; 1398 with audit schema |

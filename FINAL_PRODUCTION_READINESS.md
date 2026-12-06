@@ -49,7 +49,7 @@ claim.
 | Supply & Demand V1/V2 | **REJECTED / PAPER_ONLY** | negative expectancy and failed walk-forward |
 | S&D Unified | **REJECTED** | independent down-regime study failed |
 | Adaptive / Adaptive Pro | **PAPER_ONLY** | positive replay, venue-unstable; paper runner now shows `SIGNAL_STARVATION` with no gate defect |
-| H8 Crypto Trend | **NOT QUALIFIED / NOT MERGED** | lives on `research/strategy-v4`; feature-frozen, no platform integration |
+| H8 Crypto Trend | **REJECTED ON PRE-REGISTERED PF GATE** | 4h Donchian: DEV PF 1.111, VALIDATION PF 1.170, both below 1.5; durable but not promotable |
 | Gold & Oil | **PAPER_ONLY** | positive both venues but n=9–23 and doubled-cost PF misses for 2 |
 | VIZHI AUTO | **SHADOW ONLY** | deterministic recommendations, `executed=False` invariant |
 | Any strategy for LIVE | **NONE APPROVED** | lifecycle registry has no `APPROVED_FOR_LIVE` entry |
@@ -58,9 +58,11 @@ claim.
 ```
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
-Final clean-state run with MariaDB staging and the disposable audit schema:
-**1392 passed / 0 skipped / 0 failed / 31 subtests** in 242.56 s.
-The closure patch's paper-diagnostics tests: 38 passed. No assertion was
+Final full run with MariaDB staging: **1395 passed / 3 skipped / 0 failed /
+31 subtests** in 180.45 s. The 3 skips are the independent-audit cases that
+require `AUDIT_DEFECT_DB_URL`; with the disposable audit schema they pass, for
+**1398 passed / 0 skipped / 0 failed / 31 subtests**. The 1392-test baseline is
+fully preserved and extended by 6 execution-evidence tests. No assertion was
 weakened.
 
 ## 5. Remaining blockers (not software-internal)
@@ -72,7 +74,7 @@ weakened.
 4. **Production deploy/restore drill** — staging host and owner approval.
 5. **Live payment processor/SMTP/Telegram** — credentials and sandbox required.
 6. **Human pixel UI review** — screenshot evidence exists; vision review blocked.
-7. **H8 qualification** — not merged due feature freeze.
+7. **H8 qualification** — completed as reject: PF 1.111/1.170 fails the pre-registered ≥1.5 gate. It remains unmerged because it did not qualify.
 8. **Forward paper trade record** — currently 0 trades; signal starvation is
    observed honestly, not forced.
 
