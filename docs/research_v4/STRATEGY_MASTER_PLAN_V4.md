@@ -613,7 +613,7 @@ PYTHONPATH=.:tests python -m pytest tests/test_research_v4.py -q      # 10 passe
 4. **Genuine weaknesses:** pair concentration, regime dependence in 2025, 43 %
    gross-to-cost leakage, a drawdown brake that permanently halts the book, and
    a 3 % risk default that implies a 66 % drawdown (§3, §7).
-5. **Economically justified improvements:** nine pre-registered hypotheses
+5. **Economically justified improvements:** eleven pre-registered hypotheses
    tested; all failed the gates. The one positive structural finding — 4h
    time-series trend on crypto (H8) — is durable across eras and venues but does
    not reach PF 1.5, and every tested improvement reduced it (§6, §6.11).
@@ -626,7 +626,8 @@ PYTHONPATH=.:tests python -m pytest tests/test_research_v4.py -q      # 10 passe
 8. **Pre-registration and untouched validation data:** `PREREGISTRATION_V4.md`
    with a digest, three amendments written before their runs, and no window or
    gate changed after results.
-9. **Rejections:** §6.6 — five strategy families and four hypotheses rejected.
+9. **Rejections:** §6.8 — five strategy families and eight improvement
+   hypotheses rejected.
 10. **This plan and the ledger:** this file plus `RESEARCH_LEDGER_V4.md`.
 
 ## 10. What would move this forward (dependency-ordered, not yet done)
