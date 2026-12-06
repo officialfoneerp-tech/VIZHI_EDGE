@@ -86,6 +86,11 @@ class ExchangeHandler:
 
         if config.get('use_testnet', False):
             self.exchange.set_sandbox_mode(True)
+            demo_url = config.get('demo_api_url')
+            if self.exchange_id == 'binance' and demo_url:
+                from core.binance_demo import apply_demo_urls
+                apply_demo_urls(self.exchange, demo_url)
+                logger.info('Binance Futures Demo endpoint selected.')
             logger.info(f"Enabled {self.exchange_id} Sandbox / Testnet mode.")
 
         # One-way position mode is no longer forced here: constructing a

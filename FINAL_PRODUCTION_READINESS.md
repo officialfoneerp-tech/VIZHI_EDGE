@@ -79,14 +79,25 @@ changed and no trade was forced.
 
 Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 
+## 3a. Confirmed launch scope
+- Binance Futures **Demo** qualification only; Gate.io authenticated work and
+  live activation deferred.
+- Existing payment system preserved.
+- Admin receives Telegram + admin-only email for payment requests, payment
+  decisions and LIVE access requests. Customer email verification is optional.
+- Secure account recovery retained.
+- Demo credentials live only in `~/.config/vizhi-edge/binance-demo.env`
+  (mode 600) and use `https://demo-fapi.binance.com`; production credentials
+  are never read by the demo tools.
+
 ## 4. Final verification
 ```
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
 Final full run with MariaDB staging, the disposable audit schema and the
-disposable native-account schema: **1410 passed / 0 skipped / 0 failed /
-31 subtests** in 237.40 s. The 1392-test baseline is fully preserved and
-extended by 18 tests. No assertion was weakened or removed.
+disposable native-account schema: **1414 passed / 0 skipped / 0 failed /
+31 subtests** in 219.03 s. The 1392-test baseline is fully preserved and
+extended by 22 tests. No assertion was weakened or removed.
 
 ## 5. Remaining blockers (not software-internal)
 1. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/

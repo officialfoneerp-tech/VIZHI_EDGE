@@ -615,6 +615,11 @@ def submit_payment(db, uid, method, network, reference, payment_cfg, ip=None):
         db.Session.remove()
     db.log_action(uid, 'payment_submitted',
                   f'user={uid} payment={pid} method={method} network={network or "-"}', ip)
+    from dashboard import admin_notify
+    who = (db.get_user(uid) or {}).get('email') or '-'
+    body = (f'Payment #{pid} from user {uid} ({who})\n'
+            f'Method: {method}\nNetwork: {network or "-"}\nReference: {reference}')
+    admin_notify.notify_admin(db, 'New payment request', body)
     return {'ok': True, 'error': None, 'payment_id': pid}
 
 
@@ -667,6 +672,8 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
               f"network={info['network'] or '-'}")
     if action == 'reject':
         db.log_action(actor_id, 'payment_rejected', detail, ip)
+        from dashboard import admin_notify
+        admin_notify.notify_admin(db, f'Payment #{payment_id} rejected', detail)
         return {'ok': True, 'error': None, 'user_id': uid}
     if not grant_paid(db, uid, f'Payment #{payment_id} confirmed', payment_id=payment_id):
         # Provisioning failed AFTER the confirmation committed. Leave the row
@@ -689,6 +696,10 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
                                       'The payment is pending again and the confirmation '
                                       'can be retried.', 'user_id': uid}
     db.log_action(actor_id, 'payment_confirmed', detail, ip)
+    from dashboard import admin_notify
+    admin_notify.notify_admin(
+        db, f'Payment #{payment_id} confirmed',
+        f'{detail}\nPaid access granted to user {uid}.')
     return {'ok': True, 'error': None, 'user_id': uid}
 
 
@@ -778,6 +789,12 @@ def request_live(db, user, ip=None):
     if not _set_live(db, uid, LIVE_REQUESTED, None, requested=True, exchange=exchange):
         return {'ok': False, 'status': state['status'], 'error': 'Could not save the request.'}
     db.log_action(uid, 'live_requested', f'user={uid} exchange={exchange}', ip)
+    from dashboard import admin_notify
+    admin_notify.notify_admin(
+        db, 'Live access request',
+        f"User {uid} ({user.get('email') or '-'}) requested LIVE on {exchange}.",
+        telegram_body=f"LIVE request\nUser: {uid}\nEmail: {user.get('email') or '-'}\nExchange: {exchange}",
+    )
     return {'ok': True, 'status': LIVE_REQUESTED, 'error': None}
 
 

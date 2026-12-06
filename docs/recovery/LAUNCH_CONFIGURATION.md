@@ -1,0 +1,80 @@
+# Launch configuration — owner-managed secrets
+
+No credential in this document is real. Put values only in the files named
+below; never commit them and never paste them into chat.
+
+## Binance Futures Demo (virtual money only)
+
+1. Create/obtain a **Binance Futures Demo** key at the Demo API page.
+2. Run in your own terminal:
+
+```bash
+cd ~/edge
+.venv/bin/python tools/binance_demo_setup.py
+```
+
+The script prompts with hidden input:
+
+```
+1. Enter Binance API Key:
+2. Enter Binance Secret Key:
+```
+
+It writes only to `~/.config/vizhi-edge/binance-demo.env` with `chmod 600`
+and directory `700`. It prints no key material.
+
+3. Verify authentication and virtual balance:
+
+```bash
+.venv/bin/python tools/binance_demo_validate.py
+```
+
+4. Optional authenticated execution exercise (places and cancels one
+   far-from-market limit order on the Demo account; no position, no real
+   money):
+
+```bash
+.venv/bin/python tools/binance_demo_validate.py --exercise
+```
+
+The validator refuses any endpoint other than `https://demo-fapi.binance.com`.
+Production `.env` keys are never read by these tools.
+
+## SMTP (admin-only notifications; customer email verification is deferred)
+
+Set these in the production environment only:
+
+```
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=notifications@example.com
+SMTP_PASSWORD=<secret>
+SMTP_FROM=notifications@example.com
+SMTP_SECURITY=starttls
+ADMIN_EMAIL=owner@example.com
+```
+
+`SMTP_HOST` empty means no mail is sent. This does not block registration,
+trial or payment; customer verification remains optional.
+
+## Telegram admin notifications
+
+```
+TELEGRAM_BOT_TOKEN=<bot token>
+TELEGRAM_CHAT_ID=<owner chat id>
+```
+
+Admin notifications for **new payment request**, **payment confirmed/rejected**
+and **LIVE access request** use this owner chat. Customer messages are not
+sent to this chat.
+
+## Separation rules
+
+| Purpose | File / environment | Endpoint |
+|---|---|---|
+| Demo execution tests | `~/.config/vizhi-edge/binance-demo.env` | `https://demo-fapi.binance.com` |
+| Production trading | production `.env` only | live Binance |
+| Platform market data | `BINANCE_API_KEY` in production | public read |
+
+Never copy demo keys into production `.env`; never copy production keys into
+the demo env file.

@@ -193,3 +193,6 @@ Severity: Critical · High · Medium · Low · Info
 | T184 | CSP nonce and inline-script removal | High | DONE | per-response nonce, no script-src unsafe-inline; attribute handlers confined |
 | T185 | Staging backup/restore drill | Critical | DONE | 18-table manifest-verified restore, 838 users / 824 trades |
 | T186 | Final qualification and regression | Critical | DONE | 1410 passed / 0 skipped / 0 failed / 31 subtests |
+| T187 | Admin payment/request notifications | High | DONE | admin-only Telegram + SMTP hooks for payment submit/decision and LIVE request |
+| T188 | Binance Demo credential setup | Critical | DONE | hidden-input setup, chmod 600, demo-only validator, virtual balance/exercise path |
+| T189 | Launch-scope regression | Critical | DONE | 1414 passed / 0 failed / 31 subtests |
