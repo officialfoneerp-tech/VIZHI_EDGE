@@ -1,0 +1,63 @@
+{
+  "source": "existing strategies re-labelled by regime",
+  "books": {
+    "adaptive": {
+      "breakout": {
+        "n": 50,
+        "total_r": 45.27,
+        "expectancy_r": 0.9055,
+        "win_pct": 54.0
+      },
+      "pullback": {
+        "n": 14,
+        "total_r": -10.99,
+        "expectancy_r": -0.7853,
+        "win_pct": 7.1
+      },
+      "range": {
+        "n": 12,
+        "total_r": -9.06,
+        "expectancy_r": -0.7553,
+        "win_pct": 8.3
+      },
+      "trend": {
+        "n": 184,
+        "total_r": 10.05,
+        "expectancy_r": 0.0546,
+        "win_pct": 30.4
+      },
+      "uncertain": {
+        "n": 58,
+        "total_r": -17.35,
+        "expectancy_r": -0.2991,
+        "win_pct": 20.7
+      }
+    },
+    "h8": {
+      "breakout": {
+        "n": 1255,
+        "total_r": 140.54,
+        "expectancy_r": 0.112,
+        "win_pct": 26.6
+      },
+      "range": {
+        "n": 39,
+        "total_r": 2.78,
+        "expectancy_r": 0.0712,
+        "win_pct": 25.6
+      },
+      "trend": {
+        "n": 84,
+        "total_r": -27.15,
+        "expectancy_r": -0.3232,
+        "win_pct": 16.7
+      },
+      "uncertain": {
+        "n": 6,
+        "total_r": 2.45,
+        "expectancy_r": 0.408,
+        "win_pct": 33.3
+      }
+    }
+  }
+}

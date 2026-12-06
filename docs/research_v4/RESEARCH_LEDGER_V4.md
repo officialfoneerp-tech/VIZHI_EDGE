@@ -360,3 +360,22 @@ Adaptive signal stream for H5.
   `h8_variants_unseen_v4.json`, `crypto_trend_v4_fixed.json`,
   `crypto_trend_gate_v4_fixed.json`, `ENGINE_CORRECTION_V4.md`.
 
+## L21 — Regime framework C1/C2/C3 (2026-12-05T11:10Z)
+
+- Causal regimes: breakout, pullback, trend, range, uncertain (closed 4h only).
+- Existing books' edge is breakout-only: Adaptive +45.3 R/50; H8 +140.5 R/1255.
+  Both lose in range/pullback/uncertain, which justified the two candidate
+  directions.
+- **C1 range mean reversion: REJECT.** Unseen n=71, PF 0.653, −15.9 R.
+- **C2 trend pullback: NOT QUALIFIED.** Unseen n=908, PF 1.245, +132.2 R,
+  monthly win 71.9 % (9 losing months), DD 13.0 % > 10 %.
+- **C3 router: NOT QUALIFIED.** PF 1.199, monthly 65.6 %, DD 15.4 %; worse than
+  standalone C2.
+- Confidence model: Brier 0.238; predicted bands 32.7/35.7/41.4 % vs actual
+  33.8/42.5/40.8 %; top-half win 42.5 % vs 38.7 % base. Directional but weak;
+  not used as a filter.
+- No candidate meets PF ≥ 1.5 + DD ≤ 10 % + positive expectancy. C2 is the only
+  paper candidate; prospective paper has not started and is not claimed.
+- Evidence: `regime_dev_v4.json`, `regime_unseen_v4.json`,
+  `existing_regime_v4.json`, `REGIME_FRAMEWORK_V4.md`.
+

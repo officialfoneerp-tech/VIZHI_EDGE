@@ -461,6 +461,23 @@ strongest evidence yet that H8's edge is regime- and universe-dependent.
 genuine, but neither volatility stops, failure exits nor partial protection
 turns it into a 1.5 PF edge. No variant is promoted.
 
+### 6.13 Regime-aware candidates (C1/C2/C3, AMENDMENT 9)
+
+Three candidates were declared before the unseen read: range mean reversion
+(C1), trend-pullback continuation (C2) and a regime router (C3). The unseen
+book is nine instruments never used before (ETC, XLM, FIL, UNI, THETA, VET,
+SAND, MANA, RUNE) over 2020-01→2022-09.
+
+| Candidate | n | PF | Exp R | Monthly win | Max DD | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| C2 trend_pullback | 908 | **1.245** | +0.146 | **71.9 %** | **13.0 %** | **NOT QUALIFIED** |
+| C3 regime_router | 979 | 1.199 | +0.119 | 65.6 % | 15.4 % | NOT QUALIFIED |
+| C1 range_meanrev | 71 | 0.653 | −0.224 | 34.5 % | 8.4 % | REJECT |
+
+C2 has positive expectancy and a high monthly hit rate, but PF is below 1.5 and
+drawdown above 10 %. The router is worse than standalone C2. Full report:
+`REGIME_FRAMEWORK_V4.md`.
+
 ---
 
 ## 7. Task 7 — Portfolio, correlation, entry/exit quality, small accounts

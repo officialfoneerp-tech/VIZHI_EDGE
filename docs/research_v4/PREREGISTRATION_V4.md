@@ -292,3 +292,29 @@ era (`pre2022` cache, newly fetched). The 2022–2026 core book is diagnosis
 only. A variant passes only with PF ≥ 1.5, positive net expectancy, n ≥ 30
 and the same sign as development. Prospective paper testing is still required
 before any promotion.
+
+## AMENDMENT 9 — 2026-12-05T10:15Z (before the unseen regime read)
+
+Three candidates only, all on the corrected engine (funding coverage, signal-bar
+impact volume, causal ATR, complete 4h buckets):
+
+**C1 `range_meanrev`.** Only when the closed bar is classified `range`
+(ADX14 < 20 and 20-bar width ≤ 6 ATR). Long if RSI14 ≤ 32 and close is below
+the lower 1.5σ band of SMA20; short if RSI14 ≥ 68 and close is above the upper
+band. Entry next 4h open; stop 1.5 ATR14; target SMA20; maximum 18 bars.
+
+**C2 `trend_pullback`.** Only when `trend` or `pullback` (ADX ≥ 20, EMA50/200
+separated, price near EMA20). Long if trend is up, close is within +0.25 ATR of
+EMA20 and above EMA50 − 0.75 ATR, RSI ≥ 38; short symmetrical. Entry next open;
+stop 1.5 ATR14; target 3R; maximum 30 bars.
+
+**C3 `regime_router`.** C1 in `range`, C2 in `trend`/`pullback`, no trade in
+`breakout` or `uncertain`. This is the dynamic-selection arm.
+
+**Unseen validation.** Nine instruments never used in this research — ETC, XLM,
+FIL, UNI, THETA, VET, SAND, MANA, RUNE — on the disjoint 2020-01→2022-09 era
+(`regime_pre2022` cache). Development is the eight core pairs 2022-09→2024-12.
+Gates unchanged: PF ≥ 1.5, positive net expectancy, portfolio DD ≤ 10 %, n ≥ 30.
+Monthly win rate is reported but is an aspiration, not a gate. Signals are
+calibrated on development and tested on unseen; confidence never filters trades
+unless a later, separate pre-registration says so.
