@@ -22,7 +22,7 @@ affected evidence files were regenerated and the report numbers updated.
 
 ```bash
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_v4_research_tools.py -q
-# 18 passed
+# 19 passed
 ```
 
 Numeric cross-checks used during the audit (all passing):

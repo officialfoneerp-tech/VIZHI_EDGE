@@ -128,7 +128,7 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 
 | # | Work | Evidence | State |
 |---|---|---|---|
-| 40 | Deep audit of all research engines; 8 confirmed defects fixed (D1–D9 in `RESEARCH_DEFECT_LEDGER.md`) | defect ledger + 18 tests | done |
+| 40 | Deep audit of all research engines; 8 confirmed defects fixed (D1–D9 in `RESEARCH_DEFECT_LEDGER.md`) | defect ledger + 19 tests | done |
 | 41 | New mark-to-market portfolio engine: lifecycles, concurrency, margin, fees, funding grid, gaps, liquidation | `tools/portfolio_mtm.py`, `evidence/mtm_*.json` | **ADOPTED** |
 | 42 | Gold/Oil validity correction: 21 non-executable spot shorts + 26 incomplete-funding trades removed (114→67) | `test_gold_oil_drops_spot_shorts...` | previous numbers **withdrawn** |
 | 43 | Regime-aware Monte Carlo (2-state HMM, validated to 0.943 state accuracy) — in-sample calibration gain fails out of sample on H8 | `tools/regime_mc.py`, `evidence/regime_*.json` | **NOT ADOPTED (diagnostic only)** |

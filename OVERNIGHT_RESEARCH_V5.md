@@ -276,7 +276,7 @@ peak against 12 GB, and staging stayed at 14.5 % CPU / 347 MB.
 | MTM peak RSS | 96 MB | 96 MB | — |
 | Regime MC (1 500 days, 3 000 paths, 2 risks) | — | 5.3 s | 120 MB |
 | Portfolio bootstrap (5 000 paths, 4 h, 5 risks) | 27–30 s | 27–30 s | unchanged; index generation dominates |
-| Full V5 test file | 11 tests | 18 tests, 6.5 s | +7 tests |
+| Full V5 test file | 11 tests | 19 tests, 9 s | +8 tests |
 
 The MTM speed-up comes from precomputing per-pair price vectors and event
 indices once per run instead of 36 k pandas scalar lookups. Correctness gate:
