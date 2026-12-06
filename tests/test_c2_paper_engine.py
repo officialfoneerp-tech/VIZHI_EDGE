@@ -93,7 +93,98 @@ def test_full_entry_stop_target_lifecycle(tmp_path, monkeypatch):
     pos = eng._enter('BTC/USDT:USDT', d, 0, ('LONG', 3.0, None, 'TREND_PULLBACK'), s)
     assert pos is not None
     assert len(s['positions']) == 1
-    eng._process_position(pos, d, 2, s)
+    eng._process_position(pos, d, s)
     assert s['positions'] == []
     assert s['closed'][0]['reason'] == 'Take Profit'
     assert s['closed'][0]['net_pnl'] > 0
+
+
+
+def _bars(n, start=100.0):
+    return pd.DataFrame({
+        'ts': [i * eng.TF_MS for i in range(n)],
+        'dt': [pd.Timestamp('2026-01-01', tz='UTC') + pd.Timedelta(hours=4 * i)
+               for i in range(n)],
+        'o': [start] * n, 'h': [start + 1] * n, 'l': [start - 1] * n,
+        'c': [start] * n, 'v': [1000.0] * n,
+        'adx': [25.0] * n, 'rsi': [50.0] * n, 'atr': [2.0] * n,
+        'vol_ratio': [1.0] * n, '_regime_conf': [0.5] * n,
+    })
+
+
+def test_funding_sign_long_pays_short_receives(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, 'fetch_funding', lambda *a, **k: ([(eng.TF_MS, 0.001)], None))
+    bars = _bars(2)
+    for side, sign in (('LONG', -1), ('SHORT', 1)):
+        s = eng._load_state()
+        p = {'pair': 'BTC/USDT:USDT', 'entry': 100.0, 'entry_ms': 0,
+             'funding_ms': 0, 'qty': 1.0, 'side': side, 'funding': 0.0,
+             'funding_missing': False}
+        ok, err = eng._apply_funding(p, bars.iloc[1:], s)
+        assert ok and err is None
+        assert sign * p['funding'] > 0
+        assert abs(s['cash'] - (1000.0 + p['funding'])) < 1e-9
+
+
+def test_missing_funding_is_flagged_not_zero(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, 'fetch_funding', lambda *a, **k: ([], 'network down'))
+    s = eng._load_state()
+    p = {'pair': 'BTC/USDT:USDT', 'entry': 100.0, 'entry_ms': 0,
+         'funding_ms': 0, 'qty': 1.0, 'side': 'LONG', 'funding': 0.0,
+         'funding_missing': False}
+    ok, err = eng._apply_funding(p, _bars(2).iloc[1:], s)
+    assert ok is False and 'network down' in err
+    assert p['funding_missing'] is True
+
+
+def test_time_exit_is_on_the_thirtieth_holding_bar(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: (True, None))
+    d = _bars(35)
+    s = eng._load_state(); s['equity'] = 1000.0
+    pos = eng._enter('BTC/USDT:USDT', d, 0,
+                     ('LONG', 50.0, None, 'TREND_PULLBACK'), s)
+    eng._process_position(pos, d, s)
+    assert s['closed'][0]['reason'] == 'Time'
+    assert s['closed'][0]['bars'] == eng.MAX_BARS
+
+
+def test_restart_replay_uses_timestamps_not_array_indexes(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: (True, None))
+    d = _bars(8)
+    s = eng._load_state(); s['equity'] = 1000.0
+    pos = eng._enter('BTC/USDT:USDT', d, 0,
+                     ('LONG', 50.0, None, 'TREND_PULLBACK'), s)
+    # first pass through five closed bars, no exit
+    eng._process_position(pos, d.iloc[:5], s)
+    assert pos['last_bar_ms'] == int(d.ts.iloc[4])
+    # restart sees a shifted array; only bars after the persisted timestamp count
+    shifted = d.iloc[2:].copy()
+    eng._process_position(pos, shifted, s)
+    assert pos['last_bar_ms'] == int(d.ts.iloc[7])
+    # a second call with the same data processes nothing twice
+    eng._process_position(pos, shifted, s)
+    assert pos['last_bar_ms'] == int(d.ts.iloc[7])
+
+
+def test_restart_recovers_open_position_and_advances(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: (True, None))
+    d = _bars(10)
+    s = eng._load_state(); s['equity'] = 1000.0
+    pos = eng._enter('BTC/USDT:USDT', d, 0,
+                     ('LONG', 50.0, None, 'TREND_PULLBACK'), s)
+    eng._process_position(pos, d.iloc[:5], s)
+    eng._save_state(s)
+    # process restart
+    s2 = eng._load_state()
+    assert len(s2['positions']) == 1
+    assert s2['positions'][0]['last_bar_ms'] == int(d.ts.iloc[4])
+    d2 = d.copy()
+    d2.loc[5:, 'h'] = 300.0          # target hit on the next closed bar
+    eng._process_position(s2['positions'][0], d2, s2)
+    assert s2['positions'] == []
+    assert s2['closed'][0]['reason'] == 'Take Profit'

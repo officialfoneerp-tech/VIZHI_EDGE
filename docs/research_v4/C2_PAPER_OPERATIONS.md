@@ -22,15 +22,18 @@ No parameter is set from the live paper result.
 
 ## Execution model
 
-- Entry: next 4h open after the closed signal bar; a signal older than
-  15 minutes is marked missed, never filled retrospectively.
+- Entry: after the closed signal bar, the engine uses the **current public
+  ticker mark** (not a retrospective opening price) while the next bar is fresh;
+  a signal older than 15 minutes is marked missed.
 - Exit: gap/intrabar stop or target; stop wins an ambiguous bar; time exit at
   30 bars.
 - Size: `risk$ = equity × 0.5 %`; `qty = risk$ / |entry−stop|`; margin cap
   30 % of 10× equity; $5 minimum notional.
 - Costs: research `execution_costs` (fees, half-spread, square-root impact).
-- Funding: actual public settled rates charged/credited on the open notional at
-  each settlement while the position is open.
+- Funding: actual public settled rates charged/credited on the **entry
+  notional** at each settlement. Positive rate: long pays, short receives.
+  Missing funding never defaults to zero: it sets `funding_missing`, marks the
+  trade `funding_complete=false`, and degrades health.
 - Mark-to-market equity includes open P&L; drawdown is peak-to-trough on that
   equity.
 
@@ -40,8 +43,9 @@ No parameter is set from the live paper result.
   600.
 - `engine.lock` uses `flock`; a second cycle exits instead of double-executing.
 - `processed` signal keys prevent duplicate signals; one position per pair.
-- Open positions carry `bar_index`; on restart the engine replays every closed
-  bar since that index, including exits and funding.
+- Open positions carry the exchange timestamp `last_bar_ms`; on restart the
+  engine replays every candle with a newer timestamp, including exits and
+  funding. Rolling array indexes are never used.
 - `health.json` is rewritten every cycle; `Restart=always` with 15 s delay.
 
 ## Systemd
@@ -62,10 +66,12 @@ ReadWritePaths=/home/ubuntu/c2-paper
 
 ## Verification
 
-- Historical decision/exit equivalence: **1,583 / 1,583** trades matched the
-  research simulator (`c2_equivalence_v4.json`).
+- Complete historical execution equivalence: **1,583 / 1,583** trades matched
+  entry, exit, reason, fees, spread/impact, funding, sizing and net R (max net-R
+  error 0.00223R, tolerance 0.005R). `c2_equivalence_v4.json`.
 - Lifecycle unit test: entry → target → costs → closed trade.
-- State round-trip/restart test; metrics/PF/monthly test.
+- State round-trip/restart test; open-position restart with advancing candles;
+  funding sign/missing-data test; time-exit test; metrics/PF/monthly test.
 - Service restart test: process restarted, state remained, cycle counter
   continued, no duplicate position.
 - Health after restart: `status=ok`, equity 1000, 0 open, 0 closed.

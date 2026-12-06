@@ -1,5 +1,8 @@
 {
   "checked": 1583,
   "matched": 1583,
+  "net_r_max_abs_error": 0.00223381,
+  "net_r_tolerance": 0.005,
+  "components": "entry, exit, reason, fees, spread/impact, funding, sizing, net R",
   "mismatches": []
 }

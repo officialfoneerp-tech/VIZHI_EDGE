@@ -139,14 +139,26 @@ def fetch_bars(pair, limit=320):
 
 
 def fetch_funding(pair, since_ms):
+    """(events, error). `error` is not None when the read failed."""
     try:
         ex = ccxt.binanceusdm({'enableRateLimit': True, 'timeout': 30000})
         ex.load_markets()
         rows = ex.fetch_funding_rate_history(pair, since=int(since_ms), limit=100)
         return sorted((int(r['timestamp']), float(r['fundingRate']))
-                      for r in rows if r.get('fundingRate') is not None)
-    except Exception:
-        return []
+                      for r in rows if r.get('fundingRate') is not None), None
+    except Exception as e:
+        return [], f'{pair}: funding {type(e).__name__}'
+
+
+def fetch_last_price(pair):
+    """Current executable mark, used for a NEW paper entry."""
+    ex = ccxt.binanceusdm({'enableRateLimit': True, 'timeout': 30000})
+    ex.load_markets()
+    t = ex.fetch_ticker(pair)
+    px = float(t.get('last') or 0)
+    if not math.isfinite(px) or px <= 0:
+        raise RuntimeError(f'{pair}: no executable price')
+    return px
 
 
 def _mark(state, prices):
@@ -167,25 +179,41 @@ def _observe_equity(state, eq):
 
 
 def _apply_funding(pos, bars, state):
-    """Charge/credit settled funding while the position is open."""
+    """Apply settled funding once per event; never silently assume zero.
+
+    Positive rate: a long PAYS, a short RECEIVES. `funding` stores the signed
+    P&L (positive = credit), and cash is changed by the same amount.
+    """
     first = max(int(pos['entry_ms']), int(pos.get('funding_ms', 0)))
-    last = int(pd.Timestamp(bars['dt'].iloc[-1]).timestamp() * 1000)
-    events = fetch_funding(pos['pair'], first)
+    last = int(pd.Timestamp(bars['dt'].iloc[-1]).timestamp() * 1000) + TF_MS
+    events, error = fetch_funding(pos['pair'], first)
+    if error:
+        pos['funding_missing'] = True
+        pos['funding_error'] = error
+        return False, error
     for ts, rate in events:
         if ts <= int(pos.get('funding_ms', 0)) or ts > last:
             continue
-        px = float(bars['o'].iloc[-1])
-        amount = rate * pos['qty'] * px * (1 if pos['side'] == 'LONG' else -1)
-        state['cash'] -= amount
-        pos['funding'] = float(pos.get('funding', 0.0)) + amount
+        # Match the research funding convention: the rate applies to the
+        # entry notional, not to a later mark. Positive rate: long pays.
+        px = float(pos['entry'])
+        side = 1 if pos['side'] == 'LONG' else -1
+        paid = rate * pos['qty'] * px * side
+        pnl = -paid                               # signed cash effect
+        state['cash'] += pnl
+        pos['funding'] = float(pos.get('funding', 0.0)) + pnl
         pos['funding_ms'] = ts
     pos['funding_ms'] = max(int(pos.get('funding_ms', 0)), int(pos['entry_ms']))
+    pos['funding_missing'] = bool(pos.get('funding_missing', False))
+    return True, None
 
 
 def _close(pos, exit_px, why, bars, state):
     side = 1 if pos['side'] == 'LONG' else -1
     gross = (exit_px - pos['entry']) * side * pos['qty']
-    qv = float(bars['v'].iloc[-1]) * float(bars['c'].iloc[-1])
+    # Impact is sized from the SIGNAL bar's quote volume, known at entry; the
+    # exit bar's volume is future information.
+    qv = float(pos.get('quote_vol') or (float(bars['v'].iloc[-1]) * float(bars['c'].iloc[-1])))
     costs = execution_costs(pos['pair'], pos['entry'], exit_px,
                             pos['risk0'] / pos['entry'], qv,
                             float(state['equity']), RISK_PCT,
@@ -194,17 +222,19 @@ def _close(pos, exit_px, why, bars, state):
     nominal = float(costs.get('notional_usd') or pos['notional'])
     scale = pos['notional'] / nominal if nominal > 0 else 1.0
     cost = float(costs['cost_r']) * pos['risk0'] * pos['qty'] * scale
-    net = gross - cost
-    state['cash'] += net
+    funding = float(pos.get('funding', 0.0))
+    net = gross - cost + funding        # funding already moved cash at settlement
+    state['cash'] += gross - cost       # add trade P&L, not funding twice
     trade = {
         'id': pos['id'], 'pair': pos['pair'], 'side': pos['side'],
         'entry': pos['entry'], 'exit': round(exit_px, 8),
         'entry_time': pos['entry_time'], 'exit_time': _iso(),
         'qty': round(pos['qty'], 8), 'reason': why,
         'gross_pnl': round(gross, 4), 'cost': round(cost, 4),
-        'funding': round(float(pos.get('funding', 0.0)), 4),
-        'net_pnl': round(net + float(pos.get('funding', 0.0)), 4),
-        'r': round((net + float(pos.get('funding', 0.0))) / max(1e-9, pos['risk_dollars']), 4),
+        'funding': round(funding, 4),
+        'funding_complete': not bool(pos.get('funding_missing', False)),
+        'net_pnl': round(net, 4),
+        'r': round(net / max(1e-9, pos['risk_dollars']), 4),
         'bars': int(pos.get('bars_held', 0)),
         'regime_conf': pos.get('regime_conf'), 'adx': pos.get('adx'),
         'rsi': pos.get('rsi'), 'atr_pct': pos.get('atr_pct'),
@@ -216,15 +246,22 @@ def _close(pos, exit_px, why, bars, state):
     return trade
 
 
-def _process_position(pos, d, final_i, state):
-    start = int(pos.get('bar_index', -1))
-    entry_bar = pd.Timestamp(pos['entry_bar'])
-    for j in range(max(start, 0), final_i + 1):
-        bar = d.iloc[j]
-        if pd.Timestamp(bar['dt']) < entry_bar:
+def _process_position(pos, d, state):
+    """Process every closed bar newer than the persisted last_bar_ms.
+
+    Candles are keyed by their exchange timestamp, never by an index into a
+    rolling array. The entry bar itself is included; a restart resumes exactly
+    after the last timestamp already applied.
+    """
+    entry_ms = int(pos['entry_bar_ms'])
+    last_ms = int(pos.get('last_bar_ms', entry_ms - TF_MS))
+    side = 1 if pos['side'] == 'LONG' else -1
+    funding_error = None
+    for _, bar in d.iterrows():
+        bar_ms = int(bar['ts'])
+        if bar_ms <= last_ms or bar_ms < entry_ms:
             continue
         o, h, l, c = float(bar['o']), float(bar['h']), float(bar['l']), float(bar['c'])
-        side = 1 if pos['side'] == 'LONG' else -1
         exit_px = why = None
         if (o <= pos['stop']) if side == 1 else (o >= pos['stop']):
             exit_px, why = o, 'Stop Loss'
@@ -234,29 +271,27 @@ def _process_position(pos, d, final_i, state):
             exit_px, why = pos['stop'], 'Stop Loss'
         elif (h >= pos['target']) if side == 1 else (l <= pos['target']):
             exit_px, why = pos['target'], 'Take Profit'
-        if pd.Timestamp(bar['dt']) == entry_bar:
-            pos['bars_held'] = max(1, int(pos.get('bars_held', 0)))
-        else:
-            pos['bars_held'] = int(pos.get('bars_held', 0)) + 1
-        if exit_px is None and pos['bars_held'] >= MAX_BARS:
+        bars_held = int((bar_ms - entry_ms) // TF_MS) + 1
+        pos['bars_held'] = bars_held
+        if exit_px is None and bars_held >= MAX_BARS:
             exit_px, why = c, 'Time'
+        pos['last_bar_ms'] = bar_ms
         if exit_px is not None:
-            pos['bar_index'] = j
-            _apply_funding(pos, d.iloc[max(0, j - 1):j + 1], state)
-            return _close(pos, exit_px, why, d.iloc[max(0, j - 1):j + 1], state)
-        # favourable/adverse excursion for reporting
+            _apply_funding(pos, d.iloc[[_]], state)
+            _close(pos, exit_px, why, d.iloc[[_]], state)
+            return funding_error
         pos['mfe'] = max(float(pos.get('mfe', 0)), (h - pos['entry']) * side / pos['risk0'])
-        pos['mae'] = max(float(pos.get('mae', 0)), (pos['entry'] - l) * side / pos['risk0'] * -1)
-        pos['bar_index'] = j
-        pos['last_bar'] = str(bar['dt'])
-    _apply_funding(pos, d.iloc[final_i:final_i + 1], state)
-    return None
+        pos['mae'] = min(float(pos.get('mae', 0)), (l - pos['entry']) * side / pos['risk0'])
+    if len(d):
+        ok, err = _apply_funding(pos, d.iloc[-1:], state)
+        funding_error = err
+    return funding_error
 
 
-def _enter(pair, d, i, sig, state):
+def _enter(pair, d, i, sig, state, entry_px=None):
     side_s, dist, _fixed, _mode = sig
     side = 1 if side_s == 'LONG' else -1
-    entry = float(d['o'].iloc[i + 1])
+    entry = float(entry_px if entry_px is not None else d['o'].iloc[i + 1])
     stop = entry - side * dist
     risk0 = abs(entry - stop)
     if risk0 <= 0:
@@ -278,9 +313,12 @@ def _enter(pair, d, i, sig, state):
         'target': entry + side * 3.0 * risk0, 'risk0': risk0,
         'qty': qty, 'notional': notional, 'risk_dollars': risk_dollars,
         'entry_time': _iso(), 'entry_ms': int(d.ts.iloc[i + 1]),
+        'entry_bar_ms': int(d.ts.iloc[i + 1]), 'signal_bar_ms': int(d.ts.iloc[i]),
         'entry_bar': str(d.dt.iloc[i + 1]), 'signal_bar': str(d.dt.iloc[i]),
-        'bar_index': i + 1, 'bars_held': 0, 'funding': 0.0,
+        'last_bar_ms': int(d.ts.iloc[i + 1]) - TF_MS,
+        'bars_held': 0, 'funding': 0.0, 'funding_missing': False,
         'funding_ms': int(d.ts.iloc[i + 1]), 'mfe': 0.0, 'mae': 0.0,
+        'quote_vol': float(d['v'].iloc[i]) * float(d['c'].iloc[i]),
         'regime_conf': float(d['_regime_conf'].iloc[i]) if '_regime_conf' in d else None,
         'adx': round(float(d['adx'].iloc[i]), 2), 'rsi': round(float(d['rsi'].iloc[i]), 2),
         'atr_pct': round(float(d['atr'].iloc[i]) / float(d['c'].iloc[i]), 5),
@@ -321,10 +359,11 @@ def cycle():
         had_position = any(p['pair'] == pair for p in state['positions'])
         pos = next((p for p in state['positions'] if p['pair'] == pair), None)
         if pos:
-            _process_position(pos, d, final_i, state)
+            ferr = _process_position(pos, d, state)
+            if ferr:
+                errors.append(ferr)
         # No second entry on the same pair in the cycle that closed a position.
         if had_position:
-            state['last_bar'][pair] = str(d.dt.iloc[final_i])
             continue
         i = final_i
         if state['last_bar'].get(pair) == str(d.dt.iloc[i]):
@@ -350,7 +389,16 @@ def cycle():
             _event('missed', {'pair': pair, 'signal_bar': str(d.dt.iloc[i]),
                               'reason': 'max_open'})
             continue
-        _enter(pair, d, i, sig, state)
+        # Execute at the current public mark, never at a retrospective opening
+        # price. The signal is only allowed while the next bar is fresh.
+        try:
+            entry_px = fetch_last_price(pair)
+        except Exception as e:
+            errors.append(f'{pair}: entry price {type(e).__name__}')
+            _event('missed', {'pair': pair, 'signal_bar': str(d.dt.iloc[i]),
+                              'reason': 'no executable price'})
+            continue
+        _enter(pair, d, i, sig, state, entry_px=entry_px)
     _observe_equity(state, _mark(state, prices))
     state['errors'] = (state.get('errors', []) + errors)[-50:]
     _save_state(state)
@@ -364,7 +412,9 @@ def cycle():
 def metrics():
     state = _load_state()
     closed = state.get('closed', [])
-    pnl = [float(t['net_pnl']) for t in closed]
+    complete = [t for t in closed if t.get('funding_complete', True)]
+    incomplete = [t for t in closed if not t.get('funding_complete', True)]
+    pnl = [float(t['net_pnl']) for t in complete]
     wins = [x for x in pnl if x > 0]
     losses = [-x for x in pnl if x < 0]
     hist = pd.DataFrame(state.get('equity_history', []))
@@ -380,6 +430,7 @@ def metrics():
         'start_equity': state.get('start_equity'),
         'equity': state.get('equity'), 'cash': state.get('cash'),
         'open_positions': pos_count, 'closed_trades': len(closed),
+        'complete_trades': len(complete), 'incomplete_trades': len(incomplete),
         'win_rate_pct': round(len(wins) / len(pnl) * 100, 2) if pnl else None,
         'profit_factor': round(sum(wins) / sum(losses), 3) if losses else None,
         'net_pnl': round(sum(pnl), 2), 'return_pct': round(
@@ -389,6 +440,12 @@ def metrics():
         'profitable_months': sum(1 for v in monthly.values() if v > 0),
         'losing_months': sum(1 for v in monthly.values() if v < 0),
         'flat_months': sum(1 for v in monthly.values() if v == 0),
+        'net_pnl_incomplete': round(sum(float(t['net_pnl']) for t in incomplete), 4),
+        'ledger_reconciled': round(
+            float(state.get('cash', START_EQUITY)) - START_EQUITY
+            - sum(float(t.get('gross_pnl', t.get('net_pnl', 0.0)))
+                  - float(t.get('cost', 0.0)) + float(t.get('funding', 0.0))
+                  for t in closed), 6),
         'cycles': state.get('cycles'), 'errors': state.get('errors', [])[-10:],
     }
 

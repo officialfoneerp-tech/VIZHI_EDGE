@@ -411,3 +411,22 @@ Adaptive signal stream for H5.
   `/home/ubuntu/c2-paper`. Zero open/closed trades at start; no signal forced.
 - Tests 33 passed. Staging and production unchanged.
 
+## L24 — C2 paper engine correctness closure (2026-12-06T14:15Z)
+
+- **Funding signs fixed:** positive rate now debits longs and credits shorts;
+  `pos.funding` is signed P&L; cash, equity and net P&L reconcile
+  (`ledger_reconciled=0`). Funding uses entry notional like the research engine.
+- **Missing funding:** a read failure sets `funding_missing`,
+  `funding_complete=false` and degrades health; it is never silently zero.
+- **Persistent candles:** open positions store `last_bar_ms`; restart replays
+  only newer exchange timestamps. Rolling array indexes removed.
+- **Time exits:** 30-holding-bar boundary tested; no premature exit.
+- **Entry fills:** new paper entries use the current public ticker mark, not a
+  retrospective opening price; stale signals are missed.
+- **Complete equivalence:** 1,583/1,583 trades matched entry, exit, reason,
+  fees, funding, sizing and net R; max error 0.00223R (tolerance 0.005R).
+- **Restart test:** open position persisted, recovered after state reload, and
+  advanced/closed with new candles.
+- Service restarted and verified: `active`, health `ok`, 0 open/closed, equity
+  1000. Tests: 38 passed. Evidence: `c2_equivalence_v4.json`.
+
