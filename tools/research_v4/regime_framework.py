@@ -37,12 +37,17 @@ from tools.research_v4.crypto_trend import (TF, _atr, funding_covers,  # noqa: E
 from tools.research_v4.replay import execution_costs      # noqa: E402
 from tools.strategy_replay import funding_cost_r, DEFAULT_PAIRS  # noqa: E402
 from tools.portfolio_sim import simulate as portfolio_sim  # noqa: E402
+from tools.research_v4.windows import WINDOWS  # noqa: E402
 
 CORE = DEFAULT_PAIRS[:8]
 UNSEEN = ['ETC/USDT:USDT', 'XLM/USDT:USDT', 'FIL/USDT:USDT', 'UNI/USDT:USDT',
           'THETA/USDT:USDT', 'VET/USDT:USDT', 'SAND/USDT:USDT',
           'MANA/USDT:USDT', 'RUNE/USDT:USDT']
 UNSEEN_TAG = 'regime_pre2022'
+UNSEEN2 = ['ALGO/USDT:USDT', 'XTZ/USDT:USDT', 'EGLD/USDT:USDT', 'ONE/USDT:USDT',
+           'ZIL/USDT:USDT', 'CRV/USDT:USDT', 'COMP/USDT:USDT', 'SNX/USDT:USDT',
+           'IOTA/USDT:USDT']
+UNSEEN2_TAG = 'regime2_pre2022'
 RISK_STOP_ATR = 1.5
 MEANREV_MAX_BARS = 18
 PULLBACK_MAX_BARS = 30
@@ -134,7 +139,7 @@ def _signal(strategy, d, i, regime):
     return None
 
 
-def simulate_pair(pair, strategy, tag=''):
+def simulate_pair(pair, strategy, tag='', variant='base'):
     raw, d, funding = _state(pair, tag)
     n = len(d)
     rows = []
@@ -145,6 +150,11 @@ def simulate_pair(pair, strategy, tag=''):
         if not sig:
             i += 1
             continue
+        if strategy == 'trend_pullback' and variant in ('adx_cap', 'adx_cap35'):
+            cap = 30.0 if variant == 'adx_cap' else 35.0
+            if float(d['adx'].iloc[i]) > cap:
+                i += 1
+                continue
         side_s, dist, fixed_target, mode = sig
         side = 1 if side_s == 'LONG' else -1
         entry = float(d['o'].iloc[i + 1])
@@ -159,6 +169,7 @@ def simulate_pair(pair, strategy, tag=''):
             continue
         max_bars = MEANREV_MAX_BARS if strategy == 'range_meanrev' else PULLBACK_MAX_BARS
         exit_px = exit_i = why = None
+        be_done = False
         for j in range(i + 1, n):
             op, hi, lo = (float(d['o'].iloc[j]), float(d['h'].iloc[j]),
                           float(d['l'].iloc[j]))
@@ -174,6 +185,11 @@ def simulate_pair(pair, strategy, tag=''):
             if (hi >= target) if side == 1 else (lo <= target):
                 exit_px, exit_i, why = target, j, 'Take Profit'
                 break
+            if variant == 'be_1r' and not be_done:
+                one_r = entry + side * risk0
+                if (hi >= one_r) if side == 1 else (lo <= one_r):
+                    stop = entry
+                    be_done = True
             if j - i >= max_bars:
                 exit_px, exit_i, why = float(d['c'].iloc[j]), j, 'Time'
                 break
@@ -220,23 +236,35 @@ def _monthly(trades, candles):
                         max_open=5, max_total_stop_risk_pct=10.0,
                         max_drawdown_percent=0.0, candles=candles,
                         require_complete_data=True)
-    # Monthly win rate is measured on realised trade R by trade-entry month.
-    # Using the equity curve would count the trailing flat month after the last
-    # exit as a zero-return month and understate the rate.
-    mm = {}
-    for r in trades:
-        k = str(pd.Timestamp(r['entry_dt']).to_period('M'))
-        mm[k] = mm.get(k, 0.0) + float(r['r'])
-    ret = pd.Series(mm).sort_index()
+    # Monthly return is portfolio equity, not raw trade R. A month with no
+    # closed trade is a FLAT month and stays in the denominator.
+    curve = [(pd.Timestamp(x['dt']), float(x['equity']))
+             for x in res.get('equity_curve', [])]
+    if not curve:
+        return {'months': 0, 'win_months': 0, 'losing_months': 0,
+                'flat_months': 0, 'monthly_win_pct': None, 'portfolio': res}
+    idx = pd.DatetimeIndex([t for t, _ in curve])
+    eq = pd.Series([e for _, e in curve], index=idx)
+    me = eq.resample('ME').last().dropna()
+    first_month = pd.Timestamp(min(r['entry_dt'] for r in trades)).tz_convert('UTC').to_period('M').to_timestamp('M').tz_localize('UTC')
+    last_month = pd.Timestamp(max(r['exit_available_dt'] for r in trades)).tz_convert('UTC').to_period('M').to_timestamp('M').tz_localize('UTC')
+    me = me[me.index <= last_month]
+    all_months = pd.date_range(first_month, last_month, freq='ME')
+    me = me.reindex(all_months).ffill().fillna(1000.0)
+    prev = me.shift(1)
+    prev.iloc[0] = 1000.0
+    ret = (me / prev - 1.0).fillna(0.0)
     return {
-        'months': int(len(ret)), 'win_months': int((ret > 0).sum()),
-        'losing_months': int((ret < 0).sum()),
-        'monthly_win_pct': round(float((ret > 0).mean() * 100), 2) if len(ret) else None,
+        'months': int(len(ret)), 'win_months': int((ret > 1e-12).sum()),
+        'losing_months': int((ret < -1e-12).sum()),
+        'flat_months': int((ret.abs() <= 1e-12).sum()),
+        'monthly_win_pct': round(float((ret > 1e-12).mean() * 100), 2) if len(ret) else None,
         'portfolio': {'return_pct': res['return_pct'],
                       'max_drawdown_pct': res['max_drawdown_pct'],
                       'pf': res['dollar_metrics']['pf'],
                       'closed': res['closed'], 'validation_ok': res['validation_ok']},
-        'monthly_r': {str(k): round(float(v), 2) for k, v in ret.items()},
+        'monthly_returns_pct': {str(k.date()): round(float(v * 100), 2)
+                                for k, v in ret.items()},
     }
 
 
@@ -315,29 +343,49 @@ def calibration(train, test, label):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--set', choices=('development', 'unseen'), required=True)
+    ap.add_argument('--set', choices=('development', 'unseen', 'unseen2'), required=True)
+    ap.add_argument('--variant', default='base',
+                    choices=('base', 'adx_cap', 'adx_cap35', 'be_1r'))
     ap.add_argument('--json', required=True)
     args = ap.parse_args()
-    pairs = CORE if args.set == 'development' else UNSEEN
-    tag = '' if args.set == 'development' else UNSEEN_TAG
-    out = {'set': args.set, 'pairs': pairs, 'regime_definition': 'closed 4h bar; ADX/EMA/Donchian',
+    pairs = (CORE if args.set == 'development' else
+             UNSEEN if args.set == 'unseen' else UNSEEN2)
+    tag = ('' if args.set == 'development' else
+           UNSEEN_TAG if args.set == 'unseen' else UNSEEN2_TAG)
+    out = {'set': args.set, 'pairs': pairs, 'variant': args.variant,
+           'regime_definition': 'closed 4h bar; ADX/EMA/Donchian',
            'candidates': ['range_meanrev', 'trend_pullback', 'regime_router'], 'results': {}}
     raw_by_pair, d_by_pair = {}, {}
     for p in pairs:
         raw, d, _fund = _state(p, tag)
         raw_by_pair[p] = raw; d_by_pair[p] = d
+    def in_scope(rows):
+        if args.set != 'development':
+            return rows
+        a, b = WINDOWS['development']
+        return [r for r in rows if pd.Timestamp(a) <= pd.Timestamp(r['entry_dt']) < pd.Timestamp(b)]
     for strat in ('range_meanrev', 'trend_pullback'):
         rows = []
         for p in pairs:
-            rows.extend(simulate_pair(p, strat, tag))
+            rows.extend(in_scope(simulate_pair(p, strat, tag, variant=args.variant)))
         out['results'][strat] = evaluate(rows, raw_by_pair)
         out['results'][strat]['trades'] = rows
-    # router: disjoint regimes, so simply merge the two books
-    router = out['results']['range_meanrev'].get('trades', []) + \
-             out['results']['trend_pullback'].get('trades', [])
+    # Router: one position per instrument. C1 and C2 can both be open on the
+    # same pair when the regime changes; the later entry is skipped until the
+    # earlier position has exited.
+    router = (out['results']['range_meanrev'].get('trades', []) +
+              out['results']['trend_pullback'].get('trades', []))
     router.sort(key=lambda r: r['entry_dt'])
-    out['results']['regime_router'] = evaluate(router, raw_by_pair)
-    out['results']['regime_router']['trades'] = router
+    owned, selected, skipped = {}, [], 0
+    for r in router:
+        if r['pair'] in owned and pd.Timestamp(r['entry_dt']) < owned[r['pair']]:
+            skipped += 1
+            continue
+        selected.append(r)
+        owned[r['pair']] = pd.Timestamp(r['exit_available_dt'])
+    out['results']['regime_router'] = evaluate(selected, raw_by_pair)
+    out['results']['regime_router']['trades'] = selected
+    out['results']['regime_router']['overlap_skipped'] = skipped
     # confidence calibration: train on development, test on unseen (or vice versa)
     dev = json.load(open('docs/research_v4/evidence/regime_dev_trades.json')) \
         if args.set == 'unseen' and os.path.exists('docs/research_v4/evidence/regime_dev_trades.json') else None

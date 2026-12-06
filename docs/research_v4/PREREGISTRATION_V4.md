@@ -318,3 +318,18 @@ Gates unchanged: PF ≥ 1.5, positive net expectancy, portfolio DD ≤ 10 %, n �
 Monthly win rate is reported but is an aspiration, not a gate. Signals are
 calibrated on development and tested on unseen; confidence never filters trades
 unless a later, separate pre-registration says so.
+
+## AMENDMENT 10 — 2026-12-05T12:40Z (C2 improvements, before unseen2 read)
+
+Two limited C2 changes were motivated by the corrected development anatomy:
+136/537 losses first reached +1R, and ADX > 35 was the only ADX band with a
+negative total (−31.5 R over 310 trades). No other parameter is varied.
+
+- **C2-A `adx_cap35`:** keep every C2 rule unchanged; skip a signal when ADX14
+  > 35. Economic rationale: late, exhausted trends; not a best-of-grid.
+- **C2-B `be_1r`:** keep every C2 rule unchanged; when price first reaches +1R,
+  move the stop to the entry. Development already rejected `be_1r`
+  (PF 1.018 vs 1.099), so it is **not** re-tested on unseen data.
+
+Unseen2 is nine new instruments never used in this work: ALGO, XTZ, EGLD, ONE,
+ZIL, CRV, COMP, SNX, IOTA on 2020-02→2022-09. Gates unchanged.

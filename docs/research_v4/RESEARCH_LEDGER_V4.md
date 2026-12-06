@@ -379,3 +379,23 @@ Adaptive signal stream for H5.
 - Evidence: `regime_dev_v4.json`, `regime_unseen_v4.json`,
   `existing_regime_v4.json`, `REGIME_FRAMEWORK_V4.md`.
 
+## L22 — C2 audit corrections, improvements and paper book (2026-12-05T13:20Z)
+
+- **Defects fixed:** development now strictly 2022-09-24→2024-12-31; monthly
+  returns from portfolio equity with flat months; router one position per pair
+  (15 overlaps skipped in dev and 15 unseen). Tests added.
+- **C2 corrected:** dev n=835, PF 1.099, +51.0 R, DD 11.85 %; unseen n=908,
+  PF 1.245, +132.2 R, monthly win **81.25 %**, DD **13.05 %**. Fails PF and DD.
+- Losing months: 2024-05 −17.7 R, 2024-10 −11.8 R, 2023-09 −11.7 R.
+  Longs +54.1 R; shorts −3.1 R. ADX >35 −31.5 R; ADX 30–35 +39.4 R.
+  136/537 losses reached +1R before stop. Median winner captured 70 % MFE.
+- **C2-A ADX≤35: REJECT.** Dev n=701 PF 1.078 (+34.8 R); unseen2 n=815
+  PF 1.232 (+112.8 R). Better on unseen2 but worse on development and <1.5.
+- **C2-B BE at +1R: REJECT.** Dev n=944 PF 1.018 (+8.3 R).
+- Unseen2 = ALGO, XTZ, EGLD, ONE, ZIL, CRV, COMP, SNX, IOTA 2020–2022.
+- Isolated prospective C2 book started 2026-12-06: 8 observations, all `trend`,
+  no signal, no trades. No qualification claimed.
+- **Verdict: PAPER ONLY / NOT QUALIFIED.** Evidence: `regime_dev_v4.json`,
+  `regime_unseen_v4.json`, `c2_dev_*_v4.json`, `c2_unseen2_*_v4.json`,
+  `c2_diagnostics_v4.json`, `paper/c2_paper_observations.jsonl`.
+

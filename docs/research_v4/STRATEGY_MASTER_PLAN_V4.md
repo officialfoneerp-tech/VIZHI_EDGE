@@ -461,22 +461,27 @@ strongest evidence yet that H8's edge is regime- and universe-dependent.
 genuine, but neither volatility stops, failure exits nor partial protection
 turns it into a 1.5 PF edge. No variant is promoted.
 
-### 6.13 Regime-aware candidates (C1/C2/C3, AMENDMENT 9)
+### 6.13 Regime-aware candidates (C1/C2/C3, corrected)
 
 Three candidates were declared before the unseen read: range mean reversion
-(C1), trend-pullback continuation (C2) and a regime router (C3). The unseen
-book is nine instruments never used before (ETC, XLM, FIL, UNI, THETA, VET,
-SAND, MANA, RUNE) over 2020-01→2022-09.
+(C1), trend-pullback continuation (C2) and a regime router (C3). Development
+is frozen to 2022-09→2024-12. Unseen is nine instruments never used before
+(ETC, XLM, FIL, UNI, THETA, VET, SAND, MANA, RUNE, 2020–2022). Monthly returns
+are portfolio equity returns and include flat months; the router owns at most
+one position per instrument.
 
-| Candidate | n | PF | Exp R | Monthly win | Max DD | Verdict |
-|---|---:|---:|---:|---:|---:|---|
-| C2 trend_pullback | 908 | **1.245** | +0.146 | **71.9 %** | **13.0 %** | **NOT QUALIFIED** |
-| C3 regime_router | 979 | 1.199 | +0.119 | 65.6 % | 15.4 % | NOT QUALIFIED |
-| C1 range_meanrev | 71 | 0.653 | −0.224 | 34.5 % | 8.4 % | REJECT |
+| Candidate | Dev n / PF | Unseen n / PF | Monthly win | Max DD | Verdict |
+|---|---:|---:|---:|---:|---|
+| C2 trend_pullback | 835 / 1.099 | 908 / **1.245** | **81.25 %** | **13.05 %** | NOT QUALIFIED |
+| C3 regime_router | 896 / 1.101 | 964 / 1.207 | 68.75 % | 15.39 % | NOT QUALIFIED |
+| C1 range_meanrev | 77 / 1.138 | 71 / 0.653 | 37.50 % | 8.40 % | REJECT |
 
-C2 has positive expectancy and a high monthly hit rate, but PF is below 1.5 and
-drawdown above 10 %. The router is worse than standalone C2. Full report:
-`REGIME_FRAMEWORK_V4.md`.
+C2 reaches the 80 % profitable-month aspiration on unseen data but fails
+**PF ≥ 1.5** and **DD ≤ 10 %**. Trade win rate is 39.1 %, not 80 %. The router
+is worse than standalone C2. C2-A (ADX≤35) and C2-B (BE at +1R) were rejected;
+C2-A degrades development and C2-B degrades development sharply. Full report:
+`REGIME_FRAMEWORK_V4.md`; prospective book:
+`paper/c2_paper_observations.jsonl` (started, no trades yet).
 
 ---
 
