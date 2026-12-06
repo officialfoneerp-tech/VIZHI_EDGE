@@ -250,6 +250,16 @@
       "ok": true
     },
     {
+      "claim": "H8 1h +1R losers",
+      "artifact": "h8_path_audit_v4.json",
+      "path": [
+        "losses_reached_1r_before_stop"
+      ],
+      "stated": 371,
+      "actual": 371,
+      "ok": true
+    },
+    {
       "claim": "H16 unseen PF",
       "artifact": "h8_variants_unseen_v4.json",
       "path": [
@@ -316,7 +326,7 @@
       "ok": true
     }
   ],
-  "passed": 26,
+  "passed": 27,
   "failed": [],
   "verdict": "RECONCILED"
 }

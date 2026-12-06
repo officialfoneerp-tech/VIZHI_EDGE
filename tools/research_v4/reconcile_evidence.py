@@ -41,6 +41,7 @@ CHECKS = [
     ('Gate XAU covered n', 'gold_oil_executable_summary_v4.json', ('instruments', 3, 'n'), 5, 0),
     ('H9 combined PF', 'trend_book_fixed_v4.json', ('combined', 'no_brake', 'pf'), 1.1804, 0.001),
     ('H9 ladder DD', 'trend_book_fixed_v4.json', ('combined', 'risk_ladder_10dd', 'max_drawdown_pct'), 8.871, 0.01),
+    ('H8 1h +1R losers', 'h8_path_audit_v4.json', ('losses_reached_1r_before_stop',), 371, 0),
     ('H16 unseen PF', 'h8_variants_unseen_v4.json', ('variants', 'vol_stop', 'pf'), 1.0255, 0.001),
     ('H17 unseen PF', 'h8_variants_unseen_v4.json', ('variants', 'failure_exit', 'pf'), 0.9091, 0.001),
     ('H18 unseen PF', 'h8_variants_unseen_v4.json', ('variants', 'partial', 'pf'), 0.9414, 0.001),
