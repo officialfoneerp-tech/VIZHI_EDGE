@@ -16,7 +16,8 @@ import ccxt
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from core.binance_demo import DEMO_BASE, apply_demo_urls  # noqa: E402
+from core.binance_demo import (DEMO_BASE, apply_demo_urls,  # noqa: E402
+                               assert_demo_endpoints, guard_requests)
 
 ENV = pathlib.Path.home() / '.config' / 'vizhi-edge' / 'binance-demo.env'
 
@@ -37,10 +38,10 @@ def load():
 
 
 def guard(exchange):
-    api = exchange.urls.get('api', {})
-    for k in ('fapiPublic', 'fapiPrivate', 'fapiPublicV2', 'fapiPrivateV2'):
-        if not str(api.get(k, '')).startswith(DEMO_BASE):
-            raise SystemExit(f'ABORT: {k} is not the Demo endpoint')
+    try:
+        assert_demo_endpoints(exchange)
+    except Exception as e:
+        raise SystemExit(f'ABORT: {e}') from None
 
 
 def main():
@@ -52,22 +53,30 @@ def main():
     ex = ccxt.binance({'apiKey': key, 'secret': secret,
                        'enableRateLimit': True,
                        'options': {'defaultType': 'future'}})
-    ex.set_sandbox_mode(True)
+    ex.enable_demo_trading(True)
     apply_demo_urls(ex)
     guard(ex)
+    guard_requests(ex)
     bal = ex.fetch_balance({'type': 'future'})
     usdt = (bal.get('USDT') or {})
     total = float(usdt.get('total') or 0)
     free = float(usdt.get('free') or 0)
+    spot = ex.fetch_balance({'type': 'spot'}).get('USDT') or {}
     print(f'PASS authentication: Binance Futures Demo ({DEMO_BASE})')
-    print(f'virtual USDT total={total:.2f} free={free:.2f}')
+    print(f'futures USDT total={total:.2f} free={free:.2f}')
+    print(f'spot USDT total={float(spot.get("total") or 0):.2f}')
     if not args.exercise:
         print('No order was placed.')
         return 0
+    if total <= 0:
+        print('BLOCKED: Demo futures wallet has no USDT. Add virtual funds in '
+              'the Binance Demo UI (Transfer/Add Funds), then rerun --exercise.')
+        return 2
     market = ex.market('BTC/USDT:USDT')
     ticker = ex.fetch_ticker('BTC/USDT:USDT')
     price = float(ticker['last'])
-    amount = float(market['limits']['amount']['min'] or 0.001)
+    step = float(market['limits']['amount']['min'] or 0.001)
+    amount = max(step, 0.01)
     limit = round(price * 0.5, int(market['precision']['price'] or 2))
     order = ex.create_order('BTC/USDT:USDT', 'limit', 'buy', amount, limit)
     try:

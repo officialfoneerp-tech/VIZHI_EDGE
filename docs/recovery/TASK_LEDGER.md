@@ -196,3 +196,6 @@ Severity: Critical · High · Medium · Low · Info
 | T187 | Admin payment/request notifications | High | DONE | admin-only Telegram + SMTP hooks for payment submit/decision and LIVE request |
 | T188 | Binance Demo credential setup | Critical | DONE | hidden-input setup, chmod 600, demo-only validator, virtual balance/exercise path |
 | T189 | Launch-scope regression | Critical | DONE | 1414 passed / 0 failed / 31 subtests |
+| T190 | Binance Demo CCXT 4.5 migration | Critical | DONE | enable_demo_trading(True), V3/coin/spot demo pins, request guard |
+| T191 | Demo authenticated balance | Critical | PARTIAL | auth PASS; futures 0, spot 5000; owner funding action required |
+| T192 | Demo regression | Critical | DONE | 1415 passed / 0 failed / 31 subtests |

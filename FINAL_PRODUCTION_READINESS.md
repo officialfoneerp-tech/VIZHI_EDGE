@@ -89,15 +89,18 @@ Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 - Demo credentials live only in `~/.config/vizhi-edge/binance-demo.env`
   (mode 600) and use `https://demo-fapi.binance.com`; production credentials
   are never read by the demo tools.
+- **Authenticated Demo balance check: PASS.** Binance Demo key authenticated;
+  futures wallet 0.00 USDT, spot wallet 5000.00 USDT. The execution exercise
+  is blocked until the owner adds virtual USDT to the Demo **futures** wallet.
 
 ## 4. Final verification
 ```
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
 Final full run with MariaDB staging, the disposable audit schema and the
-disposable native-account schema: **1414 passed / 0 skipped / 0 failed /
-31 subtests** in 219.03 s. The 1392-test baseline is fully preserved and
-extended by 22 tests. No assertion was weakened or removed.
+disposable native-account schema: **1415 passed / 0 skipped / 0 failed /
+31 subtests** in 192.78 s. The 1392-test baseline is fully preserved and
+extended by 23 tests. No assertion was weakened or removed.
 
 ## 5. Remaining blockers (not software-internal)
 1. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/

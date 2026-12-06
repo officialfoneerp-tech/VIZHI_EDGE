@@ -85,13 +85,19 @@ class ExchangeHandler:
         })
 
         if config.get('use_testnet', False):
-            self.exchange.set_sandbox_mode(True)
             demo_url = config.get('demo_api_url')
             if self.exchange_id == 'binance' and demo_url:
-                from core.binance_demo import apply_demo_urls
+                from core.binance_demo import (apply_demo_urls,
+                                               assert_demo_endpoints,
+                                               guard_requests)
+                self.exchange.enable_demo_trading(True)
                 apply_demo_urls(self.exchange, demo_url)
+                assert_demo_endpoints(self.exchange)
+                guard_requests(self.exchange)
                 logger.info('Binance Futures Demo endpoint selected.')
-            logger.info(f"Enabled {self.exchange_id} Sandbox / Testnet mode.")
+            else:
+                self.exchange.set_sandbox_mode(True)
+                logger.info(f"Enabled {self.exchange_id} Sandbox / Testnet mode.")
 
         # One-way position mode is no longer forced here: constructing a
         # handler must not write to the account (the dashboard builds them

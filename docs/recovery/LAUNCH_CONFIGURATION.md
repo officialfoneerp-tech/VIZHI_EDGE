@@ -37,8 +37,15 @@ and directory `700`. It prints no key material.
 .venv/bin/python tools/binance_demo_validate.py --exercise
 ```
 
-The validator refuses any endpoint other than `https://demo-fapi.binance.com`.
+The validator enforces `enable_demo_trading(True)` (CCXT 4.5+), pins every
+futures endpoint to `https://demo-fapi.binance.com` (including V2/V3 private
+and coin-margined paths), and blocks every request outside the Demo hosts.
 Production `.env` keys are never read by these tools.
+
+If authentication passes but the futures wallet is zero, add virtual USDT in
+the Binance Demo UI to the **futures** wallet, then rerun `--exercise`.
+The last check showed spot 5000.00 USDT and futures 0.00 USDT; spot funds are
+not automatically available as futures margin.
 
 ## SMTP (admin-only notifications; customer email verification is deferred)
 
