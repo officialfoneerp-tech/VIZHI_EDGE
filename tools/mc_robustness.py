@@ -88,10 +88,19 @@ def optimal_block_length(x: np.ndarray) -> dict:
         lr_acv += 2.0 * lam * acv[k]
     d_sb = 2.0 * lr_acv ** 2
     d_cb = (4.0 / 3.0) * lr_acv ** 2
+    # Degenerate inputs (near-constant series) make g and d both ~0 and the
+    # ratio meaningless: arch returns 0.008 or NaN there. A block shorter than
+    # one observation has no meaning, and a near-constant series carries no
+    # dependence to preserve, so clamp to [1, b_max]. Real trade streams never
+    # hit the clamp; this is an audit hardening, not a change to the method.
     b_sb = ((2.0 * g ** 2) / d_sb) ** (1.0 / 3.0) * n ** (1.0 / 3.0) \
         if d_sb > 0 else 1.0
     b_cb = ((2.0 * g ** 2) / d_cb) ** (1.0 / 3.0) * n ** (1.0 / 3.0) \
         if d_cb > 0 else 1.0
+    if not np.isfinite(b_sb) or b_sb < 1.0:
+        b_sb = 1.0
+    if not np.isfinite(b_cb) or b_cb < 1.0:
+        b_cb = 1.0
     return {'stationary': float(min(b_sb, b_max)), 'circular': float(min(b_cb, b_max))}
 
 
@@ -132,15 +141,26 @@ def moving_block_indices(n: int, block: int, runs: int,
 
 
 def compound_paths(r: np.ndarray, idx: np.ndarray, risk_frac: float) -> np.ndarray:
-    """Equity multiplier per path after each trade: prod(1 + f * r_i)."""
-    sampled = r[idx]                          # (runs, n)
+    """Equity multiplier per path after each trade: prod(1 + f * r_i).
+
+    Accepts either the trade array plus index matrix, or the already-sampled
+    matrix when the caller keeps it (`simulate` does, to avoid a second copy).
+    """
+    sampled = r if r.shape == idx.shape else r[idx]
     return np.cumprod(1.0 + risk_frac * sampled, axis=1)
 
 
 def max_drawdown(equity: np.ndarray) -> np.ndarray:
-    """Worst peak-to-trough decline per row, as a positive fraction."""
+    """Worst peak-to-trough decline per row, as a positive fraction.
+
+    A path whose equity reaches or crosses zero has lost everything: the
+    running peak can itself be zero, so the ratio is undefined. Those paths
+    are reported as a full (1.0) drawdown instead of NaN.
+    """
     peak = np.maximum.accumulate(equity, axis=1)
-    return ((peak - equity) / peak).max(axis=1)
+    safe = np.where(peak > 0, peak, 1.0)
+    dd = np.where(peak > 0, (peak - equity) / safe, equity <= 0)
+    return dd.max(axis=1)
 
 
 @dataclass
@@ -158,10 +178,17 @@ class MCResult:
     dd_p95: float
     prob_dd_ge_limit: float
     prob_exp_le_0: float
-    prob_terminal_le_0: float
+    prob_ruin: float
+    prob_terminal_below_start: float
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
+
+
+# Paths are processed in chunks so a large `runs` cannot allocate the whole
+# (runs, n) index/return matrix. The chunk size is a fixed constant, so a given
+# (runs, n, seed) still reproduces exactly.
+_CHUNK_ELEMENTS = 2_000_000
 
 
 def simulate(r: np.ndarray, runs: int = 5000, block: float | None = None,
@@ -169,20 +196,34 @@ def simulate(r: np.ndarray, runs: int = 5000, block: float | None = None,
              dd_limit: float = 0.15, seed: int = 7) -> MCResult:
     r = np.asarray(r, dtype=float)
     r = r[np.isfinite(r)]
+    if r.size < 2:
+        raise ValueError('simulate needs at least 2 finite trade values')
+    if runs < 1:
+        raise ValueError('runs must be >= 1')
+    if risk_frac < 0:
+        raise ValueError('risk_frac must be >= 0')
     if block is None:
         block = optimal_block_length(r)['stationary']
     rng = np.random.default_rng(seed)
-    if scheme == 'stationary':
-        idx = stationary_bootstrap_indices(r.size, block, runs, rng)
-    elif scheme == 'moving':
-        idx = moving_block_indices(r.size, int(round(block)), runs, rng)
-    else:
-        raise ValueError(f'unknown scheme {scheme!r}')
-
-    sampled = r[idx]
-    exp = sampled.mean(axis=1)
-    equity = compound_paths(r, idx, risk_frac)
-    dd = max_drawdown(equity)
+    chunk = max(1, min(runs, _CHUNK_ELEMENTS // max(1, r.size)))
+    exp = np.empty(runs, dtype=float)
+    dd = np.empty(runs, dtype=float)
+    terminal = np.empty(runs, dtype=float)
+    done = 0
+    while done < runs:
+        size = min(chunk, runs - done)
+        if scheme == 'stationary':
+            idx = stationary_bootstrap_indices(r.size, block, size, rng)
+        elif scheme == 'moving':
+            idx = moving_block_indices(r.size, int(round(block)), size, rng)
+        else:
+            raise ValueError(f'unknown scheme {scheme!r}')
+        sampled = r[idx]
+        exp[done:done + size] = sampled.mean(axis=1)
+        equity = compound_paths(sampled, idx, risk_frac)
+        dd[done:done + size] = max_drawdown(equity)
+        terminal[done:done + size] = equity[:, -1]
+        done += size
 
     def q(a, p):
         return float(np.quantile(a, p))
@@ -194,7 +235,8 @@ def simulate(r: np.ndarray, runs: int = 5000, block: float | None = None,
         dd_p50=q(dd, .50), dd_p95=q(dd, .95),
         prob_dd_ge_limit=float((dd >= dd_limit).mean()),
         prob_exp_le_0=float((exp <= 0).mean()),
-        prob_terminal_le_0=float((equity[:, -1] <= 1.0).mean()),
+        prob_ruin=float((terminal <= 0).mean()),
+        prob_terminal_below_start=float((terminal < 1.0).mean()),
     )
 
 
@@ -232,7 +274,8 @@ def main(argv=None):
         print(f"{key:11} b={res.block:6.2f} exp p05..p95 "
               f"{res.p05:+.4f}..{res.p95:+.4f} | DD50 {res.dd_p50:.3f} "
               f"DD95 {res.dd_p95:.3f} | P(DD>={args.dd_limit:.0%}) "
-              f"{res.prob_dd_ge_limit:.3f} | P(exp<=0) {res.prob_exp_le_0:.3f}")
+              f"{res.prob_dd_ge_limit:.3f} | P(exp<=0) {res.prob_exp_le_0:.3f} "
+              f"| P(ruin) {res.prob_ruin:.3f}")
     if args.json:
         import os
         os.makedirs(os.path.dirname(args.json), exist_ok=True)

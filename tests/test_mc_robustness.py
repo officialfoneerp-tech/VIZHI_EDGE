@@ -66,3 +66,49 @@ def test_drawdown_probability_rises_with_risk():
 def test_max_drawdown_matches_definition():
     eq = np.array([[1.0, 1.2, 0.6, 0.9]])
     assert max_drawdown(eq)[0] == pytest.approx((1.2 - 0.6) / 1.2)
+
+
+# ---- independent audit regressions (2026-12-06) ---------------------------
+
+def test_degenerate_series_gets_a_valid_block_length():
+    # arch returns NaN for a constant series and 0.008 for near-constant;
+    # a block below one observation is meaningless, so the engine clamps.
+    for x in (np.full(200, 3.0), np.zeros(500),
+              np.array([1.0] * 199 + [1.0001])):
+        b = optimal_block_length(x)
+        assert 1.0 <= b['stationary'] <= 200
+        assert 1.0 <= b['circular'] <= 200
+
+
+def test_zero_risk_has_no_drawdown_and_no_false_ruin():
+    r = np.array([1.0, -1.0, 2.0, -1.0, 0.5, -1.0, 1.0, -1.0, 1.0, -1.0, 0.5])
+    res = simulate(r, runs=100, block=2, risk_frac=0.0)
+    assert res.dd_p50 == 0.0 and res.dd_p95 == 0.0
+    assert res.prob_ruin == 0.0
+    # equity stays exactly at 1.0, so it is never BELOW the starting value
+    assert res.prob_terminal_below_start == 0.0
+
+
+def test_total_loss_is_a_full_drawdown_not_nan():
+    r = np.array([-2.0, -2.0, -2.0, 0.5] * 10)
+    res = simulate(r, runs=100, block=2, risk_frac=0.5)
+    assert np.isfinite(res.dd_p95) and res.dd_p95 == 1.0
+    assert res.prob_ruin == 1.0
+
+
+def test_large_run_count_is_chunked_and_deterministic():
+    rng = np.random.default_rng(4)
+    r = rng.normal(0.05, 1.0, 2000)
+    a = simulate(r, runs=6000, block=10, seed=2)
+    b = simulate(r, runs=6000, block=10, seed=2)
+    assert a.as_dict() == b.as_dict()
+    assert 0.0 <= a.prob_ruin <= 1.0
+
+
+def test_simulate_rejects_unusable_input():
+    with pytest.raises(ValueError):
+        simulate(np.array([1.0]))
+    with pytest.raises(ValueError):
+        simulate(np.array([1.0, 2.0]), runs=0)
+    with pytest.raises(ValueError):
+        simulate(np.array([1.0, 2.0]), risk_frac=-0.1)

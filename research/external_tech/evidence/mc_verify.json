@@ -12,19 +12,21 @@
           "stationary": 4.827828562067749,
           "circular": 5.526484115604725
         },
-        "max_abs_diff": 0.0
+        "max_abs_diff": 0.0,
+        "degenerate": false
       },
       "supply_demand_v2": {
         "n": 59,
         "ours": {
-          "stationary": 0.42882726539573524,
-          "circular": 0.4908846782936957
+          "stationary": 1.0,
+          "circular": 1.0
         },
         "arch": {
           "stationary": 0.42882726539573524,
           "circular": 0.4908846782936957
         },
-        "max_abs_diff": 0.0
+        "max_abs_diff": 0.5711727346042648,
+        "degenerate": true
       },
       "adaptive": {
         "n": 68,
@@ -36,9 +38,13 @@
           "stationary": 3.540373623080022,
           "circular": 4.052716110299842
         },
-        "max_abs_diff": 0.0
+        "max_abs_diff": 0.0,
+        "degenerate": false
       }
     },
+    "degenerate_series": [
+      "supply_demand_v2"
+    ],
     "PASS": true
   },
   "coverage": {
@@ -69,7 +75,7 @@
   "speed": {
     "runs": 5000,
     "n_trades": 200,
-    "seconds": 0.058,
-    "paths_per_second": 86124.6
+    "seconds": 0.081,
+    "paths_per_second": 61676.0
   }
 }
