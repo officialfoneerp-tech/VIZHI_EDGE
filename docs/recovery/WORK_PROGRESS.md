@@ -806,3 +806,18 @@ unchanged; it now also records its reason).
 - V6 documents: master plan, acceptance matrix, security audit, exchange
   qualification, performance, disaster recovery, deployment runbook, final
   verification and owner handoff.
+
+## Final production closure (2026-12-06)
+
+- Attempted to integrate `recovery/final-acceptance-v4` in an isolated worktree
+  and on the branch. The merge regressed **67** existing acceptance tests
+  (bracket/stop safety, exchange provenance, Gate lifecycle, risk guards).
+  Integration was rejected and the tree restored to `cee480e`; it is not
+  claimed as merged.
+- Added per-profile Adaptive stage publishing to the paper runner. The live
+  paper books now show `no_setup=8` per cycle for both Adaptive profiles; the
+  actual no-trade cause is **SIGNAL_STARVATION**, not a gate.
+- `tools/no_trade_diagnostics.py` now supports versioned Adaptive paper
+  profiles and off-roster paper accounts.
+- Documented all blockers, owner actions and separate verdicts in
+  `FINAL_PRODUCTION_READINESS.md`; future work moved to `FUTURE_ROADMAP.md`.

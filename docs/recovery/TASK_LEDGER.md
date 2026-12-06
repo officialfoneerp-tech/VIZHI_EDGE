@@ -181,3 +181,6 @@ Severity: Critical · High · Medium · Low · Info
 | T172 | V6 100/250 account capacity re-measurement | High | DONE | 250 accounts 28.18 s, p95 2.82 s, 0 errors |
 | T173 | V6 security/regression/backup re-verification | Critical | DONE | 1392 passed / 0 skipped; bandit 0 HIGH; pip-audit 0 |
 | T174 | V6 final deliverables + deployment verdict | Critical | DONE | `V6_FINAL_VERIFICATION_REPORT.md`, `V6_OWNER_HANDOFF.md`, runbook, DR, security, exchange, performance |
+| T175 | Final v4 integration attempt and adversarial review | Critical | REJECTED_INTEGRATION | isolated merge produced 67 failures in frozen contracts; reverted, documented |
+| T176 | Adaptive no-trade observable root cause | Critical | DONE | paper publishes per-profile stage counts; `no_setup=8` → SIGNAL_STARVATION, not a gate |
+| T177 | Final production closure report and owner actions | Critical | DONE | `FINAL_PRODUCTION_READINESS.md`, `FUTURE_ROADMAP.md` |
