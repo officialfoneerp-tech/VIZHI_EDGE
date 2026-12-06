@@ -62,7 +62,8 @@ def start(rel, sha):
     env['DASHBOARD_PASSWORD'] = 'staging-drill-pass-1'
     log = open(BASE / f'gunicorn-{sha}.log', 'w')
     proc = subprocess.Popen(
-        [str(ROOT / '.venv' / 'bin' / 'gunicorn'), '--chdir', str(rel),
+        [str(ROOT / '.venv' / 'bin' / 'python'), '-m', 'gunicorn',
+         '--chdir', str(rel),
          '-b', f'127.0.0.1:{PORT}', '-w', '2', '--timeout', '30',
          'wsgi:application'],
         env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)

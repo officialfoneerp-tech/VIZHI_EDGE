@@ -126,6 +126,20 @@ disposable native-account schema: **1416 passed / 0 skipped / 0 failed /
 31 subtests** in 189.66 s. The 1392-test baseline is fully preserved and
 extended by 24 tests. No assertion was weakened or removed.
 
+## 4a. Persistent staging deployment (current VPS)
+- HTTPS: https://staging-edge.140-245-240-222.sslip.io/login
+- Admin: `staging@vizhi.me`; password only in
+  `/home/ubuntu/edge-staging/ADMIN_LOGIN.txt` (mode 600).
+- Isolated SQLite DB `/home/ubuntu/edge-staging/data/staging.db` (mode 600).
+- `vizhi-staging-web.service` (gunicorn :8500) and
+  `vizhi-staging-paper.service` are enabled and running.
+- `/health` = 200, admin login works, `/api/status` reports `paper_mode=true`.
+- CSP/HSTS/nosniff/X-Frame-Options present; public `.env`/DB probes return 404.
+- SQLite backup/restore matched users/trades.
+- Funding probe timer scheduled for the next settlement; not yet verified.
+- Telegram, SMTP and Gate.io remain disabled on staging.
+- Evidence: `docs/recovery/STAGING_DEPLOYMENT.md`.
+
 ## 5. Remaining blockers / deferred scope
 1. **Gate.io authenticated execution** — deferred by owner; Binance Demo is complete.
 2. **External penetration test** — independent tester required.
