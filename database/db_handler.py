@@ -2391,17 +2391,17 @@ class DBHandler:
             dialect = session.bind.dialect.name if session.bind is not None else ''
             if dialect in ('mysql', 'mariadb'):
                 session.execute(text(
-                    'INSERT INTO rate_limit_counters (`key`, count, bucket_start, expires_at) '
+                    'INSERT INTO rate_limit_counters (`key`, `count`, bucket_start, expires_at) '
                     'VALUES (:k, 1, :b, :e) ON DUPLICATE KEY UPDATE count = count + 1'
                 ), {'k': full_key, 'b': bucket_start, 'e': expires})
             else:
                 session.execute(text(
-                    'INSERT INTO rate_limit_counters (key, count, bucket_start, expires_at) '
+                    'INSERT INTO rate_limit_counters (`key`, `count`, bucket_start, expires_at) '
                     'VALUES (:k, 1, :b, :e) ON CONFLICT(key) DO UPDATE SET count = count + 1'
                 ), {'k': full_key, 'b': bucket_start, 'e': expires})
             session.commit()
             row = session.execute(text(
-                'SELECT count FROM rate_limit_counters WHERE key = :k'
+                'SELECT `count` FROM rate_limit_counters WHERE `key` = :k'
             ), {'k': full_key}).scalar()
             # Opportunistic retention: old buckets are useless after expiry.
             session.execute(text(
@@ -2437,7 +2437,7 @@ class DBHandler:
         session = self.get_session()
         try:
             row = session.execute(text(
-                'SELECT count FROM rate_limit_counters WHERE key = :k'
+                'SELECT `count` FROM rate_limit_counters WHERE `key` = :k'
             ), {'k': full_key}).scalar()
             return int(row or 0)
         except Exception:
@@ -2455,7 +2455,7 @@ class DBHandler:
         full_key, _ = self._rate_key(key, window_seconds, now)
         session = self.get_session()
         try:
-            session.execute(text('DELETE FROM rate_limit_counters WHERE key = :k'),
+            session.execute(text('DELETE FROM rate_limit_counters WHERE `key` = :k'),
                             {'k': full_key})
             session.commit()
         except Exception:

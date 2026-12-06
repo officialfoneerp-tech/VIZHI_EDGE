@@ -173,3 +173,11 @@ Severity: Critical · High · Medium · Low · Info
 | T164 | Backup/restore and E2E re-verification | High | DONE | 11 restore/MariaDB tests; 129 launch/account tests |
 | T165 | Security/dependency re-scan | High | DONE | bandit 0 HIGH severity; pip-audit 0 known vulnerabilities; pip check clean |
 | T166 | V5 final report + deployment verdict | Critical | DONE | `PLATFORM_V5_FINAL_REPORT.md` |
+| T167 | V6 recovery/branch review; v4 + research branches inspected | High | DONE | `V6_*` documents; v4 unmerged execution fixes named as blockers |
+| T168 | Replace process-local auth/reset throttles with shared atomic DB counters | Critical | DONE | `rate_limit_counters`, atomic UPSERT, fail-closed; 5 tests |
+| T169 | MariaDB parity for rate-limit counters; fix reserved `key` SQL | Critical | DONE | staging test 3 passed, SQL quoting fixed |
+| T170 | Run the 3 disposable-audit-schema cases | High | DONE | 40/40 independent audit cases passed on :43367 |
+| T171 | Public exchange qualification harness | High | DONE | `tools/exchange_qualification.py`, independent venue hashes |
+| T172 | V6 100/250 account capacity re-measurement | High | DONE | 250 accounts 28.18 s, p95 2.82 s, 0 errors |
+| T173 | V6 security/regression/backup re-verification | Critical | DONE | 1392 passed / 0 skipped; bandit 0 HIGH; pip-audit 0 |
+| T174 | V6 final deliverables + deployment verdict | Critical | DONE | `V6_FINAL_VERIFICATION_REPORT.md`, `V6_OWNER_HANDOFF.md`, runbook, DR, security, exchange, performance |

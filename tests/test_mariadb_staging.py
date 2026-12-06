@@ -95,3 +95,17 @@ def test_real_mysqldump_and_restore_round_trip(stage, tmp_path, monkeypatch):
     assert out['target'].endswith('/vizhi_edge_staging')
     # The restored copy still holds the marker account.
     assert DBHandler(URL).verify_login(marker, 'password-c1')
+
+
+def test_rate_limit_counter_is_atomic_on_mariadb(stage):
+    key = f'stage-rate-{uuid.uuid4().hex[:10]}'
+    try:
+        ok1, n1 = stage.rate_limit_hit(key, 2, 60)
+        ok2, n2 = DBHandler(URL).rate_limit_hit(key, 2, 60)
+        ok3, n3 = stage.rate_limit_hit(key, 2, 60)
+        assert (ok1, n1) == (True, 1)
+        assert (ok2, n2) == (True, 2)
+        assert (ok3, n3) == (False, 3)
+        assert stage.rate_limit_count(key, 60) == 3
+    finally:
+        stage.rate_limit_clear(key, 60)

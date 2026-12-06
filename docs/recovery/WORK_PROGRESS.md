@@ -779,3 +779,30 @@ unchanged; it now also records its reason).
   `PLATFORM_CAPACITY_V5.md`, `PLATFORM_V5_FINAL_REPORT.md`.
 - No deployment, no live trading, no strategy promotion, no risk-default
   change.
+
+## V6 final security and release qualification (2026-12-06)
+
+- Recovered `78543da`; preserved the running paper process and all evidence.
+- Replaced process-local login/password-reset throttles with the shared
+  `rate_limit_counters` table and atomic dialect-specific UPSERT. Storage
+  failure fails closed. Fixed a MariaDB-only reserved-`key` SQL defect found
+  by running the new counter on real staging.
+- Ran the previously skipped audit cases on a disposable MariaDB at
+  127.0.0.1:43367: **40/40 passed**; the 3 skips are gone.
+- Added `tools/exchange_qualification.py`; Binance/Gate BTC/ETH/SOL metadata
+  and candles qualify independently with different hashes and venue-native
+  contract sizes.
+- Re-measured capacity: 100 accounts 11.93 s, 250 accounts **28.18 s**,
+  p95 2.82 s, **0 scan/write errors**.
+- Reviewed `recovery/final-acceptance-v4` and `research/strategy-v4`. The v4
+  execution-journal/reservation fixes are **not merged**: a trial merge caused
+  four regressions in existing acceptance contracts. They remain explicit
+  release blockers. H8 Crypto Trend is not merged or qualified.
+- Full suite with MariaDB staging + disposable audit schema:
+  **1392 passed / 0 skipped / 0 failed / 31 subtests**.
+- `bandit` 0 HIGH; `pip check` clean; `pip-audit` 0 known vulnerabilities.
+- Paper forward: 606 cycles / 10.3 h, 0 trades, equity 100.0 in all three
+  profiles; no trading was forced.
+- V6 documents: master plan, acceptance matrix, security audit, exchange
+  qualification, performance, disaster recovery, deployment runbook, final
+  verification and owner handoff.
