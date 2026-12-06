@@ -833,3 +833,14 @@ unchanged; it now also records its reason).
   and queued cleanup retry.
 - Final suite with staging + audit + native-account schemas:
   **1409 passed / 0 skipped / 0 failed / 31 subtests**.
+
+## Final release work (2026-12-06)
+
+- CSP: every inline `<script>` gets a per-response nonce; `script-src` no
+  longer contains `unsafe-inline`. Inline `on*` attributes remain allowed only
+  through `script-src-attr` because the templates are frozen.
+- Backup/restore drill: staging dump restored into disposable MariaDB; 18
+  tables and row fingerprints verified (838 users / 824 trades).
+- Public exchange qualification refreshed (Binance/Gate, 3 pairs, 300 1h
+  candles, 0 errors). Authenticated execution remains external.
+- Final suite: **1410 passed / 0 skipped / 0 failed / 31 subtests**.

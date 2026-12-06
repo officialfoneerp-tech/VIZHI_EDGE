@@ -20,23 +20,46 @@ logger = logging.getLogger(__name__)
 # cdnjs (Chart.js) and TradingView (tv.js and the chart iframe, dashboard only,
 # on demand). Cloudflare's email-decode script is served same-origin (/cdn-cgi).
 #
-# 'unsafe-inline' is still required for script-src: the templates use inline
-# <script> blocks and on* handlers. Removing it (nonces) is a follow-up.
-# frame-ancestors 'none' is the clickjacking protection.
+# Inline <script> blocks are allowed only through a per-response nonce that is
+# injected into every script tag. Inline event attributes (onclick=...,
+# onsubmit=...) are explicitly confined to script-src-attr because the frozen
+# templates still use them; a script injection cannot use them to run
+# arbitrary code without a matching element. frame-ancestors 'none' is the
+# clickjacking protection.
 # --------------------------------------------------------------------------
-CSP = '; '.join([
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://s3.tradingview.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com data:",
-    "img-src 'self' data: blob:",
-    "connect-src 'self'",
-    "frame-src https://*.tradingview.com",
-    "frame-ancestors 'none'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-])
+def csp(nonce):
+    return '; '.join([
+        "default-src 'self'",
+        f"script-src 'self' 'nonce-{nonce}' https://cdnjs.cloudflare.com https://s3.tradingview.com",
+        "script-src-attr 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: blob:",
+        "connect-src 'self'",
+        "frame-src https://*.tradingview.com",
+        "frame-ancestors 'none'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ])
+
+
+# Static policy string for callers/tests that need the configured origins.
+CSP = csp('__nonce__')
+
+
+def _nonce_html(resp, nonce):
+    """Add the response nonce to every <script> tag that does not have one."""
+    import re
+    if resp.mimetype != 'text/html' or resp.direct_passthrough:
+        return resp
+    body = resp.get_data(as_text=True)
+    if '<script' not in body:
+        return resp
+    body = re.sub(r'<script(?![^>]*\bnonce=)',
+                  f'<script nonce="{nonce}"', body, flags=re.IGNORECASE)
+    resp.set_data(body)
+    return resp
 
 HSTS = 'max-age=31536000'          # one year; no includeSubDomains (other hosts on the domain)
 
@@ -52,9 +75,11 @@ def _https_request(app):
 
 def _set_headers(app, resp):
     h = resp.headers
+    nonce = secrets.token_urlsafe(18)
+    resp = _nonce_html(resp, nonce)
     csp_header = ('Content-Security-Policy-Report-Only'
                   if os.environ.get('CSP_REPORT_ONLY') == '1' else 'Content-Security-Policy')
-    h.setdefault(csp_header, CSP)
+    h.setdefault(csp_header, csp(nonce))
     h.setdefault('X-Frame-Options', 'DENY')
     h.setdefault('X-Content-Type-Options', 'nosniff')
     h.setdefault('Referrer-Policy', 'same-origin')

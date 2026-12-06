@@ -76,3 +76,11 @@ def test_health_route_is_honest_and_public(env):
     assert r.status_code == 200
     body = r.get_json() or {}
     assert body.get('status') in ('ok', 'degraded', 'error')
+
+
+def test_inline_scripts_receive_the_response_nonce(env):
+    resp = env.app.test_client().get('/login')
+    csp = resp.headers['Content-Security-Policy']
+    assert "'unsafe-inline'" not in csp.split('script-src-attr')[0].split('script-src')[1]
+    marker = csp.split("'nonce-", 1)[1].split("'", 1)[0]
+    assert f'nonce="{marker}"' in resp.get_data(as_text=True)

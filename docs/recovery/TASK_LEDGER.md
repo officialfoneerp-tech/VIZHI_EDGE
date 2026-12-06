@@ -190,3 +190,6 @@ Severity: Critical · High · Medium · Low · Info
 | T181 | V4 integration regression closure | Critical | DONE | all 67 regressions fixed; 1409 passed / 0 skipped / 0 failed |
 | T182 | Exact settlement wired to live reconciler | Critical | DONE | assigned-fill VWAP/fees/funding, UNSETTLED on missing evidence |
 | T183 | Protection journal + cleanup retry + native reservation | Critical | DONE | safe mode on journal fault, consumed-trigger handling, MariaDB atomic reservation |
+| T184 | CSP nonce and inline-script removal | High | DONE | per-response nonce, no script-src unsafe-inline; attribute handlers confined |
+| T185 | Staging backup/restore drill | Critical | DONE | 18-table manifest-verified restore, 838 users / 824 trades |
+| T186 | Final qualification and regression | Critical | DONE | 1410 passed / 0 skipped / 0 failed / 31 subtests |

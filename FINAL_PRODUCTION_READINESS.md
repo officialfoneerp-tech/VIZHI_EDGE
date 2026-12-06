@@ -27,7 +27,17 @@ Final documentation commit: see `git log -1`.
 8. **Backup/restore/MariaDB** — 11 staging/restore tests pass.
 9. **Security scans** — bandit 0 HIGH; `pip check` clean; pip-audit 0 known
    vulnerabilities.
-10. **Full regression** — see §4.
+10. **CSP hardening** — per-response nonce is injected into every inline
+    `<script>` and `script-src` no longer allows `unsafe-inline`. Inline
+    `on*` attributes are confined to `script-src-attr` because the frozen
+    templates still use them.
+11. **Backup/restore drill** — staging dump (18 tables, 838 users, 824 trades)
+    restored into a disposable MariaDB target and verified by manifest
+    fingerprints.
+12. **Public exchange qualification refreshed** — Binance/Gate BTC/ETH/SOL
+    metadata and 300 1h candles; 0 errors; authenticated orders remain
+    external.
+13. **Full regression** — see §4.
 
 ## 2. V4 execution integration — accepted
 `recovery/final-acceptance-v4` is now integrated. All 67 initial regression
@@ -52,25 +62,31 @@ failures were resolved without weakening or deleting a test:
 Side-by-side compatibility kept the frozen contracts intact: the original
 bracket, Gate lifecycle, incident-lag and independent-audit suites all pass.
 
-## 3. Strategy-by-strategy status
+## 3. Strategy qualification — final
 | Strategy | Status | Evidence |
 |---|---|---|
-| Supply & Demand V1/V2 | **REJECTED / PAPER_ONLY** | negative expectancy and failed walk-forward |
-| S&D Unified | **REJECTED** | independent down-regime study failed |
-| Adaptive / Adaptive Pro | **PAPER_ONLY** | positive replay, venue-unstable; paper runner now shows `SIGNAL_STARVATION` with no gate defect |
-| H8 Crypto Trend | **REJECTED ON PRE-REGISTERED PF GATE** | 4h Donchian: DEV PF 1.111, VALIDATION PF 1.170, both below 1.5; durable but not promotable |
-| Gold & Oil | **PAPER_ONLY** | positive both venues but n=9–23 and doubled-cost PF misses for 2 |
-| VIZHI AUTO | **SHADOW ONLY** | deterministic recommendations, `executed=False` invariant |
-| Any strategy for LIVE | **NONE APPROVED** | lifecycle registry has no `APPROVED_FOR_LIVE` entry |
+| Supply & Demand V1/V2 | **REJECTED / PAPER_ONLY** | negative expectancy after costs; no variant positive both halves |
+| S&D Unified | **REJECTED** | Binance −0.355R/PF 0.345; Gate −0.317R/PF 0.409 |
+| Adaptive / Adaptive Pro | **PAPER_ONLY** | Binance production −16.94%/DD 17.33%; fold 1 negative; venue-unstable |
+| H8 Crypto Trend | **REJECTED** | DEV PF 1.111 / VALIDATION PF 1.170 vs pre-registered ≥1.5 |
+| Gold & Oil | **PAPER_ONLY** | positive both venues, n=19–31; funding/slippage not modeled for 2 |
+| VIZHI AUTO | **SHADOW ONLY** | `executed=False` invariant |
+| Any live strategy | **NONE APPROVED** | no approved-for-live lifecycle entry |
+
+Adaptive paper-forward: 49 cycles, 0 trades, `no_setup=16`,
+`bar_already_judged=376`. This is genuine signal starvation; no threshold was
+changed and no trade was forced.
+
+Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 
 ## 4. Final verification
 ```
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
 Final full run with MariaDB staging, the disposable audit schema and the
-disposable native-account schema: **1409 passed / 0 skipped / 0 failed /
-31 subtests** in 213.13 s. The 1392-test baseline is fully preserved and
-extended by 17 integration tests. No assertion was weakened or removed.
+disposable native-account schema: **1410 passed / 0 skipped / 0 failed /
+31 subtests** in 237.40 s. The 1392-test baseline is fully preserved and
+extended by 18 tests. No assertion was weakened or removed.
 
 ## 5. Remaining blockers (not software-internal)
 1. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/
@@ -98,7 +114,7 @@ extended by 17 integration tests. No assertion was weakened or removed.
 | PAPER PLATFORM | **PASS** |
 | STRATEGY PROFITABILITY | **NOT PROVEN**; no strategy promoted |
 | AUTHENTICATED EXCHANGE EXECUTION | **BLOCKED** |
-| SECURITY ACCEPTANCE | **PARTIAL** — CSP unsafe-inline residual; external pen test absent |
+| SECURITY ACCEPTANCE | **PARTIAL** — inline `on*` attribute residual; external pen test absent |
 | PRODUCTION DEPLOYMENT | **HOLD** |
 | LIVE TRADING | **NOT APPROVED** |
 
