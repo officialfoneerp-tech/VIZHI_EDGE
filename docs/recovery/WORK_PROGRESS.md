@@ -821,3 +821,15 @@ unchanged; it now also records its reason).
   profiles and off-roster paper accounts.
 - Documented all blockers, owner actions and separate verdicts in
   `FINAL_PRODUCTION_READINESS.md`; future work moved to `FUTURE_ROADMAP.md`.
+
+## V4 integration accepted (2026-12-06)
+
+- Merged `recovery/final-acceptance-v4` under the frozen feature scope.
+- Resolved all 67 regressions: venue provenance, pending/signal exchange
+  columns, bracket/lifecycle compatibility, payment recovery, backup manifest,
+  risk guards and strategy lifecycle checks.
+- Wired exact settlement into the live reconciler: assigned fills, actual
+  fees, funding postings, UNSETTLED on incomplete evidence, protection journal
+  and queued cleanup retry.
+- Final suite with staging + audit + native-account schemas:
+  **1409 passed / 0 skipped / 0 failed / 31 subtests**.

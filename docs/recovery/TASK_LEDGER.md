@@ -187,3 +187,6 @@ Severity: Critical · High · Medium · Low · Info
 | T178 | Exact execution evidence module | Critical | DONE | assigned fills, actual fees, funding reconciliation, incomplete-settlement rejection; 6 tests |
 | T179 | H8 final qualification | High | REJECTED | 4h Donchian DEV PF 1.111 / VALIDATION PF 1.170, below pre-registered 1.5 |
 | T180 | Full regression after execution module | Critical | DONE | 1395 passed / 3 skipped (audit URL absent), 0 failed; 1398 with audit schema |
+| T181 | V4 integration regression closure | Critical | DONE | all 67 regressions fixed; 1409 passed / 0 skipped / 0 failed |
+| T182 | Exact settlement wired to live reconciler | Critical | DONE | assigned-fill VWAP/fees/funding, UNSETTLED on missing evidence |
+| T183 | Protection journal + cleanup retry + native reservation | Critical | DONE | safe mode on journal fault, consumed-trigger handling, MariaDB atomic reservation |

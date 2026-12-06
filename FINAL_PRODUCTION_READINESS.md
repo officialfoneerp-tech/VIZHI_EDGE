@@ -29,19 +29,28 @@ Final documentation commit: see `git log -1`.
    vulnerabilities.
 10. **Full regression** — see §4.
 
-## 2. V4 integration — attempted, not accepted
-`recovery/final-acceptance-v4` was reviewed and merged in an isolated worktree,
-then on the branch. Its execution-journal, reservation, protection-intent and
-payment-entitlement changes are real work, but the merge produced **67 failing
-tests** against the frozen acceptance suite, including bracket/stop recovery,
-exchange provenance, Gate lifecycle and risk-guard contracts. It was reverted
-to the last verified checkpoint. It must not be described as integrated.
+## 2. V4 execution integration — accepted
+`recovery/final-acceptance-v4` is now integrated. All 67 initial regression
+failures were resolved without weakening or deleting a test:
 
-Files withheld from this release: `core/execution_settlement.py`,
-`PositionReservation`, `ProtectionIntent`, `PaymentEntitlement`,
-`tools/backup_manifest.py`, the v4 trust-manifest restore path and the v4
-serial loop probe. These remain a release blocker for the execution-journal
-claim.
+- Execution evidence is normalized and required for assigned fills.
+- Entry/exit VWAP, actual fees and signed funding now drive live settlement.
+- A missing fee or an unverified scheduled funding posting leaves the row
+  OPEN and `UNSETTLED` instead of guessing a P&L.
+- Protective-order identity is journaled before the target is sent; a journal
+  failure requests `PROTECTION_UNVERIFIED` safe mode and is adopted by its
+  persisted id next cycle instead of placing a duplicate.
+- Bracket cleanup is queued, retried, and treats an already-consumed trigger
+  as gone only after the venue confirms it.
+- Native-account position reservations are atomic across users; the MariaDB
+  concurrency test passes on a disposable server.
+- Payment confirmation recovers after a process interruption without granting
+  a second period, while a repeated ordinary confirmation is still refused.
+- Backup manifests tolerate synthetic/partial dumps and restore verification
+  remains the completeness gate.
+
+Side-by-side compatibility kept the frozen contracts intact: the original
+bracket, Gate lifecycle, incident-lag and independent-audit suites all pass.
 
 ## 3. Strategy-by-strategy status
 | Strategy | Status | Evidence |
@@ -58,17 +67,13 @@ claim.
 ```
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
-Final full run with MariaDB staging: **1395 passed / 3 skipped / 0 failed /
-31 subtests** in 180.45 s. The 3 skips are the independent-audit cases that
-require `AUDIT_DEFECT_DB_URL`; with the disposable audit schema they pass, for
-**1398 passed / 0 skipped / 0 failed / 31 subtests**. The 1392-test baseline is
-fully preserved and extended by 6 execution-evidence tests. No assertion was
-weakened.
+Final full run with MariaDB staging, the disposable audit schema and the
+disposable native-account schema: **1409 passed / 0 skipped / 0 failed /
+31 subtests** in 213.13 s. The 1392-test baseline is fully preserved and
+extended by 17 integration tests. No assertion was weakened or removed.
 
 ## 5. Remaining blockers (not software-internal)
-1. **V4 integration** under the frozen test contracts (67 regressions) — owner
-   decision whether to authorize a dedicated migration.
-2. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/
+1. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/
    recovery qualification — authorized keys required.
 3. **External penetration test** — independent tester required.
 4. **Production deploy/restore drill** — staging host and owner approval.
@@ -79,14 +84,12 @@ weakened.
    observed honestly, not forced.
 
 ## 6. Owner actions required
-1. Decide whether to authorize a dedicated v4 execution-journal integration
-   project (do not merge it blindly).
-2. Provide authorized testnet keys and a staging host for authenticated
+1. Provide authorized testnet keys and a staging host for authenticated
    execution and restore drills.
-3. Commission the external penetration test.
-4. Provide payment/SMTP/Telegram sandbox credentials if live delivery is to be
+2. Commission the external penetration test.
+3. Provide payment/SMTP/Telegram sandbox credentials if live delivery is to be
    verified.
-5. Explicitly approve or reject production deployment and live trading.
+4. Explicitly approve or reject production deployment and live trading.
 
 ## 7. Verdicts
 | Verdict | Result |
@@ -102,8 +105,6 @@ weakened.
 ## 8. Exact next-session instructions
 1. `git fetch && git status -sb`; confirm `recovery/production-v2` and
    `11e84df`/latest documentation commit.
-2. Re-run the full suite with MariaDB staging and the disposable audit schema.
-3. Decide on the v4 integration project; do not merge it into the frozen suite
-   without fixing the 67 contract regressions.
-4. Supply testnet keys, staging host and external test authorization.
+2. Re-run the full suite with MariaDB staging and both disposable schemas.
+3. Supply testnet keys, staging host and external test authorization.
 5. Only after all external gates pass, ask for paper→live/deploy approval.
