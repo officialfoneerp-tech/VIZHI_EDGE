@@ -1,0 +1,66 @@
+{
+  "generated": "2026-12-06T18:09:41.434897+00:00",
+  "result": {
+    "label": "h8",
+    "n": 1384,
+    "train_n": 705,
+    "test_n": 679,
+    "baseline": {
+      "n": 705,
+      "mu": 0.08565881598945417,
+      "sigma": 1.9047779806201883,
+      "win_rate": 0.26099290780141843,
+      "pf": 1.1109408309825626
+    },
+    "mu1": 0.0,
+    "applicable": true,
+    "sprt_normal": {
+      "alerts": [],
+      "test_expectancy": 0.08575192978712834
+    },
+    "cusum": {
+      "alerts": [
+        {
+          "i": 487,
+          "s": 60.0958610837352,
+          "decision": "DECAY"
+        }
+      ],
+      "calibration": {
+        "h": 60,
+        "median_run_length_h0": 1313.0,
+        "reps": 800,
+        "n": 2000
+      },
+      "params": {
+        "k": 0.042829407994727085,
+        "h": 60
+      }
+    },
+    "sprt_win": {
+      "p0": 0.26099290780141843,
+      "p1": 0.15659574468085105,
+      "alerts": [
+        {
+          "i": 56,
+          "llr": -2.755516359020005,
+          "decision": "INTACT"
+        }
+      ]
+    },
+    "shipped_rule_first_degraded_index_abs": 1385,
+    "shipped_rule_delay_trades": 680,
+    "benchmark": {
+      "shipped_rule_has_false_alarm_control": false,
+      "sprt_alpha": 0.05,
+      "sprt_beta": 0.1,
+      "cusum_target_arl_h0": 1000,
+      "simulated": {
+        "sprt_false_alarm_rate_n600": 0.001,
+        "cusum_false_alarm_rate_n600": 0.203,
+        "sprt_detection_delay_h1": 601.0,
+        "cusum_detection_delay_h1": 548.0
+      }
+    }
+  }
+}

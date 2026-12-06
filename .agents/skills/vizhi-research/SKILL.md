@@ -38,6 +38,14 @@ the conditional structure of the edge:
 .venv/bin/python tools/trade_conditioning.py \
   --trades docs/recovery/backtest_8x9000_all.json --strategy <name>
 
+# portfolio-level drawdown risk (concurrent trades, cross-asset correlation)
+.venv/bin/python tools/portfolio_bootstrap.py --family <v4-family> \
+  --bucket-hours 4 --risk-grid 0.001,0.0025,0.005 --json /tmp/ve/pb.json
+
+# sequential edge-decay monitor with false-alarm control
+.venv/bin/python tools/edge_monitor.py --family <v4-family> \
+  --baseline-family <dev-family>
+
 # selection-bias correction for the number of trials actually run
 .venv/bin/python tools/trial_statistics.py --trades <file> --batch \
   --trials <ledger rows> --json /tmp/ve/trials.json
@@ -51,6 +59,9 @@ Rules for these tools:
 - `mc_robustness` never replaces the funded replay; it quantifies the drawdown
   distribution of the trades the replay produced. If the replay is not
   `validation_ok`, its numbers are not evidence.
+- Any drawdown claim for an overlapping book comes from
+  `portfolio_bootstrap`, not from trade-level resampling; report
+  `P(DD >= limit)` at the proposed risk.
 - `trade_conditioning` is exploratory. A bucket is a candidate hypothesis, not
   a filter; it never enters a strategy without a trial ID and the gates below.
 - `crypto_features` pre-registers an effect-size floor (|IC| >= 0.05), uses

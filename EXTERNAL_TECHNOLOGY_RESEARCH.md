@@ -34,7 +34,10 @@ measurements are in `INTEGRATION_BENCHMARKS.md`, the raw evidence JSON in
 | Binance UM daily `bookDepth` archive (3-second ±5 % depth) | crypto data | public exchange data | daily files | format + 620 files inspected | **USED** (measurement only; feature rejected) |
 | Alternative.me Fear & Greed index | sentiment data | public API, free | daily since 2018 | 3 227 days | **USED** (measurement only; rejected) |
 | Bailey & López de Prado (2014) PSR / DSR / MinTRL | selection-bias statistics | published method | — | formulas implemented in `tools/trial_statistics.py` | **ADOPTED** (tooling) |
-| Purged / embargoed cross-validation (López de Prado 2018) | backtest correctness | published method | — | concept reviewed against our fold design | **NOT NEEDED** — inference uses non-overlapping targets and chronological folds, so purge/embargo has nothing to remove |
+| Purged / embargoed cross-validation (López de Prado 2018) | backtest correctness | published method | — | concept reviewed against our fold design | **NOT NEEDED** for IC studies (non-overlapping targets); **USED** in the meta-label split (train exits before split, test entries after) |
+| Portfolio-level stationary bootstrap (own implementation) | drawdown risk | — | — | `tools/portfolio_bootstrap.py` | **ADOPTED** — required for any overlapping-book drawdown claim |
+| Wald SPRT / Page CUSUM edge-decay monitoring | signal quality / ops | published method | — | `tools/edge_monitor.py` | **ADOPTED (tooling)** — found a false DEGRADED in the shipped rule |
+| Meta-labeling (López de Prado 2018) | signal quality | published method | — | `tools/meta_label.py` | **REJECTED** on corrected V4 books (no OOS improvement) |
 
 ## 1a. Second session: crypto-specific methods (2026-12-06)
 
@@ -71,6 +74,26 @@ keyless; no package was added — `urllib` + numpy/pandas only.
   future trial reports PSR and DSR beside expectancy, so a searched edge cannot
   be presented as a clean one. Implementation validated by Monte-Carlo
   calibration (PSR uniform under the null; 800 replications).
+
+## 1c. Third session: V4 application (2026-12-06)
+
+Applied the validated tools to the corrected V4 books. Full report:
+`V4_PORTFOLIO_ROBUSTNESS.md`; benchmarks: `INTEGRATION_BENCHMARKS.md` §B9.
+
+* **Portfolio bootstrap** (new): resamples calendar buckets, not trades, so
+  simultaneous exits and cross-asset correlation are preserved. It raises the
+  `P(DD>=10 %)` estimate by 3–15 percentage points over the trade-level path;
+  for Gold/Oil at 0.5 % risk the probability is 2.7× the trade-level value.
+  Adopted as a requirement for every drawdown claim.
+* **Edge-decay monitor** (new): SPRT + CUSUM with explicit error rates. On the
+  C2 development→unseen split the shipped point-estimate rule produced a false
+  DEGRADED after 50 trades on a stream that returned +0.1455 R; the SPRT
+  correctly reported INTACT. Adopted as a read-only paper-forward aid.
+* **Meta-labeling** (new): purged-time logistic filter on pre-trade features.
+  Rejected — the 0.5 threshold selects nothing on H8 and loses −0.43 R per
+  trade on C2.
+* **Research defect fixed**: `stress_validation.py` crashed on streams with
+  fewer than 10 trades and on empty streams; now reports the skip and exits 0.
 
 ## 2. Why the Monte Carlo engine was adopted
 

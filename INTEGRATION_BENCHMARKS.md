@@ -287,3 +287,59 @@ risk unit; the tail is bounded by the stop, which is the point of the engine.
 
 All are research tools: no service imports them, no dependency was added and
 nothing runs on a timer.
+
+---
+
+## B9. V4 portfolio bootstrap, edge monitor and meta-label (third session)
+
+Datasets: corrected V4 evidence (Adaptive next-open, H8 base, C2 dev/unseen,
+Gold/Oil). Full report: `V4_PORTFOLIO_ROBUSTNESS.md`.
+
+### B9.1 Portfolio vs trade-level resampling (correctness of drawdown claims)
+
+| Book | Risk | P(DD≥10 %) portfolio | P(DD≥10 %) trade-level | Understatement |
+|---|---:|---:|---:|---:|
+| C2 unseen | 0.25 % | 0.505 | 0.351 | +15.4 pp (+44 %) |
+| C2 dev | 0.25 % | 0.700 | 0.643 | +5.7 pp |
+| H8 | 0.10 % | 0.313 | 0.242 | +7.1 pp |
+| Gold & Oil | 0.50 % | 0.132 | 0.049 | +8.3 pp (2.7×) |
+| Adaptive | 0.25 % | 0.499 | 0.441 | +5.8 pp |
+
+Correlation of the original paths is preserved by bucket resampling; the
+trade-level path is kept for comparison only. **Any drawdown claim for an
+overlapping book must use `tools/portfolio_bootstrap.py`.**
+
+### B9.2 Edge monitor benchmark
+
+| Book | SPRT outcome | CUSUM outcome | Shipped rule outcome |
+|---|---|---|---|
+| H8 (dev→OOS) | no alert (stable +0.0858 R) | false alarm at 487 | no alert |
+| C2 (dev→unseen) | INTACT at 341 | no alert | **false DEGRADED at 50** |
+
+Simulated: SPRT 0.1 % false alarms per 600 H0 trades, median 601 trades to
+detect a true decay; CUSUM 20 % false alarms at its calibrated threshold. The
+shipped rule has no error control and fired at 50 trades on a stream whose
+expectancy was +0.1455 R.
+
+### B9.3 Meta-labeling (rejected)
+
+| Book | OOS expectancy | Filtered@0.5 | Verdict |
+|---|---:|---|---|
+| H8 | +0.1300 R | no trade reaches 0.5 | REJECTED |
+| C2 | +0.0915 R | 27 trades, −0.3340 R, difference CI [−0.80, −0.04] | REJECTED |
+
+### B9.4 Cost
+
+| Tool | Runtime | Peak RSS |
+|---|---:|---:|
+| `portfolio_bootstrap` 5 000 paths, 4 h buckets | 27–30 s | 200 MB |
+| `portfolio_bootstrap` 5 000 paths, 24 h buckets | 3 s | 166 MB |
+| `edge_monitor` (calibration + 2 000-rep simulations) | 2–4 s | 90 MB |
+| `meta_label` (IRLS + 50 permutations) | 1–2 s | 120 MB |
+
+### B9.5 Defect fixed
+
+`tools/stress_validation.py` crashed on streams with < 10 trades and on empty
+streams (`bootstrap` returns `None`). It now reports `bootstrap_skipped` /
+`skipped` and exits 0. Regression tests added (11 in
+`tests/test_v4_research_tools.py`, all passing).

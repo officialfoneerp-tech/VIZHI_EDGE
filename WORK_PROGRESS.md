@@ -97,6 +97,33 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 * **NOT TOUCHED** — strategies, config, registry, paper services, staging,
   production, databases. No real-money order.
 
+## Fourth session (2026-12-06): corrected V4 application
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| 31 | Applied the MC/statistical tools to corrected V4 books: Adaptive (next-open), H8 base, C2 dev/unseen, Gold/Oil | `V4_PORTFOLIO_ROBUSTNESS.md` §1 | done |
+| 32 | Built portfolio-level stationary bootstrap (calendar buckets, concurrency + cross-asset correlation preserved) | `tools/portfolio_bootstrap.py`, `evidence/portfolio_*.json` | **ADOPTED** |
+| 33 | Quantified the trade-level understatement of drawdown: +3–15 pp `P(DD>=10 %)`, up to 2.7× for Gold/Oil | report §4 | done |
+| 34 | Risk surface per book; highest risk with `P(DD>=10 %)<=5 %`: Adaptive 0.10 %, H8 0.05 %, C2 0.10 %, Gold/Oil 0.25 % | report §3 | done |
+| 35 | Combination study: Adaptive+H8 daily-R correlation 0.091, C2+H8 0.209; no measured drawdown improvement at fixed per-book risk | report §5 | done |
+| 36 | New edge-decay monitor (SPRT + CUSUM with simulated error rates) and benchmark vs the shipped degradation rule | `tools/edge_monitor.py`, `evidence/edge_monitor_*.json` | **ADOPTED (tooling)** |
+| 37 | New meta-labeling POC (purged-time logistic on pre-trade features) | `tools/meta_label.py`, `evidence/meta_label_*.json` | **REJECTED** |
+| 38 | Fixed a research-engine defect: `stress_validation.py` crashed on <10-trade and empty streams | `tests/test_v4_research_tools.py` — 11 passed | fixed |
+| 39 | New tools wired into the research workflow and rules | `.agents/skills/vizhi-research/SKILL.md`, `AGENTS.md` | done |
+
+### Fourth-session decisions
+
+* **ADOPTED** — portfolio bootstrap for every overlapping-book drawdown claim;
+  edge monitor as a read-only paper-forward aid.
+* **REJECTED** — meta-label filtering on H8 and C2 (no out-of-sample gain; the
+  C2 filtered subset lost −0.334 R/trade against +0.0915 R unfiltered).
+* **KEY NUMBERS** — H8 at 0.1 % risk: 31 % chance of a 10 % drawdown; C2
+  unseen at 0.25 %: 50.5 % (trade-level said 35.1 %); Gold/Oil at 0.5 %:
+  13.2 % (trade-level said 4.9 %).
+* **NOT TOUCHED** — frozen strategies, config, registry, paper services
+  (`vizhi-c2-paper`, `vizhi-staging-engine`, `vizhi-staging-web` all active),
+  staging/production databases, the V4 research worktree. No real-money order.
+
 ## Next steps (proposed, not started)
 
 1. When `trades` > 50 000, apply the measured composites through a

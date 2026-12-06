@@ -35,7 +35,8 @@ def walk_forward(trades, folds=4):
         out.append({'fold': k, 'through_trade': cut, 'n': len(part),
                     'expectancy': round(m['exp'], 6) if m else None,
                     'pf': round(m['pf'], 4) if m else None,
-                    'net': round(m['tot'], 4) if m else None})
+                    'net': round(m['tot'], 4) if m else None,
+                    'note': None if m else 'no trades in fold'})
     return out
 
 
@@ -80,16 +81,27 @@ def main():
         if not v:
             continue
         tr = sorted(v['trades'], key=lambda t: (str(t['dt']), str(t.get('pair'))))
+        tr2 = [double_cost(t) for t in tr]
         base = metrics(tr)
-        dbl = metrics([double_cost(t) for t in tr])
-        wf = walk_forward([double_cost(t) for t in tr], 4)
-        bs = bootstrap([double_cost(t) for t in tr], args.rounds)
+        dbl = metrics(tr2)
+        wf = walk_forward(tr2, 4)
+        bs = bootstrap(tr2, args.rounds)
+        # Small or empty streams are a normal research state (a new paper book
+        # has 0-10 trades). Report them instead of crashing on bs=None.
+        skipped = None if bs is not None else (
+            f'n={len(tr)} < 2*block={2 * 5}')
         out['strategies'][name] = {'n': len(tr), 'base': base,
                                    'doubled_cost': dbl, 'walk_forward': wf,
-                                   'bootstrap': bs}
+                                   'bootstrap': bs,
+                                   'bootstrap_skipped': skipped}
+        if base is None or dbl is None:
+            out['strategies'][name]['skipped'] = 'no closed trades'
+            print(f'{name:18} n=  0 skipped (no closed trades)')
+            continue
+        bs_txt = (f"p05={bs['exp_p05']:+.4f} p(exp<=0)={bs['prob_exp_le_0']:.2f}"
+                  if bs else f"p05=n/a ({skipped})")
         print(f"{name:18} n={len(tr):3d} base={base['exp']:+.4f}R "
-              f"double={dbl['exp']:+.4f}R PF={dbl['pf']:.2f} "
-              f"bootstrap_p05={bs['exp_p05']:+.4f} p(exp<=0)={bs['prob_exp_le_0']:.2f}")
+              f"double={dbl['exp']:+.4f}R PF={dbl['pf']:.2f} bootstrap_{bs_txt}")
         print('  folds', [(x['n'], x['expectancy']) for x in wf])
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(out, open(args.json, 'w'), indent=2, default=str)

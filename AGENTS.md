@@ -60,6 +60,22 @@ order-book history) follows these rules:
 7. **Negative results are recorded** with their measured IC so the same idea is
    not re-run without new data.
 
+## 2b. Drawdown and monitoring claims
+
+1. Any drawdown, ruin or risk-budget claim for a book whose positions overlap in
+   time must use the **portfolio** bootstrap (`tools/portfolio_bootstrap.py`),
+   which resamples calendar buckets. Trade-level resampling understates the
+   drawdown probability by 3-15 percentage points on the V4 books and is only
+   an approximation for single-position books.
+2. Report `P(DD >= limit)` at the proposed risk fraction, not only the realised
+   maximum drawdown of one path.
+3. Degradation claims use a sequential test with a stated false-alarm rate
+   (`tools/edge_monitor.py`, SPRT/CUSUM). A point-estimate rule that fires on
+   20 trades and no error control is not evidence of decay.
+4. Combining books is only a diversification claim if the comparison holds
+   total risk constant; report the correlation of realised daily P&L and the
+   drawdown probability at matched risk.
+
 ## 3. Adoption gates
 
 A candidate is ADOPTED only if **all** hold:

@@ -294,3 +294,29 @@ Neither bucket survives the FDR-corrected difference test in the conditioning
 tool. The disagreement across two reasonable definitions is itself evidence
 that the apparent RVOL effect is definition noise, not a durable edge — and it
 is why no volume filter is proposed.
+
+---
+
+## Addendum 3: meta-labeling on corrected V4 signals (pre-registered 2026-12-06, before fitting)
+
+Question: can a simple, linear meta-model trained only on **pre-trade features**
+filter losing signals from the corrected V4 books better than chance?
+
+* Data: H8 corrected diagnostics (1 390 trades, 2022-10→2026-12) and C2
+  `trend_pullback` (dev 833 + unseen 908). Features already recorded at entry:
+  ADX, ATR%, volume ratio, trend direction, EMA distance (H8), RSI and regime
+  confidence (C2).
+* Model: L2-regularised logistic regression (numpy IRLS, no new dependency),
+  standardised on the training split only. Label = trade R > 0.
+* Split: chronological with a **purge/embargo** — train on trades whose exit is
+  before `T`, test on trades whose entry is at or after `T`. `T` = the date at
+  70 % of the stream by trade count, rounded to a day. No test trade can share
+  time with a train trade.
+* Decision rule (fixed): the meta-label is **useful** only if, on the held-out
+  segment with 0.5 probability threshold, all of:
+  1. filtered n ≥ 100,
+  2. filtered expectancy > unfiltered expectancy,
+  3. block-bootstrap 95 % CI of the difference excludes 0,
+  4. both chronological halves of the test segment show a non-negative difference.
+* If it fails, the meta-label is rejected as a filter (it may still be reported
+  descriptively). No strategy is changed in any case.
