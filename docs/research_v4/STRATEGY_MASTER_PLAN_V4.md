@@ -465,12 +465,13 @@ risk budget, not the venue minimum.
 
 ### 7.6 Diversified trend book (H9)
 
-Crypto trend and gold/oil trend have a daily return correlation of **+0.05**
-(monthly −0.05) — genuinely diversifying. Combining them at equal risk:
-+33.6 % over the sample with 11.7 % natural DD (PF 1.159), versus crypto alone
-+40.0 % at 10.9 % (PF 1.173) and gold alone +14.0 % at 5.1 % (**PF 1.754**,
-n=94, 2 years). Gold/oil is the higher-quality stream but cannot be validated on
-enough history to promote.
+Crypto trend and gold/oil trend have a daily return correlation of **+0.03**
+(monthly −0.06) — genuinely diversifying. Combining the executable books at
+equal risk: +41.4 % over the sample with 10.8 % natural DD (PF 1.189), versus
+crypto alone +40.0 % at 10.9 % (PF 1.173) and gold/oil alone +14.8 % at 4.5 %
+(**PF 1.968**, n=79 closed / 93 signals, mostly 5-year PAXG long-only plus
+short perp history). Gold/oil is the higher-quality stream but cannot be
+validated on enough fully-funded perp history to promote.
 
 ### 7.7 H2 / H9 — diversified portfolio qualification
 
@@ -481,17 +482,17 @@ per trade so the unbraked book sits near the 10 % budget).
 | Book | Return | Max DD | PF | Closed |
 |---|---:|---:|---:|---:|
 | Crypto only, no brake | +40.05 % | 10.94 % | 1.173 | 906 |
-| Gold/oil only, no brake | +13.96 % | 5.10 % | **1.754** | 94 |
-| Combined, no brake | +33.57 % | 11.68 % | 1.159 | 876 |
-| Combined, risk ladder | +17.76 % | **9.11 %** | 1.135 | 774 |
-| Combined, correlation guard 0.8 | −7.42 % | 10.50 % | 0.798 | 158 |
+| Gold/oil only, no brake | +14.77 % | 4.45 % | **1.968** | 79 |
+| Combined, no brake | +41.37 % | 10.80 % | 1.189 | 874 |
+| Combined, risk ladder | +20.75 % | **8.87 %** | 1.155 | 770 |
+| Combined, correlation guard 0.8 | −6.04 % | 10.19 % | 0.831 | 153 |
 
-Daily correlation +0.05 / monthly −0.05 confirms genuine diversification, and
+Daily correlation +0.03 / monthly −0.06 confirms genuine diversification, and
 the ladder does bring combined drawdown inside 10 %. But **H9 fails the PF gate
 in every configuration**, and the correlation guard turns the combined book
 negative because it rejects too many entries after the drawdown state has
-already tightened. Gold/oil alone is the only PF ≥ 1.5 stream (n=94, two
-years), and it is the sample that is least independently validated.
+already tightened. Gold/oil alone is the only PF ≥ 1.5 stream (n=79 closed),
+and most of that record is spot PAXG, not a funded perpetual.
 
 **H2/H9: REJECT for promotion.** Diversification improves drawdown, not
 profit factor, and the only high-PF component lacks history.

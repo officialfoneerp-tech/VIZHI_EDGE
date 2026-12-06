@@ -303,7 +303,10 @@ Adaptive signal stream for H5.
   below n≥30 except Binance XAU/CL (15/19), and Binance XAU misses PF 1.5.
 - **Verdict: INSUFFICIENT_EVIDENCE.** PAXG is a spot proxy, not a perp; no
   tradable instrument has enough fully-funded history to qualify.
+- H9 re-run on the executable books: gold-only PF 1.968, DD 4.45 % (n=79);
+  combined no-brake PF 1.189, DD 10.80 %; ladder PF 1.155, DD 8.87 %;
+  correlation guard PF 0.831, DD 10.19 %. H9 still fails the PF gate.
 - Evidence: `gold_oil_executable_v4.json`,
-  `gold_oil_executable_summary_v4.json`. The earlier artifact is retained for
-  audit trail but is superseded for PAXG.
+  `gold_oil_executable_summary_v4.json`, `trend_book_executable_v4.json`.
+  The earlier artifact is retained for audit trail but is superseded for PAXG.
 
