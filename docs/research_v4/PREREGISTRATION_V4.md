@@ -252,3 +252,12 @@ relative volume is in [1.2, 2.0) and price is at least 2 × ATR(14) from EMA50.
 It exists because H14's close-location condition removed almost half the
 sample and may be the fragile part. The independent read is the same disjoint
 2019-09-10 → 2022-09-23 era. No other threshold changes.
+
+## AMENDMENT 7 — 2026-12-05T07:30Z (correction, no new data read)
+
+**H5 factual correction.** H5 was written as "the shipped break-even-at-1R
+converts winners into scratches". The branch actually ships
+`risk.breakeven_at_r: 0`, so break-even removal is already the live state and
+H5 is not a change that can be applied. The A/B in `h5_break_even_v4.json` is a
+counterfactual (BE at 1R vs off). It is reported as INAPPLICABLE / no change,
+not as evidence for enabling a new exit rule. No threshold was changed.

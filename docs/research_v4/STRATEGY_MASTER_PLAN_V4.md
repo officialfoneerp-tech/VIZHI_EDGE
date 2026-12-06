@@ -328,7 +328,7 @@ and it is a reason not to promote the family even at its best PF.
 | Funding filter (H7) | no effect at realistic funding levels | REJECTED |
 | Extension filter (H6) | premise false for retest entries | INAPPLICABLE |
 | Volatility-target sizing (H1) | no PF gain; DD still 11.1–11.7 % at the 10 % target | REJECT |
-| Break-even removal (H5) | validation −25.8 R vs −23.0 R with BE; only holdout improves | REJECT |
+| Break-even removal (H5) | already off in `config.yaml`; BE-on counterfactual still −23.0 R validation | INAPPLICABLE / no change |
 
 ### 6.9 H1 — volatility-targeted sizing (closed)
 
@@ -356,19 +356,22 @@ complexity has no risk-adjusted justification. Evidence:
 ### 6.10 H5 — break-even removal (closed)
 
 The same Adaptive entries were replayed with break-even at 1R and with it
-removed. The current branch's `config.yaml` already has `breakeven_at_r: 0`;
-this run restores the shipped 1R rule to test the hypothesis itself.
+removed. **Factual correction:** this branch's `config.yaml` already ships
+`breakeven_at_r: 0`, so "removal" is the current state; the 1R arm is a
+counterfactual, not the shipped rule. The pre-registration said "shipped
+break-even at 1R", which was wrong for this branch. The A/B is still useful
+because it measures what enabling 1R would do.
 
 | Variant | DEV n / R / PF | VAL n / R / PF | HOLD n / R / PF |
 |---|---|---|---|
 | Break-even at 1R | 152 / +12.21 / 1.152 | 72 / −22.96 / 0.473 | 97 / +39.56 / 1.921 |
 | Break-even removed | 152 / −0.82 / 0.993 | 70 / −25.76 / 0.565 | 96 / +44.49 / 1.758 |
 
-**H5: REJECT.** Removing break-even improves only the holdout; it makes
-development and validation worse, and validation stays deeply negative under
-both variants. The apparent positive effect is a one-window artefact, exactly
-what the two-window protocol is meant to catch. Evidence:
-`evidence/h5_break_even_v4.json`.
+**H5 result: INAPPLICABLE as a change / no promotion.** Break-even is already
+off. Enabling it at 1R would improve development (+12.21 R vs −0.82 R) and
+validation (−22.96 R vs −25.76 R) but worsen holdout (+39.56 R vs +44.49 R).
+Validation remains deeply negative either way, so the counterfactual is not an
+edge and is not promoted. Evidence: `evidence/h5_break_even_v4.json`.
 
 ### 6.11 Independent validation of H8 (no promotion)
 
@@ -602,9 +605,9 @@ PYTHONPATH=.:tests python -m pytest tests/test_research_v4.py -q      # 10 passe
    (asserted). Result: +17.9 R over 318 trades, PF 1.077 — the prior headline is
    a 2026 phenomenon, not a durable edge (§3).
 2. **Gold/oil with actual funding, realistic slippage and costs:** done. The
-   rule stays positive on both venues and both instruments after all-in costs,
-   including a 3× cost stress, but per-instrument samples are 9–19 trades and
-   Binance XAU misses PF 1.5 at 1.489 (§5).
+   spot PAXG leg is now long-only (shorts are not executable); perp samples are
+   5–19 funded trades, Gate only from 2026-06-09, and Binance XAU misses PF 1.5
+   at 1.489. Nothing reaches n≥30 on a fully-funded perpetual (§5).
 3. **Rebuilt baseline:** done. S&D V1/V2/Unified are negative under the
    corrected engine; Adaptive is barely positive over 4.2 years (§4).
 4. **Genuine weaknesses:** pair concentration, regime dependence in 2025, 43 %

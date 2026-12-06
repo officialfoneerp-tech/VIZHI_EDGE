@@ -6,6 +6,10 @@ the verdict. A rejected hypothesis stays in this file.
 
 Window/timestamp conventions: candle stamps are OPEN times; everything is UTC.
 
+**Corrections after audit:** H5 is INAPPLICABLE because break-even is already
+off (L19/AMENDMENT 7); PAXG spot shorts were non-executable and the H2/H9
+numbers were recomputed (L17/L19). Later entries supersede earlier ones.
+
 ---
 
 ## L0 — Provenance and isolation (2026-12-05T00:00Z)
@@ -321,4 +325,19 @@ Adaptive signal stream for H5.
 - **Verdict: NO_RECOVERY_POLICY_QUALIFIED.** Preserve the hard entry limit; the
   ladder is a throttle only, never a replacement. Evidence:
   `h12_validation_v4.json`.
+
+## L19 — Integrity corrections and evidence reconciliation (2026-12-05T07:35Z)
+
+- **H5 correction.** `config.yaml` ships `breakeven_at_r: 0`; the prior "H5
+  removal: REJECT" wording implied a shipped 1R rule that this branch does not
+  have. H5 is **INAPPLICABLE as a change**: removal is already in effect. The
+  counterfactual (enable 1R) improves DEV/VAL but still leaves validation at
+  −22.96 R and lowers holdout; it is not promoted. AMENDMENT 7 records this.
+- **H2/H9 correction.** The old L13 numbers used the PAXG artifact that
+  contained 21 non-executable spot shorts. The executable re-run is in L17:
+  gold-only PF 1.968, combined PF 1.189, ladder PF 1.155. All conclusions
+  (H9 fails PF, no promotion) are unchanged, but the old numbers are superseded.
+- **Report reconciliation.** `tools/research_v4/reconcile_evidence.py` recomputes
+  the headline numbers cited in this plan/ledger from the raw evidence JSONs and
+  fails on any mismatch. Output: `evidence/reconciliation_v4.json`.
 

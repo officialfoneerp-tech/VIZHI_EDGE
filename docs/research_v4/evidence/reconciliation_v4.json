@@ -1,0 +1,286 @@
+{
+  "checks": [
+    {
+      "claim": "H8 combined PF",
+      "artifact": "crypto_trend_v4.json",
+      "path": [
+        "combined",
+        "pf"
+      ],
+      "stated": 1.1297,
+      "actual": 1.1297,
+      "ok": true
+    },
+    {
+      "claim": "H8 combined n",
+      "artifact": "crypto_trend_v4.json",
+      "path": [
+        "combined",
+        "n"
+      ],
+      "stated": 1390,
+      "actual": 1390,
+      "ok": true
+    },
+    {
+      "claim": "H8 validation PF",
+      "artifact": "crypto_trend_v4.json",
+      "path": [
+        "by_window",
+        "validation",
+        "pf"
+      ],
+      "stated": 1.1701,
+      "actual": 1.1701,
+      "ok": true
+    },
+    {
+      "claim": "H8 holdout PF",
+      "artifact": "crypto_trend_v4.json",
+      "path": [
+        "by_window",
+        "holdout",
+        "pf"
+      ],
+      "stated": 1.1327,
+      "actual": 1.1327,
+      "ok": true
+    },
+    {
+      "claim": "H8 pre2022 PF",
+      "artifact": "crypto_trend_pre2022.json",
+      "path": [
+        "combined",
+        "pf"
+      ],
+      "stated": 1.2079,
+      "actual": 1.2079,
+      "ok": true
+    },
+    {
+      "claim": "H8 pre2022 n",
+      "artifact": "crypto_trend_pre2022.json",
+      "path": [
+        "combined",
+        "n"
+      ],
+      "stated": 1138,
+      "actual": 1138,
+      "ok": true
+    },
+    {
+      "claim": "H8 Gate PF",
+      "artifact": "crypto_trend_gate_v4.json",
+      "path": [
+        "combined",
+        "pf"
+      ],
+      "stated": 1.1625,
+      "actual": 1.1625,
+      "ok": true
+    },
+    {
+      "claim": "H14 independent PF",
+      "artifact": "crypto_trend_h14_pre2022_v4.json",
+      "path": [
+        "policies",
+        "base_quality",
+        "metrics",
+        "pf"
+      ],
+      "stated": 1.1151,
+      "actual": 1.1151,
+      "ok": true
+    },
+    {
+      "claim": "H15 independent PF",
+      "artifact": "crypto_trend_h15_pre2022_v4.json",
+      "path": [
+        "policies",
+        "base_quality",
+        "metrics",
+        "pf"
+      ],
+      "stated": 1.1157,
+      "actual": 1.1157,
+      "ok": true
+    },
+    {
+      "claim": "H1 adaptive DD",
+      "artifact": "h1_vol_target_adaptive_v4.json",
+      "path": [
+        "vol_target",
+        "vol_target_scaled_to_10dd",
+        "max_drawdown_pct"
+      ],
+      "stated": 11.076,
+      "actual": 11.076,
+      "ok": true
+    },
+    {
+      "claim": "H1 crypto DD",
+      "artifact": "h1_vol_target_crypto_v4.json",
+      "path": [
+        "vol_target",
+        "vol_target_scaled_to_10dd",
+        "max_drawdown_pct"
+      ],
+      "stated": 11.689,
+      "actual": 11.689,
+      "ok": true
+    },
+    {
+      "claim": "H5 BE1R validation R",
+      "artifact": "h5_break_even_v4.json",
+      "path": [
+        "variants",
+        "break_even_1R",
+        "validation",
+        "total_r"
+      ],
+      "stated": -22.961,
+      "actual": -22.961,
+      "ok": true
+    },
+    {
+      "claim": "H5 removed validation R",
+      "artifact": "h5_break_even_v4.json",
+      "path": [
+        "variants",
+        "break_even_removed",
+        "validation",
+        "total_r"
+      ],
+      "stated": -25.755,
+      "actual": -25.755,
+      "ok": true
+    },
+    {
+      "claim": "Adaptive validation R",
+      "artifact": "adaptive_failure_v4.json",
+      "path": [
+        "by_window",
+        "validation",
+        "total_r"
+      ],
+      "stated": -25.755,
+      "actual": -25.755,
+      "ok": true
+    },
+    {
+      "claim": "Adaptive validation PF",
+      "artifact": "adaptive_failure_v4.json",
+      "path": [
+        "by_window",
+        "validation",
+        "pf"
+      ],
+      "stated": 0.565,
+      "actual": 0.565,
+      "ok": true
+    },
+    {
+      "claim": "Adaptive top2 share",
+      "artifact": "adaptive_failure_v4.json",
+      "path": [
+        "top2_share_pct"
+      ],
+      "stated": 227.8,
+      "actual": 227.8,
+      "ok": true
+    },
+    {
+      "claim": "PAXG executable PF",
+      "artifact": "gold_oil_executable_summary_v4.json",
+      "path": [
+        "instruments",
+        0,
+        "pf"
+      ],
+      "stated": 2.642,
+      "actual": 2.642,
+      "ok": true
+    },
+    {
+      "claim": "PAXG executable n",
+      "artifact": "gold_oil_executable_summary_v4.json",
+      "path": [
+        "instruments",
+        0,
+        "n"
+      ],
+      "stated": 33,
+      "actual": 33,
+      "ok": true
+    },
+    {
+      "claim": "Gate XAU covered n",
+      "artifact": "gold_oil_executable_summary_v4.json",
+      "path": [
+        "instruments",
+        3,
+        "n"
+      ],
+      "stated": 5,
+      "actual": 5,
+      "ok": true
+    },
+    {
+      "claim": "H9 combined PF",
+      "artifact": "trend_book_executable_v4.json",
+      "path": [
+        "combined",
+        "no_brake",
+        "pf"
+      ],
+      "stated": 1.1891,
+      "actual": 1.1891,
+      "ok": true
+    },
+    {
+      "claim": "H9 ladder DD",
+      "artifact": "trend_book_executable_v4.json",
+      "path": [
+        "combined",
+        "risk_ladder_10dd",
+        "max_drawdown_pct"
+      ],
+      "stated": 8.871,
+      "actual": 8.871,
+      "ok": true
+    },
+    {
+      "claim": "H12 cooldown stress DD",
+      "artifact": "h12_validation_v4.json",
+      "path": [
+        "sources",
+        "drawdown_policy_fresh.json",
+        "configs",
+        "double_risk_~20dd",
+        "cooldown_resume",
+        "max_drawdown_pct"
+      ],
+      "stated": 14.928,
+      "actual": 14.928,
+      "ok": true
+    },
+    {
+      "claim": "H12 ladder stress DD",
+      "artifact": "h12_validation_v4.json",
+      "path": [
+        "sources",
+        "drawdown_policy_fresh.json",
+        "configs",
+        "double_risk_~20dd",
+        "ladder",
+        "max_drawdown_pct"
+      ],
+      "stated": 11.187,
+      "actual": 11.187,
+      "ok": true
+    }
+  ],
+  "passed": 23,
+  "failed": [],
+  "verdict": "RECONCILED"
+}
