@@ -372,9 +372,16 @@ def main():
                         margin_leverage=margin_leverage,
                         market_rules=rules,
                         **common)
+                stage_counts = (model.stage_counts(1)
+                                if hasattr(model, 'stage_counts') else {})
+                if stage_counts:
+                    import json as _json
+                    db.set_meta(f'adaptive_stages:1:{scope}',
+                                _json.dumps(stage_counts, sort_keys=True))
                 cycle[name] = {'opened': opened.get('opened', []),
                                'closed': closed, 'error': None,
-                               'entry_blocked': blocked, 'blocked_reasons': why}
+                               'entry_blocked': blocked, 'blocked_reasons': why,
+                               'stage_counts': stage_counts}
             except Exception as e:
                 cycle[name] = {'opened': [], 'closed': [],
                                'error': f'{type(e).__name__}: {str(e)[:160]}'}

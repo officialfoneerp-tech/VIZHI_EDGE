@@ -191,10 +191,11 @@ def classify(blocks, detected, accepted, rejected, opened):
 def _stage_counts(db, user_id, strategy):
     """The strategy's own per-stage counts, published by the engine each
     cycle (`adaptive_stages:<uid>`). Empty for strategies that do not count."""
-    if strategy != 'adaptive':
+    if strategy != 'adaptive' and not str(strategy).startswith('adaptive_'):
         return {}
     try:
-        raw = db.get_meta(f'adaptive_stages:{int(user_id)}')
+        raw = (db.get_meta(f'adaptive_stages:{int(user_id)}:{strategy}')
+               or db.get_meta(f'adaptive_stages:{int(user_id)}'))
         return json.loads(raw) if raw else {}
     except Exception:
         return {}

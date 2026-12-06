@@ -30,7 +30,8 @@ if str(ROOT) not in sys.path:
 
 from core.entry_diagnostics import STAGES, diagnose            # noqa: E402
 
-STRATEGIES = ('adaptive', 'supply_demand', 'supply_demand_v2', 'gold_oil')
+STRATEGIES = ('adaptive', 'adaptive_baseline_v1', 'adaptive_conservative_v1',
+              'supply_demand', 'supply_demand_v2', 'gold_oil')
 
 
 def _db():
@@ -103,8 +104,9 @@ def main(argv=None):
     if args.user is not None:
         rows = [r for r in rows if r[0] == args.user]
         if not rows:
-            print(f'user {args.user} is not on the trading roster')
-            return 2
+            # Paper-forward books intentionally have no customer account row;
+            # the operator still needs the same rejection evidence.
+            rows = [(args.user, '(paper/off-roster)', True)]
 
     if not rows:
         print('no accounts on the trading roster - nothing to diagnose')
