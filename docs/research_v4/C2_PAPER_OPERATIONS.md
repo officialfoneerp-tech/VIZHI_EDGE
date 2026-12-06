@@ -50,7 +50,7 @@ No parameter is set from the live paper result.
 [Service]
 WorkingDirectory=/home/ubuntu/edge-research-v4
 Environment=C2_PAPER_DIR=/home/ubuntu/c2-paper
-ExecStart=/home/ubuntu/edge/.venv/bin/python -m tools.research_v4.c2_paper_engine --loop --interval 300
+ExecStart=/home/home/ubuntu/edge/.venv/bin/python -m tools.research_v4.c2_paper_engine --loop --interval 300
 Restart=always
 RestartSec=15
 NoNewPrivileges=true
@@ -75,5 +75,5 @@ Commands:
 ```bash
 systemctl status vizhi-c2-paper.service
 cat /home/ubuntu/c2-paper/health.json
-/ubuntu/edge/.venv/bin/python -m tools.research_v4.c2_paper_engine --metrics
+/home/ubuntu/edge/.venv/bin/python -m tools.research_v4.c2_paper_engine --metrics
 ```
