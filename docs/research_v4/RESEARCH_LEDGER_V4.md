@@ -272,3 +272,20 @@ Adaptive signal stream for H5.
 - Both amendments were written before their independent reads. No threshold
   changed after a failed read.
 
+## L16 — Adaptive validation/concentration and diagnostic defect (2026-12-05T06:05Z)
+
+- Validation −25.76 R is one bucket: 42 `down/SHORT` trades = −25.20 R. The
+  same bucket is +31.00 R in holdout, so filtering it would overfit the failed
+  window. Hit-1R trades average +0.405 R in validation vs +0.940/+1.464 in
+  development/holdout: the 2025 market gives back the first R.
+- Top two pairs are 227.8 % of full-sample net profit (ETH +25.94, BNB +14.87;
+  total +17.92). Removing them leaves −22.90 R.
+- Frequency 0.81 trades/pair-month; expected 1.06 per 5 days across 8 pairs;
+  P(no trade in 5 days) = 0.346. Genuine sparsity.
+- Exit-target sensitivity 2.0 R (−22.51 R) and 1.5 R (−21.99 R) does not fix
+  validation; not promoted, no threshold changed.
+- **Diagnostic fix:** failed `signal_events`/`trades` reads now return an error
+  and force `UNVERIFIED`, never `SIGNAL_STARVATION`; `data_complete`/`read_errors`
+  exposed. Tests `tests/test_entry_diagnostics.py` 3 passed.
+- Evidence: `evidence/adaptive_failure_v4.json`.
+

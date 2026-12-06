@@ -118,13 +118,18 @@ def read_blocks(db, user_id, strategy, hours=48, now=None):
 
 
 def _signals(db, user_id, strategy, hours, now=None):
-    """(detected, accepted, rejected, {reason: n}) from signal_events."""
+    """(detected, accepted, rejected, {reason: n}, error) from signal_events.
+
+    `error` is not None when the read failed. A failed read is NOT zero
+    signals: reporting it as zero is what turns a database fault into a false
+    SIGNAL_STARVATION verdict.
+    """
     from sqlalchemy import func
     from database.models import SignalEvent
 
     since = _now(now) - timedelta(hours=hours)
-    session = db.get_session()
     try:
+        session = db.get_session()
         q = session.query(SignalEvent).filter(
             SignalEvent.user_id == int(user_id),
             SignalEvent.strategy == strategy,
@@ -139,10 +144,10 @@ def _signals(db, user_id, strategy, hours, now=None):
         for r in rows:
             if r.signal_status == 'REJECTED' and r.rejection_reason:
                 reasons[r.rejection_reason] = reasons.get(r.rejection_reason, 0) + 1
-        return detected, accepted, rejected, reasons
+        return detected, accepted, rejected, reasons, None
     except Exception as e:
         logger.debug(f'[user {user_id}] signal read failed ({type(e).__name__})')
-        return 0, 0, 0, {}
+        return None, None, None, None, f'signal_events: {type(e).__name__}'
     finally:
         try:
             db.Session.remove()
@@ -151,18 +156,19 @@ def _signals(db, user_id, strategy, hours, now=None):
 
 
 def _entries(db, user_id, strategy, hours, now=None):
+    """(count, error). A failed read returns (None, reason), never 0."""
     from database.models import Trade
 
     since = _now(now) - timedelta(hours=hours)
-    session = db.get_session()
     try:
-        return (session.query(Trade)
-                .filter(Trade.user_id == int(user_id),
-                        Trade.strategy == strategy,
-                        Trade.entry_time >= since)
-                .count())
-    except Exception:
-        return 0
+        session = db.get_session()
+        return ((session.query(Trade)
+                 .filter(Trade.user_id == int(user_id),
+                         Trade.strategy == strategy,
+                         Trade.entry_time >= since)
+                 .count()), None)
+    except Exception as e:
+        return None, f'trades: {type(e).__name__}'
     finally:
         try:
             db.Session.remove()
@@ -170,10 +176,17 @@ def _entries(db, user_id, strategy, hours, now=None):
             pass
 
 
-def classify(blocks, detected, accepted, rejected, opened):
-    """The honest one-word answer. Order matters: a gate that held every cycle
-    explains the silence before starvation does, and a signal that was seen and
-    refused is never called starvation."""
+def classify(blocks, detected, accepted, rejected, opened, read_errors=None):
+    """The honest one-word answer.
+
+    A failed database read is UNVERIFIED, not starvation. Order matters: a gate
+    that held every cycle explains the silence before starvation does, and a
+    signal that was seen and refused is never called starvation.
+    """
+    if read_errors:
+        return UNKNOWN
+    if detected is None or accepted is None or rejected is None or opened is None:
+        return UNKNOWN
     gate_cycles = sum(blocks.values()) if blocks else 0
     if gate_cycles and not detected and not opened:
         return BLOCKED
@@ -207,9 +220,12 @@ def diagnose(db, user_id, strategy, hours=48, now=None):
     separated in the report: the question is about the pipeline, and both
     books run through it."""
     blocks = read_blocks(db, user_id, strategy, hours=hours, now=now)
-    detected, accepted, rejected, reasons = _signals(db, user_id, strategy, hours, now=now)
-    opened = _entries(db, user_id, strategy, hours, now=now)
-    verdict = classify(blocks, detected, accepted, rejected, opened)
+    detected, accepted, rejected, reasons, sig_error = _signals(
+        db, user_id, strategy, hours, now=now)
+    opened, entry_error = _entries(db, user_id, strategy, hours=hours, now=now)
+    read_errors = [e for e in (sig_error, entry_error) if e]
+    verdict = classify(blocks, detected, accepted, rejected, opened,
+                       read_errors=read_errors)
     return {
         'user_id': int(user_id),
         'strategy': strategy,
@@ -220,12 +236,15 @@ def diagnose(db, user_id, strategy, hours=48, now=None):
             BLOCKED: 'a gate held new entries every time; this is not signal starvation',
             STARVATION: 'no setup was detected at all - the market offered none',
             REJECTION: 'setups were detected and refused downstream; read the reasons',
-            UNKNOWN: 'not enough evidence either way yet',
+            UNKNOWN: ('not enough evidence either way yet' if not read_errors
+                      else 'a database read failed, so no verdict is possible'),
         }[verdict],
         'gate_cycles': sum(blocks.values()) if blocks else 0,
         'gate_reasons': dict(sorted(blocks.items(), key=lambda kv: -kv[1])),
         'signals': {'detected': detected, 'accepted': accepted, 'rejected': rejected,
-                    'rejection_reasons': dict(sorted(reasons.items(), key=lambda kv: -kv[1]))},
+                    'rejection_reasons': dict(sorted(reasons.items(), key=lambda kv: -kv[1])) if reasons else {}},
         'entries_opened': opened,
+        'data_complete': not read_errors,
+        'read_errors': read_errors,
         'stage_counts': _stage_counts(db, user_id, strategy),
     }

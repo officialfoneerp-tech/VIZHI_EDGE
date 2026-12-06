@@ -509,6 +509,42 @@ market filter, which the evidence does not support (validation is already
 negative at the current selectivity). Evidence:
 `evidence/adaptive_frequency_v4.json`.
 
+### 7.9 Adaptive validation loss, concentration and frequency (audit)
+
+The full trade stream was re-read without changing the rule. Evidence:
+`evidence/adaptive_failure_v4.json`.
+
+| Window | n | Total R | PF | Win % | MFE median | Hit 1R % | Mean R after +1R |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Development | 152 | −0.82 | 0.993 | 28.95 | 1.026 | 50.0 | +0.940 |
+| **Validation** | **70** | **−25.76** | **0.565** | **18.57** | **0.840** | **42.86** | **+0.405** |
+| Holdout | 96 | +44.49 | 1.758 | 41.67 | 1.256 | 54.17 | +1.464 |
+
+- **Validation is one regime, one side.** 42 `down/SHORT` trades lost
+  **−25.20 R** of the −25.76 R total. The same bucket made **+31.00 R** in the
+  holdout, so deleting it would be a textbook overfit: it repairs the failed
+  window by deleting the rule that later paid.
+- **The give-back is visible in the path.** Validation trades that reached
+  +1 R still averaged only +0.405 R, against +0.940 R in development and
+  +1.464 R in holdout. The 2025 market reversed after the first R; the fixed
+  2.6 R target then converted would-be winners into stops.
+- **Concentration is extreme.** Full-sample +17.92 R = ETH +25.94 and BNB
+  +14.87; **the top two are 227.8 % of net profit**, and six pairs are negative.
+  Removing ETH+BNB leaves −22.90 R.
+- **Frequency is genuinely low.** 0.81 trades per pair-month, 1.06 expected
+  trades per 5 days across eight pairs, P(no trade in 5 days) = 0.346. This is
+  a sparse strategy, not a disabled one.
+- **Exit repair was tested and rejected.** A 2.0 R target changes validation
+  to −22.51 R (PF 0.599); 1.5 R gives −21.99 R (PF 0.585). Neither is close,
+  and both are post-hoc parameter changes, so neither is promoted.
+
+**Diagnostic defect fixed.** `_signals()`/`_entries()` used to return zero on a
+database exception, and `classify()` then called that `SIGNAL_STARVATION`. Both
+reads now return an explicit error; any failed read forces verdict `UNVERIFIED`
+with `data_complete=False`. Three regression tests cover a broken DB, a genuine
+empty DB and the classifier. A database fault can no longer masquerade as
+"the market offered no setup".
+
 ---
 
 ## 8. Reproducibility

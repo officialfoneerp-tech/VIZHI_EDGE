@@ -1,0 +1,215 @@
+{
+  "source": "docs/research_v4/evidence/binance_adaptive_long.json",
+  "trades": 318,
+  "by_window": {
+    "development": {
+      "n": 152,
+      "total_r": -0.82,
+      "expectancy_r": -0.0054,
+      "pf": 0.993,
+      "win_pct": 28.95,
+      "mfe_r_median": 1.026,
+      "mae_r_median": -0.647,
+      "hit_1r_pct": 50.0,
+      "r_after_hit_1r": 0.94
+    },
+    "validation": {
+      "n": 70,
+      "total_r": -25.755,
+      "expectancy_r": -0.3679,
+      "pf": 0.565,
+      "win_pct": 18.57,
+      "mfe_r_median": 0.84,
+      "mae_r_median": -0.819,
+      "hit_1r_pct": 42.86,
+      "r_after_hit_1r": 0.405
+    },
+    "holdout": {
+      "n": 96,
+      "total_r": 44.49,
+      "expectancy_r": 0.4634,
+      "pf": 1.758,
+      "win_pct": 41.67,
+      "mfe_r_median": 1.256,
+      "mae_r_median": -0.734,
+      "hit_1r_pct": 54.17,
+      "r_after_hit_1r": 1.464
+    }
+  },
+  "pair_contribution": {
+    "development": {
+      "ADA/USDT:USDT": {
+        "n": 26,
+        "total_r": -5.489
+      },
+      "BNB/USDT:USDT": {
+        "n": 16,
+        "total_r": -2.642
+      },
+      "BTC/USDT:USDT": {
+        "n": 18,
+        "total_r": 5.979
+      },
+      "DOGE/USDT:USDT": {
+        "n": 17,
+        "total_r": 0.347
+      },
+      "ETH/USDT:USDT": {
+        "n": 15,
+        "total_r": 13.07
+      },
+      "LTC/USDT:USDT": {
+        "n": 18,
+        "total_r": -8.063
+      },
+      "SOL/USDT:USDT": {
+        "n": 19,
+        "total_r": -1.601
+      },
+      "XRP/USDT:USDT": {
+        "n": 23,
+        "total_r": -2.422
+      }
+    },
+    "validation": {
+      "ADA/USDT:USDT": {
+        "n": 7,
+        "total_r": -7.143
+      },
+      "BNB/USDT:USDT": {
+        "n": 12,
+        "total_r": 5.455
+      },
+      "BTC/USDT:USDT": {
+        "n": 7,
+        "total_r": -3.823
+      },
+      "DOGE/USDT:USDT": {
+        "n": 8,
+        "total_r": -4.669
+      },
+      "ETH/USDT:USDT": {
+        "n": 8,
+        "total_r": -1.048
+      },
+      "LTC/USDT:USDT": {
+        "n": 8,
+        "total_r": -8.331
+      },
+      "SOL/USDT:USDT": {
+        "n": 8,
+        "total_r": -1.025
+      },
+      "XRP/USDT:USDT": {
+        "n": 12,
+        "total_r": -5.171
+      }
+    },
+    "holdout": {
+      "ADA/USDT:USDT": {
+        "n": 12,
+        "total_r": 9.299
+      },
+      "BNB/USDT:USDT": {
+        "n": 16,
+        "total_r": 12.061
+      },
+      "BTC/USDT:USDT": {
+        "n": 12,
+        "total_r": -1.791
+      },
+      "DOGE/USDT:USDT": {
+        "n": 15,
+        "total_r": -1.124
+      },
+      "ETH/USDT:USDT": {
+        "n": 11,
+        "total_r": 13.917
+      },
+      "LTC/USDT:USDT": {
+        "n": 11,
+        "total_r": 6.595
+      },
+      "SOL/USDT:USDT": {
+        "n": 6,
+        "total_r": 4.604
+      },
+      "XRP/USDT:USDT": {
+        "n": 13,
+        "total_r": 0.927
+      }
+    },
+    "full": {
+      "ETH/USDT:USDT": 25.939,
+      "BNB/USDT:USDT": 14.874,
+      "SOL/USDT:USDT": 1.978,
+      "BTC/USDT:USDT": 0.365,
+      "ADA/USDT:USDT": -3.332,
+      "DOGE/USDT:USDT": -5.446,
+      "XRP/USDT:USDT": -6.665,
+      "LTC/USDT:USDT": -9.799
+    }
+  },
+  "regime_side": {
+    "development": {
+      "down/SHORT": {
+        "n": 44,
+        "total_r": -2.094
+      },
+      "flat/LONG": {
+        "n": 5,
+        "total_r": -1.716
+      },
+      "flat/SHORT": {
+        "n": 2,
+        "total_r": 1.559
+      },
+      "up/LONG": {
+        "n": 101,
+        "total_r": 1.431
+      }
+    },
+    "validation": {
+      "down/SHORT": {
+        "n": 42,
+        "total_r": -25.201
+      },
+      "flat/LONG": {
+        "n": 2,
+        "total_r": -2.17
+      },
+      "flat/SHORT": {
+        "n": 1,
+        "total_r": 2.586
+      },
+      "up/LONG": {
+        "n": 25,
+        "total_r": -0.971
+      }
+    },
+    "holdout": {
+      "down/SHORT": {
+        "n": 71,
+        "total_r": 31.003
+      },
+      "flat/SHORT": {
+        "n": 1,
+        "total_r": 2.583
+      },
+      "up/LONG": {
+        "n": 24,
+        "total_r": 10.904
+      }
+    }
+  },
+  "frequency": {
+    "span_days": 1500,
+    "trades_per_pair_month": 0.807,
+    "expected_trades_5d_8pairs": 1.06,
+    "prob_no_trade_5d": 0.346,
+    "expected_trades_1d_8pairs": 0.212
+  },
+  "top2_total_r": 40.813,
+  "total_r": 17.915,
+  "top2_share_pct": 227.8
+}
