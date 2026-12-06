@@ -222,3 +222,33 @@ Also declared here as a **cost sensitivity, not a rule**: the H8 study prices
 entries as taker. A resting stop-limit entry at the breakout level would pay the
 maker fee instead; the report may state the PF that would result, clearly
 labelled as a sensitivity, but the judged result stays the taker one.
+
+## AMENDMENT 5 — 2026-12-05T05:10Z (before the H14 independent read)
+
+**H14 — Trend quality gate on H8.** Keep H8's entries, stop and target
+unchanged; skip a breakout unless all three conditions hold on the **closed
+signal bar** (never the entry bar):
+
+1. decisive close: the bar closes in the top 10 % of its range for a long
+   (bottom 10 % for a short);
+2. real participation, not a climax: volume / 20-bar mean volume in [1.2, 2.0);
+3. trend separation: |close − EMA50| ≥ 2 × ATR(14).
+
+Rationale: the H8 failure anatomy shows losses concentrated in low-volume
+breakouts (`vol_ratio < 1.2`, PF 0.85/0.82) and in entries too close to the
+EMA (`< 1 ATR`, PF 0.86), i.e. range pokes rather than established moves.
+The bounds are economically chosen single values, not a best-of-grid.
+
+Independent validation: the disjoint 2019-09-10 → 2022-09-23 Binance era
+(`pre2022` cache), which has not been used to choose H14. Qualification still
+requires PF ≥ 1.5, positive expectancy, DD ≤ 10 % and the same sign on the
+2022–2026 windows. If it fails, it is rejected and not re-parameterised.
+
+## AMENDMENT 6 — 2026-12-05T05:25Z (before the H15 independent read)
+
+**H15 — Participation + trend separation, without the close-location rule.**
+This is H14 minus condition 1: skip a breakout unless the closed signal bar's
+relative volume is in [1.2, 2.0) and price is at least 2 × ATR(14) from EMA50.
+It exists because H14's close-location condition removed almost half the
+sample and may be the fragile part. The independent read is the same disjoint
+2019-09-10 → 2022-09-23 era. No other threshold changes.

@@ -119,6 +119,10 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--regime-filter', action='store_true',
                     help='H13: require daily close vs 200-day EMA alignment')
+    ap.add_argument('--quality-filter', action='store_true',
+                    help='H14/H15: participation and trend-separation filters')
+    ap.add_argument('--quality-mode', default='full', choices=('full', 'vol_ema'),
+                    help="H14='full' (adds decisive close), H15='vol_ema'")
     ap.add_argument('--bars', type=int, default=0,
                     help='truncate every pair to the last N 1h bars (common window)')
     ap.add_argument('--data-tag', default='',
@@ -127,6 +131,11 @@ def main():
     global BARS_TRIM, DATA_TAG
     BARS_TRIM = args.bars
     DATA_TAG = args.data_tag
+    if args.quality_filter:
+        run_policies(args.venue, args.pairs, [('base_quality', 'base', 2.0)],
+                     json_path=args.out or args.json, quality_filter=True,
+                     quality_mode=args.quality_mode)
+        return
     if args.policies and args.regime_filter:
         run_policies(args.venue, args.pairs, [('base_daily_filter', 'base', 2.0)],
                      json_path=args.out or args.json, regime_filter=True)
@@ -199,7 +208,8 @@ def _daily_trend_ok(d, i, side, ema_len=200):
 
 
 def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
-                    equity=EQUITY, risk_pct=RISK_PCT, regime_filter=False):
+                    equity=EQUITY, risk_pct=RISK_PCT, regime_filter=False,
+                    quality_filter=False, quality_mode='full'):
     """H8 entries under an exit policy. `base` reproduces `simulate()`.
 
     Policies: base (fixed 10 % target), trail (no target, 2xATR trail),
@@ -211,6 +221,7 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
     df = resample_4h(raw)
     d = indicators(df)
     d['atr'] = _atr(d)
+    d['vol_ratio'] = d['v'] / d['v'].rolling(20).mean()
     funding, _ = dataset.fetch_funding(venue, pair, int(d.ts.iloc[0]),
                                        int(d.ts.iloc[-1]) + TF * 3600000)
     audit = dataset.audit_funding(pair, funding, int(d.ts.iloc[0]),
@@ -230,6 +241,28 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
         if regime_filter and not _daily_trend_ok(d, i, side):
             i += 1
             continue
+        if quality_filter:
+            # H14, frozen before its independent pre-2022 read. All inputs
+            # are from the CLOSED signal bar i; the entry is i+1's open.
+            hi_i, lo_i = float(d['h'].iloc[i]), float(d['l'].iloc[i])
+            rng = hi_i - lo_i
+            close_pos = ((float(d['c'].iloc[i]) - lo_i) / rng) if rng > 0 else 0.0
+            if quality_mode == 'full':
+                if side == 1 and close_pos < 0.90:
+                    i += 1
+                    continue
+                if side == -1 and (1.0 - close_pos) < 0.90:
+                    i += 1
+                    continue
+            vr = float(d['vol_ratio'].iloc[i]) if pd.notna(d['vol_ratio'].iloc[i]) else None
+            atr_i = float(d['atr'].iloc[i]) if pd.notna(d['atr'].iloc[i]) else 0.0
+            ema_i = float(d['ema50'].iloc[i])
+            if vr is None or not (1.2 <= vr < 2.0):
+                i += 1
+                continue
+            if atr_i <= 0 or abs(float(d['c'].iloc[i]) - ema_i) < 2.0 * atr_i:
+                i += 1
+                continue
         entry = float(d['o'].iloc[i + 1])
         stop = entry * (1 - SL_PCT * side)
         target = None if policy == 'trail' else entry * (1 + TP_PCT * side)
@@ -285,7 +318,8 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
     return rows
 
 
-def run_policies(venue, pairs, policies, json_path=None, regime_filter=False):
+def run_policies(venue, pairs, policies, json_path=None, regime_filter=False,
+                 quality_filter=False, quality_mode='full'):
     from strategy_replay import DEFAULT_PAIRS
     plist = DEFAULT_PAIRS[:pairs]
     out = {'venue': venue, 'regime_filter': regime_filter, 'policies': {}, 'trades': {}}
@@ -293,7 +327,9 @@ def run_policies(venue, pairs, policies, json_path=None, regime_filter=False):
         rows = []
         for pair in plist:
             rows.extend(simulate_policy(venue, pair, policy=policy, trail_atr=atr,
-                                        regime_filter=regime_filter))
+                                        regime_filter=regime_filter,
+                                        quality_filter=quality_filter,
+                                        quality_mode=quality_mode))
         rows.sort(key=lambda r: r['entry_dt'])
         out['trades'][label] = rows
         out['policies'][label] = {
@@ -309,6 +345,9 @@ def run_policies(venue, pairs, policies, json_path=None, regime_filter=False):
         print(f'{label:14} n={m["n"]:4d} exp={m["expectancy_r"]:+.3f} PF={m["pf"]} '
               f'tot={m["total_r"]:+.1f} DD={m["maxdd_r"]:+.1f}')
         for w, wm in out['policies'][label]['by_window'].items():
+            if not wm:
+                print(f'   {w:12} (outside this era)')
+                continue
             print(f'   {w:12} n={wm["n"]:4d} exp={wm["expectancy_r"]:+.3f} '
                   f'PF={wm["pf"]} tot={wm["total_r"]:+.1f}')
     if json_path:

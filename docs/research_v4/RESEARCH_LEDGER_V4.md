@@ -254,3 +254,21 @@ Adaptive signal stream for H5.
 - `python -m pytest tests/test_research_v4.py -q` → **15 passed** after the
   sync. See `docs/research_v4/ENGINE_SYNC_V4.md`.
 
+## L15 — H8 failure anatomy and H14/H15 (2026-12-05T05:35Z)
+
+- Diagnostics: 1,390 trades, signal-bar features only, MFE/MAE walked forward.
+  Win 26.33 %, avg win +3.33 R, avg loss −1.00 R; PF 1.5 needs 31.03 %.
+  Gross PF 1.191, net 1.130 after 0.052 R costs/funding.
+- 370 trades never reached +0.5 R; 396 losers reached ≥+1 R first. Median MFE
+  1.215 R against a 3.33 R target. Low-volume breakouts (vol ratio 0.8–1.2)
+  PF 0.821; entries <1 ATR from EMA50 PF 0.855.
+- **H14 (decisive close + volume 1.2–2.0 + ≥2 ATR from EMA50): REJECT.**
+  2022–26 n=194 PF 1.748, HOLD 1.362, independent 2019–2022 n=197 PF **1.115**
+  (+17.4 R, DD −22.8 R). Evidence: `crypto_trend_h14_v4.json`,
+  `crypto_trend_h14_pre2022_v4.json`.
+- **H15 (volume + separation, no close-location): REJECT.** 2022–26 n=685
+  PF 1.257, HOLD 1.275, independent n=556 PF **1.116** (+49.4 R, DD −42.8 R).
+  Evidence: `crypto_trend_h15_v4.json`, `crypto_trend_h15_pre2022_v4.json`.
+- Both amendments were written before their independent reads. No threshold
+  changed after a failed read.
+
