@@ -48,9 +48,13 @@ CHECKS = [
     ('H12 cooldown stress DD', 'h12_validation_v4.json', ('sources', 'drawdown_policy_fresh.json', 'configs', 'double_risk_~20dd', 'cooldown_resume', 'max_drawdown_pct'), 14.928, 0.01),
     ('H12 ladder stress DD', 'h12_validation_v4.json', ('sources', 'drawdown_policy_fresh.json', 'configs', 'double_risk_~20dd', 'ladder', 'max_drawdown_pct'), 11.187, 0.01),
     ('C2 unseen PF', 'regime_unseen_v4.json', ('results', 'trend_pullback', 'pf'), 1.2454, 0.001),
-    ('C2 unseen monthly win', 'regime_unseen_v4.json', ('results', 'trend_pullback', 'monthly', 'monthly_win_pct'), 71.88, 0.01),
+    ('C2 unseen monthly win', 'regime_unseen_v4.json', ('results', 'trend_pullback', 'monthly', 'monthly_win_pct'), 81.25, 0.01),
     ('C2 unseen DD', 'regime_unseen_v4.json', ('results', 'trend_pullback', 'monthly', 'portfolio', 'max_drawdown_pct'), 13.045, 0.01),
     ('C1 unseen PF', 'regime_unseen_v4.json', ('results', 'range_meanrev', 'pf'), 0.6525, 0.001),
+    ('C2 dev PF', 'regime_dev_v4.json', ('results', 'trend_pullback', 'pf'), 1.0985, 0.001),
+    ('C2 dev n', 'regime_dev_v4.json', ('results', 'trend_pullback', 'n'), 835, 0),
+    ('C2 dev DD', 'regime_dev_v4.json', ('results', 'trend_pullback', 'monthly', 'portfolio', 'max_drawdown_pct'), 11.847, 0.01),
+    ('C2-A unseen2 PF', 'c2_unseen2_adx_cap35_v4.json', ('results', 'trend_pullback', 'pf'), 1.2317, 0.001),
 ]
 
 

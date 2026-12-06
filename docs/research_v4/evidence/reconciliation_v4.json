@@ -346,8 +346,8 @@
         "monthly",
         "monthly_win_pct"
       ],
-      "stated": 71.88,
-      "actual": 71.88,
+      "stated": 81.25,
+      "actual": 81.25,
       "ok": true
     },
     {
@@ -375,9 +375,59 @@
       "stated": 0.6525,
       "actual": 0.6525,
       "ok": true
+    },
+    {
+      "claim": "C2 dev PF",
+      "artifact": "regime_dev_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "pf"
+      ],
+      "stated": 1.0985,
+      "actual": 1.0985,
+      "ok": true
+    },
+    {
+      "claim": "C2 dev n",
+      "artifact": "regime_dev_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "n"
+      ],
+      "stated": 835,
+      "actual": 835,
+      "ok": true
+    },
+    {
+      "claim": "C2 dev DD",
+      "artifact": "regime_dev_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "monthly",
+        "portfolio",
+        "max_drawdown_pct"
+      ],
+      "stated": 11.847,
+      "actual": 11.847,
+      "ok": true
+    },
+    {
+      "claim": "C2-A unseen2 PF",
+      "artifact": "c2_unseen2_adx_cap35_v4.json",
+      "path": [
+        "results",
+        "trend_pullback",
+        "pf"
+      ],
+      "stated": 1.2317,
+      "actual": 1.2317,
+      "ok": true
     }
   ],
-  "passed": 31,
+  "passed": 35,
   "failed": [],
   "verdict": "RECONCILED"
 }
