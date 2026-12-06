@@ -261,6 +261,33 @@ the crypto-only book it earns less per unit of drawdown than a correlation guard
 alone (+37.6 % at 10.1 % DD). **Verdict: adopt as a supervisory safety rule, not
 as an alpha source.** It fails the PF gate in every configuration.
 
+#### H12 validation — recovery vs the hard limit
+
+The frozen fresh-era artifact was re-audited, including a deliberately
+aggressive 0.75 %-risk scenario that actually triggers the brake. Evidence:
+`evidence/h12_validation_v4.json`.
+
+| Scenario | Policy | Return | Max DD | Halt/resume | Limit |
+|---|---|---:|---:|---:|---|
+| Base (0.367 %) | latch | +50.05 % | 10.10 % | 0 / 0 | at limit |
+| Base | ladder | +28.85 % | **8.40 %** | 0 / 0 | within |
+| Base | cooldown_resume | +50.05 % | 10.10 % | 0 / 0 | at limit |
+| Stress (0.75 %) | latch | +7.74 % | 12.20 % | — | breached by open positions |
+| Stress | ladder | +10.79 % | **11.19 %** | 0 / 0 | **breached** |
+| Stress | cooldown_resume | +50.18 % | **14.93 %** | **5 / 5** | **breached** |
+
+The recovery policy does resume after the halt (5 halts, 5 resumes) and earns
+more, but it ends at **14.93 % drawdown**. That is exactly the failure mode the
+owner prohibited: recovery bought return by weakening the hard safety limit.
+The ladder is safe in the base scenario and breaches in the stress scenario,
+so it cannot be promoted as a guarantee either. Even the plain latch cannot
+bound mark-to-market drawdown when gaps move open positions after entries stop.
+
+**H12 result: NO_RECOVERY_POLICY_QUALIFIED.** Keep the existing hard entry
+limit; do not replace it with a cooldown/resume rule. The ladder may be used
+only as a throttle that never removes the hard limit, and must be labelled a
+capital-protection control, not an alpha source.
+
 ### 6.6 H13 — daily trend alignment on H8
 
 | Variant | DEV | VAL | HOLD | Full PF |
