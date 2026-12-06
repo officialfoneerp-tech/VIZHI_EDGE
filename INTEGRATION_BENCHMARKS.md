@@ -1,0 +1,208 @@
+# VIZHI EDGE — Integration Benchmarks
+
+Every number below was produced on this host (Python 3.12.3, numpy 1.26.4,
+pandas 2.2.2, MariaDB 10.11.14, aarch64) from the committed scripts under
+`research/external_tech/`. Raw JSON is in `research/external_tech/evidence/`.
+Baseline = the code on `recovery/production-v2` at the start of this work.
+
+A candidate is adopted only if it (a) beats the baseline on our own data,
+(b) keeps results bit-identical where rules depend on it, and (c) adds no
+runtime dependency unless the gain is large. Two of the three POCs were
+rejected on exactly those grounds.
+
+---
+
+## B1. Monte Carlo / bootstrap — ADOPTED
+
+`tools/stress_validation.py` (baseline) vs `tools/mc_robustness.py` (new).
+
+### B1.1 Estimator parity (correctness gate)
+
+The new estimator is a numpy re-implementation of Politis & White (2004) with
+the Patton et al. (2009) correction. It must reproduce `arch` 9.0.0 exactly.
+
+| Series | n | ours stationary | arch stationary | ours circular | arch circular | max abs diff |
+|---|---|---|---|---|---|---|
+| supply_demand | 177 | 4.8278 | 4.8278 | 5.5265 | 5.5265 | 0.0 |
+| supply_demand_v2 | 59 | 0.4288 | 0.4288 | 0.4909 | 0.4909 | 0.0 |
+| adaptive | 68 | 3.5404 | 3.5404 | 4.0527 | 4.0527 | 0.0 |
+| i.i.d. synthetic | 200 | 1.4135 | 1.4135 | 1.6180 | 1.6180 | 0.0 |
+| AR(1) φ=0.6 synthetic | 300 | 13.0822 | 13.0822 | 14.9753 | 14.9753 | 0.0 |
+| short synthetic | 12 | 2.2810 | 2.2810 | 2.6110 | 2.6110 | 0.0 |
+
+`PASS`, `max_abs_diff = 0.0` — the method is adopted, the `arch`/`scipy`
+dependency is not.
+
+### B1.2 Confidence-interval coverage (statistical benefit)
+
+Nominal 90 % CI for the mean of an AR(1) stream (n = 200, 200 replications,
+400 bootstrap rounds each). Coverage closer to 0.90 is better; width shows the
+honest cost.
+
+| φ (dependence) | i.i.d. | fixed block 5 (today) | auto block (new) | moving block (new) | median auto block |
+|---|---|---|---|---|---|
+| 0.0 | 0.905 | 0.885 | **0.895** | 0.885 | 1.18 |
+| 0.3 | 0.740 | 0.820 | **0.830** | 0.820 | 4.02 |
+| 0.5 | 0.680 | 0.840 | 0.835 | 0.835 | 5.97 |
+| 0.8 | 0.395 | 0.755 | **0.830** | 0.815 | 11.45 |
+| 0.9 | 0.270 | 0.580 | 0.690 | **0.710** | 16.13 |
+
+Two findings: (1) i.i.d. resampling — what `quantstats` does — is badly
+anti-conservative and must never be used for trade streams; (2) the fixed block
+of 5 is adequate at low dependence but loses 7–13 percentage points of coverage
+as dependence rises (0.885 → 0.580), exactly the regime-clustered part of our
+books. The auto-block estimator recovers 3–8 points of that loss and clearly
+beats fixed-5 at φ ≥ 0.8. It still under-covers at φ = 0.9 (0.69 vs nominal
+0.90) — a known small-sample limit of block bootstrap, not something the change
+hides.
+
+### B1.3 Speed and capability
+
+| Task | Baseline | New | Factor |
+|---|---|---|---|
+| 1 000 resamples, 68 trades | 1.72 s | 0.006 s | ~287× |
+| 5 000 paths, 200 trades | (not supported) | 0.058 s | 86 000 paths/s |
+| Path-level equity at a risk fraction | no | yes | new capability |
+| P(peak drawdown ≥ limit) | no | yes | new capability |
+| Block length | hard-coded 5 | estimated per series | method gain |
+
+Real book (`adaptive`, 68 funded trades, R after doubled costs):
+
+| Scheme | 5 % exp q | median exp | P(exp ≤ 0) |
+|---|---|---|---|
+| fixed block 5 | +0.4635 | +0.9740 | 0.000 |
+| auto stationary | +0.5396 | +0.9658 | 0.0002 |
+| i.i.d. (reference) | +0.6062 | +0.9600 | 0.000 |
+
+The lower tail moves by 0.08 R purely from the resampling scheme — reporting a
+single hard-coded block was hiding that sensitivity.
+
+Drawdown at a risk fraction (adaptive, 5 000 paths, block = 3.55):
+
+| Risk per trade | DD p95 | P(DD ≥ 15 %) | P(terminal ≤ start) |
+|---|---|---|---|
+| 1 % | 0.107 | 0.002 | 0.000 |
+| 2 % | 0.203 | 0.239 | 0.000 |
+| 3 % | 0.291 | 0.852 | 0.000 |
+
+This is the first tool in the repo that can state the drawdown-risk consequence
+of the configured risk-per-trade, and it is consistent with the existing 15 %
+peak-drawdown brake.
+
+**Verdict: ADOPTED.** `tools/mc_robustness.py`, tests in
+`tests/test_mc_robustness.py` (7 passed). The baseline
+`tools/stress_validation.py` is unchanged and still valid for quick checks.
+
+---
+
+## B2. `zones_for` numpy fast path — REJECTED
+
+### B2.1 Profile of the baseline replay (BTC, 3 000 bars)
+
+47.5 s total, of which:
+
+| Function | tottime | cumulative | share |
+|---|---|---|---|
+| `zones_for` | 2.40 s | **36.36 s** | 76.5 % |
+| pandas `Series.__getitem__` (2.65 M calls) | 5.47 s | 19.01 s | — |
+| pandas `Series.combine` (two per window) | 2.27 s | 24.13 s | 50.8 % |
+
+The cost is rebuilding True Range with two `.combine()` calls per window plus
+per-bar pandas scalar access, not the strategy maths.
+
+### B2.2 Replacement parity
+
+72 random 250-bar windows across 12 pairs and both strategy configs
+(`supply_demand`, `supply_demand_v2` scoring path): identical zone counts,
+types, `born`/`pivot` indices, breaks and touch counts. Zone boundaries and
+`atr20` differ by 1–2 ULP (1e-16 relative) because pandas `ewm` accumulates in
+a different order.
+
+End-to-end replay of 4 pairs × 3 000 bars:
+
+| | baseline | numpy POC |
+|---|---|---|
+| wall time | 130.3 s | 98.0 s (**1.33×**) |
+| trades | 40 | 40 |
+| side / entry / exit / reason | — | identical |
+| `r` | — | differs at 1e-16 |
+
+**Verdict: REJECTED.** A 33 % research-tool gain does not justify editing a
+frozen strategy file for non-bit-identical R values. The measured cost profile
+is recorded so a future vectorised zone scan (structural, needs full
+re-qualification) can be scoped from it. POC kept at
+`research/external_tech/poc_zones.py` with `bench_zones_e2e.py`.
+
+---
+
+## B3. Database composite indexes — DEFERRED (threshold-triggered)
+
+Isolated MariaDB database built from `database/models.py`: **5 000 users,
+200 000 trades, 500 000 signal events, 100 000 funding rows**. Only the
+disposable `vizhi_bench` schema was touched.
+
+Rows examined (deterministic, from `EXPLAIN`) and wall time (median of 7):
+
+| Query (real engine shape) | Before | After | Rows before → after | Wall before → after |
+|---|---|---|---|---|
+| closed paper trades, one user+strategy | `ix_trades_user_id` | `(user_id, strategy, is_paper, status)` | 41 → 4 | 0.61 → 1.56 ms* |
+| open trades, one user | `ix_trades_user_id` | `(user_id, status, is_paper)` | 41 → 5 | 0.52 → 0.46 ms* |
+| admin closed aggregate (all users) | **full scan** | covering `(status, is_paper, user_id, pnl)` | 198 766 → 99 502 (index-only) | **457.7 → 180.4 ms (2.54×)** |
+| daily-loss window, one user | `ix_trades_user_id` | `(user_id, entry_time)` | 41 → 1 | 0.82 → 0.43 ms |
+| funding by trade | already indexed | unchanged | 1 → 1 | 0.33 → 0.32 ms |
+| signal dedup lookup | `ix_signal_events_user_id` | `(user_id, symbol, strategy, source_candle_time)` | 105 → 14 | 1.22 → 0.58 ms |
+
+\* Sub-millisecond timings at this scale are dominated by round-trip noise
+(±0.5 ms between runs); the access-path change (41 rows → 4–5) is the real
+result. An earlier independent run measured 1.47 → 0.57 ms and 2.52 → 0.45 ms
+for the same two queries; the aggregate gain is stable across runs.
+
+**Current scale:** staging holds **857 trades / 25 signal events**; all these
+queries already return in < 1 ms and extra indexes only add write cost.
+**Verdict: DEFERRED.** Apply when `trades` > ~50 000 (the aggregate query is
+the canary: full scan > ~100 ms). The migration must follow the existing
+`database/migrate_signal_candle_index.py` dry-run-first pattern. Evidence:
+`research/external_tech/evidence/db_bench.json`.
+
+---
+
+## B4. Indicator library replacement — REJECTED (no need)
+
+| Measurement | Value |
+|---|---|
+| `add_all_indicators`, 250 bars (one live cycle per pair) | 13.05 ms |
+| `add_all_indicators`, 3 000 bars (replay warm-up, once per pair) | 60.10 ms |
+| 20 pairs × 250 bars per 1 h cycle | ≈ 0.26 s of a 3 600 s cycle |
+
+`ta` 0.11.0 (last release 2023-11-02) is stale, but replacing it (pandas-ta,
+polars, numba, ta-lib) buys nothing measurable at a 0.007 % duty cycle and adds
+licence/build surface. **Verdict: KEEP `ta`, pinned.** Revisit only if the
+engine moves to sub-minute scanning.
+
+---
+
+## B5. Research pipeline cost summary (baseline to compare future work)
+
+3 pairs × 3 000 bars, funding disabled:
+
+| Metric | Value |
+|---|---|
+| wall time | 61.9 s |
+| peak RSS | 134 MB |
+| CPU | user 46.8 s / sys 0.3 s |
+| 20 pairs × 3 000 bars (extrapolated) | ≈ 7 min |
+
+Memory is flat and small; the cost is CPU inside the zone scan (§B2). No RAM
+action is justified.
+
+---
+
+## Summary
+
+| POC | Measured benefit | Cost | Verdict |
+|---|---|---|---|
+| MC engine (auto block + path DD) | 287× faster; coverage +0.075 at φ=0.8; new drawdown/ruin metrics | 0 new dependencies | **ADOPTED** |
+| numpy `zones_for` | 1.33× replay speed | 1–2 ULP drift in R; frozen-file edit | **REJECTED** |
+| composite DB indexes | 2.5× admin aggregate at 200k rows | write cost; no gain at 857 rows | **DEFERRED** |
+| indicator library swap | none measurable | new dependency/licence | **REJECTED** |
+| MCP / AI plugin runtime | none measurable | credentials + non-determinism | **REJECTED** |

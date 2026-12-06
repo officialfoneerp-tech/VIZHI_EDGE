@@ -1,0 +1,146 @@
+{
+  "rows": {
+    "users": 5000,
+    "trades": 200000,
+    "signals": 500000,
+    "funding": 100000
+  },
+  "before": {
+    "closed_paper_per_user": 0.61,
+    "open_trades_per_user": 0.52,
+    "admin_closed_aggregate": 457.66,
+    "daily_user_entry": 0.82,
+    "funding_by_trade": 0.33,
+    "signal_dedup": 1.22
+  },
+  "after": {
+    "closed_paper_per_user": 1.56,
+    "open_trades_per_user": 0.46,
+    "admin_closed_aggregate": 180.44,
+    "daily_user_entry": 0.43,
+    "funding_by_trade": 0.32,
+    "signal_dedup": 0.58
+  },
+  "explain": {
+    "closed_paper_per_user": {
+      "before": [
+        {
+          "table": "trades",
+          "type": "ref",
+          "key": "ix_trades_user_id",
+          "rows": "41",
+          "extra": "Using where"
+        }
+      ],
+      "after": [
+        {
+          "table": "trades",
+          "type": "ref",
+          "key": "ix_trades_user_strategy_paper_status",
+          "rows": "4",
+          "extra": "Using index condition"
+        }
+      ]
+    },
+    "open_trades_per_user": {
+      "before": [
+        {
+          "table": "trades",
+          "type": "ref",
+          "key": "ix_trades_user_id",
+          "rows": "41",
+          "extra": "Using where"
+        }
+      ],
+      "after": [
+        {
+          "table": "trades",
+          "type": "ref",
+          "key": "ix_trades_user_status_paper",
+          "rows": "5",
+          "extra": "Using where; Using index"
+        }
+      ]
+    },
+    "admin_closed_aggregate": {
+      "before": [
+        {
+          "table": "trades",
+          "type": "ALL",
+          "key": null,
+          "rows": "198766",
+          "extra": "Using where; Using temporary; Using filesort"
+        }
+      ],
+      "after": [
+        {
+          "table": "trades",
+          "type": "ref",
+          "key": "ix_trades_status_paper_cover",
+          "rows": "99502",
+          "extra": "Using where; Using index; Using temporary; Using filesort"
+        }
+      ]
+    },
+    "daily_user_entry": {
+      "before": [
+        {
+          "table": "trades",
+          "type": "ref",
+          "key": "ix_trades_user_id",
+          "rows": "41",
+          "extra": "Using where"
+        }
+      ],
+      "after": [
+        {
+          "table": "trades",
+          "type": "range",
+          "key": "ix_trades_user_entry",
+          "rows": "1",
+          "extra": "Using index condition; Using where"
+        }
+      ]
+    },
+    "funding_by_trade": {
+      "before": [
+        {
+          "table": "paper_funding",
+          "type": "ref",
+          "key": "ix_paper_funding_trade_id",
+          "rows": "1",
+          "extra": ""
+        }
+      ],
+      "after": [
+        {
+          "table": "paper_funding",
+          "type": "ref",
+          "key": "ix_paper_funding_trade_id",
+          "rows": "1",
+          "extra": ""
+        }
+      ]
+    },
+    "signal_dedup": {
+      "before": [
+        {
+          "table": "signal_events",
+          "type": "ref",
+          "key": "ix_signal_events_user_id",
+          "rows": "105",
+          "extra": "Using where"
+        }
+      ],
+      "after": [
+        {
+          "table": "signal_events",
+          "type": "ref",
+          "key": "ix_signal_dedup",
+          "rows": "14",
+          "extra": "Using where; Using index"
+        }
+      ]
+    }
+  }
+}

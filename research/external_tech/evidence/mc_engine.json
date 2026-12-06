@@ -1,0 +1,60 @@
+{
+  "source": "docs/recovery/backtest_crypto_20pairs_funding.json",
+  "strategy": "adaptive",
+  "n": 68,
+  "mean_r": 1.040145050194491,
+  "optimal_block": {
+    "stationary": 3.540373623080022,
+    "circular": 4.052716110299842
+  },
+  "results": {
+    "stationary": {
+      "n_trades": 68,
+      "block": 3.540373623080022,
+      "scheme": "stationary",
+      "runs": 3000,
+      "risk_frac": 0.01,
+      "expectancy": 1.040145050194491,
+      "p05": 0.5732339795372245,
+      "p50": 1.0401582217644845,
+      "p95": 1.5081281510907387,
+      "dd_p50": 0.059068063797157094,
+      "dd_p95": 0.0988934026796825,
+      "prob_dd_ge_limit": 0.0013333333333333333,
+      "prob_exp_le_0": 0.0003333333333333333,
+      "prob_terminal_le_0": 0.0003333333333333333
+    },
+    "moving": {
+      "n_trades": 68,
+      "block": 4.052716110299842,
+      "scheme": "moving",
+      "runs": 3000,
+      "risk_frac": 0.01,
+      "expectancy": 1.040145050194491,
+      "p05": 0.5142893619878579,
+      "p50": 1.0385778217859638,
+      "p95": 1.520657711727797,
+      "dd_p50": 0.06287356890957457,
+      "dd_p95": 0.11386360441537795,
+      "prob_dd_ge_limit": 0.007,
+      "prob_exp_le_0": 0.0,
+      "prob_terminal_le_0": 0.0
+    },
+    "fixed5": {
+      "n_trades": 68,
+      "block": 5.0,
+      "scheme": "stationary",
+      "runs": 3000,
+      "risk_frac": 0.01,
+      "expectancy": 1.040145050194491,
+      "p05": 0.5703730932353626,
+      "p50": 1.0368175234943569,
+      "p95": 1.4630896574939694,
+      "dd_p50": 0.056047871068896415,
+      "dd_p95": 0.09796811605363338,
+      "prob_dd_ge_limit": 0.001,
+      "prob_exp_le_0": 0.0,
+      "prob_terminal_le_0": 0.0
+    }
+  }
+}
