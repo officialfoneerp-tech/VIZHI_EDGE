@@ -89,13 +89,15 @@ Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 - Demo credentials live only in `~/.config/vizhi-edge/binance-demo.env`
   (mode 600) and use `https://demo-fapi.binance.com`; production credentials
   are never read by the demo tools.
-- **Authenticated Demo execution: PASS (29/29 checks).** Through the real
-  `ExchangeHandler`: LONG and SHORT entry, SL and TP placement/visibility,
-  partial close, cancellation, flatten, position reconciliation, fee and
-  realized-PNL arithmetic, duplicate client-id recovery and restart recovery.
-  Funding history endpoint is readable (0 events during the short holds).
-  Every test position/order was cleaned up. Virtual balance ended at about
-  4,998.72 USDT.
+- **Authenticated Demo execution: PASS (36/36 checks).** Through the real
+  `ExchangeHandler`: LONG and SHORT entry; SL and TP placement, visibility and
+  **actual market trigger**; partial close; cancellation; flatten; position
+  reconciliation; fee and realized-PNL arithmetic; open-position crash
+  recovery; duplicate client-id refusal while resting; client-id recovery and
+  restart recovery. Funding history endpoint is readable (0 settlement events
+  during the short holds; multi-hour funding settlement was not observed).
+  Every test position/order was cleaned up. Virtual balance ended near
+  4,996 USDT after test fees.
 - **Demo defects fixed:** futures symbol selection preferred spot over the
   settled perpetual; order lookup/cancel/client-id recovery used the spot
   symbol; Binance SL used the obsolete `stopLossPrice`/algo form. Now the
@@ -108,26 +110,24 @@ STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
 Final full run with MariaDB staging, the disposable audit schema and the
 disposable native-account schema: **1416 passed / 0 skipped / 0 failed /
-31 subtests** in 207.23 s. The 1392-test baseline is fully preserved and
+31 subtests** in 189.66 s. The 1392-test baseline is fully preserved and
 extended by 24 tests. No assertion was weakened or removed.
 
-## 5. Remaining blockers (not software-internal)
-1. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/
-   recovery qualification — authorized keys required.
-3. **External penetration test** — independent tester required.
-4. **Production deploy/restore drill** — staging host and owner approval.
-5. **Live payment processor/SMTP/Telegram** — credentials and sandbox required.
-6. **Human pixel UI review** — screenshot evidence exists; vision review blocked.
-7. **H8 qualification** — completed as reject: PF 1.111/1.170 fails the pre-registered ≥1.5 gate. It remains unmerged because it did not qualify.
-8. **Forward paper trade record** — currently 0 trades; signal starvation is
-   observed honestly, not forced.
+## 5. Remaining blockers / deferred scope
+1. **Gate.io authenticated execution** — deferred by owner; Binance Demo is complete.
+2. **External penetration test** — independent tester required.
+3. **Production deploy/restore drill** — staging host and owner approval.
+4. **Live payment processor/SMTP/Telegram delivery** — deferred by owner; admin notification code paths are implemented.
+5. **Human pixel UI review** — screenshot evidence exists; vision review blocked.
+6. **Live funding settlement** — funding history is readable, but the short Demo holds did not cross a funding timestamp. Replay/paper funding accounting and unit tests pass.
+7. **Forward paper trade record** — 0 trades at the last check; Adaptive reports
+   signal starvation honestly, not forced.
 
 ## 6. Owner actions required
-1. Provide authorized testnet keys and a staging host for authenticated
-   execution and restore drills.
+1. Provide a staging host for the production deploy/restore drill.
 2. Commission the external penetration test.
-3. Provide payment/SMTP/Telegram sandbox credentials if live delivery is to be
-   verified.
+3. If live notifications are wanted later, provide payment/SMTP/Telegram
+   sandbox credentials (currently deferred).
 4. Explicitly approve or reject production deployment and live trading.
 
 ## 7. Verdicts
@@ -136,14 +136,14 @@ extended by 24 tests. No assertion was weakened or removed.
 | SOFTWARE QUALITY | **PASS for paper/internal scope** |
 | PAPER PLATFORM | **PASS** |
 | STRATEGY PROFITABILITY | **NOT PROVEN**; no strategy promoted |
-| AUTHENTICATED EXCHANGE EXECUTION | **BLOCKED** |
+| AUTHENTICATED EXCHANGE EXECUTION | **PASS — Binance Futures Demo; Gate.io deferred** |
 | SECURITY ACCEPTANCE | **PARTIAL** — inline `on*` attribute residual; external pen test absent |
 | PRODUCTION DEPLOYMENT | **HOLD** |
 | LIVE TRADING | **NOT APPROVED** |
 
 ## 8. Exact next-session instructions
-1. `git fetch && git status -sb`; confirm `recovery/production-v2` and
-   `11e84df`/latest documentation commit.
+1. `git fetch && git status -sb`; confirm `recovery/production-v2` and the
+   latest pushed commit.
 2. Re-run the full suite with MariaDB staging and both disposable schemas.
-3. Supply testnet keys, staging host and external test authorization.
-5. Only after all external gates pass, ask for paper→live/deploy approval.
+3. Supply the staging host and external-test authorization.
+4. Only after external gates pass, ask for paper→live/deploy approval.

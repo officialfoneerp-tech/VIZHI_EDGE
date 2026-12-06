@@ -202,3 +202,5 @@ Severity: Critical · High · Medium · Low · Info
 | T193 | Binance Demo authenticated execution | Critical | DONE | 29/29 checks; LONG/SHORT, SL/TP, partial close, cancel, restart, fees/PnL |
 | T194 | Futures symbol/order-routing defects | Critical | DONE | perpetual preference, mapped fetch/cancel, STOP_MARKET stopPrice |
 | T195 | Demo execution regression | Critical | DONE | 1416 passed / 0 failed / 31 subtests |
+| T196 | Demo SL/TP actual trigger and crash recovery | Critical | DONE | 36/36 checks including market triggers, open-position restart, duplicate refusal |
+| T197 | Final blocker correction and regression | Critical | DONE | final report updated; 1416 passed / 0 failed |

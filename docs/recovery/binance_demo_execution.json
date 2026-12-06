@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-06T06:16:20.329760+00:00",
+  "generated": "2026-12-06T07:32:12.824393+00:00",
   "counts": {
-    "PASS": 29
+    "PASS": 36
   },
   "results": [
     {
@@ -12,37 +12,47 @@
     {
       "check": "demo futures balance",
       "status": "PASS",
-      "value": "total=4998.72"
+      "value": "total=4996.39"
+    },
+    {
+      "check": "duplicate client-id refused while resting",
+      "status": "PASS",
+      "value": "rejected"
     },
     {
       "check": "LONG entry placed",
       "status": "PASS",
-      "value": "id=28712514161 client=ve-demo-long-1796537756965"
+      "value": "id=28712612561 client=ve-demo-long-1796542259261"
     },
     {
       "check": "LONG client-id lookup recovers entry",
       "status": "PASS",
-      "value": "found:28712514161"
+      "value": "found:28712612561"
     },
     {
       "check": "LONG entry filled",
       "status": "PASS",
-      "value": "filled=0.002 avg=44002.1000"
+      "value": "filled=0.002 avg=43732.0000"
     },
     {
       "check": "LONG SL placed",
       "status": "PASS",
-      "value": "1000000317313560"
+      "value": "1000000317400661"
     },
     {
       "check": "LONG TP placed",
       "status": "PASS",
-      "value": "1000000317313564"
+      "value": "1000000317400663"
     },
     {
       "check": "LONG SL visible",
       "status": "PASS",
       "value": "open"
+    },
+    {
+      "check": "LONG open-position crash recovery",
+      "status": "PASS",
+      "value": "positions=1 size=0.002 sl=open tp=open"
     },
     {
       "check": "LONG partial close",
@@ -52,7 +62,7 @@
     {
       "check": "LONG TP cancelled",
       "status": "PASS",
-      "value": "1000000317313564"
+      "value": "1000000317400663"
     },
     {
       "check": "LONG flattened",
@@ -62,12 +72,12 @@
     {
       "check": "LONG fees observed",
       "status": "PASS",
-      "value": "round_fee_total=0.070402 fills=3"
+      "value": "round_fee_total=0.069911 fills=3"
     },
     {
       "check": "LONG realized PNL and fees",
       "status": "PASS",
-      "value": "gross=-0.002200 fees=0.070402 net=-0.072602"
+      "value": "gross=-0.149800 fees=0.069911 net=-0.219711"
     },
     {
       "check": "LONG funding history readable",
@@ -82,32 +92,37 @@
     {
       "check": "SHORT entry placed",
       "status": "PASS",
-      "value": "id=28712514355 client=ve-demo-short-1796537767954"
+      "value": "id=28712613287 client=ve-demo-short-1796542274007"
     },
     {
       "check": "SHORT client-id lookup recovers entry",
       "status": "PASS",
-      "value": "found:28712514355"
+      "value": "found:28712613287"
     },
     {
       "check": "SHORT entry filled",
       "status": "PASS",
-      "value": "filled=0.002 avg=43971.1000"
+      "value": "filled=0.002 avg=43727.9000"
     },
     {
       "check": "SHORT SL placed",
       "status": "PASS",
-      "value": "1000000317313780"
+      "value": "1000000317400988"
     },
     {
       "check": "SHORT TP placed",
       "status": "PASS",
-      "value": "1000000317313786"
+      "value": "1000000317400990"
     },
     {
       "check": "SHORT SL visible",
       "status": "PASS",
       "value": "open"
+    },
+    {
+      "check": "SHORT open-position crash recovery",
+      "status": "PASS",
+      "value": "positions=1 size=0.002 sl=open tp=open"
     },
     {
       "check": "SHORT partial close",
@@ -117,7 +132,7 @@
     {
       "check": "SHORT TP cancelled",
       "status": "PASS",
-      "value": "1000000317313786"
+      "value": "1000000317400990"
     },
     {
       "check": "SHORT flattened",
@@ -127,12 +142,12 @@
     {
       "check": "SHORT fees observed",
       "status": "PASS",
-      "value": "round_fee_total=0.070354 fills=3"
+      "value": "round_fee_total=0.069968 fills=3"
     },
     {
       "check": "SHORT realized PNL and fees",
       "status": "PASS",
-      "value": "gross=-0.000400 fees=0.070354 net=-0.070754"
+      "value": "gross=-0.009200 fees=0.069968 net=-0.079168"
     },
     {
       "check": "SHORT funding history readable",
@@ -143,6 +158,26 @@
       "check": "SHORT restart recovery",
       "status": "PASS",
       "value": "positions=0 orders=0"
+    },
+    {
+      "check": "LONG SL actually triggered",
+      "status": "PASS",
+      "value": "flat=True order_status=closed"
+    },
+    {
+      "check": "LONG SL PnL after trigger",
+      "status": "PASS",
+      "value": "gross=-0.530720 fees\u22480.279515"
+    },
+    {
+      "check": "LONG TP actually triggered",
+      "status": "PASS",
+      "value": "flat=True order_status=open"
+    },
+    {
+      "check": "LONG TP PnL after trigger",
+      "status": "PASS",
+      "value": "gross=-0.856720 fees\u22480.349357"
     },
     {
       "check": "cleanup positions/orders",

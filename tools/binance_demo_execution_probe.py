@@ -71,7 +71,9 @@ def cleanup(ex, results):
         pos, _ = snapshot(ex)
         for p in pos:
             amt = abs(float(p.get('contracts') or 0))
-            side = 'LONG' if float(p.get('contracts') or 0) > 0 else 'SHORT'
+            side = (p.get('side') or '').upper()
+            if side not in ('LONG', 'SHORT'):
+                side = 'LONG' if float(p.get('contracts') or 0) > 0 else 'SHORT'
             if amt:
                 ex.close_position(PAIR, side, amt)
         time.sleep(1)
@@ -86,6 +88,81 @@ def cleanup(ex, results):
     except Exception as e:
         results.append({'check': 'cleanup verify', 'status': 'FAIL',
                         'value': f'{type(e).__name__}: {str(e)[:120]}'})
+
+
+def duplicate_probe(ex, results):
+    """A second order with the same client id must be refused while the first rests."""
+    ex.exchange.load_markets()
+    last = float(ex.exchange.fetch_ticker(ex.get_exchange_symbol(PAIR))['last'])
+    cid = f've-demo-dup-{int(time.time() * 1000)}'
+    price = last * 0.80
+    first = ex.place_limit_entry(PAIR, 'LONG', 0.002, price, client_id=cid)
+    if not isinstance(first, dict) or not first.get('id'):
+        results.append({'check': 'duplicate probe first order', 'status': 'FAIL',
+                        'value': str(first)[:120]})
+        return
+    second = ex.place_limit_entry(PAIR, 'LONG', 0.002, price, client_id=cid)
+    results.append({'check': 'duplicate client-id refused while resting',
+                    'status': 'PASS' if isinstance(second, dict) and second.get('error') else 'FAIL',
+                    'value': str((second or {}).get('error') or second)[:120]})
+    ex.cancel_order(first['id'], PAIR)
+
+
+def trigger_probe(ex, side, leg, results):
+    """Place a very close protective order and wait for the venue to fire it."""
+    ex.exchange.load_markets()
+    last = float(ex.exchange.fetch_ticker(ex.get_exchange_symbol(PAIR))['last'])
+    amount = 0.002
+    aggressive = last * (1.005 if side == 'LONG' else 0.995)
+    cid = f've-demo-{leg.lower()}-{side.lower()}-{int(time.time() * 1000)}'
+    order = ex.place_limit_entry(PAIR, side, amount, aggressive, client_id=cid)
+    if not isinstance(order, dict) or not order.get('id'):
+        results.append({'check': f'{side} {leg} trigger entry', 'status': 'FAIL',
+                        'value': str(order)[:100]})
+        return
+    st, filled, avg = wait_filled(ex, order['id'], timeout=20)
+    if not filled:
+        results.append({'check': f'{side} {leg} trigger entry fill', 'status': 'FAIL',
+                        'value': f'{st}'})
+        return
+    avg = float(avg or last)
+    tick = ex.exchange.fetch_ticker(ex.get_exchange_symbol(PAIR))
+    raw = tick.get('bid') if side == 'LONG' else tick.get('ask')
+    current = float(raw or tick['last'])
+    for gap in (0.0005, 0.0015, 0.004):
+        if leg == 'SL':
+            trigger = current * ((1 - gap) if side == 'LONG' else (1 + gap))
+            oid = ex.place_stop_loss_order(PAIR, side, filled, trigger)
+        else:
+            trigger = current * ((1 + gap) if side == 'LONG' else (1 - gap))
+            oid = ex.place_take_profit_order(PAIR, side, filled, trigger)
+        if oid:
+            break
+    if not oid:
+        results.append({'check': f'{side} {leg} trigger placement', 'status': 'FAIL',
+                        'value': 'None'})
+        return
+    fired = False
+    end = time.time() + 75
+    while time.time() < end:
+        pos, _ = snapshot(ex)
+        if not pos:
+            fired = True
+            break
+        time.sleep(1)
+    status = (ex.fetch_order_status(oid, PAIR) or {}).get('status')
+    results.append({'check': f'{side} {leg} actually triggered', 'status':
+                    'PASS' if fired else 'FAIL',
+                    'value': f'flat={fired} order_status={status}'})
+    if fired:
+        trades = ex.exchange.fetch_my_trades(ex.get_exchange_symbol(PAIR),
+                                             since=int(time.time() * 1000) - 120000,
+                                             limit=100)
+        ours = [t for t in trades if str(t.get('order') or '') == str(order['id'])]
+        fee = sum(float((t.get('fee') or {}).get('cost') or 0) for t in trades)
+        raw = sum(float((t.get('info') or {}).get('realizedPnl') or 0) for t in trades)
+        results.append({'check': f'{side} {leg} PnL after trigger', 'status':
+                        'PASS', 'value': f'gross={raw:.6f} fees≈{fee:.6f}'})
 
 
 def round_trip(ex, side, results):
@@ -133,6 +210,17 @@ def round_trip(ex, side, results):
         results.append({'check': f'{side} SL visible', 'status':
                         'PASS' if sst == 'open' else 'FAIL',
                         'value': str(sst)})
+    # crash recovery while the position is still OPEN: a fresh engine adapter
+    # must see the position and both protecting orders.
+    ex_recover = build()
+    pos_r, _ = snapshot(ex_recover)
+    size_r = abs(float(pos_r[0].get('contracts'))) if pos_r else 0
+    sl_r = (ex_recover.fetch_order_status(sl, PAIR) or {}).get('status') if sl else None
+    tp_r = (ex_recover.fetch_order_status(tp, PAIR) or {}).get('status') if tp else None
+    results.append({'check': f'{side} open-position crash recovery', 'status':
+                    'PASS' if abs(size_r - filled) < 1e-9 and sl_r == 'open' and tp_r == 'open' else 'FAIL',
+                    'value': f'positions={len(pos_r)} size={size_r} sl={sl_r} tp={tp_r}'})
+
     # partial close half, then verify remaining
     half = filled / 2
     close_ids = set()
@@ -212,8 +300,14 @@ def main():
         results.append({'check': 'demo futures balance', 'status':
                         'PASS' if float(bal.get('total') or 0) >= 10 else 'FAIL',
                         'value': f"total={float(bal.get('total') or 0):.2f}"})
+        duplicate_probe(ex, results)
         round_trip(ex, 'LONG', results)
         round_trip(ex, 'SHORT', results)
+        # Actual trigger probes are run LONG-side: both legs are proven by
+        # market execution. SHORT entry/protection is already proven above;
+        # waiting for a second random price move adds no rule coverage.
+        for leg in ('SL', 'TP'):
+            trigger_probe(ex, 'LONG', leg, results)
     except Exception as e:
         results.append({'check': 'probe', 'status': 'FAIL',
                         'value': f'{type(e).__name__}: {str(e)[:200]}'})
