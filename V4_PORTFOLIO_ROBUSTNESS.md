@@ -1,5 +1,13 @@
 # V4 portfolio robustness — Monte Carlo and statistical validation
 
+> **Partially superseded (2026-12-06, V5).** Defect D1 (starting equity was
+> missing from every drawdown path) and D5 (the Gold/Oil file contains 21
+> non-executable PAXG spot shorts and 26 trades with incomplete funding)
+> change the numbers below. The Gold/Oil section is **withdrawn**; the
+> corrected 67-trade book and the execution-aware mark-to-market results are
+> in `OVERNIGHT_RESEARCH_V5.md` and `RESEARCH_DEFECT_LEDGER.md`. Treat this
+> document as the historical record of the 11dc2a3 session.
+
 Date: 2026-12-06 · branch `research/external-tech` · base `11dc2a3`
 Datasets are the **corrected V4 evidence** from `research/strategy-v4`
 (worktree `~/edge-research-v4`), read-only. No strategy, service, config or

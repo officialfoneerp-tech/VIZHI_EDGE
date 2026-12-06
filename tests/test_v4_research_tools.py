@@ -54,8 +54,37 @@ def test_compound_stats_zero_and_known_loss():
     # a constant -1 R per bucket at 1 % risk: DD = 1-(0.99)^n
     loss = np.full(50, -1.0)
     s = pb.compound_stats(loss, 0.01, 200, 1.0, 0.10)
-    # drawdown is measured from the equity after the first observed bucket
-    assert s['dd_p95'] == pytest.approx(1 - 0.99 ** 49, rel=1e-6)
+    # the starting equity is part of the path (defect D1)
+    assert s['dd_p95'] == pytest.approx(1 - 0.99 ** 50, rel=1e-6)
+
+
+def test_starting_equity_counts_in_first_bucket_drawdown():
+    # one bucket at -1 R and 1 % risk must produce a 1 % drawdown, not 0 %
+    s = pb.compound_stats(np.array([-1.0]), 0.01, 200, 1.0, 0.10)
+    assert s['dd_p95'] == pytest.approx(0.01)
+    assert s['dd_p50'] == pytest.approx(0.01)
+
+
+def test_book_metrics_use_realised_exit_order():
+    # entered first but closed last: entry order +3,-2,-1 has 3 R drawdown,
+    # realised (exit) order -2,+3,-1 has 2 R. The metric must use exit order.
+    t = pd.DataFrame([
+        _trade('2026-01-01', '2026-01-04', 3.0),
+        _trade('2026-01-02', '2026-01-02', -2.0),
+        _trade('2026-01-03', '2026-01-05', -1.0),
+    ])
+    assert pb.book_metrics(t)['maxdd_r'] == pytest.approx(2.0)
+    assert pb.book_metrics(t.iloc[::-1])['maxdd_r'] == pytest.approx(2.0)
+
+
+def test_gold_oil_drops_spot_shorts_and_incomplete_funding():
+    d = json.load(open(Path(pb.V4) / 'gold_oil_v4.json'))
+    raw = pd.DataFrame(pb._norm(d['trades'], 'gold_oil'))
+    clean, q = pb.clean_trades(raw, 'gold_oil')
+    assert q['dropped']['spot_short_not_executable'] == 21
+    assert q['dropped']['funding_incomplete'] == 26
+    assert clean['funding_complete'].all()
+    assert not ((clean['pair'].str.contains('PAXG')) & (clean['side'] < 0)).any()
 
 
 def test_book_metrics_pf_and_drawdown():
@@ -132,3 +161,70 @@ def test_stress_validation_empty_stream_does_not_crash(tmp_path):
                         '--json', str(out)], capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
     assert json.load(open(out))['strategies']['adaptive']['skipped']
+
+
+# ---- mark-to-market portfolio engine (V5) ---------------------------------
+
+def test_settlement_sessions_counts_exchange_grid():
+    from tools import portfolio_mtm as pm
+    e = pd.Timestamp('2026-01-01 00:00', tz='UTC')
+    assert pm._sessions(e, e + pd.Timedelta(hours=7)) == 0
+    assert pm._sessions(e, e + pd.Timedelta(hours=8)) == 1
+    assert pm._sessions(e, e + pd.Timedelta(hours=16)) == 2
+    assert pm._sessions(e, e + pd.Timedelta(hours=24)) == 3
+
+
+def test_mtm_compounds_on_entry_equity(tmp_path, monkeypatch):
+    """Two winning trades in sequence must compound, and DD counts start."""
+    from tools import portfolio_mtm as pm
+    cache = tmp_path / 'cache'
+    (cache / 'binance').mkdir(parents=True)
+    bars = pd.date_range('2026-01-01', periods=72, freq='1h', tz='UTC')
+    px = pd.Series(100.0, index=bars)
+    px.iloc[10:] = 110.0
+    px.iloc[40:] = 120.0
+    df = pd.DataFrame({'ts': (bars.view('int64') // 10**6),
+                       'open': px, 'high': px, 'low': px, 'close': px,
+                       'volume': 1.0})
+    import gzip
+    with gzip.open(cache / 'binance' / 'BTC_USDT-USDT_1h.csv.gz', 'wt') as f:
+        df.to_csv(f, index=False)
+    monkeypatch.setattr(pm, 'CACHE', str(cache))
+    monkeypatch.setattr(pm, 'BINANCE_DIR', str(cache / 'binance'))
+    trades = pd.DataFrame([
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 100.0, 'risk0': 10.0,
+         'entry_dt': bars[5], 'exit_dt': bars[20], 'r': 2.0, 'cost_r': 0.0,
+         'funding_r': 0.0},
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 110.0, 'risk0': 10.0,
+         'entry_dt': bars[25], 'exit_dt': bars[50], 'r': 2.0, 'cost_r': 0.0,
+         'funding_r': 0.0},
+    ])
+    out = pm.simulate_book(trades, [0.01, 0.05], max_positions=1)
+    l1 = out['levels']['0.0100']
+    assert l1['admitted'] == 2
+    # 1 % risk, +2 R twice on the equity at entry -> 1.02 ** 2 (compounded)
+    assert l1['final_equity'] == pytest.approx(1.02 ** 2, rel=1e-6)
+    assert l1['max_dd_mtm'] >= 0.0
+    l2 = out['levels']['0.0500']
+    assert l2['final_equity'] == pytest.approx(1.10 ** 2, rel=1e-6)
+    assert l2['reconciliation_vs_single_path'] == pytest.approx(0.0, abs=1e-9)
+
+
+# ---- regime-aware Monte Carlo (V5) ---------------------------------------
+
+def test_hmm_recovers_known_regimes():
+    from tools import regime_mc as rm
+    v = rm.validate(n=3000, seed=5)
+    assert v['pass'], v
+
+
+def test_regime_bootstrap_is_seeded_and_bounded(tmp_path):
+    from tools import regime_mc as rm
+    rng = np.random.default_rng(1)
+    daily = rng.normal(0.02, 0.5, 400)
+    params = rm.fit_hmm(daily)
+    a = rm.regime_bootstrap(daily, params, 0.01, runs=300, seed=2)
+    b = rm.regime_bootstrap(daily, params, 0.01, runs=300, seed=2)
+    assert a['dd_p95'] == b['dd_p95']
+    assert 0.0 <= a['dd_p95'] <= 1.0
+    assert a['prob_dd_ge_limit'] <= 1.0

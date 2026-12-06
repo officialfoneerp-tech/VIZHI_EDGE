@@ -104,6 +104,102 @@ def sprt_bernoulli(r, p0, p1, alpha=0.05, beta=0.10):
     return {'alerts': alerts}
 
 
+def _phi(z):
+    """Standard normal CDF (Abramowitz-Stegun 7.1.26, |error| < 1.5e-7)."""
+    z = float(z)
+    t = 1.0 / (1.0 + 0.3275911 * abs(z) / math.sqrt(2.0))
+    poly = t * (0.254829592 + t * (-0.284496736 + t * (
+        1.421413741 + t * (-1.453152027 + t * 1.061405429))))
+    erfc = poly * math.exp(-z * z / 2.0)
+    cdf = 1.0 - 0.5 * erfc
+    return cdf if z >= 0 else 1.0 - cdf
+
+
+def bayes_monitor(r, mu0, sigma, mu1, prior_sd=None, threshold=0.95):
+    """Sequential P(mu <= mu1 | data) under a normal-normal posterior.
+
+    Prior mu ~ N(mu0, prior_sd^2) (default prior_sd = sigma, one R of
+    uncertainty around the frozen baseline), known sigma. This is a
+    probability statement an operator can read directly, and it has better
+    power than the SPRT when the target shift is a full decay to mu1 (the
+    SPRT is tuned for a specific alternative and is deliberately slow).
+    Alert when the posterior probability of decay reaches `threshold`.
+    """
+    prior_sd = float(prior_sd or sigma)
+    prec0 = 1.0 / prior_sd ** 2
+    prec = 1.0 / sigma ** 2
+    s = 0.0
+    path = []
+    alerts = []
+    for i, x in enumerate(r):
+        s += x
+        n = i + 1
+        post_prec = prec0 + n * prec
+        post_mean = (mu0 * prec0 + s * prec) / post_prec
+        p = _phi((mu1 - post_mean) * math.sqrt(post_prec))
+        path.append(p)
+        if p >= threshold:
+            alerts.append({'i': i, 'p_decay': p, 'decision': 'DECAY'})
+            break
+    return {'alerts': alerts, 'p_decay': path, 'prior_sd': prior_sd,
+            'threshold': threshold}
+
+
+def calibrate_bayes(mu0, sigma, mu1, target_arl=1000, reps=600, n=2000,
+                    seed=17):
+    """Smallest posterior threshold whose median H0 run length reaches ARL."""
+    rng = np.random.default_rng(seed)
+    best = None
+    for th in (0.90, 0.95, 0.975, 0.99, 0.995, 0.999):
+        runs = []
+        for _ in range(reps):
+            x = rng.normal(mu0, sigma, n)
+            a = bayes_monitor(x, mu0, sigma, mu1, threshold=th)['alerts']
+            runs.append(a[0]['i'] + 1 if a else n + 1)
+        med = float(np.median(runs))
+        best = {'threshold': th, 'median_run_length_h0': med, 'reps': reps,
+                'n': n}
+        if med >= target_arl:
+            return best
+    return {**best, 'note': 'grid exhausted'}
+
+
+def calibrate_cusum_fa(mu0, sigma, mu1, target_fa=0.05, n=600, reps=800,
+                       seed=19):
+    """Smallest h whose simulated H0 false-alarm rate within n is <= target."""
+    rng = np.random.default_rng(seed)
+    best = None
+    for h in (10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 130):
+        fired = 0
+        for _ in range(reps):
+            x = rng.normal(mu0, sigma, n)
+            a = cusum(x, mu0, mu1, h)['alerts']
+            fired += bool(a)
+        best = {'h': h, 'false_alarm_rate_n': fired / reps, 'n': n,
+                'reps': reps, 'target_fa': target_fa}
+        if fired / reps <= target_fa:
+            return best
+    return {**best, 'note': 'grid exhausted'}
+
+
+def calibrate_bayes_fa(mu0, sigma, mu1, target_fa=0.05, n=600, reps=800,
+                       seed=23):
+    """Largest posterior threshold with simulated H0 FA within n <= target."""
+    rng = np.random.default_rng(seed)
+    best = None
+    for th in (0.99, 0.995, 0.999, 0.9995, 0.9999):
+        fired = 0
+        for _ in range(reps):
+            x = rng.normal(mu0, sigma, n)
+            a = bayes_monitor(x, mu0, sigma, mu1, threshold=th)['alerts']
+            fired += bool(a)
+        best = {'threshold': th, 'false_alarm_rate_n': fired / reps, 'n': n,
+                'reps': reps, 'target_fa': target_fa}
+        if fired / reps <= target_fa:
+            return best
+    return {**best, 'note': 'grid exhausted'}
+
+
 def cusum(r, mu0, mu1, h):
     """Page CUSUM for a downward shift from mu0 towards mu1."""
     k = (mu0 + mu1) / 2.0
@@ -120,7 +216,12 @@ def cusum(r, mu0, mu1, h):
 
 def calibrate_cusum(mu0, sigma, mu1, target_arl=1000, reps=800, n=2000,
                     seed=7):
-    """Smallest h whose median H0 run length is at least `target_arl`."""
+    """Smallest h whose MEDIAN in-control run length reaches `target_arl`.
+
+    The median (not the mean) is the estimated ARL because a heavy right tail
+    makes the sample mean unstable at these reps; the field is named
+    `median_run_length_h0` for exactly that reason.
+    """
     rng = np.random.default_rng(seed)
     best = None
     for h in (5, 8, 10, 12, 15, 20, 25, 30, 40, 60):
@@ -138,7 +239,13 @@ def calibrate_cusum(mu0, sigma, mu1, target_arl=1000, reps=800, n=2000,
 
 def detection_delay(mu0, mu1, sigma, method, n=600, reps=1000, seed=11,
                     alpha=0.05, beta=0.10, h=10, p0=None, p1=None):
-    """Median trades to alert when the truth is mu1 (H1)."""
+    """Trades to alert when the truth is mu1 (H1).
+
+    Returns the detection probability within `n` trades, the median delay
+    among detected streams (uncensored) and the censored-at-n median. The old
+    version returned only the censored median, which mixes "slow" with "never"
+    and overstates the delay of a test that simply lacks power (defect D4).
+    """
     rng = np.random.default_rng(seed)
     delays = []
     for _ in range(reps):
@@ -147,10 +254,17 @@ def detection_delay(mu0, mu1, sigma, method, n=600, reps=1000, seed=11,
             a = sprt_normal(x, mu0, mu1, sigma, alpha, beta)['alerts']
         elif method == 'cusum':
             a = cusum(x, mu0, mu1, h)['alerts']
+        elif method == 'bayes':
+            a = bayes_monitor(x, mu0, sigma, mu1, threshold=h)['alerts']
         else:
             a = sprt_bernoulli(x, p0, p1, alpha, beta)['alerts']
-        delays.append(a[0]['i'] + 1 if a else n + 1)
-    return float(np.median(delays))
+        delays.append(a[0]['i'] + 1 if a else None)
+    det = np.array([d for d in delays if d is not None], float)
+    cens = np.array([d if d is not None else n + 1 for d in delays], float)
+    return {'detection_probability': float(det.size / reps),
+            'median_delay_detected': float(np.median(det)) if det.size else None,
+            'median_delay_censored': float(np.median(cens)),
+            'n': int(n), 'reps': int(reps)}
 
 
 def false_alarm_rate(mu0, sigma, method, n=600, reps=1000, seed=13,
@@ -161,9 +275,14 @@ def false_alarm_rate(mu0, sigma, method, n=600, reps=1000, seed=13,
     for _ in range(reps):
         x = rng.normal(mu0, sigma, n)
         if method == 'sprt':
+            if mu1 is None:
+                raise ValueError('sprt false-alarm simulation needs mu1=0')
             a = sprt_normal(x, mu0, mu1, sigma, alpha, beta)['alerts']
         elif method == 'cusum':
-            a = cusum(x, mu0, mu1, h)['alerts']
+            a = cusum(x, mu0, float(mu1 or 0.0), h)['alerts']
+        elif method == 'bayes':
+            a = bayes_monitor(x, mu0, sigma, float(mu1 or 0.0),
+                              threshold=h)['alerts']
         else:
             a = sprt_bernoulli(x, p0, p1, alpha, beta)['alerts']
         fired += bool(a and a[0]['decision'] == 'DECAY')
@@ -195,8 +314,7 @@ def run_stream(r, label, split=0.7, alpha=0.05, beta=0.10, target_arl=1000,
     r = np.asarray(r, float)
     r = r[np.isfinite(r)]
     if cutoff is not None:
-        cut = int(np.searchsorted(np.arange(r.size), 0))  # placeholder
-        cut = int(cutoff)
+        cut = max(0, min(int(cutoff), r.size))
     else:
         cut = max(10, int(len(r) * split))
     train, test = (baseline_r if baseline_r is not None else r[:cut]), r[cut:]
@@ -212,10 +330,15 @@ def run_stream(r, label, split=0.7, alpha=0.05, beta=0.10, target_arl=1000,
                 'reason': 'training prefix has non-positive expectancy; a decay '
                           'monitor needs a frozen positive baseline',
                 'sprt_normal': {'alerts': []}, 'cusum': {'alerts': []},
-                'sprt_win': {'alerts': []}}
+                'bayes': {'alerts': []}, 'sprt_win': {'alerts': []}}
     sp = sprt_normal(test, mu0, mu1, sigma, alpha, beta)
-    cu = calibrate_cusum(mu0, sigma, mu1, target_arl=target_arl)
+    # Both tuned monitors are calibrated by SIMULATED false-alarm rate at the
+    # monitoring horizon (600 trades), not by median run length: a matched
+    # false-alarm budget is the only fair basis for comparing power.
+    cu = calibrate_cusum_fa(mu0, sigma, mu1, target_fa=0.05)
     cu_run = cusum(test, mu0, mu1, cu['h'])
+    by = calibrate_bayes_fa(mu0, sigma, mu1, target_fa=0.05)
+    by_run = bayes_monitor(test, mu0, sigma, mu1, threshold=by['threshold'])
     bs = sprt_bernoulli(test, p0, p1, alpha, beta)
     return {
         'label': label, 'n': int(r.size), 'train_n': int(train.size),
@@ -225,6 +348,9 @@ def run_stream(r, label, split=0.7, alpha=0.05, beta=0.10, target_arl=1000,
                         'test_expectancy': float(test.mean()) if test.size else None},
         'cusum': {'alerts': cu_run['alerts'], 'calibration': cu,
                   'params': {'k': cu_run['k'], 'h': cu_run['h']}},
+        'bayes': {'alerts': by_run['alerts'], 'calibration': by,
+                  'params': {'threshold': by['threshold'],
+                             'prior_sd': by_run['prior_sd']}},
         'sprt_win': {'p0': p0, 'p1': p1, 'alerts': bs['alerts']},
     }
 
@@ -248,11 +374,18 @@ def main(argv=None):
     baseline_r = None
     if args.family:
         t = load_family(args.family)
-        t = t.sort_values('entry_dt').reset_index(drop=True)
+        # sequential monitoring consumes outcomes in the order they become
+        # KNOWN (exit), not the order they were entered (defect D4/D2)
+        t = t.sort_values('exit_dt').reset_index(drop=True)
         if args.baseline_end:
             import pandas as pd
-            cutoff = int((t['entry_dt'] < pd.Timestamp(
-                args.baseline_end, tz='UTC')).sum())
+            # a trade entered before the cutoff but closed after it is not
+            # known at the cutoff: fit on REALISED (exit) trades only. The
+            # rows are reordered so the baseline is a real prefix of `r`.
+            mask = (t['exit_dt'] < pd.Timestamp(
+                args.baseline_end, tz='UTC')).to_numpy()
+            t = pd.concat([t[mask], t[~mask]], ignore_index=True)
+            cutoff = int(mask.sum())
         r = t['r'].to_numpy(float)
         label = args.family
         if args.baseline_family:
@@ -280,6 +413,7 @@ def main(argv=None):
     out['shipped_rule_delay_trades'] = int(max(0, ship - start))
     fa = out['sprt_normal']['alerts']
     ca = out['cusum']['alerts']
+    ba = out['bayes']['alerts']
     wa = out['sprt_win']['alerts']
     print(f"{label}: baseline n={b['n']} mu={b['mu']:+.4f}R "
           f"sd={b['sigma']:.3f} win={b['win_rate']:.1%} "
@@ -288,7 +422,7 @@ def main(argv=None):
         print(f"  out-of-sample n={out['test_n']} "
               f"exp={out['sprt_normal'].get('test_expectancy', float('nan')):+.4f}R")
         print(f"  SPRT(R): {fa[:1] or 'no alert'} | CUSUM: {ca[:1] or 'no alert'} "
-              f"| SPRT(win): {wa[:1] or 'no alert'} | "
+              f"| Bayes: {ba[:1] or 'no alert'} | SPRT(win): {wa[:1] or 'no alert'} | "
               f"shipped rule after {out['shipped_rule_delay_trades']} trades")
     else:
         print('  ' + out['reason'])
@@ -303,25 +437,36 @@ def main(argv=None):
     out['benchmark'] = {
         'shipped_rule_has_false_alarm_control': False,
         'sprt_alpha': 0.05, 'sprt_beta': 0.10,
-        'cusum_target_arl_h0': args.target_arl,
+        'cusum_target_fa_n600': 0.05, 'bayes_target_fa_n600': 0.05,
         'simulated': {
             'sprt_false_alarm_rate_n600': false_alarm_rate(
                 b['mu'], b['sigma'], 'sprt', mu1=0.0),
             'cusum_false_alarm_rate_n600': false_alarm_rate(
                 b['mu'], b['sigma'], 'cusum', h=out['cusum']['params']['h'],
                 mu1=0.0),
-            'sprt_detection_delay_h1': detection_delay(
+            'sprt_detection_h1': detection_delay(
                 b['mu'], 0.0, b['sigma'], 'sprt'),
-            'cusum_detection_delay_h1': detection_delay(
+            'cusum_detection_h1': detection_delay(
                 b['mu'], 0.0, b['sigma'], 'cusum',
                 h=out['cusum']['params']['h']),
+            'bayes_false_alarm_rate_n600': false_alarm_rate(
+                b['mu'], b['sigma'], 'bayes', h=out['bayes']['params']['threshold'],
+                mu1=0.0),
+            'bayes_detection_h1': detection_delay(
+                b['mu'], 0.0, b['sigma'], 'bayes',
+                h=out['bayes']['params']['threshold']),
         },
     }
     sim = out['benchmark']['simulated']
-    print(f"  H0 false alarm (600 trades): SPRT {sim['sprt_false_alarm_rate_n600']:.3f} "
-          f"CUSUM {sim['cusum_false_alarm_rate_n600']:.3f}; "
-          f"median detection delay at mu=0: SPRT {sim['sprt_detection_delay_h1']:.0f} "
-          f"CUSUM {sim['cusum_detection_delay_h1']:.0f} trades")
+    sd, cd, bd = (sim['sprt_detection_h1'], sim['cusum_detection_h1'],
+                  sim['bayes_detection_h1'])
+    print(f"  H0 false alarm (600): SPRT {sim['sprt_false_alarm_rate_n600']:.3f} "
+          f"CUSUM {sim['cusum_false_alarm_rate_n600']:.3f} "
+          f"Bayes {sim['bayes_false_alarm_rate_n600']:.3f}; "
+          f"detect@mu=0: SPRT {sd['detection_probability']:.2f} "
+          f"CUSUM {cd['detection_probability']:.2f} "
+          f"Bayes {bd['detection_probability']:.2f} "
+          f"(median {bd['median_delay_detected'] or 0:.0f})")
     if args.json:
         os.makedirs(os.path.dirname(args.json), exist_ok=True)
         json.dump({'generated': datetime.now(timezone.utc).isoformat(),

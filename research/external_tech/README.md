@@ -11,6 +11,11 @@ and `INTEGRATION_BENCHMARKS.md`. Nothing here is imported by the engine.
 | `bench_zones_e2e.py` | full replay: shipped vs fast path, trade-level equality and wall time |
 | `bench_db.py` | disposable MariaDB benchmark for composite indexes |
 | `evidence/` | raw JSON produced by the runs above |
+| `../../tools/portfolio_bootstrap.py` (V4/V5) | calendar-bucket portfolio bootstrap, risk surface per book |
+| `../../tools/portfolio_mtm.py` (V5) | mark-to-market replay: lifecycles, concurrency, margin, funding, gaps, liquidation |
+| `../../tools/regime_mc.py` (V5) | 2-state Gaussian HMM (Baum-Welch/Viterbi) + regime-persistent resampling |
+| `../../tools/edge_monitor.py` (V4/V5) | SPRT, CUSUM, Bayesian decay monitor with matched false-alarm calibration |
+| `../../tools/meta_label.py` (V4/V5) | purged-time meta-labelling POC (rejected twice) |
 
 ## Rules
 

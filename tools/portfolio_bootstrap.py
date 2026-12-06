@@ -59,7 +59,10 @@ def _ts(x, fallback=None):
     return pd.Timestamp(x)
 
 
-def _norm(rows, family, tf_seconds=3600):
+def _norm(rows, family, tf_seconds=3600, quality=None):
+    """Normalise trade rows, recording every row dropped (defect D6)."""
+    if quality is None:
+        quality = {'input_rows': len(rows), 'dropped': {}}
     out = []
     for t in rows:
         entry = _ts(t.get('entry_dt'))
@@ -67,17 +70,64 @@ def _norm(rows, family, tf_seconds=3600):
         if (exit_ is None or exit_ <= entry) and t.get('bars'):
             exit_ = entry + pd.Timedelta(seconds=float(t['bars']) * tf_seconds)
         if entry is None or exit_ is None or exit_ <= entry:
+            quality['dropped']['bad_timestamps'] = quality['dropped'].get(
+                'bad_timestamps', 0) + 1
             continue
-        r = float(t['r'])
+        try:
+            r = float(t['r'])
+        except (KeyError, TypeError, ValueError):
+            quality['dropped']['missing_r'] = quality['dropped'].get(
+                'missing_r', 0) + 1
+            continue
         if not np.isfinite(r):
+            quality['dropped']['non_finite_r'] = quality['dropped'].get(
+                'non_finite_r', 0) + 1
             continue
         out.append({'family': family,
                     'strategy': t.get('strategy') or family,
-                    'pair': t.get('pair'), 'side': t.get('side'),
+                    'pair': t.get('pair'), 'venue': t.get('venue'),
+                    'side': t.get('side'),
                     'entry_dt': entry, 'exit_dt': exit_, 'r': r,
                     'reason': t.get('reason'),
+                    'entry': t.get('entry'), 'exit': t.get('exit'),
+                    'risk0': t.get('risk0'), 'bars': t.get('bars'),
+                    'cost_r': t.get('cost_r'), 'funding_r': t.get('funding_r'),
                     'funding_complete': t.get('funding_complete', True)})
+    quality['valid_rows'] = len(out)
     return out
+
+
+# Validity rules fixed before any statistic is computed (defect D5).
+SPOT_PAIR = 'PAXG/USDT'
+
+
+def clean_trades(df: pd.DataFrame, family: str) -> tuple[pd.DataFrame, dict]:
+    """Apply executability and funding-completeness rules.
+
+    Gold/Oil: a SHORT of a spot pair is not executable on the venue (no spot
+    borrow), and a futures trade without complete funding has an understated
+    cost. Both are removed from the primary result and counted; an imputation
+    sensitivity is reported separately so the exclusion is auditable.
+    Duplicates (same pair/time/side/entry/exit) are collapsed.
+    """
+    q = {'input_rows': int(len(df)), 'dropped': {}}
+    d = df.copy()
+    if family == 'gold_oil':
+        spot_short = (d['pair'].astype(str).str.contains(SPOT_PAIR, regex=False)
+                      & (pd.to_numeric(d['side'], errors='coerce') < 0))
+        q['dropped']['spot_short_not_executable'] = int(spot_short.sum())
+        d = d[~spot_short]
+        incomplete = ~d['funding_complete'].astype(bool)
+        q['dropped']['funding_incomplete'] = int(incomplete.sum())
+        d = d[~incomplete]
+    key = ['pair', 'entry_dt', 'exit_dt', 'side', 'r']
+    dup = d.duplicated(subset=key, keep='first')
+    q['dropped']['duplicate'] = int(dup.sum())
+    d = d[~dup]
+    q['valid_rows'] = int(len(d))
+    q['funding_complete_share'] = float(d['funding_complete'].astype(bool).mean()) \
+        if len(d) else None
+    return d.reset_index(drop=True), q
 
 
 def load_family(name):
@@ -92,7 +142,13 @@ def load_family(name):
         rows = d['results']['trend_pullback']['trades']
     else:
         rows = d['trades']
-    return pd.DataFrame(_norm(rows, name))
+    q = {}
+    out = pd.DataFrame(_norm(rows, name, quality=q))
+    if out.empty:
+        return out
+    out, q2 = clean_trades(out, name)
+    out.attrs['quality'] = {**q, **q2}
+    return out
 
 
 def daily_r(trades: pd.DataFrame, bucket_hours: int = 24) -> pd.Series:
@@ -142,6 +198,11 @@ def concurrency(trades: pd.DataFrame) -> dict:
 
 def compound_stats(daily: np.ndarray, risk: float, runs: int, block: float,
                    dd_limit: float, seed: int = 7) -> dict:
+    """Bootstrap the compounded equity of resampled calendar buckets.
+
+    The starting equity (1.0) is part of the path, so a loss in the first
+    bucket counts toward drawdown (defect D1).
+    """
     rng = np.random.default_rng(seed)
     chunk = max(1, min(runs, 2_000_000 // max(1, daily.size)))
     dd = np.empty(runs)
@@ -151,6 +212,7 @@ def compound_stats(daily: np.ndarray, risk: float, runs: int, block: float,
         size = min(chunk, runs - done)
         idx = stationary_bootstrap_indices(daily.size, block, size, rng)
         equity = np.cumprod(1.0 + risk * daily[idx], axis=1)
+        equity = np.concatenate([np.ones((size, 1)), equity], axis=1)
         peak = np.maximum.accumulate(equity, axis=1)
         dd[done:done + size] = np.where(
             peak > 0, (peak - equity) / np.where(peak > 0, peak, 1.0),
@@ -168,6 +230,12 @@ def compound_stats(daily: np.ndarray, risk: float, runs: int, block: float,
 
 
 def book_metrics(trades: pd.DataFrame) -> dict:
+    """Book statistics on the REALISED order (exit time), not entry time.
+
+    A trade entered first but closed last is realised last; ordering the
+    equity curve by entry understates drawdown (defect D2).
+    """
+    trades = trades.sort_values('exit_dt')
     r = trades['r'].to_numpy(float)
     wins = r[r > 0].sum()
     losses = -r[r < 0].sum()
@@ -185,10 +253,12 @@ def book_metrics(trades: pd.DataFrame) -> dict:
 def analyse(trades: pd.DataFrame, label: str, runs: int, risk_grid,
             dd_limit: float, include_trade_level: bool = True,
             bucket_hours: int = 24) -> dict:
-    trades = trades.sort_values('entry_dt').reset_index(drop=True)
+    quality = dict(trades.attrs.get('quality', {}))
+    trades = trades.sort_values('exit_dt').reset_index(drop=True)
     daily = daily_r(trades, bucket_hours)
     b = optimal_block_length(daily.to_numpy())['stationary']
     out = {'label': label, 'metrics': book_metrics(trades),
+           'data_quality': quality,
            'concurrency': concurrency(trades),
            'daily_series': {'bucket_hours': bucket_hours, 'buckets': int(daily.size),
                             'mean_r': float(daily.mean()),
@@ -214,6 +284,7 @@ def combo(frames: dict, label: str, runs: int, risk_grid, dd_limit: float,
     """Shared-calendar portfolio of several books, equal risk per trade."""
     lo = max(v['entry_dt'].min() for v in frames.values())
     hi = min(v['exit_dt'].max() for v in frames.values())
+    quality = {k: dict(v.attrs.get('quality', {})) for k, v in frames.items()}
     frames = {k: v[(v['entry_dt'] >= lo) & (v['exit_dt'] <= hi)].copy()
               for k, v in frames.items()}
     all_t = pd.concat(list(frames.values()), ignore_index=True)
@@ -226,6 +297,7 @@ def combo(frames: dict, label: str, runs: int, risk_grid, dd_limit: float,
     total_daily = mat.sum(axis=1)
     b = optimal_block_length(total_daily.to_numpy())['stationary']
     out = {'label': label, 'families': list(frames),
+           'data_quality': quality,
            'common_window': [str(lo), str(hi)],
            'metrics_each': {k: book_metrics(v) for k, v in frames.items()},
            'metrics_combined': book_metrics(all_t),

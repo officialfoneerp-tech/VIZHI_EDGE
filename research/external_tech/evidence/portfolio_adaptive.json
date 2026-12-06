@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T18:03:25.601032+00:00",
+  "generated": "2026-12-06T19:11:28.846685+00:00",
   "source": "/home/ubuntu/edge-research-v4/docs/research_v4/evidence",
   "result": {
     "label": "adaptive",
@@ -9,10 +9,18 @@
       "win_pct": 30.50314465408805,
       "pf": 1.0997693486619797,
       "total_r": 23.24021701785384,
-      "maxdd_r": 58.7279900026503,
+      "maxdd_r": 59.562388046831686,
       "first": "2022-10-13 10:00:00+00:00",
       "last": "2026-11-21 07:00:00+00:00",
       "pairs": 8
+    },
+    "data_quality": {
+      "valid_rows": 318,
+      "input_rows": 318,
+      "dropped": {
+        "duplicate": 0
+      },
+      "funding_complete_share": 1.0
     },
     "concurrency": {
       "peak_concurrent": 6,
@@ -96,28 +104,28 @@
     },
     "trade_level_comparison": {
       "0.0005": {
-        "dd_p95": 0.03833608053044939,
+        "dd_p95": 0.037730258233273306,
         "prob_dd_ge_limit": 0.0,
         "ruin": 0.0
       },
       "0.0010": {
-        "dd_p95": 0.07533664071558885,
-        "prob_dd_ge_limit": 0.0036,
+        "dd_p95": 0.07411930438201537,
+        "prob_dd_ge_limit": 0.0046,
         "ruin": 0.0
       },
       "0.0025": {
-        "dd_p95": 0.1786099333528965,
-        "prob_dd_ge_limit": 0.4406,
+        "dd_p95": 0.17605668577141673,
+        "prob_dd_ge_limit": 0.4208,
         "ruin": 0.0
       },
       "0.0050": {
-        "dd_p95": 0.32722306967115394,
-        "prob_dd_ge_limit": 0.9462,
+        "dd_p95": 0.3237610486667575,
+        "prob_dd_ge_limit": 0.9458,
         "ruin": 0.0
       },
       "0.0100": {
-        "dd_p95": 0.5543929154910083,
-        "prob_dd_ge_limit": 1.0,
+        "dd_p95": 0.54835730483362,
+        "prob_dd_ge_limit": 0.9998,
         "ruin": 0.0
       }
     }

@@ -31,3 +31,17 @@ enough. No trial was tuned against the final holdout.
 | CORR-0.8 | H9: correlation guard — refuse a same-direction position with ≥0.8 recent return correlation (120 bars) | Same 4 folds, all 3 profiles, limit fixed before the run | baseline 34.20→28.44 % and DD 16.73→18.00; production 27.66→24.67 % and DD 16.61→19.05; **conservative 3.63→3.53 % and DD 11.24→8.59** (fold 1 −10.93→−8.21) | NOT ENABLED (helps only the 0.5 % book) |
 | ADP-CONC | Adaptive edge concentration analysis (existing per-pair evidence) | 3 windows / 2 venues | Top-2 pairs = 80.9–102.7 % of the edge; removing BNB+ETH leaves +0.04 R on 12k; BTC negative in all three | Descriptive; PAPER_ONLY unchanged |
 | XASSET | H10: one risk budget shared by Adaptive (crypto) + gold/oil (metals) | Common window only, both arms; production + conservative | conservative: combined +16.61 %/DD5.84 (R/DD 2.84) vs metals alone +12.45 %/DD4.11 (R/DD 3.03); production arm dominated by the drawdown brake | COMBINED_NOT_BETTER |
+
+## V5 measurement and risk tools (2026-12-06)
+
+These are not new strategies: no candidate below is wired into a strategy,
+registry or service. They are recorded so a future session does not re-run
+them and so the risk numbers they produce are auditable.
+
+| ID | Hypothesis | Pre-registration | Result | Decision |
+|---|---|---|---|---|
+| V5-MTM | Mark-to-market replay (concurrent positions, margin, fees, funding, gaps, liquidation) gives a different risk picture than resampling realised R | risk/DD calibration vs the bootstrap on identical books | MTM DD 3–41 % above realised-only; historical path at the 26th–83rd bootstrap percentile; 22–31 % of trades exit worse than −1 R | **ADOPTED as the execution-aware risk engine** (`tools/portfolio_mtm.py`) |
+| V5-REGIME | Regime-persistent resampling (2-state HMM) calibrates tail risk better than the stationary bootstrap | matched risk grid; HMM parameter recovery on simulated truth | H8 calibration |pct−0.5| 0.31→0.07; ratio 0.65–0.68; equal or slightly better elsewhere | **ADOPTED as a complementary estimate** (both reported, bootstrap stays the headline) |
+| V5-BUDGET | Capping aggregate open risk at 1 % (vs 0.25 % per trade) reduces drawdown | fixed before the run | H8 0.25 %: 153/1 384 entries skipped, MTM DD 16.2 %→11.7 %, final equity 1.371 vs 1.289 | **INCONCLUSIVE for return, effective for DD capping**; needs walk-forward before any use |
+| V5-META | Meta-label filter survives the imputation-leak fix | Addendum 3 (unchanged) | H8 0/418 at p≥0.5; C2 27 trades −0.334 R vs +0.0915 R, CI −0.80…−0.04 | **REJECT** |
+| V5-GOLD | Gold/Oil edge is valid after removing non-executable spot shorts and incomplete funding | executability rule fixed before recompute | 67 trades, +0.6565 R, PF 2.038, P(DD≥10 %) at 0.5 % = 0.003 | **PAPER_ONLY (n=67)**; previous 114-trade numbers withdrawn |

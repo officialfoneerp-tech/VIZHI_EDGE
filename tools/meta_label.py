@@ -37,9 +37,18 @@ H8_FEATURES = ['adx', 'atr_pct', 'vol_ratio', 'ema_dist_atr', 'range_atr',
 C2_FEATURES = ['adx', 'atr_pct', 'vol_ratio', 'rsi', 'regime_conf']
 
 
-def _num(df, cols):
+def _num(df, cols, medians=None):
+    """Numeric features with missing values filled from the TRAIN medians.
+
+    Filling with the frame's own median leaks test-set distribution into the
+    test features (defect D3); the train medians are returned so the test
+    frame can reuse them.
+    """
     out = df[cols].apply(pd.to_numeric, errors='coerce')
-    return out.fillna(out.median())
+    if medians is None:
+        medians = out.median()
+        medians = medians.where(medians.notna(), 0.0)
+    return out.fillna(medians), medians
 
 
 def load(family):
@@ -134,8 +143,9 @@ def run(family, train_frac=0.7, threshold=0.5):
     # purge: train exits before cut, test entries at/after cut
     train = rows[rows['exit_dt'] < cut]
     test = rows[rows['entry_dt'] >= cut].reset_index(drop=True)
-    Xtr = _num(train, feats).to_numpy(float)
-    Xte = _num(test, feats).to_numpy(float)
+    Xtr, medians = _num(train, feats)
+    Xtr = Xtr.to_numpy(float)
+    Xte = _num(test, feats, medians)[0].to_numpy(float)
     mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)
     sd[sd == 0] = 1.0
     Xtr = (Xtr - mu) / sd
@@ -185,7 +195,8 @@ def run(family, train_frac=0.7, threshold=0.5):
             'all_oos': all_s, 'filtered_oos': flt,
             'difference': diff, 'halves': halves, 'secondary_top30': q,
             'permutation_p': pval, 'pass': passed,
-            'weights': {k: float(v) for k, v in zip(['intercept'] + feats, w)}}
+            'weights': {k: float(v) for k, v in zip(['intercept'] + feats, w)},
+            'impute_medians': {k: float(v) for k, v in medians.items()}}
 
 
 def main(argv=None):

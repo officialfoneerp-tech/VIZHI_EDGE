@@ -1,0 +1,117 @@
+{
+  "generated": "2026-12-06T19:09:34.814936+00:00",
+  "source": "/tmp/ve-v4",
+  "result": {
+    "family": "c2_dev",
+    "data_quality": {
+      "valid_rows": 833,
+      "input_rows": 833,
+      "dropped": {
+        "duplicate": 0
+      },
+      "funding_complete_share": 1.0
+    },
+    "mtm": {
+      "n_trades": 833,
+      "pairs": 8,
+      "bars": 18969,
+      "risk_mode": "per_trade",
+      "leverage": 3.0,
+      "max_positions": 0,
+      "levels": {
+        "0.0010": {
+          "risk_frac": 0.001,
+          "final_equity": 1.0502159133610407,
+          "realized_cash": 1.0502159133610407,
+          "max_dd_mtm": 0.03955596962287842,
+          "max_dd_realized": 0.03469976471883497,
+          "max_r_drawdown": 0.04066040203049803,
+          "worst_unrealized_fraction": -0.013519749418494816,
+          "admitted": 833,
+          "skipped": {
+            "capacity": 0,
+            "max_positions": 0,
+            "bad_price": 0
+          },
+          "gap_losses": 184,
+          "liquidated": false,
+          "peak_open_positions": 8,
+          "avg_equity_curve_len": 18969,
+          "reconciliation_vs_single_path": -0.001389187376070522,
+          "historical_dd_percentile_in_bootstrap": 0.268,
+          "bootstrap_dd_p50": 0.04943409806792905,
+          "bootstrap_dd_p95": 0.09630274169051958,
+          "dd_mtm_over_dd_realized": 1.1399492170449073
+        },
+        "0.0025": {
+          "risk_frac": 0.0025,
+          "final_equity": 1.1206032838919036,
+          "realized_cash": 1.1206032838919036,
+          "max_dd_mtm": 0.09659374155205243,
+          "max_dd_realized": 0.08595340347256025,
+          "max_r_drawdown": 0.10815120790734944,
+          "worst_unrealized_fraction": -0.03406425015931007,
+          "admitted": 833,
+          "skipped": {
+            "capacity": 0,
+            "max_positions": 0,
+            "bad_price": 0
+          },
+          "gap_losses": 184,
+          "liquidated": false,
+          "peak_open_positions": 8,
+          "avg_equity_curve_len": 18969,
+          "reconciliation_vs_single_path": -0.009234644650720769,
+          "historical_dd_percentile_in_bootstrap": 0.26566666666666666,
+          "bootstrap_dd_p50": 0.12011959596897251,
+          "bootstrap_dd_p95": 0.22653761810332165,
+          "dd_mtm_over_dd_realized": 1.1237919343460203
+        }
+      }
+    },
+    "resampled": {
+      "0.0010": {
+        "bootstrap": {
+          "runs": 3000,
+          "risk_frac": 0.001,
+          "block_buckets": 11.127599107663155,
+          "dd_p50": 0.04943409806792905,
+          "dd_p95": 0.09630274169051958,
+          "prob_dd_ge_limit": 0.04133333333333333,
+          "ruin": 0.0,
+          "term_p05": 0.952415922676804,
+          "term_p50": 1.0518751051662567,
+          "term_p95": 1.164662062678568,
+          "prob_terminal_below_start": 0.21066666666666667
+        },
+        "trade_level": {
+          "dd_p95": 0.08931629492676439,
+          "prob_dd_ge_limit": 0.027
+        }
+      },
+      "0.0025": {
+        "bootstrap": {
+          "runs": 3000,
+          "risk_frac": 0.0025,
+          "block_buckets": 11.127599107663155,
+          "dd_p50": 0.12011959596897251,
+          "dd_p95": 0.22653761810332165,
+          "prob_dd_ge_limit": 0.6953333333333334,
+          "ruin": 0.0,
+          "term_p05": 0.8805809856827648,
+          "term_p50": 1.1285416622689168,
+          "term_p95": 1.4555908226169076,
+          "prob_terminal_below_start": 0.225
+        },
+        "trade_level": {
+          "dd_p95": 0.21010020278504077,
+          "prob_dd_ge_limit": 0.669
+        }
+      }
+    },
+    "coverage": {
+      "runs": 3000,
+      "definition": "P(bootstrap DD <= historical MTM DD)"
+    }
+  }
+}

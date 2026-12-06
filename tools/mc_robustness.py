@@ -150,13 +150,24 @@ def compound_paths(r: np.ndarray, idx: np.ndarray, risk_frac: float) -> np.ndarr
     return np.cumprod(1.0 + risk_frac * sampled, axis=1)
 
 
-def max_drawdown(equity: np.ndarray) -> np.ndarray:
+def max_drawdown(equity: np.ndarray, start: float = 1.0) -> np.ndarray:
     """Worst peak-to-trough decline per row, as a positive fraction.
+
+    The starting equity is part of the path: a first trade that loses 10 %
+    is a 10 % drawdown, not a 0 % one. Pass the post-trade equity matrix;
+    `start` (default 1.0, a unit account) is prepended before the running
+    peak is taken. (Defect D1, 2026-12-06: the old code started the peak at
+    the first post-trade value and understated every early drawdown.)
 
     A path whose equity reaches or crosses zero has lost everything: the
     running peak can itself be zero, so the ratio is undefined. Those paths
     are reported as a full (1.0) drawdown instead of NaN.
     """
+    equity = np.atleast_2d(np.asarray(equity, float))
+    if not start > 0:
+        raise ValueError('starting equity must be positive')
+    equity = np.concatenate([np.full((equity.shape[0], 1), float(start)),
+                             equity], axis=1)
     peak = np.maximum.accumulate(equity, axis=1)
     safe = np.where(peak > 0, peak, 1.0)
     dd = np.where(peak > 0, (peak - equity) / safe, equity <= 0)

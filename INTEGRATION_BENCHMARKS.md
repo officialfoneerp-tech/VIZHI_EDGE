@@ -343,3 +343,45 @@ expectancy was +0.1455 R.
 streams (`bootstrap` returns `None`). It now reports `bootstrap_skipped` /
 `skipped` and exits 0. Regression tests added (11 in
 `tests/test_v4_research_tools.py`, all passing).
+
+---
+
+## B10. V5 execution-aware risk and regime Monte Carlo (fifth session)
+
+Full report: `OVERNIGHT_RESEARCH_V5.md`; defects: `RESEARCH_DEFECT_LEDGER.md`.
+
+### B10.1 Mark-to-market vs resampled risk (H8, 1 384 trades, 35 941 bars)
+
+| Risk | MTM DD | Realised-only DD | Bootstrap DD95 | Historical pct | MTM/realised | Gap exits |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.10 % | 0.068 | 0.064 | 0.157 | 0.27 | 1.06 | 433 (31 %) |
+| 0.25 % | 0.162 | 0.153 | 0.351 | 0.26 | 1.06 | 433 |
+
+Adaptive 0.10 %: MTM 0.060, bootstrap DD95 0.077, pct 0.83.
+C2 dev 0.25 %: MTM 0.097, bootstrap DD95 0.227, pct 0.27.
+Gold/Oil (67 valid trades) 0.25 %: MTM 0.019, bootstrap DD95 0.035, pct 0.51.
+
+### B10.2 Regime-aware MC vs stationary bootstrap (H8)
+
+| Risk | Stationary DD95 | Regime DD95 | Ratio | Hist pct stationary | Hist pct regime |
+|---:|---:|---:|---:|---:|---:|
+| 0.10 % | 0.159 | 0.103 | 0.65 | 0.20 | 0.59 |
+| 0.25 % | 0.355 | 0.241 | 0.68 | 0.19 | 0.57 |
+
+Calibration error |pct−0.5|: 0.31 → 0.07 for H8; 0.93–1.06 ratio and equal
+calibration on the other books. HMM validation: state accuracy 0.943,
+|Δμ| ≤ 0.011 (`evidence/regime_hmm_validation.json`).
+
+### B10.3 Cost
+
+| Tool | Workload | Wall time | Peak RSS |
+|---|---|---:|---:|
+| `portfolio_mtm` | H8 1 384 trades × 35 941 bars (+ bootstrap) | **2.5 s** (was 39 s) | 96 MB |
+| `regime_mc` | 1 500 days × 3 000 paths × 2 risks | 5.3 s | 120 MB |
+| `portfolio_bootstrap` | 5 000 paths × 4 h × 5 risks | 27–30 s | 192 MB |
+
+### B10.4 Gold/Oil validity correction
+
+114 → 67 executable, fully funded trades (21 PAXG spot shorts, 26 incomplete
+funding). Expectancy +0.5479 → **+0.6565 R**, PF 1.838 → **2.038**,
+P(DD≥10 %) at 0.5 % risk 0.132 → **0.003**.

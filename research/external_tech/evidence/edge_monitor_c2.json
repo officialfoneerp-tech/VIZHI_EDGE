@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T18:09:44.780850+00:00",
+  "generated": "2026-12-06T19:16:56.016274+00:00",
   "result": {
     "label": "c2_unseen",
     "n": 908,
@@ -18,7 +18,7 @@
       "alerts": [
         {
           "i": 341,
-          "llr": -2.2694170717583155,
+          "llr": -2.269495363471073,
           "decision": "INTACT"
         }
       ],
@@ -27,14 +27,29 @@
     "cusum": {
       "alerts": [],
       "calibration": {
-        "h": 60,
-        "median_run_length_h0": 1982.0,
+        "h": 80,
+        "false_alarm_rate_n": 0.02125,
+        "n": 600,
         "reps": 800,
-        "n": 2000
+        "target_fa": 0.05
       },
       "params": {
         "k": 0.030799863858746543,
-        "h": 60
+        "h": 80
+      }
+    },
+    "bayes": {
+      "alerts": [],
+      "calibration": {
+        "threshold": 0.995,
+        "false_alarm_rate_n": 0.0325,
+        "n": 600,
+        "reps": 800,
+        "target_fa": 0.05
+      },
+      "params": {
+        "threshold": 0.995,
+        "prior_sd": 1.5461673078295946
       }
     },
     "sprt_win": {
@@ -42,24 +57,45 @@
       "p1": 0.21392557022809122,
       "alerts": [
         {
-          "i": 36,
-          "llr": -2.54705799092178,
+          "i": 37,
+          "llr": -2.346862306495602,
           "decision": "INTACT"
         }
       ]
     },
-    "shipped_rule_first_degraded_index_abs": 50,
-    "shipped_rule_delay_trades": 50,
+    "shipped_rule_first_degraded_index_abs": 46,
+    "shipped_rule_delay_trades": 46,
     "benchmark": {
       "shipped_rule_has_false_alarm_control": false,
       "sprt_alpha": 0.05,
       "sprt_beta": 0.1,
-      "cusum_target_arl_h0": 1000,
+      "cusum_target_fa_n600": 0.05,
+      "bayes_target_fa_n600": 0.05,
       "simulated": {
         "sprt_false_alarm_rate_n600": 0.0,
-        "cusum_false_alarm_rate_n600": 0.102,
-        "sprt_detection_delay_h1": 601.0,
-        "cusum_detection_delay_h1": 601.0
+        "cusum_false_alarm_rate_n600": 0.022,
+        "sprt_detection_h1": {
+          "detection_probability": 0.014,
+          "median_delay_detected": 515.5,
+          "median_delay_censored": 601.0,
+          "n": 600,
+          "reps": 1000
+        },
+        "cusum_detection_h1": {
+          "detection_probability": 0.139,
+          "median_delay_detected": 465.0,
+          "median_delay_censored": 601.0,
+          "n": 600,
+          "reps": 1000
+        },
+        "bayes_false_alarm_rate_n600": 0.024,
+        "bayes_detection_h1": {
+          "detection_probability": 0.072,
+          "median_delay_detected": 89.0,
+          "median_delay_censored": 601.0,
+          "n": 600,
+          "reps": 1000
+        }
       }
     }
   }

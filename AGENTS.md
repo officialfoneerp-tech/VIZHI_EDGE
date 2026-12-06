@@ -75,6 +75,18 @@ order-book history) follows these rules:
 4. Combining books is only a diversification claim if the comparison holds
    total risk constant; report the correlation of realised daily P&L and the
    drawdown probability at matched risk.
+5. Where 1 h candles exist, a risk claim is cross-checked with
+   `tools/portfolio_mtm.py` (mark-to-market, concurrency, margin, funding,
+   gaps). State the trade-level, bootstrap and MTM drawdowns together and say
+   which one is the headline. Report MTM/realised and the count of exits worse
+   than -1 R.
+6. A regime-aware estimate (`tools/regime_mc.py`) is a second opinion, never a
+   replacement: a 2-state HMM is a model, not a measurement. Any withdrawal or
+   promotion decision uses the conservative estimate.
+7. Validity before statistics: a trade must be executable on its venue (no
+   spot shorts) and funding-complete, or it is excluded and counted in
+   `data_quality`. A contaminated book's previous numbers are withdrawn, not
+   quietly patched.
 
 ## 3. Adoption gates
 

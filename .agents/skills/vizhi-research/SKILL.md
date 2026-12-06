@@ -42,6 +42,13 @@ the conditional structure of the edge:
 .venv/bin/python tools/portfolio_bootstrap.py --family <v4-family> \
   --bucket-hours 4 --risk-grid 0.001,0.0025,0.005 --json /tmp/ve/pb.json
 
+# execution-aware risk: mark-to-market, concurrency, margin, funding, gaps
+.venv/bin/python tools/portfolio_mtm.py --family <v4-family> \
+  --risk 0.001,0.0025 --json /tmp/ve/mtm.json
+
+# complementary regime-persistent risk estimate (HMM validated on synthetic)
+.venv/bin/python tools/regime_mc.py --family <v4-family> --risk 0.001,0.0025
+
 # sequential edge-decay monitor with false-alarm control
 .venv/bin/python tools/edge_monitor.py --family <v4-family> \
   --baseline-family <dev-family>
@@ -62,7 +69,10 @@ Rules for these tools:
 - Any drawdown claim for an overlapping book comes from
   `portfolio_bootstrap`, not from trade-level resampling; report
   `P(DD >= limit)` at the proposed risk.
-- `trade_conditioning` is exploratory. A bucket is a candidate hypothesis, not
+- `trade_conditioning` is exploratory.
+- Report the bootstrap P(DD≥limit) **and** the MTM historical drawdown; if they
+  disagree by >2×, say which one you trust and why. Withdraw numbers from any
+  book that fails validity (non-executable venue side, incomplete funding). A bucket is a candidate hypothesis, not
   a filter; it never enters a strategy without a trial ID and the gates below.
 - `crypto_features` pre-registers an effect-size floor (|IC| >= 0.05), uses
   non-overlapping targets, and applies BH-FDR. A passing 30-day result must be

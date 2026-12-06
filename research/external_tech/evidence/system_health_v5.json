@@ -1,0 +1,90 @@
+{
+  "generated": "2026-12-06T19:18:57.340139+00:00",
+  "read_only": true,
+  "services": {
+    "c2_paper": {
+      "active": true,
+      "pid": 305954,
+      "cycles": 81,
+      "last_cycle_seconds": 10.5,
+      "heartbeat": "2026-12-06T19:17:32+00:00",
+      "status": "ok",
+      "error": null,
+      "open_positions": 3,
+      "closed_trades": 0,
+      "funding_unresolved": 0,
+      "equity": 999.8083,
+      "max_dd_pct": 0.0192
+    },
+    "staging_engine": {
+      "active": true,
+      "heartbeat": "2026-12-06T19:18:20.684061+00:00",
+      "pair_count": "500",
+      "dry_run": "True",
+      "pairs_meta": {
+        "t": "2026-12-06T19:18:20.694643+00:00",
+        "mode": "auto",
+        "eligible": 500,
+        "scanned": 547
+      },
+      "trades": 0,
+      "entry_diag": {
+        "entry_diag:1:adaptive": {
+          "days": {
+            "2026-12-06": {
+              "account_cannot_enter": 2
+            }
+          },
+          "last": {
+            "at": "2026-12-06T09:19:27+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 2
+        },
+        "entry_diag:2:supply_demand": {
+          "days": {
+            "2026-12-06": {
+              "account_cannot_enter": 2
+            }
+          },
+          "last": {
+            "at": "2026-12-06T09:39:15+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 2
+        },
+        "entry_diag:3:gold_oil": {
+          "days": {
+            "2026-12-06": {
+              "account_cannot_enter": 1
+            }
+          },
+          "last": {
+            "at": "2026-12-06T09:19:27+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 1
+        }
+      }
+    }
+  },
+  "confirmed_defects": [
+    {
+      "id": "RT-1",
+      "severity": "medium",
+      "what": "staging gold_oil scans CL/USDT every cycle; binance has no CL market, so two OHLCV fetches fail per cycle",
+      "evidence": {
+        "log": "/home/ubuntu/edge-staging/logs/bot.log",
+        "occurrences": 1173,
+        "first": "2026-12-06 09:21:46,790 [ERROR] Error fetching OHLCV for CL/USDT: BadSymbol: bin",
+        "last": "2026-12-06 19:18:20,677 [ERROR] Error fetching OHLCV for CL/USDT: BadSymbol: bin",
+        "rate": "1173 failures since 09:21 UTC (~2 per 60s cycle)"
+      },
+      "impact": "every gold_oil cycle wastes two API calls and logs an error; CL can never produce a binance signal",
+      "reproduction": "grep -c \"CL/USDT: BadSymbol\" /home/ubuntu/edge-staging/logs/bot.log",
+      "fixed": false,
+      "why_not_fixed": "requires a change to the running staging config/universe; prohibited by the session rules"
+    }
+  ],
+  "remaining_test_positions": 3
+}
