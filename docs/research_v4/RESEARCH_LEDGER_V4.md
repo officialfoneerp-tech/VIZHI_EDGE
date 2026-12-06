@@ -430,3 +430,21 @@ Adaptive signal stream for H5.
 - Service restarted and verified: `active`, health `ok`, 0 open/closed, equity
   1000. Tests: 38 passed. Evidence: `c2_equivalence_v4.json`.
 
+## L25 — Closed-candle and funding-closure correctness (2026-12-06T14:35Z)
+
+- **Closed candles only:** `_closed_bars` drops the forming bar, rejects
+  unsorted/duplicate/misaligned/non-finite timestamps and feeds stale by more
+  than 8h. Exits and signals see only completed 4h candles.
+- **No pre-entry exits:** a mid-bar paper entry skips its entry bar, so high/low
+  movement before the fill cannot trigger a stop/target. Historical
+  open-entry equivalence still processes the entry bar.
+- **Funding closure failures:** an unreadable funding feed at exit closes the
+  trade with `funding_complete=false`, persists the error, excludes it from
+  qualified metrics and marks health `funding_unresolved`.
+- **Retry reconciliation:** each cycle re-reads unresolved trades, applies the
+  exact missing funding once, adjusts cash/net P&L/R, then admits the trade to
+  metrics. Restart preserves unresolved state.
+- **Tests:** 41 passed. Equivalence 1,583/1,583, max net-R error 0.00223R.
+  Service restarted, `active`, health `ok`, 0 open/closed, 0 unresolved,
+  cycles 26, last closed bar 2026-12-06 08:00 UTC (forming 12:00 bar ignored).
+

@@ -32,8 +32,13 @@ No parameter is set from the live paper result.
 - Costs: research `execution_costs` (fees, half-spread, square-root impact).
 - Funding: actual public settled rates charged/credited on the **entry
   notional** at each settlement. Positive rate: long pays, short receives.
-  Missing funding never defaults to zero: it sets `funding_missing`, marks the
-  trade `funding_complete=false`, and degrades health.
+- If funding cannot be read at closure, the trade closes with
+  `funding_complete=false` and the unresolved amount persisted. It is excluded
+  from PF/net/win/monthly qualification metrics, health reports
+  `funding_unresolved`, and every later cycle retries reconciliation exactly
+  once before admitting the trade to qualified metrics. `metrics()` reports
+  `qualified=false`, `qualified_net_pnl` and `qualified_return_pct` until every
+  trade is settled.
 - Mark-to-market equity includes open P&L; drawdown is peak-to-trough on that
   equity.
 
@@ -44,8 +49,13 @@ No parameter is set from the live paper result.
 - `engine.lock` uses `flock`; a second cycle exits instead of double-executing.
 - `processed` signal keys prevent duplicate signals; one position per pair.
 - Open positions carry the exchange timestamp `last_bar_ms`; on restart the
-  engine replays every candle with a newer timestamp, including exits and
-  funding. Rolling array indexes are never used.
+  engine replays every candle with a newer timestamp. Rolling array indexes are
+  never used.
+- Only **fully closed** 4h candles are eligible: timestamps must be strictly
+  increasing, 4h-aligned and finite; the current forming bar is removed; a feed
+  older than 8 hours is rejected as stale.
+- A live entry is mid-bar, so the entry bar is not replayed. Pre-entry high/low
+  movement cannot trigger a stop or target; exits begin with the next closed bar.
 - `health.json` is rewritten every cycle; `Restart=always` with 15 s delay.
 
 ## Systemd
@@ -66,6 +76,9 @@ ReadWritePaths=/home/ubuntu/c2-paper
 
 ## Verification
 
+- Closed-candle validation tests (forming bar excluded, stale/misaligned feed
+  rejected); pre-entry-movement test; missing-funding closure, restart and
+  reconciliation test.
 - Complete historical execution equivalence: **1,583 / 1,583** trades matched
   entry, exit, reason, fees, spread/impact, funding, sizing and net R (max net-R
   error 0.00223R, tolerance 0.005R). `c2_equivalence_v4.json`.

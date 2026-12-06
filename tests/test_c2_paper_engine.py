@@ -76,7 +76,7 @@ def test_metrics_pf_and_monthly(tmp_path, monkeypatch):
 
 def test_full_entry_stop_target_lifecycle(tmp_path, monkeypatch):
     _isolate(tmp_path, monkeypatch)
-    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: None)
+    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: (True, None))
     s = eng._load_state()
     s['equity'] = 1000.0
     d = pd.DataFrame([
@@ -188,3 +188,77 @@ def test_restart_recovers_open_position_and_advances(tmp_path, monkeypatch):
     eng._process_position(s2['positions'][0], d2, s2)
     assert s2['positions'] == []
     assert s2['closed'][0]['reason'] == 'Take Profit'
+
+
+def test_closed_bars_excludes_forming_bar_and_rejects_stale(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    d = _bars(225)
+    at = int(d.ts.iloc[-1]) + eng.TF_MS // 2
+    closed, err = eng._closed_bars(d, at_ms=at)
+    assert err is None and len(closed) == 224
+    assert int(closed.ts.iloc[-1]) == int(d.ts.iloc[-2])
+    # the forming bar must never be visible to exits
+    assert int(d.ts.iloc[-1]) not in set(closed.ts)
+    stale_at = int(d.ts.iloc[-1]) + eng.TF_MS + eng.MAX_STALE_MS + 1
+    got, err = eng._closed_bars(d, at_ms=stale_at)
+    assert got is None and 'stale' in err
+    bad = d.copy(); bad.loc[5, 'ts'] += 1
+    got, err = eng._closed_bars(bad, at_ms=at)
+    assert got is None and 'aligned' in err
+
+
+def test_pre_entry_bar_movement_cannot_exit(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: (True, None))
+    d = _bars(4)
+    d.loc[1, ['h', 'l']] = [1000.0, 1.0]   # would hit both stop and target
+    d.loc[2, ['h', 'l', 'o', 'c']] = [99.0, 49.0, 50.0, 50.0]  # real stop
+    s = eng._load_state(); s['equity'] = 1000.0
+    pos = eng._enter('BTC/USDT:USDT', d, 0,
+                     ('LONG', 50.0, None, 'TREND_PULLBACK'), s)
+    eng._process_position(pos, d, s)
+    assert s['closed'][0]['reason'] == 'Stop Loss'
+    assert s['closed'][0]['exit'] == 50.0
+
+
+def test_missing_funding_at_close_is_unresolved_and_excluded(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    calls = {'n': 0}
+
+    def feed(pair, since):
+        calls['n'] += 1
+        if calls['n'] == 1:
+            return [], 'funding endpoint down'
+        return [(2 * eng.TF_MS, 0.001)], None
+
+    monkeypatch.setattr(eng, 'fetch_funding', feed)
+    d = _bars(4)
+    d.loc[2, ['h', 'l', 'o', 'c']] = [300.0, 299.0, 299.0, 299.0]
+    s = eng._load_state(); s['equity'] = 1000.0
+    pos = eng._enter('BTC/USDT:USDT', d, 0,
+                     ('LONG', 50.0, None, 'TREND_PULLBACK'), s)
+    eng._process_position(pos, d, s)
+    trade = s['closed'][0]
+    assert trade['reason'] == 'Take Profit'
+    assert trade['funding_complete'] is False
+    assert 'down' in trade['funding_error']
+    eng._save_state(s)
+    # metrics exclude the unsettled trade
+    m = eng.metrics()
+    assert m['complete_trades'] == 0 and m['incomplete_trades'] == 1
+    assert m['net_pnl'] == 0 and m['profit_factor'] is None
+    assert m['qualified'] is False and m['qualified_net_pnl'] == 0
+    assert abs(m['ledger_reconciled']) < 1e-4
+    # restart, then reconcile the persisted unresolved funding
+    s2 = eng._load_state()
+    cash0 = s2['cash']
+    assert eng._reconcile_closed_funding(s2) == 0
+    assert s2['closed'][0]['funding_complete'] is True
+    assert s2['closed'][0]['funding'] < 0
+    assert s2['cash'] < cash0
+    eng._save_state(s2)
+    m = eng.metrics()
+    assert m['complete_trades'] == 1 and m['incomplete_trades'] == 0
+    assert m['qualified'] is True and m['qualified_net_pnl'] == m['net_pnl']
+    assert abs(m['ledger_reconciled']) < 1e-4
+    assert m['funding_unresolved'] == 0
