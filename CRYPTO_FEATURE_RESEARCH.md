@@ -69,3 +69,112 @@ need its own pre-registered strategy trial in `STRATEGY_TRIAL_LEDGER.md`
 * Open interest **alone** in the public REST endpoint covers only ~21 days
   (measured: 500 hourly rows), so the metrics archive is the only viable
   source and is used instead.
+
+---
+
+## Addendum: H-F5 order-book depth imbalance (pre-registered 2026-12-06, before computing)
+
+Binance publishes historical `bookDepth` files: 3-second aggregate depth at
+each integer percentage level from −5 % to +5 % (bid side negative, ask side
+positive), ~520 KB zipped per pair-day. That is the only free historical
+order-book data; the REST depth endpoint is a live snapshot only.
+
+**Feature**: `depth_imb` = hourly mean of
+`(Σ|depth at −1..−5 %| − Σ|depth at +1..+5 %|) / (Σ both sides)`,
+standardised within pair. Known at the bar close.
+
+**Target**: next-open 1 h return.
+
+**Sample (fixed)**: 5 pairs (BTC, ETH, SOL, XRP, DOGE) × 30 days
+(2026-10-01 → 2026-10-30), non-overlapping hourly rows.
+
+**Decision rule**: same as above (|IC| ≥ 0.05, 95 % block-bootstrap CI excludes
+0, both halves share sign, BH q < 0.10). Because the sample is 30 days and one
+regime, even a PASS is labelled **exploratory** and cannot be adopted; it would
+only justify a 12-month study. A FAIL rejects the feature for this engine.
+
+Data cost measured: 150 files ≈ 78 MB zipped / ~270 MB uncompressed.
+
+---
+
+## Results (2026-12-06)
+
+Data actually used: 20 pairs, 2 500 metrics files (≈30 MB), 125 days,
+2026-08-03 → 2026-12-06. Confirmation run for H-F5 used 5 pairs × 125 days of
+`bookDepth` (620 files). Everything below is from the committed evidence JSON.
+
+### H-F1–H-F4: pooled rank IC (non-overlapping)
+
+| ID | Feature | Horizon | Pooled IC | 95 % CI | n | Halves | q (BH) | |IC| ≥ 0.05 | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| H-F1 | taker imbalance | 1 h | **+0.0222** | [+0.0147, +0.0297] | 59 920 | +0.017 / +0.030 | 0.000 | **no** | REJECTED (too small) |
+| H-F2 | OI 1 h change | 1 h | +0.0001 | [−0.0085, +0.0083] | 59 900 | +0.007 / −0.006 | 0.989 | no | REJECTED |
+| H-F3 | funding percentile | 24 h | +0.0071 | [−0.0341, +0.0417] | 2 480 | +0.077 / −0.074 | 0.951 | no | REJECTED |
+| H-F4 | top-trader vs retail | 4 h | +0.0095 | [−0.0053, +0.0233] | 14 980 | −0.016 / +0.003 | 0.390 | no | REJECTED |
+
+H-F1 is statistically real (CI excludes zero, 17/20 pairs positive, both
+halves positive) but its effect is **less than half the pre-registered 0.05
+floor**. A 0.022 rank IC on a 1 h horizon is far below what the 14 bps taker
+round trip can pay; it was rejected on effect size, exactly as the rule
+required. H-F2–H-F4 show nothing beyond noise and neither funding extremes nor
+positioning divergence carry usable 1–24 h information in this window.
+
+### H-F5 order-book depth imbalance
+
+| Sample | Pooled IC | 95 % CI | Halves | Spread Q5−Q1 | CI | Beats 14 bps? | Verdict |
+|---|---|---|---|---|---|---|---|
+| 30 d, 5 pairs (pre-registered) | +0.0568 | [+0.0245, +0.0891] | +0.079 / +0.046 | — | — | — | exploratory PASS |
+| **125 d, 5 pairs (out-of-window)** | **+0.0281** | [+0.0137, +0.0428] | +0.014 / +0.025 | **+2.71 bps** | [−0.64, +6.51] | **no** | **REJECTED** |
+
+The 30-day pass did not survive the longer window, and the economic test is
+decisive: the top-minus-bottom quintile spread is 2.7 bps against a 14 bps
+round trip. The feature is real but unusable at taker fees on a 1 h horizon.
+This is recorded as a rejection; no strategy is registered.
+
+### Conditioning of the existing trade streams (exploratory)
+
+Funded trades joined to the signal-bar regime, relative volume (RVOL, 20-bar),
+funding percentile and prior 1 h return. Block-bootstrap CIs per bucket,
+two-sided difference test vs the rest, BH-FDR across buckets.
+
+| Strategy | Trades joined | Expectancy | Win rate | PF | Buckets tested | Buckets surviving FDR |
+|---|---|---|---|---|---|---|
+| adaptive | 68 | +1.040 R | 0.588 | 3.35 | 11 | **0** |
+| supply_demand | 177 | −0.212 R | 0.305 | 0.73 | 12 | **0** |
+| supply_demand_v2 | 59 | −0.160 R | 0.373 | 0.77 | 12 | **0** |
+
+Directionally, Adaptive does better in an up regime (+1.45 R) than down
+(+0.77 R) and better in the top funding tercile (+1.58 R), but the adjusted
+q-values are 0.20–0.23 at n ≈ 27 per bucket. Those are **not** findings, and
+no filter is proposed. The S&D books have no positive regime, volume or
+funding bucket at all, which is consistent with their existing REJECT verdicts.
+
+## Verdicts
+
+| Item | Verdict | Reason |
+|---|---|---|
+| Taker-flow imbalance signal | **REJECTED** | statistically real, economically trivial (IC 0.022) |
+| OI change signal | **REJECTED** | zero IC, unstable sign |
+| Funding-percentile signal | **REJECTED** | zero IC, sign flips across halves |
+| Top-trader / retail divergence | **REJECTED** | zero IC |
+| Book-depth imbalance | **REJECTED** | 30-day pass did not replicate; 2.7 bps vs 14 bps cost |
+| Regime/volume/funding filters on our trades | **NOT PROPOSED** | no bucket survives FDR at current n |
+
+No strategy, config, registry entry or running service was changed. These
+features remain tooling-level measurements that future pre-registered strategy
+work can cite — the negative results are as useful as the positive ones, and
+they stop the same ideas being re-run blindly.
+
+## Reproduce
+
+```bash
+.venv/bin/python tools/crypto_features.py --pairs 20 --bars 3000 \
+  --start 2026-08-03 --end 2026-12-06 \
+  --json research/external_tech/evidence/crypto_features.json
+.venv/bin/python tools/depth_features.py --pairs 5 \
+  --start 2026-08-03 --end 2026-12-06 \
+  --json research/external_tech/evidence/depth_hf5_full.json
+.venv/bin/python tools/trade_conditioning.py \
+  --trades docs/recovery/backtest_crypto_20pairs_funding.json --strategy adaptive
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_crypto_features.py -q
+```

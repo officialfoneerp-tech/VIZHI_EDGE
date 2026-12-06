@@ -30,6 +30,31 @@ measurements are in `INTEGRATION_BENCHMARKS.md`, the raw evidence JSON in
 | CCXT MCP servers (`crypto-market-data-mcp`, `mcp-ccxt`, `mcp-server-ccxt`) | MCP / AI tooling | MIT / Apache-2.0 | 2025–2026 | README + tool lists | **REJECTED as runtime** — 0–7 stars, order-capable tools and credential handling; ccxt is already called directly and deterministically |
 | Figma MCP (`.mcp.json`) | MCP | vendor | — | local config | **KEEP** — design only, no market data, no credentials |
 | Composite DB indexes (own work, not a package) | DB performance | — | — | MariaDB 10.11 `EXPLAIN` | **DEFERRED (threshold)** — 2.6–5.6× per-user queries at 200k rows, no measurable gain at current 857-row staging scale |
+| Binance UM daily `metrics` archive (5-min OI, long/short, taker flow) | crypto data | public exchange data | daily files | format + 2 500 files inspected | **USED** (measurement only; features rejected) |
+| Binance UM daily `bookDepth` archive (3-second ±5 % depth) | crypto data | public exchange data | daily files | format + 620 files inspected | **USED** (measurement only; feature rejected) |
+
+## 1a. Second session: crypto-specific methods (2026-12-06)
+
+Full design, thresholds and results: `CRYPTO_FEATURE_RESEARCH.md`.
+
+| Question | Method | Result | Verdict |
+|---|---|---|---|
+| Does taker-flow imbalance predict the next hour? | pooled rank IC, non-overlapping, block-bootstrap CI, BH-FDR | IC +0.0222 (CI +0.0147…+0.0297), 17/20 pairs positive — but under the 0.05 floor | **REJECTED** (economically trivial) |
+| Does open-interest change predict? | same | IC +0.0001 | **REJECTED** |
+| Does funding-rate percentile predict 24 h? | same | IC +0.0071, halves flip sign | **REJECTED** |
+| Does top-trader vs retail divergence predict 4 h? | same | IC +0.0095, CI spans zero | **REJECTED** |
+| Does order-book depth imbalance predict 1 h? | Binance `bookDepth` hourly ±5 % imbalance | 30-day exploratory pass (IC 0.057) failed the 125-day window (0.028); Q5−Q1 = 2.7 bps vs 14 bps cost | **REJECTED** |
+| Do regime / RVOL / funding filters improve our trades? | conditioning with block-bootstrap CIs + FDR | 0 of 35 buckets survive | **NOT PROPOSED** |
+
+Why this matters: the statistical machinery found a *real* effect (taker
+imbalance) and still rejected it on the pre-registered effect-size floor, and
+found a *passing* 30-day depth result that failed out-of-window. That is the
+discipline the project needs; neither result was escalated to a strategy.
+
+Data-cost measurements (for anyone repeating this): metrics ≈ 12 KB per
+pair-day (20 pairs × 125 days ≈ 30 MB, ~2 500 files); bookDepth ≈ 520 KB zipped
+per pair-day (5 pairs × 125 days ≈ 65 MB, 620 files). Both are public and
+keyless; no package was added — `urllib` + numpy/pandas only.
 
 ## 2. Why the Monte Carlo engine was adopted
 

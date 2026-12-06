@@ -47,13 +47,38 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 * `requirements.txt` unchanged; `arch` exists only in a throwaway venv under
   `/tmp`.
 
+## Second session (2026-12-06, continued)
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| 12 | Independent MC engine audit: 5 defects (block floor, NaN drawdown, ruin semantics, duplicate matrices, label) found and fixed | `research/external_tech/MC_ENGINE_AUDIT.md` | **ADOPTED** fixes |
+| 13 | MC audit regressions added | `tests/test_mc_robustness.py` — 12 passed | done |
+| 14 | Crypto data availability measured: OI REST = 21 days only; metrics archive = 5-min OI/long-short/taker history; bookDepth archive = 3-second ±5 % depth | research doc §1a | done |
+| 15 | Pre-registered H-F1…H-F4 (taker imbalance, OI change, funding percentile, positioning divergence) before computing | `CRYPTO_FEATURE_RESEARCH.md` | done |
+| 16 | Feature engine with causal joins, block-bootstrap CIs, BH-FDR, half-split stability | `tools/crypto_features.py`, evidence JSON | done |
+| 17 | H-F1…H-F4 results: only taker imbalance is real (IC 0.022) and it is below the fixed 0.05 floor; OI/funding/positioning are noise | `evidence/crypto_features.json` | **REJECTED** |
+| 18 | Pre-registered H-F5 depth imbalance; 30-day pass (IC 0.057) then 125-day failure (IC 0.028, 2.7 bps vs 14 bps cost) | `evidence/depth_hf5.json`, `depth_hf5_full.json` | **REJECTED** |
+| 19 | Trade conditioning by regime / RVOL / funding / prior return across 3 strategies; 0 of 35 buckets survive FDR | `evidence/cond_*.json` | **NOT PROPOSED** |
+| 20 | No-look-ahead and statistics unit tests | `tests/test_crypto_features.py` — 7 passed | done |
+| 21 | Research workflow now includes the MC engine, feature study and conditioning tools | `.agents/skills/vizhi-research/SKILL.md` | done |
+
+### Second-session decisions
+
+* **ADOPTED** — MC engine hardening (documented in the audit); no change to the
+  estimator on non-degenerate data.
+* **REJECTED** — taker imbalance (statistically real, economically trivial),
+  OI change, funding percentile, top-trader/retail divergence, book-depth
+  imbalance (failed out-of-window and cost), regime/RVOL/funding filters
+  (no FDR survivor). No strategy was registered or promoted.
+* **NOT TOUCHED** — frozen strategies, config, registry, paper services,
+  staging, production, databases. No real-money order.
+
 ## Next steps (proposed, not started)
 
 1. When `trades` > 50 000, apply the measured composites through a
    dry-run-first migration modelled on `database/migrate_signal_candle_index.py`.
-2. Add `tools/mc_robustness.py` to the research close-out commands in
-   `.agents/skills/vizhi-research/SKILL.md` so every new trial reports
-   P(DD ≥ limit) alongside expectancy.
+2. ~~Add `tools/mc_robustness.py` to the research close-out commands~~ — done;
+   the skill now requires P(DD ≥ limit) beside expectancy for every trial.
 3. If a vectorised zone scan is ever funded, start from
    `research/external_tech/poc_zones.py` and require full behavioural
    re-qualification (it changes R at the 1e-16 level).

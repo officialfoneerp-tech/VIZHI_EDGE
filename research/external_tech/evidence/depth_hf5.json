@@ -1,0 +1,57 @@
+{
+  "generated": "2026-12-06T17:38:00.822491+00:00",
+  "hypothesis": "H-F5",
+  "pairs": [
+    "BTC/USDT:USDT",
+    "ETH/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT",
+    "DOGE/USDT:USDT"
+  ],
+  "window": [
+    "2026-10-01",
+    "2026-10-30"
+  ],
+  "pooled": {
+    "ic": 0.05681882212747849,
+    "n": 3350,
+    "ci_lo": 0.02450109286547878,
+    "ci_hi": 0.08911874730636772,
+    "block": 1.51045993648326,
+    "runs": 2000
+  },
+  "half_ic": [
+    0.0794226784521038,
+    0.045698281387909795
+  ],
+  "same_sign": true,
+  "per_pair": [
+    {
+      "pair": "BTC/USDT:USDT",
+      "n": 670,
+      "ic": 0.0454561912723578
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "n": 670,
+      "ic": 0.0904095203677934
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "n": 670,
+      "ic": 0.06710573519551688
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "n": 670,
+      "ic": 0.025842935942493643
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "n": 670,
+      "ic": 0.05527496350080295
+    }
+  ],
+  "pass": true,
+  "note": "30-day exploratory sample; a pass is not adoptable"
+}

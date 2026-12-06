@@ -37,6 +37,29 @@ service, algorithm, MCP server, AI skill or plugin.
 5. A POC lives in `research/external_tech/` or a `poc_*.py` file and never
    imports into a service. Integration happens only after the gates below.
 
+## 2a. External data and signal measurement
+
+Any study of a new data source (exchange archives, sentiment, on-chain,
+order-book history) follows these rules:
+
+1. **Public, keyless, cached.** No paid feed and no credential. Raw archive
+   files go to a temporary cache, never into git.
+2. **Pre-register before computing**: feature definition, horizon, effect-size
+   floor (default |IC| ≥ 0.05 for a 1 h-class horizon), sample window,
+   multiplicity correction (BH-FDR at q < 0.10) and decision rule.
+3. **No look-ahead by construction**: a feature at bar `t` may only use rows
+   known at that bar's close; entry is the next open. A unit test must prove
+   the join is causal (synthetic contemporaneous signal, future-return IC ~0).
+4. **Non-overlapping targets** for inference; overlapping windows may be
+   reported for precision only.
+5. **Out-of-window replication** before anything is called a candidate: a pass
+   on a short window must be rerun on the full available window. Economic size
+   is checked against the real round-trip cost, not just significance.
+6. **Measurement ≠ strategy.** A passing feature is a candidate hypothesis for
+   `STRATEGY_TRIAL_LEDGER.md`; it is never wired into a strategy from a study.
+7. **Negative results are recorded** with their measured IC so the same idea is
+   not re-run without new data.
+
 ## 3. Adoption gates
 
 A candidate is ADOPTED only if **all** hold:

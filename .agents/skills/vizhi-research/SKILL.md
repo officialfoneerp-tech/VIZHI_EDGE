@@ -25,6 +25,34 @@ hypothesis gets a trial ID before results are seen.
   and PF >= 1.5 gates pass.
 - Reject and record. Do not register, route or live-promote a rejected rule.
 
+## Robustness and conditioning (required at close-out)
+Before a verdict, report the drawdown risk at the configured risk per trade and
+the conditional structure of the edge:
+
+```bash
+# path-level drawdown / ruin at the book's risk fraction (block length estimated)
+.venv/bin/python tools/mc_robustness.py --strategy adaptive --runs 5000 \
+  --risk 0.02 --json /tmp/ve/mc.json
+
+# regime / RVOL / funding / prior-return buckets with CIs and BH-FDR
+.venv/bin/python tools/trade_conditioning.py \
+  --trades docs/recovery/backtest_8x9000_all.json --strategy <name>
+
+# external crypto features (public Binance archives; measurement only)
+.venv/bin/python tools/crypto_features.py --pairs 20 --bars 3000 \
+  --start 2026-08-03 --end 2026-12-06
+```
+
+Rules for these tools:
+- `mc_robustness` never replaces the funded replay; it quantifies the drawdown
+  distribution of the trades the replay produced. If the replay is not
+  `validation_ok`, its numbers are not evidence.
+- `trade_conditioning` is exploratory. A bucket is a candidate hypothesis, not
+  a filter; it never enters a strategy without a trial ID and the gates below.
+- `crypto_features` pre-registers an effect-size floor (|IC| >= 0.05), uses
+  non-overlapping targets, and applies BH-FDR. A passing 30-day result must be
+  re-run on the full window before it is even mentioned as a candidate.
+
 ## Commands
 ```bash
 .venv/bin/python tools/strategy_replay.py --pairs 20 --bars 3000 --json /tmp/ve/x.json
@@ -33,10 +61,15 @@ hypothesis gets a trial ID before results are seen.
 .venv/bin/python tools/extended_dataset.py --pairs 20 --bars 12000
 .venv/bin/python tools/portfolio_sim.py --help
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_replay_integrity.py tests/test_funding_costs.py tests/test_portfolio_sim.py -q
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_mc_robustness.py tests/test_crypto_features.py -q
 ```
 
 ## Close-out
 Append the trial row to `STRATEGY_TRIAL_LEDGER.md`, the result to
 `MOMENTUM_RESEARCH.md` or `EXTENDED_RESEARCH.md`, and the decision to
 `WORK_PROGRESS.md`. State the verdict as ADOPTED, REJECTED or PAPER_ONLY.
-Nothing is live-ready without explicit owner approval.
+Report expectancy, PF, win rate, max drawdown **and** P(DD >= the configured
+limit) at the book's risk fraction. Nothing is live-ready without explicit
+owner approval.
+
+

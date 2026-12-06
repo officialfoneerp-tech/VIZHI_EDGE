@@ -1,0 +1,745 @@
+{
+  "generated": "2026-12-06T17:43:40.416272+00:00",
+  "bars": 3000,
+  "pairs_used": 20,
+  "results": {
+    "H-F1": {
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "expected_sign": 1,
+      "step_bars": 1,
+      "pooled": {
+        "ic": 0.022210386683595887,
+        "n": 59920,
+        "ci_lo": 0.014741639727355035,
+        "ci_hi": 0.029719070026385047,
+        "block": 5.372843504324382,
+        "runs": 2000
+      },
+      "half_ic": [
+        0.017136920175074684,
+        0.029527413568880858
+      ],
+      "same_sign": true,
+      "covers_zero": false,
+      "min_abs_ic": false,
+      "p_value": 6.134069970707483e-09,
+      "q_value": 2.453627988282993e-08,
+      "pass": false
+    },
+    "H-F2": {
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "expected_sign": 0,
+      "step_bars": 1,
+      "pooled": {
+        "ic": 6.147595283585577e-05,
+        "n": 59900,
+        "ci_lo": -0.008508410060810033,
+        "ci_hi": 0.0083119508620597,
+        "block": 5.328727742514763,
+        "runs": 2000
+      },
+      "half_ic": [
+        0.006843221193385105,
+        -0.005818008578431444
+      ],
+      "same_sign": false,
+      "covers_zero": true,
+      "min_abs_ic": false,
+      "p_value": 0.9885690788364919,
+      "q_value": 0.9885690788364919,
+      "pass": false
+    },
+    "H-F3": {
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "expected_sign": -1,
+      "step_bars": 24,
+      "pooled": {
+        "ic": 0.00710275158294966,
+        "n": 2480,
+        "ci_lo": -0.034139711718190364,
+        "ci_hi": 0.04168092900093926,
+        "block": 5.97201992076409,
+        "runs": 2000
+      },
+      "half_ic": [
+        0.0774390562865352,
+        -0.0739286146985698
+      ],
+      "same_sign": false,
+      "covers_zero": true,
+      "min_abs_ic": false,
+      "p_value": 0.7134556055385319,
+      "q_value": 0.9512741407180426,
+      "pass": false
+    },
+    "H-F4": {
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "expected_sign": 0,
+      "step_bars": 4,
+      "pooled": {
+        "ic": 0.009471724199943462,
+        "n": 14980,
+        "ci_lo": -0.005343424996543391,
+        "ci_hi": 0.0232935606606088,
+        "block": 21.161008597778167,
+        "runs": 2000
+      },
+      "half_ic": [
+        -0.015898649123238445,
+        0.0033387677492444216
+      ],
+      "same_sign": false,
+      "covers_zero": true,
+      "min_abs_ic": false,
+      "p_value": 0.1947875671407152,
+      "q_value": 0.3895751342814304,
+      "pass": false
+    }
+  },
+  "per_pair": [
+    {
+      "pair": "ADA/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.01862395972050506
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.010016462212624208
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.0698413851675692
+    },
+    {
+      "pair": "ADA/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.01041327039524257
+    },
+    {
+      "pair": "APT/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.029411391669750174
+    },
+    {
+      "pair": "APT/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.015584157866648579
+    },
+    {
+      "pair": "APT/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.05495826268048376
+    },
+    {
+      "pair": "APT/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.017959533778337918
+    },
+    {
+      "pair": "ARB/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.008967932248708605
+    },
+    {
+      "pair": "ARB/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.007200373317573682
+    },
+    {
+      "pair": "ARB/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.10354581394099872
+    },
+    {
+      "pair": "ARB/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.006251129848710936
+    },
+    {
+      "pair": "ATOM/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.019277900218514735
+    },
+    {
+      "pair": "ATOM/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.004875945492854155
+    },
+    {
+      "pair": "ATOM/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.019577882671741625
+    },
+    {
+      "pair": "ATOM/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.057446814100855344
+    },
+    {
+      "pair": "AVAX/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": -0.003430941184168453
+    },
+    {
+      "pair": "AVAX/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.005689164754728239
+    },
+    {
+      "pair": "AVAX/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.04812823526699267
+    },
+    {
+      "pair": "AVAX/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.015446649559364348
+    },
+    {
+      "pair": "BCH/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.020392953794310748
+    },
+    {
+      "pair": "BCH/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.004575667549013999
+    },
+    {
+      "pair": "BCH/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.006277835188379989
+    },
+    {
+      "pair": "BCH/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.02876334221029108
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.0697534596021731
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.03553176958282574
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.23927179513450206
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.05852709555893401
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.015272899430439274
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.020337632367286182
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.08716611938337362
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.04184268507742944
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.020736144706686936
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.014576847299461623
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.02257586380001751
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.001626539927093705
+    },
+    {
+      "pair": "DOT/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.03650899848680887
+    },
+    {
+      "pair": "DOT/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.025281485081185825
+    },
+    {
+      "pair": "DOT/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.0389993786694062
+    },
+    {
+      "pair": "DOT/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.014659603777312175
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.04264610268698079
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.010048189931420735
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.008372677414192288
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.02465110700184917
+    },
+    {
+      "pair": "INJ/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.005258303460805281
+    },
+    {
+      "pair": "INJ/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.004679472837992359
+    },
+    {
+      "pair": "INJ/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.02569327309807245
+    },
+    {
+      "pair": "INJ/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.07494483855728572
+    },
+    {
+      "pair": "LINK/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": -0.0020046120163542116
+    },
+    {
+      "pair": "LINK/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.014106178540524652
+    },
+    {
+      "pair": "LINK/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.01913837933279125
+    },
+    {
+      "pair": "LINK/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.029123444587940337
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.019610401912576816
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.010365388558105074
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.010411971135964915
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.01458898156689064
+    },
+    {
+      "pair": "NEAR/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.017100401075275763
+    },
+    {
+      "pair": "NEAR/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.027190659068422003
+    },
+    {
+      "pair": "NEAR/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.10452163240073148
+    },
+    {
+      "pair": "NEAR/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": -0.031169173871757706
+    },
+    {
+      "pair": "OP/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.025333710799023034
+    },
+    {
+      "pair": "OP/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.02774602555062563
+    },
+    {
+      "pair": "OP/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.020732731384140786
+    },
+    {
+      "pair": "OP/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.05644384353072435
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.02218821392235779
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.00586956787726509
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.060929681590644914
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.02541370668913274
+    },
+    {
+      "pair": "SUI/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.015170441305603674
+    },
+    {
+      "pair": "SUI/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": -0.014731502595112205
+    },
+    {
+      "pair": "SUI/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": 0.02378763673581248
+    },
+    {
+      "pair": "SUI/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.017682102722646805
+    },
+    {
+      "pair": "TRX/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": 0.07236164821666155
+    },
+    {
+      "pair": "TRX/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.010787600421923218
+    },
+    {
+      "pair": "TRX/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.06595416533762688
+    },
+    {
+      "pair": "TRX/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.010884832029740115
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "hypothesis": "H-F1",
+      "feature": "imbalance",
+      "horizon_h": 1,
+      "n": 2996,
+      "ic": -0.00871535436733778
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "hypothesis": "H-F2",
+      "feature": "oi_change",
+      "horizon_h": 1,
+      "n": 2995,
+      "ic": 0.012971664716938383
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "hypothesis": "H-F3",
+      "feature": "funding_pct",
+      "horizon_h": 24,
+      "n": 124,
+      "ic": -0.04334674330378826
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "hypothesis": "H-F4",
+      "feature": "top_retail_div",
+      "horizon_h": 4,
+      "n": 749,
+      "ic": 0.007478206449332273
+    }
+  ]
+}

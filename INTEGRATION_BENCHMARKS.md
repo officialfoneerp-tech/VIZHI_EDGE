@@ -206,3 +206,47 @@ action is justified.
 | composite DB indexes | 2.5× admin aggregate at 200k rows | write cost; no gain at 857 rows | **DEFERRED** |
 | indicator library swap | none measurable | new dependency/licence | **REJECTED** |
 | MCP / AI plugin runtime | none measurable | credentials + non-determinism | **REJECTED** |
+
+---
+
+## B6. Crypto feature study and conditioning tools (second session)
+
+New tools, no new dependencies (`numpy`, `pandas`, stdlib `urllib` only):
+
+| Tool | Purpose | Measured cost (20 pairs / 125 days) |
+|---|---|---|
+| `tools/crypto_features.py` | 5-min metrics → hourly features, pooled IC + bootstrap + FDR | 71 s, 94 MB RSS (features cached); download 2 500 files ≈ 30 MB |
+| `tools/depth_features.py` | `bookDepth` → hourly ±5 % imbalance, IC + quintile spread | 73 s, 100 MB RSS (data cached); download 620 files ≈ 65 MB |
+| `tools/trade_conditioning.py` | regime/RVOL/funding buckets on real trades, CIs + FDR | 69 s, 85 MB RSS (2 000 bootstrap rounds × 4 dimensions) |
+
+Method checks that protect the conclusions:
+
+* **No look-ahead**: `tests/test_crypto_features.py::test_build_frame_is_causal`
+  builds a synthetic market where the feature is contemporaneous with the bar's
+  return and asserts the pipeline's IC against the *future* return stays below
+  0.10. A leak would push it far higher.
+* **Non-overlapping inference**: multi-bar horizons are sampled every H bars, so
+  overlapping windows cannot inflate significance.
+* **Multiplicity**: BH-FDR at q < 0.10 across hypotheses/buckets, computed from
+  bootstrap standard errors; a nominal CI is not treated as a result.
+* **Effect-size floor**: |IC| ≥ 0.05 was fixed before the run. This is what
+  rejected taker imbalance (IC 0.022, CI excludes 0) — the harness deliberately
+  refuses "statistically significant but untradeable".
+* **Out-of-window check**: the H-F5 30-day pass was rerun on the full 125 days
+  and dropped to IC 0.028 with a 2.7 bps quintile spread against a 14 bps round
+  trip. Recorded as a rejection.
+
+### MC engine audit deltas (same session)
+
+| Defect | Before | After |
+|---|---|---|
+| degenerate block length | 0.008 (arch: 0.008 / NaN) | clamped to ≥ 1.0, documented divergence |
+| drawdown at zero equity | `NaN` | 1.0 (full loss) |
+| `prob_terminal_le_0` at `risk_frac=0` | 1.0 (false ruin) | `prob_ruin` 0.0, `prob_terminal_below_start` 0.0 |
+| 20 000 × 3 000 paths peak RSS | ~480 MB (unbounded) | 117 MB (2 M-element chunks) |
+| invalid input | silently accepted | `ValueError` |
+
+Parity with `arch` remains 0.0 on every non-degenerate stream; the
+`supply_demand_v2` stream (n = 59, arch 0.4288) is the single intentional
+deviation. Tests: **12 passed** in `tests/test_mc_robustness.py`, **7 passed**
+in `tests/test_crypto_features.py`.
