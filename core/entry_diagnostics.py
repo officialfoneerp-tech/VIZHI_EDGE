@@ -97,16 +97,16 @@ def record_block(db, user_id, strategy, reason, now=None):
         logger.debug(f'[user {user_id}] entry diagnostics write failed ({type(e).__name__})')
 
 
-def read_blocks(db, user_id, strategy, hours=48, now=None):
-    """{reason: count} for the window, newest buckets first. Never raises."""
+def _read_blocks(db, user_id, strategy, hours=48, now=None):
+    """({reason: count}, error). A failed metadata read is not "no blocks"."""
     try:
         raw = db.get_meta(_key(user_id, strategy))
         data = json.loads(raw) if raw else {}
-    except Exception:
-        return {}
+    except Exception as e:
+        return {}, f'entry_blocks: {type(e).__name__}'
     days = (data or {}).get('days')
     if not isinstance(days, dict):
-        return {}
+        return {}, None
     cutoff = (_now(now) - timedelta(hours=hours)).date().isoformat()
     out = {}
     for day, bucket in days.items():
@@ -114,7 +114,12 @@ def read_blocks(db, user_id, strategy, hours=48, now=None):
             continue
         for reason, n in bucket.items():
             out[reason] = out.get(reason, 0) + int(n)
-    return out
+    return out, None
+
+
+def read_blocks(db, user_id, strategy, hours=48, now=None):
+    """{reason: count} for the window, newest buckets first. Never raises."""
+    return _read_blocks(db, user_id, strategy, hours=hours, now=now)[0]
 
 
 def _signals(db, user_id, strategy, hours, now=None):
@@ -202,16 +207,15 @@ def classify(blocks, detected, accepted, rejected, opened, read_errors=None):
 
 
 def _stage_counts(db, user_id, strategy):
-    """The strategy's own per-stage counts, published by the engine each
-    cycle (`adaptive_stages:<uid>`). Empty for strategies that do not count."""
+    """(counts, error) for the strategy's own per-stage counters."""
     if strategy != 'adaptive' and not str(strategy).startswith('adaptive_'):
-        return {}
+        return {}, None
     try:
         raw = (db.get_meta(f'adaptive_stages:{int(user_id)}:{strategy}')
                or db.get_meta(f'adaptive_stages:{int(user_id)}'))
-        return json.loads(raw) if raw else {}
-    except Exception:
-        return {}
+        return (json.loads(raw) if raw else {}), None
+    except Exception as e:
+        return {}, f'adaptive_stages: {type(e).__name__}'
 
 
 def diagnose(db, user_id, strategy, hours=48, now=None):
@@ -219,11 +223,12 @@ def diagnose(db, user_id, strategy, hours=48, now=None):
     trade in the window. Paper and live rows are counted together here and
     separated in the report: the question is about the pipeline, and both
     books run through it."""
-    blocks = read_blocks(db, user_id, strategy, hours=hours, now=now)
+    blocks, block_error = _read_blocks(db, user_id, strategy, hours=hours, now=now)
     detected, accepted, rejected, reasons, sig_error = _signals(
-        db, user_id, strategy, hours, now=now)
+        db, user_id, strategy, hours=hours, now=now)
     opened, entry_error = _entries(db, user_id, strategy, hours=hours, now=now)
-    read_errors = [e for e in (sig_error, entry_error) if e]
+    stage_counts, stage_error = _stage_counts(db, user_id, strategy)
+    read_errors = [e for e in (block_error, sig_error, entry_error, stage_error) if e]
     verdict = classify(blocks, detected, accepted, rejected, opened,
                        read_errors=read_errors)
     return {
@@ -246,5 +251,5 @@ def diagnose(db, user_id, strategy, hours=48, now=None):
         'entries_opened': opened,
         'data_complete': not read_errors,
         'read_errors': read_errors,
-        'stage_counts': _stage_counts(db, user_id, strategy),
+        'stage_counts': stage_counts,
     }

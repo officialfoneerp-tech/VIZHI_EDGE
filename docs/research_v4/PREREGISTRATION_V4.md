@@ -261,3 +261,34 @@ converts winners into scratches". The branch actually ships
 H5 is not a change that can be applied. The A/B in `h5_break_even_v4.json` is a
 counterfactual (BE at 1R vs off). It is reported as INAPPLICABLE / no change,
 not as evidence for enabling a new exit rule. No threshold was changed.
+
+## AMENDMENT 8 — 2026-12-05T08:40Z (before H16–H18 results)
+
+The corrected engine (complete 4h buckets, signal-bar ATR, signal-bar impact
+volume, per-trade funding coverage) is frozen first. These three variants are
+motivated by the corrected 1h path audit, not by a parameter grid. One exact
+value each; no sensitivity grid is judged.
+
+**H16 — volatility-normalised initial stop.** Entry, 10 % target and all costs
+unchanged. Initial stop = `1.5 × ATR(14)` from the **closed signal bar**, instead
+of a fixed 3 % of price. Position risk is still 1 % of equity, so R is measured
+from the ATR stop. Rationale: a fixed 3 % stop is too wide in calm markets and
+too tight in volatile ones; normalising it should reduce premature stops.
+
+**H17 — breakout-failure exit.** Keep the 3 % stop and 10 % target. If either
+of the first **two** closed 4h bars after entry closes back inside the prior
+20-bar Donchian boundary (long: close < prior 20-bar high; short: close > prior
+20-bar low), exit at the next open. Rationale: a breakout that immediately
+re-enters the range has failed; the fixed target is unlikely to be reached.
+
+**H18 — partial profit protection.** Keep the 3 % stop and 10 % target. When
+the position first trades at +1R, close **50 %** at +1R and move the remaining
+stop to break-even. Rationale: 371 losing trades first reached +1R before
+stopping; protecting half converts some full losses into +0.5R outcomes.
+
+**Validation data.** Seven instruments never used in this research —
+LINK, AVAX, DOT, BCH, TRX, ATOM and NEAR — on the disjoint 2019-12→2022-09
+era (`pre2022` cache, newly fetched). The 2022–2026 core book is diagnosis
+only. A variant passes only with PF ≥ 1.5, positive net expectancy, n ≥ 30
+and the same sign as development. Prospective paper testing is still required
+before any promotion.

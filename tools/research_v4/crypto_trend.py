@@ -45,18 +45,42 @@ RISK_PCT = 1.0
 
 
 def resample_4h(raw):
+    """1h -> 4h with incomplete buckets dropped.
+
+    A bucket is usable only if all four 1h bars are present. The final bucket
+    of a live feed is normally partial; keeping it would feed a 1-3 bar
+    "4h" candle into the Donchian/EMA decision and could create or veto a
+    signal on data that had not closed yet.
+    """
     d = raw.copy()
     d['dt'] = pd.to_datetime(d['ts'], unit='ms', utc=True)
     d = d.set_index('dt')
+    g = d['close'].resample('4h')
     o = pd.DataFrame({
         'o': d['open'].resample('4h').first(),
         'h': d['high'].resample('4h').max(),
         'l': d['low'].resample('4h').min(),
-        'c': d['close'].resample('4h').last(),
+        'c': g.last(),
         'v': d['volume'].resample('4h').sum(),
-    }).dropna().reset_index()
+        'n': g.count(),
+    }).dropna()
+    dropped = int((o['n'] != TF).sum())
+    o = o[o['n'] == TF].drop(columns=['n']).reset_index()
     o['ts'] = o['dt'].astype('int64') // 10 ** 6
+    o.attrs['dropped_incomplete'] = dropped
     return o
+
+
+def funding_covers(funding, entry_ms, exit_ms):
+    """True only when settled events span the whole holding period.
+
+    A trade that enters before the first known settlement or exits after the
+    last one may have paid funding that is not in the series. Its net R cannot
+    be validated and it must be excluded, not assumed free.
+    """
+    if not funding:
+        return False
+    return int(funding[0][0]) <= int(entry_ms) and int(funding[-1][0]) >= int(exit_ms)
 
 
 def run_pair(venue, pair, equity=EQUITY, risk_pct=RISK_PCT):
@@ -81,17 +105,21 @@ def run_pair(venue, pair, equity=EQUITY, risk_pct=RISK_PCT):
             else (exit_px >= stop_lvl * (1 - 1e-9))
         reason = 'Stop Loss' if is_stop else 'Take Profit'
         j = df.index[df['dt'] == pd.Timestamp(t['entry_dt'])]
-        hour_vol = float(df.v.iloc[int(j[0])]) * float(df.c.iloc[int(j[0])]) / TF \
-            if len(j) else None
+        # Impact must use the SIGNAL bar's quote volume, known when the
+        # decision was made; the entry/exit bar volumes are future data.
+        sig_i = max(0, int(j[0]) - 1) if len(j) else None
+        hour_vol = (float(df.v.iloc[sig_i]) * float(df.c.iloc[sig_i]) / TF
+                    if sig_i is not None else None)
         costs = execution_costs(pair, entry, exit_px, risk0 / entry, hour_vol,
                                 equity, risk_pct,
                                 entry_is_maker=False,
                                 exit_is_maker=(reason == 'Take Profit'),
                                 venue=venue)
+        entry_ms = int(pd.Timestamp(t['entry_dt']).timestamp() * 1000)
+        exit_ms = int(pd.Timestamp(t['exit_available_dt']).timestamp() * 1000)
         fr = funding_cost_r('LONG' if side == 1 else 'SHORT', entry, risk0,
-                            int(pd.Timestamp(t['entry_dt']).timestamp() * 1000),
-                            int(pd.Timestamp(t['exit_available_dt']).timestamp() * 1000),
-                            funding) if funding else 0.0
+                            entry_ms, exit_ms, funding) if funding else 0.0
+        covered = funding_covers(funding, entry_ms, exit_ms)
         r_gross = float(t['r'])
         rows.append({
             'pair': pair, 'venue': venue, 'side': side, 'entry': entry,
@@ -102,11 +130,11 @@ def run_pair(venue, pair, equity=EQUITY, risk_pct=RISK_PCT):
             'entry_dt': str(t['entry_dt']),
             'exit_available_dt': str(t['exit_available_dt']),
             'bars': int(t['bars']),
-            'funding_complete': bool(audit['complete']),
+            'funding_complete': bool(covered),
             'stress_r': {k: r_gross - costs['fee_r'] - costs['slippage_r'] * k - fr
                          for k in (1.0, 2.0, 3.0)},
         })
-    return rows, audit, len(df)
+    return rows, audit, len(df), df.attrs.get('dropped_incomplete', 0)
 
 
 def main():
@@ -155,16 +183,22 @@ def main():
            'pairs': {}, 'trades': []}
     all_rows = []
     for pair in plist:
-        rows, audit, bars = run_pair(args.venue, pair)
-        all_rows.extend(rows)
-        m = analyze.metrics(rows)
+        rows, audit, bars, dropped = run_pair(args.venue, pair)
+        funded = [r for r in rows if r['funding_complete']]
+        excluded = len(rows) - len(funded)
+        all_rows.extend(funded)
+        m = analyze.metrics(funded)
         out['pairs'][pair] = {'bars_4h': bars, 'metrics': m,
                               'funding': audit,
+                              'dropped_incomplete_4h': dropped,
+                              'signals': len(rows),
+                              'excluded_unfunded': excluded,
                               'metrics_by_window': {w: analyze.metrics(
-                                  analyze.in_window(rows, w))
+                                  analyze.in_window(funded, w))
                                   for w in ('development', 'validation', 'holdout')}}
         print(f'{pair:18} 4h={bars:5d} n={m["n"]:3d} exp={m["expectancy_r"]:+.3f} '
               f'PF={m["pf"]} tot={m["total_r"]:+.1f} '
+              f'funded={len(funded)}/{len(rows)} dropped4h={dropped} '
               f'funding_ok={audit["complete"]}')
     out['trades'] = all_rows
     out['combined'] = analyze.metrics(all_rows)
@@ -223,7 +257,8 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
     d['atr'] = _atr(d)
     d['vol_ratio'] = d['v'] / d['v'].rolling(20).mean()
     funding, _ = dataset.fetch_funding(venue, pair, int(d.ts.iloc[0]),
-                                       int(d.ts.iloc[-1]) + TF * 3600000)
+                                       int(d.ts.iloc[-1]) + TF * 3600000,
+                                       tag=DATA_TAG)
     audit = dataset.audit_funding(pair, funding, int(d.ts.iloc[0]),
                                   int(d.ts.iloc[-1]), venue)
     up = d['ema50'] > d['ema200']
@@ -266,7 +301,8 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
         entry = float(d['o'].iloc[i + 1])
         stop = entry * (1 - SL_PCT * side)
         target = None if policy == 'trail' else entry * (1 + TP_PCT * side)
-        atr = float(d['atr'].iloc[i + 1])
+        # ATR is known at the signal close, not on the entry bar.
+        atr = float(d['atr'].iloc[i])
         best = entry
         exit_px = exit_i = why = None
         for j in range(i + 1, n):
@@ -291,7 +327,8 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
             exit_i = n - 1
             exit_px, why = float(d['c'].iloc[exit_i]), 'End of data'
         risk0 = abs(entry - (entry * (1 - SL_PCT * side)))
-        hour_vol = float(d.v.iloc[exit_i]) * float(d.c.iloc[exit_i]) / TF
+        # Signal-bar quote volume, not the exit bar's future volume.
+        hour_vol = float(d.v.iloc[i]) * float(d.c.iloc[i]) / TF
         costs = execution_costs(pair, entry, exit_px, risk0 / entry, hour_vol,
                                 equity, risk_pct,
                                 entry_is_maker=False,
@@ -299,9 +336,11 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
                                 venue=venue)
         entry_dt = pd.Timestamp(d['dt'].iloc[i + 1])
         exit_dt = pd.Timestamp(d['dt'].iloc[exit_i]) + pd.Timedelta(hours=TF)
+        entry_ms = int(entry_dt.timestamp() * 1000)
+        exit_ms = int(exit_dt.timestamp() * 1000)
+        covered = funding_covers(funding, entry_ms, exit_ms)
         fr = funding_cost_r('LONG' if side == 1 else 'SHORT', entry, risk0,
-                            int(entry_dt.timestamp() * 1000),
-                            int(exit_dt.timestamp() * 1000), funding) if funding else 0.0
+                            entry_ms, exit_ms, funding) if funding else 0.0
         r_gross = (side * (exit_px - entry) / entry - 2 * fee) / SL_PCT
         rows.append({
             'pair': pair, 'venue': venue, 'side': side, 'entry': entry,
@@ -310,7 +349,7 @@ def simulate_policy(venue, pair, policy='base', trail_atr=2.0, fee=0.0,
             'slippage_r': costs['slippage_r'], 'fee_r': costs['fee_r'],
             'funding_r': fr, 'reason': why, 'entry_dt': str(entry_dt),
             'exit_available_dt': str(exit_dt), 'bars': exit_i - i,
-            'funding_complete': bool(audit['complete']),
+            'funding_complete': bool(covered),
             'stress_r': {k: r_gross - costs['fee_r'] - costs['slippage_r'] * k - fr
                          for k in (1.0, 2.0, 3.0)},
         })
@@ -325,15 +364,20 @@ def run_policies(venue, pairs, policies, json_path=None, regime_filter=False,
     out = {'venue': venue, 'regime_filter': regime_filter, 'policies': {}, 'trades': {}}
     for label, policy, atr in policies:
         rows = []
+        raw_n = 0
         for pair in plist:
-            rows.extend(simulate_policy(venue, pair, policy=policy, trail_atr=atr,
-                                        regime_filter=regime_filter,
-                                        quality_filter=quality_filter,
-                                        quality_mode=quality_mode))
+            pr = simulate_policy(venue, pair, policy=policy, trail_atr=atr,
+                                 regime_filter=regime_filter,
+                                 quality_filter=quality_filter,
+                                 quality_mode=quality_mode)
+            raw_n += len(pr)
+            rows.extend(r for r in pr if r.get('funding_complete'))
         rows.sort(key=lambda r: r['entry_dt'])
         out['trades'][label] = rows
         out['policies'][label] = {
             'metrics': analyze.metrics(rows),
+            'signals': raw_n,
+            'excluded_unfunded': raw_n - len(rows),
             'by_window': {w: analyze.metrics(analyze.in_window(rows, w))
                           for w in ('development', 'validation', 'holdout')},
             'concentration': analyze.concentration(rows),
@@ -342,6 +386,9 @@ def run_policies(venue, pairs, policies, json_path=None, regime_filter=False,
                 for k in (1.0, 2.0, 3.0)},
         }
         m = out['policies'][label]['metrics']
+        if not m:
+            print(f'{label:14} no trades')
+            continue
         print(f'{label:14} n={m["n"]:4d} exp={m["expectancy_r"]:+.3f} PF={m["pf"]} '
               f'tot={m["total_r"]:+.1f} DD={m["maxdd_r"]:+.1f}')
         for w, wm in out['policies'][label]['by_window'].items():

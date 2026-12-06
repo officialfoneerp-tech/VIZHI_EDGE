@@ -1,0 +1,51 @@
+{
+  "set": "development",
+  "pairs": [
+    "BTC/USDT:USDT",
+    "ETH/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT",
+    "DOGE/USDT:USDT",
+    "ADA/USDT:USDT",
+    "BNB/USDT:USDT",
+    "LTC/USDT:USDT"
+  ],
+  "tag": "",
+  "atr_mult": 1.5,
+  "failure_bars": 2,
+  "partial_fraction": 0.5,
+  "variants": {
+    "base": {
+      "n": 1384,
+      "expectancy_r": 0.0857,
+      "total_r": 118.615,
+      "pf": 1.1111,
+      "win_pct": 26.01,
+      "maxdd_r": -30.024
+    },
+    "vol_stop": {
+      "n": 1391,
+      "expectancy_r": 0.1456,
+      "total_r": 202.489,
+      "pf": 1.1926,
+      "win_pct": 27.75,
+      "maxdd_r": -24.244
+    },
+    "failure_exit": {
+      "n": 1551,
+      "expectancy_r": 0.0717,
+      "total_r": 111.141,
+      "pf": 1.1116,
+      "win_pct": 21.66,
+      "maxdd_r": -31.45
+    },
+    "partial": {
+      "n": 1569,
+      "expectancy_r": 0.0327,
+      "total_r": 51.314,
+      "pf": 1.0631,
+      "win_pct": 50.22,
+      "maxdd_r": -24.261
+    }
+  }
+}

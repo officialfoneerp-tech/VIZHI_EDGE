@@ -1,0 +1,50 @@
+{
+  "set": "unseen",
+  "pairs": [
+    "LINK/USDT:USDT",
+    "AVAX/USDT:USDT",
+    "DOT/USDT:USDT",
+    "BCH/USDT:USDT",
+    "TRX/USDT:USDT",
+    "ATOM/USDT:USDT",
+    "NEAR/USDT:USDT"
+  ],
+  "tag": "pre2022",
+  "atr_mult": 1.5,
+  "failure_bars": 2,
+  "partial_fraction": 0.5,
+  "variants": {
+    "base": {
+      "n": 1024,
+      "expectancy_r": -0.0458,
+      "total_r": -46.852,
+      "pf": 0.9438,
+      "win_pct": 23.44,
+      "maxdd_r": -77.112
+    },
+    "vol_stop": {
+      "n": 873,
+      "expectancy_r": 0.0164,
+      "total_r": 14.338,
+      "pf": 1.0255,
+      "win_pct": 38.49,
+      "maxdd_r": -42.719
+    },
+    "failure_exit": {
+      "n": 1070,
+      "expectancy_r": -0.068,
+      "total_r": -72.71,
+      "pf": 0.9091,
+      "win_pct": 20.75,
+      "maxdd_r": -81.148
+    },
+    "partial": {
+      "n": 1100,
+      "expectancy_r": -0.0321,
+      "total_r": -35.272,
+      "pf": 0.9414,
+      "win_pct": 48.09,
+      "maxdd_r": -58.808
+    }
+  }
+}

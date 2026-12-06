@@ -72,3 +72,15 @@ def test_successful_empty_read_is_starvation():
 def test_classify_never_starves_on_none_or_error():
     assert ed.classify({}, None, None, None, None) == ed.UNKNOWN
     assert ed.classify({}, 0, 0, 0, 0, read_errors=['trades: down']) == ed.UNKNOWN
+
+
+class _BrokenMetaDB(_EmptyDB):
+    def get_meta(self, key):
+        raise RuntimeError('meta read failed')
+
+
+def test_failed_block_read_is_unverified():
+    out = ed.diagnose(_BrokenMetaDB(), 1, 'adaptive')
+    assert out['verdict'] == ed.UNKNOWN
+    assert out['data_complete'] is False
+    assert any('entry_blocks' in e for e in out['read_errors'])

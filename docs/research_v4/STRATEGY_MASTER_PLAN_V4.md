@@ -58,8 +58,9 @@ entries, exits, reasons) before costs are added.
 ### 2.3 Execution costs
 - Fees, public VIP-0: maker 0.02 %, taker 0.05 % per side (both venues).
 - Half-spread by liquidity tier: 0.5 bp majors, 1.0 bp tier-2, 2.5 bp others.
-- Market impact: `8 × sqrt(order_notional / bar_quote_volume)` bps, capped at
-  12 bp. Order notional is sized the way the risk engine sizes it
+- Market impact: `8 × sqrt(order_notional / signal_bar_quote_volume)` bps,
+  capped at 12 bp. The signal bar is the last closed bar before entry; entry and
+  exit bar volumes are future information and are not used. Order notional is sized the way the risk engine sizes it
   (risk$ / stop distance), so a $1,000 book pays almost no impact and the
   model does not manufacture an unrealistic penalty at small size.
 - Funding: the venue's **actual settled events**, charged for every settlement
@@ -78,7 +79,29 @@ entries, exits, reasons) before costs are added.
   a leader bar that closed after it. Every Adaptive run in this plan passed
   that assertion (37k+ decisions per pair).
 
-### 2.5 Windows and gates
+### 2.5 Engine correctness (audit fixes, 2026-12-05)
+
+Five defects were found before any new hypothesis was judged:
+
+1. **Incomplete 4h buckets** were kept when the feed's last bucket had 1–3
+   hourly bars. `resample_4h` now drops every bucket with fewer than four 1h
+   bars; zero were dropped in the archived series, but a live partial bar can
+   no longer create or veto a signal.
+2. **ATR was read from the entry bar** in H10/H11. It now uses ATR(14) from the
+   closed signal bar.
+3. **Funding coverage** is checked per trade. A trade that enters before the
+   first settlement or exits after the last one is excluded, not assumed free.
+   Six Binance trades were excluded by this rule; Gate now uses only 158 funded
+   trades instead of 318.
+4. **Impact volume** used the entry or exit bar's volume. It now uses the
+   signal bar's quote volume, the only volume known at decision time.
+5. **Diagnostic read failures** in the entry-block and Adaptive-stage counters
+   now force `UNVERIFIED`; they can no longer look like signal starvation.
+
+Every H8 number in this plan was regenerated after these fixes
+(`crypto_trend_v4_fixed.json`, `crypto_trend_gate_v4_fixed.json`).
+
+### 2.6 Windows and gates
 Frozen before results: DEVELOPMENT 2022-09-24→2024-12-31, VALIDATION
 2025-01-01→2025-10-31, HOLDOUT 2025-11-01→2026-12-04. Acceptance gates:
 expectancy > 0, PF ≥ 1.5, portfolio DD ≤ 10 %, both validation halves
@@ -214,36 +237,37 @@ the data that suggested it and absent on data that did not.
   Development −4.0 R (worse than base −0.8 R); validation a no-op. Funding is
   too small relative to a 2–5 % stop for this filter to matter.
 
-### 6.3 H8 — time-series trend following on crypto (new family, 4h Donchian-20)
+### 6.3 H8 — time-series trend following on crypto (corrected engine)
 
 | Window | n | Expectancy | PF | Total R |
 |---|---:|---:|---:|---:|
 | Development | 705 | +0.086 | 1.111 | +60.4 |
 | Validation | 304 | +0.129 | 1.170 | +39.3 |
-| Holdout (single read) | 381 | +0.102 | 1.133 | +38.7 |
-| **Full 4.2 y** | **1,390** | **+0.100** | **1.130** | **+138.5** |
+| Holdout (single read) | 375 | +0.050 | **1.065** | +18.9 |
+| **Full 4.2 y** | **1,384** | **+0.086** | **1.111** | **+118.6** |
 
-- **Every one of the eight pairs is positive** over the full history
-  (+0.009 R … +0.207 R a trade), and the sign is the same in all three windows —
-  the first time in this project that a positive number is not a two-pair artefact.
-- Same-date cross-venue check (2026-06-09 → 2026-12-04): Binance PF 1.407
-  (+47.8 R, n=163) vs Gate PF 1.396 (+46.9 R, n=164) — the rule behaves
-  identically on two venues.
-- **Gate result: FAIL.** PF 1.13–1.17 is below the 1.5 target in every window;
-  the validation gate fails on `pf_ge_1_5` and `survives_2x_cost` and on nothing
-  else (expectancy, both halves, top-2 removal, n ≥ 30 all pass).
-- Cost stress: 2×/3× spread+impact moves PF by ~0.01 — the rule's economics are
-  not cost-marginal, they are payoff-marginal (26 % win rate against a 3.3:1
-  reward/risk).
+These are the post-audit numbers. The earlier 1.130/+138.5 figure used six
+trades without complete funding coverage and future volume for impact; the
+correction lowers the holdout PF from 1.133 to 1.065.
+
+- All eight pairs are still positive over the full history, but the holdout is
+  now marginal. The rule is not a two-pair artefact; it is a weak-edge artefact.
+- Same-date cross-venue check (2026-06-09 → 2026-12-04, fully funded): Binance
+  PF 1.238 (+27.9 R, n=157) vs Gate PF 1.228 (+27.1 R, n=158). Both venues
+  agree, and both are below 1.5.
+- **Gate result: FAIL** on PF in every window. Six unfunded early Gate trades
+  are excluded; the earlier 318-trade Gate sample was not fully funded.
+- Cost stress: 2×/3× spread+impact moves PF by ~0.01. The gap is payoff, not
+  cost.
 
 ### 6.4 H10 / H11 — exits on the trend rule
 
 | Variant | Full PF | Holdout total R | Verdict |
 |---|---:|---:|---|
-| H8 base (fixed 10 % target) | 1.130 | +38.7 | reference |
-| H10 trail 2×ATR, no target | 1.116 | +4.3 | **REJECT** |
-| H11 hybrid | 1.074 | +11.6 | **REJECT** |
-| Diagnostic trail 1.5 / 3.0 ATR | 1.054 / 1.132 | +4.9 / +6.3 | reject |
+| H8 base (fixed 10 % target) | 1.111 | +18.9 | reference |
+| H10 trail 2×ATR, no target | 1.091 | **−14.1** | **REJECT** |
+| H11 hybrid | 1.037 | **−12.0** | **REJECT** |
+| Diagnostic trail 1.5 / 3.0 ATR | 1.008 / 1.108 | −9.8 / −19.0 | reject |
 
 Trailing exits reduce profit here. The fixed target is not the problem; forced
 re-entry after a trail-out pays the spread more often than the extra tail pays
@@ -253,8 +277,8 @@ for it.
 
 | Book (risk sized to ~10 % DD) | Binary halt at 10 % | Risk ladder |
 |---|---:|---:|
-| Crypto trend | +1.0 % return, 10.6 % DD (1,155 entries rejected, book dead) | +16.8 % return, 8.5 % DD |
-| Crypto + gold combined | −7.4 % return, 10.5 % DD (1,263 rejected) | **+17.8 % return, 9.1 % DD** |
+| Crypto trend | −2.4 % return, 10.5 % DD (1,130 rejected, book dead) | +21.8 % return, 8.5 % DD |
+| Crypto + gold combined | +39.6 % return, 10.8 % DD | **+19.6 % return, 8.9 % DD** |
 
 The ladder prevents the permanent halt and holds drawdown inside budget, but on
 the crypto-only book it earns less per unit of drawdown than a correlation guard
@@ -292,8 +316,8 @@ capital-protection control, not an alpha source.
 
 | Variant | DEV | VAL | HOLD | Full PF |
 |---|---:|---:|---:|---:|
-| H8 base | PF 1.111, +60.4 R | PF 1.170, +39.3 R | PF 1.133, +38.7 R | 1.130 |
-| H13 + daily 200-EMA filter | PF 1.010, +3.9 R | PF 1.030, +5.7 R | PF 1.244, +55.1 R | 1.082 |
+| H8 base | PF 1.111, +60.4 R | PF 1.170, +39.3 R | PF 1.065, +18.9 R | 1.111 |
+| H13 + daily 200-EMA filter | PF 1.010, +3.9 R | PF 1.030, +5.7 R | PF 1.156, +35.2 R | 1.057 |
 
 **REJECT.** Enhancing trend alignment removes the counter-trend 4h trades that
 were carrying the development and validation windows. On the full history the
@@ -305,8 +329,8 @@ Same rule, same 9,000-bar window (2025-11-25 → 2026-12-04):
 
 | Universe | n | Expectancy | PF | Total R |
 |---|---:|---:|---:|---:|
-| 8 majors (the project universe) | 315 | +0.131 | **1.173** | +41.4 |
-| 20 pairs (adds AVAX, LINK, DOT, BCH, TRX, NEAR, APT, ARB, OP, SUI, INJ, ATOM) | 883 | +0.031 | **1.040** | +27.6 |
+| 8 majors (the project universe) | 375 | +0.050 | **1.065** | +18.9 |
+| 20 pairs (adds AVAX, LINK, DOT, BCH, TRX, NEAR, APT, ARB, OP, SUI, INJ, ATOM) | 874 | +0.004 | **1.005** | +3.5 |
 
 Eight of the twelve added pairs are negative (AVAX PF 0.66, APT 0.74, DOGE 0.77,
 DOT 0.81, INJ 0.82, BCH 0.85, NEAR 0.94). The edge is a **liquidity-majors**
@@ -342,14 +366,14 @@ with the multiplier clamped to 0.5–1.5 (a frozen rule, not a tuned grid).
 | Adaptive (318) | fixed 1 % risk | +4.25 % | 10.62 % | 1.076 |
 | Adaptive (318) | volatility target @1 % | +14.09 % | 38.14 % | 1.065 |
 | Adaptive (318) | volatility target scaled to 10 % DD | +5.27 % | **11.08 %** | 1.086 |
-| H8 crypto trend (1,390) | fixed 1 % risk | +30.91 % | 8.35 % | 1.175 |
-| H8 crypto trend (1,390) | volatility target @1 % | +267.1 % | 44.87 % | 1.166 |
-| H8 crypto trend (1,390) | volatility target scaled to 10 % DD | +48.71 % | **11.69 %** | 1.200 |
+| H8 crypto trend (1,384) | fixed 1 % risk | +27.51 % | 8.35 % | 1.156 |
+| H8 crypto trend (1,384) | volatility target @1 % | +239.2 % | 44.87 % | 1.148 |
+| H8 crypto trend (1,384) | volatility target scaled to 10 % DD | +46.02 % | **11.69 %** | 1.189 |
 
 **H1: REJECT.** Volatility targeting raises return but not profit factor, and
 the variant that uses the same risk budget still breaches the 10 % drawdown
 ceiling on both books. Against a fixed-size book at the same drawdown it is
-not superior (Adaptive PF 1.086 vs 1.076; H8 PF 1.200 vs 1.175), so the added
+not superior (Adaptive PF 1.086 vs 1.076; H8 PF 1.189 vs 1.156), so the added
 complexity has no risk-adjusted justification. Evidence:
 `evidence/h1_vol_target_adaptive_v4.json`, `evidence/h1_vol_target_crypto_v4.json`.
 
@@ -375,70 +399,67 @@ edge and is not promoted. Evidence: `evidence/h5_break_even_v4.json`.
 
 ### 6.11 Independent validation of H8 (no promotion)
 
-H8 was re-measured outside the 2022–2026 sample and outside Binance:
-
 | Sample | n | Expectancy | PF | Total R | Result |
 |---|---:|---:|---:|---:|---|
-| Binance 2022-09 → 2026-12 | 1,390 | +0.100 | 1.130 | +138.5 | FAIL on PF |
-| Binance **2019-09 → 2022-09** (fresh era) | 1,138 | +0.159 | **1.208** | +180.4 | FAIL on PF |
-| Gate 2026-06 → 2026-12 (funding-covered) | 318 | +0.124 | **1.163** | +39.3 | FAIL on PF |
-| Binance 8 pairs, 2025-11 → 2026-12 | 315 | +0.131 | 1.173 | +41.4 | FAIL on PF |
-| Binance 20 pairs, same window | 883 | +0.031 | 1.040 | +27.6 | FAIL — breadth |
+| Binance 2022-09 → 2026-12 (funded only) | 1,384 | +0.086 | 1.111 | +118.6 | FAIL on PF |
+| Binance **2019-09 → 2022-09** (funded) | 1,138 | +0.159 | **1.208** | +180.4 | FAIL on PF |
+| Gate 2026-06 → 2026-12 (fully funded) | 158 | +0.171 | **1.228** | +27.1 | FAIL on PF |
+| Binance same Gate dates | 157 | +0.178 | **1.238** | +27.9 | FAIL on PF |
+| Binance 8 pairs, 2025-11 → 2026-12 | 375 | +0.050 | 1.065 | +18.9 | FAIL on PF |
+| Binance 20 pairs, same window | 874 | +0.004 | **1.005** | +3.5 | FAIL — breadth |
 
-The sign and magnitude are stable across two venues and a completely different
-market era; 7 of 8 pairs are positive in the fresh era and removing the two
-best pairs still leaves +110.2 R over 839 trades. 2×/3× cost stress moves PF by
-only 0.004–0.008. This is a **real, cost-robust, broad trend edge**, not a
-two-pair artefact. It nevertheless fails the owner's hard PF ≥ 1.5 gate in
-every sample, and the 10 % portfolio drawdown constraint requires ~0.28 %
-risk, at which the return is modest.
+The edge is real across the old era and two venues (PF ≈ 1.21–1.24), but it is
+smaller after the audit and below the 1.5 gate everywhere. The 20-pair breadth
+test is effectively flat. **H8 remains RESEARCH-ONLY / paper candidate.**
 
-All tested improvements made it worse: trailing 2×ATR (H10) PF 1.116, hybrid
-(H11) 1.074, daily 200-EMA alignment (H13) 1.082, volatility targeting (H1)
-1.200 but 11.69 % DD. **H8 remains RESEARCH-ONLY / paper candidate.** No
-parameter was re-tuned on validation or holdout after these reads.
+All tested improvements made it worse: trailing 2×ATR (H10) 1.091 with a
+negative holdout, hybrid (H11) 1.037, daily 200-EMA (H13) 1.057, volatility
+targeting (H1) 1.189 but 11.69 % DD.
 
-### 6.12 H8 failure anatomy and quality-filter tests
+### 6.12 H8 failure anatomy and 1h path audit
 
-All 1,390 H8 trades were walked forward to measure MFE/MAE and the conditions
-on the **closed signal bar**. Diagnostic only: the rule, stop, target and costs
-are unchanged. Evidence: `evidence/h8_diagnostics_v4.json`.
+All 1,390 H8 trades (including the six excluded from funded performance) were
+checked on the **1h** series in chronological order. The walk stops at the first protective trigger, so a favourable spike
+after a stop is never counted. Evidence: `evidence/h8_path_audit_v4.json`.
 
-**Root cause of the low PF is the payoff distribution, not a cost or data
-problem.**
+- **The 396-loss observation is real but slightly overstated.** The old 4h-bar
+  method said 396 losing trades reached +1R. The chronological 1h method finds
+  **371**; 25 were an artefact of using a 4h bar's high after its low had already
+  triggered the stop. 371 of 1,024 losses (36 %) still reached +1R first, so the
+  give-back is genuine, not a data bug.
+- 405 losses never reached +0.5R; these are immediate failed breakouts.
+- Win rate 26.0 %, average win +3.33 R, average loss −1.00 R; PF 1.5 needs a
+  **31.0 %** win rate. The gap is still the payoff/win-rate, not costs.
+- Signal-bar volume 0.8–1.2× average → PF 0.82; entries <1 ATR from EMA50 →
+  PF 0.86. But filters built on these observations did not survive independent
+  data (below).
 
-- Win rate 26.33 %, average win +3.33 R, average loss −1.00 R. At that payoff,
-  PF 1.5 requires a **31.03 %** win rate. The rule is 4.7 points short.
-- Costs and funding remove ~0.052 R per trade: gross PF 1.191 → net 1.130.
-  Cost stress is flat, so higher fees are not the main gap.
-- 370 trades (26.6 %) never reach +0.5 R before stopping — immediate false
-  breakouts. Another 396 losing trades **did** reach at least +1 R and gave it
-  back to the 3 % stop.
-- Median MFE is only 1.22 R against a 3.33 R target, so most trades do not have
-  enough follow-through for the fixed target to pay.
-- Losers cluster in low-participation breakouts: signal-bar volume/20-bar mean
-  **0.8–1.2 → PF 0.821**, **<0.8 → 0.853**; and in breakouts too close to
-  EMA50 (**<1 ATR → PF 0.855**). Decisive closes (top/bottom 10 % of the bar)
-  are better (PF 1.377), as are wide prior ranges (≥5 ATR, PF 1.44) and shorts
-  (PF 1.256 vs longs 1.132), but no single condition reaches 1.5 on its own.
+**H14/H15 (corrected engine, still rejected).**
 
-Two economically motivated filters were frozen in AMENDMENT 5/6 and tested on
-the disjoint 2019-09→2022-09 era **before** that read:
+| Hypothesis | 2022–26 n / PF | HOLD PF | 2019–22 n / PF | Verdict |
+|---|---|---|---:|---:|---|
+| H14 decisive close + volume + separation | 191 / **1.672** | 1.089 | 197 / **1.081** | **REJECT** |
+| H15 volume + separation | 680 / 1.225 | 1.163 | 556 / **1.078** | **REJECT** |
 
-| Hypothesis | Rule (signal bar only) | 2022–26 n / PF | HOLD PF | Pre-2022 n / PF | Verdict |
-|---|---|---|---:|---:|---:|---|
-| H14 | decisive close + volume 1.2–2.0 + ≥2 ATR from EMA50 | 194 / **1.748** | 1.362 | 197 / **1.115** | **REJECT** |
-| H15 | volume 1.2–2.0 + ≥2 ATR from EMA50 | 685 / 1.257 | 1.275 | 556 / **1.116** | **REJECT** |
+**H16–H18 (AMENDMENT 8, seven unseen instruments in 2019–2022).** These are the
+first tests on LINK, AVAX, DOT, BCH, TRX, ATOM and NEAR, which were never part
+of H8's eight-pair book.
 
-H14's strong 2022–2026 number does not transfer: on the independent era it
-collapses to PF 1.115 with a −22.8 R drawdown. H15 is stable across the three
-2022–2026 windows (PF 1.24–1.27) but still fails both the PF gate and the
-independent read. The filters improve the *selected* sample, not the edge.
+| Variant | 2022–26 core PF / total R | Unseen 7 PF / total R | Verdict |
+|---|---:|---:|---|
+| H8 base | 1.111 / +118.6 | 0.944 / −46.9 | reference |
+| H16 stop = 1.5 × ATR(14) | 1.193 / +202.5 | **1.026 / +14.3** | **REJECT** |
+| H17 breakout-failure exit (2 bars) | 1.112 / +111.1 | **0.909 / −72.7** | **REJECT** |
+| H18 50 % at +1R + BE | 1.063 / +51.3 | **0.941 / −35.3** | **REJECT** |
 
-**Conclusion:** H8's insufficient PF is structural — the breakout rule wins too
-often to lose small but not often enough to reach a 1.5 PF at a 3.3:1 payoff.
-No tested entry-quality filter survives independent validation. H8 remains
-paper-only and is not promoted.
+H16 is the only variant that improves the development book, and it still fails
+PF 1.5 on both the core and unseen books. H17 and H18 are worse than base on the
+unseen instruments. The unseen base itself is negative (PF 0.944), which is the
+strongest evidence yet that H8's edge is regime- and universe-dependent.
+
+**Conclusion:** H8's insufficient PF is structural. The +1R give-back is
+genuine, but neither volatility stops, failure exits nor partial protection
+turns it into a 1.5 PF edge. No variant is promoted.
 
 ---
 
@@ -448,9 +469,9 @@ paper-only and is not promoted.
 
 Measured on the same trade streams: once peak-to-trough loss reaches
 `max_drawdown_percent`, every new entry is rejected, and because a halted book
-cannot set a new equity high it **never resumes**. Crypto trend at 1 % risk is
-worth +170.8 % with the brake off and +1.0 % with the 10 % brake on; 1,155 of
-1,324 intended entries are rejected by `drawdown`. This is a production safety
+cannot set a new equity high it **never resumes**. Corrected crypto trend at
+0.28 % risk is worth +35.5 % with the brake off and +1.0 % with the 10 % brake
+on; 1,149 of 1,318 intended entries are rejected by `drawdown`. This is a production safety
 issue, not a research curiosity: a 10 % drawdown in the first month permanently
 retires the strategy. The pre-registered ladder (§6.5) is the tested remedy.
 
@@ -458,8 +479,8 @@ retires the strategy. The pre-registered ladder (§6.5) is the tested remedy.
 
 | Book | Risk/trade | Return (4.2 y) | Max DD | PF | Trades |
 |---|---:|---:|---:|---:|---:|
-| Crypto trend | 1.00 % | +170.8 % | 33.9 % | 1.141 | 906 |
-| Crypto trend | 0.28 % | +40.1 % | 10.9 % | 1.173 | 906 |
+| Crypto trend | 1.00 % | +141.5 % | 33.9 % | 1.116 | 905 |
+| Crypto trend | 0.28 % | +35.5 % | 11.0 % | 1.153 | 905 |
 | Adaptive | 1.00 % | +12.5 % | 35.7 % | 1.061 | 294 |
 | Adaptive | 0.28 % | +4.6 % | 11.4 % | 1.076 | 294 |
 
@@ -470,10 +491,11 @@ below the PF gate.
 
 ### 7.3 Correlation control
 
-A correlation guard at 0.8 (the engine's own implementation) on the crypto trend
-book: DD 10.94 % → **9.54 %**, PF 1.173 → **1.199**, return +40.0 % → +37.5 %.
-It costs ~6 % of return and removes ~13 % of the drawdown, and it is what keeps
-the book from ever tripping the 10 % latch. **Recommendation: enable it.**
+A correlation guard at 0.8 (the engine's own implementation) on the corrected
+crypto trend book: DD 10.95 % → **9.54 %**, PF 1.153 → **1.185**, return
++35.5 % → +35.0 %. It costs ~1 % of return and removes ~13 % of the drawdown,
+and it keeps the book from tripping the 10 % latch. **Recommendation: enable it
+as a guard, not as an alpha source.**
 
 ### 7.4 Entry and exit quality (Adaptive, 318 trades)
 
@@ -495,10 +517,10 @@ risk budget, not the venue minimum.
 
 ### 7.6 Diversified trend book (H9)
 
-Crypto trend and gold/oil trend have a daily return correlation of **+0.03**
-(monthly −0.06) — genuinely diversifying. Combining the executable books at
-equal risk: +41.4 % over the sample with 10.8 % natural DD (PF 1.189), versus
-crypto alone +40.0 % at 10.9 % (PF 1.173) and gold/oil alone +14.8 % at 4.5 %
+Crypto trend and gold/oil trend have a daily return correlation of **+0.04**
+(monthly −0.04) — genuinely diversifying. Combining the executable books at
+equal risk: +39.6 % over the sample with 10.8 % natural DD (PF 1.180), versus
+crypto alone +35.5 % at 10.9 % (PF 1.152) and gold/oil alone +14.8 % at 4.5 %
 (**PF 1.968**, n=79 closed / 93 signals, mostly 5-year PAXG long-only plus
 short perp history). Gold/oil is the higher-quality stream but cannot be
 validated on enough fully-funded perp history to promote.
@@ -511,13 +533,13 @@ per trade so the unbraked book sits near the 10 % budget).
 
 | Book | Return | Max DD | PF | Closed |
 |---|---:|---:|---:|---:|
-| Crypto only, no brake | +40.05 % | 10.94 % | 1.173 | 906 |
+| Crypto only, no brake | +35.46 % | 10.94 % | 1.152 | 905 |
 | Gold/oil only, no brake | +14.77 % | 4.45 % | **1.968** | 79 |
-| Combined, no brake | +41.37 % | 10.80 % | 1.189 | 874 |
-| Combined, risk ladder | +20.75 % | **8.87 %** | 1.155 | 770 |
+| Combined, no brake | +39.57 % | 10.80 % | 1.180 | 875 |
+| Combined, risk ladder | +19.64 % | **8.87 %** | 1.146 | 769 |
 | Combined, correlation guard 0.8 | −6.04 % | 10.19 % | 0.831 | 153 |
 
-Daily correlation +0.03 / monthly −0.06 confirms genuine diversification, and
+Daily correlation +0.04 / monthly −0.04 confirms genuine diversification, and
 the ladder does bring combined drawdown inside 10 %. But **H9 fails the PF gate
 in every configuration**, and the correlation guard turns the combined book
 negative because it rejects too many entries after the drawdown state has
@@ -603,7 +625,7 @@ PYTHONPATH=.:tests python -m pytest tests/test_research_v4.py -q      # 10 passe
 1. **Adaptive replay with corrected, timestamp-aligned BTC leader:** done, 8
    pairs × 36,792 1h bars, every decision's leader window clipped by close time
    (asserted). Result: +17.9 R over 318 trades, PF 1.077 — the prior headline is
-   a 2026 phenomenon, not a durable edge (§3).
+   a 2026 phenomenon, not a durable edge (§3). Corrected H8: +118.6 R, PF 1.111.
 2. **Gold/oil with actual funding, realistic slippage and costs:** done. The
    spot PAXG leg is now long-only (shorts are not executable); perp samples are
    5–19 funded trades, Gate only from 2026-06-09, and Binance XAU misses PF 1.5
@@ -613,8 +635,8 @@ PYTHONPATH=.:tests python -m pytest tests/test_research_v4.py -q      # 10 passe
 4. **Genuine weaknesses:** pair concentration, regime dependence in 2025, 43 %
    gross-to-cost leakage, a drawdown brake that permanently halts the book, and
    a 3 % risk default that implies a 66 % drawdown (§3, §7).
-5. **Economically justified improvements:** eleven pre-registered hypotheses
-   tested; all failed the gates. The one positive structural finding — 4h
+5. **Economically justified improvements:** fourteen pre-registered
+   hypotheses tested (H1–H18 excluding inapplicable ones); all failed the gates. The one positive structural finding — 4h
    time-series trend on crypto (H8) — is durable across eras and venues but does
    not reach PF 1.5, and every tested improvement reduced it (§6, §6.11).
 6. **Multi-regime / independent windows / both exchanges:** every family is

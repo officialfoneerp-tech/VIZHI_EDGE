@@ -341,3 +341,22 @@ Adaptive signal stream for H5.
   the headline numbers cited in this plan/ledger from the raw evidence JSONs and
   fails on any mismatch. Output: `evidence/reconciliation_v4.json`.
 
+## L20 — Engine correctness and H16–H18 (2026-12-05T09:30Z)
+
+- Fixed: incomplete 4h buckets; ATR read from entry bar; per-trade funding
+  coverage; impact volume from entry/exit bar; remaining diagnostic read errors.
+- Before/after: H8 PF 1.130 → **1.111**, total R +138.5 → **+118.6**, holdout PF
+  1.133 → **1.065**. Gate funded n 318 → **158**, PF 1.163 → **1.228**. The
+  correction weakens, not rescues, H8.
+- 1h chronological MFE: 396 old "+1R losers" → **371 genuine**; 25 were
+  post-stop artefacts. 405 losses never reached +0.5R. Give-back is real.
+- **H16 (1.5×ATR stop): REJECT.** Core PF 1.193 / +202.5 R; unseen 7 PF
+  **1.026** / +14.3 R.
+- **H17 (2-bar breakout-failure exit): REJECT.** Core 1.112; unseen **0.909**.
+- **H18 (50 % at +1R + BE): REJECT.** Core 1.063; unseen **0.941**.
+- Unseen base H8 itself is **PF 0.944** on LINK/AVAX/DOT/BCH/TRX/ATOM/NEAR
+  2019–2022. No variant qualifies; no promotion.
+- Evidence: `h8_path_audit_v4.json`, `h8_variants_dev_v4.json`,
+  `h8_variants_unseen_v4.json`, `crypto_trend_v4_fixed.json`,
+  `crypto_trend_gate_v4_fixed.json`, `ENGINE_CORRECTION_V4.md`.
+
