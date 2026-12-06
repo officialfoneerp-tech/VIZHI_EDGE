@@ -259,3 +259,38 @@ starts storing per-trial Sharpe.
   --trials 25 --json research/external_tech/evidence/trial_statistics.json
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_trial_statistics.py -q
 ```
+
+---
+
+## Data-alignment validation (required before trusting any IC)
+
+A feature study is worthless if the join is offset. Two independent checks were
+run on all 20 pairs:
+
+| Check | Expected | Measured |
+|---|---|---|
+| taker imbalance vs the **same** bar's return | strongly positive (5-min flow is contemporaneous with price) | median IC **0.401**, minimum 0.283 |
+| taker imbalance vs the **next** bar's return | near zero | median IC **0.0195** |
+
+A timezone or one-bar offset would invert that pattern. The archive timestamps
+are therefore aligned as UTC and the forward IC in the H-F1 table is not a
+leak. Evidence: `evidence/feature_alignment.json`.
+
+A unit test enforces the same property synthetically
+(`tests/test_crypto_features.py::test_build_frame_is_causal`): a feature built
+to be contemporaneous must not show a forward IC.
+
+## Robustness note: RVOL bucket definitions disagree
+
+Two defensible relative-volume definitions give opposite rankings on the
+Adaptive book:
+
+| Definition | Low RVOL | High RVOL |
+|---|---|---|
+| `regime_research.py`: entry bar / trailing 20-bar mean, no shift | +1.172 R (n=37) | +0.882 R (n=31) |
+| `trade_conditioning.py`: signal bar / prior 20-bar mean (shifted) | +1.101 R (n=23) | +1.270 R (n=23) |
+
+Neither bucket survives the FDR-corrected difference test in the conditioning
+tool. The disagreement across two reasonable definitions is itself evidence
+that the apparent RVOL effect is definition noise, not a durable edge — and it
+is why no volume filter is proposed.

@@ -1,5 +1,13 @@
 """Market-condition research: volatility/volume buckets for executed trades.
 
+NOTE (2026-12-06): superseded by `tools/trade_conditioning.py`, which covers
+regime, relative volume, funding percentile and prior return in one pass with
+block-bootstrap confidence intervals and a Benjamini-Hochberg correction. This
+tool is kept unchanged so earlier results remain reproducible; it joins the
+ENTRY bar and uses an unshifted 20-bar volume average, so its RVOL buckets are
+not identical to the newer definition (that sensitivity is itself reported in
+CRYPTO_FEATURE_RESEARCH.md).
+
 Joins the funded trade stream to the entry bar's causal ATR percentile (over
 the prior 200 bars) and relative volume (bar / prior 20-bar average). Reports
 expectancy per bucket and per chronological half. No filter is adopted unless

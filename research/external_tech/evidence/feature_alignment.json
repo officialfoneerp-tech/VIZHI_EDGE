@@ -1,0 +1,127 @@
+{
+  "note": "taker imbalance must correlate with the SAME bar (flow) and not with the next bar. A mis-aligned join (timezone/offset) would show the opposite pattern.",
+  "pairs": [
+    {
+      "pair": "ADA/USDT:USDT",
+      "contemporaneous_ic": 0.4346,
+      "forward_ic": 0.0186,
+      "ratio": 0.043
+    },
+    {
+      "pair": "APT/USDT:USDT",
+      "contemporaneous_ic": 0.3763,
+      "forward_ic": 0.0294,
+      "ratio": 0.078
+    },
+    {
+      "pair": "ARB/USDT:USDT",
+      "contemporaneous_ic": 0.4347,
+      "forward_ic": 0.009,
+      "ratio": 0.021
+    },
+    {
+      "pair": "ATOM/USDT:USDT",
+      "contemporaneous_ic": 0.374,
+      "forward_ic": 0.0193,
+      "ratio": 0.052
+    },
+    {
+      "pair": "AVAX/USDT:USDT",
+      "contemporaneous_ic": 0.4406,
+      "forward_ic": -0.0034,
+      "ratio": 0.008
+    },
+    {
+      "pair": "BCH/USDT:USDT",
+      "contemporaneous_ic": 0.3664,
+      "forward_ic": 0.0204,
+      "ratio": 0.056
+    },
+    {
+      "pair": "BNB/USDT:USDT",
+      "contemporaneous_ic": 0.3385,
+      "forward_ic": 0.0698,
+      "ratio": 0.206
+    },
+    {
+      "pair": "BTC/USDT:USDT",
+      "contemporaneous_ic": 0.4252,
+      "forward_ic": 0.0153,
+      "ratio": 0.036
+    },
+    {
+      "pair": "DOGE/USDT:USDT",
+      "contemporaneous_ic": 0.4007,
+      "forward_ic": 0.0207,
+      "ratio": 0.052
+    },
+    {
+      "pair": "DOT/USDT:USDT",
+      "contemporaneous_ic": 0.341,
+      "forward_ic": 0.0365,
+      "ratio": 0.107
+    },
+    {
+      "pair": "ETH/USDT:USDT",
+      "contemporaneous_ic": 0.4205,
+      "forward_ic": 0.0426,
+      "ratio": 0.101
+    },
+    {
+      "pair": "INJ/USDT:USDT",
+      "contemporaneous_ic": 0.4522,
+      "forward_ic": 0.0053,
+      "ratio": 0.012
+    },
+    {
+      "pair": "LINK/USDT:USDT",
+      "contemporaneous_ic": 0.4005,
+      "forward_ic": -0.002,
+      "ratio": 0.005
+    },
+    {
+      "pair": "LTC/USDT:USDT",
+      "contemporaneous_ic": 0.3593,
+      "forward_ic": 0.0196,
+      "ratio": 0.055
+    },
+    {
+      "pair": "NEAR/USDT:USDT",
+      "contemporaneous_ic": 0.4048,
+      "forward_ic": 0.0171,
+      "ratio": 0.042
+    },
+    {
+      "pair": "OP/USDT:USDT",
+      "contemporaneous_ic": 0.4141,
+      "forward_ic": 0.0253,
+      "ratio": 0.061
+    },
+    {
+      "pair": "SOL/USDT:USDT",
+      "contemporaneous_ic": 0.3773,
+      "forward_ic": 0.0222,
+      "ratio": 0.059
+    },
+    {
+      "pair": "SUI/USDT:USDT",
+      "contemporaneous_ic": 0.3843,
+      "forward_ic": 0.0152,
+      "ratio": 0.039
+    },
+    {
+      "pair": "TRX/USDT:USDT",
+      "contemporaneous_ic": 0.5368,
+      "forward_ic": 0.0724,
+      "ratio": 0.135
+    },
+    {
+      "pair": "XRP/USDT:USDT",
+      "contemporaneous_ic": 0.2825,
+      "forward_ic": -0.0087,
+      "ratio": 0.031
+    }
+  ],
+  "contemporaneous_median": 0.4006,
+  "forward_median": 0.0195
+}

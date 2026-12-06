@@ -85,6 +85,9 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 | 27 | Risk-of-ruin surface at 0.5–5 % risk for adaptive and S&D | `INTEGRATION_BENCHMARKS.md` §B7 | done |
 | 28 | Skill now requires PSR/DSR beside expectancy at close-out | `.agents/skills/vizhi-research/SKILL.md` | done |
 
+| 29 | Data-alignment validation: taker imbalance same-bar IC 0.401 vs forward IC 0.020 (20 pairs) | `evidence/feature_alignment.json` | done |
+| 30 | Duplicate-tool check: `regime_research.py` superseded by `trade_conditioning.py`; RVOL definition sensitivity recorded | research doc | done |
+
 ### Third-session decisions
 
 * **REJECTED** — Fear & Greed sentiment (describes past price; no forward edge).
