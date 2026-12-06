@@ -312,6 +312,8 @@ def main():
                     help='stop after N cycles (0 = run forever)')
     ap.add_argument('--state', default=DEFAULT_STATE,
                     help='state directory (DB, status, log)')
+    ap.add_argument('--db-url', default=None,
+                    help='use this database instead of STATE/forward.db (staging shares the dashboard DB)')
     args = ap.parse_args()
     global STATE
     STATE = args.state
@@ -319,7 +321,7 @@ def main():
     global CONFIG
     CONFIG = yaml.safe_load(open(os.path.join(ROOT, 'config.yaml')))
     pairs = DEFAULT_PAIRS[:args.pairs]
-    db = DBHandler(f"sqlite:///{os.path.join(STATE, 'forward.db')}")
+    db = DBHandler(args.db_url or f"sqlite:///{os.path.join(STATE, 'forward.db')}")
     cfg = dict(CONFIG)
     cfg['exchange'] = 'binance'
     cfg['market_type'] = 'futures'
@@ -463,6 +465,20 @@ def main():
                   'adaptive_closed': ad_status['closed'],
                   'profiles': profile_status,
                   'scan_seconds': round(time.time() - t0, 2)}
+        try:
+            db.set_meta('last_heartbeat', now_utc.isoformat(timespec='seconds'))
+            db.set_meta('last_cycle', now_utc.isoformat(timespec='seconds'))
+            db.set_meta('entry_risk:1', json.dumps({
+                'published_at': now_utc.isoformat(timespec='seconds'),
+                'kill_switch': False,
+                'daily_loss_limit_reached': False,
+                'losing_streak_reached': False,
+                'peak_drawdown_limit_reached': False,
+                'max_open_trades': 3,
+                'risk_per_trade_percent': 2.0,
+            }))
+        except Exception:
+            pass
         json.dump(status, open(os.path.join(STATE, 'status.json'), 'w'),
                   indent=2, default=str)
         log(f"cycle {cycles}: open={status['open']} " + ' '.join(

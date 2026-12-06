@@ -297,9 +297,9 @@ function renderStrategies(list, current) {
       setStrategy(s.key);
     });
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
-    let tag = s.paper_only
-      ? '<span class="ve-pill ve-pill-paper">Paper only</span>'
-      : '<span class="ve-pill ve-pill-neutral">Paper or real</span>';
+    let tag = '<span class="ve-pill ' + (s.qualification_tone || 've-pill-neutral') + '" title="' +
+      VE.esc(s.qualification_reason || '') + '">' +
+      VE.esc(s.qualification_label || (s.paper_only ? 'Paper only' : 'Not qualified')) + '</span>';
     if (s.pro_only) {
       tag = '<span class="flex items-center gap-1.5 flex-wrap">' + tag +
         '<span class="ve-pill ' + (locked ? 've-pill-warn' : 've-pill-warn-solid') + '">' +
@@ -534,6 +534,31 @@ async function closeAll() {
 refresh();
 VE.poll(refresh, 20000, { immediate: false });
 
+function loadRuntimeStatus() {
+  fetch('/api/runtime_status', {credentials: 'same-origin'})
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var label = document.getElementById('runtimeStatusLabel');
+      var detail = document.getElementById('runtimeStatusDetail');
+      var pill = document.getElementById('runtimeStatusPill');
+      if (!label || !d) return;
+      label.textContent = d.label || d.state || 'Runtime unknown';
+      var bits = [];
+      if (d.blockers && d.blockers.length) bits.push(d.blockers.join(' · '));
+      if (d.market_filter) bits.push('Market: ' + (d.market_filter.regime || d.market_filter.state || d.market_filter.reason || 'filter active'));
+      if (d.entry_risk && d.entry_risk.kill_switch) bits.push('Kill switch active');
+      detail.textContent = bits.length ? bits.join(' · ') : (d.action || 'No blockers reported.');
+      pill.textContent = d.entries_allowed ? 'Eligible' : 'Not entering';
+      pill.className = 've-pill shrink-0 ' + (d.entries_allowed ? 've-pill-paper' : 've-pill-loss');
+    })
+    .catch(function () {
+      var label = document.getElementById('runtimeStatusLabel');
+      if (label) label.textContent = 'Runtime status unavailable';
+    });
+}
+loadRuntimeStatus();
+VE.poll(loadRuntimeStatus, 15000, { immediate: false });
+
 // ── TradingView Lightweight Charts (UI V2) ──────────────────────
 (function () {
   var panel = document.getElementById('tvChart');
@@ -588,21 +613,6 @@ VE.poll(refresh, 20000, { immediate: false });
   pairSel.addEventListener('change', function () { drawLines(); load(); });
   tfSel.addEventListener('change', load);
   load();
-  fetch('/api/runtime_status').then(function (r) { return r.json(); }).then(function (d) {
-    var label = document.getElementById('runtimeStatusLabel');
-    var detail = document.getElementById('runtimeStatusDetail');
-    var pill = document.getElementById('runtimeStatusPill');
-    if (!label || !d) return;
-    label.textContent = d.label || d.state || 'Unknown';
-    detail.textContent = (d.blockers && d.blockers.length)
-      ? d.blockers.join(' · ') + (d.action ? ' — ' + d.action : '')
-      : (d.action || '');
-    pill.textContent = d.entries_allowed ? 'Eligible' : 'Not entering';
-    pill.className = 've-pill shrink-0 ' + (d.entries_allowed ? 've-pill-paper' : 've-pill-loss');
-  }).catch(function () {
-    var label = document.getElementById('runtimeStatusLabel');
-    if (label) label.textContent = 'Status unavailable';
-  });
   window.addEventListener('resize', function () { chart.applyOptions({ width: panel.clientWidth }); });
   chart.applyOptions({ width: panel.clientWidth });
 })();

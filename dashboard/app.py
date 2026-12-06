@@ -1146,15 +1146,35 @@ def _strategy_refusal(user, key, real_mode, where):
 def _strategy_cards(pro):
     """The strategy list as the My Bot page shows it for this account."""
     cards = []
+    try:
+        registry, _ = lifecycle.load(db_instance)
+    except Exception:
+        registry = {}
+    labels = {
+        'APPROVED_FOR_LIVE': ('Approved for live', 've-pill-profit'),
+        'PAPER_TEST': ('Paper only — testing', 've-pill-paper'),
+        'VALIDATION': ('Validation only', 've-pill-neutral'),
+        'REVIEW_REQUIRED': ('Review required', 've-pill-warn'),
+        'REJECTED': ('Rejected — not live-ready', 've-pill-loss'),
+        'SUSPENDED': ('Suspended', 've-pill-warn'),
+        'LEGACY': ('Legacy — not live-ready', 've-pill-loss'),
+        'RESEARCH': ('Research only', 've-pill-warn'),
+    }
     for key, info in STRATEGIES.items():
+        row = (registry.get(key) or {})
+        state = str(row.get('state') or 'PAPER_TEST')
+        qlabel, qtone = labels.get(state, (state.replace('_', ' ').title(), 've-pill-neutral'))
         card = dict(info, key=key, pro_only=key in PRO_STRATEGIES,
-                    locked=not strategy_allowed(key, pro))
+                    locked=not strategy_allowed(key, pro),
+                    qualification=state, qualification_label=qlabel,
+                    qualification_tone=qtone,
+                    qualification_reason=row.get('reason'))
         if card['locked'] and not strategy_access.PAID_PRO_ENABLED:
             # No plan opens it yet, so an account that cannot use it is not
             # shown a locked card with an upgrade link that leads nowhere.
             # Its list is exactly the one it had before this strategy existed.
             continue
-        if _strategy_live_off(key):
+        if _strategy_live_off(key) or state != lifecycle.APPROVED_FOR_LIVE:
             card['paper_only'] = True            # real money is refused, not forced to paper
         if card['locked']:
             card['lock_reason'] = 'Pro plan only.'
@@ -1221,6 +1241,10 @@ def api_set_strategy():
     st = db_instance.get_user_settings(uid) or {}
     current = _strategy_of(st)
     if current == want:
+        # An empty saved value means the default, but leaving it empty makes
+        # the runtime card say "no saved strategy". Persist the default once.
+        if not st.get('strategy_mode'):
+            db_instance.update_user_settings(uid, strategy_mode=want)
         return jsonify({'success': True, 'strategy_mode': want,
                         'message': 'Already on that strategy.'})
 
@@ -3159,6 +3183,9 @@ def _describe_runtime(db, uid, st):
         entry_risk['kill_switch'] = True
     if not entry_risk and not (st or {}).get('paper_mode'):
         entry_risk['error'] = 'engine has not published risk-entry state'
+    if not (st or {}).get('strategy_mode'):
+        st = dict(st or {})
+        st['strategy_mode'] = 'supply_demand'
     out = runtime_status.describe(st or {}, reg, heartbeat=hb,
                                   open_count=len(open_rows or []),
                                   pending_count=len(pending or []),

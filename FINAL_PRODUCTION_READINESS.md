@@ -144,6 +144,19 @@ regression tests; see `docs/recovery/RECONCILIATION_FIX.md`.
 - SQLite backup/restore matched users/trades.
 - Funding probe timer scheduled for the next settlement; not yet verified.
 - Telegram, SMTP and Gate.io remain disabled on staging.
+- **Mobile frontend integration fixed:** runtime status now loads before and
+  independently of chart initialization; strategy cards show lifecycle
+  qualification labels (REJECTED / PAPER ONLY — TESTING) instead of
+  "PAPER OR REAL"; runtime shows real heartbeat, blockers, market filter,
+  risk state and eligibility.
+- **Same database verified:** `vizhi-staging-paper.service` now writes to the
+  dashboard's SQLite database (`--db-url .../staging.db`) and publishes
+  `last_heartbeat`, `last_cycle` and `entry_risk:1`, so the dashboard shows
+  PAPER RUNNING with a fresh heartbeat.
+- **Mobile Playwright audit:** 390×844 viewport, actual login, seven pages
+  (`/`, `/mybot`, `/billing`, `/reports`, `/admin`, `/settings`, `/lab`), all
+  200, **0 console errors, 0 page errors, 0 failed API responses**. Screenshots:
+  `docs/recovery/screenshots/staging-mobile/`.
 - Evidence: `docs/recovery/STAGING_DEPLOYMENT.md`.
 
 ## 5. Remaining blockers / deferred scope

@@ -1,0 +1,86 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "title": "Dashboard \u2014 VIZHI EDGE",
+      "bytes": 35769,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": false,
+      "body_head": "Dashboard\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nS"
+    },
+    {
+      "path": "/mybot",
+      "status": 200,
+      "title": "My Bot \u2014 VIZHI EDGE",
+      "bytes": 52387,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": true,
+      "body_head": "Bot & Safety\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_car"
+    },
+    {
+      "path": "/billing",
+      "status": 200,
+      "title": "Billing \u2014 VIZHI EDGE",
+      "bytes": 28584,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": false,
+      "body_head": "Subscription\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_car"
+    },
+    {
+      "path": "/reports",
+      "status": 200,
+      "title": "Reports \u2014 VIZHI EDGE",
+      "bytes": 28482,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": false,
+      "body_head": "Reports\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSub"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "title": "Admin \u2014 VIZHI EDGE",
+      "bytes": 31912,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": false,
+      "body_head": "Users & Billing\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_"
+    },
+    {
+      "path": "/settings",
+      "status": 200,
+      "title": "Settings \u2014 VIZHI EDGE",
+      "bytes": 35617,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": false,
+      "body_head": "Settings\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSu"
+    },
+    {
+      "path": "/lab",
+      "status": 200,
+      "title": "Strategy Lab \u2014 VIZHI EDGE",
+      "bytes": 27002,
+      "checking": false,
+      "paper_or_real": false,
+      "has_heartbeat": false,
+      "body_head": "Strategy Lab\nPAPER\nRUNNING\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_car"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "api_errors": [],
+  "runtime_label": "PAPER RUNNING \u2014 WAITING FOR A VALID SIGNAL",
+  "runtime_detail": "Wait for a valid setup",
+  "runtime_pill": "ELIGIBLE",
+  "qualification": [
+    "REJECTED \u2014 NOT LIVE-READY",
+    "PAPER ONLY \u2014 TESTING",
+    "PAPER ONLY \u2014 TESTING",
+    "PRO"
+  ]
+}

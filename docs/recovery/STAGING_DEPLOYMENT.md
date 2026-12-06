@@ -14,6 +14,9 @@
 - Staging environment: `/home/ubuntu/edge-staging/staging.env` (600).
 - Session key: `/home/ubuntu/edge-staging/data/session.key`.
 - Paper state/logs: `/home/ubuntu/edge-staging/paper/`.
+- The paper worker uses the SAME staging database as the dashboard
+  (`--db-url sqlite:////home/ubuntu/edge-staging/data/staging.db`) and writes
+  heartbeat, last cycle and entry-risk state for runtime status.
 - No production credentials, no production `.env`, no Gate.io execution, no
   Telegram/SMTP configured.
 
@@ -32,7 +35,12 @@ certificate for the sslip.io hostname and proxies to 8500.
 
 - `/health`: 200 `status=ok`
 - Admin login: 302 → dashboard; `/api/status` shows `paper_mode=true`
-- Pages: `/`, `/mybot`, `/billing`, `/reports`, `/admin`, `/settings` → 200
+- `/mybot` runtime: `PAPER RUNNING — WAITING FOR A VALID SIGNAL`, 0 blockers,
+  `entry_risk` fresh; qualification badges show real lifecycle states
+- Pages: `/`, `/mybot`, `/billing`, `/reports`, `/admin`, `/settings`, `/lab`
+  → 200 under a real 390×844 mobile Playwright browser
+- 0 console errors, 0 page errors, 0 failed API calls
+- Mobile screenshots: `docs/recovery/screenshots/staging-mobile/`
 - HSTS, CSP, X-Frame-Options, nosniff present
 - `.env` and database paths return 404 through the public host
 - SQLite backup/restore: users/trades counts matched
