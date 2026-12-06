@@ -364,6 +364,48 @@ All tested improvements made it worse: trailing 2×ATR (H10) PF 1.116, hybrid
 1.200 but 11.69 % DD. **H8 remains RESEARCH-ONLY / paper candidate.** No
 parameter was re-tuned on validation or holdout after these reads.
 
+### 6.12 H8 failure anatomy and quality-filter tests
+
+All 1,390 H8 trades were walked forward to measure MFE/MAE and the conditions
+on the **closed signal bar**. Diagnostic only: the rule, stop, target and costs
+are unchanged. Evidence: `evidence/h8_diagnostics_v4.json`.
+
+**Root cause of the low PF is the payoff distribution, not a cost or data
+problem.**
+
+- Win rate 26.33 %, average win +3.33 R, average loss −1.00 R. At that payoff,
+  PF 1.5 requires a **31.03 %** win rate. The rule is 4.7 points short.
+- Costs and funding remove ~0.052 R per trade: gross PF 1.191 → net 1.130.
+  Cost stress is flat, so higher fees are not the main gap.
+- 370 trades (26.6 %) never reach +0.5 R before stopping — immediate false
+  breakouts. Another 396 losing trades **did** reach at least +1 R and gave it
+  back to the 3 % stop.
+- Median MFE is only 1.22 R against a 3.33 R target, so most trades do not have
+  enough follow-through for the fixed target to pay.
+- Losers cluster in low-participation breakouts: signal-bar volume/20-bar mean
+  **0.8–1.2 → PF 0.821**, **<0.8 → 0.853**; and in breakouts too close to
+  EMA50 (**<1 ATR → PF 0.855**). Decisive closes (top/bottom 10 % of the bar)
+  are better (PF 1.377), as are wide prior ranges (≥5 ATR, PF 1.44) and shorts
+  (PF 1.256 vs longs 1.132), but no single condition reaches 1.5 on its own.
+
+Two economically motivated filters were frozen in AMENDMENT 5/6 and tested on
+the disjoint 2019-09→2022-09 era **before** that read:
+
+| Hypothesis | Rule (signal bar only) | 2022–26 n / PF | HOLD PF | Pre-2022 n / PF | Verdict |
+|---|---|---|---:|---:|---:|---|
+| H14 | decisive close + volume 1.2–2.0 + ≥2 ATR from EMA50 | 194 / **1.748** | 1.362 | 197 / **1.115** | **REJECT** |
+| H15 | volume 1.2–2.0 + ≥2 ATR from EMA50 | 685 / 1.257 | 1.275 | 556 / **1.116** | **REJECT** |
+
+H14's strong 2022–2026 number does not transfer: on the independent era it
+collapses to PF 1.115 with a −22.8 R drawdown. H15 is stable across the three
+2022–2026 windows (PF 1.24–1.27) but still fails both the PF gate and the
+independent read. The filters improve the *selected* sample, not the edge.
+
+**Conclusion:** H8's insufficient PF is structural — the breakout rule wins too
+often to lose small but not often enough to reach a 1.5 PF at a 3.3:1 payoff.
+No tested entry-quality filter survives independent validation. H8 remains
+paper-only and is not promoted.
+
 ---
 
 ## 7. Task 7 — Portfolio, correlation, entry/exit quality, small accounts
