@@ -409,7 +409,10 @@ def main(argv=None):
               f"admitted={v['admitted']} skipped={sum(v['skipped'].values())} "
               f"gap={v['gap_losses']} liq={v['liquidated']}")
         if args.no_bootstrap:
-            print(f"    MTM/realised={v['dd_mtm_over_dd_realized']:.2f}")
+            ratio = (v['max_dd_mtm'] / v['max_dd_realized']
+                     if v['max_dd_realized'] else float('inf'))
+            v['dd_mtm_over_dd_realized'] = float(ratio)
+            print(f"    MTM/realised={ratio:.2f}")
             continue
         r = out['resampled'][k]
         print(f"    bootstrap DD95={r['bootstrap']['dd_p95']:.3f} "

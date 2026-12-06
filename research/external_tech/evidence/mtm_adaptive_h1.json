@@ -1,0 +1,51 @@
+{
+  "generated": "2026-12-06T19:39:37.866414+00:00",
+  "source": "/tmp/ve-v4",
+  "result": {
+    "family": "adaptive",
+    "data_quality": {
+      "valid_rows": 318,
+      "input_rows": 318,
+      "dropped": {
+        "duplicate": 0
+      },
+      "funding_complete_share": 1.0
+    },
+    "mtm": {
+      "n_trades": 72,
+      "pairs": 8,
+      "bars": 10170,
+      "risk_mode": "per_trade",
+      "leverage": 3.0,
+      "max_positions": 0,
+      "levels": {
+        "0.0010": {
+          "risk_frac": 0.001,
+          "final_equity": 0.9828074059625321,
+          "realized_cash": 0.9828074059625321,
+          "max_dd_mtm": 0.029852928600303228,
+          "max_dd_realized": 0.028282523688987593,
+          "max_r_drawdown": 0.030144110077809816,
+          "worst_unrealized_fraction": -0.003231829961486549,
+          "admitted": 72,
+          "skipped": {
+            "capacity": 0,
+            "max_positions": 0,
+            "bad_price": 0
+          },
+          "gap_losses": 27,
+          "liquidated": false,
+          "peak_open_positions": 6,
+          "avg_equity_curve_len": 10170,
+          "reconciliation_vs_single_path": -3.8790866116134026e-05,
+          "dd_mtm_over_dd_realized": 1.0555256287799772
+        }
+      }
+    },
+    "resampled": {},
+    "coverage": {
+      "runs": 3000,
+      "definition": "P(bootstrap DD <= historical MTM DD)"
+    }
+  }
+}
