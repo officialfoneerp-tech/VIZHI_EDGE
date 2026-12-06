@@ -363,7 +363,9 @@ def main():
         if args.set != 'development':
             return rows
         a, b = WINDOWS['development']
-        return [r for r in rows if pd.Timestamp(a) <= pd.Timestamp(r['entry_dt']) < pd.Timestamp(b)]
+        return [r for r in rows
+                if pd.Timestamp(a) <= pd.Timestamp(r['entry_dt']) < pd.Timestamp(b)
+                and pd.Timestamp(a) <= pd.Timestamp(r['exit_available_dt']) < pd.Timestamp(b)]
     for strat in ('range_meanrev', 'trend_pullback'):
         rows = []
         for p in pairs:

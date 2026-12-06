@@ -472,8 +472,8 @@ one position per instrument.
 
 | Candidate | Dev n / PF | Unseen n / PF | Monthly win | Max DD | Verdict |
 |---|---:|---:|---:|---:|---|
-| C2 trend_pullback | 835 / 1.099 | 908 / **1.245** | **81.25 %** | **13.05 %** | NOT QUALIFIED |
-| C3 regime_router | 896 / 1.101 | 964 / 1.207 | 68.75 % | 15.39 % | NOT QUALIFIED |
+| C2 trend_pullback | 833 / 1.099 | 908 / **1.245** | **81.25 %** | **13.05 %** | NOT QUALIFIED |
+| C3 regime_router | 894 / 1.101 | 964 / 1.207 | 68.75 % | 15.39 % | NOT QUALIFIED |
 | C1 range_meanrev | 77 / 1.138 | 71 / 0.653 | 37.50 % | 8.40 % | REJECT |
 
 C2 reaches the 80 % profitable-month aspiration on unseen data but fails

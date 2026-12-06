@@ -12,7 +12,7 @@ Three candidates only (AMENDMENT 9/10). No live/production change.
    trade are **flat months** and remain in the denominator.
 3. **Router ownership.** The router allows one open position per instrument.
    A later signal for a pair is skipped until the earlier position exits.
-   15 overlapping entries were skipped in development and 15 in unseen.
+   16 overlapping entries were skipped in development and 15 in unseen.
 
 ## 2. Regimes and existing-strategy evidence
 
@@ -35,7 +35,7 @@ C2 only: trend/pullback regime, EMA20 pullback with EMA50/200 alignment, stop
 
 | Sample | n | PF | Exp R | Total R | Trade win | Months | Monthly win | Win/loss/flat | Max DD | Cost/trade |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Development 2022-09→2024-12 | 835 | 1.099 | +0.061 | +51.0 | 35.7 % | 28 | 57.1 % | 16/12/0 | 11.85 % | 0.036 R |
+| Development 2022-09→2024-12 | 833 | 1.099 | +0.062 | +51.3 | 35.7 % | 27 | 59.3 % | 16/11/0 | 11.85 % | 0.036 R |
 | **Unseen 2020–2022 (9 pairs)** | **908** | **1.245** | **+0.146** | **+132.2** | **39.1 %** | **32** | **81.25 %** | **26/6/0** | **13.05 %** | **0.020 R** |
 
 The unseen monthly win rate reaches the 80 % aspiration, but **PF 1.245 < 1.5**
@@ -65,9 +65,9 @@ Two changes were pre-declared (AMENDMENT 10); no parameter grid.
 
 | Variant | Development n / PF / Total R | Unseen2 n / PF / Total R | Verdict |
 |---|---:|---:|---|
-| C2 base | 835 / 1.099 / +51.0 | 945 / 1.153 / +88.7 | reference |
-| C2-A ADX ≤ 35 | 701 / 1.078 / +34.8 | 815 / **1.232** / +112.8 | **REJECT** — worse development, still <1.5 |
-| C2-B BE at +1R | 944 / 1.018 / +8.3 | not run | **REJECT** on development |
+| C2 base | 833 / 1.099 / +51.3 | 945 / 1.153 / +88.7 | reference |
+| C2-A ADX ≤ 35 | 699 / 1.079 / +35.1 | 815 / **1.232** / +112.8 | **REJECT** — worse development, still <1.5 |
+| C2-B BE at +1R | 942 / 1.019 / +8.6 | not run | **REJECT** on development |
 
 Unseen2 = ALGO, XTZ, EGLD, ONE, ZIL, CRV, COMP, SNX, IOTA (2020–2022), never
 used before. C2-A improves unseen2 but degrades development and remains below

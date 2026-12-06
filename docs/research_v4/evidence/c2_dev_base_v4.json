@@ -1845,24 +1845,24 @@
       ]
     },
     "trend_pullback": {
-      "n": 835,
-      "win_pct": 35.69,
-      "expectancy_r": 0.0611,
-      "total_r": 51.005,
-      "pf": 1.0985,
-      "maxdd_r": -26.728,
+      "n": 833,
+      "win_pct": 35.65,
+      "expectancy_r": 0.0616,
+      "total_r": 51.313,
+      "pf": 1.0993,
+      "maxdd_r": -25.707,
       "avg_bars": null,
       "monthly": {
-        "months": 28,
+        "months": 27,
         "win_months": 16,
-        "losing_months": 12,
+        "losing_months": 11,
         "flat_months": 0,
-        "monthly_win_pct": 57.14,
+        "monthly_win_pct": 59.26,
         "portfolio": {
-          "return_pct": 29.875,
+          "return_pct": 30.076,
           "max_drawdown_pct": 11.847,
-          "pf": 1.1436,
-          "closed": 587,
+          "pf": 1.1451,
+          "closed": 585,
           "validation_ok": true
         },
         "monthly_returns_pct": {
@@ -1892,12 +1892,11 @@
           "2024-09-30": 4.09,
           "2024-10-31": -1.85,
           "2024-11-30": 0.46,
-          "2024-12-31": 0.74,
-          "2025-01-31": -0.33
+          "2024-12-31": 0.56
         }
       },
-      "avg_cost_r": 0.036,
-      "trades_per_pair_month": 4.012,
+      "avg_cost_r": 0.0359,
+      "trades_per_pair_month": 4.038,
       "trades": [
         {
           "pair": "BTC/USDT:USDT",
@@ -4359,29 +4358,6 @@
           "entry_dt": "2024-12-18 04:00:00+00:00",
           "exit_available_dt": "2024-12-19 00:00:00+00:00",
           "dt": "2024-12-19 00:00:00+00:00"
-        },
-        {
-          "pair": "BTC/USDT:USDT",
-          "strategy": "trend_pullback",
-          "side": "SHORT",
-          "entry": 94202.4,
-          "exit": 96294.11396385188,
-          "risk0": 2091.7139638518856,
-          "r": -1.0208284785018922,
-          "r_gross": -1.0,
-          "cost_r": 0.047850069874699176,
-          "funding_r": -0.027021591372806977,
-          "reason": "Stop Loss",
-          "regime": "pullback",
-          "regime_conf": 0.111,
-          "mode": "TREND_PULLBACK",
-          "adx": 20.09,
-          "atr_pct": 0.0148,
-          "vol_ratio": 1.658,
-          "rsi": 49.27,
-          "entry_dt": "2024-12-31 12:00:00+00:00",
-          "exit_available_dt": "2025-01-02 12:00:00+00:00",
-          "dt": "2025-01-02 12:00:00+00:00"
         },
         {
           "pair": "ETH/USDT:USDT",
@@ -18644,29 +18620,6 @@
           "dt": "2024-12-18 00:00:00+00:00"
         },
         {
-          "pair": "BNB/USDT:USDT",
-          "strategy": "trend_pullback",
-          "side": "LONG",
-          "entry": 700.7,
-          "exit": 713.55,
-          "risk0": 17.215329356991788,
-          "r": 0.7132478515227187,
-          "r_gross": 0.7464277757068322,
-          "cost_r": 0.045364910869529644,
-          "funding_r": -0.012184986685416226,
-          "reason": "Time",
-          "regime": "pullback",
-          "regime_conf": 0.212,
-          "mode": "TREND_PULLBACK",
-          "adx": 20.26,
-          "atr_pct": 0.01638,
-          "vol_ratio": 1.051,
-          "rsi": 48.59,
-          "entry_dt": "2024-12-29 20:00:00+00:00",
-          "exit_available_dt": "2025-01-03 20:00:00+00:00",
-          "dt": "2025-01-03 20:00:00+00:00"
-        },
-        {
           "pair": "LTC/USDT:USDT",
           "strategy": "trend_pullback",
           "side": "LONG",
@@ -21107,24 +21060,24 @@
       ]
     },
     "regime_router": {
-      "n": 896,
-      "win_pct": 36.5,
-      "expectancy_r": 0.0616,
-      "total_r": 55.21,
-      "pf": 1.1006,
+      "n": 894,
+      "win_pct": 36.47,
+      "expectancy_r": 0.0621,
+      "total_r": 55.518,
+      "pf": 1.1014,
       "maxdd_r": -31.681,
       "avg_bars": null,
       "monthly": {
-        "months": 28,
+        "months": 27,
         "win_months": 15,
-        "losing_months": 13,
+        "losing_months": 12,
         "flat_months": 0,
-        "monthly_win_pct": 53.57,
+        "monthly_win_pct": 55.56,
         "portfolio": {
-          "return_pct": 32.177,
+          "return_pct": 32.382,
           "max_drawdown_pct": 12.836,
-          "pf": 1.1379,
-          "closed": 645,
+          "pf": 1.1392,
+          "closed": 643,
           "validation_ok": true
         },
         "monthly_returns_pct": {
@@ -21154,12 +21107,11 @@
           "2024-09-30": 4.5,
           "2024-10-31": -3.87,
           "2024-11-30": -0.03,
-          "2024-12-31": 1.33,
-          "2025-01-31": -0.33
+          "2024-12-31": 1.15
         }
       },
       "avg_cost_r": 0.0364,
-      "trades_per_pair_month": 4.305,
+      "trades_per_pair_month": 4.333,
       "trades": [
         {
           "pair": "BTC/USDT:USDT",
@@ -41722,52 +41674,6 @@
           "entry_dt": "2024-12-24 00:00:00+00:00",
           "exit_available_dt": "2024-12-29 00:00:00+00:00",
           "dt": "2024-12-29 00:00:00+00:00"
-        },
-        {
-          "pair": "BNB/USDT:USDT",
-          "strategy": "trend_pullback",
-          "side": "LONG",
-          "entry": 700.7,
-          "exit": 713.55,
-          "risk0": 17.215329356991788,
-          "r": 0.7132478515227187,
-          "r_gross": 0.7464277757068322,
-          "cost_r": 0.045364910869529644,
-          "funding_r": -0.012184986685416226,
-          "reason": "Time",
-          "regime": "pullback",
-          "regime_conf": 0.212,
-          "mode": "TREND_PULLBACK",
-          "adx": 20.26,
-          "atr_pct": 0.01638,
-          "vol_ratio": 1.051,
-          "rsi": 48.59,
-          "entry_dt": "2024-12-29 20:00:00+00:00",
-          "exit_available_dt": "2025-01-03 20:00:00+00:00",
-          "dt": "2025-01-03 20:00:00+00:00"
-        },
-        {
-          "pair": "BTC/USDT:USDT",
-          "strategy": "trend_pullback",
-          "side": "SHORT",
-          "entry": 94202.4,
-          "exit": 96294.11396385188,
-          "risk0": 2091.7139638518856,
-          "r": -1.0208284785018922,
-          "r_gross": -1.0,
-          "cost_r": 0.047850069874699176,
-          "funding_r": -0.027021591372806977,
-          "reason": "Stop Loss",
-          "regime": "pullback",
-          "regime_conf": 0.111,
-          "mode": "TREND_PULLBACK",
-          "adx": 20.09,
-          "atr_pct": 0.0148,
-          "vol_ratio": 1.658,
-          "rsi": 49.27,
-          "entry_dt": "2024-12-31 12:00:00+00:00",
-          "exit_available_dt": "2025-01-02 12:00:00+00:00",
-          "dt": "2025-01-02 12:00:00+00:00"
         }
       ],
       "overlap_skipped": 16
