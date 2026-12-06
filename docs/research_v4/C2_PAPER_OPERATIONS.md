@@ -32,6 +32,9 @@ No parameter is set from the live paper result.
 - Costs: research `execution_costs` (fees, half-spread, square-root impact).
 - Funding: actual public settled rates charged/credited on the **entry
   notional** at each settlement. Positive rate: long pays, short receives.
+  Coverage requires every 8h settlement in the holding window (exchange
+  timestamps with millisecond offsets are canonicalised to the 8h grid);
+  missing settlements are unresolved, never treated as zero.
 - If funding cannot be read at closure, the trade closes with
   `funding_complete=false` and the unresolved amount persisted. It is excluded
   from PF/net/win/monthly qualification metrics, health reports
@@ -54,8 +57,10 @@ No parameter is set from the live paper result.
 - Only **fully closed** 4h candles are eligible: timestamps must be strictly
   increasing, 4h-aligned and finite; the current forming bar is removed; a feed
   older than 8 hours is rejected as stale.
-- A live entry is mid-bar, so the entry bar is not replayed. Pre-entry high/low
-  movement cannot trigger a stop or target; exits begin with the next closed bar.
+- A live entry is mid-bar. The entry candle is monitored with **closed 1m
+  candles whose open is at/after the actual fill**, so pre-entry high/low cannot
+  trigger an exit and the candle is not skipped. `entry_fill_ms`, `ltf_last_ms`
+  and `entry_bar_done` make this restart-safe; later exits use 4h candles.
 - `health.json` is rewritten every cycle; `Restart=always` with 15 s delay.
 
 ## Systemd
@@ -77,8 +82,8 @@ ReadWritePaths=/home/ubuntu/c2-paper
 ## Verification
 
 - Closed-candle validation tests (forming bar excluded, stale/misaligned feed
-  rejected); pre-entry-movement test; missing-funding closure, restart and
-  reconciliation test.
+  rejected); post-fill 1m entry-candle stop test (pre-entry movement ignored);
+  8h funding-coverage test; missing-funding closure, restart and reconciliation.
 - Complete historical execution equivalence: **1,583 / 1,583** trades matched
   entry, exit, reason, fees, spread/impact, funding, sizing and net R (max net-R
   error 0.00223R, tolerance 0.005R). `c2_equivalence_v4.json`.

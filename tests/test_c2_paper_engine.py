@@ -44,7 +44,7 @@ def test_close_applies_costs_and_funding(tmp_path, monkeypatch):
         'notional': 100.0, 'risk_dollars': 3.0, 'entry_time': 'x',
         'entry_ms': 0, 'bars_held': 3, 'funding': -0.01,
     }]
-    bars = pd.DataFrame([{'dt': pd.Timestamp('2026-01-01', tz='UTC'),
+    bars = pd.DataFrame([{'ts': eng.TF_MS, 'dt': pd.Timestamp('2026-01-01', tz='UTC'),
                           'o': 105, 'h': 106, 'l': 104, 'c': 105,
                           'v': 1000.0}])
     t = eng._close(s['positions'][0], 105.0, 'Take Profit', bars, s)
@@ -114,7 +114,7 @@ def _bars(n, start=100.0):
 
 def test_funding_sign_long_pays_short_receives(tmp_path, monkeypatch):
     _isolate(tmp_path, monkeypatch)
-    monkeypatch.setattr(eng, 'fetch_funding', lambda *a, **k: ([(eng.TF_MS, 0.001)], None))
+    monkeypatch.setattr(eng, 'fetch_funding', lambda *a, **k: ([(eng.FUNDING_MS, 0.001)], None))
     bars = _bars(2)
     for side, sign in (('LONG', -1), ('SHORT', 1)):
         s = eng._load_state()
@@ -262,3 +262,51 @@ def test_missing_funding_at_close_is_unresolved_and_excluded(tmp_path, monkeypat
     assert m['qualified'] is True and m['qualified_net_pnl'] == m['net_pnl']
     assert abs(m['ledger_reconciled']) < 1e-4
     assert m['funding_unresolved'] == 0
+
+
+def test_entry_candle_is_monitored_with_post_fill_lower_timeframe(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(eng, '_apply_funding', lambda *a, **k: (True, None))
+    d = _bars(4)
+    # pre-entry part of the 4h bar would have hit everything; it must be ignored
+    d.loc[1, ['h', 'l', 'o', 'c']] = [1000.0, 1.0, 100.0, 100.0]
+    s = eng._load_state(); s['equity'] = 1000.0
+    fill = int(d.ts.iloc[1]) + 10 * eng.LTF_MS
+    pos = eng._enter('BTC/USDT:USDT', d, 0,
+                     ('LONG', 50.0, None, 'TREND_PULLBACK'), s,
+                     entry_fill_ms=fill)
+    assert pos['entry_bar_done'] is False
+    t0 = fill + eng.LTF_MS
+    ltf = pd.DataFrame([
+        {'ts': t0, 'dt': pd.Timestamp(t0, unit='ms', tz='UTC'),
+         'o': 100.0, 'h': 101.0, 'l': 99.0, 'c': 100.0, 'v': 1.0},
+        {'ts': t0 + eng.LTF_MS, 'dt': pd.Timestamp(t0 + eng.LTF_MS, unit='ms', tz='UTC'),
+         'o': 50.0, 'h': 51.0, 'l': 49.0, 'c': 50.0, 'v': 1.0},
+    ])
+    seen = {}
+    def feed(pair, since, until):
+        seen['since'] = since
+        return ltf[ltf.ts >= since].reset_index(drop=True), None
+    monkeypatch.setattr(eng, 'fetch_entry_ltf', feed)
+    eng._process_entry_ltf(pos, s, fill + 2 * eng.LTF_MS)
+    assert seen['since'] >= fill
+    assert s['closed'][0]['reason'] == 'Stop Loss'
+    assert s['closed'][0]['exit'] == 50.0
+    assert s['closed'][0]['exit_ms'] == t0 + 2 * eng.LTF_MS
+
+
+def test_funding_coverage_requires_every_8h_settlement(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    s = eng._load_state()
+    p = {'pair': 'BTC/USDT:USDT', 'entry': 100.0,
+         'entry_ms': eng.FUNDING_MS, 'funding_ms': eng.FUNDING_MS,
+         'qty': 1.0, 'side': 'LONG', 'funding': 0.0}
+    monkeypatch.setattr(eng, 'fetch_funding',
+                        lambda *a, **k: ([(2 * eng.FUNDING_MS, 0.001)], None))
+    ok, err = eng._apply_funding(p, None, s, end_ms=2 * eng.FUNDING_MS)
+    assert ok and err is None and p['funding_missing'] is False
+    p2 = dict(p, funding=0.0, funding_ms=eng.FUNDING_MS)
+    monkeypatch.setattr(eng, 'fetch_funding', lambda *a, **k: ([], None))
+    ok, err = eng._apply_funding(p2, None, s, end_ms=2 * eng.FUNDING_MS)
+    assert ok is False and p2['funding_missing'] is True
+    assert 'missing settlement' in err

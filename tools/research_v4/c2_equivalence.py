@@ -82,12 +82,15 @@ def main():
                          'paper_r': None if not actual else actual['r'],
                          'research_r': exp_r,
                          'paper_reason': None if not actual else actual['reason'],
-                         'research_reason': t['reason']})
+                         'research_reason': t['reason'],
+                         'funding_complete': bool(actual and actual.get('funding_complete'))})
     errs = [abs(r['paper_r'] - r['research_r']) for r in rows
             if r.get('paper_r') is not None and r.get('research_r') is not None]
     out = {'checked': len(rows), 'matched': sum(1 for r in rows if r['ok']),
            'net_r_max_abs_error': round(max(errs), 8) if errs else None,
            'net_r_tolerance': 0.005,
+           'funding_complete': sum(1 for r in rows if r.get('funding_complete')),
+           'funding_coverage': 'every 8h settlement in the holding window required',
            'components': 'entry, exit, reason, fees, spread/impact, funding, sizing, net R',
            'mismatches': [r for r in rows if not r['ok']][:20]}
     json.dump(out, open('docs/research_v4/evidence/c2_equivalence_v4.json', 'w'), indent=2)

@@ -448,3 +448,16 @@ Adaptive signal stream for H5.
   Service restarted, `active`, health `ok`, 0 open/closed, 0 unresolved,
   cycles 26, last closed bar 2026-12-06 08:00 UTC (forming 12:00 bar ignored).
 
+## L26 — Entry-candle LTF exits and 8h funding coverage (2026-12-06T15:20Z)
+
+- **Entry candle not skipped:** a live fill stores `entry_fill_ms`; closed 1m
+  bars opening at/after the fill are checked for stop/target. Pre-fill high/low
+  cannot exit. `ltf_last_ms`/`entry_bar_done` survive restart; later exits use 4h.
+- **Funding coverage:** every 8h settlement in the holding window is required.
+  Millisecond timestamp offsets are canonicalised to the funding grid. A missing
+  settlement is unresolved, excluded from qualified metrics and retried.
+- **Verified:** 43 tests passed; 1,583/1,583 equivalence trades, all 1,583
+  funding-complete; max net-R error 0.00223R; reconciliation 0 failed.
+- Service restarted: `active`, health `ok`, cycles 35, 0 open/closed/unresolved,
+  last closed 4h bar 08:00 UTC (forming 12:00 bar ignored).
+

@@ -1,10 +1,10 @@
 {
-  "verified_at": "2026-12-06T14:49:14+00:00",
+  "verified_at": "2026-12-06T15:27:06+00:00",
   "service": "vizhi-c2-paper.service",
   "state": "active",
   "restart_policy": "always",
   "health_status": "ok",
-  "cycles": 26,
+  "cycles": 35,
   "last_closed_bar": "2026-12-06T08:00:00+00:00",
   "forming_bar_ignored": "2026-12-06T12:00:00+00:00",
   "timestamp_validation": "strictly increasing, 4h-aligned, finite, max stale 8h",
@@ -15,15 +15,18 @@
   "equity": 1000.0,
   "cash": 1000.0,
   "max_drawdown_pct": 0.0,
-  "tests": "41 passed",
+  "tests": "43 passed",
   "execution_equivalence": {
     "checked": 1583,
     "matched": 1583,
+    "funding_complete": 1583,
     "max_net_r_error": 0.00223381
   },
   "qualified_metrics": {
     "qualified": true,
     "qualified_net_pnl": 0.0,
     "funding_unresolved": 0
-  }
+  },
+  "entry_candle_monitoring": "closed 1m bars opening at/after entry_fill_ms; 4h entry bar not replayed",
+  "funding_coverage": "every 8h settlement in holding window required; 1583/1583 complete"
 }

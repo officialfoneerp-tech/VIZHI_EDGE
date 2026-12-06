@@ -50,6 +50,8 @@ MIN_NOTIONAL = 5.0
 ENTRY_GRACE_SECONDS = 900
 TF_MS = 4 * 3600_000
 MAX_STALE_MS = 2 * TF_MS
+FUNDING_MS = 8 * 3600_000
+LTF_MS = 60_000
 RULE = 'C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)'
 
 
@@ -149,6 +151,24 @@ def _closed_bars(d, at_ms=None):
     return closed, None
 
 
+def fetch_entry_ltf(pair, since_ms, until_ms):
+    """Closed 1m candles after the fill, for entry-candle stop/target checks."""
+    ex = ccxt.binanceusdm({'enableRateLimit': True, 'timeout': 30000})
+    ex.load_markets()
+    rows = ex.fetch_ohlcv(pair, '1m', since=int(since_ms), limit=1000)
+    d = pd.DataFrame(rows, columns=['ts', 'o', 'h', 'l', 'c', 'v'])
+    if not len(d):
+        return None, 'no entry lower-timeframe data'
+    d['dt'] = pd.to_datetime(d['ts'], unit='ms', utc=True)
+    d = d[(d.ts + LTF_MS <= int(until_ms)) & (d.ts >= int(since_ms))]
+    if not len(d):
+        return None, 'no closed entry lower-timeframe bars'
+    ts = d.ts.to_numpy(dtype='int64')
+    if np.any(np.diff(ts) <= 0) or np.any(ts % LTF_MS != 0):
+        return None, 'invalid lower-timeframe timestamps'
+    return d.reset_index(drop=True), None
+
+
 def fetch_bars(pair, limit=320):
     ex = ccxt.binanceusdm({'enableRateLimit': True, 'timeout': 30000})
     ex.load_markets()
@@ -210,19 +230,42 @@ def _observe_equity(state, eq):
     state['equity_history'] = state['equity_history'][-20000:]
 
 
-def _apply_funding(pos, bars, state):
+def _bar_end_ms(bars):
+    if 'ts' in bars.columns:
+        return int(bars['ts'].iloc[-1]) + TF_MS
+    return int(pd.Timestamp(bars['dt'].iloc[-1]).timestamp() * 1000) + TF_MS
+
+
+def _expected_funding(entry_ms, exit_ms):
+    first = ((int(entry_ms) // FUNDING_MS) + 1) * FUNDING_MS
+    return list(range(first, int(exit_ms) + 1, FUNDING_MS))
+
+
+def _funding_gaps(entry_ms, exit_ms, rows):
+    # Exchange settlement timestamps can carry a few milliseconds; canonicalise
+    # them to the 8h funding grid before checking coverage.
+    seen = {int(round(int(ts) / FUNDING_MS)) * FUNDING_MS for ts, _rate in rows}
+    return [ts for ts in _expected_funding(entry_ms, exit_ms) if ts not in seen]
+
+
+def _apply_funding(pos, bars, state, end_ms=None):
     """Apply settled funding once per event; never silently assume zero.
 
     Positive rate: a long PAYS, a short RECEIVES. `funding` stores the signed
     P&L (positive = credit), and cash is changed by the same amount.
     """
     first = max(int(pos['entry_ms']), int(pos.get('funding_ms', 0)))
-    last = int(pd.Timestamp(bars['dt'].iloc[-1]).timestamp() * 1000) + TF_MS
+    last = int(end_ms if end_ms is not None else _bar_end_ms(bars))
     events, error = fetch_funding(pos['pair'], first)
     if error:
         pos['funding_missing'] = True
         pos['funding_error'] = error
         return False, error
+    gaps = _funding_gaps(first, last, events)
+    if gaps:
+        pos['funding_missing'] = True
+        pos['funding_error'] = 'missing settlement(s): ' + ','.join(str(g) for g in gaps)
+        return False, pos['funding_error']
     for ts, rate in events:
         if ts <= int(pos.get('funding_ms', 0)) or ts > last:
             continue
@@ -236,7 +279,8 @@ def _apply_funding(pos, bars, state):
         pos['funding'] = float(pos.get('funding', 0.0)) + pnl
         pos['funding_ms'] = ts
     pos['funding_ms'] = max(int(pos.get('funding_ms', 0)), int(pos['entry_ms']))
-    pos['funding_missing'] = bool(pos.get('funding_missing', False))
+    pos['funding_missing'] = False
+    pos['funding_covered_until'] = last
     return True, None
 
 
@@ -261,6 +305,11 @@ def _reconcile_closed_funding(state):
             t['funding_error'] = error
             unresolved += 1
             continue
+        gaps = _funding_gaps(t['entry_ms'], t['exit_ms'], rows)
+        if gaps:
+            t['funding_error'] = 'missing settlement(s): ' + ','.join(str(g) for g in gaps)
+            unresolved += 1
+            continue
         total = _funding_total(t, rows)
         delta = total - float(t.get('funding', 0.0))
         t['funding'] = round(total, 8)
@@ -272,7 +321,7 @@ def _reconcile_closed_funding(state):
     return unresolved
 
 
-def _close(pos, exit_px, why, bars, state, funding_error=None):
+def _close(pos, exit_px, why, bars, state, funding_error=None, exit_ms=None):
     side = 1 if pos['side'] == 'LONG' else -1
     gross = (exit_px - pos['entry']) * side * pos['qty']
     # Impact is sized from the SIGNAL bar's quote volume, known at entry; the
@@ -290,12 +339,13 @@ def _close(pos, exit_px, why, bars, state, funding_error=None):
     net = gross - cost + funding        # funding already moved cash at settlement
     state['cash'] += gross - cost       # add trade P&L, not funding twice
     complete = (funding_error is None and not bool(pos.get('funding_missing', False)))
+    close_ms = int(exit_ms if exit_ms is not None else _bar_end_ms(bars))
     trade = {
         'id': pos['id'], 'pair': pos['pair'], 'side': pos['side'],
         'entry': pos['entry'], 'exit': round(exit_px, 8),
-        'entry_time': pos['entry_time'], 'exit_time': _iso(),
-        'entry_ms': pos['entry_ms'], 'exit_ms': int(
-            pd.Timestamp(bars['dt'].iloc[-1]).timestamp() * 1000) + TF_MS,
+        'entry_time': pos['entry_time'],
+        'exit_time': str(pd.Timestamp(close_ms, unit='ms', tz='UTC')),
+        'entry_ms': pos['entry_ms'], 'exit_ms': close_ms,
         'qty': round(pos['qty'], 8), 'risk_dollars': pos['risk_dollars'],
         'funding_error': funding_error, 'reason': why,
         'gross_pnl': round(gross, 4), 'cost': round(cost, 4),
@@ -312,6 +362,59 @@ def _close(pos, exit_px, why, bars, state, funding_error=None):
     state['positions'] = [p for p in state['positions'] if p['id'] != pos['id']]
     _event('close', trade)
     return trade
+
+
+def _process_entry_ltf(pos, state, now_ms):
+    """Watch the entry candle after the actual fill, never before it.
+
+    1m bars whose open is at/after the fill timestamp are evaluated for stop
+    and target. This avoids both skipping the entry candle and using its
+    pre-entry high/low. The 4h entry bar remains skipped in `_process_position`.
+    """
+    if pos.get('entry_at_open'):
+        pos['entry_bar_done'] = True
+        return None
+    if pos.get('entry_bar_done'):
+        return None
+    entry_ms = int(pos['entry_bar_ms'])
+    last = int(pos.get('ltf_last_ms', int(pos['entry_fill_ms']) - LTF_MS))
+    until = min(int(now_ms), entry_ms + TF_MS)
+    if last + LTF_MS > until:
+        return None
+    bars, error = fetch_entry_ltf(pos['pair'], last + LTF_MS, until)
+    if error:
+        return error
+    side = 1 if pos['side'] == 'LONG' else -1
+    for idx, bar in bars.iterrows():
+        ts = int(bar['ts'])
+        if ts <= last:
+            continue
+        o, h, l, c = (float(bar['o']), float(bar['h']),
+                      float(bar['l']), float(bar['c']))
+        exit_px = why = None
+        if (o <= pos['stop']) if side == 1 else (o >= pos['stop']):
+            exit_px, why = o, 'Stop Loss'
+        elif (o >= pos['target']) if side == 1 else (o <= pos['target']):
+            exit_px, why = o, 'Take Profit'
+        elif (l <= pos['stop']) if side == 1 else (h >= pos['stop']):
+            exit_px, why = pos['stop'], 'Stop Loss'
+        elif (h >= pos['target']) if side == 1 else (l <= pos['target']):
+            exit_px, why = pos['target'], 'Take Profit'
+        pos['ltf_last_ms'] = ts
+        pos['mfe'] = max(float(pos.get('mfe', 0)),
+                         (h - pos['entry']) * side / pos['risk0'])
+        pos['mae'] = min(float(pos.get('mae', 0)),
+                         (l - pos['entry']) * side / pos['risk0'])
+        if exit_px is not None:
+            pos['bars_held'] = 1
+            _ok, ferr = _apply_funding(pos, None, state, end_ms=ts + LTF_MS)
+            _close(pos, exit_px, why, bars.iloc[[idx]], state,
+                   funding_error=ferr, exit_ms=ts + LTF_MS)
+            return None
+    if until >= entry_ms + TF_MS:
+        pos['entry_bar_done'] = True
+        pos['last_bar_ms'] = entry_ms
+    return None
 
 
 def _process_position(pos, d, state):
@@ -357,12 +460,15 @@ def _process_position(pos, d, state):
 
 
 def _enter(pair, d, i, sig, state, entry_px=None, entry_bar_ms=None,
-           entry_at_open=False):
+           entry_at_open=False, entry_fill_ms=None):
     side_s, dist, _fixed, _mode = sig
     side = 1 if side_s == 'LONG' else -1
     entry = float(entry_px if entry_px is not None else d['o'].iloc[i + 1])
     entry_ms = int(entry_bar_ms if entry_bar_ms is not None else d.ts.iloc[i + 1])
     entry_bar = str(pd.Timestamp(entry_ms, unit='ms', tz='UTC'))
+    fill_ms = int(entry_fill_ms if entry_fill_ms is not None else
+                  (entry_ms if entry_at_open else now().timestamp() * 1000))
+    ltf_start = ((fill_ms + LTF_MS - 1) // LTF_MS) * LTF_MS
     stop = entry - side * dist
     risk0 = abs(entry - stop)
     if risk0 <= 0:
@@ -391,6 +497,8 @@ def _enter(pair, d, i, sig, state, entry_px=None, entry_bar_ms=None,
         # replayed from its open; only subsequent fully closed bars can exit.
         'last_bar_ms': entry_ms - TF_MS if entry_at_open else entry_ms,
         'entry_at_open': bool(entry_at_open),
+        'entry_fill_ms': fill_ms, 'ltf_last_ms': ltf_start - LTF_MS,
+        'entry_bar_done': bool(entry_at_open),
         'bars_held': 0, 'funding': 0.0, 'funding_missing': False,
         'funding_ms': entry_ms, 'mfe': 0.0, 'mae': 0.0,
         'quote_vol': float(d['v'].iloc[i]) * float(d['c'].iloc[i]),
@@ -421,10 +529,19 @@ def cycle():
     prices = {}
     now_ms = int(time.time() * 1000)
     for pair in PAIRS:
+        pos = next((p for p in state['positions'] if p['pair'] == pair), None)
+        closed_ltf = False
+        if pos and not pos.get('entry_bar_done'):
+            lerr = _process_entry_ltf(pos, state, now_ms)
+            if lerr:
+                errors.append(f'{pair}: entry LTF {lerr}')
+            closed_ltf = not any(p is pos for p in state['positions'])
         try:
             raw = fetch_bars(pair)
         except Exception as e:
             errors.append(f'{pair}: fetch {type(e).__name__}')
+            continue
+        if closed_ltf:
             continue
         d, cerr = _closed_bars(raw, at_ms=now_ms)
         if cerr:
