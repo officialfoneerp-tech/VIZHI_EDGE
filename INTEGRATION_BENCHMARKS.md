@@ -250,3 +250,40 @@ Parity with `arch` remains 0.0 on every non-degenerate stream; the
 `supply_demand_v2` stream (n = 59, arch 0.4288) is the single intentional
 deviation. Tests: **12 passed** in `tests/test_mc_robustness.py`, **7 passed**
 in `tests/test_crypto_features.py`.
+
+---
+
+## B7. Risk-of-ruin surface from the audited engine (same funded streams)
+
+5 000 stationary-bootstrap paths, block length estimated per stream
+(adaptive 3.54, supply_demand 4.83), compounding at the stated risk fraction:
+
+| Stream | Risk/trade | DD p50 | DD p95 | P(DD ≥ 15 %) | P(ruin) |
+|---|---|---|---|---|---|
+| adaptive | 0.5 % | 0.030 | 0.051 | 0.000 | 0.0000 |
+| adaptive | 1 % | 0.059 | 0.099 | 0.001 | 0.0000 |
+| adaptive | 2 % | 0.116 | 0.190 | 0.179 | 0.0000 |
+| adaptive | 3 % | 0.170 | 0.274 | 0.698 | 0.0000 |
+| adaptive | 5 % | 0.274 | 0.419 | 0.999 | 0.0000 |
+| supply_demand | 0.5 % | 0.220 | 0.341 | 0.840 | 0.0000 |
+| supply_demand | 2 % | 0.643 | 0.819 | 1.000 | 0.0000 |
+
+Two conclusions: (1) at the shipped 2 % risk the Adaptive book has a ~18 %
+chance of a 15 % peak drawdown even with its +1.04 R expectancy — the drawdown
+brake is doing real work; (2) the rejected S&D book breaches 15 % drawdown with
+84 % probability even at 0.5 % risk, which independently supports its rejection.
+No ruin occurs in these samples because no sampled trade loses more than the
+risk unit; the tail is bounded by the stop, which is the point of the engine.
+
+## B8. New tool cost summary (second session)
+
+| Tool | Runtime | Peak RSS | Notes |
+|---|---|---|---|
+| `tools/trial_statistics.py --batch` | < 0.3 s | 55 MB | stdlib maths only |
+| `tools/sentiment_features.py` | 2.7 s | 60 MB | 3 227 days; network only on first run |
+| `tools/crypto_features.py --pairs 20 --skip-download` | 71 s | 94 MB | 2 000 bootstrap rounds × 4 hypotheses |
+| `tools/trade_conditioning.py --strategy adaptive` | 69 s | 85 MB | 4 dimensions × 2 000 difference bootstraps |
+| `tools/depth_features.py --pairs 5 --skip-download` | 73 s | 100 MB | 620 files, quintile bootstrap |
+
+All are research tools: no service imports them, no dependency was added and
+nothing runs on a timer.

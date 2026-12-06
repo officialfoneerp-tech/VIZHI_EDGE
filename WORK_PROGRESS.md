@@ -73,6 +73,27 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 * **NOT TOUCHED** — frozen strategies, config, registry, paper services,
   staging, production, databases. No real-money order.
 
+## Third session (2026-12-06, continued)
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| 22 | Pre-registered and tested H-F6 crypto Fear & Greed sentiment | `evidence/sentiment_hf6.json` | **REJECTED** |
+| 23 | Backward-looking diagnostic: F&G vs past 7-day return IC 0.41 vs forward IC 0.03–0.04 | same | done |
+| 24 | PSR / DSR / MinTRL implementation (Bailey & López de Prado 2014), no scipy | `tools/trial_statistics.py` | **ADOPTED** (tooling) |
+| 25 | DSR calibration and monotonicity validated by Monte Carlo | `tests/test_trial_statistics.py` — 7 passed | done |
+| 26 | Deflated Sharpe applied to the real streams: adaptive DSR 0.036 at 25 trials | `evidence/trial_statistics.json` | recorded |
+| 27 | Risk-of-ruin surface at 0.5–5 % risk for adaptive and S&D | `INTEGRATION_BENCHMARKS.md` §B7 | done |
+| 28 | Skill now requires PSR/DSR beside expectancy at close-out | `.agents/skills/vizhi-research/SKILL.md` | done |
+
+### Third-session decisions
+
+* **REJECTED** — Fear & Greed sentiment (describes past price; no forward edge).
+* **ADOPTED (tooling)** — PSR/DSR/MinTRL as a mandatory close-out statistic.
+  Finding: Adaptive's naive PSR is 1.000 but its deflated Sharpe is 0.036 given
+  25 tested hypotheses. Paper-only status unchanged and reinforced.
+* **NOT TOUCHED** — strategies, config, registry, paper services, staging,
+  production, databases. No real-money order.
+
 ## Next steps (proposed, not started)
 
 1. When `trades` > 50 000, apply the measured composites through a

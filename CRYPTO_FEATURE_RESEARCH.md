@@ -178,3 +178,84 @@ they stop the same ideas being re-run blindly.
   --trades docs/recovery/backtest_crypto_20pairs_funding.json --strategy adaptive
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_crypto_features.py -q
 ```
+
+---
+
+## Addendum 2: H-F6 crypto Fear & Greed sentiment (pre-registered 2026-12-06, before computing)
+
+Source: Alternative.me Fear & Greed index, public API, daily since 2018-02
+(3 227 rows measured), keyless.
+
+**Feature**: the index value of day D (0–100). To avoid any publication-delay
+argument, the target deliberately skips day D entirely.
+
+**Target**: BTC/USDT spot 24 h return from the **open of day D+1 to the open of
+day D+2** (and, secondarily, the 7-day return from open D+1 to open D+8).
+
+**Sample**: all available days, one observation per day (non-overlapping for
+the 1-day target).
+
+**Decision rule**: same as H-F1–H-F4 (|IC| ≥ 0.05, 95 % block-bootstrap CI
+excludes 0, halves same sign, BH q < 0.10 across the H-F6 tests).
+
+**Mandatory honesty check**: the index is built from recent price and volume
+action, so it must correlate strongly with the **past** 7-day return. That
+correlation is reported alongside the forward IC. A forward pass is only
+interesting if the backward correlation does not fully explain it; a forward
+fail is a rejection either way.
+
+**No strategy** is defined or registered from this study.
+
+---
+
+## H-F6 results: crypto Fear & Greed (2018-02 → 2026-12, 3 227 days)
+
+| Test | Rank IC | 95 % CI | n | Halves | Pass |
+|---|---|---|---|---|---|
+| F&G vs next-day BTC return (open D+1 → D+2) | +0.0270 | [−0.0097, +0.0620] | 3 225 | +0.040 / +0.010 | **no** |
+| F&G vs next-7-day BTC return | +0.0428 | [−0.0485, +0.1298] | 3 219 | +0.062 / +0.012 | **no** |
+
+| Bucket | Days | Mean forward 24 h | 95 % CI |
+|---|---|---|---|
+| Extreme fear (≤ 25) | 762 | +7.3 bps | [−18.9, +34.1] |
+| Greed (≥ 75) | 331 | +42.7 bps | [−1.6, +85.1] |
+
+The backward-looking diagnostic is decisive: the index's correlation with the
+**past** 7-day return is **0.41**, while its correlation with the next 1–7 days
+is 0.03–0.04 with CIs spanning zero. It is a description of what price already
+did, not a forecast. The greed-minus-fear spread (35 bps/day) is smaller than
+the 14 bps round-trip cost even before its CI is considered. **REJECTED.**
+
+## Selection-bias statistics for the existing streams (Bailey & López de Prado)
+
+Per-trade Sharpe, skew, kurtosis, PSR and DSR with the 25 ledger trials and the
+cross-stream Sharpe variance as the search-variance proxy:
+
+| Strategy | n | SR/trade | Skew | Kurt | PSR(SR>0) | SR benchmark | DSR | MinTRL95 |
+|---|---|---|---|---|---|---|---|---|
+| adaptive | 68 | +0.583 | −0.35 | 1.1 | 1.000 | 0.825 | **0.036** | 11 |
+| supply_demand | 177 | −0.152 | +0.95 | 2.1 | 0.030 | 0.825 | 0.000 | ∞ |
+| supply_demand_v2 | 59 | −0.111 | +1.36 | 4.1 | 0.217 | 0.825 | 0.000 | ∞ |
+
+Reading: Adaptive's own sample makes SR > 0 look certain (PSR = 1.000), but
+once the 25-hypothesis search is priced in, the chance that its true Sharpe
+beats the expected maximum of that search is only **3.6 %**. That does not
+change its PAPER_ONLY status — it reinforces it, and it is the honest number to
+quote next to the +1.04 R expectancy. The two S&D streams are negative before
+and after correction.
+
+Caveats recorded: the cross-trial variance is a 3-stream proxy (the ledger
+stores expectancies, not Sharpes), and DSR assumes independent trials, so it is
+a conservative correction, not a proof. It should be recomputed when the ledger
+starts storing per-trial Sharpe.
+
+## Reproduce
+
+```bash
+.venv/bin/python tools/sentiment_features.py \
+  --json research/external_tech/evidence/sentiment_hf6.json
+.venv/bin/python tools/trial_statistics.py \
+  --trades docs/recovery/backtest_crypto_20pairs_funding.json --batch \
+  --trials 25 --json research/external_tech/evidence/trial_statistics.json
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_trial_statistics.py -q
+```

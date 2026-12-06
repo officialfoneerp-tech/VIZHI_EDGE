@@ -1,0 +1,52 @@
+{
+  "generated": "2026-12-06T17:47:22.449251+00:00",
+  "n_days": 3227,
+  "window": [
+    "2018-02-01",
+    "2026-12-06"
+  ],
+  "tests": {
+    "fng_1d": {
+      "ic": 0.0270313500226881,
+      "n": 3225,
+      "ci_lo": -0.009706271909974683,
+      "ci_hi": 0.06201875937339279,
+      "halves": [
+        0.0399689748156867,
+        0.010285280527623557
+      ],
+      "same_sign": true,
+      "pass": false
+    },
+    "fng_7d": {
+      "ic": 0.04283275650628507,
+      "n": 3219,
+      "ci_lo": -0.04850085306437758,
+      "ci_hi": 0.12976920086498478,
+      "halves": [
+        0.06198908814281409,
+        0.012320036366878012
+      ],
+      "same_sign": true,
+      "pass": false
+    }
+  },
+  "backward_looking_check": {
+    "ic_fng_vs_past_7d": 0.4095460281188275,
+    "note": "the index is built from recent price/volume: a high value here means forward IC cannot be read as predictive on its own"
+  },
+  "buckets": {
+    "fear": {
+      "n": 762,
+      "mean_bps": 7.306014051027732,
+      "ci_lo": -18.901773933441785,
+      "ci_hi": 34.11213364010377
+    },
+    "greed": {
+      "n": 331,
+      "mean_bps": 42.71838892641638,
+      "ci_lo": -1.5625073721350597,
+      "ci_hi": 85.0965219201672
+    }
+  }
+}

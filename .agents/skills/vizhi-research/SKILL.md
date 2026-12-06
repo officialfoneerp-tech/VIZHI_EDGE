@@ -38,6 +38,10 @@ the conditional structure of the edge:
 .venv/bin/python tools/trade_conditioning.py \
   --trades docs/recovery/backtest_8x9000_all.json --strategy <name>
 
+# selection-bias correction for the number of trials actually run
+.venv/bin/python tools/trial_statistics.py --trades <file> --batch \
+  --trials <ledger rows> --json /tmp/ve/trials.json
+
 # external crypto features (public Binance archives; measurement only)
 .venv/bin/python tools/crypto_features.py --pairs 20 --bars 3000 \
   --start 2026-08-03 --end 2026-12-06
@@ -68,8 +72,10 @@ PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_mc_robustness.py tests/
 Append the trial row to `STRATEGY_TRIAL_LEDGER.md`, the result to
 `MOMENTUM_RESEARCH.md` or `EXTENDED_RESEARCH.md`, and the decision to
 `WORK_PROGRESS.md`. State the verdict as ADOPTED, REJECTED or PAPER_ONLY.
-Report expectancy, PF, win rate, max drawdown **and** P(DD >= the configured
-limit) at the book's risk fraction. Nothing is live-ready without explicit
+Report expectancy, PF, win rate, max drawdown, P(DD >= the configured
+limit) at the book's risk fraction, and the deflated Sharpe (DSR) against the
+number of trials in the ledger. A trial whose DSR is below 0.10 cannot be
+called robust no matter how good its raw Sharpe looks. Nothing is live-ready without explicit
 owner approval.
 
 

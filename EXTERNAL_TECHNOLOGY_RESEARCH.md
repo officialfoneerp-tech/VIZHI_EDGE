@@ -32,6 +32,9 @@ measurements are in `INTEGRATION_BENCHMARKS.md`, the raw evidence JSON in
 | Composite DB indexes (own work, not a package) | DB performance | — | — | MariaDB 10.11 `EXPLAIN` | **DEFERRED (threshold)** — 2.6–5.6× per-user queries at 200k rows, no measurable gain at current 857-row staging scale |
 | Binance UM daily `metrics` archive (5-min OI, long/short, taker flow) | crypto data | public exchange data | daily files | format + 2 500 files inspected | **USED** (measurement only; features rejected) |
 | Binance UM daily `bookDepth` archive (3-second ±5 % depth) | crypto data | public exchange data | daily files | format + 620 files inspected | **USED** (measurement only; feature rejected) |
+| Alternative.me Fear & Greed index | sentiment data | public API, free | daily since 2018 | 3 227 days | **USED** (measurement only; rejected) |
+| Bailey & López de Prado (2014) PSR / DSR / MinTRL | selection-bias statistics | published method | — | formulas implemented in `tools/trial_statistics.py` | **ADOPTED** (tooling) |
+| Purged / embargoed cross-validation (López de Prado 2018) | backtest correctness | published method | — | concept reviewed against our fold design | **NOT NEEDED** — inference uses non-overlapping targets and chronological folds, so purge/embargo has nothing to remove |
 
 ## 1a. Second session: crypto-specific methods (2026-12-06)
 
@@ -55,6 +58,19 @@ Data-cost measurements (for anyone repeating this): metrics ≈ 12 KB per
 pair-day (20 pairs × 125 days ≈ 30 MB, ~2 500 files); bookDepth ≈ 520 KB zipped
 per pair-day (5 pairs × 125 days ≈ 65 MB, 620 files). Both are public and
 keyless; no package was added — `urllib` + numpy/pandas only.
+
+## 1b. Sentiment and selection-bias results (2026-12-06)
+
+* **Fear & Greed** (`tools/sentiment_features.py`, H-F6): next-day IC +0.027
+  (CI −0.010…+0.062), 7-day IC +0.043 (CI −0.049…+0.130), while the same index
+  correlates **0.41** with the *past* 7-day return. Rejected: it describes
+  price, it does not forecast it. Full numbers in `CRYPTO_FEATURE_RESEARCH.md`.
+* **PSR / DSR / MinTRL** (`tools/trial_statistics.py`): corrected for the 25
+  ledger trials, Adaptive's deflated Sharpe probability is **0.036** even
+  though its naive PSR is 1.000. Added as a required close-out statistic: every
+  future trial reports PSR and DSR beside expectancy, so a searched edge cannot
+  be presented as a clean one. Implementation validated by Monte-Carlo
+  calibration (PSR uniform under the null; 800 replications).
 
 ## 2. Why the Monte Carlo engine was adopted
 
