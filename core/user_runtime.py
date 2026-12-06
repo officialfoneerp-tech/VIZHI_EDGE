@@ -56,6 +56,9 @@ class UserRuntime:
         # is. A paper account that chose Gate.io must see GATE's candles and
         # size its stops from them - falling back to the platform exchange is
         # a different market, not a safer default.
+        # Remember the PLATFORM venue first: rows written before venue
+        # provenance existed belong to it (that is where they were opened).
+        self.platform_venue = str(cfg.get('exchange', 'binance')).lower()
         if exchange_id:
             cfg['exchange'] = exchange_id
         self.config = cfg
@@ -200,10 +203,44 @@ class UserRuntime:
             return res
         return (res or {}).get('orders') or (res or {}).get('rows') or []
 
+    def _row_venue(self, t):
+        """The venue a row was EXECUTED on, lower-case.
+
+        A row written before venue provenance existed has none: it belongs to
+        the platform exchange, which is where it was opened. Guessing the
+        runtime's current venue there would silently adopt a position that
+        lives somewhere else.
+        """
+        venue = getattr(t, 'exchange', None) or getattr(self, 'platform_venue', None)
+        venue = str(venue or '').strip().lower()
+        return venue or None
+
+    def _split_by_venue(self, rows):
+        """(rows of this venue, rows of another venue).
+
+        Reconciliation compares this account's rows against ONE exchange
+        account. A row executed on another venue is not missing from this
+        account - it is simply not here, and checking it would report a live
+        position as absent (or an absent one as orphaned) in both directions.
+        """
+        here = str(getattr(self, 'venue', None)
+                   or getattr(self.exchange, 'exchange_id', '') or '').lower()
+        mine, foreign = [], []
+        for t in rows:
+            venue = self._row_venue(t)
+            (mine if venue in (None, here) else foreign).append(t)
+        return mine, foreign
+
     def _account_orphans(self, db):
         """Return (orphan_positions, orphan_orders) for this user's account.
         Raises if the exchange cannot be read - the caller decides what an
-        unreadable account means."""
+        unreadable account means.
+
+        Rows executed on ANOTHER venue are set aside on `self._foreign_rows`
+        (never mixed into this account's book) and reported by the reconciler
+        as their own condition: a real position on a venue the bot is no
+        longer watching is unmanaged, and saying so is the only honest answer.
+        """
         from core.supply_demand import _same_level
         ex = self.exchange
         norm = ex.normalize_symbol
@@ -212,10 +249,13 @@ class UserRuntime:
         open_orders = self._fetch_open_regular_orders()
         algo_orders = self._fetch_open_algo_orders()
 
-        live_open = [t for t in db.get_open_trades(user_id=self.user_id, include_paper=False)
-                     if not getattr(t, 'is_paper', False)]
-        live_pending = [t for t in db.get_pending_trades(user_id=self.user_id)
-                        if not getattr(t, 'is_paper', False)]
+        open_all = [t for t in db.get_open_trades(user_id=self.user_id, include_paper=False)
+                    if not getattr(t, 'is_paper', False)]
+        pending_all = [t for t in db.get_pending_trades(user_id=self.user_id)
+                       if not getattr(t, 'is_paper', False)]
+        live_open, foreign_open = self._split_by_venue(open_all)
+        live_pending, foreign_pending = self._split_by_venue(pending_all)
+        self._foreign_rows = foreign_open + foreign_pending
 
         book, known_ids, unplaced = {}, set(), set()
         for t in live_open + live_pending:
@@ -298,7 +338,25 @@ class UserRuntime:
         return '; '.join(f"{p['symbol']} {p['side']} {p['amount']:g} ({p['reason']})"
                          for p in items)
 
-    def _act_on_orphans(self, positions, orders, notifier, db, when):
+    def _act_on_orphans(self, positions, orders, notifier, db, when, foreign=None):
+        if foreign:
+            # A real row on another venue: the position exists, the bot is not
+            # watching that exchange, and nothing here can protect it. This is
+            # NOT an orphan (the exchange account it lives on was never read),
+            # so it gets its own reason and its own sentence.
+            venues = sorted({self._row_venue(t) or 'unknown' for t in foreign})
+            detail = '; '.join(f"{t.pair} {t.side} {float(t.amount or 0):g} on "
+                               f"{self._row_venue(t) or 'unknown'}" for t in foreign)
+            logger.error(f"[user {self.user_id}] POSITION_ON_OTHER_VENUE at {when}: {detail} "
+                         f"(this runtime trades {getattr(self, 'venue', '?')})")
+            self._trigger_safe_mode(
+                'POSITION_ON_OTHER_VENUE',
+                f"This account holds {len(foreign)} position(s) or resting order(s) on "
+                f"{', '.join(venues)} while the bot is connected to "
+                f"{getattr(self, 'venue', 'another venue')}: {detail}. They are not being "
+                f"managed here. Close or reconnect them on their own exchange, then /resume.",
+                notifier, db)
+            return True
         if positions:
             detail = self._describe(positions)
             logger.warning(f"[user {self.user_id}] ORPHAN_POSITION detected at {when}: {detail}")
@@ -351,7 +409,8 @@ class UserRuntime:
             return
 
         self._act_on_orphans(positions, orders, notifier, db,
-                             datetime.now(timezone.utc).isoformat(timespec='seconds'))
+                             datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                             foreign=getattr(self, '_foreign_rows', ()))
         # We do NOT clear health_status here; only an explicit /resume clears SAFE.
         self.startup_preflight_complete = True
 
@@ -376,7 +435,8 @@ class UserRuntime:
             logger.warning(f"[user {self.user_id}] account reconciliation unavailable at {when} "
                            f"- new entries held this cycle: {str(e)[:200]}")
             return False
-        if self._act_on_orphans(positions, orders, notifier, db, when):
+        if self._act_on_orphans(positions, orders, notifier, db, when,
+                                foreign=getattr(self, '_foreign_rows', ())):
             return False
         return self.health_status != 'SAFE'
 
@@ -540,7 +600,30 @@ class UserRuntime:
                 wallet = float(self.wallet_balance)
                 current = (float(current_equity)
                            if current_equity is not None else wallet)
-                start = wallet - sum(curve)
+                # Deposits and withdrawals are not trading. Anchoring the
+                # whole curve to the CURRENT wallet charges a withdrawal as a
+                # loss (a 300 withdrawal on a 1,000 account reads as a 30 %
+                # drawdown and holds entries) and lets a deposit mask a real
+                # breach. When `risk.cash_flow_adjusted_drawdown` is on, the
+                # curve is rebuilt from the last detected cash movement.
+                # Off by default: this changes how an EXISTING limit is
+                # measured, so it is the owner's switch, not an engine default.
+                flow = None
+                if bool(self.config.get('risk', {}).get(
+                        'cash_flow_adjusted_drawdown', False)):
+                    flow = (db.last_external_flow(self.user_id)
+                            if hasattr(db, 'last_external_flow') else None)
+                if flow is not None:
+                    after = db.realized_pnl_since(self.user_id, flow.at, paper=False)
+                    if after is None:
+                        raise ValueError('equity curve after the cash flow is unreadable')
+                    curve = after
+                    start = wallet - sum(after)
+                    logger.info(f"[user {self.user_id}] drawdown curve rebased after a "
+                                f"cash movement of {float(flow.external_flow):+.2f} at "
+                                f"{flow.at} - deposits and withdrawals are not trading")
+                else:
+                    start = wallet - sum(curve)
             if not (math.isfinite(start) and math.isfinite(current)) or start <= 0:
                 raise ValueError(f'unusable equity start/current ({start!r}/{current!r})')
             peak = start

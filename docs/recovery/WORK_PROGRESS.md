@@ -748,3 +748,34 @@ unchanged; it now also records its reason).
   **1367 passed / 3 environment-conditional skipped / 0 failed /
   31 subtests** with MariaDB staging. No code was changed by this rerun; the
   new tests from T152–T156 account for the delta.
+
+## V5 platform readiness (2026-12-06)
+
+- Added `core/market_intelligence.py`: exchange-native regime (trend/range/
+  transition), trend strength, volatility regime, liquidity regime, structure/
+  bias, signal quality, strategy performance and degradation, conflict
+  resolution, shared exposure limits and a shadow-only AUTO router. 10 tests.
+- Added `tools/market_intel_report.py` (read-only performance/degradation
+  report over real closed trades).
+- Added public `/health` endpoint: process + real `SELECT 1`, 200 ok / 503
+  error, no account data.
+- Added `tests/test_platform_v5_routes.py`: auth boundaries, admin isolation,
+  cross-account trade isolation, security headers, static allowlist and a
+  no-500 sweep of signed-in GET routes.
+- Re-measured capacity: 10/25/50/100/250 paper accounts, 20 pairs, 20 workers.
+  250 accounts complete in **33.26 s**, per-account p95 **3.31 s**, **0**
+  scan/write errors. `PLATFORM_CAPACITY_V5.md`.
+- Re-verified restore/MariaDB (11 passed), launch/account E2E (129 passed),
+  security/API/credential tests (115 passed, 3 skipped because they require a
+  separate disposable MariaDB schema on port 43367), Telegram/UI/chart tests
+  (31 passed).
+- Refreshed 26 desktop/mobile browser screenshots; 0 layout problems. Two
+  expected console errors are `/api/ohlc` 503 when no exchange client is
+  attached in the audit fixture; the page shows the unavailable message.
+- Full suite: **1383 passed / 3 skipped / 0 failed / 31 subtests** with
+  MariaDB staging. `bandit` 0 HIGH severity; `pip check` clean;
+  `pip-audit` 0 known vulnerabilities.
+- Documents: `PLATFORM_MASTER_PLAN_V5.md`, `PLATFORM_ACCEPTANCE_MATRIX.md`,
+  `PLATFORM_CAPACITY_V5.md`, `PLATFORM_V5_FINAL_REPORT.md`.
+- No deployment, no live trading, no strategy promotion, no risk-default
+  change.

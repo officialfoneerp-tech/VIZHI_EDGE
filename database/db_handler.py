@@ -1,9 +1,9 @@
-from sqlalchemy import create_engine, inspect, text, func
+from sqlalchemy import create_engine, inspect, text, func, update
 from sqlalchemy.orm import sessionmaker, scoped_session
 from database.models import (Base, Trade, BotState, DailyStats, User,
                              Subscription, UserSettings, AuditLog,
                              Coupon, CouponRedemption, ShadowSignal,
-                             SignalEvent, PaperFunding)
+                             SignalEvent, PaperFunding, EquitySnapshot)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import json
@@ -355,7 +355,15 @@ class DBHandler:
 
     def grant_subscription(self, user_id: int, plan: str, days: int,
                            amount: float = 0.0, notes: str = None) -> bool:
-        """Extends from the current expiry if still active, else from now."""
+        """Extends from the current expiry if still active, else from now.
+
+        One user holds ONE active entitlement. The row is inserted and then
+        every other active row of this user is cancelled in the SAME
+        transaction (keeping the longest expiry), so two grants that overlap -
+        two payments confirmed together, a gift landing mid-cycle - cannot
+        leave two live entitlement rows, which `active_subscription()` would
+        then have to choose between.
+        """
         session = self.get_session()
         try:
             now = datetime.now(timezone.utc)
@@ -367,10 +375,16 @@ class DBHandler:
                 if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
                 if exp > now:
                     base = exp
-                    current.status = 'cancelled'      # superseded by the extension
-            session.add(Subscription(user_id=user_id, plan=plan, status='active',
-                                     started_at=now, expires_at=base + timedelta(days=days),
-                                     amount=amount, notes=notes))
+            new_row = Subscription(user_id=user_id, plan=plan, status='active',
+                                   started_at=now, expires_at=base + timedelta(days=days),
+                                   amount=amount, notes=notes)
+            session.add(new_row)
+            session.flush()                     # new_row.id is now known
+            session.query(Subscription).filter(
+                Subscription.user_id == user_id,
+                Subscription.status == 'active',
+                Subscription.id != new_row.id).update(
+                    {'status': 'cancelled'}, synchronize_session=False)
             session.commit(); return True
         except Exception as e:
             session.rollback(); logger.error(f"grant_subscription failed: {e}"); return False
@@ -987,6 +1001,31 @@ class DBHandler:
         except Exception as e: session.rollback(); logger.error(f"Error logging trade: {e}"); return None
         finally: self.Session.remove()
 
+    @staticmethod
+    def _conditional_update(session, trade_id, condition, values):
+        """Apply `values` to one trade row only while `condition` holds.
+
+        Returns True only for the transaction that actually transitioned the
+        row (rowcount 1). Every caller uses this for the state machine
+        PENDING -> OPEN -> CLOSED, where a second transition must be refused
+        by the database, not by a Python re-check that another session can
+        race. Retries once when SQLite reports the writer lock during a
+        concurrent settle instead of failing the close outright.
+        """
+        import time as _time
+        stmt = (update(Trade)
+                .where(Trade.id == int(trade_id), condition)
+                .values(**values))
+        for attempt in (0, 1):
+            try:
+                return session.execute(stmt).rowcount == 1
+            except Exception as e:
+                session.rollback()
+                if attempt or 'lock' not in str(e).lower():
+                    raise
+                _time.sleep(0.05)
+        return False
+
     def close_trade(self, trade_id: int, exit_price: float, pnl: float, reason: str = None, fees: float = None) -> dict:
         session = self.get_session()
         try:
@@ -1009,40 +1048,67 @@ class DBHandler:
                         f"close_trade refused: trade {trade_id} has unusable "
                         f"{name}={value!r} - left OPEN so the loss cannot vanish")
                     return None
-            # Idempotent settlement (2026-12-05): a close is a CONDITIONAL
-            # transition, not an overwrite. A retry - a lost response, a
-            # duplicated cycle, an operator re-run - used to post the P&L a
-            # second time and double-count it in DailyStats. Lock the row,
-            # refuse a second settlement, and return the existing close so the
-            # caller reports the trade it already booked.
-            if trade.status == 'CLOSED':
-                logger.warning(
-                    f"close_trade: trade {trade_id} is already CLOSED "
-                    f"(exit {trade.exit_price}, pnl {trade.pnl}) - second "
-                    "settlement refused")
-                return {
-                    'id': trade.id, 'user_id': trade.user_id,
-                    'pair': trade.pair, 'side': trade.side,
-                    'amount': trade.amount, 'entry_price': trade.entry_price,
-                    'exit_price': trade.exit_price,
-                    'stop_loss': trade.stop_loss,
-                    'take_profit': trade.take_profit, 'pnl': trade.pnl,
-                    'status': trade.status, 'exit_reason': trade.exit_reason,
-                    'strategy': trade.strategy,
-                    'is_paper': bool(trade.is_paper),
-                    'entry_time': (trade.entry_time.isoformat()
-                                   if trade.entry_time else None),
-                    'exit_time': (trade.exit_time.isoformat()
-                                  if trade.exit_time else None),
-                    'already_closed': True,
-                }
-            trade.exit_price = exit_price
-            trade.pnl = pnl
-            trade.status = 'CLOSED'
-            trade.exit_reason = _fit_exit_reason(reason)
-            trade.exit_time = datetime.now(timezone.utc)
+            # Idempotent settlement (2026-12-05, made ATOMIC 2026-12-05
+            # overnight): a close is a CONDITIONAL transition, not an
+            # overwrite, and the condition is enforced by the database rather
+            # than by a Python `if trade.status == 'CLOSED'` check.
+            #
+            # That check alone was a read-then-write race: two workers (the
+            # trading loop, the post-restart reconciliation, an operator
+            # re-run) both read OPEN, both proceeded, and BOTH posted to
+            # daily_stats - the platform's real-money ledger counted one
+            # position twice, and the daily-loss limit then tripped on a loss
+            # the account never took. Six threads closing one trade produced
+            # `(total_trades=6, daily_pnl=-210)` for a single -10 close.
+            #
+            # `UPDATE ... WHERE status != 'CLOSED'` is atomic on SQLite and
+            # MariaDB: exactly one writer's rowcount is 1, and only that one
+            # reaches the ledger below. A loser re-reads and reports the close
+            # that was actually booked.
+            exit_reason = _fit_exit_reason(reason)
+            exit_time = datetime.now(timezone.utc)
+            values = {'exit_price': exit_price, 'pnl': pnl, 'status': 'CLOSED',
+                      'exit_reason': exit_reason, 'exit_time': exit_time}
             if fees is not None:
-                trade.fees = fees
+                values['fees'] = fees
+            won = self._conditional_update(
+                session, trade_id, Trade.status != 'CLOSED', values)
+            if not won:
+                session.rollback()
+                session.expire_all()
+                current = session.query(Trade).filter_by(id=trade_id).first()
+                if current is None:
+                    return None
+                if current.status == 'CLOSED':
+                    logger.warning(
+                        f"close_trade: trade {trade_id} was already settled "
+                        f"(exit {current.exit_price}, pnl {current.pnl}) - "
+                        "second settlement refused")
+                else:
+                    logger.error(
+                        f"close_trade: trade {trade_id} is {current.status}, "
+                        "not OPEN - settlement refused")
+                return {
+                    'id': current.id, 'user_id': current.user_id,
+                    'pair': current.pair, 'side': current.side,
+                    'amount': current.amount, 'entry_price': current.entry_price,
+                    'exit_price': current.exit_price,
+                    'stop_loss': current.stop_loss,
+                    'take_profit': current.take_profit, 'pnl': current.pnl,
+                    'status': current.status,
+                    'exit_reason': current.exit_reason,
+                    'strategy': current.strategy,
+                    'is_paper': bool(current.is_paper),
+                    'entry_time': (current.entry_time.isoformat()
+                                   if current.entry_time else None),
+                    'exit_time': (current.exit_time.isoformat()
+                                  if current.exit_time else None),
+                    'already_closed': current.status == 'CLOSED',
+                }
+            # This transaction owns the settlement: refresh the row so the
+            # payload below describes what was just written.
+            session.expire_all()
+            trade = session.query(Trade).filter_by(id=trade_id).first()
 
             # DailyStats is the platform's real-money ledger. A paper close
             # must never touch it: paper runs are sized off a notional stake,
@@ -1278,17 +1344,30 @@ class DBHandler:
         """
         session = self.get_session()
         try:
+            # PENDING -> OPEN, enforced by the database (see _conditional_update).
+            # A restart that re-reads the same fill must not overwrite the
+            # amount/price of a position that is already open with a second,
+            # staler fill - and a row already CANCELLED must never become a
+            # position the exchange does not hold.
+            fill_time = entry_time if entry_time is not None else datetime.now(timezone.utc)
+            won = self._conditional_update(
+                session, trade_id, Trade.status == 'PENDING',
+                {'entry_price': float(entry_price), 'amount': float(amount),
+                 'status': 'OPEN', 'entry_time': fill_time})
+            if not won:
+                session.rollback()
+                session.expire_all()
+                t = session.query(Trade).filter_by(id=trade_id).first()
+                if t is None:
+                    return None
+                if t.status != 'OPEN':
+                    logger.warning(f"promote_pending: trade {trade_id} is {t.status}, "
+                                   f"not PENDING - promotion refused")
+                    return None
+                logger.info(f"promote_pending: trade {trade_id} was already OPEN - "
+                            f"returning the booked position")
+            session.expire_all()
             t = session.query(Trade).filter_by(id=trade_id).first()
-            if not t:
-                return None
-            t.entry_price = float(entry_price)
-            t.amount = float(amount)
-            t.status = 'OPEN'
-            # The EFFECTIVE fill time, not the discovery time: a paper entry
-            # recovered after an outage filled on a historical candle, and
-            # stamping "now" made every candle up to the restart invisible to
-            # the stop/target scan. Live callers keep discovery time.
-            t.entry_time = entry_time if entry_time is not None else datetime.now(timezone.utc)
             session.commit()
             return {'id': t.id, 'pair': t.pair, 'side': t.side,
                     'amount': t.amount, 'entry_price': t.entry_price,
@@ -1304,12 +1383,27 @@ class DBHandler:
     def cancel_pending(self, trade_id: int, reason: str = None):
         session = self.get_session()
         try:
-            t = session.query(Trade).filter_by(id=trade_id).first()
-            if t and t.status == 'PENDING':
-                t.status = 'CANCELLED'
-                t.exit_reason = _fit_exit_reason(reason)
-                t.exit_time = datetime.now(timezone.utc)
-                session.commit()
+            # Only a RESTING order can be cancelled, and the condition is in
+            # the statement. The old read-then-write could cancel a row that a
+            # concurrent cycle had just promoted: an OPEN live position,
+            # marked CANCELLED, stops being managed - and its stop with it.
+            won = self._conditional_update(
+                session, trade_id, Trade.status == 'PENDING',
+                {'status': 'CANCELLED',
+                 'exit_reason': _fit_exit_reason(reason),
+                 'exit_time': datetime.now(timezone.utc)})
+            if not won:
+                session.rollback()
+                session.expire_all()
+                t = session.query(Trade).filter_by(id=trade_id).first()
+                if t is not None and t.status == 'OPEN':
+                    logger.warning(f"cancel_pending: trade {trade_id} filled and is "
+                                   f"OPEN - cancellation refused, position kept")
+                    return False
+                if t is not None and t.status not in ('PENDING', 'CANCELLED'):
+                    logger.warning(f"cancel_pending: trade {trade_id} is {t.status} - "
+                                   f"left untouched")
+            session.commit()
             return True
         except Exception as e:
             session.rollback(); logger.error(f"cancel_pending failed: {e}")
@@ -1573,6 +1667,89 @@ class DBHandler:
             return [v for _t, v in curve]
         except Exception as e:
             logger.error(f"realized_pnl_curve failed for {user_id}/{strategy}: {e}")
+            return None
+        finally:
+            self.Session.remove()
+
+    # ── equity snapshots: trading P&L vs money in / out ─────────────────
+    # A flow smaller than this fraction of the wallet is treated as trading
+    # (funding, fees, rounding), never as a deposit or withdrawal. 2% of a
+    # 1,000 account is 20 currency units - far above ordinary funding, far
+    # below any deliberate transfer.
+    MIN_FLOW_FRACTION = 0.02
+
+    def record_equity_snapshot(self, user_id: int, wallet: float,
+                               floating_pnl: float = None,
+                               realized_total: float = 0.0,
+                               now=None):
+        """Record one equity point and flag an external cash flow if the
+        account's own baseline moved by more than MIN_FLOW_FRACTION.
+
+        Returns the detected flow (signed float) or None. Never raises: this
+        runs inside the trading cycle.
+        """
+        try:
+            wallet = float(wallet)
+            realized_total = float(realized_total or 0.0)
+            if not (math.isfinite(wallet) and math.isfinite(realized_total)):
+                return None
+            stamp = now or datetime.now(timezone.utc)
+            session = self.get_session()
+            try:
+                prev = (session.query(EquitySnapshot)
+                        .filter_by(user_id=int(user_id))
+                        .order_by(EquitySnapshot.at.desc(), EquitySnapshot.id.desc())
+                        .first())
+                flow = None
+                if prev is not None:
+                    baseline = wallet - realized_total
+                    prev_baseline = float(prev.wallet) - float(prev.realized_total)
+                    unexplained = baseline - prev_baseline
+                    threshold = self.MIN_FLOW_FRACTION * max(abs(wallet), 1.0)
+                    if abs(unexplained) > threshold:
+                        flow = unexplained
+                session.add(EquitySnapshot(
+                    user_id=int(user_id), at=stamp, wallet=wallet,
+                    floating_pnl=(float(floating_pnl)
+                                  if floating_pnl is not None else None),
+                    realized_total=realized_total, external_flow=flow))
+                session.commit()
+                return flow
+            finally:
+                self.Session.remove()
+        except Exception as e:
+            logger.debug(f"equity snapshot failed for {user_id}: {e}")
+            return None
+
+    def last_external_flow(self, user_id: int, days: int = 30):
+        """The most recent detected deposit/withdrawal for this account."""
+        session = self.get_session()
+        try:
+            return (session.query(EquitySnapshot)
+                    .filter(EquitySnapshot.user_id == int(user_id),
+                            EquitySnapshot.external_flow.isnot(None))
+                    .order_by(EquitySnapshot.at.desc(), EquitySnapshot.id.desc())
+                    .first())
+        except Exception:
+            return None
+        finally:
+            self.Session.remove()
+
+    def realized_pnl_since(self, user_id: int, when, paper: bool = False):
+        """Realised P&L (and paper funding) from `when` to now.
+
+        The drawdown curve is rebuilt from here when the account's baseline
+        moved for a reason trading did not cause."""
+        session = self.get_session()
+        try:
+            args = {'uid': int(user_id), 'paper': 1 if paper else 0, 'w': when}
+            rows = session.execute(text(
+                "SELECT pnl FROM trades WHERE user_id = :uid AND status = 'CLOSED' "
+                "AND pnl IS NOT NULL AND COALESCE(is_paper, 0) = :paper "
+                "AND exit_time >= :w ORDER BY exit_time ASC, id ASC"), args).fetchall()
+            return [float(r[0]) for r in rows]
+        except Exception as e:
+            logger.error(f"realized_pnl_since failed for {user_id}: {e}")
             return None
         finally:
             self.Session.remove()

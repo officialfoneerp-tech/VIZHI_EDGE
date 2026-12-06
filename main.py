@@ -557,6 +557,24 @@ def trading_loop(config, db, exchange, notifier):
                 try:
                     rt.reconcile_startup(db, notifier=notifier)
                     rt.refresh_balances()
+                    # One equity point per live cycle, so the drawdown brake
+                    # can tell trading from a deposit/withdrawal
+                    # (database.equity_snapshots). Paper books use their own
+                    # stake and never need it; an unreadable curve is skipped
+                    # rather than recorded as a made-up baseline.
+                    # Bookkeeping must never be able to stop a user's cycle:
+                    # every attribute and every DB call here is optional, and
+                    # the whole block including its condition is guarded. A
+                    # snapshot that cannot be taken is skipped, not fatal.
+                    try:
+                        if not getattr(rt, 'paper', False) and \
+                                not getattr(rt, 'credentialless', False):
+                            _curve = db.realized_pnl_curve(uid)
+                            if _curve is not None:
+                                db.record_equity_snapshot(uid, rt.wallet_balance,
+                                                          realized_total=sum(_curve))
+                    except Exception as e:
+                        logger.debug(f"[user {uid}] equity snapshot skipped: {e}")
                     # Account-level orphan check on EVERY cycle, not only at
                     # startup: a position or order that is not the bot's
                     # raises SAFE_MODE; an unreadable account holds entries

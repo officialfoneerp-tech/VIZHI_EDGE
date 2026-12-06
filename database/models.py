@@ -244,6 +244,36 @@ class ShadowSignal(Base):
     outcome_confidence = Column(String(32), nullable=True) # DETERMINISTIC, CONSERVATIVE, AMBIGUOUS
 
 
+class EquitySnapshot(Base):
+    """One observed (wallet, floating P&L, realized total) point per account.
+
+    Exists for ONE question the trade table cannot answer: did the account's
+    equity move because it TRADED, or because money entered or left it?
+
+    `wallet - realized_total` is the account's own baseline. Trading moves
+    `wallet` only when a position closes, and moves `realized_total` by the
+    same amount, so the baseline is untouched by trading. A deposit or a
+    withdrawal moves `wallet` alone, which shows up here as an `external_flow`
+    and rebases the equity curve from that moment on.
+
+    Without this, the peak-to-trough drawdown brake charges a withdrawal as a
+    trading LOSS (a 300 withdrawal on a 1,000 account read as a 30 % drawdown)
+    and lets a deposit MASK a real breach. The detection is deliberately
+    conservative: anything below `MIN_FLOW_FRACTION` of the wallet is treated
+    as trading (funding, fees, rounding) and never as a flow.
+    """
+    __tablename__ = 'equity_snapshots'
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    at = Column(DateTime, nullable=False, index=True)
+    wallet = Column(Float, nullable=False)
+    floating_pnl = Column(Float, nullable=True)
+    realized_total = Column(Float, nullable=False)
+    # Signed money that entered (+) or left (-) the account between this
+    # snapshot and the previous one. NULL when nothing was detected.
+    external_flow = Column(Float, nullable=True)
+
+
 class SignalEvent(Base):
     """Every S&D signal detected by the strategy, whether accepted or rejected.
     Persisted BEFORE paper/live trade creation so that metadata or execution

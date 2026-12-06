@@ -1,0 +1,22 @@
+{
+  "generated": "2026-12-06T03:45:43.568863+00:00",
+  "accounts": 25,
+  "pairs": 20,
+  "workers": 20,
+  "scan_wall_s": 2.867,
+  "scan_per_account_ms": {
+    "mean": 1886.54,
+    "p50": 1825.13,
+    "p95": 2511.33,
+    "max": 2516.0
+  },
+  "scan_errors": [],
+  "opened": 0,
+  "closed": 0,
+  "write_wall_s": 0.395,
+  "write_per_account_ms": {
+    "mean": 188.86,
+    "p95": 333.47
+  },
+  "write_errors": []
+}

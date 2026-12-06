@@ -268,6 +268,32 @@ def get_current_mode():
 # ──────────────────────────────────────────────
 # Authentication
 # ──────────────────────────────────────────────
+@app.route('/health')
+def health():
+    """Public liveness/readiness probe: process + database only.
+
+    No account data, no exchange credentials and no fabricated trading state.
+    A failed DB check returns 503 so a load balancer cannot send traffic to a
+    process that cannot read its own state.
+    """
+    from sqlalchemy import text
+    try:
+        session = _db().get_session()
+        try:
+            session.execute(text('SELECT 1'))
+        finally:
+            try:
+                _db().Session.remove()
+            except Exception:
+                pass
+        return jsonify({'status': 'ok', 'app_version': APP_VERSION,
+                        'time': datetime.now(timezone.utc).isoformat(
+                            timespec='seconds')}), 200
+    except Exception as e:
+        logger.error(f'health check failed: {type(e).__name__}: {str(e)[:120]}')
+        return jsonify({'status': 'error', 'app_version': APP_VERSION}), 503
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user(db_instance):

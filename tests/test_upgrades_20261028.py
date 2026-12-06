@@ -26,7 +26,11 @@ def _runtime(error):
         return [], []
     rt.error = error
     rt._account_orphans = orphans
-    rt._act_on_orphans = lambda *a: None
+    # The orphan handler gained a `foreign=` argument (rows executed on a
+    # DIFFERENT venue are set aside, not reported as orphans). The stub takes
+    # any keyword so the test keeps exercising what it was written for - the
+    # transient-retry contract - without pinning the handler's signature.
+    rt._act_on_orphans = lambda *a, **k: None
     return rt
 
 

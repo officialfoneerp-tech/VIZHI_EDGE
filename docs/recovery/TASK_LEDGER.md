@@ -164,3 +164,12 @@ Severity: Critical · High · Medium · Low · Info
 | T155 | Full suite after T152–T154 | Critical | DONE | 1346 passed / 0 failed / 5 skipped / 31 subtests (`PYTHONPATH=.:tests pytest tests -q`) |
 | T156 | MariaDB parity for the new provenance column | High | DONE | `tests/test_mariadb_staging.py` 2 passed against a disposable MariaDB schema + real mysqldump restore; schema and disposable user dropped afterwards |
 | T157 | Post-R03 Adaptive artifact regen, evidence corrections, final regression | High | DONE | `adaptive_root_*`, `adaptive_walkforward_unseen`, `adaptive_*` regenerated; 1367 passed / 3 skipped / 0 failed / 31 subtests |
+| T158 | V5 platform audit plan + 50-row acceptance matrix | High | DONE | `PLATFORM_MASTER_PLAN_V5.md`, `PLATFORM_ACCEPTANCE_MATRIX.md` |
+| T159 | Shared market intelligence infrastructure | High | DONE | `core/market_intelligence.py`: regime/trend/vol/liquidity/structure, signal quality, performance/degradation, conflict resolution, exposure, shadow AUTO; 10 tests |
+| T160 | Read-only strategy performance/degradation report tool | High | DONE | `tools/market_intel_report.py` |
+| T161 | Public health endpoint with real DB probe | Critical | DONE | `/health` 200 ok / 503 on DB failure; route smoke test |
+| T162 | V5 route/auth/header smoke suite | High | DONE | `tests/test_platform_v5_routes.py` (6 tests) |
+| T163 | V5 load capacity 10/25/50/100/250 | High | DONE | 250 accounts 33.3 s, p95 3.31 s, 0 errors; `PLATFORM_CAPACITY_V5.md` |
+| T164 | Backup/restore and E2E re-verification | High | DONE | 11 restore/MariaDB tests; 129 launch/account tests |
+| T165 | Security/dependency re-scan | High | DONE | bandit 0 HIGH severity; pip-audit 0 known vulnerabilities; pip check clean |
+| T166 | V5 final report + deployment verdict | Critical | DONE | `PLATFORM_V5_FINAL_REPORT.md` |

@@ -42,7 +42,7 @@ import time
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 
-from sqlalchemy import or_
+from sqlalchemy import or_, update
 
 from database.models import (User, Subscription, UserSettings, AuditLog, Trade,
                              BotState)
@@ -629,7 +629,21 @@ def decide_payment(db, payment_id, action, actor_id, ip=None):
         if not row or not (row.notes or '').startswith('payment '):
             return {'ok': False, 'error': 'No pending payment with that ID.'}
         info = _payment_dict(row)
-        row.status = 'confirmed' if action == 'confirm' else 'rejected'
+        # The decision is a CONDITIONAL transition (`WHERE status='pending'`),
+        # not a Python re-check. Two admins - or one admin whose page posted
+        # twice - both read `pending`, both flipped the row and BOTH granted
+        # the plan: one payment advanced paid access twice (measured: 68 days
+        # for one 30-day payment) and the dashboard listed two confirmed
+        # payments for one transfer. Only the writer whose rowcount is 1 may
+        # grant; the loser is told the payment was already decided.
+        won = session.execute(
+            update(Subscription)
+            .where(Subscription.id == payment_id, Subscription.status == 'pending')
+            .values(status='confirmed' if action == 'confirm' else 'rejected')
+        ).rowcount == 1
+        if not won:
+            session.rollback()
+            return {'ok': False, 'error': 'That payment was already decided.'}
         session.commit()
     except Exception as e:
         session.rollback(); logger.error(f"decide_payment failed: {e}")
