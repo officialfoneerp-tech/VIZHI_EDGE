@@ -26,8 +26,23 @@ def _prune(stamps, now):
     return [t for t in stamps if now - t < _FAIL_WINDOW]
 
 
-def login_blocked(email, ip):
-    """Seconds remaining on a lockout, or 0 if the attempt may proceed."""
+def login_blocked(email, ip, db=None):
+    """Seconds remaining on a lockout, or 0 if the attempt may proceed.
+
+    With ``db``, counters are shared by every web worker via atomic
+    MariaDB/SQLite rows. A storage failure fails closed (a full lockout) rather
+    than silently disabling brute-force protection.
+    """
+    if db is not None:
+        worst = 0
+        for key, limit in ((f"e:{(email or '').strip().lower()}", _EMAIL_LIMIT),
+                           (f"i:{ip}", _IP_LIMIT)):
+            n = db.rate_limit_count(key, _FAIL_WINDOW)
+            if n is None:
+                return _LOCKOUT
+            if n >= limit:
+                worst = max(worst, _LOCKOUT)
+        return worst
     now = time.time()
     worst = 0
     with _attempts_lock:
@@ -41,17 +56,24 @@ def login_blocked(email, ip):
     return max(0, worst)
 
 
-def record_login_failure(email, ip):
+def record_login_failure(email, ip, db=None):
+    if db is not None:
+        for key in (f"e:{(email or '').strip().lower()}", f"i:{ip}"):
+            db.rate_limit_hit(key, 10 ** 9, _FAIL_WINDOW)
+        return
     now = time.time()
     with _attempts_lock:
         for key in (f"e:{(email or '').strip().lower()}", f"i:{ip}"):
             _attempts[key] = _prune(_attempts.get(key, []), now) + [now]
 
 
-def clear_login_failures(email, ip):
+def clear_login_failures(email, ip, db=None):
     """Only the account's counter is cleared on success. The IP counter is
     left alone so an attacker cannot wipe their own budget by signing in to
     an account they legitimately own."""
+    if db is not None:
+        db.rate_limit_clear(f"e:{(email or '').strip().lower()}", _FAIL_WINDOW)
+        return
     with _attempts_lock:
         _attempts.pop(f"e:{(email or '').strip().lower()}", None)
 
@@ -64,8 +86,17 @@ _RESET_EMAIL_LIMIT = 3
 _RESET_IP_LIMIT = 10
 
 
-def reset_request_allowed(email, ip):
+def reset_request_allowed(email, ip, db=None):
     """Record one reset request; False once the email or IP is over budget."""
+    if db is not None:
+        for key, limit in ((f"re:{(email or '').strip().lower()}", _RESET_EMAIL_LIMIT),
+                           (f"ri:{ip}", _RESET_IP_LIMIT)):
+            ok, n = db.rate_limit_hit(key, limit, _FAIL_WINDOW)
+            if ok is None:
+                return False          # fail closed when the counter is unreadable
+            if not ok:
+                return False
+        return True
     now = time.time()
     keys = ((f"re:{(email or '').strip().lower()}", _RESET_EMAIL_LIMIT), (f"ri:{ip}", _RESET_IP_LIMIT))
     with _attempts_lock:

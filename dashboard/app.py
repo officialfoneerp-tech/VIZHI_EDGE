@@ -304,7 +304,7 @@ def login():
         pw = request.form.get('password', '')
         ip = _client_ip()
 
-        locked = login_blocked(email, ip)
+        locked = login_blocked(email, ip, db=_db())
         if locked:
             mins = max(1, locked // 60)
             error = (f'Too many failed attempts. Try again in {mins} minute'
@@ -314,14 +314,14 @@ def login():
             if res and res.get('suspended'):
                 error = 'This account is suspended. Contact support.'
             elif res:
-                clear_login_failures(email, ip)
+                clear_login_failures(email, ip, db=_db())
                 start_session(db_instance, res['id'])
                 db_instance.log_action(res['id'], 'login', ip=ip)
                 nxt = request.args.get('next') or request.form.get('next')
                 safe_next = security.safe_next(nxt, url_for('index'))
                 return redirect(safe_next)
             else:
-                record_login_failure(email, ip)
+                record_login_failure(email, ip, db=_db())
                 # Failed attempts must be recorded too, or a brute-force
                 # attempt leaves no trace in the audit trail.
                 db_instance.log_action(None, 'login_failed', (email or '')[:120], ip)
@@ -502,7 +502,7 @@ def forgot_password():
                                support_email=SUPPORT_EMAIL)
     email = (request.form.get('email') or '').strip().lower()
     ip = _client_ip()
-    if email and reset_request_allowed(email, ip):
+    if email and reset_request_allowed(email, ip, db=_db()):
         _send_reset_via_telegram(email, ip)
     return render_template('forgot_password.html', branding=get_branding(),
                            support_email=SUPPORT_EMAIL, sent=True, message=RESET_SENT_MESSAGE)

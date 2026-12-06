@@ -2370,3 +2370,98 @@ class DBHandler:
         finally:
             session.close()
 
+    def rate_limit_hit(self, key, limit, window_seconds, now=None):
+        """Atomically count one event in a fixed window.
+
+        Returns (allowed, count). ``allowed`` is False once count exceeds
+        ``limit``. A storage error returns (None, None): callers choose
+        fail-closed or fail-open explicitly.
+        """
+        from datetime import datetime, timedelta, timezone
+        from sqlalchemy import text
+        now = now or datetime.now(timezone.utc)
+        if now.tzinfo is not None:
+            now = now.astimezone(timezone.utc).replace(tzinfo=None)
+        bucket = int(now.timestamp()) // max(1, int(window_seconds))
+        bucket_start = datetime.fromtimestamp(bucket * int(window_seconds), timezone.utc).replace(tzinfo=None)
+        expires = bucket_start + timedelta(seconds=int(window_seconds) * 2)
+        full_key = f'{str(key)[:150]}:{bucket}'
+        session = self.get_session()
+        try:
+            dialect = session.bind.dialect.name if session.bind is not None else ''
+            if dialect in ('mysql', 'mariadb'):
+                session.execute(text(
+                    'INSERT INTO rate_limit_counters (`key`, count, bucket_start, expires_at) '
+                    'VALUES (:k, 1, :b, :e) ON DUPLICATE KEY UPDATE count = count + 1'
+                ), {'k': full_key, 'b': bucket_start, 'e': expires})
+            else:
+                session.execute(text(
+                    'INSERT INTO rate_limit_counters (key, count, bucket_start, expires_at) '
+                    'VALUES (:k, 1, :b, :e) ON CONFLICT(key) DO UPDATE SET count = count + 1'
+                ), {'k': full_key, 'b': bucket_start, 'e': expires})
+            session.commit()
+            row = session.execute(text(
+                'SELECT count FROM rate_limit_counters WHERE key = :k'
+            ), {'k': full_key}).scalar()
+            # Opportunistic retention: old buckets are useless after expiry.
+            session.execute(text(
+                'DELETE FROM rate_limit_counters WHERE expires_at < :n'
+            ), {'n': now - timedelta(seconds=int(window_seconds) * 4)})
+            session.commit()
+            n = int(row or 0)
+            return n <= int(limit), n
+        except Exception as e:
+            session.rollback()
+            logger = __import__('logging').getLogger(__name__)
+            logger.error(f'rate_limit_hit failed: {type(e).__name__}: {str(e)[:120]}')
+            return None, None
+        finally:
+            try:
+                self.Session.remove()
+            except Exception:
+                pass
+
+
+    def _rate_key(self, key, window_seconds, now):
+        from datetime import datetime, timezone
+        now = now or datetime.now(timezone.utc)
+        if now.tzinfo is not None:
+            now = now.astimezone(timezone.utc).replace(tzinfo=None)
+        bucket = int(now.timestamp()) // max(1, int(window_seconds))
+        return f'{str(key)[:150]}:{bucket}', bucket
+
+    def rate_limit_count(self, key, window_seconds, now=None):
+        """Current count for the active fixed window, or None on storage error."""
+        from sqlalchemy import text
+        full_key, _ = self._rate_key(key, window_seconds, now)
+        session = self.get_session()
+        try:
+            row = session.execute(text(
+                'SELECT count FROM rate_limit_counters WHERE key = :k'
+            ), {'k': full_key}).scalar()
+            return int(row or 0)
+        except Exception:
+            session.rollback()
+            return None
+        finally:
+            try:
+                self.Session.remove()
+            except Exception:
+                pass
+
+    def rate_limit_clear(self, key, window_seconds, now=None):
+        """Clear the current bucket (successful login), best effort."""
+        from sqlalchemy import text
+        full_key, _ = self._rate_key(key, window_seconds, now)
+        session = self.get_session()
+        try:
+            session.execute(text('DELETE FROM rate_limit_counters WHERE key = :k'),
+                            {'k': full_key})
+            session.commit()
+        except Exception:
+            session.rollback()
+        finally:
+            try:
+                self.Session.remove()
+            except Exception:
+                pass

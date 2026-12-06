@@ -1,0 +1,282 @@
+{
+  "generated": "2026-12-06T04:02:45.201764+00:00",
+  "method": "public metadata + candles only; no keys, no orders",
+  "pairs": [
+    "BTC/USDT:USDT",
+    "ETH/USDT:USDT",
+    "SOL/USDT:USDT"
+  ],
+  "venues": {
+    "binance": {
+      "venue": "binance",
+      "exchange_id": "binance",
+      "pairs": {
+        "BTC/USDT:USDT": {
+          "active": true,
+          "contract_size": 1.0,
+          "precision": {
+            "amount": "0.001",
+            "price": "0.1"
+          },
+          "limits": {
+            "leverage": {
+              "min": null,
+              "max": null
+            },
+            "amount": {
+              "min": 0.001,
+              "max": 1000.0
+            },
+            "price": {
+              "min": 556.8,
+              "max": 4529764.0
+            },
+            "cost": {
+              "min": 50.0,
+              "max": null
+            },
+            "market": {
+              "min": 0.001,
+              "max": 120.0
+            }
+          },
+          "bars": 300,
+          "first": "2026-11-23 17:00:00+00:00",
+          "last": "2026-12-06 04:00:00+00:00",
+          "last_price": 44298.0,
+          "candles_sha256": "8eebec92bba9d4a030e9de5449ac10716491a02051e9b2aefafc19f3fa309362",
+          "regime": "TREND_DOWN",
+          "trend_strength": 27.1886,
+          "volatility_pct": 0.02159562,
+          "liquidity_regime": "LOW",
+          "min_size_ok": false,
+          "min_size_reasons": [
+            "notional 44.298 < min 50"
+          ],
+          "affordable_risk_pct_100": 6.0
+        },
+        "ETH/USDT:USDT": {
+          "active": true,
+          "contract_size": 1.0,
+          "precision": {
+            "amount": "0.001",
+            "price": "0.01"
+          },
+          "limits": {
+            "leverage": {
+              "min": null,
+              "max": null
+            },
+            "amount": {
+              "min": 0.001,
+              "max": 10000.0
+            },
+            "price": {
+              "min": 39.86,
+              "max": 306177.0
+            },
+            "cost": {
+              "min": 20.0,
+              "max": null
+            },
+            "market": {
+              "min": 0.001,
+              "max": 2000.0
+            }
+          },
+          "bars": 300,
+          "first": "2026-11-23 17:00:00+00:00",
+          "last": "2026-12-06 04:00:00+00:00",
+          "last_price": 1395.51,
+          "candles_sha256": "ff96ba4db6c0e0f5c559a0b79f2fae051f6255b3517a9fb29dd3da216380deb8",
+          "regime": "TREND_DOWN",
+          "trend_strength": 25.4465,
+          "volatility_pct": 0.02251251,
+          "liquidity_regime": "LOW",
+          "min_size_ok": false,
+          "min_size_reasons": [
+            "notional 1.39551 < min 20"
+          ],
+          "affordable_risk_pct_100": 6.0
+        },
+        "SOL/USDT:USDT": {
+          "active": true,
+          "contract_size": 1.0,
+          "precision": {
+            "amount": "0.01",
+            "price": "0.01"
+          },
+          "limits": {
+            "leverage": {
+              "min": null,
+              "max": null
+            },
+            "amount": {
+              "min": 0.01,
+              "max": 1000000.0
+            },
+            "price": {
+              "min": 0.42,
+              "max": 6857.0
+            },
+            "cost": {
+              "min": 5.0,
+              "max": null
+            },
+            "market": {
+              "min": 0.01,
+              "max": 80000.0
+            }
+          },
+          "bars": 300,
+          "first": "2026-11-23 17:00:00+00:00",
+          "last": "2026-12-06 04:00:00+00:00",
+          "last_price": 59.35,
+          "candles_sha256": "80a049a15c0654b803b71205502f79a17f85b08d12d3618c343cbd4e8925df5e",
+          "regime": "TRANSITION",
+          "trend_strength": 28.9733,
+          "volatility_pct": 0.02116982,
+          "liquidity_regime": "LOW",
+          "min_size_ok": false,
+          "min_size_reasons": [
+            "notional 0.5935 < min 5"
+          ],
+          "affordable_risk_pct_100": 6.0
+        }
+      },
+      "errors": []
+    },
+    "gate": {
+      "venue": "gate",
+      "exchange_id": "gate",
+      "pairs": {
+        "BTC/USDT:USDT": {
+          "active": true,
+          "contract_size": 0.0001,
+          "precision": {
+            "amount": "1.0",
+            "price": "0.1"
+          },
+          "limits": {
+            "leverage": {
+              "min": 1.0,
+              "max": 200.0
+            },
+            "amount": {
+              "min": 1.0,
+              "max": 12000000.0
+            },
+            "price": {
+              "min": 42977.7803,
+              "max": 45636.1997
+            },
+            "cost": {
+              "min": null,
+              "max": null
+            }
+          },
+          "bars": 300,
+          "first": "2026-11-23 17:00:00+00:00",
+          "last": "2026-12-06 04:00:00+00:00",
+          "last_price": 44285.1,
+          "candles_sha256": "c6d308eb6d7a9ce227f7e11f0fc9181f83f7d1b8e4c2427da658f72c28105697",
+          "regime": "TREND_DOWN",
+          "trend_strength": 20.494,
+          "volatility_pct": 0.02129594,
+          "liquidity_regime": "LOW",
+          "min_size_ok": true,
+          "min_size_reasons": [],
+          "affordable_risk_pct_100": 6.0
+        },
+        "ETH/USDT:USDT": {
+          "active": true,
+          "contract_size": 0.01,
+          "precision": {
+            "amount": "0.1",
+            "price": "0.01"
+          },
+          "limits": {
+            "leverage": {
+              "min": 1.0,
+              "max": 200.0
+            },
+            "amount": {
+              "min": 0.1,
+              "max": 10000000.0
+            },
+            "price": {
+              "min": 1354.9833,
+              "max": 1438.7967
+            },
+            "cost": {
+              "min": null,
+              "max": null
+            }
+          },
+          "bars": 300,
+          "first": "2026-11-23 17:00:00+00:00",
+          "last": "2026-12-06 04:00:00+00:00",
+          "last_price": 1395.84,
+          "candles_sha256": "16607e3cb30f9db42ee79d6dd4f4d9e3a5c558fe295380fc28aa77c040b431a7",
+          "regime": "TREND_DOWN",
+          "trend_strength": 26.1108,
+          "volatility_pct": 0.02234446,
+          "liquidity_regime": "LOW",
+          "min_size_ok": true,
+          "min_size_reasons": [],
+          "affordable_risk_pct_100": 6.0
+        },
+        "SOL/USDT:USDT": {
+          "active": true,
+          "contract_size": 1.0,
+          "precision": {
+            "amount": "0.1",
+            "price": "0.01"
+          },
+          "limits": {
+            "leverage": {
+              "min": 1.0,
+              "max": 100.0
+            },
+            "amount": {
+              "min": 0.1,
+              "max": 300000.0
+            },
+            "price": {
+              "min": 57.5404,
+              "max": 61.0996
+            },
+            "cost": {
+              "min": null,
+              "max": null
+            }
+          },
+          "bars": 300,
+          "first": "2026-11-23 17:00:00+00:00",
+          "last": "2026-12-06 04:00:00+00:00",
+          "last_price": 59.3,
+          "candles_sha256": "fe266cf6d2023d17e601b5691ed36dc70547ce83168322f2d6e07f4192013f57",
+          "regime": "TRANSITION",
+          "trend_strength": 30.2346,
+          "volatility_pct": 0.02081426,
+          "liquidity_regime": "LOW",
+          "min_size_ok": true,
+          "min_size_reasons": [],
+          "affordable_risk_pct_100": 6.0
+        }
+      },
+      "errors": []
+    }
+  },
+  "cross_venue": {
+    "BTC/USDT:USDT": {
+      "independent_hashes": true
+    },
+    "ETH/USDT:USDT": {
+      "independent_hashes": true
+    },
+    "SOL/USDT:USDT": {
+      "independent_hashes": true
+    }
+  }
+}

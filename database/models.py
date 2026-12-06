@@ -337,3 +337,17 @@ class PaperFunding(Base):
     mark_source = Column(String(16), nullable=True)   # candle_close / entry_price
     settlement_id = Column(String(64), nullable=False, unique=True)
     created_at = Column(DateTime, nullable=True)
+
+
+class RateLimitCounter(Base):
+    """Fixed-window atomic counter shared by all web workers.
+
+    The key already contains the window bucket; the unique key is the
+    primary key. An UPSERT increments it atomically in MariaDB/SQLite, so two
+    workers cannot both believe a login attempt is the first one.
+    """
+    __tablename__ = 'rate_limit_counters'
+    key = Column(String(191), primary_key=True)
+    count = Column(Integer, nullable=False, default=0)
+    bucket_start = Column(DateTime, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
