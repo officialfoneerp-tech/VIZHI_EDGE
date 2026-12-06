@@ -42,10 +42,15 @@ futures endpoint to `https://demo-fapi.binance.com` (including V2/V3 private
 and coin-margined paths), and blocks every request outside the Demo hosts.
 Production `.env` keys are never read by these tools.
 
-If authentication passes but the futures wallet is zero, add virtual USDT in
-the Binance Demo UI to the **futures** wallet, then rerun `--exercise`.
-The last check showed spot 5000.00 USDT and futures 0.00 USDT; spot funds are
-not automatically available as futures margin.
+The authenticated Demo execution probe is:
+
+```bash
+.venv/bin/python tools/binance_demo_execution_probe.py
+```
+
+Last result: 29/29 checks PASS (LONG/SHORT, SL/TP, partial close, cancel,
+flatten, restart recovery, fees and realized PNL), all orders/positions
+cleaned up, virtual balance about 4,998.72 USDT.
 
 ## SMTP (admin-only notifications; customer email verification is deferred)
 

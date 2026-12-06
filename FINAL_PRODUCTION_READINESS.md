@@ -89,18 +89,27 @@ Full detail: `docs/recovery/STRATEGY_QUALIFICATION_FINAL.md`.
 - Demo credentials live only in `~/.config/vizhi-edge/binance-demo.env`
   (mode 600) and use `https://demo-fapi.binance.com`; production credentials
   are never read by the demo tools.
-- **Authenticated Demo balance check: PASS.** Binance Demo key authenticated;
-  futures wallet 0.00 USDT, spot wallet 5000.00 USDT. The execution exercise
-  is blocked until the owner adds virtual USDT to the Demo **futures** wallet.
+- **Authenticated Demo execution: PASS (29/29 checks).** Through the real
+  `ExchangeHandler`: LONG and SHORT entry, SL and TP placement/visibility,
+  partial close, cancellation, flatten, position reconciliation, fee and
+  realized-PNL arithmetic, duplicate client-id recovery and restart recovery.
+  Funding history endpoint is readable (0 events during the short holds).
+  Every test position/order was cleaned up. Virtual balance ended at about
+  4,998.72 USDT.
+- **Demo defects fixed:** futures symbol selection preferred spot over the
+  settled perpetual; order lookup/cancel/client-id recovery used the spot
+  symbol; Binance SL used the obsolete `stopLossPrice`/algo form. Now the
+  engine uses `BTC/USDT:USDT`, `STOP_MARKET` + `stopPrice`, and the mapped
+  symbol for every fetch/cancel.
 
 ## 4. Final verification
 ```
 STAGING_DATABASE_URL=... AUDIT_DEFECT_DB_URL=... pytest tests -q
 ```
 Final full run with MariaDB staging, the disposable audit schema and the
-disposable native-account schema: **1415 passed / 0 skipped / 0 failed /
-31 subtests** in 192.78 s. The 1392-test baseline is fully preserved and
-extended by 23 tests. No assertion was weakened or removed.
+disposable native-account schema: **1416 passed / 0 skipped / 0 failed /
+31 subtests** in 207.23 s. The 1392-test baseline is fully preserved and
+extended by 24 tests. No assertion was weakened or removed.
 
 ## 5. Remaining blockers (not software-internal)
 1. **Authenticated Binance/Gate testnet** entry/SL/TP/partial-fill/funding/

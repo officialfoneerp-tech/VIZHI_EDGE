@@ -199,3 +199,6 @@ Severity: Critical · High · Medium · Low · Info
 | T190 | Binance Demo CCXT 4.5 migration | Critical | DONE | enable_demo_trading(True), V3/coin/spot demo pins, request guard |
 | T191 | Demo authenticated balance | Critical | PARTIAL | auth PASS; futures 0, spot 5000; owner funding action required |
 | T192 | Demo regression | Critical | DONE | 1415 passed / 0 failed / 31 subtests |
+| T193 | Binance Demo authenticated execution | Critical | DONE | 29/29 checks; LONG/SHORT, SL/TP, partial close, cancel, restart, fees/PnL |
+| T194 | Futures symbol/order-routing defects | Critical | DONE | perpetual preference, mapped fetch/cancel, STOP_MARKET stopPrice |
+| T195 | Demo execution regression | Critical | DONE | 1416 passed / 0 failed / 31 subtests |

@@ -69,3 +69,15 @@ def test_stop_vs_liquidation_mirrors_for_shorts_and_fails_closed():
     assert stop_vs_liquidation(float('nan'), 90.0, 'LONG', 10.0)[0] is False
     # Leverage high enough to eat the maintenance margin -> everything is too close.
     assert stop_vs_liquidation(100.0, 99.9, 'LONG', 300.0)[0] is False
+
+
+def test_futures_symbol_prefers_settled_perpetual_over_spot():
+    from types import SimpleNamespace
+    from core.exchange_handler import ExchangeHandler
+
+    ex = ExchangeHandler.__new__(ExchangeHandler)
+    ex.market_type = 'futures'
+    ex.exchange = SimpleNamespace(markets={'BTC/USDT': {}, 'BTC/USDT:USDT': {}})
+    assert ex.get_exchange_symbol('BTC/USDT') == 'BTC/USDT:USDT'
+    ex.market_type = 'spot'
+    assert ex.get_exchange_symbol('BTC/USDT') == 'BTC/USDT'

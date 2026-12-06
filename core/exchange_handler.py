@@ -402,23 +402,25 @@ class ExchangeHandler:
 
     def get_exchange_symbol(self, symbol: str) -> str:
         """Map internal bot symbol to the exact CCXT market symbol (e.g. BTC/USDT -> BTC/USDT:USDT)."""
-        if not self.exchange.markets:
+        if not getattr(self.exchange, 'markets', None):
             try:
                 self.exchange.load_markets()
             except Exception:
                 pass
         
-        markets = self.exchange.markets or {}
-        if symbol in markets:
-            return symbol
-            
+        markets = getattr(self.exchange, 'markets', None) or {}
+        # A futures account also carries the spot market for the same pair.
+        # Prefer the settled perpetual FIRST; returning the raw spot symbol
+        # silently sent futures orders (stops, TP, close) to the spot book.
         if self.market_type == 'futures':
             parts = symbol.split('/')
             if len(parts) == 2:
-                perp_symbol = f"{symbol}:{parts[1]}"
-                if perp_symbol in markets:
-                    return perp_symbol
-                    
+                for settle in ('USDT', 'USDC', parts[1]):
+                    perp_symbol = f"{symbol}:{settle}"
+                    if perp_symbol in markets:
+                        return perp_symbol
+        if symbol in markets:
+            return symbol
         return symbol
 
 
@@ -697,7 +699,8 @@ class ExchangeHandler:
         if self.dry_run or self.public_only or not client_id:
             return ('unknown', None)
         try:
-            o = self.exchange.fetch_order(None, symbol, {'origClientOrderId': str(client_id)})
+            o = self.exchange.fetch_order(None, self.get_exchange_symbol(symbol),
+                                         {'origClientOrderId': str(client_id)})
         except ccxt.OrderNotFound:
             return ('absent', None)
         except Exception as e:
@@ -731,7 +734,7 @@ class ExchangeHandler:
         if self.dry_run or self.public_only:
             return ('gone', 0.0, None)
         try:
-            o = self.exchange.fetch_order(order_id, symbol)
+            o = self.exchange.fetch_order(order_id, self.get_exchange_symbol(symbol))
         except ccxt.OrderNotFound as e:
             logger.warning(f"[{symbol}] order {order_id} not found on the exchange: {str(e)[:200]}")
             return ('gone', 0.0, None)
@@ -931,18 +934,18 @@ class ExchangeHandler:
             if self.market_type == 'futures':
                 params = {'reduceOnly': True}
                 if self.exchange_id == 'binance':
-                    params['stopLossPrice'] = stop_price_r
-                    # Trigger basis, explicit: last traded price. This is what
-                    # Binance used by default anyway; stating it makes the
-                    # behaviour deterministic and matches the candle-price
-                    # maths the signals are built on (Gate's adapter already
-                    # pins price_type 0 = last price).
+                    # Binance USDT-M futures: STOP_MARKET with stopPrice.
+                    # stopLossPrice is CCXT's algo-order shortcut and now
+                    # causes -1104 (duplicate/unread parameters) on Demo.
+                    params['stopPrice'] = stop_price_r
                     params['workingType'] = 'CONTRACT_PRICE'
+                    order_type = 'STOP_MARKET'
                 else:
                     params['stopPrice'] = stop_price_r
+                    order_type = 'market'
                     
                 order = self.exchange.create_order(
-                    self.get_exchange_symbol(symbol), 'market', close_side, amount, None, params
+                    self.get_exchange_symbol(symbol), order_type, close_side, amount, None, params
                 )
             else:
                 if trade_side != 'LONG': return None
@@ -995,7 +998,7 @@ class ExchangeHandler:
         if self.dry_run or not order_id or order_id == 'local_stop':
             return True
         try:
-            self.exchange.cancel_order(order_id, symbol)
+            self.exchange.cancel_order(order_id, self.get_exchange_symbol(symbol))
             return True
         except Exception as e1:
             if self.exchange_id == 'binance':
@@ -1029,7 +1032,7 @@ class ExchangeHandler:
         if self.dry_run or not order_id or order_id == 'local_stop':
             return None
         try:
-            return self.exchange.fetch_order(order_id, symbol)
+            return self.exchange.fetch_order(order_id, self.get_exchange_symbol(symbol))
         except Exception as e1:
             regular_not_found = isinstance(e1, ccxt.OrderNotFound)
             if self.exchange_id != 'binance':
