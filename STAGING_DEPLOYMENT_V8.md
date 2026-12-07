@@ -35,10 +35,12 @@ required steps:
 ```bash
 export STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 export BK=/home/ubuntu/edge-staging/backups/$STAMP
+export STAGING_DB=/home/ubuntu/edge-staging/data/staging.db
 mkdir -p "$BK"
 git rev-parse HEAD > "$BK/release-commit.txt"     # immutable deploy identity
 /home/ubuntu/edge/.venv/bin/python tools/deploy_preflight.py \
-  --db /home/ubuntu/edge-staging/data/staging.db \
+  --staging-db "$STAGING_DB" \
+  --running-checkout /home/ubuntu/edge \
   --workdir /tmp/vizhi-preflight-$STAMP \
   --release-commit "$(git rev-parse HEAD)" \
   --runbook STAGING_DEPLOYMENT_V8.md \
@@ -65,9 +67,9 @@ live check must also return none):
 
 ```bash
 /home/ubuntu/edge/.venv/bin/python - <<'PY'
-import sys; sys.path.insert(0, '/home/ubuntu/edge-release-v7')
+import os, sys; sys.path.insert(0, '/home/ubuntu/edge-release-v7')
 from tools.deploy_preflight import live_writers
-w = live_writers('/home/ubuntu/edge-staging/data/staging.db')
+w = live_writers(os.environ['STAGING_DB'])
 print('writers:', w)
 assert not w, 'a writer is still running: stop it before backup'
 PY
@@ -78,7 +80,7 @@ PY
 ```bash
 export STAMP BK   # already exported in §1; re-export if this is a new shell
 # 3a. checkpoint so no committed page lives only in the WAL
-sqlite3 /home/ubuntu/edge-staging/data/staging.db 'PRAGMA journal_mode; PRAGMA wal_checkpoint(TRUNCATE);'
+sqlite3 "$STAGING_DB" 'PRAGMA journal_mode; PRAGMA wal_checkpoint(TRUNCATE);'
 # 3b. consistent copy through the SQLite backup API (never cp a live WAL DB)
 /home/ubuntu/edge/.venv/bin/python - <<'PY'
 import os, sqlite3
