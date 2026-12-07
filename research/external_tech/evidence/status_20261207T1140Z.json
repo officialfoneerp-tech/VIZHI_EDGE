@@ -1,0 +1,346 @@
+{
+  "generated_utc": "2026-12-07T11:39:34.964126+00:00",
+  "read_only": true,
+  "deployed_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+  "baseline": "initial deployment snapshot 2026-12-07T06:28Z",
+  "services": {
+    "vizhi-staging-engine": {
+      "state": "active",
+      "since": "Mon 2026-12-07 06:20:39 UTC",
+      "uptime_s": 19136,
+      "pid": "402685",
+      "rss_mb": 329.9,
+      "cpu_s": 2779.9
+    },
+    "vizhi-staging-web": {
+      "state": "active",
+      "since": "Mon 2026-12-07 06:20:39 UTC",
+      "uptime_s": 19136,
+      "pid": "402688",
+      "rss_mb": 137.1,
+      "cpu_s": 8.9
+    },
+    "vizhi-c2-paper": {
+      "state": "active",
+      "since": "Sun 2026-12-06 15:26:58 UTC",
+      "uptime_s": 72757,
+      "pid": "305954",
+      "rss_mb": 112.2,
+      "cpu_s": 622.7
+    }
+  },
+  "monitor": {
+    "samples": 23,
+    "successful": 22,
+    "failed": 1,
+    "first": "2026-12-07T06:32:58.003756+00:00",
+    "last": "2026-12-07T11:33:31.973380+00:00",
+    "interval_s": 900,
+    "duration_h": 5.01,
+    "alerts": 1,
+    "latest_ok": true
+  },
+  "strategies": [
+    {
+      "source": "staging",
+      "account": "staging@vizhi.me",
+      "strategy": "adaptive",
+      "equity": 998.9681,
+      "open": 0,
+      "closed": 1,
+      "win_rate": 0.0,
+      "realized": -1.0319,
+      "unrealized": "n/a (0 open)",
+      "fees": 0.0319,
+      "funding": 0,
+      "max_dd": "1.0319 realised"
+    },
+    {
+      "source": "staging",
+      "account": "cust1@staging.test",
+      "strategy": "gold_oil",
+      "equity": 1000,
+      "open": 0,
+      "closed": 0,
+      "win_rate": null,
+      "realized": 0,
+      "unrealized": "n/a (0 open)",
+      "fees": 0,
+      "funding": 0,
+      "max_dd": "0.0000 realised"
+    },
+    {
+      "source": "staging",
+      "account": "cust2@staging.test",
+      "strategy": "gold_oil",
+      "equity": 1000,
+      "open": 0,
+      "closed": 0,
+      "win_rate": null,
+      "realized": 0,
+      "unrealized": "n/a (0 open)",
+      "fees": 0,
+      "funding": 0,
+      "max_dd": "0.0000 realised"
+    },
+    {
+      "source": "staging",
+      "account": "deploy-check@staging.test",
+      "strategy": "adaptive",
+      "equity": 1000,
+      "open": 0,
+      "closed": 0,
+      "win_rate": null,
+      "realized": 0,
+      "unrealized": "n/a (0 open)",
+      "fees": 0,
+      "funding": 0,
+      "max_dd": "0.0000 realised"
+    },
+    {
+      "source": "c2",
+      "account": "-",
+      "strategy": "c2_trend_pullback",
+      "equity": 995.6138,
+      "open": 5,
+      "closed": 0,
+      "win_rate": "n/a (0 closed)",
+      "realized": 0.0,
+      "unrealized": -4.378,
+      "fees": "not separately tracked (0 closed)",
+      "funding": "net cash drift -0.0082 (funding+fees)",
+      "max_dd": "0.668%"
+    }
+  ],
+  "evaluations": {
+    "customer_status": [
+      {
+        "user_id": 1,
+        "state": "WAITING_SIGNAL",
+        "strategy": "adaptive",
+        "heartbeat_age_s": 26.3,
+        "evaluated": 500,
+        "downloaded": 500,
+        "available": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-06T09:19:27+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 2
+        }
+      },
+      {
+        "user_id": 2,
+        "state": "WAITING_SIGNAL",
+        "strategy": "gold_oil",
+        "heartbeat_age_s": 26.3,
+        "evaluated": 0,
+        "downloaded": 500,
+        "available": 500,
+        "rejections": {}
+      },
+      {
+        "user_id": 3,
+        "state": "WAITING_SIGNAL",
+        "strategy": "gold_oil",
+        "heartbeat_age_s": 26.3,
+        "evaluated": 0,
+        "downloaded": 500,
+        "available": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-06T09:19:27+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 1
+        }
+      },
+      {
+        "user_id": 4,
+        "state": "WAITING_SIGNAL",
+        "strategy": "adaptive",
+        "heartbeat_age_s": 18987.2,
+        "evaluated": 500,
+        "downloaded": 500,
+        "available": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-07T06:23:07+00:00",
+            "reason": "pro_required"
+          },
+          "total": 1
+        }
+      }
+    ],
+    "market_scan": {
+      "stats": {
+        "checks": 159500,
+        "unsupported": 0,
+        "temporary": 0,
+        "indeterminate": 0,
+        "skipped_requests": 0
+      },
+      "unsupported_sample": []
+    },
+    "signals": {
+      "events": [
+        {
+          "strategy": "adaptive",
+          "symbol": "\u5e01\u5b89\u4eba\u751f/USDT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "n": 1
+        }
+      ],
+      "shadow_discards": []
+    },
+    "entry_diagnostics": {
+      "entry_diag:1:adaptive": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 2
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:19:27+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 2
+      },
+      "entry_diag:2:supply_demand": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 2
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:39:15+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 2
+      },
+      "entry_diag:3:gold_oil": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 1
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:19:27+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 1
+      },
+      "entry_diag:4:adaptive": {
+        "days": {
+          "2026-12-07": {
+            "pro_required": 1
+          }
+        },
+        "last": {
+          "at": "2026-12-07T06:23:07+00:00",
+          "reason": "pro_required"
+        },
+        "total": 1
+      }
+    },
+    "gold_oil_last_judgement": "XAU/USDT 4h bar 04:00 close 3772.82: no breakout, trend DOWN, needs close < 3638.57"
+  },
+  "why_no_trades": {
+    "adaptive": "No setup has met entry criteria since the accepted 2026-12-06 signal; WAITING_SIGNAL, 500 pairs/cycle.",
+    "gold_oil": "XAU 3772.82 is above the 3638.57 breakdown level; both accounts correctly take no trade.",
+    "supply_demand": "No staging account currently selects supply_demand; not running here.",
+    "c2": "Trading: 5 short positions open, 0 closed."
+  },
+  "heartbeat": {
+    "last_cycle": "2026-12-07T11:39:08.650766+00:00",
+    "last_heartbeat": "2026-12-07T11:39:08.650766+00:00",
+    "age_s": 26.3
+  },
+  "logs": {
+    "window_start": "2026-12-07 06:20:39",
+    "errors": 1516,
+    "error_kinds": {
+      "Error fetching OHLCV for <pair>: ...": 1516
+    },
+    "last_errors": [
+      "Error fetching OHLCV for CL/USDT: BadSymbol: binance does not have market symbol CL/USDT",
+      "Error fetching OHLCV for CL/USDT: BadSymbol: binance does not have market symbol CL/USDT",
+      "Error fetching OHLCV for CL/USDT: BadSymbol: binance does not have market symbol CL/USDT",
+      "Error fetching OHLCV for CL/USDT: BadSymbol: binance does not have market symbol CL/USDT",
+      "Error fetching OHLCV for CL/USDT: BadSymbol: binance does not have market symbol CL/USDT"
+    ],
+    "tracebacks": 0,
+    "bad_symbol": 1517,
+    "timeouts": 0,
+    "network": 0,
+    "warnings": 0,
+    "recoveries": 13
+  },
+  "resources": {
+    "load_1_5_15": "3.35 / 2.73 / 1.53 (2 vCPU)",
+    "memory_mb": "total 11925, used 4724, available 7200",
+    "swap_mb": "total 10239, used 2230, free 8009",
+    "disk": "98G total, 66G used, 33G free, 67%",
+    "service_rss_mb": {
+      "vizhi-staging-engine": 329.9,
+      "vizhi-staging-web": 137.1,
+      "vizhi-c2-paper": 112.2
+    },
+    "service_cpu_s": {
+      "vizhi-staging-engine": 2779.9,
+      "vizhi-staging-web": 8.9,
+      "vizhi-c2-paper": 622.7
+    }
+  },
+  "paper_only": {
+    "live_trades": 0,
+    "stored_api_keys": 0,
+    "live_execution_events": 0,
+    "accounts": 4,
+    "all_paper": true,
+    "c2": "paper simulation in /home/ubuntu/c2-paper",
+    "real_money_orders": 0
+  },
+  "comparison": {
+    "heartbeat_age_s": {
+      "initial": 46.1,
+      "now": 26.3
+    },
+    "market_scan_checks": {
+      "initial": 1000,
+      "now": 159500
+    },
+    "staging_equity_user1": {
+      "initial": 998.9681,
+      "now": 998.9681
+    },
+    "c2_equity": {
+      "initial": 999.3109,
+      "now": 995.6138
+    },
+    "c2_open_positions": {
+      "initial": 5,
+      "now": 5
+    },
+    "c2_max_dd_pct": {
+      "initial": 0.2990939200546325,
+      "now": 0.6679479035460876
+    },
+    "engine_rss_mb": {
+      "initial": 316.8,
+      "now": 329.9
+    },
+    "disk_used_pct": {
+      "initial": "67%",
+      "now": "67%"
+    }
+  },
+  "unavailable": [
+    "Staging unrealised P&L: no open staging positions.",
+    "C2 per-trade fees: no closed C2 trades; only combined cash drift is known.",
+    "Per-pair Adaptive rejection reasons are not persisted (only account-level diagnostics and accepted signals).",
+    "CL/USDT is unsupported on Binance and its errors are reported, not hidden."
+  ]
+}
