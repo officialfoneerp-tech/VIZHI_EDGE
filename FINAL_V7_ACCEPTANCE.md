@@ -5,7 +5,7 @@ Date: 2026-12-07 · base `73bf9d3` (V6) · no deployment, no restart, no order.
 | Artefact | Commit |
 |---|---|
 | Research branch work | `22a1b29` (feature) → `24fb6fd` (B108 fix) |
-| Staging release candidate | `release/v7-staging-candidate` = `3d30ea8` on base `73bf9d3` (research tools stripped) |
+| Staging release candidate | `release/v7-staging-candidate`: code `3d30ea8`, docs tip `4b9dabb`, on base `73bf9d3` (research tools stripped) |
 | Rollback reference | `73bf9d3` |
 
 Evidence files are under `research/external_tech/evidence/` (research branch);
