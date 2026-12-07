@@ -15,6 +15,12 @@ Base: `73bf9d3` (V6). This branch carries **production-relevant fixes only**.
 | `tools/user_status_probe.py` | read-only per-customer status/start-stop probe |
 | `tests/test_market_validation.py`, `test_user_status.py`, `test_funding_ledger.py`, `test_gold_oil.py` | coverage for the above |
 
+## Removed from this branch
+
+The research engines and their evidence are not present: 74 paths were deleted
+in `3d30ea8` (MTM/bootstrap/regime/meta-label/feature/trial tools, their tests
+and `research/external_tech/`). No product module imports them.
+
 ## Excluded (research, stays on `research/external-tech`)
 
 `tools/portfolio_mtm.py`, `portfolio_bootstrap.py`, `regime_mc.py`,
