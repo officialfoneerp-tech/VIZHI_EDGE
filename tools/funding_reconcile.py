@@ -24,7 +24,7 @@ from database.models import PaperFunding, Trade  # noqa: E402
 FUNDING_MS = 8 * 3600 * 1000
 
 
-def audit(db: DBHandler) -> dict:
+def audit(db: DBHandler, since_ms=None) -> dict:
     session = db.get_session()
     try:
         pairs = sorted({(r.user_id, r.strategy) for r in
@@ -36,11 +36,19 @@ def audit(db: DBHandler) -> dict:
     out = {'generated': datetime.now(timezone.utc).isoformat(),
            'books': [], 'problems': []}
     for uid, strategy in pairs:
-        rec = db.paper_funding_reconciliation(uid, strategy)
+        rec = db.paper_funding_reconciliation(
+            uid, strategy, since_ms=since_ms)
         out['books'].append(rec)
         if rec.get('error'):
             out['problems'].append(f'{uid}/{strategy}: {rec["error"]}')
             continue
+        if rec.get('missing_count'):
+            out['problems'].append(
+                f'{uid}/{strategy}: {rec["missing_count"]} missing settlement(s)')
+        if rec.get('account_mismatches'):
+            out['problems'].append(f'{uid}/{strategy}: account provenance mismatch')
+        if rec.get('sign_mismatches'):
+            out['problems'].append(f'{uid}/{strategy}: signed amount inconsistent')
         if not rec['reconciled']:
             out['problems'].append(
                 f'{uid}/{strategy}: ledger {rec["signed_total"]:.8f} != equity '
@@ -84,13 +92,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--db', default=None,
                     help='SQLAlchemy URL; default platform DATABASE_URL')
+    ap.add_argument('--since-ms', type=int, default=None,
+                    help='coverage window start (default: 7 days)')
     ap.add_argument('--json', default=os.path.join(tempfile.gettempdir(), 've', 'funding_reconcile.json'))
     args = ap.parse_args(argv)
     url = args.db or os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db')
     if not url.startswith(('sqlite:', 'mysql', 'mariadb')):
         print('refusing non-database URL'); return 2
     db = DBHandler(url)
-    out = audit(db)
+    out = audit(db, args.since_ms)
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(out, open(args.json, 'w'), indent=2, default=str)
     print(json.dumps({'books': out['books'], 'problems': out['problems'],

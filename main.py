@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 from dashboard.app import start_dashboard
 from core.exchange_handler import ExchangeHandler
 from core.market_validation import MarketValidation
+from core.eval_counter import EvalCounter
 from database.db_handler import DBHandler
 from core.notifier import TelegramNotifier
 
@@ -258,17 +259,37 @@ def trading_loop(config, db, exchange, notifier):
 
     gold_oil_pairs = set(gold_oil.pairs)
 
+    # Actual strategy evaluations this cycle, per strategy. A wrapper records
+    # every symbol the engine reads; this is NOT the downloaded dataset size
+    # (a 500-pair download may lead to 40 judged setups).
+    eval_seen = {}
+    eval_cache = {}
+
     def strategy_market(market_data, s_name):
         """Gold/oil candles go only to the gold/oil engine - and it takes
         nothing else - so the two strategies can never trade one another's
         pairs, whatever the shared universe contains. The same dict object is
         returned when there is nothing to hide (the shared cache stays shared).
+        The returned object counts which symbols the strategy actually reads.
         """
+        seen = eval_seen.setdefault(s_name, set())
+        key = (s_name, id(market_data))
+        cached = eval_cache.get(key)
+        if cached is not None:
+            return cached
+        # One wrapper per (strategy, market object) per cycle: the same cached
+        # market handed to two users stays the same object (identity is part of
+        # the single-build guarantee these tests pin), and its reads are
+        # counted once.
         if s_name == 'gold_oil' or not gold_oil_pairs:
-            return market_data
-        if not any(p in market_data for p in gold_oil_pairs):
-            return market_data
-        return {p: m for p, m in market_data.items() if p not in gold_oil_pairs}
+            wrapped = EvalCounter(market_data, seen)
+        elif not any(p in market_data for p in gold_oil_pairs):
+            wrapped = EvalCounter(market_data, seen)
+        else:
+            wrapped = EvalCounter({p: m for p, m in market_data.items()
+                                   if p not in gold_oil_pairs}, seen)
+        eval_cache[key] = wrapped
+        return wrapped
 
     # The ONE place a strategy name becomes the code that runs it. A name that
     # is not here runs nothing at all: it is never handed to another
@@ -335,6 +356,12 @@ def trading_loop(config, db, exchange, notifier):
         try:
             cycle_start = time.time()
             cycle_day = datetime.now(tz.utc).strftime('%Y-%m-%d')
+            eval_seen.clear()
+            eval_cache.clear()
+            try:
+                gold_oil._cycle_seen.clear()
+            except Exception:
+                pass
             bot_state = db.get_bot_state()          # global kill switch (admin)
 
             # Who should be trading this cycle
@@ -1094,7 +1121,14 @@ def trading_loop(config, db, exchange, notifier):
             for rt in runtimes:
                 try:
                     uid = rt.user_id
-                    evaluated = len(market_for(rt) or {})
+                    strategy_now = rt.settings.get('strategy_mode')
+                    downloaded = len(market_for(rt) or {})
+                    if strategy_now == 'gold_oil':
+                        evaluated = len({p for (u, p) in
+                                         getattr(gold_oil, '_cycle_seen', set())
+                                         if u == uid})
+                    else:
+                        evaluated = len(eval_seen.get(strategy_now, ()))
                     rejections = {}
                     diag = db.get_meta(f'entry_diag:{uid}:'
                                        f"{rt.settings.get('strategy_mode')}")
@@ -1111,6 +1145,7 @@ def trading_loop(config, db, exchange, notifier):
                                                            include_paper=True)),
                         can_enter=bool(getattr(rt, 'can_enter', True)),
                         evaluated=evaluated,
+                        downloaded=downloaded,
                         available=len(active_pairs or []),
                         rejections=rejections)
                 except Exception as e:

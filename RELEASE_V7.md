@@ -37,6 +37,21 @@ evidence/reports. Nothing in this branch imports them.
 * Rollback: `git revert` the merge or check out `73bf9d3`; no data migration
   to undo.
 
+## V8 additions (final acceptance)
+
+* Market validation keys on (venue, account, instrument type, symbol); a
+  failed venue lookup is *indeterminate* (may retry) and a timeout never
+  blacklists a symbol.
+* Per-customer status distinguishes **evaluated** from **downloaded** markets
+  (engine-read symbols vs dataset size) and the dashboard exposes both.
+* Funding reconciliation detects MISSING settlements (8h grid inside each
+  position's life), account-provenance and signed-amount mismatches, duplicate
+  event ids, and passes delayed/restart/conflict tests.
+* UI/build tests run in an isolated tooling env (node 24, tailwindcss 3.4,
+  playwright chromium); all three previously skipped tests pass.
+* Schema migration, mysqldump backup/restore and old-code rollback verified on
+  a disposable MariaDB.
+
 ## Verification
 
 `PYTHONPATH=.:tests pytest tests/test_market_validation.py

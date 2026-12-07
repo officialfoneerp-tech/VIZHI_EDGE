@@ -1655,23 +1655,44 @@ class DBHandler:
         finally:
             self.Session.remove()
 
-    def paper_funding_reconciliation(self, user_id, strategy):
-        """Ledger integrity for one paper book (read-only, V7).
+    def paper_funding_reconciliation(self, user_id, strategy, since_ms=None):
+        """Ledger integrity and settlement coverage for one paper book.
 
-        Returns signed total, row count, duplicate/ownership problems and the
-        equity delta the ledger should explain. Account isolation is checked
-        against each trade's owner, not just the row's user_id.
+        Checks, all read-only:
+          * signed total vs the equity delta the ledger explains;
+          * ownership: a row's trade belongs to the same account;
+          * venue/account provenance matches the trade when both are present;
+          * signed amount matches side and rate (long pays a positive rate);
+          * duplicate exchange event ids;
+          * MISSING settlements: every 8h grid point inside a position's life
+            must have a row, not merely every recorded row be correct.
+        `since_ms` bounds coverage to recent history (default: 7 days) so an
+        old book without a ledger is not reported as thousands of gaps.
         """
+        fund_ms = 8 * 3600 * 1000
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        if since_ms is None:
+            since_ms = now_ms - 7 * 24 * 3600 * 1000
         session = self.get_session()
         try:
             rows = session.query(PaperFunding).filter_by(
                 user_id=int(user_id), strategy=strategy).all()
-            trade_ids = {r.trade_id for r in rows}
             trades = {t.id: t for t in session.query(Trade).filter(
-                Trade.id.in_(trade_ids)).all()} if trade_ids else {}
+                Trade.user_id == int(user_id), Trade.strategy == strategy,
+                Trade.is_paper == True).all()}  # noqa: E712
             mismatched = [r.id for r in rows
                           if r.trade_id in trades
                           and trades[r.trade_id].user_id != r.user_id]
+            account_mismatch = [r.id for r in rows
+                                if r.trade_id in trades
+                                and r.venue_account and trades[r.trade_id].venue_account
+                                and r.venue_account != trades[r.trade_id].venue_account]
+            sign_mismatch = []
+            for r in rows:
+                expected = (-float(r.rate) if (r.side or '').upper() == 'LONG'
+                            else float(r.rate)) * float(r.notional or 0.0)
+                if abs(expected - float(r.amount or 0.0)) > max(1e-8, abs(expected) * 1e-6):
+                    sign_mismatch.append(r.id)
             event_keys = [(r.venue, r.exchange_event_id) for r in rows
                           if r.exchange_event_id]
             duplicates = len(event_keys) - len(set(event_keys))
@@ -1680,13 +1701,38 @@ class DBHandler:
                 user_id, 0.0, strategy=strategy, include_funding=True))
             without_f = float(self.paper_momentum_equity(
                 user_id, 0.0, strategy=strategy, include_funding=False))
+            covered = {(r.trade_id, int(r.settlement_ms)) for r in rows}
+            missing = []
+            for t in trades.values():
+                entry = getattr(t, 'entry_time', None)
+                if entry is None:
+                    continue
+                entry_ms = int(entry.replace(tzinfo=timezone.utc).timestamp() * 1000)
+                if t.status == 'CLOSED' and getattr(t, 'exit_time', None):
+                    exit_ms = int(t.exit_time.replace(tzinfo=timezone.utc).timestamp() * 1000)
+                else:
+                    exit_ms = now_ms
+                first = ((entry_ms // fund_ms) + 1) * fund_ms
+                first = max(first, int(since_ms))
+                ms = first
+                while ms <= min(exit_ms, now_ms):
+                    if (t.id, ms) not in covered:
+                        missing.append({'trade_id': t.id, 'settlement_ms': ms,
+                                        'pair': t.pair})
+                    ms += fund_ms
             return {'user_id': int(user_id), 'strategy': strategy,
                     'rows': len(rows), 'signed_total': ledger,
                     'equity_delta_from_funding': with_f - without_f,
                     'ownership_mismatches': len(mismatched),
+                    'account_mismatches': len(account_mismatch),
+                    'sign_mismatches': len(sign_mismatch),
                     'duplicate_event_ids': int(duplicates),
-                    'isolated': not mismatched,
-                    'reconciled': abs((with_f - without_f) - ledger) < 1e-6}
+                    'missing_settlements': missing,
+                    'missing_count': len(missing),
+                    'since_ms': int(since_ms),
+                    'isolated': not mismatched and not account_mismatch,
+                    'reconciled': abs((with_f - without_f) - ledger) < 1e-6
+                    and not missing}
         except Exception as e:
             return {'user_id': int(user_id), 'strategy': strategy,
                     'error': f'{type(e).__name__}: {e}'}

@@ -1,10 +1,10 @@
-"""V7: venue-specific market validation."""
+"""V8: venue/account/instrument market validation; no false blacklisting."""
 import logging
 
 import pytest
 
-from core.market_validation import (MarketValidation, TEMPORARY, UNSUPPORTED,
-                                    classify)
+from core.market_validation import (INDETERMINATE, MarketValidation, TEMPORARY,
+                                    UNSUPPORTED, classify)
 
 
 def test_classification_splits_definitive_from_temporary():
@@ -16,9 +16,12 @@ def test_classification_splits_definitive_from_temporary():
 
 
 class Venue:
-    def __init__(self, listed, exchange_id='binance'):
+    def __init__(self, listed, exchange_id='binance', user_id=None,
+                 default_type='future'):
         self.exchange_id = exchange_id
-        self.markets = {p: {} for p in listed}
+        self.user_id = user_id
+        self.options = {'defaultType': default_type}
+        self.markets = {p: {'type': default_type} for p in listed}
         self.calls = 0
 
     def fetch_ohlcv(self, pair, *a, **k):
@@ -46,29 +49,61 @@ def test_venue_isolation_binance_answer_does_not_block_gate():
     assert g.blocked(gate, 'CL/USDT') is False
 
 
-def test_badsymbol_is_learned_temporary_error_is_retried(caplog):
+def test_account_and_instrument_isolation():
+    g = MarketValidation()
+    a = Venue(['BTC/USDT'], user_id='acct-a', default_type='spot')
+    b = Venue(['CL/USDT'], user_id='acct-b', default_type='spot')
+    perp = Venue(['BTC/USDT'], user_id='acct-a', default_type='future')
+    assert g.guard(a, 'CL/USDT') is False
+    assert g.blocked(a, 'CL/USDT') is True
+    assert g.guard(b, 'CL/USDT') is True          # another account is untouched
+    assert g.guard(perp, 'CL/USDT') is False
+    assert g.blocked(a, 'CL/USDT') is True
+    assert g.blocked(b, 'CL/USDT') is False
+
+
+def test_indeterminate_lookup_does_not_blacklist():
+    g = MarketValidation()
+
+    class Broken(Venue):
+        def supports_symbol(self, symbol):
+            raise TimeoutError('markets() timed out')
+
+    ex = Broken([])
+    assert g.supplies(ex, 'BTC/USDT') is None
+    assert g.stats['indeterminate'] == 1
+    assert g.guard(ex, 'BTC/USDT') is True        # may try, will learn from reply
+    assert g.blocked(ex, 'BTC/USDT') is False
+
+
+def test_temporary_failure_is_never_cached_and_success_after_timeout():
+    g = MarketValidation()
+    ex = Venue(['BTC/USDT'])
+    assert g.note_error(ex, 'BTC/USDT', TimeoutError('timeout')) == TEMPORARY
+    assert g.blocked(ex, 'BTC/USDT') is False
+    assert g.guard(ex, 'BTC/USDT') is True
+    assert g.stats['temporary'] == 1
+
+
+def test_badsymbol_is_learned_once_and_logged_once(caplog):
     g = MarketValidation()
 
     class Raising(Venue):
-        def __init__(self, exc):
+        def __init__(self):
             super().__init__([])
-            self.exc = exc
             self.markets = {}
 
         def supports_symbol(self, symbol):
-            raise AssertionError('not used when markets is empty')
+            raise AssertionError('unused')
 
-    bad = Raising(RuntimeError('binance does not have market symbol CL/USDT'))
+    ex = Raising()
     with caplog.at_level(logging.INFO, logger='core.market_validation'):
-        assert g.note_error(bad, 'CL/USDT', bad.exc) == UNSUPPORTED
-        assert g.blocked(bad, 'CL/USDT') is True
-        assert g.note_error(bad, 'CL/USDT', bad.exc) == UNSUPPORTED
+        assert g.note_error(ex, 'CL/USDT',
+                            RuntimeError('binance does not have market symbol CL/USDT')) == UNSUPPORTED
+        assert g.note_error(ex, 'CL/USDT',
+                            RuntimeError('binance does not have market symbol CL/USDT')) == UNSUPPORTED
+    assert g.blocked(ex, 'CL/USDT') is True
     assert len([r for r in caplog.records if 'does not list' in r.getMessage()]) == 1
-
-    flaky = Venue(['BTC/USDT'])
-    assert g.note_error(flaky, 'BTC/USDT', TimeoutError('timeout')) == TEMPORARY
-    assert g.blocked(flaky, 'BTC/USDT') is False
-    assert g.stats['temporary'] == 1
 
 
 def test_supports_symbol_is_authoritative_when_present():
@@ -78,6 +113,6 @@ def test_supports_symbol_is_authoritative_when_present():
         def supports_symbol(self, symbol):
             return symbol == 'BTC/USDT'
 
-    ex = Adapter(['BTC/USDT', 'CL/USDT'])       # markets list lies on purpose
+    ex = Adapter(['BTC/USDT', 'CL/USDT'])
     assert g.guard(ex, 'CL/USDT') is False
     assert g.guard(ex, 'BTC/USDT') is True

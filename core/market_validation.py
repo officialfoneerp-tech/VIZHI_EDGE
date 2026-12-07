@@ -1,20 +1,25 @@
-"""Venue-specific market validation shared by every strategy (V7).
+"""Venue-specific market validation shared by every strategy (V8).
 
 One rule: a symbol is tradable only if the account's OWN venue says it lists
-it. Nothing here falls back to another exchange, and nothing treats a venue's
-"no such market" answer as a temporary outage.
+it, on the market TYPE the account trades and on THAT account. Nothing here
+falls back to another exchange.
 
-Two failure classes are kept apart:
+Failure classes are kept apart:
 
 * **unsupported** — the venue definitively does not list the symbol
-  (`BadSymbol`, `MarketNotFound`, "does not have market symbol", ...). It is
-  cached for the process lifetime, logged once at INFO, and never requested
-  again.
+  (`BadSymbol`, `MarketNotFound`, "does not have market symbol", ...), or its
+  own market list answers "no". Cached for the process lifetime, logged once,
+  never requested again.
 * **temporary** — network, timeout, rate limit or an unknown exchange error.
-  It is retried next cycle and logged as a warning, never cached as
-  unsupported.
+  Retried next cycle and logged as a warning; NEVER cached as unsupported.
+* **indeterminate** — the venue's support query itself failed (for example a
+  markets() call that timed out). Treated as temporary: the request may go
+  ahead and the answer is learned from it. A failed lookup must not blacklist
+  a symbol.
 
-The guard is per (venue, symbol): Binance's listing says nothing about Gate's.
+The key is (venue, account, instrument type, symbol): Binance spot and Binance
+USD-M may list the same name differently, and one customer's account state
+never speaks for another's.
 """
 from __future__ import annotations
 
@@ -24,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 UNSUPPORTED = 'unsupported'
 TEMPORARY = 'temporary'
+INDETERMINATE = 'indeterminate'
 
 _MARKERS = (
     'badsymbol', 'bad symbol', 'marketnotfound', 'market not found',
@@ -44,58 +50,98 @@ def venue_of(exchange) -> str:
                or getattr(exchange, 'id', None) or 'unknown')
 
 
+def account_of(exchange) -> str:
+    """Which account this answer belongs to; never shared across customers."""
+    for attr in ('user_id', 'venue_account', 'account_id'):
+        value = getattr(exchange, attr, None)
+        if value not in (None, ''):
+            return str(value)
+    return ''
+
+
+def instrument_of(exchange, symbol=None) -> str:
+    """spot / swap / future / option, from the venue's own metadata."""
+    try:
+        opts = getattr(exchange, 'options', None) or {}
+        kind = opts.get('defaultType') or opts.get('type')
+        if kind:
+            return str(kind).lower()
+    except Exception:
+        pass
+    if symbol:
+        try:
+            markets = getattr(exchange, 'markets', None) or {}
+            info = markets.get(symbol) or {}
+            if info.get('type'):
+                return str(info['type']).lower()
+            if info.get('swap'):
+                return 'swap'
+            if info.get('spot'):
+                return 'spot'
+        except Exception:
+            pass
+    return 'unknown'
+
+
 class MarketValidation:
     def __init__(self):
-        self._unsupported: set[tuple[str, str]] = set()
-        self._logged: set[tuple[str, str]] = set()
+        self._unsupported: set[tuple[str, str, str, str]] = set()
+        self._logged: set[tuple[str, str, str, str]] = set()
         self.stats = {'checks': 0, 'unsupported': 0, 'temporary': 0,
-                      'skipped_requests': 0}
+                      'indeterminate': 0, 'skipped_requests': 0}
 
     @staticmethod
     def _norm(symbol) -> str:
         return str(symbol or '').split(':')[0].upper()
 
+    def _key(self, exchange, symbol):
+        return (venue_of(exchange), account_of(exchange),
+                instrument_of(exchange, symbol), self._norm(symbol))
+
     def blocked(self, exchange, symbol) -> bool:
-        return (venue_of(exchange), self._norm(symbol)) in self._unsupported
+        return self._key(exchange, symbol) in self._unsupported
 
     def mark_unsupported(self, exchange, symbol, reason: str = '') -> None:
-        key = (venue_of(exchange), self._norm(symbol))
+        key = self._key(exchange, symbol)
         self._unsupported.add(key)
         self.stats['unsupported'] = len(self._unsupported)
         if key not in self._logged:
             self._logged.add(key)
-            logger.info('[%s] %s does not list this market%s - skipped '
-                        '(no other venue is used)', key[1], key[0],
+            logger.info('[%s] %s does not list this market on %s/%s%s - '
+                        'skipped (no other venue is used)',
+                        key[3], key[0], key[2], key[1] or 'default',
                         f' ({reason})' if reason else '')
 
-    def supplies(self, exchange, symbol) -> bool:
-        """Does the venue's own market list contain the symbol?
+    def supplies(self, exchange, symbol):
+        """True/False when the venue's list can be read, None when it cannot.
 
         `supports_symbol` (adapter) first, then a ccxt-style `markets` dict.
-        Unknown venue information is permissive, but a later BadSymbol caches
-        the pair as unsupported, so the permissive branch cannot loop.
+        A lookup that RAISES is indeterminate, not a "no": a timed-out market
+        list must never blacklist a symbol.
         """
         fn = getattr(exchange, 'supports_symbol', None)
         if callable(fn):
             try:
                 return bool(fn(symbol))
             except Exception:
-                return False
+                self.stats['indeterminate'] += 1
+                return None
         markets = getattr(exchange, 'markets', None)
         if isinstance(markets, dict) and markets:
             if symbol in markets:
                 return True
             target = self._norm(symbol)
             return any(self._norm(k) == target for k in markets)
-        return True
+        return None
 
     def guard(self, exchange, symbol) -> bool:
-        """True when a request may be made. Caches a definitive 'no'."""
+        """True when a request may be made. Caches only a definitive 'no'."""
         self.stats['checks'] += 1
         if self.blocked(exchange, symbol):
             self.stats['skipped_requests'] += 1
             return False
-        if not self.supplies(exchange, symbol):
+        support = self.supplies(exchange, symbol)
+        if support is False:
             self.mark_unsupported(exchange, symbol, 'not in venue market list')
             self.stats['skipped_requests'] += 1
             return False
@@ -106,17 +152,20 @@ class MarketValidation:
         kind = classify(exc)
         if kind == UNSUPPORTED:
             self.mark_unsupported(exchange, symbol, type(exc).__name__)
-        else:
+        elif kind == TEMPORARY:
             self.stats['temporary'] += 1
         return kind
 
     def snapshot(self) -> dict:
         return {'stats': dict(self.stats),
-                'unsupported': sorted(f'{v}:{s}' for v, s in self._unsupported)}
+                'unsupported': ['|'.join(k) for k in sorted(self._unsupported)]}
 
 
-_default = MarketValidation()
+_default: MarketValidation | None = None
 
 
 def default_guard() -> MarketValidation:
+    global _default
+    if _default is None:
+        _default = MarketValidation()
     return _default

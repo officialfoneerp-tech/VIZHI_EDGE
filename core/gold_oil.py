@@ -65,6 +65,7 @@ class GoldOil:
         # "CL/USDT: BadSymbol: binance does not have market symbol" errors.
         from core.market_validation import MarketValidation
         self._market = MarketValidation()
+        self._cycle_seen = set()      # (user_id, pair) evaluated this cycle
 
     # ---- data -----------------------------------------------------------
 
@@ -127,6 +128,10 @@ class GoldOil:
                         (df['low'] - df['close'].shift(1)).abs()], axis=1).max(axis=1)
         df['atr'] = tr.ewm(alpha=1 / 14, adjust=False).mean()
         self._cache[key] = (now, df)
+        try:
+            self._cycle_seen.add((getattr(exchange, 'user_id', None), pair))
+        except Exception:
+            pass
         return df
 
     # ---- signals --------------------------------------------------------

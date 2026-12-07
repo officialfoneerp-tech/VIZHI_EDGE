@@ -38,7 +38,7 @@ def _iso(dt):
 
 
 def status_for(settings, *, open_trades=0, can_enter=True, evaluated=None,
-               available=None, rejections=None):
+               downloaded=None, available=None, rejections=None):
     """Pure status document; no DB and no clock beyond the caller's."""
     s = settings or {}
     strategy = s.get('strategy_mode') or None
@@ -61,6 +61,7 @@ def status_for(settings, *, open_trades=0, can_enter=True, evaluated=None,
                                 and s.get('health_status') != 'SAFE'),
         'open_trades': int(open_trades or 0),
         'evaluated_markets': None if evaluated is None else int(evaluated),
+        'downloaded_markets': None if downloaded is None else int(downloaded),
         'available_markets': None if available is None else int(available),
         'rejections': rejections or {},
         'heartbeat': datetime.now(timezone.utc).isoformat(),
@@ -68,12 +69,12 @@ def status_for(settings, *, open_trades=0, can_enter=True, evaluated=None,
 
 
 def publish(db, user_id, settings, *, open_trades=0, can_enter=True,
-            evaluated=None, available=None, rejections=None):
+            evaluated=None, downloaded=None, available=None, rejections=None):
     """Persist the per-user status. Returns the document (or {} on failure)."""
     try:
         doc = status_for(settings, open_trades=open_trades, can_enter=can_enter,
-                         evaluated=evaluated, available=available,
-                         rejections=rejections)
+                         evaluated=evaluated, downloaded=downloaded,
+                         available=available, rejections=rejections)
         db.set_meta(STATUS_KEY.format(user_id), json.dumps(doc, default=str))
         db.set_meta(HEARTBEAT_KEY.format(user_id), doc['heartbeat'])
         return doc

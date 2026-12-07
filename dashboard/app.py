@@ -3202,6 +3202,25 @@ def _describe_runtime(db, uid, st):
     out['strategy'] = (st or {}).get('strategy_mode')
     out['paper_mode'] = bool((st or {}).get('paper_mode'))
     out['heartbeat'] = hb.isoformat() if hb else None
+    # Customer-specific status published by the engine (V7/V8): freshness,
+    # evaluated vs downloaded markets, strategy and rejection reasons.
+    cust = None
+    try:
+        raw_cust = db.get_meta(f'user_status:{uid}') if uid else None
+        cust = json.loads(raw_cust) if raw_cust else None
+    except (TypeError, ValueError):
+        cust = None
+    if cust:
+        try:
+            from core import user_status as _us
+            cust['status_age_s'] = _us.age_seconds(cust)
+        except Exception:
+            cust['status_age_s'] = None
+        out['customer'] = cust
+        out['evaluated_markets'] = cust.get('evaluated_markets')
+        out['downloaded_markets'] = cust.get('downloaded_markets')
+        out['available_markets'] = cust.get('available_markets')
+        out['rejections'] = cust.get('rejections') or {}
     return out
 
 
