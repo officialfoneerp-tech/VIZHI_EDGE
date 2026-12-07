@@ -8,8 +8,8 @@ against the running staging services.
 | Item | Value |
 |---|---|
 | Branch | `release/v7-staging-candidate` |
-| Code commit | `TBD_RELEASE_CODE` |
-| Research-branch mirror | `TBD_RESEARCH_TIP` |
+| Code commit | `181295c` |
+| Research-branch mirror | `80ae8da` |
 | Base (rollback) | `73bf9d3` (V6, verified readable with the new schema) |
 | Artefact | source checkout; no build step for Python. UI tests need `node_modules` only on the test host, not at runtime |
 
