@@ -370,3 +370,48 @@ def test_lab_gap_through_stop_fills_at_open_not_the_stop():
     assert tr.iloc[0]['r'] < 0
     # exit price is the gap open, not the 97 stop: loss is slightly > -1R.
     assert tr.iloc[0]['r'] < -1.0
+
+
+# ---- venue symbol validation (V6) ----------------------------------------
+
+class NoSymbolExchange(FakeExchange):
+    exchange_id = 'binance'
+
+    def supports_symbol(self, symbol):
+        return str(symbol).upper() != 'CL/USDT'
+
+
+def test_candles_skip_a_market_the_venue_does_not_list(monkeypatch):
+    e = engine()
+    calls = []
+    orig = NoSymbolExchange.fetch_ohlcv
+
+    def counting(self, pair, *a, **k):
+        calls.append(pair)
+        return orig(self, pair, *a, **k)
+
+    monkeypatch.setattr(NoSymbolExchange, 'fetch_ohlcv', counting)
+    ex = NoSymbolExchange(make_bars())
+    assert e.candles(ex, 'CL/USDT') is None
+    assert e.candles(ex, 'CL/USDT') is None       # cached: no second fetch
+    assert calls == []                             # never requested at all
+    assert e.candles(ex, 'XAU/USDT') is not None
+
+
+def test_badsymbol_response_is_learned_and_not_retried(caplog):
+    e = engine()
+
+    class Raising(FakeExchange):
+        exchange_id = 'binance'
+
+        def fetch_ohlcv(self, pair, *a, **k):
+            raise RuntimeError('binance does not have market symbol CL/USDT')
+
+    ex = Raising(make_bars())
+    with caplog.at_level('INFO', logger='core.gold_oil'):
+        assert e.candles(ex, 'CL/USDT') is None
+        assert e.candles(ex, 'CL/USDT') is None
+    assert len([r for r in caplog.records if 'does not list this market' in
+                r.getMessage()]) == 1
+    assert not any(r.levelname == 'WARNING' and 'CL/USDT' in r.getMessage()
+                   for r in caplog.records)

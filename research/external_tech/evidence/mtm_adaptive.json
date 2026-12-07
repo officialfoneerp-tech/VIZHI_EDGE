@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T19:21:14.147226+00:00",
+  "generated": "2026-12-07T03:23:36.197679+00:00",
   "source": "/tmp/ve-v4",
   "result": {
     "family": "adaptive",
@@ -16,8 +16,109 @@
       "pairs": 8,
       "bars": 36005,
       "risk_mode": "per_trade",
+      "sizing": "equity",
+      "max_stale_hours": 6.0,
       "leverage": 3.0,
       "max_positions": 0,
+      "missing_candle_pairs": [],
+      "candle_quality": {
+        "BNB/USDT:USDT": {
+          "bars": 59752,
+          "files": [
+            "BNB_USDT-USDT_1h_pre2022.csv.gz",
+            "BNB_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2020-02-10 08:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "LTC/USDT:USDT": {
+          "bars": 60520,
+          "files": [
+            "LTC_USDT-USDT_1h_pre2022.csv.gz",
+            "LTC_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2020-01-09 08:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "XRP/USDT:USDT": {
+          "bars": 60592,
+          "files": [
+            "XRP_USDT-USDT_1h_pre2022.csv.gz",
+            "XRP_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2020-01-06 08:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "DOGE/USDT:USDT": {
+          "bars": 56127,
+          "files": [
+            "DOGE_USDT-USDT_1h_pre2022.csv.gz",
+            "DOGE_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2020-07-10 09:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "ADA/USDT:USDT": {
+          "bars": 59992,
+          "files": [
+            "ADA_USDT-USDT_1h_pre2022.csv.gz",
+            "ADA_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2020-01-31 08:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "BTC/USDT:USDT": {
+          "bars": 63424,
+          "files": [
+            "BTC_USDT-USDT_1h_pre2022.csv.gz",
+            "BTC_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2019-09-10 08:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "ETH/USDT:USDT": {
+          "bars": 61553,
+          "files": [
+            "ETH_USDT-USDT_1h_pre2022.csv.gz",
+            "ETH_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2019-11-27 07:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        },
+        "SOL/USDT:USDT": {
+          "bars": 54545,
+          "files": [
+            "SOL_USDT-USDT_1h_pre2022.csv.gz",
+            "SOL_USDT-USDT_1h.csv.gz"
+          ],
+          "duplicates_removed": 0,
+          "gaps_gt_1_5h": 0,
+          "max_gap_hours": 1.0,
+          "first": "2020-09-14 07:00:00+00:00",
+          "last": "2026-12-04 23:00:00+00:00"
+        }
+      },
       "levels": {
         "0.0010": {
           "risk_frac": 0.001,
@@ -31,13 +132,36 @@
           "skipped": {
             "capacity": 0,
             "max_positions": 0,
-            "bad_price": 0
+            "stale_price": 0
           },
+          "skipped_lifecycle": {
+            "outside_grid": 0,
+            "entry_after_exit": 0
+          },
+          "stale_marks": 0,
+          "late_exits": 0,
+          "stale_entries": 0,
           "gap_losses": 74,
           "liquidated": false,
           "peak_open_positions": 6,
           "avg_equity_curve_len": 36005,
           "reconciliation_vs_single_path": -0.0006042599751998612,
+          "oracle": {
+            "trades": 318,
+            "ledger_pnl_sum": 0.0222624529164056,
+            "ledger_identity_error": 3.400058012914542e-16,
+            "fixed_fraction_replay": 1.0228667128916058,
+            "replay_error": -0.0006042599751998612,
+            "basis_effect_pnl": -0.0009777641014482388,
+            "order_effect_residual": 0.0003735041262483776,
+            "sizing_rule_error_max": 0.0,
+            "sizing_basis_abs_diff_sum": 0.00014993099000158456,
+            "sizing_basis_abs_diff_max": 2.5385838934808072e-05,
+            "equity_vs_cash_at_entry_max": 0.025385838934808058,
+            "trades_with_unrealised_at_entry": 142,
+            "sizing": "equity",
+            "identity_holds": true
+          },
           "historical_dd_percentile_in_bootstrap": 0.826,
           "bootstrap_dd_p50": 0.040888056463511596,
           "bootstrap_dd_p95": 0.07706028609577927,
@@ -55,13 +179,36 @@
           "skipped": {
             "capacity": 0,
             "max_positions": 0,
-            "bad_price": 0
+            "stale_price": 0
           },
+          "skipped_lifecycle": {
+            "outside_grid": 0,
+            "entry_after_exit": 0
+          },
+          "stale_marks": 0,
+          "late_exits": 0,
+          "stale_entries": 0,
           "gap_losses": 74,
           "liquidated": false,
           "peak_open_positions": 6,
           "avg_equity_curve_len": 36005,
           "reconciliation_vs_single_path": -0.0037692657538102026,
+          "oracle": {
+            "trades": 318,
+            "ledger_pnl_sum": 0.05190360709901216,
+            "ledger_identity_error": 1.1587952819525071e-15,
+            "fixed_fraction_replay": 1.0556728728528235,
+            "replay_error": -0.0037692657538102026,
+            "basis_effect_pnl": -0.006196935445622443,
+            "order_effect_residual": 0.0024276696918122407,
+            "sizing_rule_error_max": 0.0,
+            "sizing_basis_abs_diff_sum": 0.0009090439262116842,
+            "sizing_basis_abs_diff_max": 0.00015133070418931437,
+            "equity_vs_cash_at_entry_max": 0.06053228167572566,
+            "trades_with_unrealised_at_entry": 142,
+            "sizing": "equity",
+            "identity_holds": true
+          },
           "historical_dd_percentile_in_bootstrap": 0.8266666666666667,
           "bootstrap_dd_p50": 0.09974727874954077,
           "bootstrap_dd_p95": 0.18312238430361852,

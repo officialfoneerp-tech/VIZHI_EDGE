@@ -90,6 +90,18 @@ order-book history) follows these rules:
    `data_quality`. A contaminated book's previous numbers are withdrawn, not
    quietly patched.
 
+## 2c. Venue symbol validation
+
+1. A venue is never assumed to list a symbol because another venue does. Every
+   market-data path checks the venue's own answer (`supports_symbol`, else its
+   `markets`) and skips unsupported symbols **before** the request.
+2. A `BadSymbol`/`MarketNotFound` response is learned for the process lifetime
+   and logged once at INFO; it is never retried every cycle and never counted
+   as a data outage.
+3. No silent fallback to another venue. If the owner wants a symbol that the
+   account's venue does not list, that is a configuration/account decision, not
+   a routing one.
+
 ## 3. Adoption gates
 
 A candidate is ADOPTED only if **all** hold:

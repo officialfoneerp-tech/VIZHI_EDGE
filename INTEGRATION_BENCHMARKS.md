@@ -388,3 +388,65 @@ diagnostic. HMM validation: state accuracy 0.943, |Δμ| ≤ 0.011
 114 → 67 executable, fully funded trades (21 PAXG spot shorts, 26 incomplete
 funding). Expectancy +0.5479 → **+0.6565 R**, PF 1.838 → **2.038**,
 P(DD≥10 %) at 0.5 % risk 0.132 → **0.003**.
+
+---
+
+## B11. V6 launch-readiness benchmarks
+
+### B11.1 Mark-to-market coverage and validation (V6 engine)
+
+| Book | n | Bars | Risk | MTM DD | Bootstrap DD95 | Hist pct | MTM/realised |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| H8 | 1 384 | 35 941 | 0.10 % | 0.068 | 0.157 | 0.27 | 1.06 |
+| H8 | 1 384 | 35 941 | 0.25 % | 0.162 | 0.351 | 0.26 | 1.06 |
+| Adaptive | 318 | 36 005 | 0.25 % | 0.145 | 0.183 | 0.83 | 1.03 |
+| C2 dev | 833 | 18 969 | 0.25 % | 0.097 | 0.227 | 0.27 | 1.12 |
+| **C2 unseen** | **908** | **22 685** | 0.10 % | **0.057** | 0.073 | 0.83 | 1.23 |
+| **C2 unseen** | **908** | **22 685** | 0.25 % | **0.138** | 0.174 | 0.83 | 1.21 |
+| Gold/Oil | 67 | 12 179 | 0.25 % | 0.019 | 0.035 | 0.51 | 1.40 |
+
+C2 unseen now has a full 2020-2022 1 h cache (pre-2022 segments concatenated,
+boundary bar de-duplicated). Its historical drawdown sits at the 83rd bootstrap
+percentile, i.e. the bootstrap is slightly optimistic for that book — the
+opposite direction to H8/C2 dev (26th–27th).
+
+### B11.2 Reconciliation oracle (H8, 0.25 % risk)
+
+| Check | Value |
+|---|---:|
+| Cash identity error (cash − 1 − Σ P&L) | **−2.0e−15** |
+| Sizing rule error max (risk_amount − f × basis) | **0.0** |
+| Replay error (MTM − fixed-fraction replay) | −0.035510 |
+| … basis effect (equity vs cash at entry) | −0.007735 |
+| … overlap/order effect (entry sizing vs exit-order product) | −0.027775 |
+| Trades with unrealised P&L at entry | 1 172 / 1 384 |
+
+The same order effect appears with `--sizing realised` (−0.027775), proving the
+replay gap is a convention difference, not an accounting defect. Oracle:
+`tools/mtm_oracle.py` → `evidence/mtm_oracle_h8.json` (PASS).
+
+### B11.3 Venue symbol validation
+
+| Metric | Before | After |
+|---|---:|---:|
+| Binance CL/USDT fetch failures (10 h) | 1 173 | 0 requests |
+| Wasted OHLCV calls | ~2 / 60 s cycle | 0 |
+| Markets skipped without changing venue | n/a | CL/USDT on Binance (logged once) |
+
+### B11.4 Demo funding reconciliation
+
+| Item | Value |
+|---|---:|
+| Demo positions / open orders | 0 / 0 |
+| Signed funding records | 1 (BTCUSDT, +0.01017418 USDT, 2026-12-06 16:00 Z) |
+| Engine funding log | amount 0.01017418, symbol BTC/USDT:USDT, same ts |
+| Staging paper trades | 1, CLOSED; fees 0.031895 (≈0.1 % round-trip on ~$31.4) |
+| Result | **PASS** (`evidence/demo_funding_verify.json`) |
+
+### B11.5 Full suite
+
+| Run | Result |
+|---|---|
+| `pytest tests/ -q` (all, incl. dashboard) | **1 461 passed, 8 skipped** |
+| The 8 skipped, with disposable MariaDB | **all pass** (11 + 53 in the two files) |
+| Bandit on changed files | no high/medium; only pre-existing B110 low |

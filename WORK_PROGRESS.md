@@ -156,6 +156,28 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 * **NOT TOUCHED** — frozen strategies, config, registry, risk limits, paper
   and staging services (all active), databases. No order.
 
+## Sixth session (2026-12-07): V6 defect closure and launch readiness
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| 49 | Venue symbol validation in gold/oil: unsupported markets are skipped before the fetch, learned once; no cross-venue routing | `core/gold_oil.py`; 2 tests; 1 173 historical CL failures → 0 | **FIXED** |
+| 50 | H8 reconciliation −0.0355100677 decomposed with an independent ledger oracle (identity 2e−15; basis −0.007735 + order −0.027775) | `tools/mtm_oracle.py`, `evidence/mtm_oracle_h8.json` | explained, PASS |
+| 51 | Candle validation: bounded staleness, gap/duplicate counts, missing-pair reporting, settlement bar for late exits | 4 new MTM tests | **FIXED** |
+| 52 | C2 unseen historical coverage: pre-2022 caches merged; MTM 908 trades, DD 5.7 % / 13.8 % at 0.1 % / 0.25 % | `evidence/mtm_c2_unseen.json` | **DONE** |
+| 53 | Binance Demo funding verified read-only: record +0.01017418 matches the log exactly, 0 positions/orders | `evidence/demo_funding_verify.json` | **PASS** |
+| 54 | C2 paper and staging books inspected; C2 cash delta = Σ funding exactly; 1 closed paper trade fee-consistent | `evidence/customer_runtime_v6.json` | verified |
+| 55 | Customer heartbeat/isolation/risk/start-stop verified; no per-user heartbeat (design gap) | same evidence file | recorded |
+| 56 | Full suite incl. dashboard: 1 461 passed / 8 skipped; all 8 skips executed against disposable MariaDB and pass | `FINAL_LAUNCH_READINESS.md` §2 | **CLOSED** |
+| 57 | Security/financial/deployment audit and launch-readiness report | `FINAL_LAUNCH_READINESS.md` | done |
+
+### Sixth-session decisions
+
+* **READY** for paper/research launch; **NOT READY** for live money (paper-only,
+  no keys, PAPER_ONLY strategies, owner decision on CL venue).
+* The H8 replay gap is a **convention** (entry-time equity sizing vs exit-order
+  product), not a bug; the ledger and sizing identities are exact.
+* No service was restarted; D11 takes effect on the next owner-initiated restart.
+
 ## Next steps (proposed, not started)
 
 0. Owner decision needed: remove `CL/USDT` from the staging gold/oil universe

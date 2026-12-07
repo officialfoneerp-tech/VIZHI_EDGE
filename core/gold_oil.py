@@ -60,12 +60,58 @@ class GoldOil:
         self._last_bar = {}
         self._cooldown = {}
         self.last_status = {}    # (user_id, pair) -> (bar_ts, why) for the last bar judged
+        # (venue, pair) pairs this process has proven the venue does not list.
+        # Skipping them before the fetch is what stops the repeated
+        # "CL/USDT: BadSymbol: binance does not have market symbol" errors.
+        self._unsupported = set()
+        self._unsupported_logged = set()
 
     # ---- data -----------------------------------------------------------
 
     def _cache_key(self, exchange, pair):
         return (getattr(exchange, 'user_id', None),
                 getattr(exchange, 'exchange_id', None), pair)
+
+    @staticmethod
+    def _venue_key(exchange):
+        return (str(getattr(exchange, 'exchange_id', None)
+                    or getattr(exchange, 'id', None) or 'unknown'),
+                str(getattr(exchange, 'user_id', '') or ''))
+
+    @staticmethod
+    def _looks_unsupported(exc):
+        """A venue saying it does not list the symbol (not a transient error)."""
+        text = f'{type(exc).__name__}: {exc}'.lower()
+        markers = ('badsymbol', 'bad symbol', 'marketnotfound',
+                   'market not found', 'does not have market symbol',
+                   'does not have a market', 'symbol not found',
+                   'unsupported symbol', 'invalid symbol')
+        return any(m in text for m in markers)
+
+    def _supports(self, exchange, pair):
+        """Fail-closed venue support check; unknown venue = allowed.
+
+        A handler that implements `supports_symbol` answers for its own venue
+        (no key from another exchange is ever assumed). A ccxt-style `markets`
+        dict is consulted next. If neither is available we allow the pair and
+        learn from a BadSymbol response, which is then cached as unsupported.
+        """
+        fn = getattr(exchange, 'supports_symbol', None)
+        if callable(fn):
+            try:
+                return bool(fn(pair))
+            except Exception:
+                return False
+        markets = getattr(exchange, 'markets', None)
+        if isinstance(markets, dict) and markets:
+            if pair in markets:
+                return True
+            try:
+                norm = str(pair or '').split(':')[0].upper()
+                return any(str(k).split(':')[0].upper() == norm for k in markets)
+            except Exception:
+                return False
+        return True
 
     def candles(self, exchange, pair):
         """Closed `timeframe` bars for one pair, cached for a few minutes.
@@ -74,6 +120,16 @@ class GoldOil:
         that has closed, exactly as the backtest judged it.
         """
         key = self._cache_key(exchange, pair)
+        venue = self._venue_key(exchange)
+        if (venue, pair) in self._unsupported:
+            return None
+        if not self._supports(exchange, pair):
+            self._unsupported.add((venue, pair))
+            if (venue, pair) not in self._unsupported_logged:
+                self._unsupported_logged.add((venue, pair))
+                logger.info(f"[{pair}] {venue[0]} does not list this market - "
+                            f"gold/oil skips it (no other venue is used)")
+            return None
         now = time.time()
         hit = self._cache.get(key)
         if hit and now - hit[0] < self.cache_seconds:
@@ -81,6 +137,13 @@ class GoldOil:
         try:
             raw = exchange.fetch_ohlcv(pair, self.timeframe, limit=self.history_bars)
         except Exception as e:
+            if self._looks_unsupported(e):
+                self._unsupported.add((venue, pair))
+                if (venue, pair) not in self._unsupported_logged:
+                    self._unsupported_logged.add((venue, pair))
+                    logger.info(f"[{pair}] {venue[0]} does not list this market - "
+                                f"gold_oil skips it (no other venue is used)")
+                return None
             logger.warning(f"[{pair}] gold/oil candles unavailable: {type(e).__name__}: {e}")
             # A cache hit that needed a refresh is EXPIRED: serving it turns
             # "data unavailable" into "data is minutes old", and a breakout

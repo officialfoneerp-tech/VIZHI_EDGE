@@ -52,3 +52,40 @@ Numeric cross-checks used during the audit (all passing):
 5. **Regime model** is 2-state Gaussian on daily R, fitted in-sample (a 70/30
    split is reported for parameter stability). It is a risk estimate, never a
    trading signal.
+
+---
+
+## V6 defect closure (2026-12-07)
+
+Continuation of the same ledger; IDs D11–D18. Each entry was reproduced before
+the fix and has a test or a reconciliation artefact.
+
+| ID | Where | Defect | Reproduction | Fix | Status |
+|---|---|---|---|---|---|
+| D11 | `core/gold_oil.py::candles` | The engine requested every configured pair on the account's own venue. On Binance it asked for `CL/USDT` — a market Binance does not list — twice per cycle (1 173 failures in ~10 h). | `grep -c "CL/USDT: BadSymbol" /home/ubuntu/edge-staging/logs/bot.log` → 1173 | Venue support check before the fetch (`supports_symbol` / `markets`), fail-closed; a `BadSymbol`-type response is learned and cached so it is requested once, never again. No fallback venue is introduced. | **FIXED**; `test_candles_skip_a_market_the_venue_does_not_list`, `test_badsymbol_response_is_learned_and_not_retried` |
+| D12 | `tools/portfolio_mtm.py` reconciliation | H8 showed a −0.0355100677 gap between MTM equity and the fixed-fraction replay. Audit shows it is **not** a ledger error: cash = 1 + Σ P&L holds to 2e−15 and risk_amount = f × basis holds exactly. The gap is the replay convention: the engine sizes at ENTRY on live equity, the replay compounds f·R in EXIT order. | `tools/mtm_oracle.py` on a dumped ledger | Decomposition recorded in every run: basis effect (equity vs cash, −0.007735) + overlap/order effect (−0.027775) = replay error (−0.035510). `--sizing realised` reproduces the same order effect, proving it is a convention, not unrealised P&L. | **EXPLAINED / ORACLE BUILT** |
+| D13 | `tools/portfolio_mtm.py` loaders | Unlimited forward-fill meant a stale price could size a new entry; a cache hole was invisible because the grid was built from the pair's own bars. | `test_stale_prices_block_entries_and_are_counted` | Per-pair forward-fill bounded by `--max-stale-hours` (6 h default); an entry whose first available bar is later than that is refused (`stale_price`); stale marks are counted. | **FIXED** |
+| D14 | `tools/portfolio_mtm.py` lifecycle | A trade whose recorded exit was after the last cached candle was dropped as `outside_grid` (Gold/Oil 67 → 66). | `test_exit_after_last_candle_is_still_settled` | The last recorded exit time is appended as a settlement bar; exit indices clamp to the grid; the trade settles at its recorded R. | **FIXED**; Gold/Oil back to 67 |
+| D15 | `tools/portfolio_mtm.py` data | C2 unseen (2020-2022) had no 1 h cache, so MTM was impossible; cache files for the 9 alt pairs existed as `*_pre2022` segments and were not used. | n/a (coverage gap) | `candle_paths` concatenates pre-2022 + main segments, de-duplicates the boundary bar and reports bars/gaps/duplicates per pair. C2 unseen MTM now runs (908 trades, 22 685 bars). | **FIXED** |
+| D16 | Demo funding verification | No read-only reconciliation existed; the funding record was only in a log. | `tools/demo_funding_verify.py` | Signed `FUNDING_FEE` income, balance, positions, open orders fetched read-only from the Demo host; compared with `funding.log` and the staging DB. Result: exact match (+0.01017418), 0 positions, 0 open orders. | **VERIFIED** |
+| D17 | `paper_funding` table | The table exists but has 0 rows; funding evidence for staging paper trades lives only in `state.json`/logs, and the `trades` row has no funding column. | DB count | Recorded as a reconciliation gap (not a P&L error: C2 cash delta equals the sum of position funding exactly). | **OPEN (low)** |
+| D18 | test suite skips | 8 tests were skipped for missing disposable MariaDB schemas. | `pytest -rs` | Ran them against disposable databases: `vizhi_edge_staging` (4) and two throwaway instances on 127.0.0.1:43367/43368 (4). All 8 pass; identities asserted by the tests themselves. | **CLOSED** |
+
+### V6 verification commands
+
+```bash
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_gold_oil.py tests/test_v4_research_tools.py -q
+# 46 passed
+
+STAGING_DATABASE_URL='mysql+pymysql://vizhi_v6:...@127.0.0.1:3306/vizhi_edge_staging' \
+  PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_mariadb_staging.py tests/test_settlement_concurrency.py -q
+# 11 passed
+
+AUDIT_DEFECT_DB_URL='mysql+pymysql://root@127.0.0.1:43367/vizhi_defect_test' \
+AUDIT_NATIVE_DB_URL='mysql+pymysql://root@127.0.0.1:43368/vizhi_native_test' \
+  PYTHONPATH=.:tests .venv/bin/python -m pytest tests/test_independent_audit_cases.py tests/test_acceptance_execution_evidence.py -q
+# 53 passed
+
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests/ -q -rs
+# 1461 passed, 8 skipped (the 8 skips above are environment-gated and were executed separately)
+```

@@ -248,3 +248,118 @@ def test_regime_analyse_reports_levels_and_oos():
     o = out['split_check']['oos']['0.0010']
     assert 0 <= o['stationary_percentile'] <= 1
     assert 0 <= o['regime_percentile'] <= 1
+
+
+# ---- V6 MTM reconciliation, oracle, data quality -------------------------
+
+def _cache_bars(tmp_path, monkeypatch, frames, name='BTC_USDT-USDT_1h'):
+    from tools import portfolio_mtm as pm
+    cache = tmp_path / 'cache'
+    (cache / 'binance').mkdir(parents=True, exist_ok=True)
+    import gzip
+    for fn, df in frames.items():
+        with gzip.open(cache / 'binance' / f'{fn}.csv.gz', 'wt') as f:
+            df.to_csv(f, index=False)
+    monkeypatch.setattr(pm, 'CACHE', str(cache))
+    monkeypatch.setattr(pm, 'BINANCE_DIR', str(cache / 'binance'))
+    return pm
+
+
+def _bars_df(bars, px):
+    return pd.DataFrame({'ts': (bars.view('int64') // 10**6), 'open': px,
+                         'high': px, 'low': px, 'close': px, 'volume': 1.0})
+
+
+def test_mtm_oracle_decomposes_reconciliation(tmp_path, monkeypatch):
+    """Overlapping entries: equity basis differs from cash; identity must hold."""
+    from tools import mtm_oracle
+    t = pd.date_range('2026-01-01', periods=240, freq='1h', tz='UTC')
+    px = pd.Series(np.linspace(100, 180, len(t)), index=t)
+    pm = _cache_bars(tmp_path, monkeypatch,
+                     {'BTC_USDT-USDT_1h': _bars_df(t, px)})
+    trades = pd.DataFrame([
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 100.0, 'risk0': 10.0,
+         'entry_dt': t[5], 'exit_dt': t[80], 'r': 2.0, 'cost_r': 0.01,
+         'funding_r': 0.0},
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 110.0, 'risk0': 10.0,
+         'entry_dt': t[10], 'exit_dt': t[60], 'r': 1.0, 'cost_r': 0.01,
+         'funding_r': 0.0},
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 130.0, 'risk0': 10.0,
+         'entry_dt': t[90], 'exit_dt': t[120], 'r': -1.0, 'cost_r': 0.01,
+         'funding_r': 0.0},
+    ])
+    out = pm.simulate_book(trades, [0.01], max_positions=0)
+    led = out['levels']['0.0100'].pop('_ledger')
+    chk = mtm_oracle.check_level(led, out['levels']['0.0100'])
+    assert chk['pass'], chk
+    assert chk['trades'] == 3
+    assert abs(chk['identity_error']) < 1e-9
+    assert chk['sizing_rule_error_max'] < 1e-12
+    assert abs(chk['decomposition_error']) < 1e-12
+    assert chk['basis_effect'] != 0.0            # equity vs cash basis is live
+
+
+def test_candle_loader_merges_pre2022_and_counts_duplicates(tmp_path, monkeypatch):
+    pm = _cache_bars(tmp_path, monkeypatch, {})
+    t1 = pd.date_range('2020-01-01', periods=48, freq='1h', tz='UTC')
+    t2 = pd.date_range('2020-01-02 23:00', periods=48, freq='1h', tz='UTC')
+    frames = {'BTC_USDT-USDT_1h_pre2022': _bars_df(t1, np.linspace(100, 110, 48)),
+              'BTC_USDT-USDT_1h': _bars_df(t2, np.linspace(111, 120, 48))}
+    for fn, df in frames.items():
+        import gzip
+        with gzip.open(tmp_path / 'cache' / 'binance' / f'{fn}.csv.gz', 'wt') as f:
+            df.to_csv(f, index=False)
+    q = {}
+    s = pm.load_candles(pm.candle_paths('BTC/USDT:USDT'), q)
+    assert q['duplicates_removed'] == 1          # overlapping boundary bar
+    assert q['bars'] == 95 and q['files'][0].endswith('pre2022.csv.gz')
+    assert s.index.is_monotonic_increasing
+
+
+def test_stale_prices_block_entries_and_are_counted(tmp_path, monkeypatch):
+    t = pd.date_range('2026-01-01', periods=240, freq='1h', tz='UTC')
+    keep = [i for i in range(len(t)) if not (50 <= i < 75)]   # 25h hole
+    px = pd.Series(100.0, index=t)
+    df = _bars_df(t[keep], px.iloc[keep])
+    pm = _cache_bars(tmp_path, monkeypatch, {'BTC_USDT-USDT_1h': df})
+    trades = pd.DataFrame([
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 100.0, 'risk0': 10.0,
+         'entry_dt': t[55], 'exit_dt': t[100], 'r': 1.0, 'cost_r': 0.0,
+         'funding_r': 0.0}])
+    out = pm.simulate_book(trades, [0.01], max_stale_hours=6.0)
+    lv = out['levels']['0.0100']
+    assert lv['admitted'] == 0
+    assert lv['skipped']['stale_price'] >= 1
+
+
+def test_missing_pair_is_reported_not_fatal(tmp_path, monkeypatch):
+    t = pd.date_range('2026-01-01', periods=48, freq='1h', tz='UTC')
+    pm = _cache_bars(tmp_path, monkeypatch,
+                     {'BTC_USDT-USDT_1h': _bars_df(t, pd.Series(100.0, index=t))})
+    trades = pd.DataFrame([
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 100.0, 'risk0': 10.0,
+         'entry_dt': t[5], 'exit_dt': t[20], 'r': 1.0, 'cost_r': 0.0,
+         'funding_r': 0.0},
+        {'pair': 'ZZZ/USDT:USDT', 'side': 1, 'entry': 100.0, 'risk0': 10.0,
+         'entry_dt': t[5], 'exit_dt': t[20], 'r': 1.0, 'cost_r': 0.0,
+         'funding_r': 0.0}])
+    out = pm.simulate_book(trades, [0.01])
+    assert out['missing_candle_pairs'] == ['ZZZ/USDT:USDT']
+    assert out['n_trades'] == 1
+
+
+def test_exit_after_last_candle_is_still_settled(tmp_path, monkeypatch):
+    """A recorded fill beyond the cache end must not drop the trade."""
+    t = pd.date_range('2026-01-01', periods=48, freq='1h', tz='UTC')
+    pm = _cache_bars(tmp_path, monkeypatch,
+                     {'BTC_USDT-USDT_1h': _bars_df(t, pd.Series(100.0, index=t))})
+    trades = pd.DataFrame([
+        {'pair': 'BTC/USDT:USDT', 'side': 1, 'entry': 100.0, 'risk0': 10.0,
+         'entry_dt': t[5], 'exit_dt': t[-1] + pd.Timedelta(hours=9),
+         'r': 1.0, 'cost_r': 0.0, 'funding_r': 0.0}])
+    out = pm.simulate_book(trades, [0.01])
+    lv = out['levels']['0.0100']
+    assert lv['admitted'] == 1
+    assert lv['skipped_lifecycle']['outside_grid'] == 0
+    assert lv['late_exits'] == 0          # settled exactly at the appended bar
+    assert lv['final_equity'] == pytest.approx(1.01, rel=1e-12)
