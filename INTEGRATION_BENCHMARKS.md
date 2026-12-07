@@ -450,3 +450,30 @@ replay gap is a convention difference, not an accounting defect. Oracle:
 | `pytest tests/ -q` (all, incl. dashboard) | **1 461 passed, 8 skipped** |
 | The 8 skipped, with disposable MariaDB | **all pass** (11 + 53 in the two files) |
 | Bandit on changed files | no high/medium; only pre-existing B110 low |
+
+
+---
+
+## B12. V7 release-candidate verification
+
+### B12.1 MTM with close-availability (no look-ahead)
+
+| Book | Risk | MTM DD | Bootstrap DD95 | Hist pct |
+|---|---:|---:|---:|---:|
+| H8 | 0.25 % | 0.160 | 0.351 | 0.26 |
+| C2 unseen | 0.10 % | 0.057 | 0.073 | 0.83 |
+| C2 unseen | 0.25 % | 0.138 | 0.174 | 0.83 |
+| Gold/Oil | 0.25 % | 0.018 | 0.035 | 0.51 |
+
+Reconciliation oracle (H8, 0.25 %): identity error 2e−15, sizing error 0,
+replay gap −0.036398 = basis −0.008623 + order −0.027775 (PASS).
+
+### B12.2 Release-candidate checks
+
+| Check | Result |
+|---|---|
+| Research branch full suite | 1 476 passed / 8 skipped |
+| Release candidate targeted suite | 56 passed |
+| Multi-user / book isolation | 12 passed |
+| Rollback drill at `73bf9d3` | 36 passed, `import main` OK |
+| Bandit on release-changed files | 0 high / 0 medium |

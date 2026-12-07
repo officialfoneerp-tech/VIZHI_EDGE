@@ -89,3 +89,16 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://root@127.0.0.1:43368/vizhi_native_test' \
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/ -q -rs
 # 1461 passed, 8 skipped (the 8 skips above are environment-gated and were executed separately)
 ```
+
+---
+
+## V7 defect closure (2026-12-07)
+
+| ID | Where | Defect | Reproduction | Fix | Status |
+|---|---|---|---|---|---|
+| D19 | `main.py` market-data path | Venue validation existed only in gold/oil. The shared scanner, the explicit Adaptive leader fetch and held-position management could still request a symbol the account's venue does not list; temporary errors and definitive "no such market" answers were logged the same way. | code audit + 1 173 CL failures (D11) | `core/market_validation.py` used by every path: unsupported is cached per venue+symbol, logged once and never requested; temporary failures are retried and logged. No fallback venue. | **FIXED** (5 tests) |
+| D20 | runtime status | Only one engine-wide heartbeat existed; no per-customer freshness, evaluated-market count, strategy status or rejection reason. Start/Stop could not be independently verified. | `evidence/user_status_v7.json` (running process publishes nothing) | `core/user_status.py` + publication at cycle end; independent `verify_start_stop()` flags positions opened after a disable. | **FIXED** (3 tests); live activation needs restart |
+| D21 | `paper_funding` | Rows had no venue, account or exchange event id, so a funding record could not be traced to the account/event that produced it; reconciliation was not exposed. | schema inspection | added nullable provenance columns; existing signed/idempotent/ownership checks covered by 5 tests; `paper_funding_reconciliation()` + `tools/funding_reconcile.py`. | **FIXED** |
+| D22 | `tools/portfolio_mtm.py` marks | Equity was marked at the bar's OPEN time using that bar's close — a one-bar look-ahead. Staleness was measured in bars, not elapsed hours. | `test_price_matrix_has_no_look_ahead` | closes shift by their interval before alignment; staleness bounded by hours; missing/stale prices refused for entries. | **FIXED**; all books re-run |
+| D23 | release composition | Runtime code and research tools lived on the same branch, so a staging checkout would carry experimental engines. | tree review | `release/v7-staging-candidate` from `73bf9d3` with only production-relevant files; research tools remain on `research/external-tech`. | **DONE** |
+| D24 | docs/evidence | MTM numbers cited from the pre-V7 engine. | re-run | all five books regenerated; acceptance report records the new values. | **DONE** |

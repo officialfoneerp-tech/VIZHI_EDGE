@@ -178,6 +178,29 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
   product), not a bug; the ledger and sizing identities are exact.
 * No service was restarted; D11 takes effect on the next owner-initiated restart.
 
+## Seventh session (2026-12-07): final V7 closure
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| 58 | Shared venue validation across every strategy path (scan, leader, held positions); unsupported vs temporary split; no fallback | `core/market_validation.py`, 5 tests | **FIXED** |
+| 59 | Per-customer heartbeat/status + independent start/stop verification | `core/user_status.py`, `tools/user_status_probe.py`, 3 tests | **FIXED** (restart to activate) |
+| 60 | Funding provenance (venue/account/event id) + reconciliation tooling | models/db_handler, `tools/funding_reconcile.py`, 5 tests | **FIXED** |
+| 61 | MTM close availability: no look-ahead, elapsed-time staleness, missing-price refusal | `price_matrix` + test; 5 books re-run | **FIXED** |
+| 62 | C2 paper audit: state recovery, P&L/funding/fees, risk, health consistency | `tools/c2_paper_audit.py`, `evidence/c2_paper_audit_v7.json` | **PASS** |
+| 63 | Clean staging release candidate (production fixes only) | `release/v7-staging-candidate` @ `62e4389`, `RELEASE_V7.md` | **READY** |
+| 64 | Regression, security, isolation and rollback drills | 1 476 passed; release 56; isolation 12; rollback 36 | **PASS** |
+| 65 | Final acceptance report | `FINAL_V7_ACCEPTANCE.md` | done |
+
+### Seventh-session decisions
+
+* Release candidate contains only the venue guard, per-customer status,
+  funding provenance and their tests; every research engine stays on the
+  research branch.
+* MTM marks are now lagged by one bar (no look-ahead); the small numeric
+  changes are recorded, not hidden.
+* No restart: the running engine still shows pre-V7 behaviour, which is the
+  documented rollout state.
+
 ## Next steps (proposed, not started)
 
 0. Owner decision needed: remove `CL/USDT` from the staging gold/oil universe
