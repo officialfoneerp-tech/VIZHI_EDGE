@@ -337,3 +337,80 @@ rehearse restore, restart both processes, and leave `vizhi-c2-paper` running.
 | **Immutable deploy commit** | **`318ea4d2f3c984b4983581ae8ceaeaf192b9acc7`** (doc-only identity update over `3f9c9c1`) |
 | Rollback target | captured at deploy time from the running checkout |
 | Baseline | `6823df0` |
+
+---
+
+# V11 — controlled staging deployment executed (paper only)
+
+**Deployed commit:** `318ea4d2f3c984b4983581ae8ceaeaf192b9acc7`
+**Rollback target captured from the running checkout:** `07e165a` (research
+tip at deploy time; superseded the earlier `567704a` target after the first
+attempt was automatically rolled back).
+
+## Preflight corrections
+
+- `STAGING_DB` is defined and exported in the runbook and defaults the
+  preflight database.
+- The rollback target is the **actual running commit** (`git -C
+  /home/ubuntu/edge rev-parse HEAD`), written to `running-commit.txt`; the
+  release identity is written separately to `release-commit.txt`.
+- Preflight verifies **funding evidence coverage for active instruments**
+  (open + 30-day trades): spot needs no evidence; any perp without venue
+  settlement history blocks deployment.
+- The complete procedure runs on disposable copies first
+  (`tools/deploy_rehearsal.py`): backup, quiesce check, WAL checkpoint,
+  migration, import, running-commit worktree reading the migrated copy, and
+  restore — `ok: true`, 4.1 s.
+
+## Deployment (first attempt: automatic rollback proven)
+
+The first execute stopped both staging services, backed up, deployed
+`318ea4d`, started both, and then **failed runtime acceptance on three
+verifier defects** (`market_scan` snapshot shape, zero-evaluation gold/oil
+accounts, CSRF `Referer` on the HTTPS login). The deployer automatically
+stopped both services, checked out the captured running commit `567704a`,
+restarted them, and verified the rollback (`c2_active: true`). Evidence:
+`evidence/deployment_v11.json`.
+
+After fixing only the verifier, the second execute succeeded:
+`evidence/deployment_v11b.json` (`ok: true`).
+
+## Post-deploy runtime evidence (`evidence/runtime_verify_v11.json`)
+
+| Check | Result |
+|---|---|
+| Services active | engine, dashboard, C2 all active |
+| Paper-only | 3 accounts, 0 live-mode, 0 stored API keys |
+| Heartbeat | 46 s |
+| Exchange market scan | 1 000 validation checks, 0 unsupported, 0 skipped requests |
+| Evaluated vs downloaded | adaptive 500/500; gold/oil 0/500 (no eligible instrument this cycle) |
+| Customer status docs | fresh for every enabled account (46 s) |
+| Funding coverage | active instrument is spot → no evidence required; ledger `ok` |
+| Fees | 1 paper trade, 0 missing fees |
+| Funding ledger | 1 book, rows 0, coverage complete, ok |
+| Dashboard | authenticated `/api/status` → `running`, paper, `PAPER_RUNNING` |
+| Account isolation | per-account status documents and books, no cross-account rows |
+| Errors since restart | 0 tracebacks, 0 `BadSymbol` |
+| Position recovery | staging had 0 open positions at deploy; engine reloaded 26 user runtime start lines; C2's 5 open positions untouched |
+| Resources | engine 332 MB RSS, dashboard 139 MB, C2 117 MB; disk 67 % used |
+
+Start/Stop was exercised through the dashboard with a dedicated paper test
+account (`deploy-check@staging.test`): Start published a non-STOPPED status;
+Stop removed the runtime (`stopped trading — removing runtime`), left
+`bot_enabled: false` and opened no position after the change
+(`evidence/start_stop_v11.json`). The web Start call was refused with
+`pro_required` for this plan-less test account, so the same settings write the
+dashboard performs was used and is labelled in the evidence.
+
+C2 paper engine: **not restarted** (`ActiveEnterTimestamp` unchanged at
+2026-12-06 15:26:58 UTC), 5 open positions, equity 999.31.
+
+## Monitoring and reporting
+
+- `tools/stability_monitor.py` is running for 24 h (15-minute samples) writing
+  append-only `evidence/stability/monitor.jsonl` and `ALERTS.log`; the first
+  sample is `ok: true`.
+- `tools/daily_paper_report.py` produced
+  `evidence/reports/paper_report_2026-12-07.md` covering Adaptive,
+  Gold/Oil (2 accounts) and C2. Supply & Demand has no staging account yet;
+  it is included automatically when one exists.

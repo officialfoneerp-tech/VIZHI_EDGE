@@ -86,7 +86,9 @@ def sample(db, dashboard, since_text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--staging-db', default=os.environ.get('STAGING_DB'))
-    ap.add_argument('--dashboard', default='http://127.0.0.1:8500')
+    ap.add_argument('--dashboard',
+                    default=sv.env_file().get('PUBLIC_URL')
+                    or 'http://127.0.0.1:8500')
     ap.add_argument('--interval', type=int, default=900)
     ap.add_argument('--hours', type=float, default=24)
     ap.add_argument('--outdir', default=os.path.join(

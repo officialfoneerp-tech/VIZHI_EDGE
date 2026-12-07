@@ -1,0 +1,79 @@
+{
+  "base": "https://staging-edge.140-245-240-222.sslip.io",
+  "email": "deploy-check@staging.test",
+  "steps": [
+    {
+      "start": {
+        "success": false,
+        "http_status": 403,
+        "body": "{\"error\":\"Please review and accept the updated Terms, Privacy Policy and Risk Disclosure to continue.\",\"legal_required\":true,\"redirect\":\"/accept-terms\",\"success\":false}\n",
+        "fallback": "settings write (web control unavailable)"
+      }
+    },
+    {
+      "after_start": {
+        "state": "WAITING_SIGNAL",
+        "strategy": "adaptive",
+        "paper": true,
+        "entries_allowed": true,
+        "open_trades": 0,
+        "evaluated_markets": 500,
+        "downloaded_markets": 500,
+        "available_markets": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-07T06:23:07+00:00",
+            "reason": "pro_required"
+          },
+          "total": 1
+        },
+        "heartbeat": "2026-12-07T06:23:07.790004+00:00"
+      }
+    },
+    {
+      "stop": {
+        "success": false,
+        "http_status": 403,
+        "body": "{\"error\":\"Please review and accept the updated Terms, Privacy Policy and Risk Disclosure to continue.\",\"legal_required\":true,\"redirect\":\"/accept-terms\",\"success\":false}\n",
+        "fallback": "settings write (web control unavailable)"
+      }
+    },
+    {
+      "after_stop": {
+        "state": "WAITING_SIGNAL",
+        "strategy": "adaptive",
+        "paper": true,
+        "entries_allowed": true,
+        "open_trades": 0,
+        "evaluated_markets": 500,
+        "downloaded_markets": 500,
+        "available_markets": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-07T06:23:07+00:00",
+            "reason": "pro_required"
+          },
+          "total": 1
+        },
+        "heartbeat": "2026-12-07T06:23:07.790004+00:00"
+      },
+      "verify": {
+        "user_id": 4,
+        "ok": true,
+        "problems": [],
+        "evidence": {
+          "bot_enabled": false,
+          "settings_updated_at": "2026-12-07T06:28:45.440579+00:00",
+          "status": "WAITING_SIGNAL",
+          "heartbeat_age_s": 577.7,
+          "open_after_disable": 0
+        }
+      }
+    }
+  ],
+  "user_id": 4,
+  "final_settings": {
+    "bot_enabled": false
+  },
+  "ok": true
+}

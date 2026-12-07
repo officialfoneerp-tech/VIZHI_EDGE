@@ -1,0 +1,143 @@
+{
+  "generated_utc": "2026-12-07T06:21:00.995747+00:00",
+  "db": "/home/ubuntu/edge-staging/data/staging.db",
+  "checks": {
+    "services": {
+      "vizhi-staging-engine": true,
+      "vizhi-staging-web": true,
+      "vizhi-c2-paper": true
+    },
+    "writers": [
+      {
+        "pid": 402685,
+        "cmd": "/home/ubuntu/edge/.venv/bin/python -u /home/ubuntu/edge/main.py "
+      },
+      {
+        "pid": 402694,
+        "cmd": "/home/ubuntu/edge/.venv/bin/python -m gunicorn -b 127.0.0.1:8500 --workers 1 --threads 8 --worker-class gthread --timeou"
+      }
+    ],
+    "paper_only": {
+      "accounts": 3,
+      "live_mode_accounts": [],
+      "stored_api_keys": [],
+      "ok": true
+    },
+    "heartbeat": {
+      "age_s": 46.1,
+      "ok": true
+    },
+    "market_scan": {
+      "present": true,
+      "checks": 1000,
+      "unsupported": 0,
+      "skipped_requests": 0,
+      "ok": true
+    },
+    "customer_heartbeat": {
+      "documents": [
+        {
+          "user_id": 1,
+          "age_s": 46.1,
+          "evaluated": 500,
+          "downloaded": 500,
+          "strategy": "adaptive"
+        },
+        {
+          "user_id": 2,
+          "age_s": 46.1,
+          "evaluated": 0,
+          "downloaded": 500,
+          "strategy": "gold_oil"
+        },
+        {
+          "user_id": 3,
+          "age_s": 46.1,
+          "evaluated": 0,
+          "downloaded": 500,
+          "strategy": "gold_oil"
+        }
+      ],
+      "missing": [],
+      "ok": true
+    },
+    "strategy_evaluations": {
+      "ok": true,
+      "documents": [
+        {
+          "user_id": 1,
+          "age_s": 46.1,
+          "evaluated": 500,
+          "downloaded": 500,
+          "strategy": "adaptive"
+        },
+        {
+          "user_id": 2,
+          "age_s": 46.1,
+          "evaluated": 0,
+          "downloaded": 500,
+          "strategy": "gold_oil"
+        },
+        {
+          "user_id": 3,
+          "age_s": 46.1,
+          "evaluated": 0,
+          "downloaded": 500,
+          "strategy": "gold_oil"
+        }
+      ]
+    },
+    "funding_coverage": {
+      "active_pairs": [
+        "\u5e01\u5b89\u4eba\u751f/USDT"
+      ],
+      "resolved": [],
+      "unresolved": [],
+      "spot": [
+        "\u5e01\u5b89\u4eba\u751f/USDT"
+      ],
+      "ok": true
+    },
+    "funding_ledger": {
+      "books": {
+        "1/adaptive": {
+          "rows": 0,
+          "coverage": "complete",
+          "ok": true,
+          "missing": 0,
+          "unexpected": 0
+        }
+      },
+      "ok": true
+    },
+    "fees": {
+      "trades": 1,
+      "missing": 0,
+      "ok": true
+    },
+    "position_recovery": {
+      "open": 0,
+      "ok": true
+    },
+    "account_isolation": {
+      "ok": true,
+      "users_with_open": []
+    },
+    "dashboard": {
+      "ok": true,
+      "status": "running",
+      "paper_mode": true,
+      "runtime_state": "PAPER_RUNNING",
+      "heartbeat_present": true,
+      "all_paper_in_db": true,
+      "matches_db": true
+    },
+    "errors_since_start": {
+      "bad_symbol": 0,
+      "tracebacks": 0,
+      "ok": true
+    }
+  },
+  "critical": [],
+  "ok": true
+}

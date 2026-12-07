@@ -1,0 +1,455 @@
+{
+  "stamp": "20261207T062033Z",
+  "started_utc": "2026-12-07T06:20:33.768159+00:00",
+  "target_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+  "running_commit": "07e165a6306c06d11c0a54f9e1601705f8ed387d",
+  "backup": "/home/ubuntu/edge-staging/backups/20261207T062033Z",
+  "steps": {
+    "rehearsal": {
+      "generated_utc": "2026-12-07T06:20:33.868569+00:00",
+      "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
+      "release_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+      "running_commit": "07e165a6306c06d11c0a54f9e1601705f8ed387d",
+      "steps": {
+        "preflight": {
+          "generated_utc": "2026-12-07T06:20:33.871653+00:00",
+          "db": "/home/ubuntu/edge-staging/backups/20261207T062033Z/rehearsal/live-copy.db",
+          "workdir": "/home/ubuntu/edge-staging/backups/20261207T062033Z/rehearsal/pre",
+          "release_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+          "running_commit": "07e165a6306c06d11c0a54f9e1601705f8ed387d",
+          "rollback_target": "07e165a6306c06d11c0a54f9e1601705f8ed387d",
+          "checks": {
+            "writers": {
+              "count": 0,
+              "processes": [],
+              "ok": true
+            },
+            "checkpoint": {
+              "journal_mode": "wal",
+              "checkpoint_busy": 0
+            },
+            "backup": {
+              "path": "/home/ubuntu/edge-staging/backups/20261207T062033Z/rehearsal/pre/backup/staging.db",
+              "sha256": "497c5ef6889332ea2cf5f84c7c25c9de5747057f0ab97e22439334fcc2ef7079",
+              "bytes": 253952
+            },
+            "backup_verify": {
+              "integrity_check": "ok",
+              "quick_check": "ok",
+              "foreign_key_violations": 0
+            },
+            "live_counts": {
+              "users": 3,
+              "trades": 1,
+              "paper_funding": 0,
+              "user_settings": 3,
+              "bot_state": 42
+            },
+            "backup_counts": {
+              "users": 3,
+              "trades": 1,
+              "paper_funding": 0,
+              "user_settings": 3,
+              "bot_state": 42
+            },
+            "counts_match": {
+              "ok": true,
+              "live": {
+                "users": 3,
+                "trades": 1,
+                "paper_funding": 0,
+                "user_settings": 3,
+                "bot_state": 42
+              },
+              "backup": {
+                "users": 3,
+                "trades": 1,
+                "paper_funding": 0,
+                "user_settings": 3,
+                "bot_state": 42
+              }
+            },
+            "migration": {
+              "copy": "/home/ubuntu/edge-staging/backups/20261207T062033Z/rehearsal/pre/migrate/migrated.db",
+              "columns_added": [
+                "exchange_event_id",
+                "venue",
+                "venue_account"
+              ],
+              "migration_complete": true
+            },
+            "restore": {
+              "restored_counts": {
+                "users": 3,
+                "trades": 1,
+                "paper_funding": 0,
+                "user_settings": 3,
+                "bot_state": 42
+              },
+              "verification": {
+                "integrity_check": "ok",
+                "quick_check": "ok",
+                "foreign_key_violations": 0
+              },
+              "ok": true
+            },
+            "funding_coverage": {
+              "active_pairs": [
+                "\u5e01\u5b89\u4eba\u751f/USDT"
+              ],
+              "resolved": [],
+              "unresolved": [],
+              "spot": [
+                "\u5e01\u5b89\u4eba\u751f/USDT"
+              ],
+              "ok": true
+            },
+            "rollback_target": {
+              "path": "/home/ubuntu/edge-staging/backups/20261207T062033Z/rehearsal/pre/backup/running-commit.txt",
+              "commit": "07e165a6306c06d11c0a54f9e1601705f8ed387d"
+            },
+            "runbook": {
+              "runbook": "/home/ubuntu/edge/STAGING_DEPLOYMENT_V8.md",
+              "missing_steps": [],
+              "ok": true
+            }
+          },
+          "ok": true
+        },
+        "quiesce_copy": [],
+        "compile": {
+          "ok": true,
+          "output": ""
+        },
+        "import": {
+          "ok": true,
+          "output": "imports-ok"
+        },
+        "rollback_read": {
+          "copy": "/tmp/vizhi-rb-ullzwp1v/migrated.db",
+          "columns_added": [
+            "exchange_event_id",
+            "venue",
+            "venue_account"
+          ],
+          "migration_complete": true,
+          "old_code_read": true,
+          "old_code_output": "old-code-read-ok 1"
+        },
+        "restore": {
+          "restored_counts": {
+            "users": 3,
+            "trades": 1,
+            "paper_funding": 0,
+            "user_settings": 3,
+            "bot_state": 42
+          },
+          "verification": {
+            "integrity_check": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0
+          },
+          "ok": true
+        }
+      },
+      "ok": true,
+      "duration_s": 3.3
+    },
+    "paper_only": {
+      "accounts": 3,
+      "live_mode_accounts": [],
+      "stored_api_keys": [],
+      "ok": true
+    },
+    "pre_services": {
+      "vizhi-staging-engine": true,
+      "vizhi-staging-web": true,
+      "vizhi-c2-paper": true
+    },
+    "stop": {
+      "states": {
+        "vizhi-staging-engine": false,
+        "vizhi-staging-web": false
+      },
+      "writers": []
+    },
+    "checkpoint": {
+      "journal_mode": "wal",
+      "checkpoint_busy": 0
+    },
+    "backup": {
+      "path": "/home/ubuntu/edge-staging/backups/20261207T062033Z/staging.db",
+      "sha256": "497c5ef6889332ea2cf5f84c7c25c9de5747057f0ab97e22439334fcc2ef7079",
+      "bytes": 253952
+    },
+    "backup_verify": {
+      "integrity_check": "ok",
+      "quick_check": "ok",
+      "foreign_key_violations": 0
+    },
+    "counts": {
+      "users": 3,
+      "trades": 1,
+      "paper_funding": 0,
+      "user_settings": 3,
+      "bot_state": 42
+    },
+    "preflight": {
+      "generated_utc": "2026-12-07T06:20:39.466414+00:00",
+      "db": "/home/ubuntu/edge-staging/backups/20261207T062033Z/staging.db",
+      "workdir": "/home/ubuntu/edge-staging/backups/20261207T062033Z/preflight",
+      "release_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+      "running_commit": "07e165a6306c06d11c0a54f9e1601705f8ed387d",
+      "rollback_target": "07e165a6306c06d11c0a54f9e1601705f8ed387d",
+      "checks": {
+        "writers": {
+          "count": 0,
+          "processes": [],
+          "ok": true
+        },
+        "checkpoint": {
+          "journal_mode": "wal",
+          "checkpoint_busy": 0
+        },
+        "backup": {
+          "path": "/home/ubuntu/edge-staging/backups/20261207T062033Z/preflight/backup/staging.db",
+          "sha256": "497c5ef6889332ea2cf5f84c7c25c9de5747057f0ab97e22439334fcc2ef7079",
+          "bytes": 253952
+        },
+        "backup_verify": {
+          "integrity_check": "ok",
+          "quick_check": "ok",
+          "foreign_key_violations": 0
+        },
+        "live_counts": {
+          "users": 3,
+          "trades": 1,
+          "paper_funding": 0,
+          "user_settings": 3,
+          "bot_state": 42
+        },
+        "backup_counts": {
+          "users": 3,
+          "trades": 1,
+          "paper_funding": 0,
+          "user_settings": 3,
+          "bot_state": 42
+        },
+        "counts_match": {
+          "ok": true,
+          "live": {
+            "users": 3,
+            "trades": 1,
+            "paper_funding": 0,
+            "user_settings": 3,
+            "bot_state": 42
+          },
+          "backup": {
+            "users": 3,
+            "trades": 1,
+            "paper_funding": 0,
+            "user_settings": 3,
+            "bot_state": 42
+          }
+        },
+        "migration": {
+          "copy": "/home/ubuntu/edge-staging/backups/20261207T062033Z/preflight/migrate/migrated.db",
+          "columns_added": [
+            "exchange_event_id",
+            "venue",
+            "venue_account"
+          ],
+          "migration_complete": true,
+          "old_code_read": true,
+          "old_code_output": "old-code-read-ok 1"
+        },
+        "restore": {
+          "restored_counts": {
+            "users": 3,
+            "trades": 1,
+            "paper_funding": 0,
+            "user_settings": 3,
+            "bot_state": 42
+          },
+          "verification": {
+            "integrity_check": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0
+          },
+          "ok": true
+        },
+        "funding_coverage": {
+          "active_pairs": [
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "resolved": [],
+          "unresolved": [],
+          "spot": [
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "ok": true
+        },
+        "rollback_target": {
+          "path": "/home/ubuntu/edge-staging/backups/20261207T062033Z/preflight/backup/running-commit.txt",
+          "commit": "07e165a6306c06d11c0a54f9e1601705f8ed387d"
+        },
+        "runbook": {
+          "runbook": "/home/ubuntu/edge/STAGING_DEPLOYMENT_V8.md",
+          "missing_steps": [],
+          "ok": true
+        }
+      },
+      "ok": true
+    },
+    "checkout": {
+      "ok": true,
+      "head": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+      "stderr": "oard origin/referer, market stats shape, zero-eval strategies, writers informational\n\nIf you want to keep it by creating a new branch, this may be a good time\nto do so with:\n\n git branch <new-branch-name> 07e165a\n\nHEAD is now at 318ea4d docs(v10): pin deploy identity via captured release-commit.txt\n"
+    },
+    "start": {
+      "vizhi-staging-engine": true,
+      "vizhi-staging-web": true
+    },
+    "runtime_verify": {
+      "generated_utc": "2026-12-07T06:20:39.846220+00:00",
+      "db": "/home/ubuntu/edge-staging/data/staging.db",
+      "checks": {
+        "services": {
+          "vizhi-staging-engine": true,
+          "vizhi-staging-web": true,
+          "vizhi-c2-paper": true
+        },
+        "writers": [],
+        "paper_only": {
+          "accounts": 3,
+          "live_mode_accounts": [],
+          "stored_api_keys": [],
+          "ok": true
+        },
+        "heartbeat": {
+          "age_s": 24.9,
+          "ok": true
+        },
+        "market_scan": {
+          "present": true,
+          "checks": 1000,
+          "unsupported": 0,
+          "skipped_requests": 0,
+          "ok": true
+        },
+        "customer_heartbeat": {
+          "documents": [
+            {
+              "user_id": 1,
+              "age_s": 24.8,
+              "evaluated": 500,
+              "downloaded": 500,
+              "strategy": "adaptive"
+            },
+            {
+              "user_id": 2,
+              "age_s": 24.8,
+              "evaluated": 0,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            },
+            {
+              "user_id": 3,
+              "age_s": 24.8,
+              "evaluated": 0,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            }
+          ],
+          "missing": [],
+          "ok": true
+        },
+        "strategy_evaluations": {
+          "ok": true,
+          "documents": [
+            {
+              "user_id": 1,
+              "age_s": 24.8,
+              "evaluated": 500,
+              "downloaded": 500,
+              "strategy": "adaptive"
+            },
+            {
+              "user_id": 2,
+              "age_s": 24.8,
+              "evaluated": 0,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            },
+            {
+              "user_id": 3,
+              "age_s": 24.8,
+              "evaluated": 0,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            }
+          ]
+        },
+        "funding_coverage": {
+          "active_pairs": [
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "resolved": [],
+          "unresolved": [],
+          "spot": [
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "ok": true
+        },
+        "funding_ledger": {
+          "books": {
+            "1/adaptive": {
+              "rows": 0,
+              "coverage": "complete",
+              "ok": true,
+              "missing": 0,
+              "unexpected": 0
+            }
+          },
+          "ok": true
+        },
+        "fees": {
+          "trades": 1,
+          "missing": 0,
+          "ok": true
+        },
+        "position_recovery": {
+          "open": 0,
+          "ok": true
+        },
+        "account_isolation": {
+          "ok": true,
+          "users_with_open": []
+        },
+        "dashboard": {
+          "ok": true,
+          "status": "running",
+          "paper_mode": true,
+          "runtime_state": "PAPER_RUNNING",
+          "heartbeat_present": true,
+          "all_paper_in_db": true,
+          "matches_db": true
+        },
+        "errors_since_start": {
+          "bad_symbol": 0,
+          "tracebacks": 0,
+          "ok": true
+        }
+      },
+      "critical": [],
+      "ok": true
+    },
+    "post": {
+      "c2_active": true,
+      "running_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7"
+    }
+  },
+  "alerts": [],
+  "ok": true,
+  "finished_utc": "2026-12-07T06:20:43.365581+00:00"
+}

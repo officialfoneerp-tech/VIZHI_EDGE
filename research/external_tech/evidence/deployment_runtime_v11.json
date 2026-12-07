@@ -1,0 +1,41 @@
+{
+  "generated_utc": "2026-12-07T06:33:22.289852+00:00",
+  "deployed_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+  "c2_untouched": {
+    "active_enter_timestamp": "Sun 2026-12-06 15:26:58 UTC",
+    "open_positions": 5,
+    "equity": 999.3109,
+    "health_updated": "2026-12-07T06:28:32+00:00"
+  },
+  "position_recovery": {
+    "staging_open_positions": 0,
+    "runtime_start_log_lines": "26",
+    "engine_restarted_at": "Mon 2026-12-07 06:20:39 UTC"
+  },
+  "resources": {
+    "vizhi-staging-engine": {
+      "rss_mb": "332185600",
+      "cpu_nsec": "114099560000"
+    },
+    "vizhi-staging-web": {
+      "rss_mb": "138575872",
+      "cpu_nsec": "2637332000"
+    },
+    "vizhi-c2-paper": {
+      "rss_mb": "117338112",
+      "cpu_nsec": "472718618000"
+    }
+  },
+  "disk_used_pct": "67%",
+  "market_scan": {
+    "stats": {
+      "checks": 6500,
+      "unsupported": 0,
+      "temporary": 0,
+      "indeterminate": 0,
+      "skipped_requests": 0
+    },
+    "unsupported": []
+  },
+  "paper_only": true
+}

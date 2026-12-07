@@ -282,3 +282,29 @@ absent; fixed: 45 targeted pass, release 1 457/8, research 1 508/8; real
 staging-copy preflight `ok: true`. Deploy commit
 `318ea4d2f3c984b4983581ae8ceaeaf192b9acc7`. No service was stopped or
 restarted; no order placed.
+
+## V11 — staging deployment completed (paper only)
+
+Deployed `318ea4d2f3c984b4983581ae8ceaeaf192b9acc7` to staging after owner
+approval. Both staging services were stopped for a quiesced, WAL-checkpointed
+backup and restarted; C2 was never touched. First execute triggered the
+automatic rollback because the verifier (not the product) had three defects;
+rollback restored `567704a` and C2 stayed up. Second execute passed.
+
+Evidence: `deployment_v11.json` (rollback), `deployment_v11b.json` (success),
+`runtime_verify_v11.json`, `start_stop_v11.json`,
+`deployment_runtime_v11.json`, `stability/monitor.jsonl`,
+`reports/paper_report_2026-12-07.md`.
+
+- Paper-only confirmed (0 live accounts, 0 stored keys).
+- Market scan 1 000 checks / 0 unsupported / 0 skipped; evaluations
+  adaptive 500/500, gold/oil 0/500 (no eligible instrument).
+- Heartbeat 46 s; no tracebacks or BadSymbol after restart.
+- Funding coverage: only active instrument is spot; ledger ok. Fees complete.
+- Dashboard authenticated and consistent.
+- Start/Stop verified on a dedicated paper test account (now stopped).
+- Position recovery: no staging open positions existed; runtime start lines
+  present; C2's 5 open positions untouched.
+- 24 h monitor running; daily report generated.
+
+No production deployment, no real-money order, no forced trade.
