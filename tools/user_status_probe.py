@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,7 +61,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--db', default=None)
     ap.add_argument('--stale-after', type=float, default=180)
-    ap.add_argument('--json', default='/tmp/ve/user_status.json')
+    ap.add_argument('--json', default=os.path.join(tempfile.gettempdir(), 've', 'user_status.json'))
     args = ap.parse_args(argv)
     url = args.db or os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db')
     db = DBHandler(url)

@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -83,7 +84,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--db', default=None,
                     help='SQLAlchemy URL; default platform DATABASE_URL')
-    ap.add_argument('--json', default='/tmp/ve/funding_reconcile.json')
+    ap.add_argument('--json', default=os.path.join(tempfile.gettempdir(), 've', 'funding_reconcile.json'))
     args = ap.parse_args(argv)
     url = args.db or os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db')
     if not url.startswith(('sqlite:', 'mysql', 'mariadb')):
