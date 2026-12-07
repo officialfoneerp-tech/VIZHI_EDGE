@@ -79,8 +79,8 @@ def live_writers(db_path):
     holders = []
     real = os.path.realpath(db_path)
     for pid in os.listdir('/proc'):
-        if not pid.isdigit():
-            continue
+        if not pid.isdigit() or int(pid) == os.getpid():
+            continue          # the checker's own read handle is not a writer
         try:
             for fd in os.listdir(f'/proc/{pid}/fd'):
                 try:

@@ -189,6 +189,7 @@ def verify(db, dashboard=None, since=None):
                                                 or [])}
         finally:
             dh.Session.remove()
+            dh.engine.dispose()
     except Exception as e:
         books = {'error': f'{type(e).__name__}: {e}'}
     c['funding_ledger'] = {'books': books,

@@ -62,15 +62,22 @@ def test_committed_wal_rows_are_in_the_backup(tmp_path):
 def test_running_writer_blocks_preflight(tmp_path):
     db = tmp_path / 'held.db'
     _make_db(str(db))
-    holder = sqlite3.connect(str(db))     # this process holds the file open
+    import subprocess, sys, time
+    child = subprocess.Popen([
+        sys.executable, '-c',
+        'import sqlite3,time; c=sqlite3.connect(%r); '
+        'c.execute("select count(*) from trades").fetchone(); time.sleep(20)'
+        % str(db)])
     try:
+        time.sleep(0.7)
         rep = dp.preflight(str(db), str(tmp_path / 'work'),
                            release_commit='b' * 40, runbook=RUNBOOK)
     finally:
-        holder.close()
+        child.terminate()
+        child.wait(timeout=10)
     assert rep['ok'] is False
     assert rep['checks']['writers']['count'] >= 1
-    assert any(p['pid'] == os.getpid()
+    assert any(p['pid'] == child.pid
                for p in rep['checks']['writers']['processes'])
 
 
