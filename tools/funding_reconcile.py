@@ -45,11 +45,33 @@ def audit(db: DBHandler, since_ms=None) -> dict:
         if rec.get('missing_count'):
             out['problems'].append(
                 f'{uid}/{strategy}: {rec["missing_count"]} missing settlement(s)')
+        if rec.get('unexpected_settlements'):
+            out['problems'].append(
+                f'{uid}/{strategy}: {len(rec["unexpected_settlements"])} '
+                f'unexpected settlement(s)')
+        if rec.get('delayed_settlements'):
+            out['warnings'] = out.get('warnings', [])
+            out['warnings'].append(
+                f'{uid}/{strategy}: {len(rec["delayed_settlements"])} delayed '
+                f'settlement(s) (recorded, reconciled)')
+        if rec.get('foreign_rows'):
+            out['problems'].append(
+                f'{uid}/{strategy}: {len(rec["foreign_rows"])} foreign trade '
+                f'reference(s)')
+        if rec.get('orphan_rows'):
+            out['problems'].append(
+                f'{uid}/{strategy}: {len(rec["orphan_rows"])} orphan row(s)')
+        if rec.get('provenance_mismatches'):
+            out['problems'].append(f'{uid}/{strategy}: pair/strategy provenance mismatch')
         if rec.get('account_mismatches'):
             out['problems'].append(f'{uid}/{strategy}: account provenance mismatch')
         if rec.get('sign_mismatches'):
             out['problems'].append(f'{uid}/{strategy}: signed amount inconsistent')
-        if not rec['reconciled']:
+        if rec.get('conflicting_event_ids'):
+            out['problems'].append(f'{uid}/{strategy}: conflicting event id(s)')
+        if not rec.get('ok'):
+            out['problems'].append(f'{uid}/{strategy}: integrity check failed')
+        elif not rec['reconciled']:
             out['problems'].append(
                 f'{uid}/{strategy}: ledger {rec["signed_total"]:.8f} != equity '
                 f'delta {rec["equity_delta_from_funding"]:.8f}')

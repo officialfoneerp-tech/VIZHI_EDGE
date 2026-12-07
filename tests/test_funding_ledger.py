@@ -75,11 +75,12 @@ def test_cross_user_settlement_is_refused(dbf):
 
 def test_reconciliation_matches_equity_delta(dbf):
     uid = dbf.create_user('fund5@test.local', 'password-a1', 'F5')['user_id']
-    tid = _trade(dbf, uid)
-    _settle(dbf, uid, tid, amount=-0.25)
-    _settle(dbf, uid, tid, amount=+0.10, ms=1796601600000,
-            settlement_id=f'{tid}:1796601600000')
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand')
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 16)
+    _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 8, amount=-0.25,
+               rate=-0.0025)
+    _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 16, amount=+0.10,
+               rate=0.001)
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
     assert rec['rows'] == 2
     assert rec['signed_total'] == pytest.approx(-0.15)
     assert rec['reconciled'] is True
@@ -164,3 +165,185 @@ def test_provenance_sign_and_duplicate_checks(dbf):
     assert rec['account_mismatches'] == 1
     assert rec['duplicate_event_ids'] == 1
     assert rec['isolated'] is False
+
+
+# ---- V9: exchange/instrument-specific funding schedules -------------------
+
+def _trade_at(dbf, uid, pair, entry_h, exit_h=None, side='SHORT'):
+    row = dbf.log_trade({'user_id': uid, 'pair': pair, 'side': side,
+                         'amount': 0.002, 'entry_price': 50000.0,
+                         'stop_loss': 52000.0, 'take_profit': 46000.0,
+                         'status': 'OPEN', 'is_paper': True,
+                         'strategy': 'supply_demand', 'exchange': 'binance'})
+    tid = int(row['id'])
+    base = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    s = dbf.get_session()
+    try:
+        t = s.query(Trade).filter_by(id=tid).one()
+        t.entry_time = base + timedelta(hours=entry_h)
+        if exit_h is not None:
+            t.exit_time = base + timedelta(hours=exit_h)
+            t.status = 'CLOSED'
+        s.commit()
+    finally:
+        dbf.Session.remove()
+    return tid, base
+
+
+def _record_at(dbf, uid, tid, pair, base, hours, amount=0.01, interval_h=8,
+               event=None, rate=0.0001, notional=100.0):
+    ms = int((base + timedelta(hours=hours)).timestamp() * 1000)
+    return dbf.record_paper_funding({
+        'user_id': uid, 'trade_id': tid, 'strategy': 'supply_demand',
+        'pair': pair, 'side': 'SHORT', 'settlement_ms': ms,
+        'rate': rate, 'notional': notional, 'amount': amount,
+        'venue': 'binance', 'exchange_event_id': event or f'e{tid}-{hours}',
+        'settlement_id': f'{tid}:{ms}'})
+
+
+def test_four_hour_schedule_is_not_judged_on_the_8h_grid(dbf):
+    uid = dbf.create_user('v9a@test.local', 'password-a1', 'V9A')['user_id']
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 16)
+    for h in (4, 8, 12, 16):
+        _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, h)
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec['missing_count'] == 0, rec['missing_settlements']
+    assert rec['unexpected_settlements'] == []
+    assert rec['schedule'][0]['interval_h'] == 4.0
+
+
+def test_one_hour_schedule_and_interval_change(dbf):
+    uid = dbf.create_user('v9b@test.local', 'password-a1', 'V9B')['user_id']
+    tid, base = _trade_at(dbf, uid, 'ETH/USDT:USDT', 0, 12)
+    for h in (1, 2, 3, 4):
+        _record_at(dbf, uid, tid, 'ETH/USDT:USDT', base, h)
+    for h in (8, 12):
+        _record_at(dbf, uid, tid, 'ETH/USDT:USDT', base, h)
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec['missing_count'] == 0, rec['missing_settlements']
+    assert rec['schedule'][0]['interval_h'] in (1.0, 2.0, 4.0)
+
+
+def test_spot_instrument_is_excluded_from_funding(dbf):
+    uid = dbf.create_user('v9c@test.local', 'password-a1', 'V9C')['user_id']
+    tid, base = _trade_at(dbf, uid, 'PAXG/USDT', 0, 40)
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec['missing_count'] == 0
+    assert rec['funding_instruments'] == []
+
+
+def test_non_aligned_since_ms_does_not_create_a_phantom_gap(dbf):
+    uid = dbf.create_user('v9d@test.local', 'password-a1', 'V9D')['user_id']
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 16)
+    for h in (8, 16):
+        _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, h)
+    since = int((base + timedelta(hours=7, minutes=17)).timestamp() * 1000)
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=since)
+    assert rec['missing_count'] == 0, rec['missing_settlements']
+
+
+def test_delayed_and_unexpected_are_reported(dbf):
+    uid = dbf.create_user('v9e@test.local', 'password-a1', 'V9E')['user_id']
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 16)
+    for h in (8, 16):
+        _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, h)
+    # a row on the wrong grid (03:00) is unexpected
+    _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 3, event='wrong-grid')
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec['unexpected_settlements'], rec
+    # a delayed settlement is accepted and flagged, not treated as missing
+    tid2, _ = _trade_at(dbf, uid, 'SOL/USDT:USDT', 20, 28)
+    _record_at(dbf, uid, tid2, 'SOL/USDT:USDT', base, 24)
+    rec2 = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec2['delayed_settlements'], rec2
+
+
+def test_foreign_trade_reference_is_detected(dbf):
+    u1 = dbf.create_user('foreign1@test.local', 'password-a1', 'FA')['user_id']
+    u2 = dbf.create_user('foreign2@test.local', 'password-a1', 'FB')['user_id']
+    tid2, base = _trade_at(dbf, u2, 'BTC/USDT:USDT', 0, 8)
+    # bypass the API guard: simulate contaminated data written elsewhere
+    from database.models import PaperFunding
+    s = dbf.get_session()
+    try:
+        s.add(PaperFunding(user_id=u1, trade_id=tid2, strategy='supply_demand',
+                           pair='BTC/USDT:USDT', side='SHORT',
+                           settlement_ms=int(base.timestamp() * 1000),
+                           rate=0.0001, notional=100.0, amount=0.01,
+                           settlement_id=f'foreign-{tid2}',
+                           venue='binance', venue_account='x',
+                           exchange_event_id='foreign-evt'))
+        s.commit()
+    finally:
+        dbf.Session.remove()
+    rec = dbf.paper_funding_reconciliation(u1, 'supply_demand', since_ms=0)
+    assert rec['ownership_mismatches'] == 1
+    assert rec['isolated'] is False and rec['ok'] is False
+
+
+def test_orphan_row_and_conflicting_event_ids_fail(dbf):
+    uid = dbf.create_user('orphan@test.local', 'password-a1', 'OR')['user_id']
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 16)
+    from database.models import PaperFunding
+    s = dbf.get_session()
+    try:
+        s.add(PaperFunding(user_id=uid, trade_id=999999,
+                           strategy='supply_demand', pair='BTC/USDT:USDT',
+                           side='SHORT', settlement_ms=1796572800000,
+                           rate=0.0001, notional=100.0, amount=0.01,
+                           settlement_id='orphan-1', venue='binance',
+                           exchange_event_id='evt-dup'))
+        s.add(PaperFunding(user_id=uid, trade_id=tid,
+                           strategy='supply_demand', pair='BTC/USDT:USDT',
+                           side='SHORT', settlement_ms=1796601600000,
+                           rate=0.0001, notional=100.0, amount=0.01,
+                           settlement_id='dup-2', venue='binance',
+                           exchange_event_id='evt-dup'))
+        s.commit()
+    finally:
+        dbf.Session.remove()
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec['orphan_rows']
+    assert rec['duplicate_event_ids'] == 1
+    assert rec['conflicting_event_ids']
+    assert rec['ok'] is False
+
+
+def test_spot_funding_row_is_unexpected(dbf):
+    uid = dbf.create_user('spotf@test.local', 'password-a1', 'SF')['user_id']
+    tid, base = _trade_at(dbf, uid, 'PAXG/USDT', 0, 16)
+    _record_at(dbf, uid, tid, 'PAXG/USDT', base, 8)
+    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    assert rec['unexpected_settlements']
+    assert rec['ok'] is False
+
+
+def test_concurrent_settlement_write_applies_once(tmp_path):
+    import threading
+    path = tmp_path / 'conc.db'
+    db1 = DBHandler(f'sqlite:///{path}')
+    uid = db1.create_user('conc@test.local', 'password-a1', 'CC')['user_id']
+    tid, base = _trade_at(db1, uid, 'BTC/USDT:USDT', 0, 8)
+    results = []
+    barrier = threading.Barrier(2)
+
+    def worker():
+        db = DBHandler(f'sqlite:///{path}')
+        barrier.wait(timeout=5)
+        try:
+            results.append(_settle(db, uid, tid, ms=int(base.timestamp() * 1000))[1])
+        except Exception:
+            results.append(False)
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(results) == [False, True]
+    s = db1.get_session()
+    try:
+        from database.models import PaperFunding
+        assert s.query(PaperFunding).count() == 1
+    finally:
+        db1.Session.remove()

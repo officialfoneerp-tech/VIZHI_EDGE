@@ -1655,87 +1655,252 @@ class DBHandler:
         finally:
             self.Session.remove()
 
-    def paper_funding_reconciliation(self, user_id, strategy, since_ms=None):
-        """Ledger integrity and settlement coverage for one paper book.
+    # Exchange/instrument funding defaults. Perpetuals settle on a schedule
+    # that is venue- and symbol-specific (Binance runs 1h/2h/4h/8h on different
+    # symbols; Gate differs again). These are DEFAULTS only: observed ledger
+    # evidence for the pair overrides them, and spot instruments never fund.
+    FUNDING_DEFAULT_MS = 8 * 3600 * 1000
 
-        Checks, all read-only:
-          * signed total vs the equity delta the ledger explains;
-          * ownership: a row's trade belongs to the same account;
-          * venue/account provenance matches the trade when both are present;
-          * signed amount matches side and rate (long pays a positive rate);
-          * duplicate exchange event ids;
-          * MISSING settlements: every 8h grid point inside a position's life
-            must have a row, not merely every recorded row be correct.
-        `since_ms` bounds coverage to recent history (default: 7 days) so an
-        old book without a ledger is not reported as thousands of gaps.
+    @staticmethod
+    def _is_spot_pair(pair):
+        # USD-M / coin-M futures pairs carry the settle asset after ':' or are
+        # listed in the futures market type; a bare PAIR/QUOTE is spot.
+        return ':' not in str(pair or '')
+
+    @staticmethod
+    def _align_up(ms, interval_ms):
+        if interval_ms <= 0:
+            return ms
+        return int(((int(ms) + interval_ms - 1) // interval_ms) * interval_ms)
+
+    @staticmethod
+    def _interval_timeline(rows, default_ms):
+        """Observed funding interval over time, tolerant of a schedule change.
+
+        Diffs between consecutive recorded settlements are evidence. A single
+        large gap is treated as MISSING settlements; a change is accepted only
+        when the new gap repeats (two consecutive equal diffs) or doubles the
+        previous interval. Returns [(start_ms, interval_ms), ...].
         """
-        fund_ms = 8 * 3600 * 1000
+        times = sorted({int(r.settlement_ms) for r in rows})
+        if len(times) < 2:
+            return [(0, default_ms)]
+        diffs = [(times[i], times[i + 1] - times[i]) for i in range(len(times) - 1)]
+        timeline = [(0, default_ms)]
+        current = diffs[0][1]
+        timeline = [(0, current)]
+        for i, (start, diff) in enumerate(diffs):
+            if diff == current:
+                continue
+            nxt = diffs[i + 1][1] if i + 1 < len(diffs) else None
+            if nxt == diff or (current and diff >= 2 * current):
+                current = diff
+                timeline.append((start, current))
+        return timeline
+
+    @staticmethod
+    def _interval_at(timeline, t_ms):
+        chosen = timeline[0][1]
+        for start, interval in timeline:
+            if start <= t_ms:
+                chosen = interval
+            else:
+                break
+        return chosen
+
+    def paper_funding_reconciliation(self, user_id, strategy, since_ms=None,
+                                     funding_intervals=None):
+        """Full funding-integrity audit for one paper book (read-only).
+
+        Checks
+          * ownership/provenance: every row's trade must exist, belong to the
+            same account, and match pair/strategy (foreign references and
+            orphan rows are detected even when they point outside this user);
+          * signed amount: amount = -rate*notional for LONG, +rate*notional for
+            SHORT;
+          * event identity: duplicate or conflicting exchange event ids;
+          * settlement coverage on the pair's OWN schedule (observed interval
+            evidence, then `funding_intervals[pair]`, then a venue default);
+            spot instruments have no settlements;
+          * missing, delayed and unexpected settlements, with `since_ms`
+            aligned to the schedule grid (a 17-minute cutoff cannot invent a
+            phantom gap at the next boundary).
+        Any integrity violation makes `ok` False; `reconciled` additionally
+        requires the ledger total to equal the equity delta it explains.
+        """
         now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
         if since_ms is None:
             since_ms = now_ms - 7 * 24 * 3600 * 1000
+        overrides = funding_intervals or {}
         session = self.get_session()
         try:
             rows = session.query(PaperFunding).filter_by(
                 user_id=int(user_id), strategy=strategy).all()
+            trade_ids = {r.trade_id for r in rows}
+            # Deliberately NOT filtered by user: a row that references another
+            # account's trade is exactly what foreign-reference detection must
+            # see.
             trades = {t.id: t for t in session.query(Trade).filter(
-                Trade.user_id == int(user_id), Trade.strategy == strategy,
-                Trade.is_paper == True).all()}  # noqa: E712
-            mismatched = [r.id for r in rows
+                Trade.id.in_(trade_ids)).all()} if trade_ids else {}
+            foreign = [r.id for r in rows
+                       if r.trade_id not in trades
+                       or trades[r.trade_id].user_id != r.user_id]
+            orphans = [r.id for r in rows if r.trade_id not in trades]
+            provenance = [r.id for r in rows
                           if r.trade_id in trades
-                          and trades[r.trade_id].user_id != r.user_id]
+                          and (trades[r.trade_id].strategy != r.strategy
+                               or trades[r.trade_id].pair != r.pair)]
             account_mismatch = [r.id for r in rows
                                 if r.trade_id in trades
-                                and r.venue_account and trades[r.trade_id].venue_account
+                                and r.venue_account
+                                and trades[r.trade_id].venue_account
                                 and r.venue_account != trades[r.trade_id].venue_account]
             sign_mismatch = []
             for r in rows:
-                expected = (-float(r.rate) if (r.side or '').upper() == 'LONG'
-                            else float(r.rate)) * float(r.notional or 0.0)
-                if abs(expected - float(r.amount or 0.0)) > max(1e-8, abs(expected) * 1e-6):
+                side = 1 if (r.side or '').upper() == 'LONG' else -1
+                expected = -side * float(r.rate or 0.0) * float(r.notional or 0.0)
+                if abs(expected - float(r.amount or 0.0)) > max(
+                        1e-8, abs(expected) * 1e-6):
                     sign_mismatch.append(r.id)
             event_keys = [(r.venue, r.exchange_event_id) for r in rows
                           if r.exchange_event_id]
-            duplicates = len(event_keys) - len(set(event_keys))
+            duplicate_event_ids = len(event_keys) - len(set(event_keys))
+            conflicts = sorted({k for k in event_keys
+                                if event_keys.count(k) > 1})
+            rows_by_pair = {}
+            scheduled = {}
+            for r in rows:
+                if r.trade_id not in trades:
+                    continue
+                rows_by_pair.setdefault(r.pair, []).append(r)
+                if not self._is_spot_pair(r.pair):
+                    scheduled.setdefault(r.pair, []).append(r)
+            any_trades = session.query(Trade).filter(
+                Trade.user_id == int(user_id), Trade.strategy == strategy,
+                Trade.is_paper == True).all()  # noqa: E712
+            by_pair = {}
+            for t in any_trades:
+                by_pair.setdefault(t.pair, []).append(t)
+            schedule, missing, delayed, unexpected = [], [], [], []
+            for pair, pair_trades in by_pair.items():
+                instrument = ('spot' if self._is_spot_pair(pair)
+                              else 'perp/future')
+                if instrument == 'spot':
+                    schedule.append({'pair': pair, 'instrument': instrument,
+                                     'interval_h': None, 'source': 'spot '
+                                     '(no funding)'})
+                    for r in rows_by_pair.get(pair, []):
+                        unexpected.append({'row_id': r.id, 'pair': pair,
+                                           'settlement_ms': int(r.settlement_ms),
+                                           'reason': 'spot instrument funds '
+                                                     'nothing'})
+                    continue
+                evidence = scheduled.get(pair, [])
+                default = int(overrides.get(pair, self.FUNDING_DEFAULT_MS))
+                timeline = self._interval_timeline(evidence, default)
+                interval = timeline[-1][1] if len(timeline) == 1 else None
+                source = ('override' if pair in overrides else
+                          ('observed' if len(evidence) > 1 else 'default'))
+                schedule.append({'pair': pair, 'instrument': instrument,
+                                 'interval_h': round(timeline[0][1] / 3600000, 3),
+                                 'source': source,
+                                 'timeline': [{'start_ms': a,
+                                               'interval_h': round(b / 3600000, 3)}
+                                              for a, b in timeline]})
+                covered = {(r.trade_id, int(r.settlement_ms))
+                           for r in evidence}
+                for t in pair_trades:
+                    if getattr(t, 'entry_time', None) is None:
+                        continue
+                    entry_ms = int(t.entry_time.replace(
+                        tzinfo=timezone.utc).timestamp() * 1000)
+                    exit_ms = (int(t.exit_time.replace(
+                        tzinfo=timezone.utc).timestamp() * 1000)
+                        if t.status == 'CLOSED' and getattr(t, 'exit_time', None)
+                        else now_ms)
+                    start = self._align_up(max(entry_ms, int(since_ms)),
+                                           self._interval_at(timeline,
+                                                             entry_ms))
+                    if start <= entry_ms:
+                        start += self._interval_at(timeline, entry_ms)
+                    t_ms = start
+                    guard = 0
+                    while t_ms <= min(exit_ms, now_ms) and guard < 10000:
+                        guard += 1
+                        step = self._interval_at(timeline, t_ms)
+                        if (t.id, t_ms) not in covered:
+                            missing.append({'trade_id': t.id, 'pair': pair,
+                                            'settlement_ms': t_ms})
+                        t_ms += step
+                expected = set()
+                for t in pair_trades:
+                    if getattr(t, 'entry_time', None) is None:
+                        continue
+                    entry_ms = int(t.entry_time.replace(
+                        tzinfo=timezone.utc).timestamp() * 1000)
+                    exit_ms = (int(t.exit_time.replace(
+                        tzinfo=timezone.utc).timestamp() * 1000)
+                        if t.status == 'CLOSED' and getattr(t, 'exit_time', None)
+                        else now_ms)
+                    t_ms = self._align_up(entry_ms,
+                                          self._interval_at(timeline, entry_ms))
+                    if t_ms <= entry_ms:
+                        t_ms += self._interval_at(timeline, t_ms)
+                    while t_ms <= min(exit_ms, now_ms):
+                        expected.add((t.id, t_ms))
+                        t_ms += self._interval_at(timeline, t_ms)
+                for r in evidence:
+                    ms = int(r.settlement_ms)
+                    if (r.trade_id, ms) not in expected:
+                        unexpected.append({'row_id': r.id, 'pair': pair,
+                                           'settlement_ms': ms,
+                                           'reason': 'not on the trade '
+                                                     'schedule'})
+                    elif (r.created_at is not None and
+                          int((r.created_at.replace(tzinfo=timezone.utc)
+                               .timestamp() * 1000) - ms)
+                          > self._interval_at(timeline, ms)):
+                        delayed.append({'row_id': r.id, 'pair': pair,
+                                        'settlement_ms': ms,
+                                        'delay_h': round(
+                                            (int(r.created_at.replace(
+                                                tzinfo=timezone.utc)
+                                                .timestamp() * 1000) - ms)
+                                            / 3600000, 2)})
             ledger = float(sum(r.amount or 0.0 for r in rows))
             with_f = float(self.paper_momentum_equity(
                 user_id, 0.0, strategy=strategy, include_funding=True))
             without_f = float(self.paper_momentum_equity(
                 user_id, 0.0, strategy=strategy, include_funding=False))
-            covered = {(r.trade_id, int(r.settlement_ms)) for r in rows}
-            missing = []
-            for t in trades.values():
-                entry = getattr(t, 'entry_time', None)
-                if entry is None:
-                    continue
-                entry_ms = int(entry.replace(tzinfo=timezone.utc).timestamp() * 1000)
-                if t.status == 'CLOSED' and getattr(t, 'exit_time', None):
-                    exit_ms = int(t.exit_time.replace(tzinfo=timezone.utc).timestamp() * 1000)
-                else:
-                    exit_ms = now_ms
-                first = ((entry_ms // fund_ms) + 1) * fund_ms
-                first = max(first, int(since_ms))
-                ms = first
-                while ms <= min(exit_ms, now_ms):
-                    if (t.id, ms) not in covered:
-                        missing.append({'trade_id': t.id, 'settlement_ms': ms,
-                                        'pair': t.pair})
-                    ms += fund_ms
+            violations = bool(foreign or orphans or provenance or
+                              account_mismatch or sign_mismatch or
+                              duplicate_event_ids or missing or unexpected)
             return {'user_id': int(user_id), 'strategy': strategy,
                     'rows': len(rows), 'signed_total': ledger,
                     'equity_delta_from_funding': with_f - without_f,
-                    'ownership_mismatches': len(mismatched),
+                    'ownership_mismatches': len(foreign),
+                    'foreign_rows': foreign, 'orphan_rows': orphans,
+                    'provenance_mismatches': len(provenance),
                     'account_mismatches': len(account_mismatch),
                     'sign_mismatches': len(sign_mismatch),
-                    'duplicate_event_ids': int(duplicates),
+                    'duplicate_event_ids': int(duplicate_event_ids),
+                    'conflicting_event_ids': conflicts,
+                    'schedule': schedule,
+                    'funding_instruments': [s['pair'] for s in schedule
+                                            if s['interval_h']],
                     'missing_settlements': missing,
                     'missing_count': len(missing),
+                    'delayed_settlements': delayed,
+                    'unexpected_settlements': unexpected,
                     'since_ms': int(since_ms),
-                    'isolated': not mismatched and not account_mismatch,
+                    'isolated': not foreign and not orphans and not provenance
+                    and not account_mismatch,
+                    'ok': not violations,
                     'reconciled': abs((with_f - without_f) - ledger) < 1e-6
-                    and not missing}
+                    and not violations}
         except Exception as e:
             return {'user_id': int(user_id), 'strategy': strategy,
-                    'error': f'{type(e).__name__}: {e}'}
+                    'error': f'{type(e).__name__}: {e}', 'ok': False}
         finally:
             self.Session.remove()
 
