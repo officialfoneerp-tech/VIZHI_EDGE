@@ -1,0 +1,121 @@
+{
+  "generated": "2026-12-07T03:42:44.143213+00:00",
+  "state_dir": "/home/ubuntu/c2-paper",
+  "checks": {
+    "version": 1,
+    "cycles": 181,
+    "position_count": 5,
+    "closed_trades": 0,
+    "tmp_leftover": false,
+    "duplicate_position_ids": 0,
+    "positions_missing_fields": [],
+    "nonfinite_or_invalid": [],
+    "cash": 1000.015340812874,
+    "start_equity": 1000.0,
+    "cash_delta": 0.01534081287400113,
+    "funding_total": 0.01534081287403443,
+    "funding_reconciled": true,
+    "funding_missing_positions": [],
+    "positions_without_settlement_after_entry": [],
+    "equity": 1002.3087,
+    "unrealized": 2.2933591871260433,
+    "open_risk_dollars": 24.998083,
+    "open_risk_pct_of_equity": 2.494050286104471,
+    "equity_history_len": 181,
+    "recomputed_max_dd_pct": 0.10293000000000348,
+    "stored_max_dd_pct": 0.10292539344548003,
+    "max_dd_consistent": true,
+    "last_history_equity": 1002.3087,
+    "last_history_matches_equity": true,
+    "health_matches_state": true,
+    "mark_count": 5,
+    "marked_equity": 999.6333965728871,
+    "marked_vs_stored": -2.675303427112908
+  },
+  "problems": [],
+  "marks": {
+    "SOL/USDT:USDT": {
+      "price": 61.36,
+      "unrealized": 0.343965239397628
+    },
+    "DOGE/USDT:USDT": {
+      "price": 0.04926,
+      "unrealized": -0.3859906092292285
+    },
+    "ADA/USDT:USDT": {
+      "price": 0.1289,
+      "unrealized": 0.11750291233089004
+    },
+    "ETH/USDT:USDT": {
+      "price": 1464.74,
+      "unrealized": -0.8512660372955877
+    },
+    "BNB/USDT:USDT": {
+      "price": 459.93,
+      "unrealized": 0.3938442548093486
+    }
+  },
+  "positions": [
+    {
+      "id": "SOL/USDT:USDT:2026-12-06 16:00:00+00:00",
+      "pair": "SOL/USDT:USDT",
+      "side": "SHORT",
+      "qty": 1.2284472835629523,
+      "entry": 61.64,
+      "risk_dollars": 5.0,
+      "funding": 0.005226297278369783,
+      "mfe": 0.04422410220826621,
+      "mae": -0.29728424262223463,
+      "bars_held": 2
+    },
+    {
+      "id": "DOGE/USDT:USDT:2026-12-06 16:00:00+00:00",
+      "pair": "DOGE/USDT:USDT",
+      "side": "SHORT",
+      "qty": 1429.5948489971458,
+      "entry": 0.04899,
+      "risk_dollars": 5.0,
+      "funding": 0.010571911806925278,
+      "mfe": 0.04574703516790879,
+      "mae": -0.19442489946361186,
+      "bars_held": 2
+    },
+    {
+      "id": "ADA/USDT:USDT:2026-12-06 16:00:00+00:00",
+      "pair": "ADA/USDT:USDT",
+      "side": "SHORT",
+      "qty": 587.5145616544334,
+      "entry": 0.1291,
+      "risk_dollars": 5.0,
+      "funding": -0.0014191185106083792,
+      "mfe": 0.12925320356397413,
+      "mae": -0.1645040772632428,
+      "bars_held": 2
+    },
+    {
+      "id": "ETH/USDT:USDT:2026-12-06 20:00:00+00:00",
+      "pair": "ETH/USDT:USDT",
+      "side": "SHORT",
+      "qty": 0.05520532018778104,
+      "entry": 1449.32,
+      "risk_dollars": 4.999041500000001,
+      "funding": 0.0009617222993477489,
+      "mfe": 0.2626068445451856,
+      "mae": -0.06681124514290844,
+      "bars_held": 0
+    },
+    {
+      "id": "BNB/USDT:USDT:2026-12-06 20:00:00+00:00",
+      "pair": "BNB/USDT:USDT",
+      "side": "SHORT",
+      "qty": 0.18754488324255,
+      "entry": 462.03,
+      "risk_dollars": 4.999041500000001,
+      "funding": 0.0,
+      "mfe": 0.2573609158963543,
+      "mae": -0.08891331934028639,
+      "bars_held": 0
+    }
+  ],
+  "ok": true
+}

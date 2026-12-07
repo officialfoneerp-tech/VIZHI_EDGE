@@ -363,3 +363,18 @@ def test_exit_after_last_candle_is_still_settled(tmp_path, monkeypatch):
     assert lv['skipped_lifecycle']['outside_grid'] == 0
     assert lv['late_exits'] == 0          # settled exactly at the appended bar
     assert lv['final_equity'] == pytest.approx(1.01, rel=1e-12)
+
+
+def test_price_matrix_has_no_look_ahead():
+    """A bar's close must not be usable before its interval ends."""
+    from tools import portfolio_mtm as pm
+    idx = pd.date_range('2026-01-01', periods=4, freq='1h', tz='UTC')
+    prices = {'X': pd.Series([100.0, 100.0, 200.0, 200.0], index=idx)}
+    grid = idx
+    mat = pm.price_matrix(prices, grid, max_stale_hours=6.0)['X']
+    # no bar has closed at 00:00; the 00:00 bar's close is knowable at 01:00
+    assert np.isnan(mat[0])
+    assert mat[1] == pytest.approx(100.0)
+    # the 200 close is stamped 02:00, so it becomes knowable at 03:00
+    assert mat[2] == pytest.approx(100.0)
+    assert mat[3] == pytest.approx(200.0)

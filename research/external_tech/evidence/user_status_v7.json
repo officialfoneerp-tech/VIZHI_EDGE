@@ -1,0 +1,59 @@
+{
+  "generated": "2026-12-07T03:43:46.816250+00:00",
+  "customers": [
+    {
+      "user_id": 1,
+      "state": null,
+      "paper": true,
+      "strategy": "adaptive",
+      "bot_enabled": true,
+      "heartbeat_age_s": null,
+      "evaluated_markets": null,
+      "available_markets": null,
+      "rejections": null,
+      "start_stop_ok": false,
+      "start_stop_problems": [
+        "enabled account has no published status"
+      ]
+    },
+    {
+      "user_id": 2,
+      "state": null,
+      "paper": true,
+      "strategy": "gold_oil",
+      "bot_enabled": true,
+      "heartbeat_age_s": null,
+      "evaluated_markets": null,
+      "available_markets": null,
+      "rejections": null,
+      "start_stop_ok": false,
+      "start_stop_problems": [
+        "enabled account has no published status"
+      ]
+    },
+    {
+      "user_id": 3,
+      "state": null,
+      "paper": true,
+      "strategy": "gold_oil",
+      "bot_enabled": true,
+      "heartbeat_age_s": null,
+      "evaluated_markets": null,
+      "available_markets": null,
+      "rejections": null,
+      "start_stop_ok": false,
+      "start_stop_problems": [
+        "enabled account has no published status"
+      ]
+    }
+  ],
+  "problems": [
+    "user 1: enabled but no status published",
+    "user 1: ['enabled account has no published status']",
+    "user 2: enabled but no status published",
+    "user 2: ['enabled account has no published status']",
+    "user 3: enabled but no status published",
+    "user 3: ['enabled account has no published status']"
+  ],
+  "ok": false
+}

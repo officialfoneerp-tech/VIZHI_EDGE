@@ -204,6 +204,26 @@ def simulate_book(trades: pd.DataFrame, risk_grid, risk_mode='per_trade',
     return out
 
 
+def price_matrix(prices, grid, max_stale_hours=6.0):
+    """Close prices as they were KNOWABLE at each grid timestamp.
+
+    A candle's close is only known after its interval ends, so a bar stamped
+    00:00 in a 1h series becomes usable at 01:00. The older code marked the
+    equity at 00:00 with the close that had not happened yet (look-ahead).
+    Here each series is shifted forward by its own bar interval before being
+    aligned to the grid, and forward-filled only for `max_stale_hours`.
+    """
+    mat = {}
+    for p, s in prices.items():
+        step = s.index.to_series().diff().median()
+        hours = max(1.0, step.total_seconds() / 3600.0)
+        limit = max(1, int(np.ceil(max_stale_hours / hours)))
+        avail = s.copy()
+        avail.index = avail.index + step
+        mat[p] = avail.reindex(grid).ffill(limit=limit).to_numpy(float)
+    return mat
+
+
 def _run_one(entries, prices, grid, risk, mode, budget, leverage, util,
              max_positions, sizing='equity', max_stale_hours=6.0):
     """Event loop over the union bar grid with an auditable trade ledger.
@@ -215,15 +235,9 @@ def _run_one(entries, prices, grid, risk, mode, budget, leverage, util,
     exactly to the fixed-fraction replay.
     """
     pairs = list(prices)
-    # a price older than max_stale_hours is not a price: the per-pair forward
-    # fill is bounded, and entries on a NaN bar are refused.
-    mat, step_h = {}, {}
-    for p in pairs:
-        step = prices[p].index.to_series().diff().median()
-        hours = max(1.0, step.total_seconds() / 3600.0)
-        step_h[p] = hours
-        limit = max(1, int(np.ceil(max_stale_hours / hours)))
-        mat[p] = prices[p].reindex(grid).ffill(limit=limit).to_numpy(float)
+    # closes as they were knowable at each bar time (no look-ahead) and a
+    # price older than max_stale_hours is not a price.
+    mat = price_matrix(prices, grid, max_stale_hours)
     pos_meta = []
     events_in, events_out = {}, {}
     skipped_lifecycle = {'outside_grid': 0, 'entry_after_exit': 0}
