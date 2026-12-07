@@ -200,7 +200,8 @@ def main():
     deadline = time.time() + 300
     last = None
     while time.time() < deadline:
-        last = sv.verify(args.staging_db, dashboard='http://127.0.0.1:8500')
+        last = sv.verify(args.staging_db, dashboard=sv.env_file().get('PUBLIC_URL')
+            or 'http://127.0.0.1:8500')
         rep['steps']['runtime_verify'] = last
         if last['ok']:
             break
@@ -231,7 +232,8 @@ def rollback(args, running, services, sudo, rep):
     out['states'] = wait_active(services, want=True, timeout=90)
     time.sleep(20)
     try:
-        v = sv.verify(args.staging_db, dashboard='http://127.0.0.1:8500')
+        v = sv.verify(args.staging_db, dashboard=sv.env_file().get('PUBLIC_URL')
+            or 'http://127.0.0.1:8500')
         out['verify_after'] = {'ok': v['ok'], 'critical': v['critical'],
                                'heartbeat': v['checks']['heartbeat']}
     except Exception as e:

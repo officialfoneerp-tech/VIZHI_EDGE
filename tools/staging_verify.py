@@ -84,13 +84,19 @@ def dashboard_check(base, env, db):
     cj = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     try:
-        page = op.open(f'{base}/login', timeout=15).read().decode('utf-8', 'replace')
+        page_req = urllib.request.Request(
+            f'{base}/login', headers={'User-Agent': 'vizhi-deploy-verify'})
+        page = op.open(page_req, timeout=15).read().decode('utf-8', 'replace')
         m = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page)
         data = {'email': email, 'password': pw}
         if m:
             data['csrf_token'] = m.group(1)
         data = urllib.parse.urlencode(data).encode()
-        r = op.open(f'{base}/login', data=data, timeout=15)
+        post = urllib.request.Request(
+            f'{base}/login', data=data, headers={
+                'User-Agent': 'vizhi-deploy-verify',
+                'Referer': f'{base}/login', 'Origin': base})
+        r = op.open(post, timeout=15)
         body = r.read(2000)
         if r.status != 200:
             out['error'] = f'login status {r.status}'
@@ -136,9 +142,13 @@ def verify(db, dashboard=None, since=None):
         mv = json.loads(m.get('market_validation') or '{}')
     except ValueError:
         mv = {}
-    c['market_scan'] = {'present': bool(mv), 'skipped_requests':
-                        mv.get('skipped_requests'),
-                        'ok': bool(mv) and 'skipped_requests' in mv}
+    stats = (mv.get('stats') if isinstance(mv.get('stats'), dict) else mv)
+    c['market_scan'] = {
+        'present': bool(mv), 'checks': stats.get('checks'),
+        'unsupported': stats.get('unsupported'),
+        'skipped_requests': stats.get('skipped_requests'),
+        'ok': bool(mv) and (stats.get('checks') or 0) > 0
+        and 'skipped_requests' in stats}
     docs, missing = [], []
     for s in settings:
         if not s.get('bot_enabled'):
@@ -162,9 +172,13 @@ def verify(db, dashboard=None, since=None):
         'ok': bool(docs) and not missing
         and all((d['age_s'] or 1e9) <= 180 for d in docs)}
     c['strategy_evaluations'] = {
+        # A strategy with no eligible instrument in this cycle legitimately
+        # evaluates 0; at least one account must show real work and no account
+        # may claim more evaluations than downloaded markets.
         'ok': bool(docs) and all(
             isinstance(d['evaluated'], int) and isinstance(d['downloaded'], int)
-            and 0 < d['evaluated'] <= d['downloaded'] for d in docs),
+            and 0 <= d['evaluated'] <= d['downloaded'] for d in docs)
+        and any(d['evaluated'] > 0 for d in docs),
         'documents': docs}
     c['funding_coverage'] = funding_coverage(db)
     books = {}
@@ -228,15 +242,18 @@ def verify(db, dashboard=None, since=None):
         if isinstance(v, dict) and v.get('ok') is False:
             crit.append(k)
     rep['critical'] = crit
-    rep['ok'] = (not crit and all(c['services'].values())
-                 and not c['writers'])
+    # Running services are writers by design; the quiesce gate belongs to the
+    # deployment preflight, not to runtime acceptance.
+    rep['ok'] = not crit and all(c['services'].values())
     return rep
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--staging-db', default=os.environ.get('STAGING_DB'))
-    ap.add_argument('--dashboard', default='http://127.0.0.1:8500')
+    ap.add_argument('--dashboard',
+                    default=env_file().get('PUBLIC_URL')
+                    or 'http://127.0.0.1:8500')
     ap.add_argument('--since')
     ap.add_argument('--json')
     args = ap.parse_args()
