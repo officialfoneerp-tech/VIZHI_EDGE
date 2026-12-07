@@ -5,7 +5,7 @@ Date: 2026-12-07 · base `73bf9d3` (V6) · no deployment, no restart, no order.
 | Artefact | Commit |
 |---|---|
 | Research branch work | `22a1b29` (feature) → `24fb6fd` (B108 fix) |
-| Staging release candidate | `release/v7-staging-candidate` = `62e4389` on base `73bf9d3` |
+| Staging release candidate | `release/v7-staging-candidate` = `3d30ea8` on base `73bf9d3` (research tools stripped) |
 | Rollback reference | `73bf9d3` |
 
 Evidence files are under `research/external_tech/evidence/` (research branch);
@@ -27,7 +27,7 @@ per-user status documents are the expected pre-restart state, not new defects.
 | V7-3 | **Funding provenance and reconciliation**: `paper_funding` gains `venue`, `venue_account`, `exchange_event_id`; signed amounts, idempotent replay, conflicting-evidence rejection and trade-ownership checks were already present and are now covered by tests. `paper_funding_reconciliation()` verifies ledger sum = equity delta, duplicate event ids and ownership. | 5 tests; staging DB copy reconciles (no rows yet) |
 | V7-4 | **MTM correctness**: a candle close is now usable only after its interval ends (`price_matrix` shifts each series by its bar interval). Staleness is measured in elapsed hours and entries on a stale/absent price are refused; missing pairs are reported; the last recorded exit gets a settlement bar. | look-ahead unit test; all five books re-run |
 | V7-5 | **C2 paper audit**: state/recovery, cash/equity/funding, open risk, stop geometry, equity history and health consistency checked read-only. | `tools/c2_paper_audit.py` → `evidence/c2_paper_audit_v7.json`: **ok** |
-| V7-6 | **Release separation**: production-relevant files only on `release/v7-staging-candidate`; all research tools/evidence stay on `research/external-tech`. | release branch tree reviewed; no research imports |
+| V7-6 | **Release separation**: `release/v7-staging-candidate` removes 74 research paths (MTM/regime/meta-label/feature/trial tools, their tests and evidence); no product code imports them. | tree review; full suite on the stripped tree |
 
 ## 3. Evidence highlights (raw JSON in parentheses)
 
@@ -59,7 +59,8 @@ per-user status documents are the expected pre-restart state, not new defects.
 | Run | Result |
 |---|---|
 | Full suite on the research branch (`pytest tests/ -q`) | **1 476 passed, 8 skipped** |
-| The 8 skips (environment-gated disposable MariaDB) | executed in V6 against disposable schemas: **all pass** |
+| Full suite on the release candidate (research tests removed) | **1 422 passed, 11 skipped** |
+| The 11 release-branch skips | 8 are environment-gated disposable MariaDB tests (all executed successfully in V6); 3 need optional UI/build tooling (`node`, `tailwindcss`, `playwright`) not installed here |
 | Release candidate targeted suite (`market_validation`, `user_status`, `funding_ledger`, `gold_oil`, `runtime_status`, `exchange_venue_isolation`) | **56 passed** |
 | Multi-user / book isolation on the release candidate | **12 passed** |
 | Rollback drill at `73bf9d3` (import `main` + `test_gold_oil`, `test_runtime_status`) | **36 passed** |
