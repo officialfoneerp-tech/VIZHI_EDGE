@@ -58,3 +58,34 @@ def test_start_stop_verification_detects_entry_after_disable(dbf):
     out = user_status.verify_start_stop(dbf, uid)
     assert out['ok'] is False
     assert any('opened after the account was disabled' in p for p in out['problems'])
+
+
+def test_eval_counter_counts_touched_symbols_only():
+    from core.eval_counter import EvalCounter
+    seen = set()
+    market = EvalCounter({'A': 1, 'B': 2, 'C': 3}, seen)
+    assert seen == {'A', 'B', 'C'}      # creation marks the available set
+    seen.clear()
+    assert market.get('A') == 1
+    assert 'B' in market
+    assert seen == {'A', 'B'}           # C was never read
+    seen.clear()
+    dict(market.items())
+    assert seen == {'A', 'B', 'C'}
+
+
+def test_runtime_api_exposes_customer_status(env, client_for):
+    uid = env.db.create_user('cust-status@test.local', 'password-a1', 'CS')['user_id']
+    env.db.update_user_settings(uid, paper_mode=True, strategy_mode='adaptive',
+                                bot_enabled=True)
+    user_status.publish(env.db, uid, {'strategy_mode': 'adaptive',
+                                      'paper_mode': True, 'bot_enabled': True},
+                        evaluated=37, downloaded=500, available=547,
+                        rejections={'last': {'reason': 'no_setup'}, 'total': 9})
+    r = client_for(uid).get('/api/runtime_status')
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data['evaluated_markets'] == 37
+    assert data['downloaded_markets'] == 500
+    assert data['customer']['rejections']['total'] == 9
+    assert data['customer']['status_age_s'] is not None

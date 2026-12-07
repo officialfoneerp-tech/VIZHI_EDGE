@@ -119,3 +119,74 @@ Every locally resolvable defect from the V7 brief is closed with a test or a
 reconciliation artefact. The release candidate is isolated from research code
 and was verified from a clean worktree. No production deployment, service
 restart, real-money order or qualification change was made.
+
+---
+
+# V8 — final staging acceptance (2026-12-07)
+
+| Artefact | Commit |
+|---|---|
+| Staging release candidate | `release/v7-staging-candidate` @ **`181295c`** (base `73bf9d3`) |
+| Research branch | this commit (`git rev-parse HEAD`) with evidence and docs |
+| Rollback reference | `73bf9d3` (old binary reads the new schema — verified) |
+| Deployment procedure | `STAGING_DEPLOYMENT_V8.md` |
+
+## V8 findings closed
+
+1. **Market validation** — lookup failure is now *indeterminate*, not
+   unsupported: a timeout cannot blacklist a symbol. The cache key is
+   (venue, account, instrument type, symbol), so spot vs perp and two accounts
+   never share a verdict. Only a definitive venue answer is cached.
+   Evidence: `tests/test_market_validation.py` (8 tests).
+2. **Customer runtime** — status reports **actual strategy evaluations**
+   (`core/eval_counter.py`: symbols the engine reads, identity-preserving per
+   strategy+market) separately from the downloaded dataset size; gold/oil
+   counts evaluated pairs. `/api/runtime_status` exposes the customer document
+   (state, heartbeat age, evaluated/downloaded/available markets, rejections).
+   Evidence: counter and API tests; per-user heartbeat/start-stop/risk checks
+   in `tests/test_user_status.py`.
+3. **Funding reconciliation** — detects **missing settlements** over the 8h
+   grid inside each position's life, not merely wrong existing rows; checks
+   account provenance, signed amount vs side/rate, duplicate event ids and
+   ownership. Tests cover delayed funding, restart idempotency, conflicting
+   evidence and closed-trade gaps. Evidence: `tests/test_funding_ledger.py`
+   (8 tests).
+4. **UI/build tests** — the three previously skipped tests now run in an
+   isolated tooling environment (node 24, tailwindcss 3.4, playwright
+   chromium): all pass. Evidence: `evidence/ui_tooling_v8.json`.
+5. **Schema / backup / restore / rollback** — disposable MariaDB: old schema →
+   migrate (adds `venue`, `venue_account`, `exchange_event_id`; data intact) →
+   signed funding row → mysqldump → restore → **old code (`73bf9d3`) reads the
+   restored DB**. Evidence: `evidence/db_migration_backup_restore_v8.json`.
+6. **Deployment** — exact commit, preflight, backup, restart scope, health
+   checks and seven automatic rollback triggers are in
+   `STAGING_DEPLOYMENT_V8.md`.
+
+## V8 test evidence
+
+| Run | Result |
+|---|---|
+| Research branch full suite | **1 484 passed, 8 skipped** (MariaDB-gated; executed successfully in V6) |
+| Release candidate full suite | **1 433 passed, 8 skipped** (UI tests now execute) |
+| Market validation | 8 passed |
+| Funding ledger (missing/delayed/restart/conflict) | 8 passed |
+| Customer status + dashboard API | 5 passed |
+| UI/build (previously skipped) | 3 passed in isolated env |
+| Multi-user / book isolation | 12 passed |
+| Rollback drill at `73bf9d3` | 36 passed + `import main` OK |
+| Migration/backup/restore PAC | PASS (disposable MariaDB) |
+
+## Remaining blockers
+
+1. **Owner approval** is required to restart `vizhi-staging-engine` once and
+   point `/home/ubuntu/edge` at `181295c`. Until then the running engine keeps
+   pre-V8 behaviour (no per-user status document, CL/USDT errors continue).
+2. **CL/USDT venue decision** remains the owner's (Binance does not list it).
+3. Staging `paper_funding` is empty until a settlement is crossed; the new
+   reconciler will report it as missing if that happens without a row.
+
+## Approval request
+
+Approve: deploy `181295c` from `release/v7-staging-candidate` to staging using
+`STAGING_DEPLOYMENT_V8.md` (one `vizhi-staging-engine` restart, additive schema
+migration, verified rollback to `73bf9d3`).

@@ -102,3 +102,16 @@ PYTHONPATH=.:tests .venv/bin/python -m pytest tests/ -q -rs
 | D22 | `tools/portfolio_mtm.py` marks | Equity was marked at the bar's OPEN time using that bar's close — a one-bar look-ahead. Staleness was measured in bars, not elapsed hours. | `test_price_matrix_has_no_look_ahead` | closes shift by their interval before alignment; staleness bounded by hours; missing/stale prices refused for entries. | **FIXED**; all books re-run |
 | D23 | release composition | Runtime code and research tools lived on the same branch, so a staging checkout would carry experimental engines. | tree review | `release/v7-staging-candidate` from `73bf9d3` with only production-relevant files; research tools remain on `research/external-tech`. | **DONE** |
 | D24 | docs/evidence | MTM numbers cited from the pre-V7 engine. | re-run | all five books regenerated; acceptance report records the new values. | **DONE** |
+
+---
+
+## V8 final acceptance findings (2026-12-07)
+
+| ID | Finding | Fix | Evidence |
+|---|---|---|---|
+| D25 | `MarketValidation` treated a failed venue lookup (`supports_symbol` raising) as a definitive "unsupported", and keyed only on venue+symbol. A timeout could permanently blacklist a symbol; spot and perp, or two accounts, shared one verdict. | Lookup failure is `indeterminate` (request allowed, answer learned); key is (venue, account, instrument type, symbol); only a definitive answer is cached. | `tests/test_market_validation.py` (8 tests incl. timeout-then-success, account/instrument isolation) |
+| D26 | "Evaluated markets" reported the downloaded dataset size, and the dashboard showed only the global heartbeat. | `core/eval_counter.py` counts symbols the strategy actually reads (identity-preserving per strategy+market); gold/oil counts evaluated pairs; `/api/runtime_status` exposes the per-customer document with evaluated vs downloaded counts. | `test_eval_counter_counts_touched_symbols_only`, `test_runtime_api_exposes_customer_status` |
+| D27 | Funding reconciliation checked only existing rows: a settlement that was never recorded was invisible. Provenance/sign were not checked. | Missing-settlement detection over the 8h grid inside each position's life; account-provenance and signed-amount checks; delayed funding, restart idempotency and conflicting records tested. | `tests/test_funding_ledger.py` (8 tests) |
+| D28 | Three UI/build tests were skipped for missing node/tailwind/playwright. | Installed isolated tooling (node 24, tailwind 3.4, playwright chromium) and ran them. | `evidence/ui_tooling_v8.json`: all 3 pass |
+| D29 | Migration/backup/restore/rollback had no end-to-end proof. | Disposable MariaDB: old schema → migrate → record funding → dump → restore → old-code read. | `evidence/db_migration_backup_restore_v8.json`: PASS |
+| D30 | No deployment procedure existed for the staging candidate. | `STAGING_DEPLOYMENT_V8.md`: exact commit, preflight, backup, deploy, health checks, automatic rollback criteria. | document reviewed |

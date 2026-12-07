@@ -1,0 +1,22 @@
+{
+  "generated": "2026-12-07T05:05:00Z",
+  "environment": "disposable MariaDB 10.11.14 on 127.0.0.1:43370, database vizhi_v8_test",
+  "steps": [
+    {"step": "create schema with PRE-V7 code (73bf9d3)", "result": "PASS",
+     "detail": "paper_funding without venue/venue_account/exchange_event_id; user+trade inserted"},
+    {"step": "open with CURRENT code (DBHandler._migrate)", "result": "PASS",
+     "detail": "added venue, venue_account, exchange_event_id; users=1 trades=1 preserved"},
+    {"step": "record signed funding with event id", "result": "PASS",
+     "detail": "amount +0.01017418, venue binance, account demo-1, event tran-v8-1, applied=true"},
+    {"step": "replay same settlement", "result": "PASS", "detail": "applied=false, one row only"},
+    {"step": "mysqldump backup", "result": "PASS", "detail": "21944 bytes"},
+    {"step": "restore into vizhi_v8_restore", "result": "PASS",
+     "detail": "users=1 trades=1 funding rows=1 sum=0.01017420 event id preserved"},
+    {"step": "rollback: OLD code (73bf9d3) reads restored DB", "result": "PASS",
+     "detail": "users=1 trades=1 funding_total=0.01017420 (extra columns ignored)"},
+    {"step": "new-code reconciliation", "result": "PASS",
+     "detail": "reconciled=true, sign_mismatches=0, ownership=0, duplicates=0, missing=0"}
+  ],
+  "rollback_plan": "restore the pre-deploy mysqldump into the staging schema; old binary reads it (verified); no destructive statement needed",
+  "ok": true
+}

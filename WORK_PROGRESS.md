@@ -201,6 +201,25 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 * No restart: the running engine still shows pre-V7 behaviour, which is the
   documented rollout state.
 
+## Eighth session (2026-12-07): final staging acceptance
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| 66 | Market validation keyed by venue/account/instrument; indeterminate lookup never blacklists | 8 tests | **FIXED** |
+| 67 | Evaluated-market counting (actual strategy reads) + dashboard customer status | `core/eval_counter.py`, API test | **FIXED** |
+| 68 | Missing-settlement detection, provenance/sign checks, delayed/restart/conflict tests | 8 funding tests | **FIXED** |
+| 69 | Three previously skipped UI/build tests executed in isolated env | `ui_tooling_v8.json` | **PASS** |
+| 70 | Migration/backup/restore/rollback on disposable MariaDB | `db_migration_backup_restore_v8.json` | **PASS** |
+| 71 | Deployment procedure + rollback criteria | `STAGING_DEPLOYMENT_V8.md` | **READY** |
+| 72 | Full regression (research and release branches) | 1484/8 and 1433/8 | **PASS** |
+
+### Eighth-session decisions
+
+* Release candidate updated (`181295c`) with the V8 fixes; research tools stay
+  excluded from it.
+* Deployment is **prepared, not executed**; owner approval is required for the
+  single staging-engine restart.
+
 ## Next steps (proposed, not started)
 
 0. Owner decision needed: remove `CL/USDT` from the staging gold/oil universe

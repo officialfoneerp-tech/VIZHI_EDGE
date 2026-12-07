@@ -1,0 +1,13 @@
+{
+  "generated": "2026-12-07T05:35:00Z",
+  "environment": "isolated tooling in /home/ubuntu/edge/node_modules (gitignored) + playwright browser cache",
+  "versions": {"node": "v24.23.0", "npm": "11.21.3", "tailwindcss": "3.4.17", "playwright": "installed via npm --no-save", "chromium": "1255"},
+  "tests": [
+    {"id": "tests/test_canonical_sync.py::test_stylesheet_covers_a_fresh_build_of_the_templates", "was": "skipped (node/tailwindcss)", "result": "PASS"},
+    {"id": "tests/test_ui_layout.py::test_my_bot_fits_a_phone_screen", "was": "skipped (node+playwright)", "result": "PASS"},
+    {"id": "tests/test_ui_layout.py::test_real_money_card_is_off_while_the_strategy_is_paper_only", "was": "skipped (node+playwright)", "result": "PASS"}
+  ],
+  "command": "PYTHONPATH=.:tests pytest tests/test_canonical_sync.py::test_stylesheet_covers_a_fresh_build_of_the_templates tests/test_ui_layout.py -q -rs",
+  "result": "7 passed (the 4 UI-layout tests plus 3 canonical-sync tests) in 31.8s",
+  "note": "tooling is not a runtime dependency; nothing was added to requirements.txt or package.json dependencies"
+}
