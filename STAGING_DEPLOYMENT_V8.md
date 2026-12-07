@@ -8,7 +8,7 @@ against the running services.
 | Item | Value |
 |---|---|
 | Branch | `release/v7-staging-candidate` |
-| **Code commit to deploy** | **`6823df0`** (immutable; verified) |
+| **Code commit to deploy** | **`6823df09e30cabf1cf0b6ef6464526c9e3e01c1a`** (immutable; verified) |
 | Research evidence tip | `eeff660` + docs commit (see `FINAL_V7_ACCEPTANCE.md`) |
 | Rollback target | the commit **currently running**, captured at deploy time (§3) — not a guessed hash |
 | Runtime | Python source checkout, no build step. `node_modules` is test-only |
@@ -18,7 +18,7 @@ Verify before touching anything:
 ```bash
 cd /home/ubuntu/edge-release-v7
 git fetch origin && git checkout --detach 6823df0
-test "$(git rev-parse HEAD)" = "6823df0..."      # full hash printed by git rev-parse
+test "$(git rev-parse HEAD)" = "6823df09e30cabf1cf0b6ef6464526c9e3e01c1a"
 git status --porcelain                            # must be empty
 ```
 
