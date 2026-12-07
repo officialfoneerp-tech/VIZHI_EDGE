@@ -1,0 +1,22 @@
+{
+  "generated_utc": "2026-12-07T05:49:29.177883+00:00",
+  "baseline_commit": "181295c",
+  "fix_commit_research": "eeff660",
+  "command": "PYTHONPATH=.:tests python -m pytest tests/test_eval_counter_v8.py tests/test_funding_ledger.py -q",
+  "baseline_result": "10 failed, 10 passed in 5.58s",
+  "baseline_failed_tests": [
+    "tests/test_eval_counter_v8.py::test_500_downloaded_20_evaluated_reports_exactly_20",
+    "tests/test_eval_counter_v8.py::test_membership_and_iteration_are_not_evaluations",
+    "tests/test_eval_counter_v8.py::test_access_through_get_and_value_reads_counts_once",
+    "tests/test_funding_ledger.py::test_four_hour_schedule_is_not_judged_on_the_8h_grid",
+    "tests/test_funding_ledger.py::test_one_hour_schedule_and_interval_change",
+    "tests/test_funding_ledger.py::test_spot_instrument_is_excluded_from_funding",
+    "tests/test_funding_ledger.py::test_delayed_and_unexpected_are_reported",
+    "tests/test_funding_ledger.py::test_foreign_trade_reference_is_detected",
+    "tests/test_funding_ledger.py::test_orphan_row_and_conflicting_event_ids_fail",
+    "tests/test_funding_ledger.py::test_spot_funding_row_is_unexpected"
+  ],
+  "note": "Same test files pass on e8cae4a (release) / eeff660 (research).",
+  "release_full_suite": "1445 passed, 8 skipped",
+  "research_full_suite": "1496 passed, 8 skipped"
+}

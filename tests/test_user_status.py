@@ -63,15 +63,16 @@ def test_start_stop_verification_detects_entry_after_disable(dbf):
 def test_eval_counter_counts_touched_symbols_only():
     from core.eval_counter import EvalCounter
     seen = set()
-    market = EvalCounter({'A': 1, 'B': 2, 'C': 3}, seen)
-    assert seen == {'A', 'B', 'C'}      # creation marks the available set
+    market = EvalCounter({'A': {'v': 1}, 'B': {'v': 2}, 'C': {'v': 3}}, seen)
+    assert seen == set()                # downloading is not evaluation
+    market.get('A')['v']
+    assert 'B' in market                # membership is not evaluation
+    market['C']['v']
+    assert seen == {'A', 'C'}           # B was never read
     seen.clear()
-    assert market.get('A') == 1
-    assert 'B' in market
-    assert seen == {'A', 'B'}           # C was never read
-    seen.clear()
-    dict(market.items())
-    assert seen == {'A', 'B', 'C'}
+    for _pair, _m in market.items():    # dataset iteration alone is not evaluation
+        pass
+    assert seen == set()
 
 
 def test_runtime_api_exposes_customer_status(env, client_for):

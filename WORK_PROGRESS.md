@@ -233,3 +233,30 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
    re-qualification (it changes R at the 1e-16 level).
 4. Any funding/OI signal idea goes through `STRATEGY_TRIAL_LEDGER.md` first;
    the data is already free through `ccxt`, so no new dependency is needed.
+
+## V9 — release-blocker round 2 (targeted, no deployment)
+
+Fixed on top of release `181295c` (tests first, proven failing on that commit):
+
+1. `core/eval_counter.py` — counts a symbol only when its market data is read;
+   500 downloaded / 20 evaluated reports exactly 20. Membership, iteration and
+   construction mark nothing.
+2. `database/db_handler.py::paper_funding_reconciliation` — per-pair observed
+   settlement intervals with change detection, caller overrides and venue
+   defaults; spot instruments excluded; grid-aligned `since_ms`; missing,
+   delayed and unexpected settlements reported.
+3. Funding integrity — trades referenced by rows are loaded across **all** users
+   (foreign references and orphans detected), plus pair/strategy provenance,
+   conflicting event ids, venue/account and signed-amount checks. Any violation
+   makes `ok` false. Concurrent duplicate write applies exactly once.
+4. `STAGING_DEPLOYMENT_V8.md` — exact commit `e8cae4a`, captured running-commit
+   rollback, consistent DB+state backups with verification, both engine and
+   dashboard restarts, authenticated health checks, executable rollback;
+   `vizhi-c2-paper` explicitly untouched.
+
+Tests: `tests/test_eval_counter_v8.py` (3), `tests/test_funding_ledger.py`
+(17). Baseline `181295c`: 7 of the new tests failed (4 funding, 3 counter);
+all pass after the fix. Full suites run on the release tree; results recorded
+in `FINAL_V7_ACCEPTANCE.md`.
+
+Nothing was deployed, restarted or traded. Services stayed active.

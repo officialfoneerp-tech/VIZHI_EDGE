@@ -190,3 +190,81 @@ restart, real-money order or qualification change was made.
 Approve: deploy `181295c` from `release/v7-staging-candidate` to staging using
 `STAGING_DEPLOYMENT_V8.md` (one `vizhi-staging-engine` restart, additive schema
 migration, verified rollback to `73bf9d3`).
+
+---
+
+# V9 — targeted release-blocker fixes (independent audit round 2)
+
+Four audit findings were fixed on top of `181295c`, each with a regression test
+written first and proven to fail against `181295c`, then pass after the fix.
+
+## 1. Evaluation counting (`core/eval_counter.py`)
+
+The wrapper pre-populated `_seen` with every downloaded symbol and also marked
+symbols on membership tests and dataset iteration, so `evaluated` always equalled
+`downloaded`. Now a symbol is counted only when its per-symbol data mapping is
+**read** (`m['df']`, `m.get('htf')`) — the point where strategy logic consumes
+the instrument. Construction, `in`, key iteration and `items()` enumeration mark
+nothing.
+
+Regression: 500 downloaded markets, 20 value reads → reports exactly 20
+(`tests/test_eval_counter_v8.py`, 3 tests). Baseline `181295c`: FAILED
+(reported 500). Fixed: PASS.
+
+## 2. Schedule-aware funding reconciliation (`database/db_handler.py`)
+
+The universal 8-hour assumption is gone:
+
+* per-pair interval evidence from recorded settlements (with change detection —
+  a repeated new gap is a schedule change, a single larger gap is missing rows),
+  then caller `funding_intervals`, then an exchange/instrument default;
+* spot instruments (`PAXG/USDT`, no `:`) never fund and any row against them is
+  **unexpected**;
+* `since_ms` is aligned up to the schedule grid, so a 7h17m cutoff cannot invent
+  a phantom gap;
+* missing, delayed and out-of-grid settlements are reported separately.
+
+Regression: 1h, 4h and 8h books, interval change, non-aligned cutoff, spot
+exclusion, delayed and unexpected rows (`tests/test_funding_ledger.py`).
+Baseline: 4 new tests FAILED. Fixed: PASS.
+
+## 3. Funding ownership and provenance
+
+Reconciliation no longer filters trades by user before checking ownership; it
+loads every referenced trade across all users. New detections: foreign trade
+references, orphan rows, pair/strategy provenance, conflicting exchange event
+ids, venue/account mismatch, invalid signed amounts. **Any** violation makes
+`ok: false` and `reconciled: false`; delayed rows are reported without being
+counted as missing. Tests include foreign references written behind the API,
+orphan + conflicting event id, spot row, and a two-thread concurrent write that
+applies exactly once (`tests/test_funding_ledger.py`, 17 tests). Baseline for the
+new tests: FAILED (foreign reference invisible). Fixed: PASS.
+
+## 4. Deployment procedure (`STAGING_DEPLOYMENT_V8.md`)
+
+Rewritten: exact verified commit `6823df0` (never a moving branch ref); the
+rollback target is the commit actually running, captured to
+`backups/.../running-commit.txt`; SQLite backup uses the online backup API plus
+a state-directory tarball and SHA-256 checks with pre-trust verification;
+additive migration dry-run against a backup copy; **both** processes are
+restarted (`vizhi-staging-engine` and `vizhi-staging-web` — the dashboard loads
+the changed `dashboard/app.py`); health checks are authenticated (operator
+session cookie, engine heartbeat/meta, per-user probe, funding reconcile);
+seven automatic rollback triggers and an executable rollback (including the
+dashboard) are given. `vizhi-c2-paper` is explicitly never restarted.
+
+## V9 test evidence
+
+| Run | Result |
+|---|---|
+| Targeted (eval counter + funding ledger) | 20 passed |
+| Research full suite | **1 496 passed, 8 skipped** |
+| Release full suite | **1 445 passed, 8 skipped** |
+| Baseline `181295c` with the same new tests | **10 failed, 10 passed** (`evidence/release_blockers_v9.json`) |
+| MariaDB-gated tests | 8 passed against disposable MariaDB (V6; unchanged) |
+
+| Artifact | Value |
+|---|---|
+| Fix commit (research) | `eeff660` + docs |
+| Release candidate | `6823df0` on `release/v7-staging-candidate` (code = `e8cae4a` + test alignment) |
+| Proven-failing baseline | `181295c` (tests written first, run before the fix) |
