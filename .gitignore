@@ -42,3 +42,4 @@ package-lock.json
 
 .venv-win/
 .encryption.key
+node_modules/

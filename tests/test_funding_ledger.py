@@ -80,7 +80,8 @@ def test_reconciliation_matches_equity_delta(dbf):
                rate=-0.0025)
     _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 16, amount=+0.10,
                rate=0.001)
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['rows'] == 2
     assert rec['signed_total'] == pytest.approx(-0.15)
     assert rec['reconciled'] is True
@@ -122,14 +123,17 @@ def test_closed_trade_missing_settlement_then_delayed_record(dbf):
         s.commit()
     finally:
         dbf.Session.remove()
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['missing_count'] == 2             # 8h and 16h settlements
     ms = rec['missing_settlements'][0]['settlement_ms']
     _settle(dbf, uid, tid, ms=ms)
-    rec2 = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec2 = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec2['missing_count'] == 1            # delayed record accepted, one left
     _settle(dbf, uid, tid, ms=rec2['missing_settlements'][0]['settlement_ms'])
-    rec3 = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec3 = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec3['missing_count'] == 0 and rec3['reconciled']
 
 
@@ -161,7 +165,8 @@ def test_provenance_sign_and_duplicate_checks(dbf):
     _settle(dbf, uid, tid, ms=1796601600000, venue='binance',
             venue_account='acct-A', exchange_event_id='evt-1',
             settlement_id=f'{tid}:1796601600000')
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['account_mismatches'] == 1
     assert rec['duplicate_event_ids'] == 1
     assert rec['isolated'] is False
@@ -201,12 +206,23 @@ def _record_at(dbf, uid, tid, pair, base, hours, amount=0.01, interval_h=8,
         'settlement_id': f'{tid}:{ms}'})
 
 
+def _evidence(mapping):
+    from core.funding_schedule import FundingScheduleStore
+    return FundingScheduleStore.from_mapping(mapping)
+
+
+H8 = [[(0, 8 * 3600 * 1000)]]
+E8 = {'BTC/USDT:USDT': 8 * 3600 * 1000, 'SOL/USDT:USDT': 8 * 3600 * 1000}
+
+
 def test_four_hour_schedule_is_not_judged_on_the_8h_grid(dbf):
     uid = dbf.create_user('v9a@test.local', 'password-a1', 'V9A')['user_id']
     tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 16)
     for h in (4, 8, 12, 16):
         _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, h)
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0,
+        funding_schedules={'BTC/USDT:USDT': 4 * 3600 * 1000})
     assert rec['missing_count'] == 0, rec['missing_settlements']
     assert rec['unexpected_settlements'] == []
     assert rec['schedule'][0]['interval_h'] == 4.0
@@ -219,9 +235,13 @@ def test_one_hour_schedule_and_interval_change(dbf):
         _record_at(dbf, uid, tid, 'ETH/USDT:USDT', base, h)
     for h in (8, 12):
         _record_at(dbf, uid, tid, 'ETH/USDT:USDT', base, h)
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    change = int((base + timedelta(hours=4)).timestamp() * 1000)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0,
+        funding_schedules=_evidence({'ETH/USDT:USDT': [
+            (0, 3600 * 1000), (change, 4 * 3600 * 1000)]}))
     assert rec['missing_count'] == 0, rec['missing_settlements']
-    assert rec['schedule'][0]['interval_h'] in (1.0, 2.0, 4.0)
+    assert rec['schedule'][0]['interval_h'] == 1.0
 
 
 def test_spot_instrument_is_excluded_from_funding(dbf):
@@ -238,7 +258,8 @@ def test_non_aligned_since_ms_does_not_create_a_phantom_gap(dbf):
     for h in (8, 16):
         _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, h)
     since = int((base + timedelta(hours=7, minutes=17)).timestamp() * 1000)
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=since)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=since, funding_schedules=E8)
     assert rec['missing_count'] == 0, rec['missing_settlements']
 
 
@@ -249,12 +270,14 @@ def test_delayed_and_unexpected_are_reported(dbf):
         _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, h)
     # a row on the wrong grid (03:00) is unexpected
     _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 3, event='wrong-grid')
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['unexpected_settlements'], rec
     # a delayed settlement is accepted and flagged, not treated as missing
     tid2, _ = _trade_at(dbf, uid, 'SOL/USDT:USDT', 20, 28)
     _record_at(dbf, uid, tid2, 'SOL/USDT:USDT', base, 24)
-    rec2 = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec2 = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec2['delayed_settlements'], rec2
 
 
@@ -276,7 +299,8 @@ def test_foreign_trade_reference_is_detected(dbf):
         s.commit()
     finally:
         dbf.Session.remove()
-    rec = dbf.paper_funding_reconciliation(u1, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        u1, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['ownership_mismatches'] == 1
     assert rec['isolated'] is False and rec['ok'] is False
 
@@ -302,7 +326,8 @@ def test_orphan_row_and_conflicting_event_ids_fail(dbf):
         s.commit()
     finally:
         dbf.Session.remove()
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['orphan_rows']
     assert rec['duplicate_event_ids'] == 1
     assert rec['conflicting_event_ids']
@@ -313,7 +338,8 @@ def test_spot_funding_row_is_unexpected(dbf):
     uid = dbf.create_user('spotf@test.local', 'password-a1', 'SF')['user_id']
     tid, base = _trade_at(dbf, uid, 'PAXG/USDT', 0, 16)
     _record_at(dbf, uid, tid, 'PAXG/USDT', base, 8)
-    rec = dbf.paper_funding_reconciliation(uid, 'supply_demand', since_ms=0)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
     assert rec['unexpected_settlements']
     assert rec['ok'] is False
 
@@ -347,3 +373,75 @@ def test_concurrent_settlement_write_applies_once(tmp_path):
         assert s.query(PaperFunding).count() == 1
     finally:
         db1.Session.remove()
+
+
+# ---- V10: authoritative schedules only; missing != schedule change --------
+
+def test_missing_settlement_never_becomes_an_interval_change(dbf):
+    uid = dbf.create_user('v10a@test.local', 'password-a1', 'XA')['user_id']
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 24)
+    _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 8)
+    _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 24)   # 16h is missing
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
+    assert rec['schedule'][0]['interval_h'] == 8.0
+    assert rec['missing_count'] == 1
+    assert rec['missing_settlements'][0]['settlement_ms'] == int(
+        (base + timedelta(hours=16)).timestamp() * 1000)
+    assert rec['unexpected_settlements'] == []
+
+
+def test_ledger_rows_never_establish_the_schedule(dbf):
+    uid = dbf.create_user('v10b@test.local', 'password-a1', 'XB')['user_id']
+    tid, base = _trade_at(dbf, uid, 'BTC/USDT:USDT', 0, 8)
+    _record_at(dbf, uid, tid, 'BTC/USDT:USDT', base, 4)    # off-grid row
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
+    assert rec['schedule'][0]['interval_h'] == 8.0
+    assert rec['unexpected_settlements']
+
+
+def test_pair_without_evidence_is_unresolved_not_pass(dbf):
+    uid = dbf.create_user('v10c@test.local', 'password-a1', 'XC')['user_id']
+    tid, base = _trade_at(dbf, uid, 'NOPE/USDT:USDT', 0, 8)
+    _record_at(dbf, uid, tid, 'NOPE/USDT:USDT', base, 8)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=E8)
+    assert rec['coverage'] == 'unresolved'
+    assert rec['unresolved'][0]['pair'] == 'NOPE/USDT:USDT'
+    assert rec['ok'] is False and rec['reconciled'] is False
+    assert rec['missing_count'] == 0          # no grid to judge against
+
+
+def test_authoritative_change_point_is_honoured(dbf):
+    uid = dbf.create_user('v10d@test.local', 'password-a1', 'XD')['user_id']
+    tid, base = _trade_at(dbf, uid, 'ETH/USDT:USDT', 0, 16)
+    change = int((base + timedelta(hours=8)).timestamp() * 1000)
+    sched = _evidence({'ETH/USDT:USDT': [(0, 8 * 3600 * 1000),
+                                         (change, 4 * 3600 * 1000)]})
+    for h in (8, 12, 16):
+        _record_at(dbf, uid, tid, 'ETH/USDT:USDT', base, h)
+    rec = dbf.paper_funding_reconciliation(
+        uid, 'supply_demand', since_ms=0, funding_schedules=sched)
+    assert rec['missing_count'] == 0, rec['missing_settlements']
+    assert rec['unexpected_settlements'] == []
+    assert rec['schedule'][0]['interval_h'] == 8.0
+
+
+def test_shipped_evidence_has_venue_provenance():
+    from core.funding_schedule import get_default_store, pair_symbol
+    store = get_default_store()
+    ev = store.resolve('binance-usdm', 'BTC/USDT:USDT', 1796601600000)
+    assert ev and ev['interval_ms'] == 8 * 3600 * 1000
+    assert 'fundingRate' in ev['source']
+    assert pair_symbol('BTC/USDT:USDT') == 'BTCUSDT'
+
+
+def test_interval_inference_requires_consistent_venue_samples():
+    from core.funding_schedule import infer_interval_ms
+    eight = [0, 28800000, 57600000, 86400000]
+    assert infer_interval_ms(eight)[0] == 28800000
+    jittered = [0, 28799993, 57600000, 86399994]
+    assert infer_interval_ms(jittered)[0] == 28800000
+    assert infer_interval_ms([0, 3600000, 7200000, 40000000])[0] is None
+    assert infer_interval_ms([0, 3600000])[0] is None
