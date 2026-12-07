@@ -127,6 +127,11 @@ class DBHandler:
             'signal_events': {
                 'exchange': varchar,
             },
+            'paper_funding': {
+                'venue': varchar,
+                'venue_account': varchar,
+                'exchange_event_id': varchar,
+            },
             'user_settings': {
                 'strategy_mode': varchar,
                 'paper_mode': boolean,
@@ -451,7 +456,8 @@ class DBHandler:
                     'strategy_mode': s.strategy_mode or '',
                     'health_status': s.health_status or 'READY',
                     'safe_mode_reason': s.safe_mode_reason,
-                    'paper_mode': bool(s.paper_mode if s.paper_mode is not None else True)}
+                    'paper_mode': bool(s.paper_mode if s.paper_mode is not None else True),
+                    'updated_at': s.updated_at}
         finally:
             self.Session.remove()
 
@@ -1633,7 +1639,11 @@ class DBHandler:
                 side=trade.side, settlement_ms=int(data['settlement_ms']),
                 rate=float(data['rate']), notional=float(data['notional']),
                 amount=amount, mark_source=data.get('mark_source'),
-                settlement_id=sid, created_at=datetime.now(timezone.utc))
+                settlement_id=sid,
+                venue=data.get('venue') or trade.exchange,
+                venue_account=data.get('venue_account') or trade.venue_account,
+                exchange_event_id=data.get('exchange_event_id'),
+                created_at=datetime.now(timezone.utc))
             session.add(row)
             session.commit()
             return ({'id': row.id, 'settlement_id': row.settlement_id,
@@ -1642,6 +1652,44 @@ class DBHandler:
             session.rollback()
             logger.error(f"record_paper_funding failed: {e}")
             return (None, False)
+        finally:
+            self.Session.remove()
+
+    def paper_funding_reconciliation(self, user_id, strategy):
+        """Ledger integrity for one paper book (read-only, V7).
+
+        Returns signed total, row count, duplicate/ownership problems and the
+        equity delta the ledger should explain. Account isolation is checked
+        against each trade's owner, not just the row's user_id.
+        """
+        session = self.get_session()
+        try:
+            rows = session.query(PaperFunding).filter_by(
+                user_id=int(user_id), strategy=strategy).all()
+            trade_ids = {r.trade_id for r in rows}
+            trades = {t.id: t for t in session.query(Trade).filter(
+                Trade.id.in_(trade_ids)).all()} if trade_ids else {}
+            mismatched = [r.id for r in rows
+                          if r.trade_id in trades
+                          and trades[r.trade_id].user_id != r.user_id]
+            event_keys = [(r.venue, r.exchange_event_id) for r in rows
+                          if r.exchange_event_id]
+            duplicates = len(event_keys) - len(set(event_keys))
+            ledger = float(sum(r.amount or 0.0 for r in rows))
+            with_f = float(self.paper_momentum_equity(
+                user_id, 0.0, strategy=strategy, include_funding=True))
+            without_f = float(self.paper_momentum_equity(
+                user_id, 0.0, strategy=strategy, include_funding=False))
+            return {'user_id': int(user_id), 'strategy': strategy,
+                    'rows': len(rows), 'signed_total': ledger,
+                    'equity_delta_from_funding': with_f - without_f,
+                    'ownership_mismatches': len(mismatched),
+                    'duplicate_event_ids': int(duplicates),
+                    'isolated': not mismatched,
+                    'reconciled': abs((with_f - without_f) - ledger) < 1e-6}
+        except Exception as e:
+            return {'user_id': int(user_id), 'strategy': strategy,
+                    'error': f'{type(e).__name__}: {e}'}
         finally:
             self.Session.remove()
 

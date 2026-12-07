@@ -408,10 +408,11 @@ def test_badsymbol_response_is_learned_and_not_retried(caplog):
             raise RuntimeError('binance does not have market symbol CL/USDT')
 
     ex = Raising(make_bars())
-    with caplog.at_level('INFO', logger='core.gold_oil'):
+    with caplog.at_level('INFO'):
         assert e.candles(ex, 'CL/USDT') is None
         assert e.candles(ex, 'CL/USDT') is None
     assert len([r for r in caplog.records if 'does not list this market' in
                 r.getMessage()]) == 1
+    assert e._market.blocked(ex, 'CL/USDT') is True
     assert not any(r.levelname == 'WARNING' and 'CL/USDT' in r.getMessage()
                    for r in caplog.records)

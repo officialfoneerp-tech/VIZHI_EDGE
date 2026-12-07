@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 from dashboard.app import start_dashboard
 from core.exchange_handler import ExchangeHandler
+from core.market_validation import MarketValidation
 from database.db_handler import DBHandler
 from core.notifier import TelegramNotifier
 
@@ -209,6 +210,7 @@ def trading_loop(config, db, exchange, notifier):
                                manage_paper as gold_oil_manage_paper)
     from datetime import datetime, timezone as tz
     
+    market_validation = MarketValidation()
     registry = RuntimeRegistry(config)
     pair_manager = PairManager(exchange, config.get('pair_filter', {}))
     # Gate-native universes (2026-10-28): one PairManager per non-platform
@@ -382,6 +384,8 @@ def trading_loop(config, db, exchange, notifier):
             # the shared market-data dict: pair -> {'df','htf','price','atr',...}
             
             def fetch_market_data(src, pair, p_meta, universe_size):
+                if not market_validation.guard(src, pair):
+                    return pair, None
                 try:
                     # Cache the primary timeframe for 55 seconds to halve the API load 
                     # since cycle is 30s, and binance futures limits to 2400 weight/min.
@@ -403,7 +407,9 @@ def trading_loop(config, db, exchange, notifier):
                         'pair_universe_size': universe_size
                     }
                 except Exception as e:
-                    logger.error(f"[{pair}] market data error: {e}")
+                    kind = market_validation.note_error(src, pair, e)
+                    if kind != 'unsupported':
+                        logger.error(f"[{pair}] market data error: {e}")
                     return pair, None
 
 
@@ -1080,6 +1086,41 @@ def trading_loop(config, db, exchange, notifier):
             # The dashboard is a separate process: publish this cycle's pair
             # universe for /api/ticker and /api/available_pairs. Never raises.
             publish_pair_snapshot(db, pair_manager, active_pairs)
+
+            # Per-customer status: heartbeat, evaluated markets, strategy and
+            # why entries were refused. Publication failures never stop the
+            # loop; the global heartbeat stays the authoritative one.
+            from core import user_status as user_status_mod
+            for rt in runtimes:
+                try:
+                    uid = rt.user_id
+                    evaluated = len(market_for(rt) or {})
+                    rejections = {}
+                    diag = db.get_meta(f'entry_diag:{uid}:'
+                                       f"{rt.settings.get('strategy_mode')}")
+                    if diag:
+                        try:
+                            d = json.loads(diag)
+                            rejections = {'last': d.get('last'),
+                                          'total': d.get('total')}
+                        except (TypeError, ValueError):
+                            pass
+                    user_status_mod.publish(
+                        db, uid, rt.settings,
+                        open_trades=len(db.get_open_trades(user_id=uid,
+                                                           include_paper=True)),
+                        can_enter=bool(getattr(rt, 'can_enter', True)),
+                        evaluated=evaluated,
+                        available=len(active_pairs or []),
+                        rejections=rejections)
+                except Exception as e:
+                    logger.warning(f'[user {rt.user_id}] status publish failed: '
+                                   f'{type(e).__name__}')
+            try:
+                db.set_meta('market_validation',
+                            json.dumps(market_validation.snapshot(), default=str))
+            except Exception:
+                pass
 
             if bot_state == 'paused':
                 logger.info("Bot is paused (Managing open positions only). Sleeping 60s...")

@@ -342,6 +342,12 @@ class PaperFunding(Base):
     amount = Column(Float, nullable=False)
     mark_source = Column(String(16), nullable=True)   # candle_close / entry_price
     settlement_id = Column(String(64), nullable=False, unique=True)
+    # provenance: which venue produced the settlement, which account held the
+    # position, and the venue's own event id when the funding came from an
+    # exchange record rather than the paper schedule (V7).
+    venue = Column(String(16), nullable=True)
+    venue_account = Column(String(64), nullable=True)
+    exchange_event_id = Column(String(64), nullable=True, index=True)
     created_at = Column(DateTime, nullable=True)
 
 
