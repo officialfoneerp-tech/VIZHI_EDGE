@@ -67,6 +67,11 @@ def audit(db: DBHandler, since_ms=None) -> dict:
             out['problems'].append(f'{uid}/{strategy}: account provenance mismatch')
         if rec.get('sign_mismatches'):
             out['problems'].append(f'{uid}/{strategy}: signed amount inconsistent')
+        if rec.get('unresolved'):
+            out['problems'].append(
+                f'{uid}/{strategy}: funding coverage unresolved for '
+                f'{len(rec["unresolved"])} instrument(s) - no authoritative '
+                f'settlement evidence')
         if rec.get('conflicting_event_ids'):
             out['problems'].append(f'{uid}/{strategy}: conflicting event id(s)')
         if not rec.get('ok'):

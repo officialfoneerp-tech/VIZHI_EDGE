@@ -260,3 +260,25 @@ all pass after the fix. Full suites run on the release tree; results recorded
 in `FINAL_V7_ACCEPTANCE.md`.
 
 Nothing was deployed, restarted or traded. Services stayed active.
+
+## V10 — remaining release blockers closed (no deployment)
+
+1. **Funding schedules are authoritative.** `core/funding_schedule.py`,
+   `data/funding_schedules.json`, `tools/funding_schedule_probe.py`. Evidence
+   is captured from the venue's public funding-rate history with provenance.
+   The ledger can never establish or change an interval; a missing settlement
+   stays missing; off-grid rows are unexpected; pairs without evidence are
+   `coverage: unresolved` and cannot pass.
+2. **Deployment runbook + preflight.** `tools/deploy_preflight.py` performs a
+   quiesce check (writers via /proc), WAL checkpoint, SQLite backup API,
+   integrity/quick/FK verification, per-table counts, migration on a copy,
+   restore comparison, rollback-target capture and runbook assertions.
+   `STAGING_DEPLOYMENT_V8.md` now exports `STAMP`/`BK`, stops **both** staging
+   writers before backup/restore, verifies WAL safety and state preservation,
+   and rehearses restore; C2 stays running.
+
+Evidence: baseline `6823df0` → 16 funding tests failed + preflight module
+absent; fixed: 45 targeted pass, release 1 457/8, research 1 508/8; real
+staging-copy preflight `ok: true`. Deploy commit
+`318ea4d2f3c984b4983581ae8ceaeaf192b9acc7`. No service was stopped or
+restarted; no order placed.

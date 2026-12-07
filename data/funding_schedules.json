@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-07T05:53:55.409943+00:00",
+  "schedules": {
+    "binance-usdm": {
+      "BTCUSDT": {
+        "first_ms": 1790870400003,
+        "last_ms": 1796601600000,
+        "observed_diff_ms": 28799993,
+        "samples": 200,
+        "segments": [
+          {
+            "from_ms": 0,
+            "interval_ms": 28800000
+          }
+        ],
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      "DOGEUSDT": {
+        "first_ms": 1790870400003,
+        "last_ms": 1796601600000,
+        "observed_diff_ms": 28799993,
+        "samples": 200,
+        "segments": [
+          {
+            "from_ms": 0,
+            "interval_ms": 28800000
+          }
+        ],
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      "ETHUSDT": {
+        "first_ms": 1790870400003,
+        "last_ms": 1796601600000,
+        "observed_diff_ms": 28799993,
+        "samples": 200,
+        "segments": [
+          {
+            "from_ms": 0,
+            "interval_ms": 28800000
+          }
+        ],
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      "SOLUSDT": {
+        "first_ms": 1790870400003,
+        "last_ms": 1796601600000,
+        "observed_diff_ms": 28799993,
+        "samples": 200,
+        "segments": [
+          {
+            "from_ms": 0,
+            "interval_ms": 28800000
+          }
+        ],
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      "XRPUSDT": {
+        "first_ms": 1790870400003,
+        "last_ms": 1796601600000,
+        "observed_diff_ms": 28799993,
+        "samples": 200,
+        "segments": [
+          {
+            "from_ms": 0,
+            "interval_ms": 28800000
+          }
+        ],
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      }
+    }
+  },
+  "schema": 1,
+  "sources": [
+    {
+      "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
+      "fetched_at": "2026-12-07T05:53:55.409943+00:00",
+      "method": "public funding-rate history (keyless)",
+      "venue": "binance-usdm"
+    }
+  ]
+}

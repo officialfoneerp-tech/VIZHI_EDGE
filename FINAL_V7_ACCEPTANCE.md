@@ -268,3 +268,72 @@ dashboard) are given. `vizhi-c2-paper` is explicitly never restarted.
 | Fix commit (research) | `eeff660` + docs |
 | Release candidate | `6823df0` on `release/v7-staging-candidate` (code = `e8cae4a` + test alignment) |
 | Proven-failing baseline | `181295c` (tests written first, run before the fix) |
+
+---
+
+# V10 — authoritative funding schedules + quiesced deployment preflight
+
+Two remaining release blockers, fixed on top of `6823df0`. Tests were written
+first and the new evidence tests fail against `6823df0`.
+
+## 1. Funding schedules are authoritative, never inferred from the ledger
+
+`core/funding_schedule.py` + `data/funding_schedules.json` record venue
+settlement history captured **from the venue's own public funding-rate
+endpoint** (`fundingTime` → settlement times) with source, sample count, window
+and observed diff. `tools/funding_schedule_probe.py` refreshes it keyless and
+records provenance; shipped evidence covers Binance USD-M BTC/ETH/SOL/XRP/DOGE
+at 8 h (200 settlements each).
+
+Rules now enforced:
+* a missing settlement is reported missing and **can never be reinterpreted as
+  an interval change** (regression test with an 8 h book missing the 16 h row);
+* ledger rows cannot establish a grid — an off-grid row is *unexpected*, the
+  interval still comes from evidence;
+* authoritative change points are honoured (8 h → 4 h at a recorded boundary);
+* a pair with no matching venue evidence is **`coverage: unresolved`**, `ok`
+  false, `reconciled` false, and its rows are listed as unjudged — never PASS;
+* `funding_intervals=` remains an explicit operator override, not an inference.
+
+Ownership/foreign/orphan/duplicate/sign checks from V9 are unchanged.
+
+## 2. Deployment runbook and executable preflight
+
+`tools/deploy_preflight.py` (6 tests) proves, against copies only:
+* all staging writers are identified via `/proc/*/fd` (a running writer fails
+  the preflight);
+* WAL mode is reported and `wal_checkpoint(TRUNCATE)` is executed; committed
+  WAL rows are present in the backup;
+* the backup is taken through the SQLite backup API (self-contained, no
+  `-wal`/`-shm`), then verified with `integrity_check`, `quick_check`,
+  `foreign_key_check`, per-table counts and SHA-256;
+* the additive migration is idempotent on the backup copy and old code
+  (`/home/ubuntu/edge`) reads the migrated copy;
+* the backup restores with identical counts;
+* the exact deploy identity and rollback target are captured in
+  `release-commit.txt` / `running-commit.txt`;
+* the runbook contains every mandatory step (exported `STAMP`/`BK`, stop both
+  staging writers, WAL checkpoint, backup API, verification, dual restart,
+  C2 untouched, `git checkout --detach`, WAL removal on restore).
+
+`STAGING_DEPLOYMENT_V8.md` was rewritten accordingly: `export STAMP BK`,
+quiesce **both** `vizhi-staging-engine` and `vizhi-staging-web` before backup or
+restore, checkpoint and verify WAL safety, preserve `data/`+env with checksums,
+rehearse restore, restart both processes, and leave `vizhi-c2-paper` running.
+
+## V10 test evidence
+
+| Run | Result |
+|---|---|
+| Baseline `6823df0` + new tests | **16 failed, 7 passed** (funding) + preflight module absent → `evidence/release_blockers_v10.json` |
+| Targeted fixed suite | **45 passed** |
+| Release full suite | **1 457 passed, 8 skipped** |
+| Research full suite | **1 508 passed, 8 skipped** |
+| Real staging-copy preflight | **ok: true** (migration, old-code read, restore, counts) → `evidence/deploy_v10.json` |
+
+| Artifact | Value |
+|---|---|
+| Release code commit | `3f9c9c1` |
+| **Immutable deploy commit** | **`318ea4d2f3c984b4983581ae8ceaeaf192b9acc7`** (doc-only identity update over `3f9c9c1`) |
+| Rollback target | captured at deploy time from the running checkout |
+| Baseline | `6823df0` |

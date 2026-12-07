@@ -1,0 +1,94 @@
+{
+  "generated_utc": "2026-12-07T05:56:41.055045+00:00",
+  "db": "/tmp/staging-copy-v10.db",
+  "workdir": "/tmp/preflight-v10-final",
+  "release_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+  "checks": {
+    "writers": {
+      "count": 0,
+      "processes": [],
+      "ok": true
+    },
+    "checkpoint": {
+      "journal_mode": "wal",
+      "checkpoint_busy": 0
+    },
+    "backup": {
+      "path": "/tmp/preflight-v10-final/backup/staging.db",
+      "sha256": "afd347089a72bef0bc7e0365098f82e9de5756c6e4600b033f18919e348bc6c1",
+      "bytes": 245760
+    },
+    "backup_verify": {
+      "integrity_check": "ok",
+      "quick_check": "ok",
+      "foreign_key_violations": 0
+    },
+    "live_counts": {
+      "users": 3,
+      "trades": 1,
+      "paper_funding": 0,
+      "user_settings": 3,
+      "bot_state": 35
+    },
+    "backup_counts": {
+      "users": 3,
+      "trades": 1,
+      "paper_funding": 0,
+      "user_settings": 3,
+      "bot_state": 35
+    },
+    "counts_match": {
+      "ok": true,
+      "live": {
+        "users": 3,
+        "trades": 1,
+        "paper_funding": 0,
+        "user_settings": 3,
+        "bot_state": 35
+      },
+      "backup": {
+        "users": 3,
+        "trades": 1,
+        "paper_funding": 0,
+        "user_settings": 3,
+        "bot_state": 35
+      }
+    },
+    "migration": {
+      "copy": "/tmp/preflight-v10-final/migrate/migrated.db",
+      "columns_added": [
+        "exchange_event_id",
+        "venue",
+        "venue_account"
+      ],
+      "migration_complete": true,
+      "old_code_read": true,
+      "old_code_output": "old-code-read-ok 1"
+    },
+    "restore": {
+      "restored_counts": {
+        "users": 3,
+        "trades": 1,
+        "paper_funding": 0,
+        "user_settings": 3,
+        "bot_state": 35
+      },
+      "verification": {
+        "integrity_check": "ok",
+        "quick_check": "ok",
+        "foreign_key_violations": 0
+      },
+      "ok": true
+    },
+    "rollback_target": {
+      "path": "/tmp/preflight-v10-final/backup/running-commit.txt",
+      "commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7"
+    },
+    "runbook": {
+      "runbook": "STAGING_DEPLOYMENT_V8.md",
+      "missing_steps": [],
+      "ok": true
+    }
+  },
+  "ok": true
+}

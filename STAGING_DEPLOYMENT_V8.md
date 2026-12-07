@@ -1,172 +1,210 @@
-# Staging deployment procedure — final candidate
+# Staging deployment runbook — V10 (quiesced, WAL-safe, rollback rehearsed)
 
-Status: **READY, awaiting owner approval.** Nothing below has been executed
-against the running services.
+Status: **READY, awaiting owner approval.** Nothing here has been run against
+the live staging services.
 
-## 1. Exact release identity
+## 0. Identity and scope
 
 | Item | Value |
 |---|---|
 | Branch | `release/v7-staging-candidate` |
-| **Code commit to deploy** | **`6823df09e30cabf1cf0b6ef6464526c9e3e01c1a`** (immutable; verified) |
-| Research evidence tip | `eeff660` + docs commit (see `FINAL_V7_ACCEPTANCE.md`) |
-| Rollback target | the commit **currently running**, captured at deploy time (§3) — not a guessed hash |
-| Runtime | Python source checkout, no build step. `node_modules` is test-only |
+| **Engine/dashboard code commit** | `3f9c9c1` (verified full hash recorded in evidence) |
+| **Exact commit to deploy** | this commit — the one whose `git rev-parse HEAD` is recorded in `research/external_tech/evidence/deploy_v10.json`; it differs from `3f9c9c1` only by this identity update and adds no code |
+| Rollback target | the commit **actually running**, captured at deploy time (`running-commit.txt`) |
+| Services restarted | `vizhi-staging-engine`, `vizhi-staging-web` |
+| **Never touched** | `vizhi-c2-paper` (independent paper engine) |
+| Schema change | additive only (`paper_funding.venue`, `venue_account`, `exchange_event_id`; `user_settings.updated_at`) |
 
-Verify before touching anything:
+Both the engine and the dashboard load changed code, so **both** are restarted.
+Stopping both is also what makes the backup consistent: they are the only
+writers to the staging SQLite database.
+
+## 1. Preflight (no service change)
 
 ```bash
 cd /home/ubuntu/edge-release-v7
-git fetch origin && git checkout --detach 6823df0
-test "$(git rev-parse HEAD)" = "6823df09e30cabf1cf0b6ef6464526c9e3e01c1a"
-git status --porcelain                            # must be empty
+git fetch origin
+git checkout --detach 3f9c9c1
+test "$(git rev-parse HEAD)" = "3f9c9c1" && echo "commit verified"
+git status --porcelain        # must be empty (node_modules is test-only)
 ```
 
-## 2. Preflight
-
-1. `systemctl is-active vizhi-staging-engine vizhi-staging-web vizhi-c2-paper`
-   — all active. **The C2 paper service is never restarted by this procedure.**
-2. Free disk ≥ 2 GB; free memory ≥ 1 GB.
-3. The test suite passes on the release tree:
-   ```bash
-   PYTHONPATH=.:tests /home/ubuntu/edge/.venv/bin/python -m pytest \
-     tests/test_eval_counter_v8.py tests/test_funding_ledger.py \
-     tests/test_market_validation.py tests/test_user_status.py \
-     tests/test_gold_oil.py tests/test_runtime_status.py \
-     tests/test_exchange_venue_isolation.py tests/test_paper_book_isolation.py -q
-   ```
-4. Record the running commit and the state of both services:
-   ```bash
-   RUNNING=$(git -C /home/ubuntu/edge rev-parse HEAD); echo "$RUNNING" > /tmp/vizhi-predeploy-running
-   systemctl show -p ActiveEnterTimestamp vizhi-staging-engine vizhi-staging-web
-   ```
-
-## 3. Backup (consistent DB + state + exact rollback target)
+Rehearse backup, migration and restore on copies, and validate this runbook's
+required steps:
 
 ```bash
-STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-BK=/home/ubuntu/edge-staging/backups/$STAMP
+export STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+export BK=/home/ubuntu/edge-staging/backups/$STAMP
 mkdir -p "$BK"
-# 1. SQLite database, WAL-safe consistent copy
+git rev-parse HEAD > "$BK/release-commit.txt"     # immutable deploy identity
+/home/ubuntu/edge/.venv/bin/python tools/deploy_preflight.py \
+  --db /home/ubuntu/edge-staging/data/staging.db \
+  --workdir /tmp/vizhi-preflight-$STAMP \
+  --release-commit "$(git rev-parse HEAD)" \
+  --runbook STAGING_DEPLOYMENT_V8.md \
+  --old-code /home/ubuntu/edge \
+  --out "$BK/preflight.json"
+```
+`ok: true` is required. It proves: backup integrity + quick_check + per-table
+counts, additive migration on a backup copy, restore into a scratch DB, old
+code reading the migrated copy, and every mandatory runbook step present.
+
+## 2. Quiesce ALL staging database writers
+
+The independent C2 service uses its own database and is **not** stopped.
+
+```bash
+sudo systemctl stop vizhi-staging-engine.service
+sudo systemctl stop vizhi-staging-web.service
+sleep 3
+systemctl is-active vizhi-staging-engine.service vizhi-staging-web.service  # inactive
+```
+
+Verify nothing still holds the database (the preflight scans `/proc/*/fd`; the
+live check must also return none):
+
+```bash
 /home/ubuntu/edge/.venv/bin/python - <<'PY'
-import sqlite3
-src = sqlite3.connect('file:/home/ubuntu/edge-staging/data/staging.db?mode=ro', uri=True)
-dst = sqlite3.connect(f'/home/ubuntu/edge-staging/backups/{__import__("os").environ["STAMP"]}/staging.db')
+import sys; sys.path.insert(0, '/home/ubuntu/edge-release-v7')
+from tools.deploy_preflight import live_writers
+w = live_writers('/home/ubuntu/edge-staging/data/staging.db')
+print('writers:', w)
+assert not w, 'a writer is still running: stop it before backup'
+PY
+```
+
+## 3. WAL-safe, consistent backup
+
+```bash
+export STAMP BK   # already exported in §1; re-export if this is a new shell
+# 3a. checkpoint so no committed page lives only in the WAL
+sqlite3 /home/ubuntu/edge-staging/data/staging.db 'PRAGMA journal_mode; PRAGMA wal_checkpoint(TRUNCATE);'
+# 3b. consistent copy through the SQLite backup API (never cp a live WAL DB)
+/home/ubuntu/edge/.venv/bin/python - <<'PY'
+import os, sqlite3
+src = sqlite3.connect(f"file:{os.environ['STAGING_DB']}?mode=ro", uri=True)
+dst = sqlite3.connect(os.path.join(os.environ['BK'], 'staging.db'))
 src.backup(dst); dst.close(); src.close()
 PY
-# 2. engine state dir + env file (not world-readable)
+# 3c. verify the backup before trusting it
+sqlite3 "$BK/staging.db" 'PRAGMA integrity_check; PRAGMA quick_check;'
+```
+
+`journal_mode` must report `wal` and the checkpoint must not report a busy
+writer. The backup must have no companion `-wal`/`-shm` files (the backup API
+produces a self-contained database):
+
+```bash
+ls "$BK"/staging.db*        # exactly staging.db, no -wal/-shm
+test ! -e "$BK/staging.db-wal" && echo "backup is WAL-free"
+```
+
+Preserve state and secrets together, then seal the backup:
+
+```bash
 tar -C /home/ubuntu/edge-staging -czf "$BK/state.tgz" data staging.env
-chmod 600 "$BK"/*
-# 3. verify the backup before trusting it
-sqlite3 "$BK/staging.db" 'PRAGMA integrity_check; select count(*) from users; select count(*) from trades;'
-# 4. MariaDB, if STAGING_DATABASE_URL is set (verified procedure)
-[ -n "$STAGING_DATABASE_URL" ] && mysqldump ... > "$BK/db.sql"
-# 5. immutable rollback target
+chmod 600 "$BK"/staging.db "$BK"/state.tgz
 git -C /home/ubuntu/edge rev-parse HEAD > "$BK/running-commit.txt"
+cp "$BK/running-commit.txt" "$BK/rollback-commit.txt"
 sha256sum "$BK"/staging.db "$BK"/state.tgz > "$BK/SHA256SUMS"
+sqlite3 "$BK/staging.db" "select count(*) from users; select count(*) from trades; select count(*) from paper_funding;" \
+  > "$BK/row-counts.txt"
+cat "$BK/row-counts.txt"
 ```
-Do not proceed unless `integrity_check` returns `ok` and the row counts match
-the live values.
+If MariaDB is configured, dump it here too (`mysqldump ... > "$BK/db.sql"`) and
+include it in `SHA256SUMS`.
 
-## 4. Migration safety (additive, verified)
-
-The only schema change is three nullable columns on `paper_funding`
-(`venue`, `venue_account`, `exchange_event_id`) and `user_settings.updated_at`
-— all added by the existing idempotent `_migrate()` at engine start. Verified on
-a disposable MariaDB that old code (`73bf9d3`) reads the migrated schema and
-that backup/restore round-trips (`research/external_tech/evidence/
-db_migration_backup_restore_v8.json`). No destructive statement is run.
-
-Optional dry run against the backup copy (never the live file):
+## 4. Deploy the exact commit and start both services
 
 ```bash
-cp "$BK/staging.db" /tmp/vizhi-migrate-check.db
-DATABASE_URL=sqlite:////tmp/vizhi-migrate-check.db \
-  /home/ubuntu/edge/.venv/bin/python -c "from database.db_handler import DBHandler; DBHandler('sqlite:////tmp/vizhi-migrate-check.db')"
-sqlite3 /tmp/vizhi-migrate-check.db 'PRAGMA table_info(paper_funding);'
+cd /home/ubuntu/edge
+git fetch origin
+git checkout --detach "$(cat "$BK/release-commit.txt")"
+test "$(git rev-parse HEAD)" = "$(cat "$BK/release-commit.txt")"
+sudo systemctl start vizhi-staging-engine.service
+sudo systemctl start vizhi-staging-web.service
+# vizhi-c2-paper.service is intentionally NOT restarted: keep it running
+systemctl is-active vizhi-c2-paper.service
 ```
 
-## 5. Activate both code paths
+The engine applies the additive migration on start; a failure here is rollback
+trigger #1.
 
-The engine and the dashboard are **separate processes** and both load changed
-code (`main.py`, `core/*` for the engine; `dashboard/app.py` for the web app).
-
-```bash
-# point the shared checkout at the exact verified commit
-cd /home/ubuntu/edge && git fetch origin && git checkout --detach 6823df0
-cd /home/ubuntu/edge-staging
-sudo systemctl restart vizhi-staging-engine.service
-sudo systemctl restart vizhi-staging-web.service
-# C2 is independent: DO NOT touch vizhi-c2-paper.service
-```
-
-## 6. Authenticated health verification (within 5 minutes)
+## 5. Verify (within 10 minutes)
 
 ```bash
 systemctl is-active vizhi-staging-engine.service vizhi-staging-web.service
-# 1. engine heartbeat is fresh and the unsupported-symbol guard is live
-/home/ubuntu/edge/.venv/bin/python - <<'PY'
-from database.db_handler import DBHandler
-db = DBHandler('sqlite:////home/ubuntu/edge-staging/data/staging.db')
-print('heartbeat:', db.get_meta('last_heartbeat'))
-print('market_validation:', db.get_meta('market_validation'))
-print('status:', [k for k in ['user_status:%d' % i for i in (1,2,3)]
-                  if db.get_meta(k)])
-PY
-# 2. no new unsupported-symbol errors after the start timestamp
-START=$(systemctl show -p ActiveEnterTimestamp --value vizhi-staging-engine.service)
-grep "CL/USDT: BadSymbol" /home/ubuntu/edge-staging/logs/bot.log | tail -1
-# 3. read-only per-customer probe
 /home/ubuntu/edge/.venv/bin/python tools/user_status_probe.py \
   --db sqlite:////home/ubuntu/edge-staging/data/staging.db --json /tmp/status.json
 /home/ubuntu/edge/.venv/bin/python tools/funding_reconcile.py \
   --db sqlite:////home/ubuntu/edge-staging/data/staging.db --json /tmp/funding.json
-# 4. dashboard requires an authenticated session; log in with the operator
-#    account and call the API (no secret is printed):
-curl -s -c /tmp/cj -X POST https://$PUBLIC_URL/login -d "email=$ADMIN_EMAIL&password=$DASHBOARD_PASSWORD" >/dev/null
-curl -s -b /tmp/cj https://$PUBLIC_URL/api/runtime_status | \
-  /home/ubuntu/edge/.venv/bin/python -c "import json,sys; d=json.load(sys.stdin); print(d['state'], d.get('customer',{}).get('status_age_s'))"
+# authenticated dashboard check
+curl -s -c /tmp/cj -X POST "https://$PUBLIC_URL/login" \
+  -d "email=$ADMIN_EMAIL&password=$DASHBOARD_PASSWORD" >/dev/null
+curl -s -b /tmp/cj "https://$PUBLIC_URL/api/runtime_status" | head -c 400; echo
 ```
-Pass criteria: engine + web active; heartbeat age < 180 s; `market_validation`
-present with `skipped_requests` > 0 and no new CL/USDT error; `user_status:<uid>`
-for every enabled account with fresh age; funding reconcile `ok: true` (or only
-a known first-settlement gap); dashboard shows the customer block.
+Pass: both services active; heartbeat < 180 s; `user_status:<uid>` for every
+enabled account; funding ledger `ok: true` with **coverage complete** for
+pairs that have authoritative evidence, and `coverage: unresolved` explicitly
+reported (never silently PASS) for pairs without it; no new CL/USDT errors;
+row counts unchanged except expected growth.
 
-## 7. Automatic rollback criteria (any one)
-
-1. Engine or web fails to start / restart-loops within 5 minutes.
-2. Engine heartbeat older than 180 s on two consecutive checks.
-3. A traceback or order/settlement error appears that was absent before.
-4. `market_validation` missing or new unsupported-symbol requests after start.
-5. `user_status` missing for an enabled account after two full cycles.
-6. Funding reconciliation reports any ownership/duplicate/sign/missing violation
-   (other than a known first-settlement gap).
-7. Dashboard `/api/runtime_status` returns 5xx or omits the customer block.
-
-## 8. Executable rollback (target < 5 minutes)
+## 6. Rollback rehearsal (before §4, on copies only)
 
 ```bash
-RUNNING=$(cat /home/ubuntu/edge-staging/backups/$STAMP/running-commit.txt)
-cd /home/ubuntu/edge && git fetch origin && git checkout --detach "$RUNNING"
+/home/ubuntu/edge/.venv/bin/python - <<'PY'
+import os, shutil, sqlite3
+bk = os.path.join(os.environ['BK'], 'staging.db')
+scratch = '/tmp/vizhi-rollback-rehearsal.db'
+shutil.copy2(bk, scratch)
+assert sqlite3.connect(scratch).execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+print('restore rehearsal ok:', scratch)
+PY
+```
+The preflight in §1 already ran the old commit against the migrated copy; that
+is the executable proof that rollback does not require a schema downgrade.
+
+## 7. Automatic rollback triggers (any one)
+
+1. Engine or dashboard fails to start / restart-loops.
+2. Heartbeat older than 180 s on two consecutive checks.
+3. Migration error, or a new traceback absent before the change.
+4. Any funding reconciliation ownership/duplicate/sign/missing violation that
+   is not a known first-settlement gap.
+5. Coverage silently reported as complete for a pair with no evidence.
+6. Dashboard `/api/runtime_status` returns 5xx or omits the customer block.
+7. Row counts differ from `row-counts.txt` beyond expected new rows.
+
+## 8. Executable rollback
+
+Restoring the database requires quiescing writers first; a code-only rollback
+does not touch data and is preferred.
+
+```bash
+# 8a. code rollback (no data change)
+sudo systemctl stop vizhi-staging-engine.service
+sudo systemctl stop vizhi-staging-web.service
+git -C /home/ubuntu/edge checkout --detach "$(cat "$BK/running-commit.txt")"
 sudo systemctl restart vizhi-staging-engine.service
 sudo systemctl restart vizhi-staging-web.service
-# DO NOT restart vizhi-c2-paper.service
-```
-Restore the database **only** if the additive migration itself must be undone
-(it is not required for code rollback; old code reads the new schema):
+# vizhi-c2-paper stays running
 
-```bash
-cp /home/ubuntu/edge-staging/backups/$STAMP/staging.db \
-   /home/ubuntu/edge-staging/data/staging.db
+# 8b. data restore ONLY if the additive migration itself must be undone
+sudo systemctl stop vizhi-staging-engine.service
+sudo systemctl stop vizhi-staging-web.service
+# remove the -wal and -shm of the live DB before replacing it
+rm -f /home/ubuntu/edge-staging/data/staging.db-wal \
+      /home/ubuntu/edge-staging/data/staging.db-shm
+cp "$BK/staging.db" /home/ubuntu/edge-staging/data/staging.db
+sqlite3 /home/ubuntu/edge-staging/data/staging.db 'PRAGMA integrity_check;'
+sudo systemctl start vizhi-staging-engine.service
+sudo systemctl start vizhi-staging-web.service
 ```
-Post-rollback verification: both services active, one full engine cycle without
-a new error, user/trade/funding row counts equal to the pre-deploy snapshot,
-and the engine heartbeat fresh.
+Post-rollback: both services active, one clean cycle, row counts equal
+`row-counts.txt`, heartbeat fresh, and `vizhi-c2-paper` still active.
 
 ## 9. Owner approval
 
-Deployment requires explicit approval for:
-* deploying `6823df0`,
-* restarting **two** services (`vizhi-staging-engine`, `vizhi-staging-web`),
-* the additive schema migration applied on first start,
-* leaving `vizhi-c2-paper` untouched.
+Approval covers: deploying this exact hash, stopping and restarting **both**
+staging services, the additive migration, and leaving `vizhi-c2-paper`
+untouched.
