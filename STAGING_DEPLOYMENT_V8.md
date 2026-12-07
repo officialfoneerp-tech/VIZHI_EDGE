@@ -8,7 +8,8 @@ the live staging services.
 | Item | Value |
 |---|---|
 | Branch | `release/v7-staging-candidate` |
-| **Exact commit to deploy** | `<verified full hash>` (full 40-char hash, verified) |
+| **Engine/dashboard code commit** | `3f9c9c1` (verified full hash recorded in evidence) |
+| **Exact commit to deploy** | this commit — the one whose `git rev-parse HEAD` is recorded in `research/external_tech/evidence/deploy_v10.json`; it differs from `3f9c9c1` only by this identity update and adds no code |
 | Rollback target | the commit **actually running**, captured at deploy time (`running-commit.txt`) |
 | Services restarted | `vizhi-staging-engine`, `vizhi-staging-web` |
 | **Never touched** | `vizhi-c2-paper` (independent paper engine) |
@@ -23,8 +24,8 @@ writers to the staging SQLite database.
 ```bash
 cd /home/ubuntu/edge-release-v7
 git fetch origin
-git checkout --detach <verified full hash>
-test "$(git rev-parse HEAD)" = "<verified full hash>" && echo "commit verified"
+git checkout --detach 3f9c9c1
+test "$(git rev-parse HEAD)" = "3f9c9c1" && echo "commit verified"
 git status --porcelain        # must be empty (node_modules is test-only)
 ```
 
@@ -35,6 +36,7 @@ required steps:
 export STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 export BK=/home/ubuntu/edge-staging/backups/$STAMP
 mkdir -p "$BK"
+git rev-parse HEAD > "$BK/release-commit.txt"     # immutable deploy identity
 /home/ubuntu/edge/.venv/bin/python tools/deploy_preflight.py \
   --db /home/ubuntu/edge-staging/data/staging.db \
   --workdir /tmp/vizhi-preflight-$STAMP \
@@ -117,8 +119,8 @@ include it in `SHA256SUMS`.
 ```bash
 cd /home/ubuntu/edge
 git fetch origin
-git checkout --detach <verified full hash>
-test "$(git rev-parse HEAD)" = "<verified full hash>"
+git checkout --detach "$(cat "$BK/release-commit.txt")"
+test "$(git rev-parse HEAD)" = "$(cat "$BK/release-commit.txt")"
 sudo systemctl start vizhi-staging-engine.service
 sudo systemctl start vizhi-staging-web.service
 # vizhi-c2-paper.service is intentionally NOT restarted: keep it running
