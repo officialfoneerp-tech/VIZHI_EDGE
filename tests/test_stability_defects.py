@@ -81,24 +81,31 @@ def test_s24_3_fees_check_ignores_open_trades(tmp_path):
 
 
 def test_s24_2_and_4_api_errors_fail_and_window_is_exact(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
     db_path = tmp_path / 'err.db'
     _db(str(db_path))
+    now = datetime.now(timezone.utc)
+    stamp = lambda d: (now - timedelta(seconds=d)).strftime('%Y-%m-%d %H:%M:%S')
     log = tmp_path / 'bot.log'
     log.write_text(
-        '2026-12-08 00:00:01,000 [ERROR] old CL/USDT BadSymbol before window\n'
-        '2026-12-08 02:00:01,000 [ERROR] Error fetching OHLCV for CL/USDT: '
-        'BadSymbol: no market\n')
+        f"{stamp(7200)},000 [ERROR] Error fetching OHLCV for CL/USDT: "
+        f"BadSymbol: no market\n"
+        f"{stamp(60)},000 [INFO] Cycle finished\n")
     monkeypatch.setattr(sv, 'BOT_LOG', str(log))
     rep = sv.verify(str(db_path), dashboard=None,
-                    since='2026-12-08 01:00:00')
+                    since=stamp(3600), require_log_evidence=True)
     e = rep['checks']['errors_since_start']
-    assert e['window_matched'] is True
-    assert e['bad_symbol'] == 1 and e['errors'] == 1
-    assert e['ok'] is False
+    assert e['readable'] and e['complete'] and e['ok'] is True
     rep2 = sv.verify(str(db_path), dashboard=None,
-                     since='2026-12-08 03:00:00')
-    assert rep2['checks']['errors_since_start']['ok'] is True
-    assert rep2['checks']['errors_since_start']['window_matched'] is True
+                     since=stamp(9000), require_log_evidence=True)
+    e2 = rep2['checks']['errors_since_start']
+    assert e2['bad_symbol'] == 1 and e2['ok'] is False
+    # missing log can never PASS when evidence is required
+    monkeypatch.setattr(sv, 'BOT_LOG', str(tmp_path / 'absent.log'))
+    rep3 = sv.verify(str(db_path), dashboard=None,
+                     since=stamp(3600), require_log_evidence=True)
+    e3 = rep3['checks']['errors_since_start']
+    assert e3['readable'] is False and e3['ok'] is False
 
 
 def test_s24_6_c2_fees_and_funding_exposed_from_closed_trades(tmp_path):

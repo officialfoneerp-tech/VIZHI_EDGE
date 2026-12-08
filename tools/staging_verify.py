@@ -117,7 +117,7 @@ def dashboard_check(base, env, db):
     return out
 
 
-def verify(db, dashboard=None, since=None):
+def verify(db, dashboard=None, since=None, require_log_evidence=False):
     env = env_file()
     rep = {'generated_utc': NOW().isoformat(), 'db': db,
            'checks': {}, 'critical': []}
@@ -232,30 +232,55 @@ def verify(db, dashboard=None, since=None):
         c['dashboard'] = dashboard_check(dashboard, env, db)
     else:
         c['dashboard'] = {'ok': True, 'skipped': 'no dashboard url'}
-    c['errors_since_start'] = {'bad_symbol': 0, 'tracebacks': 0, 'ok': True,
-                                'window_matched': False, 'window': since}
     log = BOT_LOG
-    if since and os.path.exists(log):
-        errs = tbs = bad = 0
-        matched = True          # an empty interval after the last line is valid
+    evidence = {'window': since, 'provided': since is not None,
+                'path': log, 'readable': False, 'complete': False,
+                'first_ts': None, 'last_ts': None, 'lines': 0}
+    errs = tbs = bad = 0
+    if since is not None:
         try:
-            for line in open(log, encoding='utf-8', errors='replace'):
-                m = re.match(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', line)
-                if not m or m.group(1) < str(since)[:19]:
-                    continue
-                if '[ERROR]' in line:
-                    errs += 1
-                if 'Traceback (most recent call last)' in line:
-                    tbs += 1
-                if 'BadSymbol' in line:
-                    bad += 1
-        except OSError:
-            matched = False
-        c['errors_since_start'] = {
-            'window': since, 'window_matched': matched,
-            'errors': errs, 'tracebacks': tbs, 'bad_symbol': bad,
-            # S24-2: real API errors fail the sample, not only tracebacks.
-            'ok': matched and tbs == 0 and bad == 0 and errs == 0}
+            first = last = None
+            with open(log, encoding='utf-8', errors='replace') as fh:
+                for line in fh:
+                    m = re.match(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', line)
+                    if not m:
+                        continue
+                    ts = m.group(1)
+                    evidence['lines'] += 1
+                    first = first or ts
+                    last = ts
+                    if ts < str(since)[:19]:
+                        continue
+                    if '[ERROR]' in line:
+                        errs += 1
+                    if 'Traceback (most recent call last)' in line:
+                        tbs += 1
+                    if 'BadSymbol' in line:
+                        bad += 1
+            evidence.update(readable=True, first_ts=first, last_ts=last)
+            if first and last:
+                # The window must be covered: no missing head, no stale tail.
+                evidence['head_gap_s'] = max(
+                    0, int((datetime.fromisoformat(first)
+                            - datetime.fromisoformat(str(since)[:19])
+                            ).total_seconds()))
+                evidence['last_age_s'] = max(
+                    0, int((NOW() - datetime.fromisoformat(last)
+                            .replace(tzinfo=timezone.utc)).total_seconds()))
+                evidence['complete'] = (evidence['head_gap_s'] <= 300
+                                        and evidence['last_age_s'] <= 600)
+        except (OSError, ValueError) as e:
+            evidence['error'] = f'{type(e).__name__}: {e}'
+    # S24-2/S24-4: a missing, unreadable or incomplete log can never PASS.
+    if since is None:
+        ok = not require_log_evidence
+        evidence['note'] = ('log evidence not requested' if ok else
+                            'no log window supplied while evidence is required')
+    else:
+        ok = (evidence['readable'] and evidence['complete']
+              and tbs == 0 and bad == 0 and errs == 0)
+    c['errors_since_start'] = dict(
+        evidence, errors=errs, tracebacks=tbs, bad_symbol=bad, ok=ok)
     crit = []
     for k, v in c.items():
         if isinstance(v, dict) and v.get('ok') is False:

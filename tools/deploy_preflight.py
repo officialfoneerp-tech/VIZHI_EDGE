@@ -170,7 +170,7 @@ def running_commit(checkout):
         return None
 
 
-def funding_coverage(db_path, since_hours=24 * 30):
+def funding_coverage(db_path, since_hours=24 * 30, instrument_lookup=None):
     """Evidence coverage for instruments that are actually active.
 
     Active = open trades plus trades in the recent window. Spot instruments
@@ -178,7 +178,9 @@ def funding_coverage(db_path, since_hours=24 * 30):
     deployment is not allowed to claim coverage.
     """
     from datetime import timedelta
-    from core.funding_schedule import (FundingScheduleStore, pair_symbol)
+    from core.funding_schedule import FundingScheduleStore
+    from core import instrument_metadata as im
+    lookup = instrument_lookup or im.market_for
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=since_hours)) \
         .strftime('%Y-%m-%d %H:%M:%S')
     con = sqlite3.connect(db_path)
@@ -199,11 +201,17 @@ def funding_coverage(db_path, since_hours=24 * 30):
     store = FundingScheduleStore()
     resolved, unresolved, spot = [], [], []
     for pair, exchange in rows:
-        if ':' not in str(pair):
-            spot.append(pair)
-            continue
         venue = ('gate-usdt' if str(exchange or '').lower().startswith('gate')
                  else 'binance-usdm')
+        meta = lookup(exchange, pair)
+        if not meta or meta.get('error'):
+            unresolved.append({'pair': pair, 'venue': venue,
+                               'reason': 'venue instrument metadata unavailable',
+                               'error': (meta or {}).get('error')})
+            continue
+        if meta.get('kind') == 'spot':
+            spot.append(pair)
+            continue
         ev = store.resolve(venue, pair, int(datetime.now(timezone.utc)
                                             .timestamp() * 1000))
         if ev:
@@ -212,7 +220,8 @@ def funding_coverage(db_path, since_hours=24 * 30):
                              'source': ev['source']})
         else:
             unresolved.append({'pair': pair, 'venue': venue,
-                               'symbol': pair_symbol(pair),
+                               'symbol': meta.get('symbol'),
+                               'instrument': meta.get('kind'),
                                'reason': 'no authoritative settlement evidence'})
     return {'active_pairs': sorted({p for p, _ in rows}), 'resolved': resolved,
             'unresolved': unresolved, 'spot': spot,
@@ -227,7 +236,7 @@ def runbook_checks(path):
 
 
 def preflight(db_path, workdir, release_commit=None, runbook=None,
-              old_code=None, running_checkout=None):
+              old_code=None, running_checkout=None, instrument_lookup=None):
     os.makedirs(workdir, exist_ok=True)
     actual_running = running_commit(running_checkout) if running_checkout else None
     report = {'generated_utc': datetime.now(timezone.utc).isoformat(),
@@ -259,7 +268,8 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
         bk['path'], os.path.join(workdir, 'migrate'), old_code=old_code)
     report['checks']['restore'] = restore_and_compare(
         bk['path'], os.path.join(workdir, 'restored.db'))
-    report['checks']['funding_coverage'] = funding_coverage(db_path)
+    report['checks']['funding_coverage'] = funding_coverage(
+        db_path, instrument_lookup=instrument_lookup)
     report['checks']['restore']['ok'] = (
         report['checks']['restore']['restored_counts'] == before
         and report['checks']['restore']['verification']['integrity_check'] == 'ok')

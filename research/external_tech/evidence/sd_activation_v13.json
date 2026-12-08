@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "user_id": 5,
+  "email": "sd-paper@staging.test",
+  "paper_mode": true,
+  "strategy": "supply_demand",
+  "bot_enabled": false,
+  "legal_accepted": false,
+  "active_subscription": "trial",
+  "stored_api_key": false,
+  "ready_for_authorized_activation": false,
+  "note": "owner must accept terms and obtain a plan in the dashboard; this tool never bypasses those controls"
+}

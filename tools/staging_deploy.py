@@ -72,6 +72,7 @@ def main():
     bk = os.path.join(args.backup_root, stamp)
     os.makedirs(bk, exist_ok=True)
     started = datetime.now(timezone.utc)
+    evidence_since = started.strftime('%Y-%m-%d %H:%M:%S')
     running = dp.running_commit(args.checkout)
     rep = {'stamp': stamp, 'started_utc': started.isoformat(),
            'target_commit': args.commit, 'running_commit': running,
@@ -200,8 +201,11 @@ def main():
     deadline = time.time() + 300
     last = None
     while time.time() < deadline:
-        last = sv.verify(args.staging_db, dashboard=sv.env_file().get('PUBLIC_URL')
-            or 'http://127.0.0.1:8500')
+        last = sv.verify(args.staging_db,
+                         dashboard=sv.env_file().get('PUBLIC_URL')
+                         or 'http://127.0.0.1:8500',
+                         since=evidence_since,
+                         require_log_evidence=True)
         rep['steps']['runtime_verify'] = last
         if last['ok']:
             break

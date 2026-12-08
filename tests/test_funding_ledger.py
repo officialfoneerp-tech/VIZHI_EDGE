@@ -93,11 +93,17 @@ def test_reconcile_tool_flags_uncovered_open_position(dbf):
     from tools import funding_reconcile
     uid = dbf.create_user('fund6@test.local', 'password-a1', 'F6')['user_id']
     tid = _trade(dbf, uid)
-    # backdate the entry so one 8h settlement has already been crossed
+    # Deterministic: enter 1h before the most recent 8h boundary, so exactly
+    # one settlement has crossed and the next is still in the future.
+    now = datetime.now(timezone.utc)
+    fms = 8 * 3600 * 1000
+    last_boundary = (int(now.timestamp() * 1000) // fms) * fms
+    entry = datetime.fromtimestamp(last_boundary / 1000, tz=timezone.utc) \
+        - timedelta(hours=1)
     s = dbf.get_session()
     try:
         t = s.query(Trade).filter_by(id=tid).one()
-        t.entry_time = datetime.now(timezone.utc) - timedelta(hours=9)
+        t.entry_time = entry
         s.commit()
     finally:
         dbf.Session.remove()
@@ -106,7 +112,14 @@ def test_reconcile_tool_flags_uncovered_open_position(dbf):
     assert any('first crossed settlement' in p for p in out['problems'])
     ms = int(out['open_positions_missing_first_settlement'][0]['first_settlement_ms'])
     _settle(dbf, uid, tid, ms=ms)
+    # A slow test can cross the next 8h boundary; settle every reported gap.
     out2 = funding_reconcile.audit(dbf)
+    for _ in range(4):
+        gaps = out2.get('open_positions_missing_first_settlement') or []
+        if out2['ok'] or not gaps:
+            break
+        _settle(dbf, uid, tid, ms=int(gaps[0]['first_settlement_ms']))
+        out2 = funding_reconcile.audit(dbf)
     assert out2['ok'] is True, out2['problems']
 
 
