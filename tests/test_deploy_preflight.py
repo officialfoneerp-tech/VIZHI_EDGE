@@ -138,6 +138,11 @@ def test_rollback_target_is_the_running_commit_not_the_release(tmp_path):
     ).read().strip() == 'f' * 40
 
 
+def _meta(kind='swap', symbol='BTCUSDT'):
+    return lambda exchange, pair: {'kind': kind, 'settle': 'USDT',
+                                  'symbol': symbol, 'id': symbol}
+
+
 def test_active_instrument_without_evidence_blocks_deployment(tmp_path):
     db = tmp_path / 'cov.db'
     _make_db(str(db))
@@ -146,7 +151,10 @@ def test_active_instrument_without_evidence_blocks_deployment(tmp_path):
     con.execute("INSERT INTO trades (id, user_id, pair, status) VALUES (3, 1, 'NOPE/USDT:USDT', 'OPEN')")
     con.commit()
     con.close()
-    cov = dp.funding_coverage(str(db))
+    lookup = lambda ex, pair: ({'kind': 'swap', 'symbol': 'BTCUSDT'}
+                               if pair.startswith('BTC')
+                               else {'kind': 'swap', 'symbol': 'NOPEUSDT'})
+    cov = dp.funding_coverage(str(db), instrument_lookup=lookup)
     assert not cov['ok']
     assert [u['pair'] for u in cov['unresolved']] == ['NOPE/USDT:USDT']
     assert any(r['pair'] == 'BTC/USDT:USDT' for r in cov['resolved'])
@@ -159,5 +167,25 @@ def test_spot_active_instrument_needs_no_evidence(tmp_path):
     con.execute("INSERT INTO trades (id, user_id, pair, status) VALUES (4, 1, 'PAXG/USDT', 'OPEN')")
     con.commit()
     con.close()
-    cov = dp.funding_coverage(str(db))
+    lookup = lambda ex, pair: {'kind': 'spot', 'symbol': 'PAXGUSDT'}
+    cov = dp.funding_coverage(str(db), instrument_lookup=lookup)
     assert cov['ok'] and 'PAXG/USDT' in cov['spot']
+
+
+def test_metadata_not_symbol_spelling_decides_instrument(tmp_path):
+    db = tmp_path / 'meta.db'
+    _make_db(str(db))
+    con = sqlite3.connect(str(db))
+    con.execute("INSERT INTO trades (id,user_id,pair,status,exchange) "
+                "VALUES (5,1,'ABC/USDT:USDT','OPEN','binance')")
+    con.execute("INSERT INTO trades (id,user_id,pair,status,exchange) "
+                "VALUES (6,1,'UNKNOWN/USDT:USDT','OPEN','binance')")
+    con.commit(); con.close()
+    lookup = lambda ex, pair: ({'kind': 'spot'} if pair.startswith('ABC')
+                               else {'error': 'not listed'})
+    cov = dp.funding_coverage(str(db), instrument_lookup=lookup)
+    assert 'ABC/USDT:USDT' in cov['spot']
+    reasons = {u['pair']: u['reason'] for u in cov['unresolved']}
+    assert 'UNKNOWN/USDT:USDT' in reasons
+    assert reasons['UNKNOWN/USDT:USDT'] == 'venue instrument metadata unavailable'
+    assert cov['ok'] is False

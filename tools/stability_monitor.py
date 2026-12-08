@@ -65,7 +65,8 @@ def log_errors(since_text):
 
 
 def sample(db, dashboard, since_text):
-    v = sv.verify(db, dashboard=dashboard, since=since_text)
+    v = sv.verify(db, dashboard=dashboard, since=since_text,
+                  require_log_evidence=True)
     return {'ts': datetime.now(timezone.utc).isoformat(),
             'ok': v['ok'], 'critical': v['critical'],
             'heartbeat_age_s': v['checks']['heartbeat']['age_s'],
@@ -102,7 +103,8 @@ def main():
     jsonl = os.path.join(args.outdir, 'monitor.jsonl')
     alerts = os.path.join(args.outdir, 'ALERTS.log')
     end = time.time() + args.hours * 3600
-    since = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    since = (datetime.now(timezone.utc) - __import__('datetime').timedelta(
+        seconds=args.interval)).strftime('%Y-%m-%d %H:%M:%S')
     n = 0
     while True:
         n += 1
@@ -128,7 +130,8 @@ def main():
             nxt = datetime.fromisoformat(s['ts']) + __import__('datetime').timedelta(seconds=1)
             since = nxt.strftime('%Y-%m-%d %H:%M:%S')
         except Exception:
-            since = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+            since = (datetime.now(timezone.utc) - __import__('datetime').timedelta(
+        seconds=args.interval)).strftime('%Y-%m-%d %H:%M:%S')
         if args.once or time.time() >= end:
             return 0 if s.get('ok') else 1
         time.sleep(args.interval)

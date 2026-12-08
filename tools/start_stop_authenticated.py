@@ -11,7 +11,8 @@ import urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database.db_handler import DBHandler  # noqa: E402
 from core import user_status  # noqa: E402
-from tools.staging_verify import env_file  # noqa: E402
+from tools.staging_verify import env_file, BOT_LOG  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
 
 
 def opener():
@@ -39,6 +40,41 @@ def post(op, base, action):
     except urllib.error.HTTPError as e:
         return {'success': False, 'http': e.code,
                 'body': e.read().decode('utf-8', 'replace')[:300]}
+
+
+def now_stamp():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+
+
+def log_since(ts):
+    out = []
+    try:
+        for line in open(BOT_LOG, encoding='utf-8', errors='replace'):
+            if line[:19] >= ts:
+                out.append(line.rstrip())
+    except OSError:
+        return None
+    return out
+
+
+def wait_log(uid, needle, since, timeout=180):
+    end = time.time() + timeout
+    while time.time() < end:
+        lines = log_since(since)
+        if lines is None:
+            return None
+        for line in lines:
+            if f'[user {uid}]' in line and needle in line:
+                return line
+        time.sleep(5)
+    return None
+
+
+def heartbeat_value(db, uid):
+    try:
+        return db.get_meta(f'user_heartbeat:{uid}')
+    except Exception:
+        return None
 
 
 def wait_doc(db, uid, want, timeout=240):
@@ -85,17 +121,25 @@ def main():
         op.open(urllib.request.Request(f'{base}/login', data=data, headers={
             'User-Agent': 'vizhi-startstop', 'Referer': f'{base}/login',
             'Origin': base}), timeout=20)
-        # STOP (must take effect)
+        # STOP (must take effect in engine state, not only settings)
+        t_stop = now_stamp()
         stop = post(op, base, 'stop')
         out['steps'].append({'stop': stop})
         if not stop.get('success'):
             raise SystemExit('stop refused: %s' % stop)
         s_stop = db.get_user_settings(uid) or {}
+        stop_line = wait_log(uid, 'stopped trading', t_stop, timeout=180)
+        hb_after_stop = heartbeat_value(db, uid)
+        time.sleep(20)
         doc_stop = user_status.read(db, uid)
+        no_new_heartbeat = heartbeat_value(db, uid) == hb_after_stop
         out['steps'].append({'after_stop': doc_stop,
-                             'db_bot_enabled': bool(s_stop.get('bot_enabled'))})
-        stopped = not s_stop.get('bot_enabled')
+                             'db_bot_enabled': bool(s_stop.get('bot_enabled')),
+                             'engine_stop_line': stop_line,
+                             'heartbeat_frozen': no_new_heartbeat})
+        stopped = (not s_stop.get('bot_enabled') and no_new_heartbeat)
         # START (must take effect, legitimate subscription)
+        t_start = now_stamp()
         start = post(op, base, 'start')
         out['steps'].append({'start': start})
         if not start.get('success'):
@@ -103,10 +147,18 @@ def main():
             post(op, base, 'start' if out['account']['initially_enabled'] else 'stop')
             raise SystemExit('start refused: %s' % start)
         s_start = db.get_user_settings(uid) or {}
-        doc_start = wait_doc(db, uid, want=True, timeout=120)
+        start_line = wait_log(uid, 'runtime started', t_start, timeout=240)
+        doc_start = wait_doc(db, uid, want=True, timeout=240)
+        hb = heartbeat_value(db, uid)
+        fresh_hb = bool(hb and hb[:19] >= t_start)
         out['steps'].append({'after_start': doc_start,
-                             'db_bot_enabled': bool(s_start.get('bot_enabled'))})
-        started = bool(s_start.get('bot_enabled'))
+                             'db_bot_enabled': bool(s_start.get('bot_enabled')),
+                             'engine_start_line': start_line,
+                             'fresh_engine_heartbeat': fresh_hb,
+                             'heartbeat': hb})
+        started = bool(s_start.get('bot_enabled') and fresh_hb
+                       and doc_start and doc_start.get('state') not in (None, 'STOPPED')
+                       and (doc_start.get('evaluated_markets') or 0) > 0)
         s2 = db.get_user_settings(uid) or {}
         out['final'] = {'bot_enabled': bool(s2.get('bot_enabled')),
                         'paper': bool(s2.get('paper_mode')),
