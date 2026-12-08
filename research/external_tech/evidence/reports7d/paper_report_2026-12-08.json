@@ -1,0 +1,68 @@
+{
+  "generated_utc": "2026-12-08T08:31:35.959203+00:00",
+  "window_hours": 24,
+  "books": [
+    {
+      "source": "staging",
+      "user_id": 1,
+      "strategy": "adaptive",
+      "equity": 1001.4926,
+      "open_positions": 1,
+      "closed_today": 1,
+      "pnl_today": 2.5245
+    },
+    {
+      "source": "staging",
+      "user_id": 2,
+      "strategy": "gold_oil",
+      "equity": 1000.0,
+      "open_positions": 0,
+      "closed_today": 0,
+      "pnl_today": 0.0
+    },
+    {
+      "source": "staging",
+      "user_id": 3,
+      "strategy": "gold_oil",
+      "equity": 1000.0,
+      "open_positions": 0,
+      "closed_today": 0,
+      "pnl_today": 0.0
+    },
+    {
+      "source": "staging",
+      "user_id": 4,
+      "strategy": "adaptive",
+      "equity": 1000.0,
+      "open_positions": 0,
+      "closed_today": 0,
+      "pnl_today": 0.0
+    },
+    {
+      "source": "staging",
+      "user_id": 5,
+      "strategy": "supply_demand",
+      "equity": 1000.0,
+      "open_positions": 0,
+      "closed_today": 0,
+      "pnl_today": 0.0
+    },
+    {
+      "source": "c2",
+      "strategy": "c2_trend_pullback",
+      "equity": 1005.8853,
+      "start_equity": 1000.0,
+      "open_positions": 5,
+      "closed_trades": 0,
+      "win_rate_pct": null,
+      "realized_pnl": 0,
+      "fees": null,
+      "funding": null,
+      "profit_factor": null,
+      "unrealized": 5.9066,
+      "cash": 999.9786825116006,
+      "max_dd_pct": 0.6679479035460876,
+      "note": "no closed C2 trades yet: fees/funding not realized"
+    }
+  ]
+}

@@ -319,3 +319,17 @@ Key findings: CL/USDT BadSymbol loop (2 828 errors, guard bypassed by
 `fetch_ohlcv` returning None); monitor blind to API errors and noisy on
 unrecorded fees for OPEN trades; adaptive now +1.4926 realised with one open
 WIF; C2 +7.2949 unrealised, 0 closed. No code, service or strategy change.
+
+## v13 stability release deployed (2026-12-08T08:30Z)
+
+Deployed `1d073705e89c7b401133c4ee1056832411530163` to staging only after
+preflight, rehearsal and explicit approval. Monitoring fails closed on missing/
+unreadable/stale log evidence; funding coverage uses venue instrument metadata;
+authenticated Start/Stop verified through frozen→fresh engine heartbeats;
+S&D account prepared but activation blocked until legal+plan exist.
+
+WIF position, balances, trades and settings preserved (counts unchanged).
+CL/USDT: two one-time learning lines, **0 since 08:32**. Runtime acceptance PASS.
+Fresh 24h monitor `stability_v13/` (sample 3 PASS) and 7-day report collector
+`reports7d/` running. Rollback target `318ea4d`; backup
+`20261208T083034Z`.

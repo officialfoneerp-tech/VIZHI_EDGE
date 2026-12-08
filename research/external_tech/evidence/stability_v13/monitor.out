@@ -1,0 +1,2 @@
+2026-12-08T08:31:27.190287+00:00 ALERT critical=['errors_since_start'] error=None heartbeat=91.2
+2026-12-08T08:46:28.751147+00:00 ALERT critical=['errors_since_start'] error=None heartbeat=7.9

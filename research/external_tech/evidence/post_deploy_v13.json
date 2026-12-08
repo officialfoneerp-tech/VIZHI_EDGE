@@ -1,0 +1,288 @@
+{
+  "generated_utc": "2026-12-08T08:32:03.322759+00:00",
+  "deployed_commit": "1d073705e89c7b401133c4ee1056832411530163",
+  "services": {
+    "vizhi-staging-engine": {
+      "state": "active",
+      "since": "Tue 2026-12-08 08:30:45 UTC"
+    },
+    "vizhi-staging-web": {
+      "state": "active",
+      "since": "Tue 2026-12-08 08:30:45 UTC"
+    },
+    "vizhi-c2-paper": {
+      "state": "active",
+      "since": "Tue 2026-12-08 06:30:02 UTC"
+    }
+  },
+  "backup": "/home/ubuntu/edge-staging/backups/20261208T083034Z",
+  "pre_deploy_counts": {
+    "users": 5,
+    "trades": 3,
+    "paper_funding": 0,
+    "user_settings": 5,
+    "bot_state": 47
+  },
+  "post_deploy_counts": {
+    "users": 5,
+    "trades": 3,
+    "user_settings": 5,
+    "paper_funding": 0
+  },
+  "wif_position_live": [
+    [
+      3,
+      1,
+      "WIF/USDT",
+      "SHORT",
+      0.1243,
+      283.5486788905371,
+      "2026-12-07 16:01:24.246261",
+      "OPEN"
+    ]
+  ],
+  "account_settings": [
+    {
+      "user_id": 1,
+      "strategy": "adaptive",
+      "paper": 1,
+      "enabled": 1
+    },
+    {
+      "user_id": 2,
+      "strategy": "gold_oil",
+      "paper": 1,
+      "enabled": 1
+    },
+    {
+      "user_id": 3,
+      "strategy": "gold_oil",
+      "paper": 1,
+      "enabled": 1
+    },
+    {
+      "user_id": 4,
+      "strategy": "adaptive",
+      "paper": 1,
+      "enabled": 0
+    },
+    {
+      "user_id": 5,
+      "strategy": "supply_demand",
+      "paper": 1,
+      "enabled": 0
+    }
+  ],
+  "runtime_verify": {
+    "generated_utc": "2026-12-08T08:30:45.816248+00:00",
+    "db": "/home/ubuntu/edge-staging/data/staging.db",
+    "checks": {
+      "services": {
+        "vizhi-staging-engine": true,
+        "vizhi-staging-web": true,
+        "vizhi-c2-paper": true
+      },
+      "writers": [],
+      "paper_only": {
+        "accounts": 5,
+        "live_mode_accounts": [],
+        "stored_api_keys": [],
+        "ok": true
+      },
+      "heartbeat": {
+        "age_s": 52.1,
+        "ok": true
+      },
+      "market_scan": {
+        "present": true,
+        "checks": 60000,
+        "unsupported": 0,
+        "skipped_requests": 0,
+        "ok": true
+      },
+      "customer_heartbeat": {
+        "documents": [
+          {
+            "user_id": 1,
+            "age_s": 52.0,
+            "evaluated": 500,
+            "downloaded": 500,
+            "strategy": "adaptive"
+          },
+          {
+            "user_id": 2,
+            "age_s": 52.0,
+            "evaluated": 0,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          },
+          {
+            "user_id": 3,
+            "age_s": 52.0,
+            "evaluated": 0,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          }
+        ],
+        "missing": [],
+        "ok": true
+      },
+      "strategy_evaluations": {
+        "ok": true,
+        "documents": [
+          {
+            "user_id": 1,
+            "age_s": 52.0,
+            "evaluated": 500,
+            "downloaded": 500,
+            "strategy": "adaptive"
+          },
+          {
+            "user_id": 2,
+            "age_s": 52.0,
+            "evaluated": 0,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          },
+          {
+            "user_id": 3,
+            "age_s": 52.0,
+            "evaluated": 0,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          }
+        ]
+      },
+      "funding_coverage": {
+        "active_pairs": [
+          "AVAX/USDT",
+          "WIF/USDT",
+          "\u5e01\u5b89\u4eba\u751f/USDT"
+        ],
+        "resolved": [
+          {
+            "pair": "AVAX/USDT",
+            "venue": "binance-usdm",
+            "interval_h": 8.0,
+            "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+          },
+          {
+            "pair": "WIF/USDT",
+            "venue": "binance-usdm",
+            "interval_h": 4.0,
+            "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+          },
+          {
+            "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+            "venue": "binance-usdm",
+            "interval_h": 4.0,
+            "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+          }
+        ],
+        "unresolved": [],
+        "spot": [],
+        "ok": true
+      },
+      "funding_ledger": {
+        "books": {
+          "1/adaptive": {
+            "rows": 0,
+            "coverage": "complete",
+            "integrity_ok": true,
+            "ok": true,
+            "missing": 0,
+            "unexpected": 0
+          }
+        },
+        "ok": true
+      },
+      "fees": {
+        "closed_trades": 2,
+        "open_trades": 1,
+        "missing": 0,
+        "ok": true
+      },
+      "position_recovery": {
+        "open": 1,
+        "ok": true
+      },
+      "account_isolation": {
+        "ok": true,
+        "users_with_open": [
+          1
+        ]
+      },
+      "dashboard": {
+        "ok": true,
+        "status": "running",
+        "paper_mode": true,
+        "runtime_state": "PAPER_RUNNING",
+        "heartbeat_present": true,
+        "all_paper_in_db": true,
+        "matches_db": true
+      },
+      "errors_since_start": {
+        "window": "2026-12-08 08:30:34",
+        "provided": true,
+        "path": "/home/ubuntu/edge-staging/logs/bot.log",
+        "readable": true,
+        "complete": true,
+        "first_ts": "2026-12-06 09:18:20",
+        "last_ts": "2026-12-08 08:30:49",
+        "lines": 11728,
+        "head_gap_s": 0,
+        "last_age_s": 1,
+        "errors": 0,
+        "tracebacks": 0,
+        "bad_symbol": 0,
+        "ok": true
+      }
+    },
+    "critical": [],
+    "ok": true
+  },
+  "cl_errors_since_deploy": 2,
+  "errors_since_deploy": {
+    "window": "2026-12-08 08:30:34",
+    "provided": true,
+    "path": "/home/ubuntu/edge-staging/logs/bot.log",
+    "readable": true,
+    "complete": true,
+    "first_ts": "2026-12-06 09:18:20",
+    "last_ts": "2026-12-08 08:30:49",
+    "lines": 11728,
+    "head_gap_s": 0,
+    "last_age_s": 1,
+    "errors": 0,
+    "tracebacks": 0,
+    "bad_symbol": 0,
+    "ok": true
+  },
+  "funding_coverage": "resolved in preflight (AVAX 8h, WIF 4h, \u5e01\u5b89\u4eba\u751f 4h)",
+  "start_stop_fresh": true,
+  "sd_activation": {
+    "ok": true,
+    "user_id": 5,
+    "email": "sd-paper@staging.test",
+    "paper_mode": true,
+    "strategy": "supply_demand",
+    "bot_enabled": false,
+    "legal_accepted": false,
+    "active_subscription": "trial",
+    "stored_api_key": false,
+    "ready_for_authorized_activation": false,
+    "note": "owner must accept terms and obtain a plan in the dashboard; this tool never bypasses those controls"
+  },
+  "monitor": {
+    "outdir": "research/external_tech/evidence/stability_v13",
+    "started_utc": "2026-12-08T08:31:27Z",
+    "interval_s": 900,
+    "hours": 24
+  },
+  "seven_day_reports": {
+    "outdir": "research/external_tech/evidence/reports7d",
+    "interval_h": 6,
+    "days": 7
+  },
+  "c2_untouched": "Tue 2026-12-08 06:30:02 UTC"
+}

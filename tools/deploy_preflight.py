@@ -296,7 +296,7 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--db', default=os.environ.get('STAGING_DB'))
+    ap.add_argument('--db')
     ap.add_argument('--staging-db', dest='staging_db',
                     default=os.environ.get('STAGING_DB'))
     ap.add_argument('--workdir', default=tempfile.mkdtemp(prefix='vizhi-pre-'))
@@ -306,7 +306,7 @@ def main():
     ap.add_argument('--running-checkout', default='/home/ubuntu/edge')
     ap.add_argument('--out')
     args = ap.parse_args()
-    db = args.staging_db or args.db
+    db = args.db or args.staging_db
     if not db:
         ap.error('set STAGING_DB or pass --staging-db/--db')
     rep = preflight(db, args.workdir, args.release_commit,
