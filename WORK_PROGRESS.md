@@ -308,3 +308,14 @@ Evidence: `deployment_v11.json` (rollback), `deployment_v11b.json` (success),
 - 24 h monitor running; daily report generated.
 
 No production deployment, no real-money order, no forced trade.
+
+## 24h audit (read-only, 2026-12-08T05:53Z)
+
+Collected 23.28 h of monitoring evidence (window not yet complete; 96 samples,
+0 gaps). Overall verdict **PARTIAL**. Deliverables: `STABILITY_24H_REPORT.md`,
+`STABILITY_24H_DEFECTS.md`, `evidence/trading_performance_24h.json`,
+`evidence/stability/monitor_24h_raw.jsonl` and `monitor_24h_alerts.log`.
+Key findings: CL/USDT BadSymbol loop (2 828 errors, guard bypassed by
+`fetch_ohlcv` returning None); monitor blind to API errors and noisy on
+unrecorded fees for OPEN trades; adaptive now +1.4926 realised with one open
+WIF; C2 +7.2949 unrealised, 0 closed. No code, service or strategy change.

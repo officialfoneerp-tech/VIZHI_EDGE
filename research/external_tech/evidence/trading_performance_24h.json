@@ -1,0 +1,481 @@
+{
+  "generated_utc": "2026-12-08T05:53:46.935642+00:00",
+  "deployed_commit": "318ea4d2f3c984b4983581ae8ceaeaf192b9acc7",
+  "monitoring": {
+    "first": "2026-12-07T06:32:58.003756+00:00",
+    "last": "2026-12-08T05:50:03.007073+00:00",
+    "duration_h": 23.28,
+    "samples": 96,
+    "successful": 39,
+    "failures": 57,
+    "alerts": 57,
+    "expected_samples_15m": 94,
+    "missing_intervals": 0,
+    "gaps": [],
+    "critical_counts": {
+      "dashboard": 1,
+      "fees": 56
+    },
+    "failure_timeline": [
+      {
+        "ts": "2026-12-07T06:32:58.003756+00:00",
+        "critical": [
+          "dashboard"
+        ]
+      },
+      {
+        "ts": "2026-12-07T16:03:50.273775+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T16:18:51.264469+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T16:33:52.230346+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T16:48:52.877299+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T17:03:53.999462+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T17:18:55.263618+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T17:33:55.962802+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T17:48:56.712753+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T18:03:57.645609+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T18:18:58.719740+00:00",
+        "critical": [
+          "fees"
+        ]
+      },
+      {
+        "ts": "2026-12-07T18:33:59.463190+00:00",
+        "critical": [
+          "fees"
+        ]
+      }
+    ],
+    "latest_ok": false,
+    "peak_rss_mb": {
+      "vizhi-staging-engine": 362.3,
+      "vizhi-staging-web": 22.8,
+      "vizhi-c2-paper": 134.9
+    },
+    "peak_disk_pct": 78.4
+  },
+  "snapshots": {
+    "initial_2026-12-07T06_28Z": {
+      "adaptive": {
+        "equity": 998.9681,
+        "open": 0,
+        "closed": 1,
+        "win_rate_pct": 0.0,
+        "realized": -1.0319,
+        "fees": 0.0319,
+        "funding": 0.0,
+        "profit_factor": null,
+        "max_dd_realized": 1.0319
+      },
+      "gold_oil": {
+        "accounts": 2,
+        "equity": 1000.0,
+        "open": 0,
+        "closed": 0,
+        "win_rate_pct": null,
+        "realized": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "profit_factor": null,
+        "max_dd_realized": 0.0
+      },
+      "supply_demand": "not configured on staging",
+      "c2": {
+        "equity": 999.3109,
+        "open": 5,
+        "closed": 0,
+        "unrealized": -0.7044,
+        "cash_drift": 0.015340812874,
+        "max_dd_pct": 0.2990939200546325
+      }
+    },
+    "five_hour_2026-12-07T11_40Z": {
+      "adaptive": {
+        "equity": 998.9681,
+        "open": 0,
+        "closed": 1,
+        "win_rate_pct": 0.0,
+        "realized": -1.0319,
+        "fees": 0.0319,
+        "funding": 0.0,
+        "profit_factor": null,
+        "max_dd_realized": 1.0319
+      },
+      "gold_oil": {
+        "accounts": 2,
+        "equity": 1000.0,
+        "open": 0,
+        "closed": 0,
+        "win_rate_pct": null,
+        "realized": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "profit_factor": null,
+        "max_dd_realized": 0.0
+      },
+      "supply_demand": "not configured on staging",
+      "c2": {
+        "equity": 995.6138,
+        "open": 5,
+        "closed": 0,
+        "unrealized": -4.378,
+        "cash_drift": "n/a (not recorded at 5 h)",
+        "max_dd_pct": 0.6679479035460876
+      }
+    },
+    "current_2026-12-08T06_00Z": {
+      "adaptive": {
+        "equity": 1001.4926,
+        "open_positions": 1,
+        "closed_trades": 2,
+        "win_rate_pct": 50.0,
+        "realized_pnl": 1.4926,
+        "fees": 0.0806,
+        "funding": 0,
+        "gross_win": 2.5245,
+        "gross_loss": 1.0319,
+        "profit_factor": 2.446,
+        "max_drawdown_realized": 1.0319
+      },
+      "adaptive_open": [
+        {
+          "pair": "WIF/USDT",
+          "side": "SHORT",
+          "entry": 0.1243,
+          "fees_recorded": null
+        }
+      ],
+      "adaptive_unrealized_estimate": {
+        "checked_utc": "2026-12-08T05:54:16.324366+00:00",
+        "price": 0.1241,
+        "unrealized_estimate": 0.0567,
+        "note": "public Binance ticker at check time; paper position"
+      },
+      "gold_oil": {
+        "accounts": 2,
+        "equity": 1000.0,
+        "open": 0,
+        "closed": 0,
+        "win_rate_pct": null,
+        "realized": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "profit_factor": null,
+        "max_dd_realized": 0.0,
+        "reason": "no breakout; 14 judged 4h bars"
+      },
+      "supply_demand": "not configured on staging",
+      "c2": {
+        "equity": 1007.2818,
+        "cash": 999.9868799999327,
+        "start_equity": 1000.0,
+        "open": 5,
+        "closed": 0,
+        "unrealized": 7.2949,
+        "max_dd_pct": 0.6679479035460876,
+        "peak": 1007.281804291265,
+        "cash_drift": -0.0131,
+        "funding_unresolved": 0,
+        "cycles": 495,
+        "health": "ok",
+        "updated": "2026-12-08T05:50:53+00:00"
+      }
+    }
+  },
+  "evaluations": {
+    "adaptive": {
+      "evaluated_per_cycle": 500,
+      "downloaded": 500
+    },
+    "gold_oil": {
+      "evaluated": 1,
+      "downloaded": 500,
+      "judged_bars": 14
+    },
+    "market_validation": {
+      "checks": 706500,
+      "unsupported": 0,
+      "temporary": 0,
+      "indeterminate": 0,
+      "skipped_requests": 0
+    },
+    "signals": [
+      {
+        "id": 1,
+        "timestamp": "2026-12-06 22:00:19.052214",
+        "strategy": "adaptive",
+        "symbol": "\u5e01\u5b89\u4eba\u751f/USDT",
+        "signal_status": "ACCEPTED",
+        "rejection_reason": null
+      },
+      {
+        "id": 2,
+        "timestamp": "2026-12-07 16:01:24.213413",
+        "strategy": "adaptive",
+        "symbol": "AVAX/USDT",
+        "signal_status": "ACCEPTED",
+        "rejection_reason": null
+      },
+      {
+        "id": 3,
+        "timestamp": "2026-12-07 16:01:24.240644",
+        "strategy": "adaptive",
+        "symbol": "WIF/USDT",
+        "signal_status": "ACCEPTED",
+        "rejection_reason": null
+      }
+    ],
+    "entry_diagnostics": {
+      "entry_diag:1:adaptive": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 2
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:19:27+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 2
+      },
+      "entry_diag:2:supply_demand": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 2
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:39:15+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 2
+      },
+      "entry_diag:3:gold_oil": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 1
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:19:27+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 1
+      },
+      "entry_diag:4:adaptive": {
+        "days": {
+          "2026-12-07": {
+            "pro_required": 1
+          }
+        },
+        "last": {
+          "at": "2026-12-07T06:23:07+00:00",
+          "reason": "pro_required"
+        },
+        "total": 1
+      }
+    },
+    "recorded_signal_rejections": 0
+  },
+  "paper_only": {
+    "live_trades": 0,
+    "stored_api_keys": 0,
+    "live_execution_events": 0,
+    "accounts": 4
+  },
+  "runtime_verify": {
+    "generated_utc": "2026-12-08T05:53:59.510940+00:00",
+    "db": "/home/ubuntu/edge-staging/data/staging.db",
+    "checks": {
+      "services": {
+        "vizhi-staging-engine": true,
+        "vizhi-staging-web": true,
+        "vizhi-c2-paper": true
+      },
+      "writers": [
+        {
+          "pid": 402685,
+          "cmd": "/home/ubuntu/edge/.venv/bin/python -u /home/ubuntu/edge/main.py "
+        },
+        {
+          "pid": 402694,
+          "cmd": "/home/ubuntu/edge/.venv/bin/python -m gunicorn -b 127.0.0.1:8500 --workers 1 --threads 8 --worker-class gthread --timeou"
+        }
+      ],
+      "paper_only": {
+        "accounts": 4,
+        "live_mode_accounts": [],
+        "stored_api_keys": [],
+        "ok": true
+      },
+      "heartbeat": {
+        "age_s": 38.9,
+        "ok": true
+      },
+      "market_scan": {
+        "present": true,
+        "checks": 706500,
+        "unsupported": 0,
+        "skipped_requests": 0,
+        "ok": true
+      },
+      "customer_heartbeat": {
+        "documents": [
+          {
+            "user_id": 1,
+            "age_s": 38.9,
+            "evaluated": 500,
+            "downloaded": 500,
+            "strategy": "adaptive"
+          },
+          {
+            "user_id": 2,
+            "age_s": 38.9,
+            "evaluated": 1,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          },
+          {
+            "user_id": 3,
+            "age_s": 38.9,
+            "evaluated": 1,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          }
+        ],
+        "missing": [],
+        "ok": true
+      },
+      "strategy_evaluations": {
+        "ok": true,
+        "documents": [
+          {
+            "user_id": 1,
+            "age_s": 38.9,
+            "evaluated": 500,
+            "downloaded": 500,
+            "strategy": "adaptive"
+          },
+          {
+            "user_id": 2,
+            "age_s": 38.9,
+            "evaluated": 1,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          },
+          {
+            "user_id": 3,
+            "age_s": 38.9,
+            "evaluated": 1,
+            "downloaded": 500,
+            "strategy": "gold_oil"
+          }
+        ]
+      },
+      "funding_coverage": {
+        "active_pairs": [
+          "AVAX/USDT",
+          "WIF/USDT",
+          "\u5e01\u5b89\u4eba\u751f/USDT"
+        ],
+        "resolved": [],
+        "unresolved": [],
+        "spot": [
+          "AVAX/USDT",
+          "WIF/USDT",
+          "\u5e01\u5b89\u4eba\u751f/USDT"
+        ],
+        "ok": true
+      },
+      "funding_ledger": {
+        "books": {
+          "1/adaptive": {
+            "rows": 0,
+            "coverage": "complete",
+            "ok": true,
+            "missing": 0,
+            "unexpected": 0
+          }
+        },
+        "ok": true
+      },
+      "fees": {
+        "trades": 3,
+        "missing": 1,
+        "ok": false
+      },
+      "position_recovery": {
+        "open": 1,
+        "ok": true
+      },
+      "account_isolation": {
+        "ok": true,
+        "users_with_open": [
+          1
+        ]
+      },
+      "dashboard": {
+        "ok": true,
+        "status": "running",
+        "paper_mode": true,
+        "runtime_state": "PAPER_RUNNING",
+        "heartbeat_present": true,
+        "all_paper_in_db": true,
+        "matches_db": true
+      },
+      "errors_since_start": {
+        "bad_symbol": 0,
+        "tracebacks": 0,
+        "ok": true
+      }
+    },
+    "critical": [
+      "fees"
+    ],
+    "ok": false
+  }
+}
