@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 REQUIRED_TABLES = ('users', 'trades', 'paper_funding', 'user_settings',
                    'bot_state')
 REQUIRED_RUNBOOK = (
-    'export STAMP', 'export BK', 'systemctl stop vizhi-staging-engine',
+    'export STAMP', 'export BK', 'export STAGING_DB', 'systemctl stop vizhi-staging-engine',
     'systemctl stop vizhi-staging-web', 'wal_checkpoint(TRUNCATE)',
     'src.backup(dst)', 'integrity_check', 'sha256sum',
     'systemctl restart vizhi-staging-engine',
@@ -79,8 +79,8 @@ def live_writers(db_path):
     holders = []
     real = os.path.realpath(db_path)
     for pid in os.listdir('/proc'):
-        if not pid.isdigit():
-            continue
+        if not pid.isdigit() or int(pid) == os.getpid():
+            continue          # the checker's own read handle is not a writer
         try:
             for fd in os.listdir(f'/proc/{pid}/fd'):
                 try:
@@ -161,6 +161,64 @@ def restore_and_compare(backup_path, scratch_path):
             'verification': verify(scratch_path)}
 
 
+def running_commit(checkout):
+    try:
+        out = subprocess.run(['git', '-C', checkout, 'rev-parse', 'HEAD'],
+                             capture_output=True, text=True, timeout=10)
+        return out.stdout.strip() if out.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def funding_coverage(db_path, since_hours=24 * 30):
+    """Evidence coverage for instruments that are actually active.
+
+    Active = open trades plus trades in the recent window. Spot instruments
+    need no funding evidence; every perpetual must resolve a schedule or the
+    deployment is not allowed to claim coverage.
+    """
+    from datetime import timedelta
+    from core.funding_schedule import (FundingScheduleStore, pair_symbol)
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=since_hours)) \
+        .strftime('%Y-%m-%d %H:%M:%S')
+    con = sqlite3.connect(db_path)
+    try:
+        cols = {r[1] for r in con.execute('PRAGMA table_info(trades)')}
+        if {'pair', 'status', 'entry_time'} <= cols:
+            sel = 'pair, exchange' if 'exchange' in cols else 'pair, NULL'
+            rows = con.execute(
+                f"SELECT DISTINCT {sel} FROM trades "
+                "WHERE status = 'OPEN' OR entry_time >= ?", (cutoff,)).fetchall()
+        elif 'pair' in cols:
+            rows = [(p, None) for (p,) in con.execute(
+                'SELECT DISTINCT pair FROM trades')]
+        else:
+            rows = []
+    finally:
+        con.close()
+    store = FundingScheduleStore()
+    resolved, unresolved, spot = [], [], []
+    for pair, exchange in rows:
+        if ':' not in str(pair):
+            spot.append(pair)
+            continue
+        venue = ('gate-usdt' if str(exchange or '').lower().startswith('gate')
+                 else 'binance-usdm')
+        ev = store.resolve(venue, pair, int(datetime.now(timezone.utc)
+                                            .timestamp() * 1000))
+        if ev:
+            resolved.append({'pair': pair, 'venue': venue,
+                             'interval_h': ev['interval_ms'] / 3600000,
+                             'source': ev['source']})
+        else:
+            unresolved.append({'pair': pair, 'venue': venue,
+                               'symbol': pair_symbol(pair),
+                               'reason': 'no authoritative settlement evidence'})
+    return {'active_pairs': sorted({p for p, _ in rows}), 'resolved': resolved,
+            'unresolved': unresolved, 'spot': spot,
+            'ok': not unresolved}
+
+
 def runbook_checks(path):
     text = open(path, encoding='utf-8').read()
     missing = [needle for needle in REQUIRED_RUNBOOK if needle not in text]
@@ -169,11 +227,15 @@ def runbook_checks(path):
 
 
 def preflight(db_path, workdir, release_commit=None, runbook=None,
-              old_code=None):
+              old_code=None, running_checkout=None):
     os.makedirs(workdir, exist_ok=True)
+    actual_running = running_commit(running_checkout) if running_checkout else None
     report = {'generated_utc': datetime.now(timezone.utc).isoformat(),
               'db': db_path, 'workdir': workdir,
-              'release_commit': release_commit, 'checks': {}}
+              'release_commit': release_commit,
+              'running_commit': actual_running,
+              'rollback_target': actual_running or release_commit,
+              'checks': {}}
     if not os.path.exists(db_path):
         report['ok'] = False
         report['error'] = 'database not found'
@@ -197,14 +259,18 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
         bk['path'], os.path.join(workdir, 'migrate'), old_code=old_code)
     report['checks']['restore'] = restore_and_compare(
         bk['path'], os.path.join(workdir, 'restored.db'))
+    report['checks']['funding_coverage'] = funding_coverage(db_path)
     report['checks']['restore']['ok'] = (
         report['checks']['restore']['restored_counts'] == before
         and report['checks']['restore']['verification']['integrity_check'] == 'ok')
     rc = os.path.join(bdir, 'running-commit.txt')
+    rollback = actual_running or release_commit or 'UNKNOWN'
     with open(rc, 'w', encoding='utf-8') as fh:
+        fh.write(rollback + '\n')
+    with open(os.path.join(bdir, 'release-commit.txt'), 'w',
+              encoding='utf-8') as fh:
         fh.write((release_commit or 'UNKNOWN') + '\n')
-    report['checks']['rollback_target'] = {'path': rc,
-                                           'commit': release_commit}
+    report['checks']['rollback_target'] = {'path': rc, 'commit': rollback}
     if runbook:
         report['checks']['runbook'] = runbook_checks(runbook)
     ok = (report['checks']['writers']['ok']
@@ -212,6 +278,7 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
           and report['checks']['counts_match']['ok']
           and report['checks']['migration']['migration_complete']
           and report['checks']['restore']['ok']
+          and report['checks']['funding_coverage']['ok']
           and report['checks'].get('runbook', {'ok': True})['ok'])
     report['ok'] = bool(ok)
     return report
@@ -219,15 +286,22 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--db', required=True)
+    ap.add_argument('--db', default=os.environ.get('STAGING_DB'))
+    ap.add_argument('--staging-db', dest='staging_db',
+                    default=os.environ.get('STAGING_DB'))
     ap.add_argument('--workdir', default=tempfile.mkdtemp(prefix='vizhi-pre-'))
     ap.add_argument('--release-commit')
     ap.add_argument('--runbook')
     ap.add_argument('--old-code')
+    ap.add_argument('--running-checkout', default='/home/ubuntu/edge')
     ap.add_argument('--out')
     args = ap.parse_args()
-    rep = preflight(args.db, args.workdir, args.release_commit,
-                    args.runbook, args.old_code)
+    db = args.staging_db or args.db
+    if not db:
+        ap.error('set STAGING_DB or pass --staging-db/--db')
+    rep = preflight(db, args.workdir, args.release_commit,
+                    args.runbook, args.old_code,
+                    running_checkout=args.running_checkout)
     text = json.dumps(rep, indent=2)
     if args.out:
         with open(args.out, 'w', encoding='utf-8') as fh:

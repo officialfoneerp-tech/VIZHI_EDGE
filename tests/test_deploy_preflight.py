@@ -18,7 +18,8 @@ def _make_db(path):
     con.execute('PRAGMA journal_mode=WAL')
     con.executescript('''
         CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT);
-        CREATE TABLE trades (id INTEGER PRIMARY KEY, user_id INTEGER, pair TEXT);
+        CREATE TABLE trades (id INTEGER PRIMARY KEY, user_id INTEGER, pair TEXT,
+                            status TEXT, entry_time TEXT, exchange TEXT);
         CREATE TABLE paper_funding (id INTEGER PRIMARY KEY, user_id INTEGER,
                                     trade_id INTEGER, amount REAL);
         CREATE TABLE user_settings (id INTEGER PRIMARY KEY, user_id INTEGER);
@@ -61,15 +62,22 @@ def test_committed_wal_rows_are_in_the_backup(tmp_path):
 def test_running_writer_blocks_preflight(tmp_path):
     db = tmp_path / 'held.db'
     _make_db(str(db))
-    holder = sqlite3.connect(str(db))     # this process holds the file open
+    import subprocess, sys, time
+    child = subprocess.Popen([
+        sys.executable, '-c',
+        'import sqlite3,time; c=sqlite3.connect(%r); '
+        'c.execute("select count(*) from trades").fetchone(); time.sleep(20)'
+        % str(db)])
     try:
+        time.sleep(0.7)
         rep = dp.preflight(str(db), str(tmp_path / 'work'),
                            release_commit='b' * 40, runbook=RUNBOOK)
     finally:
-        holder.close()
+        child.terminate()
+        child.wait(timeout=10)
     assert rep['ok'] is False
     assert rep['checks']['writers']['count'] >= 1
-    assert any(p['pid'] == os.getpid()
+    assert any(p['pid'] == child.pid
                for p in rep['checks']['writers']['processes'])
 
 
@@ -104,3 +112,52 @@ def test_report_is_json_serialisable(tmp_path):
                        runbook=RUNBOOK)
     json.dumps(rep)
     assert 'checks' in rep
+
+
+def test_rollback_target_is_the_running_commit_not_the_release(tmp_path):
+    repo = tmp_path / 'checkout'
+    repo.mkdir()
+    import subprocess
+    subprocess.run(['git', 'init', '-q'], cwd=repo, check=True)
+    subprocess.run(['git', 'config', 'user.email', 't@t'], cwd=repo, check=True)
+    subprocess.run(['git', 'config', 'user.name', 't'], cwd=repo, check=True)
+    (repo / 'a.txt').write_text('x')
+    subprocess.run(['git', 'add', '.'], cwd=repo, check=True)
+    subprocess.run(['git', 'commit', '-qm', 'run'], cwd=repo, check=True)
+    sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=repo,
+                         capture_output=True, text=True).stdout.strip()
+    db = tmp_path / 's.db'
+    _make_db(str(db))
+    rep = dp.preflight(str(db), str(tmp_path / 'w'), release_commit='f' * 40,
+                       runbook=RUNBOOK, running_checkout=str(repo))
+    assert rep['running_commit'] == sha
+    assert rep['rollback_target'] == sha
+    assert open(rep['checks']['rollback_target']['path']).read().strip() == sha
+    assert open(os.path.join(os.path.dirname(
+        rep['checks']['rollback_target']['path']), 'release-commit.txt')
+    ).read().strip() == 'f' * 40
+
+
+def test_active_instrument_without_evidence_blocks_deployment(tmp_path):
+    db = tmp_path / 'cov.db'
+    _make_db(str(db))
+    con = sqlite3.connect(str(db))
+    con.execute("INSERT INTO trades (id, user_id, pair, status) VALUES (2, 1, 'BTC/USDT:USDT', 'OPEN')")
+    con.execute("INSERT INTO trades (id, user_id, pair, status) VALUES (3, 1, 'NOPE/USDT:USDT', 'OPEN')")
+    con.commit()
+    con.close()
+    cov = dp.funding_coverage(str(db))
+    assert not cov['ok']
+    assert [u['pair'] for u in cov['unresolved']] == ['NOPE/USDT:USDT']
+    assert any(r['pair'] == 'BTC/USDT:USDT' for r in cov['resolved'])
+
+
+def test_spot_active_instrument_needs_no_evidence(tmp_path):
+    db = tmp_path / 'spot.db'
+    _make_db(str(db))
+    con = sqlite3.connect(str(db))
+    con.execute("INSERT INTO trades (id, user_id, pair, status) VALUES (4, 1, 'PAXG/USDT', 'OPEN')")
+    con.commit()
+    con.close()
+    cov = dp.funding_coverage(str(db))
+    assert cov['ok'] and 'PAXG/USDT' in cov['spot']

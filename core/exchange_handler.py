@@ -259,7 +259,7 @@ class ExchangeHandler:
                            f"({type(exc).__name__}: {str(exc)[:160]})")
         self._ohlcv_paused_until = max(getattr(self, '_ohlcv_paused_until', 0.0), now + wait)
 
-    def fetch_ohlcv(self, symbol, timeframe, limit=250):
+    def fetch_ohlcv(self, symbol, timeframe, limit=250, raise_errors=False):
         """Closed candles as a DataFrame, or None. A rate-limit answer pauses
         market data (see _pause_market_data); a timeout or dropped connection
         is tried once more before it counts as a failure."""
@@ -292,6 +292,11 @@ class ExchangeHandler:
             return df
         except Exception as e:
             logger.error(f"Error fetching OHLCV for {symbol}: {type(e).__name__}: {e}")
+            if raise_errors:
+                # Callers that own a MarketValidation guard need the exception
+                # to learn a definitively unsupported symbol (S24-1). Returning
+                # None silently made gold/oil retry CL/USDT every cycle.
+                raise
             return None
 
     @staticmethod

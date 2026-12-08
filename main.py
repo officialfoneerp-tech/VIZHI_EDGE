@@ -1139,6 +1139,10 @@ def trading_loop(config, db, exchange, notifier):
                                           'total': d.get('total')}
                         except (TypeError, ValueError):
                             pass
+                    stages = {}
+                    if strategy_now == 'adaptive' and hasattr(adaptive,
+                                                              'stage_counts'):
+                        stages = adaptive.stage_counts(uid)
                     user_status_mod.publish(
                         db, uid, rt.settings,
                         open_trades=len(db.get_open_trades(user_id=uid,
@@ -1147,7 +1151,8 @@ def trading_loop(config, db, exchange, notifier):
                         evaluated=evaluated,
                         downloaded=downloaded,
                         available=len(active_pairs or []),
-                        rejections=rejections)
+                        rejections=rejections,
+                        stage_counts=stages)
                 except Exception as e:
                     logger.warning(f'[user {rt.user_id}] status publish failed: '
                                    f'{type(e).__name__}')
