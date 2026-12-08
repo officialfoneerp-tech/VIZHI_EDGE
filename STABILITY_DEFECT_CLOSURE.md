@@ -40,4 +40,4 @@ it through the normal onboarding flow.
 - `tests/test_stability_defects.py`: **6 passed** (covers all seven defects).
 - Impacted suites (gold/oil, market validation, user status, stability report,
   deploy preflight, funding ledger): **76 passed**.
-- Release candidate full suite: see `release/24h-stability` evidence below.
+- Release candidate full suite (`release/24h-stability`): **1 463 passed, 11 skipped** (391 s).
