@@ -77,25 +77,50 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0):
         dh.Session.remove()
     if os.path.exists(c2_state):
         st = json.load(open(c2_state))
-        out['books'].append({'source': 'c2', 'strategy': 'c2_trend_pullback',
-                             'equity': st.get('equity'),
-                             'start_equity': st.get('start_equity'),
-                             'open_positions': len(st.get('positions') or []),
-                             'cash': st.get('cash'),
-                             'max_dd_pct': st.get('max_dd_pct')})
+        closed = list(st.get('closed') or [])
+        gross_win = sum(float(t.get('net_pnl') or 0) for t in closed
+                        if float(t.get('net_pnl') or 0) > 0)
+        gross_loss = -sum(float(t.get('net_pnl') or 0) for t in closed
+                          if float(t.get('net_pnl') or 0) < 0)
+        fees = sum(float(t.get('cost') or 0) for t in closed)
+        funding = sum(float(t.get('funding') or 0) for t in closed)
+        out['books'].append({
+            'source': 'c2', 'strategy': 'c2_trend_pullback',
+            'equity': st.get('equity'),
+            'start_equity': st.get('start_equity'),
+            'open_positions': len(st.get('positions') or []),
+            'closed_trades': len(closed),
+            'win_rate_pct': (round(100 * sum(
+                1 for t in closed if float(t.get('net_pnl') or 0) > 0)
+                / len(closed), 1) if closed else None),
+            'realized_pnl': round(sum(float(t.get('net_pnl') or 0)
+                                      for t in closed), 4),
+            'fees': round(fees, 4) if closed else None,
+            'funding': round(funding, 4) if closed else None,
+            'profit_factor': (round(gross_win / gross_loss, 3)
+                              if gross_loss > 0 else None),
+            'unrealized': round(float(st.get('equity') or 0)
+                                - float(st.get('cash') or 0), 4),
+            'cash': st.get('cash'),
+            'max_dd_pct': st.get('max_dd_pct'),
+            'note': None if closed else
+                    'no closed C2 trades yet: fees/funding not realized'})
     return out
 
 
 def markdown(rep):
     lines = [f"# Paper trading report — {rep['generated_utc'][:10]}",
              '', f"Window: last {rep['window_hours']}h", '',
-             '| Source | Account | Strategy | Equity | Open | Closed 24h | P&L 24h |',
-             '|---|---|---|---|---|---|---|']
+             '| Source | Account | Strategy | Equity | Open | Closed | Win % | Realised | Fees | Funding |',
+             '|---|---|---|---|---|---|---|---|---|---|']
     for b in rep['books']:
+        closed = b.get('closed_today', b.get('closed_trades', '-'))
+        pnl = b.get('pnl_today', b.get('realized_pnl', '-'))
         lines.append(
             f"| {b['source']} | {b.get('user_id', '-')} | {b['strategy']} | "
-            f"{b.get('equity')} | {b.get('open_positions')} | "
-            f"{b.get('closed_today', '-')} | {b.get('pnl_today', '-')} |")
+            f"{b.get('equity')} | {b.get('open_positions')} | {closed} | "
+            f"{b.get('win_rate_pct', '-')} | {pnl} | {b.get('fees', '-')} | "
+            f"{b.get('funding', '-')} |")
     lines += ['', 'Paper only. No real-money orders.']
     return '\n'.join(lines) + '\n'
 

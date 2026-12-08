@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.deploy_preflight import funding_coverage, live_writers  # noqa: E402
 
 NOW = lambda: datetime.now(timezone.utc)  # noqa: E731
+BOT_LOG = '/home/ubuntu/edge-staging/logs/bot.log'
 
 
 def env_file(path='/home/ubuntu/edge-staging/staging.env'):
@@ -209,9 +210,14 @@ def verify(db, dashboard=None, since=None):
     c['funding_ledger'] = {'books': books,
                            'ok': isinstance(books, dict)
                            and all(b.get('ok') for b in books.values())}
-    fees = q(db, 'SELECT COUNT(*) n, SUM(CASE WHEN fees IS NULL THEN 1 ELSE 0 END) '
-                  'missing FROM trades WHERE is_paper = 1')
-    c['fees'] = {'trades': fees[0]['n'], 'missing': fees[0]['missing'],
+    fees = q(db, "SELECT COUNT(*) n, "
+                  "SUM(CASE WHEN fees IS NULL THEN 1 ELSE 0 END) missing "
+                  "FROM trades WHERE is_paper = 1 AND status = 'CLOSED'")
+    open_n = q(db, "SELECT COUNT(*) n FROM trades WHERE is_paper = 1 "
+                   "AND status = 'OPEN'")[0]['n']
+    # Fees are realised at close; an OPEN trade has no fee row yet by design.
+    c['fees'] = {'closed_trades': fees[0]['n'], 'open_trades': open_n,
+                 'missing': fees[0]['missing'],
                  'ok': fees[0]['missing'] in (0, None)}
     open_trades = q(db, "SELECT user_id, pair, entry_time FROM trades "
                         "WHERE status='OPEN' AND is_paper=1")
@@ -226,17 +232,30 @@ def verify(db, dashboard=None, since=None):
         c['dashboard'] = dashboard_check(dashboard, env, db)
     else:
         c['dashboard'] = {'ok': True, 'skipped': 'no dashboard url'}
-    c['errors_since_start'] = {'bad_symbol': 0, 'tracebacks': 0, 'ok': True}
-    log = '/home/ubuntu/edge-staging/logs/bot.log'
+    c['errors_since_start'] = {'bad_symbol': 0, 'tracebacks': 0, 'ok': True,
+                                'window_matched': False, 'window': since}
+    log = BOT_LOG
     if since and os.path.exists(log):
-        text = open(log, encoding='utf-8', errors='replace').read()
-        tail = text[text.find(since):] if since in text else text[-200000:]
-        errs = len(re.findall(r'\\[ERROR\\]', tail))
-        tbs = tail.count('Traceback (most recent call last)')
-        bad = len(re.findall(r'BadSymbol', tail))
-        c['errors_since_start'] = {'errors': errs, 'tracebacks': tbs,
-                                   'bad_symbol': bad,
-                                   'ok': tbs == 0}
+        errs = tbs = bad = 0
+        matched = True          # an empty interval after the last line is valid
+        try:
+            for line in open(log, encoding='utf-8', errors='replace'):
+                m = re.match(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)', line)
+                if not m or m.group(1) < str(since)[:19]:
+                    continue
+                if '[ERROR]' in line:
+                    errs += 1
+                if 'Traceback (most recent call last)' in line:
+                    tbs += 1
+                if 'BadSymbol' in line:
+                    bad += 1
+        except OSError:
+            matched = False
+        c['errors_since_start'] = {
+            'window': since, 'window_matched': matched,
+            'errors': errs, 'tracebacks': tbs, 'bad_symbol': bad,
+            # S24-2: real API errors fail the sample, not only tracebacks.
+            'ok': matched and tbs == 0 and bad == 0 and errs == 0}
     crit = []
     for k, v in c.items():
         if isinstance(v, dict) and v.get('ok') is False:

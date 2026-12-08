@@ -122,6 +122,13 @@ def main():
             print(line.strip(), file=sys.stderr)
         print(f"[{n}] ok={s.get('ok')} hb={s.get('heartbeat_age_s')} "
               f"disk={s.get('disk', {}).get('used_pct')}%")
+        # S24-4: each sample judges only its own interval, so historical
+        # errors cannot mask a new one (or make a fixed one fail forever).
+        try:
+            nxt = datetime.fromisoformat(s['ts']) + __import__('datetime').timedelta(seconds=1)
+            since = nxt.strftime('%Y-%m-%d %H:%M:%S')
+        except Exception:
+            since = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
         if args.once or time.time() >= end:
             return 0 if s.get('ok') else 1
         time.sleep(args.interval)

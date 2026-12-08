@@ -1,0 +1,73 @@
+{
+  "base": "https://staging-edge.140-245-240-222.sslip.io",
+  "email": "staging@vizhi.me",
+  "steps": [
+    {
+      "stop": {
+        "bot_enabled": false,
+        "success": true
+      }
+    },
+    {
+      "after_stop": {
+        "state": "BLOCKED_RISK",
+        "strategy": "adaptive",
+        "paper": true,
+        "entries_allowed": false,
+        "open_trades": 1,
+        "evaluated_markets": 1,
+        "downloaded_markets": 500,
+        "available_markets": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-08T06:39:51+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 6
+        },
+        "heartbeat": "2026-12-08T06:39:51.745960+00:00"
+      },
+      "db_bot_enabled": false
+    },
+    {
+      "start": {
+        "bot_enabled": true,
+        "success": true
+      }
+    },
+    {
+      "after_start": {
+        "state": "BLOCKED_RISK",
+        "strategy": "adaptive",
+        "paper": true,
+        "entries_allowed": false,
+        "open_trades": 1,
+        "evaluated_markets": 1,
+        "downloaded_markets": 500,
+        "available_markets": 500,
+        "rejections": {
+          "last": {
+            "at": "2026-12-08T06:39:51+00:00",
+            "reason": "account_cannot_enter"
+          },
+          "total": 6
+        },
+        "heartbeat": "2026-12-08T06:39:51.745960+00:00"
+      },
+      "db_bot_enabled": true
+    }
+  ],
+  "account": {
+    "user_id": 1,
+    "paper": true,
+    "strategy": "adaptive",
+    "initially_enabled": true,
+    "active_subscription": "yearly"
+  },
+  "final": {
+    "bot_enabled": true,
+    "paper": true,
+    "open_after": 1
+  },
+  "ok": true
+}

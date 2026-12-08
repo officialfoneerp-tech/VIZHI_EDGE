@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "created": true,
+  "user_id": 5,
+  "paper_mode": true,
+  "strategy_mode": "supply_demand",
+  "bot_enabled": false,
+  "legal_accepted": false,
+  "before": {
+    "users": 4,
+    "trades": 3,
+    "settings": [
+      {
+        "user_id": 1,
+        "paper_mode": true,
+        "strategy": "adaptive",
+        "bot_enabled": true
+      },
+      {
+        "user_id": 2,
+        "paper_mode": true,
+        "strategy": "gold_oil",
+        "bot_enabled": true
+      },
+      {
+        "user_id": 3,
+        "paper_mode": true,
+        "strategy": "gold_oil",
+        "bot_enabled": true
+      },
+      {
+        "user_id": 4,
+        "paper_mode": true,
+        "strategy": "adaptive",
+        "bot_enabled": false
+      }
+    ]
+  },
+  "after": {
+    "users": 5,
+    "trades": 3,
+    "settings": [
+      {
+        "user_id": 1,
+        "paper_mode": true,
+        "strategy": "adaptive",
+        "bot_enabled": true
+      },
+      {
+        "user_id": 2,
+        "paper_mode": true,
+        "strategy": "gold_oil",
+        "bot_enabled": true
+      },
+      {
+        "user_id": 3,
+        "paper_mode": true,
+        "strategy": "gold_oil",
+        "bot_enabled": true
+      },
+      {
+        "user_id": 4,
+        "paper_mode": true,
+        "strategy": "adaptive",
+        "bot_enabled": false
+      },
+      {
+        "user_id": 5,
+        "paper_mode": true,
+        "strategy": "supply_demand",
+        "bot_enabled": false
+      }
+    ]
+  },
+  "other_accounts_changed": []
+}

@@ -87,7 +87,16 @@ class GoldOil:
         if hit and now - hit[0] < self.cache_seconds:
             return hit[1]
         try:
-            raw = exchange.fetch_ohlcv(pair, self.timeframe, limit=self.history_bars)
+            fetch = exchange.fetch_ohlcv
+            try:
+                params = __import__('inspect').signature(fetch).parameters
+            except (TypeError, ValueError):
+                params = {}
+            if 'raise_errors' in params:
+                raw = fetch(pair, self.timeframe, limit=self.history_bars,
+                            raise_errors=True)
+            else:
+                raw = fetch(pair, self.timeframe, limit=self.history_bars)
         except Exception as e:
             kind = self._market.note_error(exchange, pair, e)
             if kind == 'unsupported':
