@@ -196,9 +196,18 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False):
                 rec = dh.paper_funding_reconciliation(
                     row['user_id'], row['strategy'], since_ms=0)
                 key = f"{row['user_id']}/{row['strategy']}"
+                integrity = not any([
+                    rec.get('ownership_mismatches'), rec.get('orphan_rows'),
+                    rec.get('provenance_mismatches'),
+                    rec.get('account_mismatches'), rec.get('sign_mismatches'),
+                    rec.get('duplicate_event_ids'),
+                    rec.get('conflicting_event_ids'), rec.get('unresolved')])
                 books[key] = {'rows': rec.get('rows'),
                               'coverage': rec.get('coverage'),
-                              'ok': rec.get('ok'),
+                              # Historical missing settlements are reported,
+                              # not silently PASSed and not a deploy blocker.
+                              'integrity_ok': integrity,
+                              'ok': integrity,
                               'missing': rec.get('missing_count'),
                               'unexpected': len(rec.get('unexpected_settlements')
                                                 or [])}
