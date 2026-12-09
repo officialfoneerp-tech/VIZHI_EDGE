@@ -405,7 +405,11 @@
     $('kEquitySub').title = eqBits.join(' · ')
       + ' · start ' + fmt.money(p.start_equity, 0)
       + ' · realised P&L ' + fmt.pct(p.pnl_pct, 2)
-      + (isNum(p.unrealised) ? ' · open P&L ' + fmt.signed(p.unrealised) : '');
+      + (isNum(p.unrealised) ? ' · open P&L ' + fmt.signed(p.unrealised) : '')
+      // A11: when a bracket has already been passed, say what the simulation
+      // will book, so the headline (mark-to-market) is never mistaken for it.
+      + (isNum(p.equity_bracket) && p.valuation === 'bracket_pending'
+         ? ' · bracket exit ' + fmt.money(p.equity_bracket) : '');
 
     VE.setText('kToday', fmt.signed(p.today_pnl), VE.tone(p.today_pnl));
     $('kTodaySub').textContent = 'Realized · paper';

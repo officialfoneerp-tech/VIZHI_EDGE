@@ -32,16 +32,18 @@ def default_interval_resolver(venue, pair, at_ms):
     versa). The interval now comes from the venue's settlement evidence.
     """
     from core.funding_schedule import get_default_store, get_default_service
-    try:
-        ev = get_default_store().resolve(venue, pair, at_ms)
-        if ev:
-            return ev['interval_ms']
-    except (OSError, ValueError):
-        pass
+    # A03: the venue's own timestamped evidence wins; the shipped static
+    # capture is only used when the venue cannot be reached.
     try:
         ev = get_default_service().resolve(venue, pair, at_ms)
-        return ev['interval_ms'] if ev else None
+        if ev:
+            return ev['interval_ms']
     except Exception:                        # noqa: BLE001 - reported as unknown
+        pass
+    try:
+        ev = get_default_store().resolve(venue, pair, at_ms)
+        return ev['interval_ms'] if ev else None
+    except (OSError, ValueError):
         return None
 
 
@@ -53,8 +55,14 @@ def audit(db: DBHandler, since_ms=None, instrument_lookup=None,
     interval_resolver = interval_resolver or default_interval_resolver
     session = db.get_session()
     try:
-        pairs = sorted({(r.user_id, r.strategy) for r in
-                        session.query(PaperFunding).all()})
+        # A12 variant: a book with trades but no funding rows yet (a fresh
+        # book, or one whose only settlements are in the future) still needs
+        # an audit; deriving the book list from PaperFunding alone skipped it.
+        pairs = sorted({(r[0], r[1]) for r in session.query(
+            Trade.user_id, Trade.strategy).filter(
+            Trade.is_paper == True).distinct().all()}  # noqa: E712
+            | {(r.user_id, r.strategy) for r in session.query(
+                PaperFunding).all()})
         users = {u['user_id']: u for u in
                  [{'user_id': r[0]} for r in session.query(Trade.user_id).distinct()]}
     finally:
@@ -92,6 +100,11 @@ def audit(db: DBHandler, since_ms=None, instrument_lookup=None,
             out['problems'].append(f'{uid}/{strategy}: pair/strategy provenance mismatch')
         if rec.get('account_mismatches'):
             out['problems'].append(f'{uid}/{strategy}: account provenance mismatch')
+        if rec.get('venue_mismatches'):
+            # A01: a settlement recorded against another venue's instrument.
+            out['problems'].append(
+                f'{uid}/{strategy}: {len(rec["venue_mismatches"])} settlement '
+                f'row(s) from a different venue')
         if rec.get('sign_mismatches'):
             out['problems'].append(f'{uid}/{strategy}: signed amount inconsistent')
         if rec.get('unresolved'):

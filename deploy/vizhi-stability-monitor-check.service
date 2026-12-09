@@ -7,7 +7,5 @@ After=vizhi-stability-monitor.service
 Type=oneshot
 User=__USER__
 WorkingDirectory=__APP_DIR__
-EnvironmentFile=/home/ubuntu/edge-staging/staging.env
-ExecStart=__APP_DIR__/venv/bin/python __APP_DIR__/tools/stability_monitor.py \
-    --self-check --stale-after 2700 \
-    --outdir __APP_DIR__/../edge-tools/research/external_tech/evidence/stability_v14
+EnvironmentFile=__ENV_FILE__
+ExecStart=__PYTHON__ __APP_DIR__/tools/stability_monitor.py --self-check --stale-after 2700 --outdir __APP_DIR__/research/external_tech/evidence/stability_v14

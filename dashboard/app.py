@@ -1525,10 +1525,21 @@ def api_my_paper():
             else:
                 fill, pending = px, None
 
+            # A11: two different questions, two different numbers.
+            #   pnl        - what the position is worth at the current mark
+            #   pnl_bracket- what the simulation will book when the candle
+            #                closes (clamped to the bracket)
+            # V13 published only the clamped one under the name `unrealised`,
+            # so a position deep past its target read as if it had already
+            # exited there.
+            mark_pnl = round((px - t.entry_price) * t.amount * d, 4)
+            brk_pnl = round((fill - t.entry_price) * t.amount * d, 4)
             live[t.pair] = {
                 'price': px,
-                'pnl': round((fill - t.entry_price) * t.amount * d, 4),
-                'pnl_pct': round((fill - t.entry_price) / t.entry_price * 100 * d, 2),
+                'pnl': mark_pnl,
+                'pnl_pct': round((px - t.entry_price) / t.entry_price * 100 * d, 2),
+                'pnl_bracket': brk_pnl,
+                'valuation': 'bracket_pending' if pending else 'mark',
                 # Set when the bracket has already been passed and the exit is
                 # only waiting for the candle to close.
                 'pending': pending,
@@ -1536,6 +1547,7 @@ def api_my_paper():
         except Exception:
             continue
     unrealised = round(sum(v['pnl'] for v in live.values()), 4)
+    unrealised_bracket = round(sum(v['pnl_bracket'] for v in live.values()), 4)
 
     # Equity curve, oldest first, so the paper view can plot its own history
     # without ever touching the real-money chart. The drawdown and streak are
@@ -1587,7 +1599,10 @@ def api_my_paper():
         # the contract from V14 onward.
         'equity': round(equity, 2),
         'equity_realised': round(equity, 4),
+        # A11: `equity_mtm` is the raw mark; `equity_bracket` is what the
+        # simulation books. They differ only while a bracket is pending.
         'equity_mtm': round(equity + unrealised, 4),
+        'equity_bracket': round(equity + unrealised_bracket, 4),
         'fees': fees_total,
         'funding': funding_total,
         'funding_coverage': coverage_rows,
@@ -1595,7 +1610,11 @@ def api_my_paper():
         'pnl': round(pnl, 4), 'pnl_pct': round(pnl / start * 100, 2) if start else 0,
         'today_pnl': round(today_pnl, 4),
         'unrealised': unrealised,
-        # equity + what the open book is currently worth
+        'unrealised_bracket': unrealised_bracket,
+        'valuation': ('mark_to_market' if not any(v.get('pending')
+                                                  for v in live.values())
+                      else 'bracket_pending'),
+        # equity + what the open book is worth at the current mark
         'equity_live': round(equity + unrealised, 2),
         'closed': len(closed), 'wins': wins,
         'win_rate': round(wins / len(closed) * 100, 1) if closed else None,

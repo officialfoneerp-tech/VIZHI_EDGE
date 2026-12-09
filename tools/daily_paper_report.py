@@ -46,17 +46,27 @@ def start_equity_map(root=None):
 
 
 def books(db_path):
+    """Every paper book that has a stake, a trade or funding evidence.
+
+    A12: derived from the data, not from the account's current selection, so a
+    book that closed its last position (or whose strategy was switched) still
+    appears in the report. Sources are queried independently: an older
+    database copy without `funding_coverage` must not empty the whole report.
+    """
     con = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
     con.row_factory = sqlite3.Row
+    rows = []
     try:
-        rows = [dict(r) for r in con.execute(
-            'SELECT user_id, strategy_mode AS strategy FROM user_settings '
-            'WHERE paper_mode = 1 '
-            'UNION SELECT DISTINCT user_id, strategy FROM trades '
-            'WHERE is_paper = 1 '
-            'UNION SELECT DISTINCT user_id, strategy FROM paper_funding')]
-    except sqlite3.Error:
-        return []
+        for sql in (
+                'SELECT user_id, strategy_mode AS strategy FROM user_settings '
+                'WHERE paper_mode = 1',
+                'SELECT DISTINCT user_id, strategy FROM trades WHERE is_paper = 1',
+                'SELECT DISTINCT user_id, strategy FROM paper_funding',
+                'SELECT DISTINCT user_id, strategy FROM funding_coverage'):
+            try:
+                rows.extend(dict(r) for r in con.execute(sql))
+            except sqlite3.Error:
+                continue                 # table absent in this copy
     finally:
         con.close()
     seen, out = set(), []
@@ -161,7 +171,9 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
                      'equity_realised': round(eq, 4),
                      'open_positions': op, **pnl}
             for field in ('fees', 'funding', 'unrealised_pnl', 'equity_mtm',
-                          'funding_ledger_rows', 'problems', 'ok'):
+                          'equity_bracket', 'valuation', 'unrealised_bracket',
+                          'funding_ledger_rows', 'funding_coverage_gaps',
+                          'problems', 'ok'):
                 if field in fin:
                     entry[field] = fin[field]
             if fin.get('unrealised_pnl') is None:

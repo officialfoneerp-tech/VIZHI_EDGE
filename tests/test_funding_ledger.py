@@ -181,8 +181,26 @@ def test_provenance_sign_and_duplicate_checks(dbf):
         s.commit()
     finally:
         dbf.Session.remove()
-    _settle(dbf, uid, tid, venue='binance', venue_account='acct-B',
-            exchange_event_id='evt-1')
+    # A01: the recording API now REFUSES a settlement that names another
+    # account or venue, so the contaminated row can only arrive as legacy
+    # data. Simulate that directly, then require reconciliation to flag it.
+    rec_bad, applied_bad = _settle(dbf, uid, tid, venue='binance',
+                                   venue_account='acct-B',
+                                   exchange_event_id='evt-1')
+    assert applied_bad is False and rec_bad is None
+    s = dbf.get_session()
+    try:
+        s.add(PaperFunding(user_id=uid, trade_id=tid, strategy='supply_demand',
+                           pair='BTC/USDT:USDT', side='SHORT',
+                           settlement_ms=1796572800000, rate=-0.0001,
+                           notional=101.7418, amount=-0.01017418,
+                           mark_source='venue_mark_close', venue='binance',
+                           venue_account='acct-B',
+                           settlement_id=f'{tid}:1796572800000',
+                           exchange_event_id='evt-1'))
+        s.commit()
+    finally:
+        dbf.Session.remove()
     _settle(dbf, uid, tid, ms=1796601600000, venue='binance',
             venue_account='acct-A', exchange_event_id='evt-1',
             settlement_id=f'{tid}:1796601600000')

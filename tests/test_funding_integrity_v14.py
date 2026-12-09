@@ -438,7 +438,11 @@ class TestFundingBooking:
                           service=self._svc(provider),
                           instrument_lookup=_lookup({'PAXG/USDT': 'spot'}))
         assert out['booked'] == 0
-        assert out['pairs']['PAXG/USDT']['status'] == 'not_applicable'
+        # A01: coverage is reported per (venue, pair, account) scope, so the
+        # spot book is addressable and cannot be confused with a same-pair
+        # derivative book on another venue.
+        spot = [v for k, v in out['pairs'].items() if k.startswith('PAXG/USDT@')]
+        assert spot and spot[0]['status'] == 'not_applicable', out['pairs']
 
     def test_closed_position_still_owes_funding_published_late(self, dbf):
         """Delayed settlement: the venue published after the close."""

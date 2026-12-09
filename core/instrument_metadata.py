@@ -37,6 +37,14 @@ DERIVATIVE = ('swap', 'future')
 _LOCK = threading.RLock()
 _DISK = {'loaded_at': None, 'entries': {}}
 _LAST_REFRESH = {}
+# A07: a persisted classification is evidence with an age. Beyond this it is
+# not served at all (the caller gets an error and fails closed), because a
+# delisted/relisted symbol would otherwise keep a stale market type forever.
+MAX_DISK_AGE_S = DEFAULT_MAX_AGE_S
+# The live ccxt market list is cached; refresh it after this long so a newly
+# listed instrument appears without restarting the process.
+_MARKET_REFRESH_S = DEFAULT_TTL_S
+_CACHE_AT = {}
 
 
 def venue_for(exchange_id):
@@ -93,6 +101,10 @@ def _store(venue, pair, market):
     kind = ('spot' if market.get('spot') else
             'swap' if market.get('swap') else
             'future' if market.get('future') else 'unknown')
+    if kind == 'unknown':
+        # A venue entry that is neither spot nor a derivative (an option, a
+        # prediction market, an index) is not a funding instrument.
+        return None
     record = {'kind': kind, 'settle': market.get('settle'),
               'symbol': market.get('symbol'), 'id': market.get('id'),
               'fetched_at': time.time()}
@@ -114,10 +126,14 @@ def market_for(exchange_id, pair):
         return {'error': f'unknown venue {exchange_id}'}
     try:
         ex = _CACHE.get(venue)
-        if ex is None:
+        loaded_at = _CACHE_AT.get(venue, 0)
+        if ex is None or (time.time() - loaded_at) > _MARKET_REFRESH_S:
+            # A07: the venue's market list is refreshed, not kept for the
+            # lifetime of the process; a new listing must become visible.
             ex = getattr(ccxt, venue)({'enableRateLimit': True})
             ex.load_markets()
             _CACHE[venue] = ex
+            _CACHE_AT[venue] = time.time()
         symbol = str(pair)
         market = ex.markets.get(symbol)
         if market is None:
@@ -130,6 +146,8 @@ def market_for(exchange_id, pair):
         if market is None:
             return {'error': f'{symbol} not listed on {venue}'}
         record = _store(venue, symbol, market)
+        if record is None:
+            return {'error': f'{symbol} is not a spot/derivative market'}
         return {'kind': record['kind'], 'settle': record['settle'],
                 'symbol': record['symbol'], 'id': record['id']}
     except Exception as e:
@@ -147,17 +165,23 @@ def lookup(exchange_id, pair, ttl_s=DEFAULT_TTL_S):
         entry = (_DISK['entries'].get(venue) or {}).get(key)
         live = _CACHE.get(venue)
     now = time.time()
+    age = None if not entry else now - float(entry.get('fetched_at') or 0)
     if entry and entry.get('kind') in ('spot',) + DERIVATIVE:
-        if now - float(entry.get('fetched_at') or 0) <= ttl_s:
+        if age is not None and age <= ttl_s:
             return {'kind': entry['kind'], 'settle': entry.get('settle'),
                     'symbol': entry.get('symbol'), 'id': entry.get('id'),
                     'source': 'cache'}
     if is_offline():
-        if entry and entry.get('kind') in ('spot',) + DERIVATIVE:
+        # A07: an offline reader may use the persisted cache, but only while
+        # it is younger than the maximum usable age. Older evidence is not
+        # evidence; it is reported as unavailable so the caller fails closed.
+        if (entry and entry.get('kind') in ('spot',) + DERIVATIVE
+                and age is not None and age <= MAX_DISK_AGE_S):
             return {'kind': entry['kind'], 'settle': entry.get('settle'),
                     'symbol': entry.get('symbol'), 'id': entry.get('id'),
-                    'source': 'disk-stale'}
-        return {'error': f'{pair} instrument metadata unavailable (offline)'}
+                    'source': 'disk-cache'}
+        return {'error': f'{pair} instrument metadata unavailable '
+                         f'(offline; no fresh evidence)'}
     if live is not None:
         market = live.markets.get(str(pair)) or next(
             (m for m in live.markets.values() if m and
@@ -165,6 +189,8 @@ def lookup(exchange_id, pair, ttl_s=DEFAULT_TTL_S):
               or _normalise(m.get('id')) == key.replace('/', ''))), None)
         if market:
             record = _store(venue, market.get('symbol'), market)
+            if record is None:
+                return {'error': f'{pair} is not a spot/derivative market'}
             return {'kind': record['kind'], 'settle': record['settle'],
                     'symbol': record['symbol'], 'id': record['id'],
                     'source': 'venue-live'}
@@ -206,6 +232,10 @@ def refresh(exchange_id, pairs=(), max_age_s=DEFAULT_TTL_S):
             _store(venue, symbol, market)
             stored += 1
         _LAST_REFRESH[venue] = time.time()
+        # The next live lookup must re-read the venue rather than a market
+        # object captured before this refresh.
+        _CACHE.pop(venue, None)
+        _CACHE_AT.pop(venue, None)
     _save_disk()
     return {'ok': True, 'venue': venue, 'markets': stored, 'error': None,
             'fetched_at': time.time()}
@@ -231,11 +261,12 @@ def reset_cache():
     """Test hook: forget process and disk caches."""
     with _LOCK:
         _CACHE.clear()
+        _CACHE_AT.clear()
         _DISK['loaded_at'] = None
         _DISK['entries'] = {}
 
 
-def seed(exchange_id, pair, market):
+def seed(exchange_id, pair, market, persist=True):
     """Test hook: write one market into the persisted cache."""
     venue = venue_for(exchange_id) or str(exchange_id).lower()
     _load_disk()
@@ -245,3 +276,5 @@ def seed(exchange_id, pair, market):
                              'swap': market.get('swap'),
                              'future': market.get('future'),
                              'settle': market.get('settle')})
+    if persist:
+        _save_disk()

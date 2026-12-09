@@ -208,42 +208,52 @@ def settle_paper_funding_books(db, user_id, engines, config=None):
     if config is not None and not bool((config.get('paper') or {}).get(
             'funding_settlement', True)):
         return {}
-    out = {}
+    # A05: settlement is venue I/O, so it runs on the funding worker thread.
+    # The trading loop only enqueues (O(1), no lock held across a request).
+    worker = funding_worker()
+    if worker is None:
+        return {}
     try:
-        from core.paper_funding import settle_book
-        rows = db.get_session()
-        try:
-            from sqlalchemy import text as _text
-            books = [r[0] for r in rows.execute(_text(
-                "SELECT DISTINCT strategy FROM trades "
-                "WHERE user_id = :uid AND is_paper = 1"), {'uid': user_id})]
-        finally:
-            db.Session.remove()
+        books = [b['strategy'] for b in
+                 db.books_needing_financials(user_id)] or []
     except Exception as e:                       # noqa: BLE001 - reported
         logger.warning(f"[user {user_id}] funding settlement skipped: {e}")
         return {}
+    out = {}
     for strategy in books:
         if strategy not in engines:
             continue
+        queued = False
         try:
-            res = settle_book(db, user_id, strategy)
-            out[strategy] = {k: res[k] for k in
-                             ('booked', 'already_booked', 'amount',
-                              'ledger_total', 'coverage', 'ok', 'gap_count')}
-            if res['booked']:
-                logger.info(f"[user {user_id}][{strategy}] funding booked "
-                            f"{res['booked']} settlement(s), "
-                            f"{res['amount']:+.6f}; ledger "
-                            f"{res['ledger_total']:+.6f}")
-            if res['coverage'] not in ('complete', 'empty'):
-                logger.warning(f"[user {user_id}][{strategy}] funding coverage "
-                               f"{res['coverage']}: "
-                               f"{(res['errors'] or [''])[0]}")
+            queued = worker.enqueue(user_id, strategy)
         except Exception as e:                   # noqa: BLE001 - reported
-            out[strategy] = {'ok': False, 'error': f'{type(e).__name__}: {e}'}
-            logger.warning(f"[user {user_id}][{strategy}] funding settlement "
+            logger.warning(f"[user {user_id}][{strategy}] funding enqueue "
                            f"failed: {e}")
+        out[strategy] = {'queued': bool(queued)}
     return out
+
+
+_FUNDING_WORKER = {'instance': None, 'config': None}
+
+
+def funding_worker(config=None):
+    """The process's single funding worker (started on first use)."""
+    global _FUNDING_WORKER
+    try:
+        from core.funding_worker import FundingWorker
+        inst = _FUNDING_WORKER['instance']
+        if inst is None:
+            from database.db_handler import DBHandler
+            inst = FundingWorker(DBHandler(), service=None,
+                                 budget_s=float((config or {}).get(
+                                     'paper', {}).get(
+                                         'funding_budget_s', 5.0)),)
+            inst.start()
+            _FUNDING_WORKER['instance'] = inst
+        return inst
+    except Exception as e:                       # noqa: BLE001 - reported
+        logger.warning(f'funding worker unavailable: {e}')
+        return None
 
 
 def load_config():
@@ -1084,16 +1094,18 @@ def trading_loop(config, db, exchange, notifier):
                                     marks[_p] = float(_df['close'].iloc[-1])
                             except Exception:
                                 continue
-                        for _s_name, _s_inst in engines.items():
-                            if _s_name not in {getattr(t, 'strategy', None)
-                                               for t in db.get_open_trades(
-                                                   user_id=uid, include_paper=True)} \
-                                    and not db.paper_funding_count(uid, _s_name):
-                                continue
+                        start_map = {
+                            _n: float(getattr(_i, 'paper_start_equity', 100.0))
+                            for _n, _i in engines.items()}
+                        try:
+                            book_list = db.books_needing_financials(uid)
+                        except Exception:            # noqa: BLE001 - reported
+                            book_list = []
+                        for _book in book_list:
+                            _s_name = _book['strategy']
                             doc = publish_book_financials(
                                 db, uid, _s_name,
-                                float(getattr(_s_inst, 'paper_start_equity',
-                                              100.0)), marks)
+                                start_map.get(_s_name, 100.0), marks)
                             if doc.get('ok') is False:
                                 logger.warning(
                                     f"[user {uid}][{_s_name}] financials "

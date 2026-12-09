@@ -181,7 +181,8 @@ class FundingScheduleService:
                  ttl_s=DEFAULT_TTL_S, max_age_s=DEFAULT_MAX_AGE_S,
                  cache_path=DEFAULT_PATH, persist=True,
                  retry_base_s=RETRY_BASE_S, retry_max_s=RETRY_MAX_S,
-                 max_entries=MAX_CACHE_ENTRIES):
+                 max_entries=MAX_CACHE_ENTRIES,
+                 max_settlements_per_symbol=2000):
         self._factory = provider_factory
         self._clock = clock
         self.ttl_s = float(ttl_s)
@@ -191,6 +192,11 @@ class FundingScheduleService:
         self.retry_base_s = float(retry_base_s)
         self.retry_max_s = float(retry_max_s)
         self.max_entries = int(max_entries)
+        # A08: the per-symbol settlement list is bounded. When the bound is
+        # hit, the fact is recorded and any request that reaches earlier than
+        # the retained range fails closed instead of returning a short list
+        # that looks complete.
+        self.max_settlements_per_symbol = int(max_settlements_per_symbol)
         self._cache = {}          # (venue, symbol) -> entry dict
         self._lock = threading.RLock()
         self._loaded_path = None
@@ -351,7 +357,10 @@ class FundingScheduleService:
                                          f'fundingTime history'),
                               'fetched_at': now, 'error': None, 'failures': 0,
                               'next_retry_at': 0.0,
-                              'settlements': settlements[-2000:]})
+                              'settlements': settlements[
+                        -self.max_settlements_per_symbol:],
+                    'truncated': (len(settlements)
+                                  > self.max_settlements_per_symbol)})
                 return entry, None
             entry.update({
                 'segments': segments, 'samples': len(times),
@@ -362,7 +371,10 @@ class FundingScheduleService:
                 'next_retry_at': 0.0,
                 # Bound what an entry can hold: the booking path needs the
                 # settlements inside its own window, not the venue's history.
-                'settlements': settlements[-2000:]})
+                'settlements': settlements[-self.max_settlements_per_symbol:],
+                # A08: an eviction is recorded, never silent.
+                'truncated': (len(settlements)
+                              > self.max_settlements_per_symbol)})
             return entry, None
         except Exception as exc:                     # noqa: BLE001 - reported
             now = self._clock()
@@ -414,6 +426,14 @@ class FundingScheduleService:
                                  f'expired (age {int(now - (fetched or 0))}s)')
         values = [s for s in entry.get('settlements') or []
                   if int(since_ms) <= s.ms <= int(until_ms)]
+        if entry.get('truncated') and values:
+            retained_from = values[0].ms
+            if int(since_ms) < retained_from - 3600_000:
+                # The requested window starts before what is retained: a
+                # short list here would look complete. Fail closed (A08).
+                return [], (f'settlement history for {symbol} on {venue} is '
+                            f'truncated at {retained_from}; the requested '
+                            f'window starts earlier')
         return values, error
 
     def resolve(self, venue, pair, at_ms):
@@ -465,7 +485,8 @@ class FundingScheduleService:
         if not segments:
             return {'ok': False, 'status': 'unresolved',
                     'venue': venue, 'symbol': symbol, 'error': error,
-                    'age_s': None, 'interval_h': None, 'source': None}
+                    'age_s': None, 'interval_h': None, 'source': None,
+                    'truncated': bool(entry.get('truncated'))}
         age = None if fetched is None else max(0.0, now - fetched)
         if age is not None and age > self.max_age_s:
             status = 'expired'
@@ -480,7 +501,8 @@ class FundingScheduleService:
                 'error': error, 'age_s': (None if age is None else round(age, 1)),
                 'interval_h': (round(ev['interval_ms'] / 3600000, 3) if ev else None),
                 'source': (ev or {}).get('source'),
-                'segments': len(segments)}
+                'segments': len(segments),
+                'truncated': bool(entry.get('truncated'))}
 
     def segments(self, venue, pair):
         with self._lock:

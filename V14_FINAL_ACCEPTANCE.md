@@ -4,8 +4,8 @@
 |---|---|
 | Branch | `release/v14-financial-integrity` |
 | Parent release | `1d073705e89c7b401133c4ee1056832411530163` (V13, verified) |
-| Release-candidate code commit | `3ddaad6` (`feat(v14): authoritative funding settlement, per-venue discovery, monitor/money corrections`) |
-| Tested at | 2026-12-09 11:26–11:35 UTC |
+| Release-candidate code commit | `3ddaad6` → **superseded by the ChatGPT-audit remediation commit** (see §2.1) |
+| Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 2026-12-09 12:20–13:25 UTC (RC2, after the independent audit) |
 | Deployment | **NOT PERFORMED — not authorized** |
 | Live trading | **not enabled, not possible from this work** |
 
@@ -22,14 +22,17 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://…@127.0.0.1:43368/vizhi_native_test' \
 .venv/bin/python -m pytest tests -q -rs
 ```
 
-**1553 passed, 0 failed, 0 skipped, 31 subtests passed — 253 s.**
+**1585 passed, 0 failed, 0 skipped, 31 subtests passed — 325 s.** (RC2,
+after the independent ChatGPT audit remediation; RC1 was 1553.)
 
 | Run | Result |
 |---|---|
 | V13 baseline (clean worktree at `1d07370`) | **1466 passed, 11 skipped** (716 s) |
 | V14 without the optional schemas / node deps | 1550 passed, 3 skipped |
-| V14 with MariaDB schemas + node/playwright | **1553 passed, 0 skipped** |
-| New tests added | **+76** (`test_funding_integrity_v14.py` 33, `test_v14_operations.py` 28, `test_collector_v14.py` 7, `test_db_readonly_v14.py` 5, `test_v14_mariadb.py` 4; 1 flaky measurement corrected) |
+| V14 RC1 with MariaDB schemas + node/playwright | 1553 passed, 0 skipped |
+| **V14 RC2 after audit remediation** | **1585 passed, 0 skipped** |
+| New audit-reproduction tests (`test_chatgpt_audit_v14.py`) | **+32** |
+| New tests added (RC1) | **+76** (`test_funding_integrity_v14.py` 33, `test_v14_operations.py` 28, `test_collector_v14.py` 7, `test_db_readonly_v14.py` 5, `test_v14_mariadb.py` 4; 1 flaky measurement corrected) |
 
 MariaDB coverage is real, on disposable instances only (`127.0.0.1:43367/43368`,
 `--skip-grant-tables`, databases `vizhi_edge_staging`, `vizhi_defect_test`,
@@ -67,6 +70,40 @@ Targeted suites re-run after the final edits:
 
 ---
 
+## 2.1 Independent audit (A01–A12) — all closed
+
+An independent ChatGPT source-code audit of `238f44a` raised 12 release
+blockers. Every one reproduced before it was fixed; the reproduction tests live
+in `tests/test_chatgpt_audit_v14.py` (32 tests, currently all passing) and the
+full record — reproduction, fix, evidence, variants, and the two corrected
+*test* expectations — is `CHATGPT_AUDIT_REMEDIATION.md`.
+
+| ID | Finding | Status |
+|---|---|---|
+| A01 | Settlement grouping ignored user/strategy/venue/account | **FIXED** — scope `(venue, pair, venue_account)`; cross-venue rows refused on write and flagged on read |
+| A02 | Verifier reported PASS on reconciliation errors | **FIXED** — `funding_migration` (schema) split from `funding_financial` (money); an error/missing/unexpected is never a pass |
+| A03 | Static schedules beat venue evidence | **FIXED** — dynamic-first in reconciliation, preflight and `funding_reconcile`, labelled source |
+| A04 | Summary ignored coverage gaps; tautological check | **FIXED** — authoritative row sum checked against two independent readings; coverage gaps fail the book |
+| A05 | Synchronous venue I/O in the trading loop | **FIXED** — `core/funding_worker.py` (enqueue p95 0.014 ms); settle bounded by a monotonic budget |
+| A06 | Runbook/units not executable | **FIXED** — no placeholder paths, `tools/v14_deploy_check.py` renders and validates units, venv, backup, restore, rollback |
+| A07 | Stale metadata, unknown kind, no refresh | **FIXED** — age-bounded cache, market re-read, unknown ⇒ error/`None` |
+| A08 | Silent omission from caps/truncation | **FIXED** — `omitted`/`deferred`/`truncated` reported and fail coverage |
+| A09 | Candle close presented as exact settlement mark | **FIXED** — `venue_mark` vs `venue_close`, `exact_marks`/`estimated_marks`, `mark_exact` |
+| A10 | Missing/expired evidence could pass | **FIXED** — empty evidence ⇒ unresolved; monitor `funding_evidence` (status + age) wired to the real service |
+| A11 | MTM was a bracket-exit simulation | **FIXED** — `equity_mtm`/`unrealised_pnl` (mark) vs `equity_bracket`/`unrealised_bracket` (clamped) + `valuation` |
+| A12 | Closed-only / inactive books had no summary | **FIXED** — books enumerated from the data (`trades ∪ paper_funding ∪ funding_coverage`) |
+
+Additional evidence for this round, all produced on `/tmp` copies:
+
+| Check | Result |
+|---|---|
+| `v14_deploy_check.py` on a staging-DB copy (release checkout) | `ok: true` — units, venv, backup, restore, rollback, runbook, monitor lifecycle |
+| `deploy_preflight.py` on the same copy | `ok: true`, `funding_coverage.unresolved == []` |
+| `staging_verify.py` on the same copy | `funding_migration.ok`, `funding_evidence.ok` (4/4 pairs `fresh`, incl. BAS/USDT); `funding_financial.ok` **false** with 17 missing settlements — correct, because the copy runs V13 data that never booked funding |
+| `audit_a05_latency.json` | enqueue p50 0.0105 ms / p95 0.0141 ms; slow-venue settle bounded at 0.561 s with a 0.25 s budget |
+
+---
+
 ## 3. Evidence
 
 | Evidence | Path |
@@ -77,6 +114,8 @@ Targeted suites re-run after the final edits:
 | Deployment preflight on a copy (`ok: true`) | `…/funding_v14/preflight.json` |
 | Funding reconciliation before/after on a book copy | `…/funding_v14/h1_reconciliation.json` |
 | Browser screenshots (390 px / 1440 px) | `…/funding_v14/screens/` |
+| A05 latency / isolation measurement | `…/funding_v14/audit_a05_latency.json` |
+| Audit remediation record (A01–A12) | `CHATGPT_AUDIT_REMEDIATION.md` |
 | Pre-registered 7-day criteria | `research/REPORTS7D_ACCEPTANCE_CRITERIA.md`, `research/reports7d_acceptance_criteria.json` |
 | Defect register and method | `V14_FUNDING_INTEGRITY.md` |
 | Runbook | `V14_DEPLOYMENT_RUNBOOK.md` |
@@ -156,14 +195,15 @@ tooltip.
 
 | Gate | Result |
 |---|---|
-| Full suite incl. MariaDB | PASS (1553 / 0 failed / 0 skipped) |
+| Full suite incl. MariaDB | PASS (1585 / 0 failed / 0 skipped) |
 | Migration on a copy from the V13 schema | PASS (counts unchanged) |
 | Backup / restore on copies | PASS (integrity ok, counts equal) |
 | Rollback path | PASS (code rollback needs no data rollback; additive schema) |
 | Preflight on a copy | PASS (`ok: true`) |
 | Runbook completeness (preflight keyword check) | PASS |
+| Runbook/units executable (`v14_deploy_check.py`) | PASS (no placeholder, venv, backup, restore, rollback, lifecycle) |
 | C2 protection | PASS (guard refuses; unit list excludes it) |
-| Cost inside the 60 s cycle | PASS (p95 ≤ 91 ms) |
+| Cost inside the 60 s cycle | PASS (p95 ≤ 91 ms; funding I/O now off-loop: enqueue p95 0.014 ms) |
 | Monitoring units | Prepared, **not enabled** (enabling is part of the deployment) |
 
 Deploying requires a separate owner approval and the procedure in

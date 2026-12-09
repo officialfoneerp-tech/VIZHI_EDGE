@@ -4,6 +4,10 @@
 # window and nothing noticed: at the 24 h audit the monitor had been dead for
 # 87 minutes. This unit runs it continuously, restarts it if it dies, and the
 # companion timer raises a `monitor_stale` alert when the heartbeat stops.
+#
+# __APP_DIR__ / __USER__ / __ENV_FILE__ are substituted by
+# `tools/v14_deploy_check.py render` (and by deploy/install.sh). Rendering is
+# verified by a test: a unit that still contains a placeholder cannot ship.
 [Unit]
 Description=VIZHI EDGE staging stability monitor (evidence + alerts)
 After=network-online.target vizhi-staging-engine.service
@@ -14,11 +18,10 @@ StartLimitIntervalSec=0
 Type=simple
 User=__USER__
 WorkingDirectory=__APP_DIR__
-EnvironmentFile=/home/ubuntu/edge-staging/staging.env
+EnvironmentFile=__ENV_FILE__
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=__APP_DIR__/venv/bin/python -u __APP_DIR__/tools/stability_monitor.py \
-    --interval 900 --hours 0 --outdir __APP_DIR__/../edge-tools/research/external_tech/evidence/stability_v14
+ExecStart=__PYTHON__ -u __APP_DIR__/tools/stability_monitor.py --interval 900 --hours 0 --outdir __APP_DIR__/research/external_tech/evidence/stability_v14
 # Bounded evidence on disk: the monitor rotates its own JSONL/ALERTS files and
 # systemd bounds the journal, so a long run cannot fill the volume.
 StandardOutput=journal

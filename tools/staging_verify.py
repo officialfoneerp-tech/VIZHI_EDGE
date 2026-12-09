@@ -117,7 +117,8 @@ def dashboard_check(base, env, db):
     return out
 
 
-def verify(db, dashboard=None, since=None, require_log_evidence=False):
+def verify(db, dashboard=None, since=None, require_log_evidence=False,
+           funding_kwargs=None):
     env = env_file()
     rep = {'generated_utc': NOW().isoformat(), 'db': db,
            'checks': {}, 'critical': []}
@@ -181,58 +182,162 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False):
             and 0 <= d['evaluated'] <= d['downloaded'] for d in docs)
         and any(d['evaluated'] > 0 for d in docs),
         'documents': docs}
-    c['funding_coverage'] = funding_coverage(db)
-    books = {}
-    for s in settings:
-        uid = s['user_id']
-        for strat in ('adaptive', 'supply_demand', 'gold_oil'):
-            pass
+    funding_kwargs = dict(funding_kwargs or {})
+    c['funding_coverage'] = funding_coverage(db, **{
+        k: v for k, v in funding_kwargs.items()
+        if k in ('instrument_lookup', 'since_hours')})
+    # ------------------------------------------------------------------
+    # Two DIFFERENT questions, answered separately (V14.1 audit A02/A10):
+    #
+    #   funding_migration  - is the schema / evidence source ready?
+    #   funding_financial  - is the money actually reconciled?
+    #
+    # V13's verifier answered only the first and called it the second: a
+    # reconciliation ERROR produced `ok: True` because every field it read was
+    # absent, and missing/unexpected settlements were never consulted at all.
+    # ------------------------------------------------------------------
+    service = funding_kwargs.get('funding_service')
+    lookup = funding_kwargs.get('instrument_lookup')
     try:
         from database.db_handler import DBHandler
         dh = DBHandler(f'sqlite:///{db}', read_only=True)
+    except Exception as e:                       # noqa: BLE001 - reported
+        dh = None
+        c['funding_migration'] = {'ok': False,
+                                  'error': f'{type(e).__name__}: {e}'}
+        c['funding_financial'] = {'ok': False, 'books': {},
+                                  'error': f'{type(e).__name__}: {e}'}
+        c['funding_ledger'] = {'books': {}, 'ok': False,
+                               'error': f'{type(e).__name__}: {e}'}
+    if dh is not None:
         try:
+            from sqlalchemy import inspect as _inspect
+            insp = _inspect(dh.engine)
+            tables = set(insp.get_table_names())
+            need_tables = {'trades', 'paper_funding', 'funding_coverage'}
+            missing_tables = sorted(need_tables - tables)
+            cols = ({col['name'] for col in insp.get_columns('paper_funding')}
+                    if 'paper_funding' in tables else set())
+            need_cols = {'settlement_id', 'venue', 'venue_account',
+                         'exchange_event_id', 'mark_source'}
+            missing_cols = sorted(need_cols - cols)
+            c['funding_migration'] = {
+                'tables_missing': missing_tables,
+                'columns_missing': missing_cols,
+                'ok': not missing_tables and not missing_cols,
+            }
+            books, fin_books, evidence_books = {}, {}, {}
             for row in q(db, 'SELECT DISTINCT user_id, strategy FROM trades '
-                             "WHERE is_paper = 1"):
-                rec = dh.paper_funding_reconciliation(
-                    row['user_id'], row['strategy'], since_ms=0)
+                             'WHERE is_paper = 1'):
                 key = f"{row['user_id']}/{row['strategy']}"
+                try:
+                    rec = dh.paper_funding_reconciliation(
+                        row['user_id'], row['strategy'], since_ms=0,
+                        instrument_lookup=lookup,
+                        funding_service=service)
+                except Exception as e:           # noqa: BLE001 - reported
+                    rec = {'error': f'{type(e).__name__}: {e}',
+                           'ok': False, 'coverage': 'unresolved'}
+                if rec.get('error'):
+                    # An error is NEVER a pass (A02).
+                    books[key] = {'error': rec['error'], 'ok': False,
+                                  'rows': rec.get('rows')}
+                    fin_books[key] = {'error': rec['error'], 'ok': False,
+                                      'missing': None, 'unexpected': None}
+                    continue
                 integrity = not any([
                     rec.get('ownership_mismatches'), rec.get('orphan_rows'),
                     rec.get('provenance_mismatches'),
-                    rec.get('account_mismatches'), rec.get('sign_mismatches'),
+                    rec.get('account_mismatches'), rec.get('venue_mismatches'),
+                    rec.get('sign_mismatches'),
                     rec.get('duplicate_event_ids'),
                     rec.get('conflicting_event_ids'), rec.get('unresolved')])
-                books[key] = {'rows': rec.get('rows'),
-                              'coverage': rec.get('coverage'),
-                              # Historical missing settlements are reported,
-                              # not silently PASSed and not a deploy blocker.
-                              'integrity_ok': integrity,
-                              'ok': integrity,
-                              'missing': rec.get('missing_count'),
-                              'unexpected': len(rec.get('unexpected_settlements')
-                                                or [])}
+                missing = int(rec.get('missing_count') or 0)
+                unexpected = len(rec.get('unexpected_settlements') or [])
+                unresolved = len(rec.get('unresolved') or [])
+                books[key] = {
+                    'rows': rec.get('rows'),
+                    'coverage': rec.get('coverage'),
+                    'signed_total': rec.get('signed_total'),
+                    'missing': missing,
+                    'unexpected': unexpected,
+                    # Ledger integrity: no foreign/orphan/dup/provenance row.
+                    'integrity_ok': integrity,
+                    'ok': integrity,
+                }
+                # Financial completeness: evidence resolved AND every expected
+                # settlement booked AND nothing booked off-grid.
+                fin_books[key] = {
+                    'rows': rec.get('rows'),
+                    'signed_total': rec.get('signed_total'),
+                    'equity_delta_from_funding':
+                        rec.get('equity_delta_from_funding'),
+                    'coverage': rec.get('coverage'),
+                    'missing': missing,
+                    'unexpected': unexpected,
+                    'unresolved': unresolved,
+                    'integrity_ok': integrity,
+                    'reconciled': bool(rec.get('reconciled')),
+                    'ok': bool(integrity and rec.get('reconciled')
+                               and not missing and not unexpected
+                               and not unresolved
+                               and rec.get('coverage') == 'complete'),
+                }
+                # Evidence freshness/completeness for this book's pairs.
+                pairs = []
+                for sch in rec.get('schedule') or []:
+                    venue = sch.get('venue')
+                    pair = sch.get('pair')
+                    status, age = 'unknown', None
+                    if service is not None and venue:
+                        try:
+                            cov = service.coverage(venue, pair)
+                            status, age = cov.get('status'), cov.get('age_s')
+                        except Exception:        # noqa: BLE001 - reported
+                            status = 'error'
+                    pairs.append({'pair': pair, 'venue': venue,
+                                  'instrument': sch.get('instrument'),
+                                  'interval_h': sch.get('interval_h'),
+                                  'source': sch.get('source'),
+                                  'evidence_status': status,
+                                  'evidence_age_s': age})
+                evidence_books[key] = {
+                    'pairs': pairs,
+                    'ok': bool(pairs) and all(
+                        p['evidence_status'] in ('fresh', 'stale')
+                        and p['interval_h'] for p in pairs),
+                }
+            c['funding_ledger'] = {
+                'books': books,
+                'ok': bool(books) and all(b.get('ok') for b in books.values())}
+            c['funding_financial'] = {
+                'books': fin_books,
+                'ok': bool(fin_books) and all(b.get('ok')
+                                              for b in fin_books.values()),
+            }
+            c['funding_evidence'] = {
+                'books': evidence_books,
+                'ok': (bool(evidence_books)
+                       and all(b.get('ok') for b in evidence_books.values()))
+                      if service is not None else None,
+            }
+            if service is None:
+                # No evidence service provided: freshness cannot be asserted,
+                # so it is not claimed. The financial check already fails
+                # closed on unresolved evidence.
+                c['funding_evidence'].pop('ok', None)
         finally:
-            dh.Session.remove()
-            dh.engine.dispose()
-    except Exception as e:
-        books = {'error': f'{type(e).__name__}: {e}'}
-    c['funding_ledger'] = {'books': books,
-                           'ok': isinstance(books, dict)
-                           and all(b.get('ok') for b in books.values())}
-    # V14 (audit M5): the funding-EVIDENCE ledger, not just the money ledger.
-    # Read through the handler that is already open, so the monitor performs a
-    # single database connection lifecycle (a second open/close pair makes
-    # SQLite checkpoint the WAL on close, which a read-only probe must not
-    # cause).
+            try:
+                dh.Session.remove()
+                dh.engine.dispose()
+            except Exception:
+                pass
+    # V14 (audit M5): the funding-EVIDENCE ledger stored by the booking
+    # engine. Read through a single connection lifecycle.
     observability = {'books': {}, 'gaps': [], 'ok': True, 'error': None}
     try:
         from database.db_handler import DBHandler as _DBH
-        dh2 = locals().get('dh')
-        if dh2 is None:
-            dh2 = _DBH(f'sqlite:///{db}', read_only=True)
-            owned = True
-        else:
-            owned = False
+        dh2 = _DBH(f'sqlite:///{db}', read_only=True)
         try:
             session2 = dh2.get_session()
             try:
@@ -257,9 +362,8 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False):
                 observability['gaps'].extend({'book': key, **g} for g in gaps)
             observability['ok'] = not observability['gaps']
         finally:
-            if owned:
-                dh2.Session.remove()
-                dh2.engine.dispose()
+            dh2.Session.remove()
+            dh2.engine.dispose()
     except Exception as e:                       # noqa: BLE001 - reported
         observability['ok'] = False
         observability['error'] = f'{type(e).__name__}: {e}'
@@ -357,7 +461,18 @@ def main():
     args = ap.parse_args()
     if not args.staging_db:
         ap.error('set STAGING_DB or --staging-db')
-    rep = verify(args.staging_db, args.dashboard, args.since)
+    # A10: when run as the monitor/CLI, the freshness of the venue's own
+    # settlement evidence is checked too (a service is passed, so
+    # `funding_evidence` is a real verdict rather than "not asserted").
+    funding_kwargs = {}
+    if os.environ.get('VIZHI_SKIP_EVIDENCE') != '1':
+        try:
+            from core.funding_schedule import get_default_service
+            funding_kwargs['funding_service'] = get_default_service()
+        except Exception as e:                   # noqa: BLE001 - reported
+            print(f'evidence service unavailable: {e}', file=sys.stderr)
+    rep = verify(args.staging_db, args.dashboard, args.since,
+                 funding_kwargs=funding_kwargs)
     text = json.dumps(rep, indent=2)
     if args.json:
         open(args.json, 'w', encoding='utf-8').write(text + '\n')

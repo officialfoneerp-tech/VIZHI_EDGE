@@ -1,45 +1,64 @@
-"""Paper funding settlement engine (V14 — closes audit defect H1).
+"""Paper funding settlement engine (V14; hardened for the V14.1 audit).
 
 The paper runner used to book no funding at all, and the reconciliation that
 was supposed to catch it classified every pair with a ``':' in pair`` test.
-V14 makes both halves authoritative:
+V14 made both halves authoritative. The independent audit (A01/A05/A08/A09/A10)
+then found five ways the new code could still be wrong or unbounded; those are
+closed here:
 
-* the instrument type comes from the venue's own market metadata
-  (`core.instrument_metadata`), never from the symbol spelling;
-* the settlements come from the venue's public funding-rate history
-  (`core.funding_provider`), never from an assumed grid and never from the
-  ledger being audited;
-* the mark used for the notional is the venue's own settlement mark (Binance
-  publishes it with the rate; Gate's is the 1m close at the settlement), never
-  the entry price — booking at the entry would invent money.
+A01 — **grouping identity.** Work is grouped by
+``(venue, pair, venue_account)``, not by pair string. Two accounts holding the
+same pair on the same venue, or the same pair on two venues, are settled from
+their own venue's evidence and their own account's rows. A settlement's venue
+must match the trade's own exchange (also enforced on write by
+`record_paper_funding`).
 
-Invariants this module enforces and the tests pin:
+A05 — **bounded work.** `settle_book` takes a wall-clock `budget_s`, checked
+before every provider call and every trade; when it runs out the remaining work
+is reported as `deferred` and never silently dropped. The engine runs it in an
+isolated worker (`core.funding_worker`), so a slow venue can never block a
+trading cycle.
 
-1. A settlement is booked at most once per (trade, settlement) — the DB UNIQUE
-   `settlement_id` is the guard, so a restart, a replayed cycle or a duplicate
-   venue reply cannot charge twice.
-2. A long pays a positive rate, a short receives it (sign is symmetric).
-3. A position is eligible only when it was open strictly after the settlement
-   time and at or before its own exit: ``entry < settlement <= exit``.
-4. Closed positions within the backfill window are revisited, so a settlement
-   the venue published late is still booked (delayed settlement).
-5. A missing instrument classification, an unreadable venue or a missing causal
-   mark is reported as *unresolved/partial* and never converted into "zero
-   funding". No row is ever written to make a check look green.
-6. Every book is settled in its own (user_id, strategy) scope. A trade that is
-   not paper, not owned by the user or not in the scope is refused by
-   `record_paper_funding` and counted as an isolation error here.
+A08 — **no silent omission.** `trades_total` / `trades_processed` / `omitted`
+and `deferred` are always reported; any omission forces `coverage != complete`.
+
+A09 — **mark exactness.** A settlement mark published by the venue with the
+rate is *exact*; a 1-minute candle close used because the venue published no
+mark is an *estimate*. Both are recorded, labelled, and never mixed in a claim
+of exactness.
+
+A10 — **fail closed.** Empty evidence, an unreadable venue, an expired cache or
+an unknown instrument leaves the pair `unresolved`; nothing is booked and no
+coverage claim is made.
+
+Invariants enforced and tested:
+
+1. A settlement is booked at most once per (trade, settlement): the DB UNIQUE
+   `settlement_id` is the guard (restart, replay, duplicate venue reply).
+2. A long pays a positive rate, a short receives it.
+3. Eligible only when ``entry < settlement <= exit`` (exit = now while open).
+4. Closed positions inside the backfill window are revisited, so a settlement
+   published late is still booked.
+5. Missing classification, unreadable venue or missing mark is reported and
+   never converted into "zero funding".
+6. Every book is settled in its own (user_id, strategy) scope; a trade that is
+   not paper, not owned by the user or not in the scope is refused.
 """
 from __future__ import annotations
 
 import logging
 import math
+import time
 from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_BACKFILL_DAYS = 30
 MAX_SETTLEMENTS_PER_TRADE = 4000
+DEFAULT_BUDGET_S = 5.0
+# The venue's own clock tolerance for matching a recorded settlement to the
+# nominal boundary (Binance stamps fundingTime a few hundred ms late).
+from core.funding_schedule import TOLERANCE_MS as VENUE_TOLERANCE_MS  # noqa: E402
 FUNDING_VENUES = ('binance-usdm', 'gate-usdt')
 
 
@@ -67,13 +86,6 @@ def _ms(dt):
     return int(dt.timestamp() * 1000)
 
 
-def _iso(ms):
-    if ms is None:
-        return None
-    return datetime.fromtimestamp(int(ms) / 1000.0,
-                                  tz=timezone.utc).isoformat()
-
-
 class SettlementResult(dict):
     """Plain dict payload with attribute access for readability."""
 
@@ -84,16 +96,20 @@ class SettlementResult(dict):
             raise AttributeError(name) from exc
 
 
+def _clock(clock):
+    return clock or (lambda: datetime.now(timezone.utc).timestamp())
+
+
 def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                 instrument_lookup=None, backfill_days=DEFAULT_BACKFILL_DAYS,
-                max_trades=500, budget_s=None, clock=None):
+                max_trades=500, budget_s=DEFAULT_BUDGET_S, clock=None,
+                monotonic=None):
     """Book every eligible funding settlement for one paper book.
 
-    Returns a summary that always states what was **not** proven:
-    ``coverage`` is ``complete`` only when every pair in scope resolved an
-    authoritative instrument type and settlement source and every expected
-    settlement has a causal mark. Otherwise it is ``partial`` (some pairs
-    unresolved) or ``unresolved`` (nothing could be judged).
+    Always states what was **not** proven: `coverage` is `complete` only when
+    every pair in scope resolved an authoritative instrument type and
+    settlement source, every expected settlement was booked from an exact
+    venue mark, and nothing was omitted or deferred.
     """
     from database.models import Trade
     if service is None:
@@ -102,9 +118,16 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
     if instrument_lookup is None:
         from core import instrument_metadata
         instrument_lookup = instrument_metadata.lookup
-    now_ms = int(now_ms if now_ms is not None else
-                 (clock or (lambda: datetime.now(timezone.utc).timestamp()))() * 1000)
-    started = (clock or (lambda: datetime.now(timezone.utc).timestamp()))()
+    wall = _clock(clock)
+    # The budget is measured on a monotonic clock: a wall-clock jump must not
+    # extend or collapse a deadline.
+    mono = monotonic or time.monotonic
+    now_ms = int(now_ms if now_ms is not None else wall() * 1000)
+    started = mono()
+    deadline = (started + float(budget_s)) if budget_s else None
+
+    def out_of_time():
+        return deadline is not None and mono() >= deadline
 
     session = db.get_session()
     try:
@@ -120,104 +143,111 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             exit_ = _ms(t.exit_time)
             closed = (t.status == 'CLOSED' and exit_ is not None)
             if closed and exit_ < now_ms - int(backfill_days) * 86_400_000:
-                # Too old to backfill on every cycle; an operator can raise
-                # the window with tools/funding_reconcile.py --backfill-days.
                 continue
             trades.append({'id': int(t.id), 'pair': t.pair, 'side': t.side,
                            'amount': float(t.amount or 0.0),
                            'exchange': getattr(t, 'exchange', None),
+                           'venue_account': getattr(t, 'venue_account', None),
                            'entry_ms': entry,
                            'exit_ms': exit_ if closed else None})
         session.expunge_all()
     finally:
         db.Session.remove()
-    if len(trades) > max_trades:
-        trades = sorted(trades, key=lambda t: t['entry_ms'])[-max_trades:]
+
+    trades_total = len(trades)
+    trades = sorted(trades, key=lambda t: t['entry_ms'])
+    omitted = 0
+    if trades_total > max_trades:
+        omitted = trades_total - int(max_trades)
+        trades = trades[-int(max_trades):]
 
     booked, already, refused, amounts = 0, 0, 0, 0.0
-    errors, gaps, pairs, coverage_rows = [], [], {}, []
-    by_pair = {}
+    exact_marks = estimated_marks = 0
+    errors, gaps, pairs, coverage_rows, deferred = [], [], {}, [], []
+    by_scope = {}
     for t in trades:
-        by_pair.setdefault(t['pair'], []).append(t)
+        venue = venue_for_exchange(t['exchange'])
+        t['venue'] = venue
+        key = (venue, t['pair'], str(t['venue_account'] or ''))
+        by_scope.setdefault(key, []).append(t)
 
-    for pair, group in by_pair.items():
+    for (venue, pair, account), group in by_scope.items():
         exchange = next((t['exchange'] for t in group if t['exchange']), None)
-        venue = venue_for_exchange(exchange)
+        info = {'pair': pair, 'venue': venue, 'venue_account': account or None,
+                'trades': len(group), 'settlements': 0, 'booked': 0,
+                'amount': 0.0, 'status': 'complete', 'reason': None,
+                'exact_marks': 0, 'estimated_marks': 0}
+        label = f'{pair}@{venue}' + (f'/{account}' if account else '')
+
+        def record(status, reason, expected=0, booked_here=0):
+            pairs[label] = {**info, 'status': status, 'reason': reason}
+            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
+                                  'venue': str(venue)[:24], 'pair': pair,
+                                  'status': status, 'reason': reason,
+                                  'checked_ms': now_ms, 'expected': expected,
+                                  'booked': booked_here})
+
+        if out_of_time():
+            deferred.append(label)
+            record('deferred', 'settlement time budget exhausted')
+            continue
         meta = instrument_lookup(exchange, pair)
-        info = {'pair': pair, 'venue': venue, 'trades': len(group),
-                'settlements': 0, 'booked': 0, 'amount': 0.0,
-                'status': 'complete', 'reason': None}
         if meta.get('error'):
             info.update(status='unresolved',
                         reason=f'instrument metadata: {meta["error"]}')
-            errors.append(f'{pair}: {info["reason"]}')
-            pairs[pair] = info
-            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': str(venue)[:24], 'pair': pair,
-                                  'status': 'unresolved', 'reason': info['reason'],
-                                  'checked_ms': now_ms, 'expected': 0,
-                                  'booked': 0})
+            errors.append(f'{label}: {info["reason"]}')
+            record('unresolved', info['reason'])
             continue
         kind = meta.get('kind')
+        if kind not in ('swap', 'future', 'spot'):
+            # Unknown instrument identity is not something to book against.
+            info.update(status='unresolved',
+                        reason=f'instrument metadata returned kind {kind!r}')
+            errors.append(f'{label}: {info["reason"]}')
+            record('unresolved', info['reason'])
+            continue
         if kind == 'spot':
-            # A spot instrument funds nothing; that is a fact about the
-            # venue's market metadata, not an assumption from the symbol.
-            info.update(status='not_applicable', reason=f'{pair} is spot',
-                        instrument=kind, settlements=0)
-            pairs[pair] = info
-            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': str(venue)[:24], 'pair': pair,
-                                  'status': 'not_applicable',
-                                  'reason': 'spot instrument funds nothing',
-                                  'checked_ms': now_ms, 'expected': 0,
-                                  'booked': 0})
+            info.update(status='not_applicable', instrument=kind,
+                        reason=f'{pair} is spot')
+            record('not_applicable', 'spot instrument funds nothing')
             continue
         if venue not in FUNDING_VENUES:
             info.update(status='unresolved',
                         reason=f'no funding venue for exchange '
                                f'{exchange!r} ({venue})')
-            errors.append(f'{pair}: {info["reason"]}')
-            pairs[pair] = info
-            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': str(venue)[:24], 'pair': pair,
-                                  'status': 'unresolved', 'reason': info['reason'],
-                                  'checked_ms': now_ms, 'expected': 0,
-                                  'booked': 0})
+            errors.append(f'{label}: {info["reason"]}')
+            record('unresolved', info['reason'])
             continue
         info['instrument'] = kind
         since = min(t['entry_ms'] for t in group)
-        settlements, err = service.evidence(venue, pair, since, now_ms)
+        if out_of_time():
+            deferred.append(label)
+            record('deferred', 'settlement time budget exhausted')
+            continue
+        try:
+            settlements, err = service.evidence(venue, pair, since, now_ms)
+        except Exception as exc:                 # noqa: BLE001 - reported
+            settlements, err = [], f'{type(exc).__name__}: {exc}'
         if err:
             info.update(status='unresolved',
                         reason=f'settlement evidence: {err}')
-            errors.append(f'{pair}: {err}')
-            pairs[pair] = info
-            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': str(venue)[:24], 'pair': pair,
-                                  'status': 'unresolved', 'reason': info['reason'],
-                                  'checked_ms': now_ms, 'expected': 0,
-                                  'booked': 0})
+            errors.append(f'{label}: {err}')
+            record('unresolved', info['reason'])
             continue
         # A duplicate venue reply (or a replayed page) must not be booked as
-        # two settlements, and two different rates at one instant are
-        # contradictory evidence, not something to choose between.
+        # two settlements; two different rates at one instant is contradictory.
         unique = {}
+        conflict = None
         for s in settlements:
             prior = unique.get(s.ms)
             if prior is not None and abs(prior.rate - s.rate) > 1e-12:
-                info.update(status='unresolved',
-                            reason=f'conflicting settlement rates at {s.ms}')
-                errors.append(f'{pair}: {info["reason"]}')
-                unique = None
+                conflict = f'conflicting settlement rates at {s.ms}'
                 break
             unique[s.ms] = s
-        if unique is None:
-            pairs[pair] = info
-            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': str(venue)[:24], 'pair': pair,
-                                  'status': 'unresolved', 'reason': info['reason'],
-                                  'checked_ms': now_ms, 'expected': 0,
-                                  'booked': 0})
+        if conflict:
+            info.update(status='unresolved', reason=conflict)
+            errors.append(f'{label}: {conflict}')
+            record('unresolved', conflict)
             continue
         settlements = sorted(unique.values(), key=lambda s: s.ms)
         info['settlements'] = len(settlements)
@@ -226,41 +256,46 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             # "zero funding", it is missing evidence. Report; never book 0.
             info.update(status='unresolved',
                         reason='venue published no settlements in the window')
-            errors.append(f'{pair}: {info["reason"]}')
-            pairs[pair] = info
-            coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': str(venue)[:24], 'pair': pair,
-                                  'status': 'unresolved', 'reason': info['reason'],
-                                  'checked_ms': now_ms, 'expected': 0,
-                                  'booked': 0})
+            errors.append(f'{label}: {info["reason"]}')
+            record('unresolved', info['reason'])
             continue
         expected = 0
         for t in group:
+            if out_of_time():
+                deferred.append(label)
+                break
             end = t['exit_ms'] if t['exit_ms'] is not None else now_ms
             if t['entry_ms'] >= end:
                 continue
+            # A venue stamps a settlement a few hundred ms after the nominal
+            # boundary. A position closed exactly on that boundary must still
+            # pay it, so the close edge carries the venue's clock tolerance
+            # (the entry edge stays strict: the position did not exist yet).
+            edge = end + (VENUE_TOLERANCE_MS if t['exit_ms'] is not None else 0)
             eligible = [s for s in settlements
-                        if t['entry_ms'] < s.ms <= end]
+                        if t['entry_ms'] < s.ms <= edge]
             if len(eligible) > MAX_SETTLEMENTS_PER_TRADE:
                 info.update(status='partial',
-                            reason=f'{t["id"]} has more settlements than the '
-                                   f'booking budget')
+                            reason=f'trade {t["id"]} has more settlements than '
+                                   f'the booking budget')
                 continue
             for s in eligible:
                 expected += 1
                 if db.has_paper_funding(int(user_id), t['id'], s.ms):
                     already += 1
                     continue
+                exact = s.mark is not None
                 mark = s.mark
                 if mark is None:
+                    # The venue published no mark with this settlement. A
+                    # published candle close is an ESTIMATE of the settlement
+                    # mark, and is recorded as one (A09).
                     try:
                         mark = service.mark_close(venue, pair, s.ms)
                     except Exception as exc:         # noqa: BLE001 - reported
-                        errors.append(f'{pair}: mark lookup failed: {exc}')
+                        errors.append(f'{label}: mark lookup failed: {exc}')
                         mark = None
                 if mark is None or not math.isfinite(float(mark)) or mark <= 0:
-                    # Without a causal mark the notional cannot be computed
-                    # honestly. Report the gap; never book at the entry.
                     gaps.append({'trade_id': t['id'], 'pair': pair,
                                  'settlement_ms': s.ms,
                                  'reason': 'no causal venue mark'})
@@ -290,42 +325,48 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                     'strategy': strategy, 'pair': pair, 'side': side,
                     'settlement_ms': s.ms, 'rate': float(s.rate),
                     'notional': notional, 'amount': signed,
-                    # paper_funding.mark_source is VARCHAR(16): SQLite
-                    # silently truncates an over-long value, MariaDB rejects
-                    # the whole insert (error 1406) and the settlement would
-                    # vanish. Keep the provenance codes inside the column.
-                    'mark_source': ('venue_mark' if s.mark is not None
-                                    else 'venue_close'),
-                    'venue': venue, 'exchange_event_id': s.event_id,
+                    'mark_source': 'venue_mark' if exact else 'venue_close',
+                    'venue': venue,
+                    'venue_account': account or None,
+                    'exchange_event_id': s.event_id,
                     'settlement_id': f"{t['id']}:{s.ms}",
                 })
                 if row is None or not applied:
                     refused += 1
-                    errors.append(f'{pair}: settlement {s.ms} for trade '
+                    errors.append(f'{label}: settlement {s.ms} for trade '
                                   f'{t["id"]} was not recorded')
                     continue
                 booked += 1
                 amounts += signed
                 info['booked'] += 1
                 info['amount'] += signed
+                if exact:
+                    exact_marks += 1
+                    info['exact_marks'] += 1
+                else:
+                    estimated_marks += 1
+                    info['estimated_marks'] += 1
         info['expected'] = expected
         if info['status'] == 'complete' and expected:
             covered = sum(1 for t in group
                           for s in settlements
-                          if t['entry_ms'] < s.ms <= (t['exit_ms']
-                                                      if t['exit_ms'] is not None
-                                                      else now_ms)
+                          if t['entry_ms'] < s.ms <= (
+                              (t['exit_ms'] + VENUE_TOLERANCE_MS)
+                              if t['exit_ms'] is not None else now_ms)
                           and db.has_paper_funding(int(user_id), t['id'], s.ms))
             if covered < expected:
                 info['status'] = 'partial'
                 info['reason'] = info['reason'] or 'not every settlement is booked'
-        pairs[pair] = info
-        coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                              'venue': str(venue)[:24], 'pair': pair,
-                              'status': info['status'],
-                              'reason': info['reason'],
-                              'checked_ms': now_ms, 'expected': expected,
-                              'booked': info['booked']})
+        record(info['status'], info['reason'], expected, info['booked'])
+
+    # A deferred or omitted scope is never "complete".
+    if omitted:
+        errors.append(f'{omitted} trade(s) beyond the per-cycle trade budget '
+                      f'were not processed')
+    if deferred:
+        errors.append(f'{len(deferred)} scope(s) deferred by the time budget')
+    if gaps:
+        errors.append(f'{len(gaps)} settlement(s) could not be marked')
 
     for row in coverage_rows:
         try:
@@ -342,9 +383,8 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         coverage = 'partial'
     else:
         coverage = 'unresolved'
-    if budget_s is not None and (clock or (lambda: datetime.now(timezone.utc)
-                                           .timestamp()))() - started > budget_s:
-        errors.append('funding settlement exceeded its time budget')
+    if omitted or deferred:
+        coverage = 'partial' if coverage == 'complete' else coverage
     try:
         ledger_total = db.paper_funding_total(int(user_id), strategy)
     except Exception:                            # noqa: BLE001 - reported
@@ -353,8 +393,13 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         'user_id': int(user_id), 'strategy': strategy, 'as_of_ms': now_ms,
         'booked': booked, 'already_booked': already, 'refused': refused,
         'amount': round(amounts, 10), 'ledger_total': ledger_total,
+        'trades_total': trades_total, 'trades_processed': len(trades),
+        'omitted': omitted, 'deferred': deferred,
+        'exact_marks': exact_marks, 'estimated_marks': estimated_marks,
+        'mark_exact': estimated_marks == 0,
         'pairs': pairs, 'gaps': gaps[:50], 'gap_count': len(gaps),
         'errors': errors[:20], 'coverage': coverage,
+        'elapsed_s': round(mono() - started, 3),
         'ok': coverage in ('complete', 'not_applicable', 'empty')
-              and not errors,
+              and not errors and not omitted and not deferred,
     })

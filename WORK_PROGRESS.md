@@ -27,6 +27,31 @@ Branch `release/v14-financial-integrity` from the verified V13 release
 | V14-17 | Cost: warm settlement p95 66–91 ms, RSS +0.1 MB over 200 cycles | `evidence/funding_v14/perf_bench.json` | **PASS** |
 | V14-18 | Mobile (390 px) and desktop (1440 px) dashboard checked in a real browser | `evidence/funding_v14/screens/` | **PASS** |
 
+### V14 RC2 — independent ChatGPT audit (A01–A12), same session
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| A01 | Settlement/reconciliation scoped by `(venue, pair, venue_account)`; cross-venue rows refused on write, flagged on read | `core/paper_funding.py`, `database/db_handler.py`, `tests/test_chatgpt_audit_v14.py` | **FIXED** |
+| A02 | Verifier splits `funding_migration` (schema) from `funding_financial` (money); errors/missing/unexpected never pass | `tools/staging_verify.py` | **FIXED** |
+| A03 | Dynamic venue evidence takes precedence over static schedules (reconciler, preflight, `funding_reconcile`) | same + `tools/deploy_preflight.py`, `tools/funding_reconcile.py` | **FIXED** |
+| A04 | Ledger conservation checked against two independent readings; coverage gaps fail the book | `core/funding_summary.py` | **FIXED** |
+| A05 | Funding I/O moved to `core/funding_worker.py`; monotonic budget; circuit breaker; enqueue p95 0.014 ms | `core/funding_worker.py`, `evidence/funding_v14/audit_a05_latency.json` | **FIXED** |
+| A06 | Executable runbook + `tools/v14_deploy_check.py` (units render, venv, backup, restore, rollback, lifecycle) | `V14_DEPLOYMENT_RUNBOOK.md`, `deploy/*` | **FIXED** |
+| A07 | Metadata cache age-bounded, market list re-read, unknown kind fails closed | `core/instrument_metadata.py` | **FIXED** |
+| A08 | Omission/truncation reported (`omitted`, `deferred`, `truncated`) and fails coverage | `core/paper_funding.py`, `core/funding_schedule.py` | **FIXED** |
+| A09 | `venue_mark` vs `venue_close` distinguished with counts and `mark_exact` | `core/paper_funding.py` | **FIXED** |
+| A10 | Empty/expired evidence fails closed; monitor `funding_evidence` (status + age) wired to the real service | `tools/staging_verify.py` | **FIXED** |
+| A11 | `equity_mtm` (raw mark) separated from `equity_bracket` (simulation) in summary, API and JS | `core/funding_summary.py`, `dashboard/app.py`, `dashboard/static/js/dashboard.js` | **FIXED** |
+| A12 | Books enumerated from the data (`trades ∪ paper_funding ∪ funding_coverage`), closed-only/inactive included | `core/funding_summary.py`, `main.py`, `tools/daily_paper_report.py` | **FIXED** |
+| — | Full suite after remediation | 1585 passed / 0 failed / 0 skipped / 31 subtests | **PASS** |
+| — | Deploy-shape rehearsal on a `/tmp` copy (release checkout) | `v14_deploy_check` ok; `deploy_preflight` ok; `staging_verify` splits schema vs money correctly | **PASS** |
+| — | Remediation record (reproduction → fix → evidence → variants) | `CHATGPT_AUDIT_REMEDIATION.md` | **DONE** |
+
+**Discipline this round:** live staging DB opened read-only (`mode=ro`) and
+copied only; no service started/stopped/restarted; C2 and the seven-day
+collector untouched; no strategy/risk/qualification change; no deployment, no
+live trading.
+
 **Not done, deliberately:** no deployment (not authorized), no service restart,
 no C2 restart, no live trading, no strategy-parameter change, no change to the
 live staging database beyond the disclosed empty `funding_coverage` table.

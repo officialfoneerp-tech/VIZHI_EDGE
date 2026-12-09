@@ -1649,6 +1649,23 @@ class DBHandler:
                     or trade.side != data.get('side', trade.side)
                     or data.get('settlement_id', sid) != sid):
                 raise ValueError('paper settlement does not match trade ownership')
+            # A01: the evidence a settlement came from must belong to the same
+            # instrument on the same venue as the trade. A row charged to a
+            # Gate position from Binance evidence is not a rounding problem -
+            # it is a different instrument's settlement.
+            from core.paper_funding import venue_for_exchange
+            expected_venue = venue_for_exchange(getattr(trade, 'exchange', None))
+            claimed = data.get('venue')
+            if claimed and venue_for_exchange(claimed) != expected_venue:
+                raise ValueError(
+                    f'paper settlement venue {claimed!r} does not match the '
+                    f"trade's venue {expected_venue!r}")
+            claimed_account = data.get('venue_account')
+            trade_account = getattr(trade, 'venue_account', None)
+            if claimed_account and trade_account and claimed_account != trade_account:
+                raise ValueError(
+                    f'paper settlement account {claimed_account!r} does not '
+                    f"match the trade's account {trade_account!r}")
             existing = session.query(PaperFunding).filter_by(settlement_id=sid).first()
             if existing:
                 if (existing.user_id != trade.user_id or
@@ -1668,8 +1685,10 @@ class DBHandler:
                 rate=float(data['rate']), notional=float(data['notional']),
                 amount=amount, mark_source=data.get('mark_source'),
                 settlement_id=sid,
-                venue=data.get('venue') or trade.exchange,
-                venue_account=data.get('venue_account') or trade.venue_account,
+                venue=(expected_venue if not data.get('venue')
+                       else str(data['venue']).lower()),
+                venue_account=(data.get('venue_account')
+                               or trade.venue_account),
                 exchange_event_id=data.get('exchange_event_id'),
                 created_at=datetime.now(timezone.utc))
             session.add(row)
@@ -1773,28 +1792,43 @@ class DBHandler:
             duplicate_event_ids = len(event_keys) - len(set(event_keys))
             conflicts = sorted({k for k in event_keys
                                 if event_keys.count(k) > 1})
-            rows_by_pair = {}
+            rows_by_trade = {}
             for r in rows:
                 if r.trade_id in trades:
-                    rows_by_pair.setdefault(r.pair, []).append(r)
+                    rows_by_trade.setdefault(r.trade_id, []).append(r)
             any_trades = session.query(Trade).filter(
                 Trade.user_id == int(user_id), Trade.strategy == strategy,
                 Trade.is_paper == True).all()  # noqa: E712
-            by_pair = {}
+            # A01: scope is (venue, pair, venue account). A pair string alone
+            # merged two accounts - or two venues - into one settlement grid.
+            by_scope = {}
             for t in any_trades:
-                by_pair.setdefault(t.pair, []).append(t)
+                t_venue = self._funding_venue(getattr(t, 'exchange', None))
+                key = (t_venue, t.pair, str(getattr(t, 'venue_account', '') or ''))
+                by_scope.setdefault(key, []).append(t)
+            # A01: a row whose recorded venue is not the trade's venue is
+            # contaminated evidence, reported rather than averaged in.
+            from core.paper_funding import (venue_for_exchange as _canonical,
+                                            venue_for_exchange)
+            venue_mismatch = [r.id for r in rows
+                              if r.trade_id in trades
+                              and r.venue
+                              and _canonical(r.venue) != venue_for_exchange(
+                                  getattr(trades[r.trade_id], 'exchange', None))]
             schedule, missing, delayed, unexpected = [], [], [], []
             unresolved, unjudged = [], []
-            for pair, pair_trades in by_pair.items():
-                pair_rows = rows_by_pair.get(pair, [])
-                exchange = ((pair_rows[0].venue if pair_rows else None)
-                            or (getattr(pair_trades[0], 'exchange', None)))
-                venue = self._funding_venue(exchange)
+            for (venue, pair, account), pair_trades in by_scope.items():
+                pair_rows = [r for t in pair_trades
+                             for r in rows_by_trade.get(t.id, [])]
+                exchange = next((getattr(t, 'exchange', None)
+                                 for t in pair_trades
+                                 if getattr(t, 'exchange', None)), None)
                 meta = instrument_lookup(exchange, pair)
                 if meta.get('error'):
                     # The venue did not answer: the instrument type is
                     # unknown, so nothing about this pair can be judged.
                     unresolved.append({'pair': pair, 'venue': venue,
+                                       'venue_account': account or None,
                                        'reason': 'instrument metadata: '
                                                  + str(meta['error'])})
                     schedule.append({'pair': pair, 'instrument': 'unknown',
@@ -1808,7 +1842,7 @@ class DBHandler:
                     schedule.append({'pair': pair, 'instrument': instrument,
                                      'interval_h': None,
                                      'source': 'venue metadata: spot (no funding)'})
-                    for r in rows_by_pair.get(pair, []):
+                    for r in pair_rows:
                         unexpected.append({'row_id': r.id, 'pair': pair,
                                            'settlement_ms': int(r.settlement_ms),
                                            'reason': 'spot instrument funds nothing'})
@@ -1817,15 +1851,24 @@ class DBHandler:
                 def interval_at(t_ms, _pair=pair, _venue=venue):
                     if _pair in overrides:
                         return (int(overrides[_pair]), 'operator override')
+                    # A03: live, timestamped venue evidence WINS over the
+                    # shipped static capture. The static file is a snapshot
+                    # with no freshness guarantee; letting it override the
+                    # venue's own current cadence is how a stale 8h file
+                    # hides a 4h instrument (and an interval change).
+                    if funding_service is not None:
+                        try:
+                            ev = funding_service.resolve(_venue, _pair, t_ms)
+                        except Exception:           # noqa: BLE001 - reported
+                            ev = None
+                        if ev:
+                            return (ev['interval_ms'],
+                                    f"dynamic: {ev['source']}")
                     ev = store.resolve(_venue, _pair, t_ms)
                     if ev:
-                        return (ev['interval_ms'], ev['source'])
-                    try:
-                        ev = funding_service.resolve(_venue, _pair, t_ms)
-                    except Exception:               # noqa: BLE001 - reported
-                        ev = None
-                    return ((ev['interval_ms'], ev['source']) if ev else
-                            (None, None))
+                        return (ev['interval_ms'],
+                                f"static: {ev['source']}")
+                    return (None, None)
 
                 first_ev = None
                 for t in pair_trades:
@@ -1836,6 +1879,7 @@ class DBHandler:
                     first_ev = first_ev or interval_at(entry_ms)
                 if not first_ev or not first_ev[0]:
                     unresolved.append({'pair': pair, 'venue': venue,
+                                       'venue_account': account or None,
                                        'reason': 'no authoritative settlement '
                                                  'schedule evidence'})
                     schedule.append({'pair': pair, 'instrument': instrument,
@@ -1844,6 +1888,7 @@ class DBHandler:
                         unjudged.append(r.id)
                     continue
                 schedule.append({'pair': pair, 'instrument': instrument,
+                                 'venue': venue, 'venue_account': account or None,
                                  'interval_h': round(first_ev[0] / 3600000, 3),
                                  'source': first_ev[1]})
                 # A venue settles at its own instant: Binance's fundingTime
@@ -1918,8 +1963,12 @@ class DBHandler:
                     if (tid, exp_ms) in covered:
                         continue
                     exit_ms = exit_by_trade.get(tid)
+                    # A settlement exactly at the close IS eligible
+                    # (entry < t <= exit). Only a grid point slightly AFTER
+                    # the close is ambiguous, because the venue may have
+                    # settled a moment after the position was flat.
                     if (exit_ms is not None
-                            and abs(exp_ms - exit_ms) <= tolerance):
+                            and 0 < exp_ms - exit_ms <= tolerance):
                         # A settlement within the venue's clock tolerance of
                         # the close is ambiguous: the position may have been
                         # flat before it. Reported as neither charged nor
@@ -1933,8 +1982,9 @@ class DBHandler:
             without_f = float(self.paper_momentum_equity(
                 user_id, 0.0, strategy=strategy, include_funding=False))
             violations = bool(foreign or orphans or provenance or
-                              account_mismatch or sign_mismatch or
-                              duplicate_event_ids or missing or unexpected)
+                              account_mismatch or venue_mismatch or
+                              sign_mismatch or duplicate_event_ids or missing or
+                              unexpected)
             coverage = 'unresolved' if unresolved else 'complete'
             return {'user_id': int(user_id), 'strategy': strategy,
                     'rows': len(rows), 'signed_total': ledger,
@@ -1943,6 +1993,7 @@ class DBHandler:
                     'foreign_rows': foreign, 'orphan_rows': orphans,
                     'provenance_mismatches': len(provenance),
                     'account_mismatches': len(account_mismatch),
+                    'venue_mismatches': venue_mismatch,
                     'sign_mismatches': len(sign_mismatch),
                     'duplicate_event_ids': int(duplicate_event_ids),
                     'conflicting_event_ids': conflicts,
@@ -1958,7 +2009,7 @@ class DBHandler:
                     'unexpected_settlements': unexpected,
                     'since_ms': int(since_ms),
                     'isolated': not foreign and not orphans and not provenance
-                    and not account_mismatch,
+                    and not account_mismatch and not venue_mismatch,
                     'ok': not violations and not unresolved,
                     'reconciled': abs((with_f - without_f) - ledger) < 1e-6
                     and not violations and not unresolved}
@@ -2025,6 +2076,17 @@ class DBHandler:
             return None
         finally:
             self.Session.remove()
+
+    def books_needing_financials(self, user_id):
+        """Every paper book of this account that has money or an obligation.
+
+        A12: V13 published financials only for the strategies the running
+        engine happened to hold, so a book that had just closed its last
+        position (or whose strategy is no longer selected) lost its summary
+        even though it still had realised P&L and funding to report.
+        """
+        from core.funding_summary import books_needing_financials
+        return books_needing_financials(self, user_id)
 
     def paper_funding_count(self, user_id, strategy):
         """How many settlements this book has been charged."""

@@ -214,17 +214,19 @@ def funding_coverage(db_path, since_hours=24 * 30, instrument_lookup=None):
             spot.append(pair)
             continue
         now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
-        # Shipped evidence first, then the venue itself (V14, audit H2). The
-        # static file alone left every newly listed instrument unresolved for
-        # ever — BAS/USDT reddened 55 of 97 monitor samples over 13.5 h.
-        ev = store.resolve(venue, pair, now_ms)
-        source = 'shipped evidence'
+        # A03: the venue's own timestamped evidence is authoritative; the
+        # shipped static capture is only a fallback for a venue that cannot
+        # be reached. Preferring the static file is how a stale 8 h snapshot
+        # hides a 4 h instrument (BAS/USDT) indefinitely.
+        ev, source = None, None
+        try:
+            ev = service.resolve(venue, pair, now_ms)
+            source = 'venue discovery' if ev else None
+        except Exception:                       # noqa: BLE001 - reported
+            ev = None
         if not ev:
-            try:
-                ev = service.resolve(venue, pair, now_ms)
-                source = 'venue discovery'
-            except Exception:                   # noqa: BLE001 - reported
-                ev = None
+            ev = store.resolve(venue, pair, now_ms)
+            source = 'shipped evidence (venue unreachable)' if ev else None
         cov = {}
         try:
             cov = service.coverage(venue, pair, now_ms)
