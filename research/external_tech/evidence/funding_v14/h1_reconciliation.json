@@ -1,0 +1,65 @@
+{
+  "before_fix_if_spot": {
+    "schedule_v13": [
+      {
+        "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+        "instrument": "spot"
+      },
+      {
+        "pair": "AVAX/USDT",
+        "instrument": "spot"
+      },
+      {
+        "pair": "WIF/USDT",
+        "instrument": "spot"
+      },
+      {
+        "pair": "BAS/USDT",
+        "instrument": "spot"
+      }
+    ],
+    "rows": 15,
+    "v13_would_report": {
+      "coverage": "complete",
+      "missing_count": 0,
+      "reconciled": true,
+      "signed_total": 0.0
+    }
+  },
+  "after_fix": {
+    "schedule": [
+      {
+        "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+        "instrument": "swap",
+        "interval_h": 4.0,
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      {
+        "pair": "AVAX/USDT",
+        "instrument": "swap",
+        "interval_h": 8.0,
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      {
+        "pair": "WIF/USDT",
+        "instrument": "swap",
+        "interval_h": 4.0,
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      },
+      {
+        "pair": "BAS/USDT",
+        "instrument": "swap",
+        "interval_h": 4.0,
+        "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history"
+      }
+    ],
+    "rows": 15,
+    "signed_total": 0.08200753,
+    "equity_delta_from_funding": 0.08200753,
+    "missing_count": 0,
+    "unexpected": 0,
+    "coverage": "complete",
+    "ok": true,
+    "reconciled": true
+  }
+}

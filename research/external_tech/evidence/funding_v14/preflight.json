@@ -1,0 +1,143 @@
+{
+  "generated_utc": "2026-12-09T11:06:30.416651+00:00",
+  "db": "/tmp/v14/preflight/staging.db",
+  "workdir": "/tmp/v14/preflight/work",
+  "release_commit": "556c4db6b85cbfda13bf0a219d1d5293001826b3",
+  "running_commit": "1d073705e89c7b401133c4ee1056832411530163",
+  "rollback_target": "1d073705e89c7b401133c4ee1056832411530163",
+  "checks": {
+    "writers": {
+      "count": 0,
+      "processes": [],
+      "ok": true
+    },
+    "checkpoint": {
+      "journal_mode": "wal",
+      "checkpoint_busy": 0
+    },
+    "backup": {
+      "path": "/tmp/v14/preflight/work/backup/staging.db",
+      "sha256": "ec19f6c19eb9b3b2228cf5f46e73ed035674c842d74be3f1408739aa4ebb65cb",
+      "bytes": 294912
+    },
+    "backup_verify": {
+      "integrity_check": "ok",
+      "quick_check": "ok",
+      "foreign_key_violations": 0
+    },
+    "live_counts": {
+      "users": 5,
+      "trades": 4,
+      "paper_funding": 0,
+      "user_settings": 5,
+      "bot_state": 47
+    },
+    "backup_counts": {
+      "users": 5,
+      "trades": 4,
+      "paper_funding": 0,
+      "user_settings": 5,
+      "bot_state": 47
+    },
+    "counts_match": {
+      "ok": true,
+      "live": {
+        "users": 5,
+        "trades": 4,
+        "paper_funding": 0,
+        "user_settings": 5,
+        "bot_state": 47
+      },
+      "backup": {
+        "users": 5,
+        "trades": 4,
+        "paper_funding": 0,
+        "user_settings": 5,
+        "bot_state": 47
+      }
+    },
+    "migration": {
+      "copy": "/tmp/v14/preflight/work/migrate/migrated.db",
+      "columns_added": [
+        "exchange_event_id",
+        "venue",
+        "venue_account"
+      ],
+      "migration_complete": true
+    },
+    "restore": {
+      "restored_counts": {
+        "users": 5,
+        "trades": 4,
+        "paper_funding": 0,
+        "user_settings": 5,
+        "bot_state": 47
+      },
+      "verification": {
+        "integrity_check": "ok",
+        "quick_check": "ok",
+        "foreign_key_violations": 0
+      },
+      "ok": true
+    },
+    "funding_coverage": {
+      "active_pairs": [
+        "AVAX/USDT",
+        "BAS/USDT",
+        "WIF/USDT",
+        "\u5e01\u5b89\u4eba\u751f/USDT"
+      ],
+      "resolved": [
+        {
+          "pair": "AVAX/USDT",
+          "venue": "binance-usdm",
+          "interval_h": 8.0,
+          "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+          "discovered_by": "shipped evidence",
+          "evidence_age_s": null,
+          "evidence_status": "unresolved"
+        },
+        {
+          "pair": "BAS/USDT",
+          "venue": "binance-usdm",
+          "interval_h": 4.0,
+          "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+          "discovered_by": "venue discovery",
+          "evidence_age_s": 0.0,
+          "evidence_status": "fresh"
+        },
+        {
+          "pair": "WIF/USDT",
+          "venue": "binance-usdm",
+          "interval_h": 4.0,
+          "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+          "discovered_by": "shipped evidence",
+          "evidence_age_s": null,
+          "evidence_status": "unresolved"
+        },
+        {
+          "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+          "venue": "binance-usdm",
+          "interval_h": 4.0,
+          "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+          "discovered_by": "shipped evidence",
+          "evidence_age_s": null,
+          "evidence_status": "unresolved"
+        }
+      ],
+      "unresolved": [],
+      "spot": [],
+      "ok": true
+    },
+    "rollback_target": {
+      "path": "/tmp/v14/preflight/work/backup/running-commit.txt",
+      "commit": "1d073705e89c7b401133c4ee1056832411530163"
+    },
+    "runbook": {
+      "runbook": "V14_DEPLOYMENT_RUNBOOK.md",
+      "missing_steps": [],
+      "ok": true
+    }
+  },
+  "ok": true
+}
