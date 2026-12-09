@@ -1,0 +1,79 @@
+{
+  "generated_utc": "2026-12-09T17:05:00Z",
+  "tested_code_commit": "1882adc25e5d8d1c7f08d9f6a9d778f8b926ed47",
+  "branch": "release/v14-financial-integrity",
+  "full_suite": {
+    "command": "PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q",
+    "result": "1645 passed, 0 failed, 0 skipped, 31 subtests passed",
+    "duration_s": 252.24,
+    "databases": ["SQLite temp", "disposable MariaDB 127.0.0.1:43367", "disposable MariaDB 127.0.0.1:43368"]
+  },
+  "new_regressions": {
+    "tests/test_final_engineering_v15.py": 18,
+    "tests/test_final_security_v15.py": 13,
+    "tests/test_chatgpt_audit_v142.py": 26
+  },
+  "funding_performance_copy": {
+    "book": "user 1 / adaptive (read-only staging copy)",
+    "cycles": 200,
+    "cold_pass_s": 0.1236,
+    "cold_booked": 17,
+    "warm_pass_ms": {"mean": 27.652, "p50": 27.374, "p95": 29.121, "max": 40.567},
+    "cycle_budget_s": 60,
+    "headroom_pct": 99.953913,
+    "rss_mb": {"start": 50.6, "end": 50.6, "growth": 0.0},
+    "provider_calls": 808,
+    "cache_entries": 4,
+    "ok": true
+  },
+  "deployment_rehearsal_on_copy": {
+    "preflight_ok": true,
+    "deploy_check_ok": true,
+    "writers_ok": true,
+    "backup_integrity": "ok",
+    "counts_match": true,
+    "migration_complete": true,
+    "restore_ok": true,
+    "rollback_ok": true,
+    "funding_coverage_unresolved": [],
+    "funding_coverage_spot": [],
+    "runbook_missing_steps": [],
+    "monitor_bounded_rotation": true,
+    "release_commit": "1882adc25e5d8d1c7f08d9f6a9d778f8b926ed47",
+    "running_checkout_commit": "1d073705e89c7b401133c4ee1056832411530163"
+  },
+  "staging_read_only_status": {
+    "deployed_commit": "1d073705e89c7b401133c4ee1056832411530163",
+    "services": {
+      "vizhi-staging-engine": {"active": true, "nrestarts": 0, "main_pid": 718621},
+      "vizhi-staging-web": {"active": true, "nrestarts": 1, "main_pid": 1176188},
+      "vizhi-c2-paper": {"active": true, "nrestarts": 0, "main_pid": 682404}
+    },
+    "database": {
+      "integrity": "ok",
+      "foreign_key_violations": 0,
+      "users": 5,
+      "user_settings": 5,
+      "trades": 4,
+      "paper_funding": 0,
+      "funding_coverage": 0,
+      "open_trades": 0,
+      "bot_state": 47,
+      "subscriptions": 7,
+      "signal_events": 5
+    },
+    "monitor_units": {"vizhi-stability-monitor": "inactive", "vizhi-stability-monitor-check.timer": "inactive"},
+    "collector": {"running": true, "pids": [719664, 719666], "last_reports": ["2026-12-09T14:31:41Z rc=0"], "next_expected": "2026-12-09T20:31Z"},
+    "c2": {"cycles": 913, "equity": 989.4521, "cash": 994.884324352441, "open_positions": 4, "error": null},
+    "host": {"disk_used_pct": 68, "ram_total_mb": 11925, "ram_used_mb": 4428, "swap_total_mb": 10239, "swap_used_mb": 4320}
+  },
+  "deployment": {
+    "performed": false,
+    "authorized": false,
+    "service_restarts": 0,
+    "staging_db_writes": 0,
+    "c2_touched": false,
+    "collector_interrupted": false,
+    "real_money_enabled": false
+  }
+}

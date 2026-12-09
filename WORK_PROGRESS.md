@@ -75,6 +75,24 @@ change; no staging database opened or modified (tests used SQLite temp files and
 the disposable MariaDB instances on `127.0.0.1:43367/43368`); no strategy,
 risk or qualification change; no deployment and no live trading.
 
+### V15 — final engineering completion and release acceptance
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| F01–F15 | Funding worker concurrency/fairness/cursor, enforced venue breakers, runtime-independent obligation sweep, evidence reload/cache/budget, exact-vs-estimated marks, shared event IDs, unknown venue, malformed closed, unreadable coverage | `core/funding_worker.py`, `core/paper_funding.py`, `core/funding_schedule.py`, `core/funding_summary.py`, `database/db_handler.py` | **FIXED** |
+| S01–S22 | Trading-loop registry rebind, marked-equity drawdown, account-wide risk budget, paper signed-call removal, fabricated stop exit, SQLite curve, duplicate close/promote, read-only preflight, monitor evidence, full-book drawdown, fee display, lapsed-plan stop, admin payment protection, TLS, key permissions, service guard, `/health`, pytest config, lockout, email verification, settings read | code + `tests/test_final_security_v15.py` | **FIXED** |
+| — | New V15 regressions | `test_final_engineering_v15.py` 18, `test_final_security_v15.py` 13 | **PASS** |
+| — | Full suite on tested code commit | **1645 passed / 0 failed / 0 skipped / 31 subtests (252.24 s)** | **PASS** |
+| — | Read-only staging inspection | engine/web/C2 active, DB integrity ok, 0 open staging trades, collector running, monitor inactive | **DONE** |
+| — | Deployment rehearsal on copies | preflight ok, deploy-check ok, backup/restore/rollback ok, coverage unresolved `[]` | **PASS** |
+| — | Final acceptance record | `FINAL_ENGINEERING_ACCEPTANCE.md` | **DONE** |
+| — | Raw V15 evidence | `research/external_tech/evidence/funding_v14/audit_v15_final.json` | **DONE** |
+
+**V15 discipline:** no deployment, no service restart, no C2/collector
+interruption, no staging database write, no strategy parameter change, no
+real-money trading. The live staging checkout remains `1d07370`; deployment and
+the fresh 24-hour window require owner approval.
+
 ---
 
 # VIZHI EDGE — Work Progress (external technology research)

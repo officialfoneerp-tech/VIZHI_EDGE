@@ -569,3 +569,30 @@ database was not opened for this work.
 * No strategy, risk limit or qualification threshold changed.
 * No deployment, no live trading, no merge to `main`.
 * Deployment remains **not authorized**.
+
+---
+
+## 14. V15 — final engineering completion
+
+The final phase reviewed the whole release candidate and closed the remaining
+operational, financial and security defects. The full register, reproduction
+tests and evidence live in `FINAL_ENGINEERING_ACCEPTANCE.md` §2 and
+`research/external_tech/evidence/funding_v14/audit_v15_final.json`.
+
+| Area | Correction | Regression |
+|---|---|---|
+| Funding worker | bounded concurrency (3), fair queue, resumable scope cursor, enforced venue breakers, provider call budget | `TestF01`–`F04b`, `F09` |
+| Funding evidence | reload reloads settlements, on-disk cache bounded, empty answers cached, narrow cache cannot lend cadence to history | `TestF04` |
+| Marks | estimated vs exact surfaced from the ledger; bare pair price refused without venue provenance | settlement tests, `TestF05` |
+| Obligations | runtime-independent sweep of open/recent-closed books; inactive, disabled and exchange-switched books included | `TestF06` |
+| Event IDs | one venue event shared by two trades is not a false duplicate; same event reused with contradictory time/rate is flagged | `TestF05` |
+| Trading loop | no `RuntimeRegistry` rebind; finite marked-equity drawdown; account-wide slots/side/stop-risk budget | `test_final_security_v15.py`, market loop tests |
+| Paper/live | paper runtime never sets real position mode; no fabricated stop exit without a closing fill | `test_final_security_v15.py`, full suite |
+| Money API | full closed-book drawdown/win rate; no double fee subtraction; lapsed plan can still Stop/Close-All | `test_final_security_v15.py` |
+| Ops/security | verified TLS, 0600 encryption key, guarded reload/kill/mask, read-only preflight, `/health` gate, monitor evidence check, bounded rotation | `test_final_security_v15.py`, deploy tests |
+
+**V15 result:** 1645 passed, 0 failed, 0 skipped, 31 subtests (252.24 s) on
+tested code commit `1882adc25e5d8d1c7f08d9f6a9d778f8b926ed47`.
+
+Deployment remains **not authorized**; the staging checkout is unchanged at
+`1d07370`, and the fresh 24-hour window is prepared but not started.

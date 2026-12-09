@@ -4,8 +4,8 @@
 |---|---|
 | Branch | `release/v14-financial-integrity` |
 | Parent release | `1d073705e89c7b401133c4ee1056832411530163` (V13, verified) |
-| Release-candidate code commit | `3ddaad6` → superseded by the V14.1 audit remediation (`5ae5f58`) and the V14.2 remediation on this branch (see `git log`) |
-| Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 12:20–13:25 UTC (RC2, after the first independent audit), 15:00–15:30 UTC (RC3, after the second) |
+| Release-candidate code commit | V15 tested code `1882adc25e5d8d1c7f08d9f6a9d778f8b926ed47` (supersedes RC1 `3ddaad6`, RC2 `5ae5f58`, RC3 `90199f0`) |
+| Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 12:20–13:25 UTC (RC2), 15:00–15:30 UTC (RC3), 16:00–17:05 UTC (RC4, V15 final) |
 | Deployment | **NOT PERFORMED — not authorized** |
 | Live trading | **not enabled, not possible from this work** |
 
@@ -22,8 +22,8 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://…@127.0.0.1:43368/vizhi_native_test' \
 .venv/bin/python -m pytest tests -q -rs
 ```
 
-**1611 passed, 0 failed, 0 skipped, 31 subtests passed — 282.65 s.** (RC3,
-after the second independent audit remediation, B01–B05. RC2 was 1585.)
+**1645 passed, 0 failed, 0 skipped, 31 subtests passed — 252.24 s.** (RC4,
+after the V15 final engineering completion. RC3 was 1611.)
 
 | Run | Result |
 |---|---|
@@ -32,6 +32,7 @@ after the second independent audit remediation, B01–B05. RC2 was 1585.)
 | V14 RC1 with MariaDB schemas + node/playwright | 1553 passed, 0 skipped |
 | V14 RC2 after the first audit remediation | 1585 passed, 0 skipped |
 | **V14 RC3 after the second audit remediation** | **1611 passed, 0 skipped** |
+| **V14 RC4 after the V15 final remediation** | **1645 passed, 0 skipped** |
 | New first-audit reproduction tests (`test_chatgpt_audit_v14.py`) | **+32** |
 | New second-audit reproduction tests (`test_chatgpt_audit_v142.py`) | **+26** |
 | New tests added (RC1) | **+76** (`test_funding_integrity_v14.py` 33, `test_v14_operations.py` 28, `test_collector_v14.py` 7, `test_db_readonly_v14.py` 5, `test_v14_mariadb.py` 4; 1 flaky measurement corrected) |
@@ -71,6 +72,7 @@ Targeted suites re-run after the final edits:
 | L5 | LOW | **JUSTIFIED** | `vizhi-demo-funding.timer` is a one-shot pinned to 2026-12-06; it fired and completed |
 | V1–V10 | — | **FIXED** | Root-cause variants (8 h grid, venue clock jitter, pre-listing entry, Gate close-path funding drop, post-close settlement, two stake-base errors, MariaDB column overflow, writable reporting handler, flaky size witness) |
 | B01–B05 | HIGH | **FIXED** | Second audit: deferred books retried, per-book/per-venue breakers, venue-scoped marks, coverage classified per obligation, monotonic settlement deadlines — `CHATGPT_AUDIT_REMEDIATION.md` §13 |
+| V15 F/S | HIGH | **FIXED** | Final engineering/security closure: worker concurrency, evidence cache, obligations, lifecycle, marked equity, account risk, paper/live separation, money API, TLS/key/guard/preflight/monitor — `FINAL_ENGINEERING_ACCEPTANCE.md` |
 
 ---
 
@@ -199,7 +201,7 @@ tooltip.
 
 | Gate | Result |
 |---|---|
-| Full suite incl. MariaDB | PASS (1611 / 0 failed / 0 skipped) |
+| Full suite incl. MariaDB | PASS (1645 / 0 failed / 0 skipped) |
 | Migration on a copy from the V13 schema | PASS (counts unchanged) |
 | Backup / restore on copies | PASS (integrity ok, counts equal) |
 | Rollback path | PASS (code rollback needs no data rollback; additive schema) |

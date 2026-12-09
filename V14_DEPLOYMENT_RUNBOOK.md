@@ -36,7 +36,7 @@ mkdir -p "$BK"
 
 | # | Check | Command | Pass looks like |
 |---|---|---|---|
-| P1 | Release commit is the tested one | `git -C "$RELEASE_DIR" rev-parse HEAD` | matches the commit SHA in `V14_FINAL_ACCEPTANCE.md` |
+| P1 | Release commit is the tested one | `git -C "$RELEASE_DIR" rev-parse HEAD` | matches the tested code SHA in `FINAL_ENGINEERING_ACCEPTANCE.md` |
 | P2 | Clean release tree | `git -C "$RELEASE_DIR" status --short` | empty (untracked `.venv`, `node_modules` excepted) |
 | P3 | Full suite green on the release commit | `cd "$RELEASE_DIR" && PYTHONPATH=.:tests "$PY" -m pytest tests -q` | 0 failed |
 | P4 | C2 healthy and untouched | `systemctl show vizhi-c2-paper -p NRestarts,ActiveState,MainPID` | `active`, `NRestarts` equal to the pre-deploy value |
