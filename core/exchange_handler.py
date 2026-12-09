@@ -307,7 +307,15 @@ class ExchangeHandler:
                 df[col] = pd.to_numeric(df[col], errors='coerce')
             return df
         except Exception as e:
-            logger.error(f"Error fetching OHLCV for {symbol}: {type(e).__name__}: {e}")
+            name = type(e).__name__
+            if name in ('BadSymbol', 'MarketNotFound'):
+                # A configured instrument this venue does not list is a
+                # capability fact, not an engine error. The caller learns it
+                # once and skips it; logging it as ERROR made every deployment
+                # acceptance window start red and buried real failures.
+                logger.info(f"OHLCV for {symbol}: venue does not list this market")
+            else:
+                logger.error(f"Error fetching OHLCV for {symbol}: {name}: {e}")
             if raise_errors:
                 # Callers that own a MarketValidation guard need the exception
                 # to learn a definitively unsupported symbol (S24-1). Returning

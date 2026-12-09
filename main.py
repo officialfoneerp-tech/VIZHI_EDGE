@@ -230,7 +230,7 @@ def settle_paper_funding_books(db, user_id, engines, config=None):
         return {}
     # A05: settlement is venue I/O, so it runs on the funding worker thread.
     # The trading loop only enqueues (O(1), no lock held across a request).
-    worker = funding_worker()
+    worker = funding_worker(db=db)
     if worker is None:
         return {}
     try:
@@ -269,7 +269,7 @@ def enqueue_paper_funding_books(db, config=None):
         return {}
     if not books:
         return {}
-    worker = funding_worker()
+    worker = funding_worker(db=db)
     if worker is None:
         return {}
     out = {}
@@ -287,15 +287,23 @@ def enqueue_paper_funding_books(db, config=None):
 _FUNDING_WORKER = {'instance': None, 'config': None}
 
 
-def funding_worker(config=None):
-    """The process's single funding worker (started on first use)."""
+def funding_worker(config=None, db=None):
+    """The process's single funding worker (started on first use).
+
+    `db` is the engine's own handler. Falling back to `DBHandler()` with no
+    path silently used `database/tradingbot.db` instead of the configured
+    staging database; the worker then booked nothing where the engine and the
+    verifier look.
+    """
     global _FUNDING_WORKER
     try:
         from core.funding_worker import FundingWorker
         inst = _FUNDING_WORKER['instance']
         if inst is None:
-            from database.db_handler import DBHandler
-            inst = FundingWorker(DBHandler(), service=None,
+            if db is None:
+                from database.db_handler import DBHandler
+                db = DBHandler()
+            inst = FundingWorker(db, service=None,
                                  budget_s=float((config or {}).get(
                                      'paper', {}).get(
                                          'funding_budget_s', 5.0)),)

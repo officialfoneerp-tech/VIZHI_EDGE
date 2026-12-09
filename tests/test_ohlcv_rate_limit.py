@@ -102,6 +102,9 @@ def test_the_cache_serves_the_frame_of_this_bar_while_paused(monkeypatch):
 
 def test_other_errors_are_not_retried(caplog):
     c = _Client([ccxt.BadSymbol('binance does not have market symbol POWR/USDT')])
-    with caplog.at_level(logging.ERROR):
+    with caplog.at_level(logging.INFO):
         assert _handler(c).fetch_ohlcv('POWR/USDT', '1h') is None
-    assert c.calls == 1 and 'BadSymbol' in caplog.text
+    assert c.calls == 1
+    # An unsupported symbol is a capability fact the guard learns, not an
+    # engine ERROR that reddens every deployment acceptance window.
+    assert 'venue does not list this market' in caplog.text

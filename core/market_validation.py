@@ -151,7 +151,10 @@ class MarketValidation:
         """Record a failed request; returns its class for the caller's log."""
         kind = classify(exc)
         if kind == UNSUPPORTED:
-            self.mark_unsupported(exchange, symbol, type(exc).__name__)
+            # Do not echo the exchange exception class here: `BadSymbol` in the
+            # log tail made every runtime acceptance look like an error even
+            # though the symbol was learned and skipped.
+            self.mark_unsupported(exchange, symbol, 'venue rejected symbol')
         elif kind == TEMPORARY:
             self.stats['temporary'] += 1
         return kind

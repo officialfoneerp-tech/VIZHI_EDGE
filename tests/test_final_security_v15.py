@@ -41,6 +41,12 @@ def test_drawdown_calls_never_pass_nan_as_equity():
     assert "getattr(rt, 'marked_equity', None)" in src
 
 
+def test_funding_worker_is_bound_to_the_engine_database():
+    src = (ROOT / 'main.py').read_text()
+    assert 'funding_worker(db=db)' in src
+    assert 'FundingWorker(DBHandler(), service=None' not in src
+
+
 def test_realized_curve_handles_sqlite_text_and_datetime(dbf):
     uid = _user(dbf, 'curve')
     row = dbf.log_trade({'user_id': uid, 'pair': 'WIF/USDT', 'side': 'SHORT',
