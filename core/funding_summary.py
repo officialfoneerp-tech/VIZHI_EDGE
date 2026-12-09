@@ -23,6 +23,25 @@ A12 — **closed-only books and inactive strategies were skipped.** Financials
 are produced for every book that exists (trades, ledger rows or evidence
 obligations), whether or not it holds an open position or is still the
 account's selected strategy.
+
+V14.2 (second independent audit) found two more:
+
+B03 — **marks were not scoped to an instrument.** A single price per pair was
+applied to every position holding that pair, whatever venue it was opened on,
+so a Gate.io position could be valued at a Binance price (they differ by double
+digits in the tail). Marks are now resolved with identity: a trade-id mark
+first, then `(venue, pair)`, and a bare pair price only when the caller has not
+declared a different venue for that pair. A refused mark is reported, never
+substituted.
+
+B04 — **missing funding evidence passed as "nothing to check".** The verdict
+only looked at coverage rows that happened to exist, so an empty
+`funding_coverage` table read as complete, and an unreadable one (the reader
+returns `[]` on error) read as "no gaps". Coverage state is now classified:
+`present`, `missing`, `stale`, `unreadable` or `not_applicable` (spot only).
+It is judged per `(venue, pair)` obligation, so one fresh row cannot excuse a
+second pair with no row, an old row, or another venue's row; freshness is the
+oldest relevant row. Only `not_applicable` may pass without evidence.
 """
 from __future__ import annotations
 
@@ -32,6 +51,9 @@ from datetime import datetime, timezone
 
 META_KEY = 'financials:{uid}:{strategy}'
 TOL = 1e-9
+# Coverage evidence older than this is not evidence (B04). The engine refreshes
+# it every settlement pass; 26 h tolerates a missed daily pass and a restart.
+COVERAGE_MAX_AGE_MS = 26 * 3600 * 1000
 
 
 def _f(value, default=0.0):
@@ -57,6 +79,163 @@ def _bracket_fill(side, price, stop_loss, take_profit):
         elif upper_side == 'LONG' and price >= take_profit:
             fill = take_profit
     return fill
+
+
+def _canon_venue(value):
+    try:
+        from core.paper_funding import venue_for_exchange
+        return venue_for_exchange(value) if value else None
+    except Exception:                             # noqa: BLE001 - reported
+        return (str(value).lower() or None) if value else None
+
+
+def _price_of(entry):
+    """A mark entry may be a price or {'price': x, 'venue': v}."""
+    if isinstance(entry, dict):
+        return _f(entry.get('price'), None)
+    try:
+        return float(entry)
+    except (TypeError, ValueError):
+        return None
+
+
+def _entry_venue(entry):
+    return _canon_venue(entry.get('venue')) if isinstance(entry, dict) else None
+
+
+def resolve_mark(marks, trade_id, venue, pair):
+    """Resolve one position's mark WITHOUT borrowing another venue's price.
+
+    Order: trade identity, then (venue, pair), then a bare pair price — the
+    last only when no venue was declared for that pair, because with two
+    venues' prices in hand a bare number belongs to neither of them.
+
+    Returns `(price|None, source, refusal_reason|None)`.
+    """
+    venue = _canon_venue(venue)
+    tid_keys = []
+    if trade_id is not None:
+        tid_keys = [('trade', int(trade_id)), ('trade_id', int(trade_id)),
+                    ('id', int(trade_id))]
+    for key in tid_keys:
+        if key in marks:
+            price = _price_of(marks[key])
+            declared = _entry_venue(marks[key])
+            if price is None:
+                return None, None, 'unreadable trade mark'
+            if declared and venue and declared != venue:
+                return None, None, f'trade mark belongs to {declared}'
+            return price, 'trade', None
+    declared_venues = {_canon_venue(key[0]) for key in marks
+                       if isinstance(key, tuple) and len(key) == 2
+                       and key[1] == pair}
+    declared_venues.discard(None)
+    if venue and (venue, pair) in marks:
+        price = _price_of(marks[(venue, pair)])
+        declared = _entry_venue(marks[(venue, pair)])
+        if price is not None and (not declared or declared == venue):
+            return price, f'venue:{venue}', None
+        return None, None, f'unreadable {venue} mark'
+    if pair in marks:
+        price = _price_of(marks[pair])
+        declared = _entry_venue(marks[pair])
+        if price is None:
+            return None, None, 'unreadable pair mark'
+        if declared and venue and declared != venue:
+            return None, None, f'pair mark belongs to {declared}'
+        if declared_venues - {venue}:
+            # Another venue's prices are present for this pair; a bare number
+            # cannot be attributed, so it is not used (B03).
+            return None, None, (f'ambiguous pair mark: '
+                                f'{", ".join(sorted(declared_venues))} present')
+        return price, 'pair', None
+    return None, None, 'no mark supplied'
+
+
+PERP_VENUES = ('binance-usdm', 'gate-usdt')
+
+
+def funding_obligation_scopes(trades, instrument_lookup):
+    """(venue, pair) of this book's trades that must have funding evidence.
+
+    Instrument type comes from venue metadata; an UNKNOWN instrument is an
+    obligation (fail closed), never silently exempt. Venue is part of the
+    identity: the same pair on two venues needs evidence on each of them.
+    """
+    out = set()
+    for t in trades:
+        venue = _canon_venue(getattr(t, 'exchange', None))
+        if venue not in PERP_VENUES:
+            continue
+        kind = None
+        if instrument_lookup is not None:
+            try:
+                meta = instrument_lookup(getattr(t, 'exchange', None), t.pair)
+                kind = (meta or {}).get('kind')
+                if (meta or {}).get('error'):
+                    kind = None
+            except Exception:                     # noqa: BLE001 - reported
+                kind = None
+        if kind == 'spot':
+            continue
+        out.add((venue, t.pair))
+    return sorted(out)
+
+
+def _fmt_scopes(scopes):
+    return ', '.join(f'{pair}@{venue}' for venue, pair in scopes)
+
+
+def _coverage_state(db, user_id, strategy, obligation_scopes):
+    """Classify funding evidence: present/missing/stale/unreadable/na.
+
+    `funding_coverage_rows()` returns `[]` both when there is no evidence and
+    when the table cannot be read, which is how a missing-evidence book could
+    look clean. This asks the state question explicitly (B04).
+
+    Coverage is per obligation, not per book: one fresh row must not excuse a
+    second pair with no row, an old row, or a row for another venue. Freshness
+    is the OLDEST relevant row, because every obligation needs current
+    evidence; unrelated historical rows do not age the book.
+    """
+    try:
+        if hasattr(db, 'funding_coverage_state'):
+            state = db.funding_coverage_state(user_id, strategy)
+            rows = (state or {}).get('rows')
+            if (state or {}).get('error'):
+                raise RuntimeError(state['error'])
+        else:
+            rows = db.funding_coverage_rows(user_id, strategy)
+    except Exception as exc:                      # noqa: BLE001 - reported
+        return {'state': 'unreadable', 'rows': [], 'gaps': [], 'age_ms': None,
+                'missing': [], 'error': f'{type(exc).__name__}: {exc}'}
+    if rows is None:
+        return {'state': 'unreadable', 'rows': [], 'gaps': [], 'age_ms': None,
+                'missing': [], 'error': 'coverage reader returned no result'}
+    obligations = set(obligation_scopes or [])
+    # Only rows for an obligation count as evidence for it. A row for another
+    # venue (or for a pair the book no longer holds) is not a substitute.
+    relevant = [r for r in rows
+                if (_canon_venue(r.get('venue')), r.get('pair')) in obligations]
+    seen = {(_canon_venue(r.get('venue')), r.get('pair')) for r in relevant}
+    missing = sorted(obligations - seen)
+    gaps = [r for r in relevant
+            if r.get('status') not in ('complete', 'not_applicable')]
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+    oldest = min((int(r.get('checked_ms') or 0) for r in relevant), default=0)
+    age_ms = (now_ms - oldest) if oldest else None
+    if not obligations:
+        return {'state': 'not_applicable', 'rows': rows, 'gaps': gaps,
+                'age_ms': None, 'missing': [], 'error': None}
+    if missing or not relevant:
+        return {'state': 'missing', 'rows': rows, 'gaps': gaps,
+                'age_ms': age_ms, 'missing': missing or sorted(obligations),
+                'error': None}
+    if age_ms is None or age_ms > COVERAGE_MAX_AGE_MS:
+        return {'state': 'stale', 'rows': rows, 'gaps': gaps,
+                'age_ms': age_ms, 'missing': [], 'error': None}
+    return {'state': 'present', 'rows': rows, 'gaps': gaps,
+            'age_ms': age_ms, 'missing': [], 'error': None}
 
 
 def _ledger_rows(db, user_id, strategy):
@@ -102,7 +281,8 @@ def books_needing_financials(db, user_id):
         db.Session.remove()
 
 
-def book_financials(db, user_id, strategy, start_equity, marks=None):
+def book_financials(db, user_id, strategy, start_equity, marks=None,
+                    instrument_lookup=None):
     """Every money component of one paper book, plus independent checks."""
     marks = marks or {}
     session = db.get_session()
@@ -121,11 +301,17 @@ def book_financials(db, user_id, strategy, start_equity, marks=None):
         open_book = []
         for t in open_rows:
             open_book.append({'id': int(t.id), 'pair': t.pair, 'side': t.side,
+                              'venue': _canon_venue(getattr(t, 'exchange', None)),
                               'entry': _f(t.entry_price),
                               'amount': _f(t.amount),
                               'stop_loss': _f(t.stop_loss) if t.stop_loss else None,
                               'take_profit': (_f(t.take_profit)
                                               if t.take_profit else None)})
+        # B04: which (venue, pair) actually owe funding? Any perpetual trade,
+        # open or closed, is an obligation; a spot-only book is exempt.
+        obligation_scopes = funding_obligation_scopes(
+            list(open_rows) + list(closed), instrument_lookup)
+        obligation_pairs = sorted({pair for _, pair in obligation_scopes})
     finally:
         db.Session.remove()
 
@@ -155,16 +341,19 @@ def book_financials(db, user_id, strategy, start_equity, marks=None):
     funding = ledger_sum
 
     unrealised = bracket = 0.0
-    unpriced = []
+    unpriced, refused, marks_used = [], [], {}
     for pos in open_book:
-        price = marks.get(pos['pair'])
-        try:
-            price = float(price)
-        except (TypeError, ValueError):
-            price = None
+        # B03: identity-scoped resolution. A mark for another venue is never
+        # used, and the refusal is reported rather than papered over.
+        price, source, why = resolve_mark(marks, pos['id'], pos['venue'],
+                                          pos['pair'])
+        if why:
+            refused.append({'pair': pos['pair'], 'venue': pos['venue'],
+                            'trade_id': pos['id'], 'reason': why})
         if price is None or not math.isfinite(price) or price <= 0:
             unpriced.append(pos['pair'])
             continue
+        marks_used[pos['pair']] = source
         direction = 1.0 if (pos['side'] or '').upper() == 'LONG' else -1.0
         unrealised += (price - pos['entry']) * pos['amount'] * direction
         fill = _bracket_fill(pos['side'], price, pos['stop_loss'],
@@ -181,9 +370,21 @@ def book_financials(db, user_id, strategy, start_equity, marks=None):
     equity_mtm = None if incomplete else equity_realised + unrealised
     equity_bracket = None if incomplete else equity_realised + bracket
 
-    coverage = db.funding_coverage_rows(int(user_id), strategy)
-    coverage_gaps = [c for c in coverage
-                     if c['status'] not in ('complete', 'not_applicable')]
+    cov_state = _coverage_state(db, int(user_id), strategy, obligation_scopes)
+    coverage = cov_state['rows']
+    coverage_gaps = cov_state['gaps']
+    if cov_state['state'] == 'unreadable':
+        # B04: an unreadable reader must not look like "no evidence needed".
+        problems.append('coverage: funding evidence unreadable '
+                        f"({cov_state.get('error') or 'reader error'})")
+    elif cov_state['state'] == 'missing':
+        problems.append(
+            'coverage: no funding evidence for '
+            + _fmt_scopes(cov_state.get('missing') or obligation_scopes))
+    elif cov_state['state'] == 'stale':
+        problems.append(
+            'coverage: funding evidence is stale '
+            f"({round((cov_state['age_ms'] or 0) / 3600000, 1)} h old)")
     if coverage_gaps:
         # A04: unproven funding coverage is a financial-integrity failure, not
         # a footnote beside an "ok" book.
@@ -214,15 +415,24 @@ def book_financials(db, user_id, strategy, start_equity, marks=None):
         'funding_ledger_total': ledger_sum,
         'funding_coverage': coverage,
         'funding_coverage_gaps': coverage_gaps,
+        # B04: present | missing | stale | unreadable | not_applicable.
+        'funding_evidence_state': cov_state['state'],
+        'funding_evidence_age_ms': cov_state['age_ms'],
+        'funding_obligation_pairs': obligation_pairs,
+        # B03: which marks were used, and which were refused and why.
+        'marks_used': marks_used,
+        'marks_refused': refused,
         'problems': problems,
         'ok': not problems,
     }
 
 
-def publish_book_financials(db, user_id, strategy, start_equity, marks=None):
+def publish_book_financials(db, user_id, strategy, start_equity, marks=None,
+                            instrument_lookup=None):
     """Compute and store the book financials for the dashboard. Never raises."""
     try:
-        doc = book_financials(db, user_id, strategy, start_equity, marks)
+        doc = book_financials(db, user_id, strategy, start_equity, marks,
+                              instrument_lookup)
         db.set_meta(META_KEY.format(uid=user_id, strategy=strategy),
                     json.dumps(doc, default=str))
         return doc

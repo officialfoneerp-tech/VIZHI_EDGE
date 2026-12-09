@@ -1,0 +1,50 @@
+{
+  "generated_utc": "2026-12-09T15:29:36Z",
+  "B01": {
+    "reproduction": "tests/test_chatgpt_audit_v142.py::TestB01DeferredRetry",
+    "deferred_retried_without_new_enqueue": true,
+    "failed_retried_without_new_enqueue": true
+  },
+  "B02": {
+    "reproduction": "tests/test_chatgpt_audit_v142.py::TestB02IsolationAndFairness",
+    "healthy_book_settled_while_other_book_in_backoff_s": 0.012,
+    "breakers_are_per_book": [
+      "1/sick@*"
+    ],
+    "sick_attempts": 1
+  },
+  "B03": {
+    "reproduction": "tests/test_chatgpt_audit_v142.py::TestB03MarkScope + TestB03DashboardPayload",
+    "resolution_order": "['trade id', '(venue, pair)', 'pair (only if unambiguous)']",
+    "cross_venue_mark_used": false,
+    "dashboard_payload_unpriced_on_other_venue": true
+  },
+  "B04": {
+    "reproduction": "tests/test_chatgpt_audit_v142.py::TestB04CoverageNeverPasses",
+    "states": [
+      "present",
+      "missing",
+      "stale",
+      "unreadable",
+      "not_applicable"
+    ],
+    "missing_evidence_passes": false,
+    "partial_coverage_passes": false,
+    "stale_obligation_passes": false,
+    "another_venue_row_counts_as_evidence": false,
+    "spot_only_book_requires_no_evidence": true,
+    "verifier_funding_financial_requires_coverage": true
+  },
+  "B05": {
+    "reproduction": "tests/test_chatgpt_audit_v142.py::TestB05MonotonicDeadline",
+    "worker_clock": "time.monotonic",
+    "forward_wall_jump": "budget not shortened",
+    "backward_wall_step": "budget not suspended",
+    "wall_clock_parameter_accepted_by_worker": false
+  },
+  "enqueue_ms": {
+    "n": 200,
+    "p50": 0.0295,
+    "p95": 5.0948
+  }
+}

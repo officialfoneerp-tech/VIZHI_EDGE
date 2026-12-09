@@ -12,6 +12,7 @@ import argparse
 import http.cookiejar
 import json
 import os
+import time
 import re
 import sqlite3
 import subprocess
@@ -211,6 +212,7 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                                'error': f'{type(e).__name__}: {e}'}
     if dh is not None:
         try:
+            from core.funding_summary import COVERAGE_MAX_AGE_MS
             from sqlalchemy import inspect as _inspect
             insp = _inspect(dh.engine)
             tables = set(insp.get_table_names())
@@ -255,6 +257,45 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                 missing = int(rec.get('missing_count') or 0)
                 unexpected = len(rec.get('unexpected_settlements') or [])
                 unresolved = len(rec.get('unresolved') or [])
+                # B04: an empty coverage table is "missing evidence", not
+                # "nothing to check". Instrument type decides whether funding
+                # was ever applicable, never the absence of a row. Coverage is
+                # checked per (venue, pair): one fresh row must not excuse a
+                # second obligation with no row or an old one.
+                from core.paper_funding import venue_for_exchange
+                perp_scopes = sorted({
+                    (venue_for_exchange(sch.get('venue')), sch['pair'])
+                    for sch in (rec.get('schedule') or [])
+                    if sch.get('interval_h') and sch.get('pair')})
+                perp_pairs = sorted({pair for _, pair in perp_scopes})
+                try:
+                    cov_state = dh.funding_coverage_state(
+                        row['user_id'], row['strategy'])
+                except Exception as exc:         # noqa: BLE001 - reported
+                    cov_state = {'rows': [], 'error':
+                                 f'{type(exc).__name__}: {exc}'}
+                cov_rows = cov_state.get('rows') or []
+                cov_scopes = {
+                    (venue_for_exchange(r.get('venue')), r.get('pair'))
+                    for r in cov_rows}
+                missing_scopes = [s for s in perp_scopes
+                                  if s not in cov_scopes]
+                relevant = [
+                    r for r in cov_rows
+                    if (venue_for_exchange(r.get('venue')), r.get('pair'))
+                    in set(perp_scopes)]
+                if cov_state.get('error'):
+                    coverage_state = 'unreadable'
+                elif not perp_scopes:
+                    coverage_state = 'not_applicable'
+                elif missing_scopes or not relevant:
+                    coverage_state = 'missing'
+                elif any(int(r.get('checked_ms') or 0) <
+                         (int(time.time() * 1000) - COVERAGE_MAX_AGE_MS)
+                         for r in relevant):
+                    coverage_state = 'stale'
+                else:
+                    coverage_state = 'present'
                 books[key] = {
                     'rows': rec.get('rows'),
                     'coverage': rec.get('coverage'),
@@ -273,6 +314,12 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                     'equity_delta_from_funding':
                         rec.get('equity_delta_from_funding'),
                     'coverage': rec.get('coverage'),
+                    'coverage_state': coverage_state,
+                    'coverage_rows': len(cov_rows),
+                    'perp_pairs': perp_pairs,
+                    'coverage_missing': [f'{pair}@{venue}'
+                                         for venue, pair in missing_scopes],
+                    'coverage_error': cov_state.get('error'),
                     'missing': missing,
                     'unexpected': unexpected,
                     'unresolved': unresolved,
@@ -281,6 +328,8 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                     'ok': bool(integrity and rec.get('reconciled')
                                and not missing and not unexpected
                                and not unresolved
+                               and coverage_state in ('present',
+                                                      'not_applicable')
                                and rec.get('coverage') == 'complete'),
                 }
                 # Evidence freshness/completeness for this book's pairs.

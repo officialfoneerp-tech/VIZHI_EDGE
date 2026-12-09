@@ -977,6 +977,26 @@ def _quote_source(uid=None):
     return venue, own
 
 
+def position_mark_scope(trade_exchange, account_venue):
+    """Can this account's quote be used for a trade opened on that exchange?
+
+    B03: the paper payload priced every open position with the account's
+    CURRENT venue quote. A historical Gate.io position inside an account now
+    routed through Binance was therefore valued at a Binance price. Returns
+    'own' when the quote belongs to the trade's own venue (or when either side
+    is unknown, in which case there is nothing to contradict) and
+    'other_venue' when it provably does not.
+    """
+    if not trade_exchange or not account_venue:
+        return 'own'
+    try:
+        from core.paper_funding import venue_for_exchange
+        a, b = venue_for_exchange(trade_exchange), venue_for_exchange(account_venue)
+    except Exception:                             # noqa: BLE001 - reported
+        a, b = str(trade_exchange).lower(), str(account_venue).lower()
+    return 'own' if a == b else 'other_venue'
+
+
 def cached_price(symbol, uid=None):
     """A quote for `symbol`, at most _PRICE_TTL_S old.
 
@@ -1500,10 +1520,24 @@ def api_my_paper():
     # another exchange is quoted there instead; with no quote from it, the
     # position simply has no running figure.
     live = {}
+    # B03: positions we could not price, and why. They are excluded from the
+    # sum AND reported, so `unrealised` is null rather than silently partial.
+    unpriced = []
+    try:
+        account_venue = _account_venue(uid)
+    except Exception:                             # noqa: BLE001 - reported
+        account_venue = None
     for t in openrows:
         try:
+            if position_mark_scope(getattr(t, 'exchange', None),
+                                   account_venue) == 'other_venue':
+                unpriced.append({'pair': t.pair, 'trade_id': t.id,
+                                 'reason': 'position is on another venue'})
+                continue
             px = cached_price(t.pair, uid=uid)
             if not px or px <= 0:
+                unpriced.append({'pair': t.pair, 'trade_id': t.id,
+                                 'reason': 'no quote'})
                 continue
             d = 1.0 if t.side == 'LONG' else -1.0
 
@@ -1534,7 +1568,8 @@ def api_my_paper():
             # exited there.
             mark_pnl = round((px - t.entry_price) * t.amount * d, 4)
             brk_pnl = round((fill - t.entry_price) * t.amount * d, 4)
-            live[t.pair] = {
+            live[t.id] = {
+                'pair': t.pair,
                 'price': px,
                 'pnl': mark_pnl,
                 'pnl_pct': round((px - t.entry_price) / t.entry_price * 100 * d, 2),
@@ -1544,10 +1579,17 @@ def api_my_paper():
                 # only waiting for the candle to close.
                 'pending': pending,
             }
-        except Exception:
+        except Exception as e:                    # noqa: BLE001 - reported
+            unpriced.append({'pair': t.pair, 'trade_id': t.id,
+                             'reason': f'price error ({type(e).__name__})'})
             continue
-    unrealised = round(sum(v['pnl'] for v in live.values()), 4)
-    unrealised_bracket = round(sum(v['pnl_bracket'] for v in live.values()), 4)
+    # B03/B11: an open position without a usable mark makes the total unknown,
+    # never a sum over the subset that happened to be priceable.
+    complete = not unpriced and len(live) == len(openrows)
+    unrealised = (round(sum(v['pnl'] for v in live.values()), 4)
+                  if complete else None)
+    unrealised_bracket = (round(sum(v['pnl_bracket'] for v in live.values()), 4)
+                          if complete else None)
 
     # Equity curve, oldest first, so the paper view can plot its own history
     # without ever touching the real-money chart. The drawdown and streak are
@@ -1591,6 +1633,23 @@ def api_my_paper():
         coverage_rows = []
     funding_gaps = [c for c in coverage_rows
                     if c.get('status') not in ('complete', 'not_applicable')]
+    # B04: say whether the evidence is present, missing or stale - an empty
+    # table is not "nothing to check" for a book that holds perpetuals. Spot
+    # instruments are exempt only when the venue says they are spot; an
+    # unclassifiable pair stays an obligation (fail closed).
+    funding_evidence_state = 'not_applicable'
+    try:
+        from core.funding_summary import (_coverage_state,
+                                          funding_obligation_scopes)
+        try:
+            from core.instrument_metadata import lookup as _im_lookup
+        except Exception:                         # noqa: BLE001 - reported
+            _im_lookup = None
+        obligations = funding_obligation_scopes(openrows, _im_lookup)
+        state = _coverage_state(db_instance, uid, strategy, obligations)
+        funding_evidence_state = state['state']
+    except Exception:                             # noqa: BLE001 - reported
+        funding_evidence_state = 'unreadable'
 
     return jsonify({
         'paper': True, 'strategy': strategy,
@@ -1601,21 +1660,27 @@ def api_my_paper():
         'equity_realised': round(equity, 4),
         # A11: `equity_mtm` is the raw mark; `equity_bracket` is what the
         # simulation books. They differ only while a bracket is pending.
-        'equity_mtm': round(equity + unrealised, 4),
-        'equity_bracket': round(equity + unrealised_bracket, 4),
+        'equity_mtm': (round(equity + unrealised, 4)
+                       if complete else None),
+        'equity_bracket': (round(equity + unrealised_bracket, 4)
+                           if complete else None),
         'fees': fees_total,
         'funding': funding_total,
         'funding_coverage': coverage_rows,
         'funding_coverage_gaps': funding_gaps,
+        'funding_evidence_state': funding_evidence_state,
         'pnl': round(pnl, 4), 'pnl_pct': round(pnl / start * 100, 2) if start else 0,
         'today_pnl': round(today_pnl, 4),
         'unrealised': unrealised,
         'unrealised_bracket': unrealised_bracket,
-        'valuation': ('mark_to_market' if not any(v.get('pending')
-                                                  for v in live.values())
-                      else 'bracket_pending'),
+        'unpriced': unpriced,
+        'valuation': ('unavailable' if not complete else
+                      'bracket_pending'
+                      if any(v.get('pending') for v in live.values())
+                      else 'mark_to_market'),
         # equity + what the open book is worth at the current mark
-        'equity_live': round(equity + unrealised, 2),
+        'equity_live': (round(equity + unrealised, 2)
+                        if complete else None),
         'closed': len(closed), 'wins': wins,
         'win_rate': round(wins / len(closed) * 100, 1) if closed else None,
         'max_drawdown': round(max_dd, 2),
@@ -1625,10 +1690,14 @@ def api_my_paper():
         'best_winning_streak': best_win_streak,
         'open': [{'pair': t.pair, 'side': t.side, 'entry': t.entry_price,
                   'stop': t.stop_loss, 'target': t.take_profit,
-                  'price': (live.get(t.pair) or {}).get('price'),
-                  'pnl': (live.get(t.pair) or {}).get('pnl'),
-                  'pnl_pct': (live.get(t.pair) or {}).get('pnl_pct'),
-                  'pending': (live.get(t.pair) or {}).get('pending'),
+                  'exchange': getattr(t, 'exchange', None),
+                  'price': (live.get(t.id) or {}).get('price'),
+                  'pnl': (live.get(t.id) or {}).get('pnl'),
+                  'pnl_pct': (live.get(t.id) or {}).get('pnl_pct'),
+                  'pnl_bracket': (live.get(t.id) or {}).get('pnl_bracket'),
+                  'valuation': (live.get(t.id) or {}).get(
+                      'valuation', 'unavailable'),
+                  'pending': (live.get(t.id) or {}).get('pending'),
                   'entry_time': t.entry_time.isoformat() if t.entry_time else None}
                  for t in openrows],
         'max_open': (db_instance.get_user_settings(uid) or {}).get('max_open_trades'),

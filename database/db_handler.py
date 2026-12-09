@@ -2147,6 +2147,20 @@ class DBHandler:
                 self.Session.remove()
         return False
 
+    def funding_coverage_state(self, user_id, strategy=None):
+        """Coverage rows plus an explicit error field (B04).
+
+        `funding_coverage_rows()` returns `[]` both when there is no evidence
+        and when the table cannot be read, which let a missing-evidence book
+        look clean. Callers that make a financial decision need to tell those
+        apart, so the failure mode is a field here, not an empty list.
+        """
+        try:
+            return {'rows': self.funding_coverage_rows(user_id, strategy),
+                    'error': None}
+        except Exception as exc:                  # noqa: BLE001 - reported
+            return {'rows': [], 'error': f'{type(exc).__name__}: {exc}'}
+
     def funding_coverage_rows(self, user_id, strategy=None):
         """Funding-evidence state per pair for one book (M5 observability)."""
         session = self.get_session()

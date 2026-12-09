@@ -56,6 +56,25 @@ live trading.
 no C2 restart, no live trading, no strategy-parameter change, no change to the
 live staging database beyond the disclosed empty `funding_coverage` table.
 
+### V14.2 — second independent audit (B01–B05), same branch
+
+| # | Work | Evidence | State |
+|---|---|---|---|
+| B01 | Deferred/failed funding books schedule their own retry; no re-enqueue required | `core/funding_worker.py`, `tests/test_chatgpt_audit_v142.py` | **FIXED** |
+| B02 | Per-book (and per-failing-venue) breakers, round-robin queue; one venue's outage cannot skip another book | `core/funding_worker.py`, `core/paper_funding.py` (`failing_venues`) | **FIXED** |
+| B03 | Marks scoped by trade id / `(venue, pair)`; cross-venue marks refused and reported; dashboard reports `unpriced` and publishes `null` instead of a partial sum; daily report fetches per-venue public marks | `core/funding_summary.py`, `dashboard/app.py`, `main.py`, `tools/daily_paper_report.py` | **FIXED** |
+| B04 | Coverage classified per `(venue, pair)` obligation as present/missing/stale/unreadable/not_applicable; empty, partial, old or unreadable evidence fails the book and the verifier | `core/funding_summary.py`, `database/db_handler.py`, `dashboard/app.py`, `tools/staging_verify.py` | **FIXED** |
+| B05 | Settlement budget always measured on `time.monotonic`; wall-clock steps cannot shorten or suspend it | `core/funding_worker.py` | **FIXED** |
+| — | V14.2 reproductions (written to fail on `5ae5f58`) | `tests/test_chatgpt_audit_v142.py` — 26 passed | **PASS** |
+| — | Full suite after V14.2 | 1611 passed / 0 failed / 0 skipped / 31 subtests (282.65 s) | **PASS** |
+| — | Raw evidence | `research/external_tech/evidence/funding_v14/audit_v142_b01_b05.json` | **DONE** |
+| — | Remediation record (B01–B05) | `CHATGPT_AUDIT_REMEDIATION.md` §13 | **DONE** |
+
+**V14.2 discipline:** no service started/stopped/restarted; no C2 or collector
+change; no staging database opened or modified (tests used SQLite temp files and
+the disposable MariaDB instances on `127.0.0.1:43367/43368`); no strategy,
+risk or qualification change; no deployment and no live trading.
+
 ---
 
 # VIZHI EDGE — Work Progress (external technology research)

@@ -4,8 +4,8 @@
 |---|---|
 | Branch | `release/v14-financial-integrity` |
 | Parent release | `1d073705e89c7b401133c4ee1056832411530163` (V13, verified) |
-| Release-candidate code commit | `3ddaad6` → **superseded by the ChatGPT-audit remediation commit** (see §2.1) |
-| Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 2026-12-09 12:20–13:25 UTC (RC2, after the independent audit) |
+| Release-candidate code commit | `3ddaad6` → superseded by the V14.1 audit remediation (`5ae5f58`) and the V14.2 remediation on this branch (see `git log`) |
+| Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 12:20–13:25 UTC (RC2, after the first independent audit), 15:00–15:30 UTC (RC3, after the second) |
 | Deployment | **NOT PERFORMED — not authorized** |
 | Live trading | **not enabled, not possible from this work** |
 
@@ -22,16 +22,18 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://…@127.0.0.1:43368/vizhi_native_test' \
 .venv/bin/python -m pytest tests -q -rs
 ```
 
-**1585 passed, 0 failed, 0 skipped, 31 subtests passed — 325 s.** (RC2,
-after the independent ChatGPT audit remediation; RC1 was 1553.)
+**1611 passed, 0 failed, 0 skipped, 31 subtests passed — 282.65 s.** (RC3,
+after the second independent audit remediation, B01–B05. RC2 was 1585.)
 
 | Run | Result |
 |---|---|
 | V13 baseline (clean worktree at `1d07370`) | **1466 passed, 11 skipped** (716 s) |
 | V14 without the optional schemas / node deps | 1550 passed, 3 skipped |
 | V14 RC1 with MariaDB schemas + node/playwright | 1553 passed, 0 skipped |
-| **V14 RC2 after audit remediation** | **1585 passed, 0 skipped** |
-| New audit-reproduction tests (`test_chatgpt_audit_v14.py`) | **+32** |
+| V14 RC2 after the first audit remediation | 1585 passed, 0 skipped |
+| **V14 RC3 after the second audit remediation** | **1611 passed, 0 skipped** |
+| New first-audit reproduction tests (`test_chatgpt_audit_v14.py`) | **+32** |
+| New second-audit reproduction tests (`test_chatgpt_audit_v142.py`) | **+26** |
 | New tests added (RC1) | **+76** (`test_funding_integrity_v14.py` 33, `test_v14_operations.py` 28, `test_collector_v14.py` 7, `test_db_readonly_v14.py` 5, `test_v14_mariadb.py` 4; 1 flaky measurement corrected) |
 
 MariaDB coverage is real, on disposable instances only (`127.0.0.1:43367/43368`,
@@ -42,6 +44,7 @@ Targeted suites re-run after the final edits:
 
 | Suite | Result |
 |---|---|
+| `test_chatgpt_audit_v142.py` (second audit, B01–B05) | 26 passed |
 | `test_funding_integrity_v14.py` + `test_funding_ledger.py` + `test_paper_funding.py` | 78 passed |
 | `test_v14_operations.py` | 28 passed |
 | `test_collector_v14.py` + `test_db_readonly_v14.py` | 12 passed |
@@ -67,6 +70,7 @@ Targeted suites re-run after the final edits:
 | L4 | LOW | **CORRECTED DOC** | Subscription row is expected; closure document amended |
 | L5 | LOW | **JUSTIFIED** | `vizhi-demo-funding.timer` is a one-shot pinned to 2026-12-06; it fired and completed |
 | V1–V10 | — | **FIXED** | Root-cause variants (8 h grid, venue clock jitter, pre-listing entry, Gate close-path funding drop, post-close settlement, two stake-base errors, MariaDB column overflow, writable reporting handler, flaky size witness) |
+| B01–B05 | HIGH | **FIXED** | Second audit: deferred books retried, per-book/per-venue breakers, venue-scoped marks, coverage classified per obligation, monotonic settlement deadlines — `CHATGPT_AUDIT_REMEDIATION.md` §13 |
 
 ---
 
@@ -195,7 +199,7 @@ tooltip.
 
 | Gate | Result |
 |---|---|
-| Full suite incl. MariaDB | PASS (1585 / 0 failed / 0 skipped) |
+| Full suite incl. MariaDB | PASS (1611 / 0 failed / 0 skipped) |
 | Migration on a copy from the V13 schema | PASS (counts unchanged) |
 | Backup / restore on copies | PASS (integrity ok, counts equal) |
 | Rollback path | PASS (code rollback needs no data rollback; additive schema) |

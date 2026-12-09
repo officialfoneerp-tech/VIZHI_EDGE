@@ -164,6 +164,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
     booked, already, refused, amounts = 0, 0, 0, 0.0
     exact_marks = estimated_marks = 0
     errors, gaps, pairs, coverage_rows, deferred = [], [], {}, [], []
+    failing_venues = set()
     by_scope = {}
     for t in trades:
         venue = venue_for_exchange(t['exchange'])
@@ -178,6 +179,11 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                 'amount': 0.0, 'status': 'complete', 'reason': None,
                 'exact_marks': 0, 'estimated_marks': 0}
         label = f'{pair}@{venue}' + (f'/{account}' if account else '')
+
+        def note_venue_failure():
+            # B02 (worker): which venue's evidence failed. A Binance timeout
+            # must not open the breaker for a Gate book (or another customer).
+            failing_venues.add(venue)
 
         def record(status, reason, expected=0, booked_here=0):
             pairs[label] = {**info, 'status': status, 'reason': reason}
@@ -196,6 +202,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             info.update(status='unresolved',
                         reason=f'instrument metadata: {meta["error"]}')
             errors.append(f'{label}: {info["reason"]}')
+            note_venue_failure()
             record('unresolved', info['reason'])
             continue
         kind = meta.get('kind')
@@ -232,6 +239,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             info.update(status='unresolved',
                         reason=f'settlement evidence: {err}')
             errors.append(f'{label}: {err}')
+            note_venue_failure()
             record('unresolved', info['reason'])
             continue
         # A duplicate venue reply (or a replayed page) must not be booked as
@@ -399,6 +407,8 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         'mark_exact': estimated_marks == 0,
         'pairs': pairs, 'gaps': gaps[:50], 'gap_count': len(gaps),
         'errors': errors[:20], 'coverage': coverage,
+        # Venues whose evidence failed this pass (worker breaker scope, B02).
+        'failing_venues': sorted(failing_venues),
         'elapsed_s': round(mono() - started, 3),
         'ok': coverage in ('complete', 'not_applicable', 'empty')
               and not errors and not omitted and not deferred,

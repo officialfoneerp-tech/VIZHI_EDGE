@@ -444,7 +444,7 @@ class TestA05FaultInjection:
                             delay=0.05)
         worker = funding_worker.FundingWorker(
             db=dbf, service=_service(prov), instrument_lookup=_lookup(),
-            budget_s=1.0, clock=time.monotonic)
+            budget_s=1.0)
         worker.start()
         for uid in users:
             assert worker.enqueue(uid, 'adaptive') is True
@@ -628,8 +628,15 @@ class TestA12InactiveAndClosedBooks:
         tid = _trade(dbf, uid, entry=T0)
         res = dbf.close_trade(tid, 0.99, -0.03, 'Stop Loss', fees=0.01)
         assert not res.get('already_closed'), res
+        # B04: a closed perpetual book still owes evidence; supply it so this
+        # test stays about A12 (a summary EXISTS) rather than about coverage.
+        dbf.upsert_funding_coverage({
+            'user_id': uid, 'strategy': 'adaptive', 'venue': 'binance-usdm',
+            'pair': 'WIF/USDT', 'status': 'complete', 'reason': None,
+            'checked_ms': int(time.time() * 1000), 'expected': 1, 'booked': 1})
         from core import funding_summary as fsum
-        doc = fsum.book_financials(dbf, uid, 'adaptive', 100.0)
+        doc = fsum.book_financials(dbf, uid, 'adaptive', 100.0,
+                                   instrument_lookup=_lookup('swap'))
         assert doc['open_positions'] == 0 and doc['ok'] is True, doc
         assert doc['equity_realised'] == pytest.approx(99.97)
 

@@ -90,22 +90,60 @@ def closed_pnl(db_path, uid, strategy, since_iso):
         con.close()
 
 
-def public_marks(pairs, timeout_ms=8000):
-    """Keyless public last prices for the pairs a book holds.
+VENUE_EXCHANGE = {'binance-usdm': 'binance', 'gate-usdt': 'gateio'}
 
-    Mark-to-market needs a price. These are public tickers - no key, no
-    account, no order - and a failure returns `{}` so every such book is
-    reported as unrealised-unknown rather than as unrealised-zero.
+
+def public_marks(pairs, timeout_ms=8000):
+    """Keyless public last prices, SCOPED by venue (B03).
+
+    `pairs` may be plain pair strings (one venue, legacy callers) or
+    `(venue, pair)` tuples. A venue-tagged pair is priced on that venue's own
+    public ticker and never substituted from another exchange: the same pair
+    can trade at double-digit differences between Binance and Gate.io. Returns
+    `{(venue, pair): price}` for tagged pairs and `{pair: price}` otherwise.
     """
-    pairs = sorted({p for p in pairs if p})
-    if not pairs:
+    tagged = [p for p in pairs if isinstance(p, tuple) and len(p) == 2]
+    plain = sorted({p for p in pairs if isinstance(p, str) and p})
+    out, errors = {}, []
+    if not tagged and not plain:
         return {}
     try:
         import ccxt
+    except Exception as e:                        # noqa: BLE001 - reported
+        return {'__error__': f'{type(e).__name__}: {e}'}
+
+    def price_on(exchange_id, pair):
+        ex = ccxt.__dict__.get(exchange_id)
+        if ex is None:
+            errors.append(f'{exchange_id}: unsupported venue')
+            return None
+        try:
+            client = ex({'enableRateLimit': True, 'timeout': timeout_ms})
+            client.load_markets()
+        except Exception as exc:                  # noqa: BLE001 - reported
+            errors.append(f'{exchange_id}: {type(exc).__name__}')
+            return None
+        base = pair.split(':')[0]
+        for symbol in (pair, f'{base}:USDT', base):
+            if symbol not in client.markets:
+                continue
+            try:
+                price = float(client.fetch_ticker(symbol).get('last') or 0)
+            except Exception as exc:              # noqa: BLE001 - reported
+                errors.append(f'{exchange_id}:{symbol}: {type(exc).__name__}')
+                continue
+            if price > 0:
+                return price
+        return None
+
+    for venue, pair in tagged:
+        price = price_on(VENUE_EXCHANGE.get(venue, venue), pair)
+        if price:
+            out[(venue, pair)] = price
+    if plain:
         ex = ccxt.binance({'enableRateLimit': True, 'timeout': timeout_ms})
         ex.load_markets()
-        out, errors = {}, []
-        for pair in pairs:
+        for pair in plain:
             # The book stores perps without the settle suffix; the venue keys
             # them WITH it. Try the exact symbol, then the USDT-settled swap,
             # then the spot market - each answer is used as-is, never guessed.
@@ -124,11 +162,9 @@ def public_marks(pairs, timeout_ms=8000):
                 if price > 0:
                     out[pair] = price
                     break
-        if errors and not out:
-            out['__error__'] = '; '.join(errors[:3])
-        return out
-    except Exception as e:                       # noqa: BLE001 - reported
-        return {'__error__': f'{type(e).__name__}: {e}'}
+    if errors and not out:
+        out['__error__'] = '; '.join(errors[:3])
+    return out
 
 
 def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
@@ -163,7 +199,12 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
             # book and `fees`/`funding`/`unrealised` were previously absent.
             try:
                 from core.funding_summary import book_financials
-                fin = book_financials(dh, uid, strat, start, marks)
+                try:
+                    from core.instrument_metadata import lookup as _im_lookup
+                except Exception:                    # noqa: BLE001 - reported
+                    _im_lookup = None
+                fin = book_financials(dh, uid, strat, start, marks,
+                                      instrument_lookup=_im_lookup)
             except Exception as e:               # noqa: BLE001 - reported
                 fin = {'problems': [f'{type(e).__name__}: {e}'], 'ok': False}
             entry = {'source': 'staging', 'user_id': uid,
@@ -173,6 +214,7 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
             for field in ('fees', 'funding', 'unrealised_pnl', 'equity_mtm',
                           'equity_bracket', 'valuation', 'unrealised_bracket',
                           'funding_ledger_rows', 'funding_coverage_gaps',
+                          'funding_evidence_state', 'marks_refused',
                           'problems', 'ok'):
                 if field in fin:
                     entry[field] = fin[field]
@@ -221,6 +263,13 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
                 if b.get(field) is None:
                     problems.append(f"{b.get('user_id')}/{b['strategy']}: "
                                     f"missing {field}")
+            state = b.get('funding_evidence_state')
+            if state in ('missing', 'stale', 'unreadable'):
+                problems.append(f"{b.get('user_id')}/{b['strategy']}: "
+                                f"funding evidence {state}")
+            if b.get('marks_refused'):
+                problems.append(f"{b.get('user_id')}/{b['strategy']}: "
+                                f"{len(b['marks_refused'])} mark(s) refused")
     out['financial_validity'] = {
         'books': len(out['books']),
         'problems': problems[:20],
@@ -265,10 +314,14 @@ def main():
         for b in books(args.staging_db):
             con = sqlite3.connect(f'file:{args.staging_db}?mode=ro', uri=True)
             try:
-                pairs += [r[0] for r in con.execute(
-                    "SELECT DISTINCT pair FROM trades WHERE user_id=? AND "
-                    "strategy=? AND is_paper=1 AND status='OPEN'",
-                    (b['user_id'], b['strategy']))]
+                # B03: carry the venue of each open position, so the price is
+                # fetched from that venue and never from another exchange.
+                from core.paper_funding import venue_for_exchange
+                for pair, exchange in con.execute(
+                        "SELECT DISTINCT pair, exchange FROM trades WHERE "
+                        "user_id=? AND strategy=? AND is_paper=1 AND "
+                        "status='OPEN'", (b['user_id'], b['strategy'])):
+                    pairs.append((venue_for_exchange(exchange), pair))
             finally:
                 con.close()
     except sqlite3.Error:

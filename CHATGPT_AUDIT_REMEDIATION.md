@@ -1,8 +1,13 @@
-# ChatGPT independent audit — V14 remediation (A01–A12)
+# ChatGPT independent audit — V14 remediation (A01–A12, B01–B05)
 
 Base commit audited: `238f44a86ce9964a35208cc5ea365beab28e5204`
 (V14 release candidate). Audited by an independent ChatGPT source-code review,
 which raised 12 release blockers and blocked deployment.
+
+A second review against `5ae5f58c` raised five more (B01–B05). They are recorded
+in §13, with reproductions in `tests/test_chatgpt_audit_v142.py` and raw
+evidence in
+`research/external_tech/evidence/funding_v14/audit_v142_b01_b05.json`.
 
 This document records, for **every** finding:
 
@@ -400,3 +405,167 @@ reproduced and still fails against `238f44a`.
 * No deployment, no live trading, no merge to `main`.
 * Deployment remains **not authorized**; §A06 makes the procedure executable
   when it is.
+
+---
+
+## 13. V14.2 — second independent audit (B01–B05)
+
+A second independent source-code review, run against
+`5ae5f589e6af0e03523bf6b6c7ae35441d043bc1`, raised five more release blockers.
+The same contract applies: a reproduction was written first in
+`tests/test_chatgpt_audit_v142.py` (26 tests) and observed to fail against
+`5ae5f58c`; the fix follows; the evidence is
+`research/external_tech/evidence/funding_v14/audit_v142_b01_b05.json`.
+
+### B01 — A deferred funding book was never retried
+
+**Verdict: CONFIRMED and FIXED.**
+
+`_requeue()` refused to re-queue a key that was still in `_pending`, and
+`_pending` was only discarded in `_work()`'s `finally`. A book deferred by the
+settlement budget therefore left the queue permanently unless an unrelated
+caller happened to enqueue it again. A failed book had the same problem.
+
+*Fix* (`core/funding_worker.py`): pending state is now held in `_pending`
+itself as a per-book dict with `next_at`; a deferral or failure schedules its
+own retry on that state and re-appends the key. `enqueue()` still refuses a
+duplicate while a book is scheduled.
+
+*Tests*: `TestB01DeferredRetry` (2): a deferral is retried and completes with
+no second `enqueue()`; an exception is retried the same way.
+
+---
+
+### B02 — One circuit breaker for the whole process
+
+**Verdict: CONFIRMED and FIXED.**
+
+V14.1 kept a single `_next_attempt`. When one Binance book failed, every book
+in the process — including healthy Gate.io books and other customers' books —
+was skipped until that book's backoff expired. A single FIFO queue also let a
+frequently retried book delay every book behind it.
+
+*Fix* (`core/funding_worker.py`, `core/paper_funding.py`): breakers are per
+book, and per failing venue when `settle_book()` reports one
+(`failing_venues`); the queue is round-robin. `status()` exposes per-book
+attempts/failures/deferrals, breaker state and retry time. A dead venue now
+costs its own book one attempt per backoff period and no other book anything.
+
+*Tests*: `TestB02IsolationAndFairness` (3): a healthy book settles while a sick
+book is in backoff; breakers are scoped to the sick book; a slow book does not
+monopolise the worker. Evidence: healthy book settled in 0.012 s while the
+sick book was in a 30 s backoff; one breaker key `1/sick@*`.
+
+---
+
+### B03 — Marks were not scoped to an instrument
+
+**Verdict: CONFIRMED and FIXED.**
+
+`book_financials()` applied one price per pair to every position holding that
+pair, whatever venue it was opened on; the dashboard valued every open position
+with the account's *current* venue quote (a historical Gate.io position in an
+account now routed through Binance got a Binance price); the daily report
+fetched plain pair prices from Binance only. The same pair can differ by double
+digits in the tail between venues.
+
+*Fix*: `core/funding_summary.resolve_mark()` resolves a mark by trade identity
+first, then `(venue, pair)`, and uses a bare pair price only when no competing
+venue has been declared for that pair. Refusals and used sources are reported
+(`marks_refused`, `marks_used`, `unpriced_pairs`). The dashboard adds
+`position_mark_scope()` and reports `unpriced` positions; a partial sum is
+published as `unrealised: null`, never as a sum over the priceable subset.
+`tools/daily_paper_report.public_marks()` fetches `(venue, pair)` prices on that
+venue's own public ticker. `main.py` supplies venue-tagged marks and never
+borrows the platform price for another venue.
+
+*Tests*: `TestB03MarkScope` (5) and `TestB03DashboardPayload` (2): two venues on
+the same pair are valued separately; another venue's mark is refused; a trade-id
+mark wins; a bare pair mark is ambiguous once venues are declared; the
+dashboard returns `unrealised`/`equity_mtm` as `null` and lists the unpriced
+position; a same-venue position is still priced.
+
+---
+
+### B04 — Missing funding evidence passed as "nothing to check"
+
+**Verdict: CONFIRMED and FIXED.**
+
+The verdict only inspected coverage rows that happened to exist. An empty
+`funding_coverage` table therefore read as complete, and an unreadable table
+(the reader returns `[]` on error) read as "no gaps". Freshness was judged from
+the newest row, so one fresh row could excuse a stale obligation.
+
+*Fix*: `DBHandler.funding_coverage_state()` returns rows **and** an explicit
+error. `core/funding_summary._coverage_state()` classifies the book as
+`present`, `missing`, `stale`, `unreadable` or `not_applicable` (spot only) and
+judges coverage per `(venue, pair)` obligation from `funding_obligation_scopes()`:
+a missing row, another venue's row, or an old row fails the book, and freshness
+is the oldest relevant row. An unknown instrument is an obligation (fail
+closed). `tools/staging_verify.py` and the dashboard publish the same state,
+and `funding_financial.ok` requires `present`/`not_applicable`.
+
+*Tests*: `TestB04CoverageNeverPasses` (9): an empty perp book is not ok; a spot
+book is genuinely not applicable; a stale row is not ok; an unreadable reader
+is not ok; one fresh row does not cover a second obligation; a fresh obligation
+does not excuse a stale one; another venue's row is not evidence; the verifier
+fails a book with no coverage and a book with partial coverage.
+
+---
+
+### B05 — Deadlines were measured on the wall clock
+
+**Verdict: CONFIRMED and FIXED.**
+
+`settle_book()` gained a `monotonic` parameter in V14.1, but `FundingWorker`
+handed it `self._clock`, which defaulted to `time.time`, and `main.py` builds
+the worker without a clock. Every real settlement budget was therefore
+wall-clock based: an NTP step forwards expired the budget instantly; a step
+backwards suspended it for as long as the step and made `join()` spin.
+
+*Fix* (`core/funding_worker.py`): the worker's clock is always
+`time.monotonic`; the `clock` parameter is gone because a parameter that can
+break the guarantee is not worth keeping. `_settle_one()` passes
+`monotonic=time.monotonic` explicitly; the wall clock is used only to stamp
+history entries.
+
+*Tests*: `TestB05MonotonicDeadline` (5): the default clock is monotonic; the
+settlement receives a monotonic deadline and no wall-clock `clock`; a backward
+wall step cannot suspend the budget; a forward jump cannot shorten it; a
+deferred scope is actually booked on the retry (B01 + budget together).
+
+---
+
+### V14.2 regression result
+
+```
+cd /home/ubuntu/edge-v14
+STAGING_DATABASE_URL='mysql+pymysql://root:@127.0.0.1:43367/vizhi_edge_staging' \
+AUDIT_DEFECT_DB_URL='mysql+pymysql://root:@127.0.0.1:43367/vizhi_defect_test' \
+AUDIT_NATIVE_DB_URL='mysql+pymysql://root:@127.0.0.1:43368/vizhi_native_test' \
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q
+```
+
+**1611 passed, 0 failed, 0 skipped, 31 subtests passed (282.65 s).**
+
+| Suite | Result |
+|---|---|
+| `tests/test_chatgpt_audit_v142.py` (new) | 26 passed |
+| Full suite incl. disposable MariaDB (`43367`/`43368`) + node/playwright | 1611 passed, 0 skipped |
+| V14.1 release candidate before this remediation | 1585 passed |
+
+MariaDB tests ran only against disposable instances on `127.0.0.1:43367/43368`;
+the fixtures assert the host/port/database before use. The live staging
+database was not opened for this work.
+
+---
+
+### V14.2 discipline
+
+* No live service was started, stopped or restarted; `vizhi-c2-paper`, the
+  staging engine/web pair and the seven-day collector were untouched.
+* No staging database was modified; all tests used throwaway SQLite files or
+  the disposable MariaDB instances on `43367`/`43368`.
+* No strategy, risk limit or qualification threshold changed.
+* No deployment, no live trading, no merge to `main`.
+* Deployment remains **not authorized**.

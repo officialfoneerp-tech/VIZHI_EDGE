@@ -1086,14 +1086,37 @@ def trading_loop(config, db, exchange, notifier):
                     # equity, fees, funding and unrealised P&L side by side.
                     try:
                         from core.funding_summary import publish_book_financials
+                        # B03: every price is scoped to the venue it came
+                        # from. A position opened on another exchange is left
+                        # unmarked (and reported) instead of being valued at
+                        # this account's price.
                         marks = {}
+                        try:
+                            from core.paper_funding import venue_for_exchange
+                            _mkt_venue = venue_for_exchange(
+                                getattr(rt.exchange, 'exchange_id',
+                                        platform_ex))
+                        except Exception:        # noqa: BLE001 - reported
+                            _mkt_venue = None
                         for _p, _m in (market_for(rt) or {}).items():
                             try:
                                 _df = (_m or {}).get('df')
                                 if _df is not None and len(_df):
-                                    marks[_p] = float(_df['close'].iloc[-1])
+                                    _px = float(_df['close'].iloc[-1])
+                                    if _mkt_venue:
+                                        marks[(_mkt_venue, _p)] = _px
+                                    else:
+                                        # No venue identity for these prices:
+                                        # usable only because no competing
+                                        # venue was declared (B03).
+                                        marks[_p] = _px
                             except Exception:
                                 continue
+                        try:
+                            from core.instrument_metadata import lookup as _im_lookup
+                            _instrument_lookup = _im_lookup
+                        except Exception:            # noqa: BLE001 - reported
+                            _instrument_lookup = None
                         start_map = {
                             _n: float(getattr(_i, 'paper_start_equity', 100.0))
                             for _n, _i in engines.items()}
@@ -1105,7 +1128,8 @@ def trading_loop(config, db, exchange, notifier):
                             _s_name = _book['strategy']
                             doc = publish_book_financials(
                                 db, uid, _s_name,
-                                start_map.get(_s_name, 100.0), marks)
+                                start_map.get(_s_name, 100.0), marks,
+                                instrument_lookup=_instrument_lookup)
                             if doc.get('ok') is False:
                                 logger.warning(
                                     f"[user {uid}][{_s_name}] financials "
