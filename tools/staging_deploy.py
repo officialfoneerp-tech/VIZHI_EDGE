@@ -61,6 +61,26 @@ def wait_active(names, want=True, timeout=60):
     return {n: active(n) for n in names}
 
 
+def _funding_kwargs():
+    """The real funding-evidence service and instrument lookup.
+
+    `staging_verify` treats an unasserted evidence check as NOT a pass, so a
+    runtime acceptance that did not pass these would be a false green.
+    """
+    out = {}
+    try:
+        from core.funding_schedule import get_default_service
+        out['funding_service'] = get_default_service()
+    except Exception:                            # noqa: BLE001 - reported
+        pass
+    try:
+        from core import instrument_metadata
+        out['instrument_lookup'] = instrument_metadata.lookup
+    except Exception:                            # noqa: BLE001 - reported
+        pass
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--commit', required=True)
@@ -215,12 +235,14 @@ def main():
     # 7. runtime acceptance
     deadline = time.time() + 300
     last = None
+    funding_kwargs = _funding_kwargs()
     while time.time() < deadline:
         last = sv.verify(args.staging_db,
                          dashboard=sv.env_file().get('PUBLIC_URL')
                          or 'http://127.0.0.1:8500',
                          since=evidence_since,
-                         require_log_evidence=True)
+                         require_log_evidence=True,
+                         funding_kwargs=funding_kwargs)
         rep['steps']['runtime_verify'] = last
         if last['ok']:
             break
@@ -252,7 +274,7 @@ def rollback(args, running, services, sudo, rep):
     time.sleep(20)
     try:
         v = sv.verify(args.staging_db, dashboard=sv.env_file().get('PUBLIC_URL')
-            or 'http://127.0.0.1:8500')
+            or 'http://127.0.0.1:8500', funding_kwargs=_funding_kwargs())
         out['verify_after'] = {'ok': v['ok'], 'critical': v['critical'],
                                'heartbeat': v['checks']['heartbeat']}
     except Exception as e:
