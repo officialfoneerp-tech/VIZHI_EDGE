@@ -4,7 +4,7 @@
 |---|---|
 | Branch | `release/v14-financial-integrity` |
 | Parent release | `1d073705e89c7b401133c4ee1056832411530163` (V13, verified) |
-| Release-candidate code commit | V15 tested code `49752746738a21702dac5e9dbdaf05c26e3992e5` (supersedes RC1 `3ddaad6`, RC2 `5ae5f58`, RC3 `90199f0`) |
+| Release-candidate code commit | V15 tested code `77a664d471806f8c0dbc3962b5a5a3419a1655cb` (supersedes RC1 `3ddaad6`, RC2 `5ae5f58`, RC3 `90199f0`) |
 | Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 12:20–13:25 UTC (RC2), 15:00–15:30 UTC (RC3), 16:00–17:05 UTC (RC4, V15 final) |
 | Deployment | **NOT PERFORMED — not authorized** |
 | Live trading | **not enabled, not possible from this work** |
@@ -22,7 +22,7 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://…@127.0.0.1:43368/vizhi_native_test' \
 .venv/bin/python -m pytest tests -q -rs
 ```
 
-**1646 passed, 0 failed, 0 skipped, 31 subtests passed — 250.60 s.** (RC4,
+**1646 passed, 0 failed, 0 skipped, 31 subtests passed — 546.27 s.** (RC4,
 after the V15 final engineering completion. RC3 was 1611.)
 
 | Run | Result |

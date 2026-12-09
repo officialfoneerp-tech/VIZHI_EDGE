@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Branch | `release/v14-financial-integrity` |
-| Tested code commit | `49752746738a21702dac5e9dbdaf05c26e3992e5` |
+| Tested code commit | `77a664d471806f8c0dbc3962b5a5a3419a1655cb` |
 | Tested tree | `/home/ubuntu/edge-v14` |
 | Deployed staging commit (unchanged) | `1d073705e89c7b401133c4ee1056832411530163` (V13) |
 | Deployment | **NOT PERFORMED — not authorized** |
@@ -106,7 +106,7 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://root:@127.0.0.1:43368/vizhi_native_test' \
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q
 ```
 
-**1646 passed, 0 failed, 0 skipped, 31 subtests passed — 250.60 s.**
+**1646 passed, 0 failed, 0 skipped, 31 subtests passed — 546.27 s.**
 
 | Area | Result |
 |---|---|

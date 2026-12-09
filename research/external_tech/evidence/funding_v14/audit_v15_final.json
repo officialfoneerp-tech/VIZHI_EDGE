@@ -1,11 +1,11 @@
 {
   "generated_utc": "2026-12-09T17:05:00Z",
-  "tested_code_commit": "49752746738a21702dac5e9dbdaf05c26e3992e5",
+  "tested_code_commit": "77a664d471806f8c0dbc3962b5a5a3419a1655cb",
   "branch": "release/v14-financial-integrity",
   "full_suite": {
     "command": "PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q",
     "result": "1646 passed, 0 failed, 0 skipped, 31 subtests passed",
-    "duration_s": 250.60,
+    "duration_s": 546.27,
     "databases": ["SQLite temp", "disposable MariaDB 127.0.0.1:43367", "disposable MariaDB 127.0.0.1:43368"]
   },
   "new_regressions": {
@@ -39,7 +39,7 @@
     "funding_coverage_spot": [],
     "runbook_missing_steps": [],
     "monitor_bounded_rotation": true,
-    "release_commit": "49752746738a21702dac5e9dbdaf05c26e3992e5",
+    "release_commit": "77a664d471806f8c0dbc3962b5a5a3419a1655cb",
     "running_checkout_commit": "1d073705e89c7b401133c4ee1056832411530163"
   },
   "staging_read_only_status": {

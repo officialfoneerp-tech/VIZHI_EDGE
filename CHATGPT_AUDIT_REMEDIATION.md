@@ -591,8 +591,8 @@ tests and evidence live in `FINAL_ENGINEERING_ACCEPTANCE.md` §2 and
 | Money API | full closed-book drawdown/win rate; no double fee subtraction; lapsed plan can still Stop/Close-All | `test_final_security_v15.py` |
 | Ops/security | verified TLS, 0600 encryption key, guarded reload/kill/mask, read-only preflight, `/health` gate, monitor evidence check, bounded rotation | `test_final_security_v15.py`, deploy tests |
 
-**V15 result:** 1646 passed, 0 failed, 0 skipped, 31 subtests (250.60 s) on
-tested code commit `49752746738a21702dac5e9dbdaf05c26e3992e5`.
+**V15 result:** 1646 passed, 0 failed, 0 skipped, 31 subtests (546.27 s) on
+tested code commit `77a664d471806f8c0dbc3962b5a5a3419a1655cb`.
 
 Deployment remains **not authorized**; the staging checkout is unchanged at
 `1d07370`, and the fresh 24-hour window is prepared but not started.
