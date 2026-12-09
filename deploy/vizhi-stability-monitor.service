@@ -1,0 +1,34 @@
+# VIZHI EDGE staging stability monitor (V14, audit M1).
+#
+# V13 ran this as a one-shot `--hours 24` shell process. It exited with the
+# window and nothing noticed: at the 24 h audit the monitor had been dead for
+# 87 minutes. This unit runs it continuously, restarts it if it dies, and the
+# companion timer raises a `monitor_stale` alert when the heartbeat stops.
+[Unit]
+Description=VIZHI EDGE staging stability monitor (evidence + alerts)
+After=network-online.target vizhi-staging-engine.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__APP_DIR__
+EnvironmentFile=/home/ubuntu/edge-staging/staging.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=__APP_DIR__/venv/bin/python -u __APP_DIR__/tools/stability_monitor.py \
+    --interval 900 --hours 0 --outdir __APP_DIR__/../edge-tools/research/external_tech/evidence/stability_v14
+# Bounded evidence on disk: the monitor rotates its own JSONL/ALERTS files and
+# systemd bounds the journal, so a long run cannot fill the volume.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vizhi-stability-monitor
+Restart=always
+RestartSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

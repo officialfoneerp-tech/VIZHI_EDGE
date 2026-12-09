@@ -85,6 +85,15 @@ class GoldOil:
         now = time.time()
         hit = self._cache.get(key)
         if hit and now - hit[0] < self.cache_seconds:
+            # V14 (audit L2): a cache HIT is still this cycle's evaluation.
+            # Only a cache miss was counted before, so a 4h strategy whose
+            # candles are cached for 2 minutes reported `evaluated_markets: 0`
+            # on every other cycle - the account looked idle while it was
+            # working exactly as designed.
+            try:
+                self._cycle_seen.add((getattr(exchange, 'user_id', None), pair))
+            except Exception:
+                pass
             return hit[1]
         try:
             fetch = exchange.fetch_ohlcv
@@ -211,6 +220,48 @@ class GoldOil:
                              f"EMA{self.ema_slow}"),
             'source_candle_time': str(bar_ts),
         }
+
+    def instrument_report(self, exchange=None):
+        """Per-pair availability on THIS account's venue (V14, audit M4).
+
+        The configured universe is gold and WTI oil, but a venue is never
+        assumed to list a symbol because another venue does: Binance lists no
+        CL market, so the oil leg is simply unreachable there. This reports
+        that fact — `available: False` plus the venue's own reason — instead
+        of letting the customer-facing page promise a trade that cannot
+        happen. It never changes the strategy's pairs or behaviour.
+
+        `available: None` means the venue could not be asked (indeterminate):
+        that is reported as unknown, never as available.
+        """
+        report = []
+        for pair in self.pairs:
+            entry = {'pair': pair, 'available': None, 'reason': None,
+                     'instrument': None}
+            if exchange is not None:
+                if self._market.blocked(exchange, pair):
+                    entry.update(available=False,
+                                 reason='venue does not list this market')
+                else:
+                    support = self._market.supplies(exchange, pair)
+                    if support is False:
+                        entry.update(available=False,
+                                     reason='venue does not list this market')
+                    elif support is None:
+                        entry.update(available=None,
+                                     reason='venue market list unavailable')
+                    else:
+                        entry.update(available=True)
+                try:
+                    from core import instrument_metadata as im
+                    meta = im.lookup(getattr(exchange, 'exchange_id', None),
+                                     pair)
+                    if not meta.get('error'):
+                        entry['instrument'] = meta.get('kind')
+                except Exception:
+                    pass
+            report.append(entry)
+        return report
 
     def _log_no_signal(self, user_id, pair, bar_ts, close, fast, slow, hi_prev, lo_prev):
         """Why this closed bar opened nothing - once per bar, read-only.

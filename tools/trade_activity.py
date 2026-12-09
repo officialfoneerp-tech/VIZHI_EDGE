@@ -99,7 +99,7 @@ def main(argv=None, db=None, log_path=None):
             print('DATABASE_URL is not set in .env')
             return 2
         from database.db_handler import DBHandler
-        db = DBHandler(url)
+        db = DBHandler(url, read_only=True)
     from sqlalchemy import text
     with db.engine.connect() as c:
         rows = c.execute(text("SELECT id, email FROM users WHERE LOWER(email) LIKE :q "

@@ -270,8 +270,18 @@ class GateUsdtFunding(FundingProvider):
 
     @staticmethod
     def contract(symbol):
-        from core.funding_schedule import pair_symbol
-        return pair_symbol(symbol).split(':')[0]
+        """Gate's futures contract id: BASE_QUOTE (e.g. BTC_USDT).
+
+        Gate does NOT use Binance's concatenated form: `BTCUSDT` is rejected
+        with HTTP 400. The two venues are therefore never allowed to share a
+        symbol mapping — this is exactly the kind of assumption a cross-venue
+        fallback would hide.
+        """
+        text = str(symbol or '').split(':')[0].strip().upper()
+        if '/' in text:
+            base, quote = text.split('/', 1)
+            return f'{base}_{quote}'
+        return text
 
     def settlements(self, symbol, since_ms, until_ms):
         contract = self.contract(symbol)

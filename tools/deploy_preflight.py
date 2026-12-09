@@ -178,9 +178,10 @@ def funding_coverage(db_path, since_hours=24 * 30, instrument_lookup=None):
     deployment is not allowed to claim coverage.
     """
     from datetime import timedelta
-    from core.funding_schedule import FundingScheduleStore
+    from core.funding_schedule import FundingScheduleStore, get_default_service
     from core import instrument_metadata as im
     lookup = instrument_lookup or im.market_for
+    service = get_default_service()
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=since_hours)) \
         .strftime('%Y-%m-%d %H:%M:%S')
     con = sqlite3.connect(db_path)
@@ -212,16 +213,35 @@ def funding_coverage(db_path, since_hours=24 * 30, instrument_lookup=None):
         if meta.get('kind') == 'spot':
             spot.append(pair)
             continue
-        ev = store.resolve(venue, pair, int(datetime.now(timezone.utc)
-                                            .timestamp() * 1000))
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        # Shipped evidence first, then the venue itself (V14, audit H2). The
+        # static file alone left every newly listed instrument unresolved for
+        # ever — BAS/USDT reddened 55 of 97 monitor samples over 13.5 h.
+        ev = store.resolve(venue, pair, now_ms)
+        source = 'shipped evidence'
+        if not ev:
+            try:
+                ev = service.resolve(venue, pair, now_ms)
+                source = 'venue discovery'
+            except Exception:                   # noqa: BLE001 - reported
+                ev = None
+        cov = {}
+        try:
+            cov = service.coverage(venue, pair, now_ms)
+        except Exception:                       # noqa: BLE001 - reported
+            cov = {}
         if ev:
             resolved.append({'pair': pair, 'venue': venue,
                              'interval_h': ev['interval_ms'] / 3600000,
-                             'source': ev['source']})
+                             'source': ev['source'], 'discovered_by': source,
+                             'evidence_age_s': cov.get('age_s'),
+                             'evidence_status': cov.get('status')})
         else:
             unresolved.append({'pair': pair, 'venue': venue,
                                'symbol': meta.get('symbol'),
                                'instrument': meta.get('kind'),
+                               'evidence_status': cov.get('status'),
+                               'evidence_age_s': cov.get('age_s'),
                                'reason': 'no authoritative settlement evidence'})
     return {'active_pairs': sorted({p for p, _ in rows}), 'resolved': resolved,
             'unresolved': unresolved, 'spot': spot,

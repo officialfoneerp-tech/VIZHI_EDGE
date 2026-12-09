@@ -64,7 +64,7 @@ def main(argv=None):
     ap.add_argument('--json', default=os.path.join(tempfile.gettempdir(), 've', 'user_status.json'))
     args = ap.parse_args(argv)
     url = args.db or os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db')
-    db = DBHandler(url)
+    db = DBHandler(url, read_only=True)
     out = probe(db, args.stale_after)
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(out, open(args.json, 'w'), indent=2, default=str)

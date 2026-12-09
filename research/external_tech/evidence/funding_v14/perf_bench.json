@@ -1,0 +1,24 @@
+{
+  "generated_utc": "2026-12-09T11:07:54.111533+00:00",
+  "book": "user 1 / adaptive (copy)",
+  "cycles": 200,
+  "cold_pass_s": 0.1505,
+  "cold_booked": 15,
+  "warm_pass_ms": {
+    "mean": 57.107,
+    "p50": 52.875,
+    "p95": 90.886,
+    "max": 158.037
+  },
+  "cycle_budget_s": 60,
+  "headroom_pct": 99.904822,
+  "rss_mb": {
+    "start": 50.6,
+    "end": 50.7,
+    "growth": 0.1
+  },
+  "evidence_file_bytes": 0,
+  "cache_entries": 4,
+  "provider_calls": 8,
+  "ok": true
+}

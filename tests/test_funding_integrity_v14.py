@@ -171,7 +171,9 @@ class TestScheduleDiscovery:
         segs = fs.segments_from_settlements(times)
         intervals = [s['interval_ms'] // H for s in segs]
         assert intervals == [8, 4, 1]
-        assert segs[0]['from_ms'] == times[0]
+        # the earliest segment extends backwards: a trade can be entered
+        # before the first observed settlement of its own listing
+        assert segs[0]['from_ms'] == 0
         assert segs[1]['from_ms'] == times[3]
         assert segs[2]['from_ms'] == times[6]
 
@@ -183,8 +185,17 @@ class TestScheduleDiscovery:
         # The 3h diff is not a known cadence, so no segment is built from it.
         assert segs
 
+    def test_a_trade_entered_before_the_first_settlement_still_resolves(self):
+        provider = FakeProvider({'NEWUSDT': []})
+        # Four settlements, the first one an hour AFTER the trade's entry.
+        rows = [(T0 + 1 * H + i * 4 * H, 0.0001, 1.0) for i in range(4)]
+        provider = FakeProvider({'NEW/USDT': rows})
+        svc = _service(provider, now=T0 + 20 * H)
+        ev = svc.resolve('binance-usdm', 'NEW/USDT:USDT', T0)
+        assert ev and ev['interval_ms'] == 4 * H
+
     def test_new_listing_is_discovered_without_a_captured_file(self):
-        provider = FakeProvider({'BASUSDT': [(T0 + i * 4 * H, 0.00005, 0.0111)
+        provider = FakeProvider({'BAS/USDT': [(T0 + i * 4 * H, 0.00005, 0.0111)
                                              for i in range(6)]})
         svc = _service(provider, now=T0 + 30 * H)
         ev = svc.resolve('binance-usdm', 'BAS/USDT:USDT', T0 + 20 * H)
@@ -215,14 +226,14 @@ class TestScheduleDiscovery:
         assert len(provider.calls) > first
 
     def test_stale_evidence_is_distinguished_from_absence(self):
-        provider = FakeProvider({'BTCUSDT': [(T0 + i * 8 * H, 0.0001, 1.0)
+        provider = FakeProvider({'BTC/USDT': [(T0 + i * 8 * H, 0.0001, 1.0)
                                              for i in range(6)]})
         clock = {'t': T0 + 48 * H}
         svc = fs.FundingScheduleService(
             provider_factory=lambda v: provider,
             clock=lambda: clock['t'] / 1000.0,
             persist=False, ttl_s=60, max_age_s=3600)
-        svc.refresh('binance-usdm', 'BTCUSDT', T0, T0 + 48 * H)
+        svc.refresh('binance-usdm', 'BTC/USDT', T0, T0 + 48 * H)
         cov = svc.coverage('binance-usdm', 'BTC/USDT', clock['t'])
         assert cov['status'] == 'fresh' and cov['ok']
         clock['t'] += 300_000      # +300 s
@@ -241,7 +252,7 @@ class TestScheduleDiscovery:
         assert dead.resolve('binance-usdm', 'BTC/USDT', clock['t']) is None
 
     def test_cache_is_bounded(self):
-        prov = FakeProvider({'BTCUSDT': [(T0 + i * 8 * H, 0.0, 1.0)
+        prov = FakeProvider({'BTC/USDT': [(T0 + i * 8 * H, 0.0, 1.0)
                                          for i in range(6)]})
         svc = _service(prov, max_entries=5)
         for i in range(30):
@@ -251,13 +262,13 @@ class TestScheduleDiscovery:
 
     def test_cache_persists_and_reloads(self, tmp_path):
         path = tmp_path / 'schedules.json'
-        provider = FakeProvider({'BTCUSDT': [(T0 + i * 8 * H, 0.0001, 1.0)
+        provider = FakeProvider({'BTC/USDT': [(T0 + i * 8 * H, 0.0001, 1.0)
                                              for i in range(6)]})
         svc = fs.FundingScheduleService(
             provider_factory=lambda v: provider,
             clock=lambda: (T0 + 48 * H) / 1000.0, cache_path=str(path),
             max_age_s=10 * 24 * 3600)
-        svc.refresh('binance-usdm', 'BTCUSDT', T0, T0 + 48 * H)
+        svc.refresh('binance-usdm', 'BTC/USDT', T0, T0 + 48 * H)
         svc._flush_disk()
         reloaded = fs.FundingScheduleService(
             provider_factory=lambda v: FakeProvider(error='offline'),
@@ -267,7 +278,7 @@ class TestScheduleDiscovery:
         assert ev and ev['interval_ms'] == 8 * H
 
     def test_providers_are_independent_and_never_fall_back(self):
-        binance = FakeProvider({'BTCUSDT': [(T0 + i * 8 * H, 0.0, 1.0)
+        binance = FakeProvider({'BTC/USDT': [(T0 + i * 8 * H, 0.0, 1.0)
                                             for i in range(6)]})
         gate = FakeProvider(error='gate is down')
         svc = fs.FundingScheduleService(
@@ -282,13 +293,13 @@ class TestScheduleDiscovery:
 
         def transport(url, params):
             start = params['startTime']
-            rows = [{'symbol': 'BTCUSDT',
+            rows = [{'symbol': 'BTC/USDT',
                      'fundingTime': T0 + i * 8 * H,
                      'fundingRate': '0.0001',
                      'markPrice': '100.0'} for i in range(2)]
             if start <= T0:
                 # Pretend the page is full to force a second request.
-                rows = [{'symbol': 'BTCUSDT', 'fundingTime': T0 + i * H,
+                rows = [{'symbol': 'BTC/USDT', 'fundingTime': T0 + i * H,
                          'fundingRate': '0.0001', 'markPrice': '100.0'}
                         for i in range(1000)]
             pages[len(pages)] = rows
@@ -335,7 +346,7 @@ class TestScheduleDiscovery:
         prov = GateUsdtFunding(transport=transport, sleep=lambda s: None,
                                clock=lambda: 0.0)
         got = prov.settlements('BAS/USDT:USDT', T0, T0 + 24 * H)
-        assert seen['contract'] == 'BASUSDT'
+        assert seen['contract'] == 'BAS_USDT'
         assert got[0].ms == T0
 
 
@@ -351,7 +362,7 @@ class TestFundingBooking:
         short_id = _trade(dbf, uid, pair='WIF/USDT', side='SHORT', amount=100.0,
                           entry=T0)
         # mark 2.0 at settlement -> notional 200; rate 0.001 -> 0.20
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 2.0)]})
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 2.0)]})
         out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 6 * H,
                           service=self._svc(provider),
                           instrument_lookup=_lookup('swap'))
@@ -367,7 +378,7 @@ class TestFundingBooking:
         uid = _user(dbf, 'book2')
         tid = _trade(dbf, uid, pair='WIF/USDT', side='LONG', amount=10.0,
                      entry=T0)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, -0.0005, 100.0)]})
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, -0.0005, 100.0)]})
         settle_book(dbf, uid, 'adaptive', now_ms=T0 + 5 * H,
                     service=self._svc(provider),
                     instrument_lookup=_lookup('swap'))
@@ -379,7 +390,7 @@ class TestFundingBooking:
     def test_replay_restart_and_duplicate_reply_book_once(self, dbf):
         uid = _user(dbf, 'book3')
         _trade(dbf, uid, pair='WIF/USDT', side='SHORT', entry=T0)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0),
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0),
                                              (T0 + 4 * H, 0.001, 1.0)]})
         for _ in range(3):
             out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 6 * H,
@@ -396,7 +407,7 @@ class TestFundingBooking:
     def test_missing_causal_mark_books_nothing_and_reports_a_gap(self, dbf):
         uid = _user(dbf, 'book4')
         _trade(dbf, uid, pair='WIF/USDT', side='SHORT', entry=T0)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, None)]},
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, None)]},
                                 marks={})
         out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 6 * H,
                           service=self._svc(provider),
@@ -422,7 +433,7 @@ class TestFundingBooking:
     def test_spot_instrument_is_never_charged(self, dbf):
         uid = _user(dbf, 'book6')
         _trade(dbf, uid, pair='PAXG/USDT', entry=T0)
-        provider = FakeProvider({'PAXGUSDT': [(T0 + 4 * H, 0.001, 1.0)]})
+        provider = FakeProvider({'PAXG/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
         out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 6 * H,
                           service=self._svc(provider),
                           instrument_lookup=_lookup({'PAXG/USDT': 'spot'}))
@@ -434,7 +445,7 @@ class TestFundingBooking:
         uid = _user(dbf, 'book7')
         tid = _trade(dbf, uid, pair='WIF/USDT', side='SHORT', amount=50.0,
                      entry=T0, exit_=T0 + 10 * H)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0),
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0),
                                              (T0 + 8 * H, 0.001, 1.0),
                                              (T0 + 12 * H, 0.001, 1.0)]})
         out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 10 * H,
@@ -450,7 +461,7 @@ class TestFundingBooking:
         uid = _user(dbf, 'book8')
         _trade(dbf, uid, pair='WIF/USDT', entry=T0 + 4 * H,
                exit_=T0 + 8 * H)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0),
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0),
                                              (T0 + 8 * H, 0.001, 1.0)]})
         out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 9 * H,
                           service=self._svc(provider),
@@ -464,7 +475,7 @@ class TestFundingBooking:
         t1 = _trade(dbf, u1, pair='WIF/USDT', entry=T0)
         t2 = _trade(dbf, u2, pair='WIF/USDT', entry=T0)
         t3 = _trade(dbf, u1, pair='WIF/USDT', entry=T0, strategy='supply_demand')
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0)]})
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
         out = settle_book(dbf, u1, 'adaptive', now_ms=T0 + 6 * H,
                           service=self._svc(provider),
                           instrument_lookup=_lookup('swap'))
@@ -477,7 +488,7 @@ class TestFundingBooking:
     def test_non_paper_trade_is_refused(self, dbf):
         uid = _user(dbf, 'live1')
         _trade(dbf, uid, pair='WIF/USDT', entry=T0, is_paper=False)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0)]})
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
         out = settle_book(dbf, uid, 'adaptive', now_ms=T0 + 6 * H,
                           service=self._svc(provider),
                           instrument_lookup=_lookup('swap'))
@@ -488,7 +499,7 @@ class TestFundingBooking:
         """A Gate book never uses Binance evidence (and vice versa)."""
         uid = _user(dbf, 'venue1')
         _trade(dbf, uid, pair='WIF/USDT', entry=T0, exchange='gateio')
-        binance = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0)]})
+        binance = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
         gate = FakeProvider(error='gate down')
         svc = fs.FundingScheduleService(
             provider_factory=lambda v: binance if v == 'binance-usdm' else gate,
@@ -500,6 +511,31 @@ class TestFundingBooking:
         assert binance.calls == []
 
 
+    def test_venue_clock_jitter_is_not_a_missing_settlement(self, dbf):
+        """Binance's fundingTime is a few hundred ms after the boundary.
+
+        Comparing a recorded settlement to an idealised grid with `==`
+        reported every real settlement as BOTH missing and unexpected. The
+        comparison now allows the venue's own clock tolerance.
+        """
+        uid = _user(dbf, 'jitter')
+        tid = _trade(dbf, uid, pair='WIF/USDT', side='SHORT', amount=10.0,
+                     entry=T0, exit_=T0 + 8 * H)
+        provider = FakeProvider({'WIF/USDT': [
+            (T0 + 4 * H + 743, 0.001, 1.0),      # venue jitter: +743 ms
+            (T0 + 8 * H + 61, 0.001, 1.0)]})
+        settle_book(dbf, uid, 'adaptive', now_ms=T0 + 9 * H,
+                    service=_service(provider),
+                    instrument_lookup=_lookup('swap'))
+        rec = dbf.paper_funding_reconciliation(
+            uid, 'adaptive', since_ms=0, instrument_lookup=_lookup('swap'),
+            funding_schedules={'WIF/USDT': 4 * 3600 * 1000})
+        assert rec['missing_count'] == 0, rec['missing_settlements']
+        assert rec['unexpected_settlements'] == []
+        assert rec['reconciled'] is True
+        assert tid
+
+
 # ---------------------------------------------------------------- H3 ----
 class TestFinancialConservation:
     def test_equity_delta_equals_ledger_total_and_pnl_is_untouched(self, dbf):
@@ -508,7 +544,7 @@ class TestFinancialConservation:
                      entry=T0, exit_=T0 + 12 * H)
         start = 1000.0
         before_equity = dbf.paper_momentum_equity(uid, start, strategy='adaptive')
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0),
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0),
                                              (T0 + 8 * H, 0.001, 1.0),
                                              (T0 + 12 * H, 0.001, 1.0)]})
         settle_book(dbf, uid, 'adaptive', now_ms=T0 + 13 * H,
@@ -541,7 +577,7 @@ class TestFinancialConservation:
                              'status': 'OPEN'})
         tid = int(row['id'])
         dbf.close_trade(tid, 1.2, 19.98, 'Take Profit', fees=0.02)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0)]})
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
         settle_book(dbf, uid, 'adaptive', now_ms=T0 + 5 * H,
                     service=_service(provider),
                     instrument_lookup=_lookup('swap'))
@@ -555,7 +591,7 @@ class TestFinancialConservation:
         setup = DBHandler(f'sqlite:///{path}')
         uid = _user(setup, 'conc')
         _trade(setup, uid, pair='WIF/USDT', entry=T0)
-        provider = FakeProvider({'WIFUSDT': [(T0 + 4 * H, 0.001, 1.0)]})
+        provider = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
         results = []
         barrier = threading.Barrier(2)
 

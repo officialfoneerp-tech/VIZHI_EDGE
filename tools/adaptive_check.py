@@ -96,7 +96,7 @@ def main(argv=None, db=None, log_path=None, exchanges=None, config=None):
             print('DATABASE_URL is not set in .env')
             return 2
         from database.db_handler import DBHandler
-        db = DBHandler(url)
+        db = DBHandler(url, read_only=True)
     if config is None:
         import yaml
         with open(ROOT / 'config.yaml') as f:

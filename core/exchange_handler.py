@@ -71,6 +71,22 @@ class ExchangeHandler:
             logger.info(f"[user {user_id}] exchange client is PUBLIC DATA ONLY "
                         f"— no credentials, cannot place or read orders")
 
+        # V14 (audit L1): with `allow_env_fallback=True` (the engine's paper
+        # path) a missing environment key used to leave `public_only=False`,
+        # so the constructor went on to call `check_required_credentials()`
+        # and logged "Failed to authenticate: requires apiKey" at ERROR on
+        # every start of a paper-only stack. A client without BOTH halves of a
+        # credential pair is public-only by definition: that is a fact, not an
+        # authentication failure.
+        if not api_key or not secret:
+            if api_key or secret:
+                logger.warning(
+                    f"[user {user_id}] incomplete exchange credentials "
+                    f"({'apiKey' if api_key else 'secret'} missing) — using "
+                    f"public data only; no private call will be made")
+            self.public_only = True
+            api_key = secret = None
+
         # CCXT defaultType for perpetuals is typically 'swap', but Binance expects 'future'
         if self.market_type == 'futures':
             ccxt_market_type = 'future' if self.exchange_id == 'binance' else 'swap'

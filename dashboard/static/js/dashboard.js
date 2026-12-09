@@ -388,11 +388,22 @@
     var eq = isNum(p.equity_mtm) ? p.equity_mtm
            : (isNum(p.equity_live) ? p.equity_live : p.equity);
     VE.setText('kEquity', fmt.money(eq), 'text-fg');
-    var eqBits = ['Realised ' + fmt.money(isNum(p.equity_realised) ? p.equity_realised : p.equity)];
+    var realised = isNum(p.equity_realised) ? p.equity_realised : p.equity;
+    var eqBits = ['Realised ' + fmt.money(realised)];
     if (isNum(p.fees)) eqBits.push('fees ' + fmt.money(p.fees));
     if (isNum(p.funding)) eqBits.push('funding ' + fmt.signed(p.funding));
-    $('kEquitySub').textContent = eqBits.join(' · ');
-    $('kEquitySub').title = 'Start ' + fmt.money(p.start_equity, 0)
+    // The sub-line is one 154 px column on a phone. Showing the full
+    // breakdown there clipped it to "Realised $101.49 · fees $0…" (measured
+    // at 390 px), which is worse than showing less: the phone gets the
+    // realised figure and the complete breakdown stays in the tooltip, the
+    // paper report and the JSON API.
+    // The KPI sub-line is ~154-171 px wide at every breakpoint (six cards in
+    // one grid), so the full breakdown never fits there. It shows the realised
+    // figure; fees and funding are rendered in the equity summary strip below,
+    // which wraps, and remain in the tooltip and the JSON API.
+    $('kEquitySub').textContent = eqBits[0];
+    $('kEquitySub').title = eqBits.join(' · ')
+      + ' · start ' + fmt.money(p.start_equity, 0)
       + ' · realised P&L ' + fmt.pct(p.pnl_pct, 2)
       + (isNum(p.unrealised) ? ' · open P&L ' + fmt.signed(p.unrealised) : '');
 
@@ -402,7 +413,13 @@
     var pos = openPositions();
     if (!pos.length) { VE.setText('kRealOpen', fmt.signed(0), 'text-fg'); $('kRealOpenSub').textContent = 'No open positions'; }
     else if (pos.some(function (x) { return !isNum(x.pnl); })) { VE.setText('kRealOpen', DASH, 'text-fg-muted'); $('kRealOpenSub').textContent = 'Live price unavailable'; }
-    else { VE.setText('kRealOpen', fmt.signed(p.unrealised), VE.tone(p.unrealised)); $('kRealOpenSub').textContent = 'Total realized ' + fmt.signed(p.pnl) + (isNum(p.funding) ? ' · funding ' + fmt.signed(p.funding) : ''); }
+    else {
+      VE.setText('kRealOpen', fmt.signed(p.unrealised), VE.tone(p.unrealised));
+      var openBits = ['Total realized ' + fmt.signed(p.pnl)];
+      if (isNum(p.funding)) openBits.push('funding ' + fmt.signed(p.funding));
+      $('kRealOpenSub').textContent = openBits[0];
+      $('kRealOpenSub').title = openBits.join(' · ');
+    }
 
     renderExposure(pos);
 
@@ -410,8 +427,10 @@
     if (isNum(p.current_drawdown)) {
       var dd = Number(p.current_drawdown);
       VE.setText('kRisk', fmt.pct(dd, 1, false), dd >= 10 ? 'text-warn' : 'text-fg');
-      $('kRiskSub').textContent = 'Max ' + fmt.pct(p.max_drawdown, 1, false) + ' · peak ' + fmt.money(p.peak_equity);
-      $('kRiskSub').title = '';
+      // 154 px on a phone: "Max 1.0% · peak $101.49" clipped. The peak goes
+      // to the tooltip and the visible line stays whole.
+      $('kRiskSub').textContent = 'Max ' + fmt.pct(p.max_drawdown, 1, false);
+      $('kRiskSub').title = 'Peak equity ' + fmt.money(p.peak_equity);
     }
 
     if (!isNum(p.win_rate)) { VE.setText('kWin', DASH, 'text-fg-muted'); $('kWinSub').textContent = 'No closed trades yet'; }
@@ -843,6 +862,11 @@
       summary.push('Since start <span class="' + VE.tone(S.pap.pnl_pct) + '">' + fmt.pct(S.pap.pnl_pct, 2) + '</span>');
       summary.push('Peak ' + fmt.money(S.pap.peak_equity));
       summary.push('Max DD ' + fmt.pct(S.pap.max_drawdown, 1, false));
+      // V14 (audit M3): fees and funding are money the book actually paid;
+      // V13 published neither anywhere a customer could see them.
+      if (isNum(S.pap.unrealised)) summary.push('Open P&L <span class="' + VE.tone(S.pap.unrealised) + '">' + fmt.signed(S.pap.unrealised) + '</span>');
+      if (isNum(S.pap.fees)) summary.push('Fees ' + fmt.money(S.pap.fees));
+      if (isNum(S.pap.funding)) summary.push('Funding <span class="' + VE.tone(S.pap.funding) + '">' + fmt.signed(S.pap.funding) + '</span>');
     } else {
       if (!S.daily) { stateOnly(S.dailyErr ? ui.error(S.dailyErr, 'VE_dashRetry') : ui.skelRows(5)); return; }
       var days = S.daily.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; })

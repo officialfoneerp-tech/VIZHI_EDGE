@@ -1,3 +1,38 @@
+# VIZHI EDGE — Work Progress
+
+## V14 — financial integrity and stability correction (2026-12-09)
+
+Branch `release/v14-financial-integrity` from the verified V13 release
+`1d07370`. Work tree `/home/ubuntu/edge-v14`; the deployed checkout
+`/home/ubuntu/edge` stayed detached at `1d07370` with a clean tree.
+
+| # | Done | Evidence | State |
+|---|---|---|---|
+| V14-1 | H1 root cause reproduced on a DB copy (all four perps classified "spot") | `V14_FUNDING_INTEGRITY.md` §1 | **FIXED** |
+| V14-2 | Instrument type from venue metadata; unknown fails closed | `core/instrument_metadata.py`, `tests/test_funding_integrity_v14.py` | **FIXED** |
+| V14-3 | Paper funding settlement engine (open/closed, delayed, duplicate, negative, restart, isolation) | `core/paper_funding.py` | **FIXED** |
+| V14-4 | Engine books funding every cycle; 15 settlements / +0.08200753 USDT proven on a book copy | `main.py::settle_paper_funding_books` | **FIXED** |
+| V14-5 | H2: per-venue discovery with TTL cache, backoff, rate limit, fail-closed, interval change points | `core/funding_provider.py`, `core/funding_schedule.py` | **FIXED** |
+| V14-6 | Binance and Gate validated independently (7/7 symbols, isolation true) | `evidence/funding_v14/venue_validation.json` | **PASS** |
+| V14-7 | M1 systemd monitor + self-check timer + heartbeat + gap accounting + bounded rotation | `deploy/vizhi-stability-monitor*` | **READY (not enabled)** |
+| V14-8 | M2 service guard refuses C2 and anything outside the staging allow-list | `ops/service_guard.py` | **FIXED** |
+| V14-9 | M3 realised vs MTM equity, fees, funding, unrealised published; per-strategy stake | `core/funding_summary.py`, dashboard | **FIXED** |
+| V14-10 | M4 per-venue instrument availability + honest description, strategy unchanged | `core/gold_oil.py` | **FIXED** |
+| V14-11 | M5 durable funding-evidence ledger + observability in monitor/API/report | `funding_coverage` table | **FIXED** |
+| V14-12 | L1–L5 resolved or formally justified | `V14_FUNDING_INTEGRITY.md` §4 | **CLOSED** |
+| V14-13 | Root-cause variants V1–V10 found and corrected | `V14_FUNDING_INTEGRITY.md` §5 | **CLOSED** |
+| V14-14 | Seven-day collector restart-safe, gap-aware, slot-addressed, boundary-recording | `tools/paper_report_collector.py` | **READY (not deployed)** |
+| V14-15 | Acceptance criteria pre-registered before results | `research/REPORTS7D_ACCEPTANCE_CRITERIA.md` | **DONE** |
+| V14-16 | Migration / backup / restore / rollback rehearsal on copies | `evidence/funding_v14/migration_restore.json` | **PASS** |
+| V14-17 | Cost: warm settlement p95 66–91 ms, RSS +0.1 MB over 200 cycles | `evidence/funding_v14/perf_bench.json` | **PASS** |
+| V14-18 | Mobile (390 px) and desktop (1440 px) dashboard checked in a real browser | `evidence/funding_v14/screens/` | **PASS** |
+
+**Not done, deliberately:** no deployment (not authorized), no service restart,
+no C2 restart, no live trading, no strategy-parameter change, no change to the
+live staging database beyond the disclosed empty `funding_coverage` table.
+
+---
+
 # VIZHI EDGE — Work Progress (external technology research)
 
 Branch: `research/external-tech` (from `recovery/production-v2`).

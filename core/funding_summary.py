@@ -94,7 +94,11 @@ def book_financials(db, user_id, strategy, start_equity, marks=None):
         problems.append(f'no mark for {", ".join(sorted(set(unpriced)))}')
 
     equity_realised = _f(start_equity) + realized + funding
-    equity_mtm = equity_realised + unrealised
+    # With an unpriced position the mark-to-market figure is unknown, not
+    # "unchanged". Publishing 0 here would understate (or overstate) the book
+    # by exactly the missing position, which is the defect this replaces.
+    incomplete = bool(unpriced)
+    equity_mtm = None if incomplete else equity_realised + unrealised
     identity_gap = equity_realised - (_f(start_equity) + realized + funding)
     if abs(identity_gap) > 1e-9:
         problems.append(f'realised identity gap {identity_gap:.12f}')
@@ -110,9 +114,11 @@ def book_financials(db, user_id, strategy, start_equity, marks=None):
         'realised_pnl': round(realized, 10),
         'fees': round(fees, 10),
         'funding': round(_f(funding), 10),
-        'unrealised_pnl': round(unrealised, 10),
+        'unrealised_pnl': (None if incomplete else round(unrealised, 10)),
         'equity_realised': round(equity_realised, 10),
-        'equity_mtm': round(equity_mtm, 10),
+        'equity_mtm': (None if equity_mtm is None
+                       else round(equity_mtm, 10)),
+        'unrealised_complete': not incomplete,
         'equity_cash_flow': round(realized + _f(funding), 10),
         'open_positions': len(open_book),
         'open_book': open_book,

@@ -153,7 +153,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             errors.append(f'{pair}: {info["reason"]}')
             pairs[pair] = info
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': venue, 'pair': pair,
+                                  'venue': str(venue)[:24], 'pair': pair,
                                   'status': 'unresolved', 'reason': info['reason'],
                                   'checked_ms': now_ms, 'expected': 0,
                                   'booked': 0})
@@ -166,7 +166,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                         instrument=kind, settlements=0)
             pairs[pair] = info
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': venue, 'pair': pair,
+                                  'venue': str(venue)[:24], 'pair': pair,
                                   'status': 'not_applicable',
                                   'reason': 'spot instrument funds nothing',
                                   'checked_ms': now_ms, 'expected': 0,
@@ -179,7 +179,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             errors.append(f'{pair}: {info["reason"]}')
             pairs[pair] = info
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': venue, 'pair': pair,
+                                  'venue': str(venue)[:24], 'pair': pair,
                                   'status': 'unresolved', 'reason': info['reason'],
                                   'checked_ms': now_ms, 'expected': 0,
                                   'booked': 0})
@@ -193,7 +193,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             errors.append(f'{pair}: {err}')
             pairs[pair] = info
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': venue, 'pair': pair,
+                                  'venue': str(venue)[:24], 'pair': pair,
                                   'status': 'unresolved', 'reason': info['reason'],
                                   'checked_ms': now_ms, 'expected': 0,
                                   'booked': 0})
@@ -214,7 +214,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         if unique is None:
             pairs[pair] = info
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': venue, 'pair': pair,
+                                  'venue': str(venue)[:24], 'pair': pair,
                                   'status': 'unresolved', 'reason': info['reason'],
                                   'checked_ms': now_ms, 'expected': 0,
                                   'booked': 0})
@@ -229,7 +229,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             errors.append(f'{pair}: {info["reason"]}')
             pairs[pair] = info
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                                  'venue': venue, 'pair': pair,
+                                  'venue': str(venue)[:24], 'pair': pair,
                                   'status': 'unresolved', 'reason': info['reason'],
                                   'checked_ms': now_ms, 'expected': 0,
                                   'booked': 0})
@@ -290,8 +290,12 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                     'strategy': strategy, 'pair': pair, 'side': side,
                     'settlement_ms': s.ms, 'rate': float(s.rate),
                     'notional': notional, 'amount': signed,
-                    'mark_source': ('venue_settlement_mark' if s.mark is not None
-                                    else 'venue_candle_close'),
+                    # paper_funding.mark_source is VARCHAR(16): SQLite
+                    # silently truncates an over-long value, MariaDB rejects
+                    # the whole insert (error 1406) and the settlement would
+                    # vanish. Keep the provenance codes inside the column.
+                    'mark_source': ('venue_mark' if s.mark is not None
+                                    else 'venue_close'),
                     'venue': venue, 'exchange_event_id': s.event_id,
                     'settlement_id': f"{t['id']}:{s.ms}",
                 })
@@ -317,7 +321,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                 info['reason'] = info['reason'] or 'not every settlement is booked'
         pairs[pair] = info
         coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
-                              'venue': venue, 'pair': pair,
+                              'venue': str(venue)[:24], 'pair': pair,
                               'status': info['status'],
                               'reason': info['reason'],
                               'checked_ms': now_ms, 'expected': expected,

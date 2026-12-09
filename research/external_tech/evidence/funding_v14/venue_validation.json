@@ -1,0 +1,123 @@
+{
+  "generated_utc": "2026-12-09T10:54:37.338214+00:00",
+  "window_days": 14,
+  "venues": {
+    "binance-usdm": {
+      "venue": "binance-usdm",
+      "window_days": 14,
+      "symbols": {
+        "BTC/USDT": {
+          "symbol": "BTC/USDT",
+          "settlements": 42,
+          "first_ms": 1795622400000,
+          "last_ms": 1796803200000,
+          "interval_ms": 28800000,
+          "interval_h": 8.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        },
+        "ETH/USDT": {
+          "symbol": "ETH/USDT",
+          "settlements": 42,
+          "first_ms": 1795622400000,
+          "last_ms": 1796803200000,
+          "interval_ms": 28800000,
+          "interval_h": 8.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        },
+        "WIF/USDT": {
+          "symbol": "WIF/USDT",
+          "settlements": 84,
+          "first_ms": 1795608000000,
+          "last_ms": 1796803200000,
+          "interval_ms": 14400000,
+          "interval_h": 4.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        },
+        "BAS/USDT": {
+          "symbol": "BAS/USDT",
+          "settlements": 84,
+          "first_ms": 1795608000000,
+          "last_ms": 1796803200000,
+          "interval_ms": 14400000,
+          "interval_h": 4.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        }
+      },
+      "ok": true,
+      "errors": []
+    },
+    "gate-usdt": {
+      "venue": "gate-usdt",
+      "window_days": 14,
+      "symbols": {
+        "BTC/USDT": {
+          "symbol": "BTC/USDT",
+          "settlements": 42,
+          "first_ms": 1795622400000,
+          "last_ms": 1796803200000,
+          "interval_ms": 28800000,
+          "interval_h": 8.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        },
+        "ETH/USDT": {
+          "symbol": "ETH/USDT",
+          "settlements": 42,
+          "first_ms": 1795622400000,
+          "last_ms": 1796803200000,
+          "interval_ms": 28800000,
+          "interval_h": 8.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        },
+        "SOL/USDT": {
+          "symbol": "SOL/USDT",
+          "settlements": 42,
+          "first_ms": 1795622400000,
+          "last_ms": 1796803200000,
+          "interval_ms": 28800000,
+          "interval_h": 8.0,
+          "coverage": "fresh",
+          "age_s": 0.0,
+          "error": null,
+          "ok": true
+        }
+      },
+      "ok": true,
+      "errors": []
+    }
+  },
+  "isolation": {
+    "providers": {
+      "binance-usdm": {
+        "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
+        "class": "BinanceUsdmFunding",
+        "fallback": null
+      },
+      "gate-usdt": {
+        "endpoint": "https://api.gateio.ws/api/v4/futures/usdt/funding_rate",
+        "class": "GateUsdtFunding",
+        "fallback": null
+      }
+    },
+    "distinct_endpoints": 2,
+    "ok": true
+  },
+  "ok": true
+}

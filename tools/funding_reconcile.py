@@ -181,7 +181,7 @@ def main(argv=None):
     url = args.db or os.environ.get('DATABASE_URL', 'sqlite:///database/tradingbot.db')
     if not url.startswith(('sqlite:', 'mysql', 'mariadb')):
         print('refusing non-database URL'); return 2
-    db = DBHandler(url)
+    db = DBHandler(url, read_only=True)
     out = audit(db, args.since_ms)
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(out, open(args.json, 'w'), indent=2, default=str)

@@ -41,3 +41,22 @@ it through the normal onboarding flow.
 - Impacted suites (gold/oil, market validation, user status, stability report,
   deploy preflight, funding ledger): **76 passed**.
 - Release candidate full suite (`release/24h-stability`): **1 463 passed, 11 skipped** (391 s).
+
+## V14 correction (2026-12-09) — L4 documentation drift
+
+The V13 24-hour audit found that this document's S24-5 entry said the Supply &
+Demand account was "prepared" with "no subscription inserted", while the
+staging database contains `subscriptions#7` (user 5, trial, created
+2026-12-08 06:35:24Z). The account is still inert (`bot_enabled=0`,
+`paper_mode=1`, no `legal_accepted:5`, no stored keys), so no trading behaviour
+was ever affected — the *document* was wrong, not the account.
+
+Corrected statement: `tools/sd_account_activation.py` creates the account and
+its trial subscription; it deliberately does **not** enable the bot or accept
+the terms on the customer's behalf. The subscription row is therefore expected
+and the V13 wording is withdrawn.
+
+V14 also records the seven-day collector state (see
+`V14_FUNDING_INTEGRITY.md` §7): the collector history is preserved as-is and
+new runs are slot-addressed so an intra-day rerun can never overwrite the
+existing per-day report.

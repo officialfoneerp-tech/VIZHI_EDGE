@@ -1,0 +1,33 @@
+{
+  "registered_utc": "2026-12-09T00:00:00+00:00",
+  "window": {"start": "2026-12-08T08:31:36Z", "end": "2026-12-15T08:31Z",
+             "slots": 29, "interval_s": 21600},
+  "collection_gate": {
+    "C1_runs_completed_min": 28,
+    "C2_unrecorded_gaps_max": 0,
+    "C3_preexisting_reports_preserved": true,
+    "C4_financial_status_complete_min_pct": 90,
+    "C5_deployment_boundary_recorded": true
+  },
+  "execution_gate": {
+    "E1_real_orders_max": 0,
+    "E2_strategy_parameter_changes_max": 0,
+    "E3_unresolved_funding_pairs_for_traded_books_max": 0,
+    "E4_ledger_identity_tolerance": 1e-9
+  },
+  "performance": {
+    "promising_requires": {
+      "closed_trades_min": 20,
+      "expectancy_after_fees_and_funding": ">0",
+      "deflated_sharpe_min": 0.95,
+      "trials_declared": 25,
+      "p_drawdown_10pct_max": 0.05
+    },
+    "default_verdict": "INSUFFICIENT EVIDENCE",
+    "real_money_promotion_allowed": false
+  },
+  "comparability": {
+    "boundary_required": true,
+    "reason": "H1/H2 change funding accounting; pre-boundary equity is not comparable"
+  }
+}

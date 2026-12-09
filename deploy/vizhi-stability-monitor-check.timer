@@ -1,0 +1,12 @@
+[Unit]
+Description=Check the stability monitor heartbeat every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+AccuracySec=30s
+Persistent=true
+Unit=vizhi-stability-monitor-check.service
+
+[Install]
+WantedBy=timers.target

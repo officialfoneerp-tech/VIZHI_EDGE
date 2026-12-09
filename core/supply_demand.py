@@ -1440,12 +1440,49 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # (negative = paid) are imported once per event id, scoped to the
             # trade's symbol, quote currency and entry window.
             funding_cash = 0.0
+            events = []
+            quote = t.pair.split('/')[-1] if '/' in t.pair else None
+            entry_ms = None
+            entry_time = getattr(t, 'entry_time', None)
+            if entry_time is not None:
+                dt = entry_time
+                if getattr(dt, 'tzinfo', None) is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                entry_ms = int(dt.timestamp() * 1000)
+            if exact_opened is not None:
+                entry_ms = exact_opened
+            try:
+                exit_ms = int(exact_closed) if exact_closed is not None else int(
+                    datetime.now(timezone.utc).timestamp() * 1000)
+            except (TypeError, ValueError):
+                exit_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
             fetch_funding = (getattr(exchange, 'fetch_funding_history', None)
                              or getattr(getattr(exchange, 'exchange', None),
                                         'fetch_funding_history', None))
             if fetch_funding is not None:
                 try:
-                    events = fetch_funding() or []
+                    # V14 (audit H1, related-module variant): the call had no
+                    # arguments, so an adapter whose signature requires
+                    # (symbol, since, limit) - the Gate handler - raised
+                    # TypeError on every close and its funding was silently
+                    # dropped. Ask for the trade's own window with whatever
+                    # the adapter accepts.
+                    import inspect as _inspect
+                    try:
+                        _params = _inspect.signature(fetch_funding).parameters
+                    except (TypeError, ValueError):
+                        _params = {}
+                    _now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+                    _since = entry_ms if entry_ms is not None else (
+                        _now_ms - 7 * 24 * 3600 * 1000)
+                    _kwargs = {}
+                    if 'symbol' in _params:
+                        _kwargs['symbol'] = t.pair
+                    if 'since' in _params:
+                        _kwargs['since'] = _since
+                    if 'limit' in _params:
+                        _kwargs['limit'] = 200
+                    events = fetch_funding(**_kwargs) or []
                 except Exception as e:
                     # Best effort: a venue whose funding endpoint cannot be
                     # read must still settle - stranding an exchange-closed
@@ -1456,16 +1493,6 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                                   f'({type(e).__name__}) - booked without '
                                   'funding cashflow')
                     events = []
-                quote = t.pair.split('/')[-1] if '/' in t.pair else None
-                entry_ms = None
-                entry_time = getattr(t, 'entry_time', None)
-                if entry_time is not None:
-                    dt = entry_time
-                    if getattr(dt, 'tzinfo', None) is None:
-                        dt = dt.replace(tzinfo=timezone.utc)
-                    entry_ms = int(dt.timestamp() * 1000)
-                if exact_opened is not None:
-                    entry_ms = exact_opened
                 seen_ids = set()
                 for ev in events:
                     if not isinstance(ev, dict):
@@ -1482,6 +1509,10 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                         seen_ids.add(eid)
                     ts = ev.get('timestamp')
                     if ts is not None and entry_ms is not None and int(ts) < entry_ms:
+                        continue
+                    if ts is not None and exit_ms is not None and int(ts) > exit_ms:
+                        # A settlement that happened after the position was
+                        # closed is not this trade's carrying cost.
                         continue
                     amt = ev.get('amount')
                     if amt is None:

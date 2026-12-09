@@ -31,7 +31,7 @@ def main():
     ap.add_argument('--min-trades', type=int, default=20)
     ap.add_argument('--json', default=None)
     args = ap.parse_args()
-    db = DBHandler(args.db)
+    db = DBHandler(args.db, read_only=True)
     out = {'user_id': args.user, 'db': args.db, 'paper': {}, 'live': {}}
     for mode, paper in (('paper', True), ('live', False)):
         for strategy in [s.strip() for s in args.strategies.split(',') if s.strip()]:

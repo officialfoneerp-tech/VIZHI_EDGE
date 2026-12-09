@@ -1,0 +1,14 @@
+# Bounded storage for monitor evidence (V14, audit M1). The monitor also
+# rotates by size; this keeps a daily ceiling and compresses old evidence.
+__APP_DIR__/../edge-tools/research/external_tech/evidence/stability*/monitor.jsonl
+__APP_DIR__/../edge-tools/research/external_tech/evidence/stability*/ALERTS.log
+{
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0640 __USER__ __USER__
+}

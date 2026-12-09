@@ -189,7 +189,7 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False):
             pass
     try:
         from database.db_handler import DBHandler
-        dh = DBHandler(f'sqlite:///{db}')
+        dh = DBHandler(f'sqlite:///{db}', read_only=True)
         try:
             for row in q(db, 'SELECT DISTINCT user_id, strategy FROM trades '
                              "WHERE is_paper = 1"):
@@ -219,6 +219,51 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False):
     c['funding_ledger'] = {'books': books,
                            'ok': isinstance(books, dict)
                            and all(b.get('ok') for b in books.values())}
+    # V14 (audit M5): the funding-EVIDENCE ledger, not just the money ledger.
+    # Read through the handler that is already open, so the monitor performs a
+    # single database connection lifecycle (a second open/close pair makes
+    # SQLite checkpoint the WAL on close, which a read-only probe must not
+    # cause).
+    observability = {'books': {}, 'gaps': [], 'ok': True, 'error': None}
+    try:
+        from database.db_handler import DBHandler as _DBH
+        dh2 = locals().get('dh')
+        if dh2 is None:
+            dh2 = _DBH(f'sqlite:///{db}', read_only=True)
+            owned = True
+        else:
+            owned = False
+        try:
+            session2 = dh2.get_session()
+            try:
+                from sqlalchemy import text as _sql
+                pairs = [tuple(r) for r in session2.execute(_sql(
+                    'SELECT DISTINCT user_id, strategy FROM trades '
+                    'WHERE is_paper = 1')).fetchall()]
+            finally:
+                dh2.Session.remove()
+            for uid, strategy in pairs:
+                key = f'{uid}/{strategy}'
+                rows = dh2.funding_coverage_rows(uid, strategy)
+                gaps = [r for r in rows
+                        if r['status'] not in ('complete', 'not_applicable')]
+                observability['books'][key] = {
+                    'rows': len(rows),
+                    'statuses': sorted({r['status'] for r in rows}),
+                    'unresolved': len(gaps),
+                    'ledger_total': dh2.paper_funding_total(uid, strategy),
+                    'ledger_rows': dh2.paper_funding_count(uid, strategy),
+                }
+                observability['gaps'].extend({'book': key, **g} for g in gaps)
+            observability['ok'] = not observability['gaps']
+        finally:
+            if owned:
+                dh2.Session.remove()
+                dh2.engine.dispose()
+    except Exception as e:                       # noqa: BLE001 - reported
+        observability['ok'] = False
+        observability['error'] = f'{type(e).__name__}: {e}'
+    c['funding_observability'] = observability
     fees = q(db, "SELECT COUNT(*) n, "
                   "SUM(CASE WHEN fees IS NULL THEN 1 ELSE 0 END) missing "
                   "FROM trades WHERE is_paper = 1 AND status = 'CLOSED'")

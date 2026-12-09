@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, inspect, text, func
+from sqlalchemy import create_engine, event, inspect, text, func
 from sqlalchemy.orm import sessionmaker, scoped_session
 from database.models import (Base, Trade, BotState, DailyStats, User,
                              Subscription, UserSettings, AuditLog,
@@ -9,6 +9,7 @@ from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import json
 import logging
+import os
 import math
 import secrets
 import statistics
@@ -56,23 +57,49 @@ def _fit_exit_reason(reason):
     return text_ if len(text_) <= width else text_[:width - 3] + '...'
 
 class DBHandler:
-    def __init__(self, db_path='sqlite:///database/tradingbot.db'):
+    def __init__(self, db_path='sqlite:///database/tradingbot.db',
+                 migrate=True, read_only=False):
+        """Open the database.
+
+        ``read_only=True`` (V14) is for every reporting/monitoring/analysis
+        tool. Such a handler does NOT run ``create_all`` or the column
+        migrations, and on SQLite it sets ``PRAGMA query_only`` on every
+        connection, so a read-only consumer cannot add a table, a column or a
+        row to a database another process is serving.
+
+        This exists because a reporting probe once opened the LIVE staging
+        database through the default handler: ``Base.metadata.create_all``
+        then created the new ``funding_coverage`` table in a database the
+        task explicitly said not to modify. Nothing was lost (the table was
+        empty and no existing row changed) but the write should never have
+        been possible from a read path.
+        """
+        self.read_only = bool(read_only)
+        self.migrate_enabled = bool(migrate) and not self.read_only and (
+            os.environ.get('VIZHI_DB_READONLY', '') not in ('1', 'true', 'yes'))
         if db_path.startswith('sqlite'):
             # WAL keeps the web app readable while the engine writes
             self.engine = create_engine(db_path, connect_args={
                 'check_same_thread': False, 'timeout': 30})
-            with self.engine.connect() as c:
-                c.execute(text('PRAGMA journal_mode=WAL'))
+            if self.read_only:
+                @event.listens_for(self.engine, 'connect')
+                def _query_only(dbapi_con, _record):
+                    dbapi_con.execute('PRAGMA query_only=1')
+            else:
+                with self.engine.connect() as c:
+                    c.execute(text('PRAGMA journal_mode=WAL'))
         else:
             # MySQL/MariaDB: recycle before the server's wait_timeout so a bot
             # idling overnight doesn't wake up to a dead connection.
             self.engine = create_engine(db_path, pool_pre_ping=True,
                                         pool_recycle=1800, pool_size=5, max_overflow=10)
-        Base.metadata.create_all(self.engine)
-        self._migrate()
+        if self.migrate_enabled:
+            Base.metadata.create_all(self.engine)
+            self._migrate()
         session_factory = sessionmaker(bind=self.engine)
         self.Session = scoped_session(session_factory)
-        if self.get_bot_state() is None: self.set_bot_state('running')
+        if self.migrate_enabled and self.get_bot_state() is None:
+            self.set_bot_state('running')
 
     def _migrate(self):
         """Adds columns to an existing table — create_all only creates, it
@@ -1819,9 +1846,16 @@ class DBHandler:
                 schedule.append({'pair': pair, 'instrument': instrument,
                                  'interval_h': round(first_ev[0] / 3600000, 3),
                                  'source': first_ev[1]})
-                covered = {(r.trade_id, int(r.settlement_ms))
-                           for r in pair_rows}
-                expected = set()
+                # A venue settles at its own instant: Binance's fundingTime
+                # is routinely a few hundred milliseconds after the nominal
+                # boundary. Comparing a recorded settlement to the grid with
+                # `==` therefore reported every real settlement as both
+                # "unexpected" and "missing" at once. Matching within the
+                # venue's own clock tolerance is the honest comparison.
+                from core.funding_schedule import TOLERANCE_MS
+                tolerance = max(int(TOLERANCE_MS), 1000)
+                covered = set()
+                expected = []
                 for t in pair_trades:
                     if getattr(t, 'entry_time', None) is None:
                         continue
@@ -1838,22 +1872,38 @@ class DBHandler:
                     guard = 0
                     while t_ms <= min(exit_ms, now_ms) and guard < 10000:
                         guard += 1
-                        expected.add((t.id, t_ms))
-                        if (t.id, t_ms) not in covered:
-                            missing.append({'trade_id': t.id, 'pair': pair,
-                                            'settlement_ms': t_ms})
+                        expected.append((t.id, t_ms))
                         step, _src = interval_at(t_ms)
                         if not step:
                             break
                         t_ms += step
+                expected_by_trade = {}
+                exit_by_trade = {}
+                for tid, exp_ms in expected:
+                    expected_by_trade.setdefault(tid, []).append(exp_ms)
+                for t in pair_trades:
+                    if getattr(t, 'entry_time', None) is None:
+                        continue
+                    exit_by_trade[t.id] = (
+                        int(t.exit_time.replace(tzinfo=timezone.utc).timestamp()
+                            * 1000)
+                        if t.status == 'CLOSED' and getattr(t, 'exit_time', None)
+                        else now_ms)
                 for r in pair_rows:
                     ms = int(r.settlement_ms)
-                    if (r.trade_id, ms) not in expected:
+                    match = None
+                    for exp_ms in expected_by_trade.get(r.trade_id, ()):
+                        if abs(exp_ms - ms) <= tolerance:
+                            match = exp_ms
+                            break
+                    if match is None:
                         unexpected.append({'row_id': r.id, 'pair': pair,
                                            'settlement_ms': ms,
                                            'reason': 'not on the authoritative '
-                                                     'settlement grid'})
+                                                     'settlement grid'
+                                                     f' (+/-{tolerance} ms)'})
                         continue
+                    covered.add((r.trade_id, match))
                     created = (r.created_at.replace(tzinfo=timezone.utc)
                                if r.created_at is not None else None)
                     step, _src = interval_at(ms)
@@ -1864,6 +1914,19 @@ class DBHandler:
                                         'delay_h': round(
                                             (int(created.timestamp() * 1000) - ms)
                                             / 3600000, 2)})
+                for tid, exp_ms in expected:
+                    if (tid, exp_ms) in covered:
+                        continue
+                    exit_ms = exit_by_trade.get(tid)
+                    if (exit_ms is not None
+                            and abs(exp_ms - exit_ms) <= tolerance):
+                        # A settlement within the venue's clock tolerance of
+                        # the close is ambiguous: the position may have been
+                        # flat before it. Reported as neither charged nor
+                        # missing rather than guessing.
+                        continue
+                    missing.append({'trade_id': tid, 'pair': pair,
+                                    'settlement_ms': exp_ms})
             ledger = float(sum(r.amount or 0.0 for r in rows))
             with_f = float(self.paper_momentum_equity(
                 user_id, 0.0, strategy=strategy, include_funding=True))

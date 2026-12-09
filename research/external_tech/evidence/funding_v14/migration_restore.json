@@ -1,0 +1,178 @@
+{
+  "generated_utc": "2026-12-09T11:06:57.385458+00:00",
+  "snapshot": "/home/ubuntu/edge-staging/data/staging.db",
+  "workdir": "/tmp/v14/integrity",
+  "steps": {
+    "snapshot": {
+      "path": "/tmp/v14/integrity/snapshot.db",
+      "sha256": "efe780aac323a3681c64a214a06c4d13b49d05c84e8e10905eed82d104f546ac",
+      "integrity_check": "ok",
+      "foreign_key_check": [],
+      "tables": [
+        "audit_log",
+        "bot_state",
+        "coupon_redemptions",
+        "coupons",
+        "daily_stats",
+        "funding_coverage",
+        "paper_funding",
+        "payment_entitlements",
+        "position_reservations",
+        "protection_intents",
+        "rate_limit_counters",
+        "shadow_signals",
+        "signal_events",
+        "subscriptions",
+        "trades",
+        "user_settings",
+        "users",
+        "venue_execution_events"
+      ]
+    },
+    "counts_before": {
+      "users": 5,
+      "user_settings": 5,
+      "trades": 4,
+      "paper_funding": 0,
+      "bot_state": 47,
+      "subscriptions": 7,
+      "signal_events": 5
+    },
+    "v13_schema": {
+      "tables": [
+        "audit_log",
+        "bot_state",
+        "coupon_redemptions",
+        "coupons",
+        "daily_stats",
+        "paper_funding",
+        "payment_entitlements",
+        "position_reservations",
+        "protection_intents",
+        "rate_limit_counters",
+        "shadow_signals",
+        "signal_events",
+        "subscriptions",
+        "trades",
+        "user_settings",
+        "users",
+        "venue_execution_events"
+      ],
+      "has_v14_objects": []
+    },
+    "migrate": {
+      "tables_after": [
+        "audit_log",
+        "bot_state",
+        "coupon_redemptions",
+        "coupons",
+        "daily_stats",
+        "funding_coverage",
+        "paper_funding",
+        "payment_entitlements",
+        "position_reservations",
+        "protection_intents",
+        "rate_limit_counters",
+        "shadow_signals",
+        "signal_events",
+        "subscriptions",
+        "trades",
+        "user_settings",
+        "users",
+        "venue_execution_events"
+      ],
+      "v14_objects_present": [
+        "funding_coverage"
+      ],
+      "counts_after": {
+        "users": 5,
+        "user_settings": 5,
+        "trades": 4,
+        "paper_funding": 0,
+        "bot_state": 47,
+        "subscriptions": 7,
+        "signal_events": 5
+      },
+      "counts_unchanged": true,
+      "ok": true
+    },
+    "read_only": {
+      "tables_added": [],
+      "ok": true
+    },
+    "backup": {
+      "path": "/tmp/v14/integrity/backup.db",
+      "sha256": "0af47b41ee10482d530f5ea04ec3bc716cf6124a4b18d15e053d5bf7c367a602",
+      "integrity_check": "ok",
+      "foreign_key_check": [],
+      "tables": [
+        "audit_log",
+        "bot_state",
+        "coupon_redemptions",
+        "coupons",
+        "daily_stats",
+        "paper_funding",
+        "payment_entitlements",
+        "position_reservations",
+        "protection_intents",
+        "rate_limit_counters",
+        "shadow_signals",
+        "signal_events",
+        "subscriptions",
+        "trades",
+        "user_settings",
+        "users",
+        "venue_execution_events"
+      ]
+    },
+    "restore": {
+      "path": "/tmp/v14/integrity/restored.db",
+      "counts": {
+        "users": 5,
+        "user_settings": 5,
+        "trades": 4,
+        "paper_funding": 0,
+        "bot_state": 47,
+        "subscriptions": 7,
+        "signal_events": 5
+      },
+      "integrity_check": "ok",
+      "foreign_key_check": [],
+      "tables": [
+        "audit_log",
+        "bot_state",
+        "coupon_redemptions",
+        "coupons",
+        "daily_stats",
+        "paper_funding",
+        "payment_entitlements",
+        "position_reservations",
+        "protection_intents",
+        "rate_limit_counters",
+        "shadow_signals",
+        "signal_events",
+        "subscriptions",
+        "trades",
+        "user_settings",
+        "users",
+        "venue_execution_events"
+      ],
+      "ok": true
+    },
+    "rollback": {
+      "source": "/tmp/v14/integrity/snapshot.db",
+      "note": "V14 changes are additive; rolling the code back needs no data rollback",
+      "counts": {
+        "users": 5,
+        "user_settings": 5,
+        "trades": 4,
+        "paper_funding": 0,
+        "bot_state": 47,
+        "subscriptions": 7,
+        "signal_events": 5
+      },
+      "ok": true
+    }
+  },
+  "ok": true
+}

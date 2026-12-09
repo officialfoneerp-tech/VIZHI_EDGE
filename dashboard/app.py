@@ -1041,10 +1041,19 @@ STRATEGIES = {
     'gold_oil': {
         'label': 'Gold & Oil breakout',
         'short': 'Gold & Oil',
+        # V14 (audit M4): the old text promised oil on every venue. Binance
+        # lists no CL market at all, so the oil leg can never trade there and
+        # the description said otherwise. The strategy itself is unchanged;
+        # only the words and the per-venue availability report are honest now.
         'blurb': 'Trades 4h breakouts on gold (XAU/USDT) and WTI oil (CL/USDT) '
                  'with the 50/200 EMA trend. Fixed 3% stop, 10% target. '
-                 'Paper only for now.',
+                 'Only instruments your account\'s own exchange lists are '
+                 'traded; one it does not list is reported as unavailable and '
+                 'skipped, never routed to another venue. Paper only for now.',
         'paper_only': True,
+        # pairs the strategy is configured with; availability is resolved per
+        # venue and reported, never assumed
+        'instruments': ['XAU/USDT', 'CL/USDT'],
     },
     # Pro plan only (core.strategy_access) and, until it is switched on, paper
     # only. `paper_only` stays False here on purpose: that flag makes
@@ -1926,7 +1935,20 @@ def api_lab():
 
         pnl = sum(float(t['pnl'] or 0) for t in closed)
         wins = sum(1 for t in closed if (t['pnl'] or 0) > 0)
-        start = 100.0
+        # V14 (audit M3): the lab hardcoded a 100 start stake and reported
+        # realised-only equity, so it disagreed with the engine's own sizing
+        # base and silently hid funding. Both now come from the same helpers
+        # the engine uses.
+        start = paper_start_equity(mode)
+        fees = sum(float(t['fees'] or 0) for t in closed
+                   if t.get('fees') is not None)
+        try:
+            funding = db_instance.paper_funding_total(uid, mode) or 0.0
+            equity = db_instance.paper_momentum_equity(uid, start,
+                                                       strategy=mode) \
+                if paper else None
+        except Exception:
+            funding, equity = 0.0, (round(start + pnl, 2) if paper else None)
         tracks.append({
             'user_id': uid, 'email': u['email'], 'strategy': mode,
             'paper': paper, 'bot_enabled': bool(u['bot_enabled']),
@@ -1934,7 +1956,10 @@ def api_lab():
             'closed': len(closed), 'wins': wins,
             'win_rate': round(wins / len(closed) * 100, 1) if closed else None,
             'pnl': round(pnl, 4),
-            'equity': round(start + pnl, 2) if paper else None,
+            'fees': round(fees, 6),
+            'funding': round(funding, 6),
+            'equity': round(equity, 2) if paper else None,
+            'equity_realised': round(equity, 4) if paper else None,
             'start_equity': start if paper else None,
             'open': [{'pair': t.pair, 'side': t.side,
                       'entry': t.entry_price, 'stop': t.stop_loss,

@@ -43,8 +43,19 @@ MAX_CACHE_ENTRIES = 2048
 
 
 def pair_symbol(pair):
-    """BTC/USDT:USDT -> BTCUSDT (the venue's own market symbol)."""
+    """BTC/USDT:USDT -> BTCUSDT (Binance's concatenated market symbol)."""
     return str(pair or '').split(':')[0].replace('/', '').upper()
+
+
+def venue_symbol(pair):
+    """BTC/USDT:USDT -> BTC/USDT (the venue-neutral key + provider argument).
+
+    Providers translate this into their OWN identifier: Binance concatenates
+    (`BTCUSDT`), Gate underscores (`BTC_USDT`). Passing one venue's form to
+    the other is exactly the mistake a cross-venue fallback would make
+    invisible.
+    """
+    return str(pair or '').split(':')[0].strip().upper()
 
 
 def infer_interval_ms(sample_times_ms):
@@ -99,6 +110,15 @@ def segments_from_settlements(times_ms):
         if current is None or current['interval_ms'] != interval:
             current = {'from_ms': int(a), 'interval_ms': int(interval)}
             segments.append(current)
+    if segments:
+        # The first observed settlement is the earliest *evidence*, not the
+        # instant the cadence began: an instrument settles on its schedule
+        # from listing, and a position can only exist after that. Extending
+        # the earliest segment backwards is what lets a trade entered a few
+        # minutes before the first settlement resolve its grid. Change points
+        # stay exact. Nothing before the first observation can be judged
+        # missing because the grid is generated from the trade's own entry.
+        segments[0]['from_ms'] = 0
     return segments
 
 
@@ -270,7 +290,7 @@ class FundingScheduleService:
         except FundingScheduleUnresolved:
             return None
         try:
-            return provider.mark_close(pair_symbol(pair), settlement_ms)
+            return provider.mark_close(venue_symbol(pair), settlement_ms)
         except Exception:                            # noqa: BLE001 - reported
             return None
 
@@ -308,7 +328,7 @@ class FundingScheduleService:
 
     def refresh(self, venue, symbol, since_ms, until_ms, min_samples=4):
         """Ask the venue, update the cache. Returns (entry, error)."""
-        symbol = pair_symbol(symbol)
+        symbol = venue_symbol(symbol)
         key, entry = self._entry(venue, symbol)
         try:
             provider = self._provider(venue)
@@ -359,7 +379,7 @@ class FundingScheduleService:
         Returns ``(settlements, error)``. An empty list with ``error is None``
         means the venue genuinely published nothing in that window.
         """
-        symbol = pair_symbol(symbol)
+        symbol = venue_symbol(symbol)
         now = int(self._clock())
         with self._lock:
             key, entry = self._entry(venue, symbol)
@@ -368,9 +388,14 @@ class FundingScheduleService:
             last = entry.get('last_ms')
             # The venue's newest settlement can legitimately be one whole
             # cadence (up to 8h) behind ``until``; that is not a cache miss.
+            # The venue's newest settlement can legitimately be one whole
+            # cadence (up to 8h) behind ``until``, and its oldest can be one
+            # cadence after ``since`` (there is no settlement before the first
+            # one). Both are cache HITS, not misses: treating them as misses
+            # re-fetched every pair on every cycle.
             covered = (fetched is not None and first is not None
                        and last is not None
-                       and int(first) <= int(since_ms)
+                       and int(first) <= int(since_ms) + 9 * 3600_000
                        and int(last) >= int(until_ms) - 9 * 3600_000)
             needs = (not self._is_fresh(entry, now)) or not covered
             blocked = (entry.get('error') and entry.get('next_retry_at')
@@ -393,7 +418,7 @@ class FundingScheduleService:
 
     def resolve(self, venue, pair, at_ms):
         """{'interval_ms','source','from_ms'} or None, never guessed."""
-        symbol = pair_symbol(pair)
+        symbol = venue_symbol(pair)
         now = int(self._clock())
         with self._lock:
             _, entry = self._entry(venue, symbol)
@@ -429,7 +454,7 @@ class FundingScheduleService:
 
     def coverage(self, venue, pair, at_ms=None):
         """Status of the evidence backing a pair. Never raises."""
-        symbol = pair_symbol(pair)
+        symbol = venue_symbol(pair)
         now_s = self._now_s() if at_ms is None else int(at_ms) / 1000.0
         now = int(now_s)
         with self._lock:
@@ -459,7 +484,7 @@ class FundingScheduleService:
 
     def segments(self, venue, pair):
         with self._lock:
-            _, entry = self._entry(venue, pair_symbol(pair))
+            _, entry = self._entry(venue, venue_symbol(pair))
             return list(entry.get('segments') or [])
 
     def warm(self, venue, pairs, since_ms=None, until_ms=None):
@@ -470,7 +495,7 @@ class FundingScheduleService:
         until = until_ms if until_ms is not None else now_ms
         out = {}
         for pair in pairs:
-            self.refresh(venue, pair_symbol(pair), since, until)
+            self.refresh(venue, venue_symbol(pair), since, until)
             out[pair] = self.coverage(venue, pair, now_ms)
         self._evict()
         self._flush_disk()

@@ -1231,6 +1231,31 @@ def trading_loop(config, db, exchange, notifier):
                     if strategy_now == 'adaptive' and hasattr(adaptive,
                                                               'stage_counts'):
                         stages = adaptive.stage_counts(uid)
+                    # V14 (audit M3/M4): publish what this account's venue
+                    # actually lists for its strategy and what its book is
+                    # worth, so the dashboard never has to guess either.
+                    instruments = []
+                    try:
+                        inst = engines.get(strategy_now)
+                        if inst is not None and hasattr(inst,
+                                                        'instrument_report'):
+                            instruments = inst.instrument_report(
+                                getattr(rt, 'exchange', None))
+                            unavailable = [i['pair'] for i in instruments
+                                           if i.get('available') is False]
+                            if unavailable:
+                                logger.info(
+                                    f'[user {uid}][{strategy_now}] venue does not '
+                                    f'list {", ".join(unavailable)} - reported '
+                                    f'as unavailable, no venue fallback')
+                    except Exception as e:           # noqa: BLE001 - reported
+                        logger.debug(f'[user {uid}] instrument report failed: {e}')
+                    book_fin = None
+                    try:
+                        from core.funding_summary import read_book_financials
+                        book_fin = read_book_financials(db, uid, strategy_now)
+                    except Exception:
+                        book_fin = None
                     user_status_mod.publish(
                         db, uid, rt.settings,
                         open_trades=len(db.get_open_trades(user_id=uid,
@@ -1240,7 +1265,9 @@ def trading_loop(config, db, exchange, notifier):
                         downloaded=downloaded,
                         available=len(active_pairs or []),
                         rejections=rejections,
-                        stage_counts=stages)
+                        stage_counts=stages,
+                        instruments=instruments,
+                        financials=book_fin)
                 except Exception as e:
                     logger.warning(f'[user {rt.user_id}] status publish failed: '
                                    f'{type(e).__name__}')

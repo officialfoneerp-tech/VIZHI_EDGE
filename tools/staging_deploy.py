@@ -21,7 +21,11 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools import deploy_preflight as dp  # noqa: E402
 from tools import staging_verify as sv  # noqa: E402
+from ops.service_guard import (ServiceGuardError, guard,  # noqa: E402
+                               guard_argv)
 
+# Every unit this deploy may stop or start. C2 is deliberately absent and the
+# guard refuses it even if it were added here by mistake (V14, audit M2).
 SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web')
 
 
@@ -30,6 +34,14 @@ def run(cmd, **kw):
 
 
 def sudo(*args):
+    if args and args[0] in ('start', 'stop', 'restart'):
+        try:
+            guard_argv(list(args))
+        except ServiceGuardError as exc:
+            # A refused action is a failed action: the caller sees a non-zero
+            # return code and the refusal in stderr, never a silent skip.
+            return subprocess.CompletedProcess(
+                ['systemctl', *args], 1, '', f'REFUSED: {exc}')
     return run(['sudo', '-n', 'systemctl', *args])
 
 

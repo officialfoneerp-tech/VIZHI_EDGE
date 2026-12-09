@@ -42,7 +42,7 @@ def _db():
         print('DATABASE_URL is not set in .env')
         return None
     from database.db_handler import DBHandler
-    return DBHandler(url)
+    return DBHandler(url, read_only=True)
 
 
 def _accounts(db):
