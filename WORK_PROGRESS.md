@@ -81,8 +81,8 @@ risk or qualification change; no deployment and no live trading.
 |---|---|---|---|
 | F01–F15 | Funding worker concurrency/fairness/cursor, enforced venue breakers, runtime-independent obligation sweep, evidence reload/cache/budget, exact-vs-estimated marks, shared event IDs, unknown venue, malformed closed, unreadable coverage | `core/funding_worker.py`, `core/paper_funding.py`, `core/funding_schedule.py`, `core/funding_summary.py`, `database/db_handler.py` | **FIXED** |
 | S01–S22 | Trading-loop registry rebind, marked-equity drawdown, account-wide risk budget, paper signed-call removal, fabricated stop exit, SQLite curve, duplicate close/promote, read-only preflight, monitor evidence, full-book drawdown, fee display, lapsed-plan stop, admin payment protection, TLS, key permissions, service guard, `/health`, pytest config, lockout, email verification, settings read | code + `tests/test_final_security_v15.py` | **FIXED** |
-| — | New V15 regressions | `test_final_engineering_v15.py` 18, `test_final_security_v15.py` 13 | **PASS** |
-| — | Full suite on tested code commit | **1646 passed / 0 failed / 0 skipped / 31 subtests (546.27 s)** | **PASS** |
+| — | New V15 regressions | `test_final_engineering_v15.py` 19, `test_final_security_v15.py` 14 | **PASS** |
+| — | Full suite on tested code commit | **1647 passed / 0 failed / 0 skipped / 31 subtests (397.18 s)** | **PASS** |
 | — | Read-only staging inspection | engine/web/C2 active, DB integrity ok, 0 open staging trades, collector running, monitor inactive | **DONE** |
 | — | Deployment rehearsal on copies | preflight ok, deploy-check ok, backup/restore/rollback ok, coverage unresolved `[]` | **PASS** |
 | — | Final acceptance record | `FINAL_ENGINEERING_ACCEPTANCE.md` | **DONE** |

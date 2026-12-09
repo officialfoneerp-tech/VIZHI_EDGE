@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Branch | `release/v14-financial-integrity` |
-| Tested code commit | `77a664d471806f8c0dbc3962b5a5a3419a1655cb` |
+| Tested code commit | `dbea66e7411fe8c6d8a5071aabd09eca91844314` |
 | Tested tree | `/home/ubuntu/edge-v14` |
 | Deployed staging commit (unchanged) | `1d073705e89c7b401133c4ee1056832411530163` (V13) |
 | Deployment | **NOT PERFORMED — not authorized** |
@@ -23,7 +23,7 @@ separate from strategy performance: **system stability acceptance** and
 | Engineering defect closure (H/M/L/V/A/B + V15 F/S) | **PASS** |
 | Financial accounting and funding integrity | **PASS on copies and full suite** |
 | Account / exchange isolation | **PASS (tests + read-only inspection)** |
-| Full regression suite (SQLite + disposable MariaDB + browser) | **PASS — 1646 / 0 failed / 0 skipped / 31 subtests** |
+| Full regression suite (SQLite + disposable MariaDB + browser) | **PASS — 1647 / 0 failed / 0 skipped / 31 subtests** |
 | Deployment rehearsal (backup, migration, restore, rollback) on copies | **PASS** |
 | Staging deployment readiness | **READY — NOT DEPLOYED** |
 | Live 24-hour monitoring acceptance | **NOT STARTED (owner approval required)** |
@@ -90,7 +90,7 @@ separate from strategy performance: **system stability acceptance** and
 | V1–V10 | **PASS** | V14 record, full suite |
 | A01–A12 | **PASS** | `test_chatgpt_audit_v14.py` 32 |
 | B01–B05 | **PASS** | `test_chatgpt_audit_v142.py` 26 |
-| V15 F01–F15 / S01–S22 | **PASS** | `test_final_engineering_v15.py` 19, `test_final_security_v15.py` 13 |
+| V15 F01–F15 / S01–S22 | **PASS** | `test_final_engineering_v15.py` 19, `test_final_security_v15.py` 14 |
 
 No finding was closed by weakening a test or changing an acceptance threshold.
 
@@ -106,7 +106,7 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://root:@127.0.0.1:43368/vizhi_native_test' \
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q
 ```
 
-**1646 passed, 0 failed, 0 skipped, 31 subtests passed — 546.27 s.**
+**1647 passed, 0 failed, 0 skipped, 31 subtests passed — 397.18 s.**
 
 | Area | Result |
 |---|---|
@@ -116,7 +116,7 @@ PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q
 | Browser layout (Playwright, 390 px) | PASS |
 | Node dashboard JS test | PASS |
 | New V15 engineering regressions | 19 PASS |
-| New V15 security/operational regressions | 13 PASS |
+| New V15 security/operational regressions | 14 PASS |
 
 Desktop 1440 px was visually verified in the V14 acceptance evidence; V15
 changed API payloads, not the dashboard layout. The desktop CSS/markup tests

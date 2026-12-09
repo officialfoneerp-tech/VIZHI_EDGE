@@ -4,7 +4,7 @@
 |---|---|
 | Branch | `release/v14-financial-integrity` |
 | Parent release | `1d073705e89c7b401133c4ee1056832411530163` (V13, verified) |
-| Release-candidate code commit | V15 tested code `77a664d471806f8c0dbc3962b5a5a3419a1655cb` (supersedes RC1 `3ddaad6`, RC2 `5ae5f58`, RC3 `90199f0`) |
+| Release-candidate code commit | V15 tested code `dbea66e7411fe8c6d8a5071aabd09eca91844314` (supersedes RC1 `3ddaad6`, RC2 `5ae5f58`, RC3 `90199f0`) |
 | Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 12:20–13:25 UTC (RC2), 15:00–15:30 UTC (RC3), 16:00–17:05 UTC (RC4, V15 final) |
 | Deployment | **NOT PERFORMED — not authorized** |
 | Live trading | **not enabled, not possible from this work** |
@@ -22,7 +22,7 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://…@127.0.0.1:43368/vizhi_native_test' \
 .venv/bin/python -m pytest tests -q -rs
 ```
 
-**1646 passed, 0 failed, 0 skipped, 31 subtests passed — 546.27 s.** (RC4,
+**1647 passed, 0 failed, 0 skipped, 31 subtests passed — 397.18 s.** (RC4,
 after the V15 final engineering completion. RC3 was 1611.)
 
 | Run | Result |
@@ -32,7 +32,7 @@ after the V15 final engineering completion. RC3 was 1611.)
 | V14 RC1 with MariaDB schemas + node/playwright | 1553 passed, 0 skipped |
 | V14 RC2 after the first audit remediation | 1585 passed, 0 skipped |
 | **V14 RC3 after the second audit remediation** | **1611 passed, 0 skipped** |
-| **V14 RC4 after the V15 final remediation** | **1646 passed, 0 skipped** |
+| **V14 RC4 after the V15 final remediation** | **1647 passed, 0 skipped** |
 | New first-audit reproduction tests (`test_chatgpt_audit_v14.py`) | **+32** |
 | New second-audit reproduction tests (`test_chatgpt_audit_v142.py`) | **+26** |
 | New tests added (RC1) | **+76** (`test_funding_integrity_v14.py` 33, `test_v14_operations.py` 28, `test_collector_v14.py` 7, `test_db_readonly_v14.py` 5, `test_v14_mariadb.py` 4; 1 flaky measurement corrected) |
@@ -201,7 +201,7 @@ tooltip.
 
 | Gate | Result |
 |---|---|
-| Full suite incl. MariaDB | PASS (1646 / 0 failed / 0 skipped) |
+| Full suite incl. MariaDB | PASS (1647 / 0 failed / 0 skipped) |
 | Migration on a copy from the V13 schema | PASS (counts unchanged) |
 | Backup / restore on copies | PASS (integrity ok, counts equal) |
 | Rollback path | PASS (code rollback needs no data rollback; additive schema) |

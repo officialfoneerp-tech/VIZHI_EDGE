@@ -12,7 +12,7 @@ C2 / seven-day collector: **not restarted or modified**
 | Item | Value |
 |---|---|
 | Branch | `release/v14-financial-integrity` |
-| Tested code commit | `77a664d471806f8c0dbc3962b5a5a3419a1655cb` |
+| Tested code commit | `dbea66e7411fe8c6d8a5071aabd09eca91844314` |
 | Previous deployed checkout | `1d073705e89c7b401133c4ee1056832411530163` (V13) |
 | Release worktree | `/home/ubuntu/edge-v14` |
 | Live checkout target | `/home/ubuntu/edge` |
@@ -29,7 +29,7 @@ re-run on that commit.
 
 | Check | Result |
 |---|---|
-| Full suite (SQLite + disposable MariaDB + browser) | **1646 passed / 0 failed / 0 skipped / 31 subtests (546.27 s)** |
+| Full suite (SQLite + disposable MariaDB + browser) | **1647 passed / 0 failed / 0 skipped / 31 subtests (397.18 s)** |
 | Funding worker cold/warm benchmark on live DB copy | PASS — warm p95 29.1 ms, 99.95 % cycle headroom, RSS growth 0.0 MB |
 | `deploy_preflight.py` on a fresh read-only copy | `ok: true` |
 | `v14_deploy_check.py` on a copy | `ok: true` |

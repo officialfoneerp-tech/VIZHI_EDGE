@@ -1,16 +1,16 @@
 {
   "generated_utc": "2026-12-09T17:05:00Z",
-  "tested_code_commit": "77a664d471806f8c0dbc3962b5a5a3419a1655cb",
+  "tested_code_commit": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
   "branch": "release/v14-financial-integrity",
   "full_suite": {
     "command": "PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q",
-    "result": "1646 passed, 0 failed, 0 skipped, 31 subtests passed",
-    "duration_s": 546.27,
+    "result": "1647 passed, 0 failed, 0 skipped, 31 subtests passed",
+    "duration_s": 397.18,
     "databases": ["SQLite temp", "disposable MariaDB 127.0.0.1:43367", "disposable MariaDB 127.0.0.1:43368"]
   },
   "new_regressions": {
     "tests/test_final_engineering_v15.py": 19,
-    "tests/test_final_security_v15.py": 13,
+    "tests/test_final_security_v15.py": 14,
     "tests/test_chatgpt_audit_v142.py": 26
   },
   "funding_performance_copy": {
@@ -39,7 +39,7 @@
     "funding_coverage_spot": [],
     "runbook_missing_steps": [],
     "monitor_bounded_rotation": true,
-    "release_commit": "77a664d471806f8c0dbc3962b5a5a3419a1655cb",
+    "release_commit": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
     "running_checkout_commit": "1d073705e89c7b401133c4ee1056832411530163"
   },
   "staging_read_only_status": {
