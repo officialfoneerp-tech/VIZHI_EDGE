@@ -6,7 +6,7 @@
 | Parent release | `1d073705e89c7b401133c4ee1056832411530163` (V13, verified) |
 | Release-candidate code commit | V15 tested code `dbea66e7411fe8c6d8a5071aabd09eca91844314` (supersedes RC1 `3ddaad6`, RC2 `5ae5f58`, RC3 `90199f0`) |
 | Tested at | 2026-12-09 11:26–11:35 UTC (RC1), 12:20–13:25 UTC (RC2), 15:00–15:30 UTC (RC3), 16:00–17:05 UTC (RC4, V15 final) |
-| Deployment | **NOT PERFORMED — not authorized** |
+| Deployment | **PASS — staging `dbea66e`, 2026-12-09T21:56:42Z** |
 | Live trading | **not enabled, not possible from this work** |
 
 ---
@@ -184,7 +184,7 @@ tooltip.
 
 | # | Risk | Why it remains |
 |---|---|---|
-| R1 | The V14 fixes are **not deployed** | Deployment is not authorized. Staging still runs V13, so it still books no funding and its monitor is still dead. |
+| R1 | Deployment status | **RESOLVED** — V15 `dbea66e` deployed to staging; funding booked, monitor active, 24-hour window running. |
 | R2 | Funding booking is unproven over a live 24 h window | The engine path ran on book copies only; the first deployed cycle is the real test (the runbook §6 lists exactly what to look at). |
 | R3 | Gate close-path funding (V4) has no live book | Fixed and unit-tested against the adapter's real signature; there is no Gate paper book in staging to observe. |
 | R4 | Venue endpoints are public and can change shape | Fail-closed by design (UNRESOLVED + evidence error), and the error is now visible in `funding_coverage`; not a silent failure mode. |
@@ -197,7 +197,7 @@ tooltip.
 
 ## 6. Deployment readiness
 
-**READY to deploy to staging — NOT deployed.**
+**DEPLOYED to staging — V15 `dbea66e`; 24-hour window running.**
 
 | Gate | Result |
 |---|---|

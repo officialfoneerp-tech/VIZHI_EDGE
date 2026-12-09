@@ -88,10 +88,7 @@ risk or qualification change; no deployment and no live trading.
 | — | Final acceptance record | `FINAL_ENGINEERING_ACCEPTANCE.md` | **DONE** |
 | — | Raw V15 evidence | `research/external_tech/evidence/funding_v14/audit_v15_final.json` | **DONE** |
 
-**V15 discipline:** no deployment, no service restart, no C2/collector
-interruption, no staging database write, no strategy parameter change, no
-real-money trading. The live staging checkout remains `1d07370`; deployment and
-the fresh 24-hour window require owner approval.
+**V15 deployment:** staging only, `dbea66e` deployed 2026-12-09T21:56:42Z; runtime acceptance PASS; backup `20261209T215610Z`; persistent monitor started 2026-12-09T21:57:24Z. C2 and the collector were not restarted. The 24-hour window is running; no final 24-hour report exists yet. Production was untouched.
 
 ---
 

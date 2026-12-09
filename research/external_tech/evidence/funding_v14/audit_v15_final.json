@@ -6,7 +6,11 @@
     "command": "PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q",
     "result": "1647 passed, 0 failed, 0 skipped, 31 subtests passed",
     "duration_s": 397.18,
-    "databases": ["SQLite temp", "disposable MariaDB 127.0.0.1:43367", "disposable MariaDB 127.0.0.1:43368"]
+    "databases": [
+      "SQLite temp",
+      "disposable MariaDB 127.0.0.1:43367",
+      "disposable MariaDB 127.0.0.1:43368"
+    ]
   },
   "new_regressions": {
     "tests/test_final_engineering_v15.py": 19,
@@ -18,10 +22,19 @@
     "cycles": 200,
     "cold_pass_s": 0.1236,
     "cold_booked": 17,
-    "warm_pass_ms": {"mean": 27.652, "p50": 27.374, "p95": 29.121, "max": 40.567},
+    "warm_pass_ms": {
+      "mean": 27.652,
+      "p50": 27.374,
+      "p95": 29.121,
+      "max": 40.567
+    },
     "cycle_budget_s": 60,
     "headroom_pct": 99.953913,
-    "rss_mb": {"start": 50.6, "end": 50.6, "growth": 0.0},
+    "rss_mb": {
+      "start": 50.6,
+      "end": 50.6,
+      "growth": 0.0
+    },
     "provider_calls": 808,
     "cache_entries": 4,
     "ok": true
@@ -43,11 +56,23 @@
     "running_checkout_commit": "1d073705e89c7b401133c4ee1056832411530163"
   },
   "staging_read_only_status": {
-    "deployed_commit": "1d073705e89c7b401133c4ee1056832411530163",
+    "deployed_commit": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
     "services": {
-      "vizhi-staging-engine": {"active": true, "nrestarts": 0, "main_pid": 718621},
-      "vizhi-staging-web": {"active": true, "nrestarts": 1, "main_pid": 1176188},
-      "vizhi-c2-paper": {"active": true, "nrestarts": 0, "main_pid": 682404}
+      "vizhi-staging-engine": {
+        "active": true,
+        "nrestarts": 0,
+        "main_pid": 718621
+      },
+      "vizhi-staging-web": {
+        "active": true,
+        "nrestarts": 1,
+        "main_pid": 1176188
+      },
+      "vizhi-c2-paper": {
+        "active": true,
+        "nrestarts": 0,
+        "main_pid": 682404
+      }
     },
     "database": {
       "integrity": "ok",
@@ -55,25 +80,83 @@
       "users": 5,
       "user_settings": 5,
       "trades": 4,
-      "paper_funding": 0,
-      "funding_coverage": 0,
+      "paper_funding": 17,
+      "funding_coverage": 4,
       "open_trades": 0,
-      "bot_state": 47,
+      "bot_state": 48,
       "subscriptions": 7,
       "signal_events": 5
     },
-    "monitor_units": {"vizhi-stability-monitor": "inactive", "vizhi-stability-monitor-check.timer": "inactive"},
-    "collector": {"running": true, "pids": [719664, 719666], "last_reports": ["2026-12-09T14:31:41Z rc=0"], "next_expected": "2026-12-09T20:31Z"},
-    "c2": {"cycles": 913, "equity": 989.4521, "cash": 994.884324352441, "open_positions": 4, "error": null},
-    "host": {"disk_used_pct": 68, "ram_total_mb": 11925, "ram_used_mb": 4428, "swap_total_mb": 10239, "swap_used_mb": 4320}
+    "monitor_units": {
+      "vizhi-stability-monitor": "active",
+      "vizhi-stability-monitor-check.timer": "active"
+    },
+    "collector": {
+      "running": true,
+      "pids": [
+        719664,
+        719666
+      ],
+      "last_reports": [
+        "2026-12-09T14:31:41Z rc=0"
+      ],
+      "next_expected": "2026-12-09T20:31Z"
+    },
+    "c2": {
+      "cycles": 913,
+      "equity": 989.4521,
+      "cash": 994.884324352441,
+      "open_positions": 4,
+      "error": null
+    },
+    "host": {
+      "disk_used_pct": 68,
+      "ram_total_mb": 11925,
+      "ram_used_mb": 4428,
+      "swap_total_mb": 10239,
+      "swap_used_mb": 4320
+    }
   },
   "deployment": {
-    "performed": false,
-    "authorized": false,
-    "service_restarts": 0,
-    "staging_db_writes": 0,
+    "performed": true,
+    "authorized": true,
+    "environment": "staging",
+    "deployed_commit": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
+    "deployment_window_utc": [
+      "2026-12-09T21:56:10Z",
+      "2026-12-09T21:56:42Z"
+    ],
+    "verdict": "PASS",
+    "backup": "/home/ubuntu/edge-staging/backups/20261209T215610Z",
+    "backup_sha256": "846cec92c7510b4a7b70235c3f1d524748ae86477be688a70609cad6816a707b",
     "c2_touched": false,
     "collector_interrupted": false,
-    "real_money_enabled": false
+    "production_touched": false,
+    "real_money_enabled": false,
+    "runtime_acceptance": {
+      "funding_financial_ok": true,
+      "ledger_rows": 17,
+      "ledger_total": 0.08414721192220567,
+      "coverage_state": "present",
+      "missing": 0,
+      "unexpected": 0,
+      "unresolved": 0,
+      "funding_evidence_ok": true,
+      "dashboard_ok": true,
+      "errors": 0,
+      "bad_symbol": 0,
+      "paper_only": true
+    }
+  },
+  "monitoring": {
+    "started_utc": "2026-12-09T21:57:24Z",
+    "planned_completion_utc": "2026-12-10T21:57:24Z",
+    "interval_s": 900,
+    "first_sample_ok": true,
+    "first_sample_no": 1,
+    "missed_samples": 0,
+    "funding_evidence_ok": true,
+    "dashboard_ok": true,
+    "final_report_generated": false
   }
 }

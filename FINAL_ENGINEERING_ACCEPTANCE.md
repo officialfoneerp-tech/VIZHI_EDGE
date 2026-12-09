@@ -5,10 +5,10 @@
 | Branch | `release/v14-financial-integrity` |
 | Tested code commit | `dbea66e7411fe8c6d8a5071aabd09eca91844314` |
 | Tested tree | `/home/ubuntu/edge-v14` |
-| Deployed staging commit (unchanged) | `1d073705e89c7b401133c4ee1056832411530163` (V13) |
-| Deployment | **NOT PERFORMED — not authorized** |
+| Deployed staging commit | `dbea66e7411fe8c6d8a5071aabd09eca91844314` (V15) |
+| Deployment | **PASS — deployed to staging 2026-12-09T21:56:10–21:56:42Z** |
 | Real-money trading | **not enabled** |
-| Fresh 24-hour monitoring | **prepared, NOT STARTED** |
+| Fresh 24-hour monitoring | **RUNNING from 2026-12-09T21:57:24Z; completes 2026-12-10T21:57:24Z** |
 
 This document is the release-candidate acceptance record. It is deliberately
 separate from strategy performance: **system stability acceptance** and
@@ -25,8 +25,8 @@ separate from strategy performance: **system stability acceptance** and
 | Account / exchange isolation | **PASS (tests + read-only inspection)** |
 | Full regression suite (SQLite + disposable MariaDB + browser) | **PASS — 1647 / 0 failed / 0 skipped / 31 subtests** |
 | Deployment rehearsal (backup, migration, restore, rollback) on copies | **PASS** |
-| Staging deployment readiness | **READY — NOT DEPLOYED** |
-| Live 24-hour monitoring acceptance | **NOT STARTED (owner approval required)** |
+| Staging deployment | **PASS — deployed and runtime-accepted** |
+| Live 24-hour monitoring acceptance | **IN PROGRESS — not complete until 2026-12-10T21:57:24Z** |
 | Strategy profitability / win-rate qualification | **INSUFFICIENT EVIDENCE** |
 
 ---
@@ -179,16 +179,16 @@ Evidence: `research/external_tech/evidence/funding_v14/audit_v15_final.json`.
 
 | Item | Observed |
 |---|---|
-| Deployed checkout | `1d07370` (V13), clean before inspection |
-| `vizhi-staging-engine` | active, main PID 718621, NRestarts 0 |
-| `vizhi-staging-web` | active, main PID 1176188, NRestarts 1 (restart at 11:17:45Z, before this session) |
-| `vizhi-c2-paper` | active, main PID 682404, NRestarts 0 |
-| Staging DB | integrity `ok`, FK 0, users 5, trades 4, paper_funding 0, funding_coverage 0, open trades **0** |
-| Stability monitor | **inactive** (prepared, not installed/enabled) |
-| Seven-day collector | running (PIDs 719664/719666), last report 14:31:41Z rc=0, next ~20:31Z |
+| Deployed checkout | `dbea66e` (V15), deployed 2026-12-09T21:56:42Z |
+| `vizhi-staging-engine` | active, main PID 1465649, NRestarts 0 |
+| `vizhi-staging-web` | active, main PID 1465652, NRestarts 0 |
+| `vizhi-c2-paper` | active, main PID 682404, NRestarts 0 (unchanged) |
+| Staging DB after deploy | integrity `ok`, FK 0, users 5, trades 4, paper_funding 17, funding_coverage 4 complete, open trades **0** |
+| Stability monitor | **active** (service + 15-min self-check timer) |
+| Seven-day collector | running (PID 719666, unchanged), last report 20:31:42Z rc=0 |
 | C2 state | 913 cycles, equity 989.4521, cash 994.8843, 4 open positions, `error: null` |
 | Host | disk 68 % used (32 GB free), RAM 4.4/11.9 GB used, swap 4.3/10.2 GB used |
-| Existing backups | latest `/home/ubuntu/edge-staging/backups/20261208T083034Z` |
+| Existing backups | latest deployment backup `/home/ubuntu/edge-staging/backups/20261209T215610Z` |
 
 All inspection was read-only. No service was started, stopped or restarted;
 no staging database row or schema was changed; the collector and C2 were not
@@ -211,7 +211,7 @@ interrupted.
 
 | Risk | Status |
 |---|---|
-| Staging still runs V13; V14/V15 are not deployed | Deployment requires explicit owner approval |
+| V15 is deployed to staging; the 24-hour window is still running | Do not claim 24-hour acceptance before 2026-12-10T21:57:24Z |
 | Persistent monitor units are installed nowhere yet | Part of deployment step 8; prepared and validated |
 | Desktop 1440 px was not re-screenshotted this session | API-only V15 changes; layout tests green |
 | Funding provider call budget is time-bounded between HTTP attempts; an in-flight socket can still consume its own 8 s timeout | Bounded concurrency (3) prevents whole-worker starvation |
@@ -221,7 +221,7 @@ interrupted.
 
 ---
 
-## 11. Fresh 24-hour acceptance plan (prepared, not started)
+## 11. Fresh 24-hour acceptance plan (running)
 
 Start only after explicit deployment approval. Use a new evidence directory;
 never reuse or restart the previous window.
@@ -258,8 +258,8 @@ The window is **stability acceptance**, not profitability acceptance.
 | Security/isolation review | **PASS** |
 | Deployment rehearsal | **PASS (copies)** |
 | Release candidate prepared | **PASS** |
-| Staging deployment | **NOT DONE — owner approval required** |
-| Fresh 24 h acceptance | **NOT STARTED** |
+| Staging deployment | **PASS — dbea66e deployed** |
+| Fresh 24 h acceptance | **IN PROGRESS — completes 2026-12-10T21:57:24Z** |
 | Strategy profitability | **INSUFFICIENT EVIDENCE** |
 
 ---

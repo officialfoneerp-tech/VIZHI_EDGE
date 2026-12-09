@@ -594,5 +594,7 @@ tests and evidence live in `FINAL_ENGINEERING_ACCEPTANCE.md` §2 and
 **V15 result:** 1647 passed, 0 failed, 0 skipped, 31 subtests (397.18 s) on
 tested code commit `dbea66e7411fe8c6d8a5071aabd09eca91844314`.
 
-Deployment remains **not authorized**; the staging checkout is unchanged at
-`1d07370`, and the fresh 24-hour window is prepared but not started.
+Staging deployment `dbea66e` completed at 2026-12-09T21:56:42Z with PASS
+runtime acceptance; the persistent monitor started at 2026-12-09T21:57:24Z.
+The 24-hour window is still running and no final report exists. Production,
+C2 and the collector were not touched.

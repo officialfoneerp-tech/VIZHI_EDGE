@@ -35,6 +35,7 @@ class TestMonitorContinuity:
         assert '--hours 0' in unit, 'a one-shot monitor is the V13 defect'
         assert 'Restart=always' in unit
         assert 'vizhi-c2-paper' not in unit
+        assert 'Environment=STAGING_DB=' in unit
 
     def test_stale_check_timer_exists(self):
         unit = (ROOT / 'deploy/vizhi-stability-monitor-check.service').read_text()

@@ -21,6 +21,7 @@ WorkingDirectory=__APP_DIR__
 EnvironmentFile=__ENV_FILE__
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=STAGING_DB=/home/ubuntu/edge-staging/data/staging.db
 ExecStart=__PYTHON__ -u __APP_DIR__/tools/stability_monitor.py --interval 900 --hours 0 --max-bytes 50000000 --keep 5 --outdir __APP_DIR__/research/external_tech/evidence/stability_v14
 # Bounded evidence on disk: the monitor rotates its own JSONL/ALERTS files and
 # systemd bounds the journal, so a long run cannot fill the volume.
