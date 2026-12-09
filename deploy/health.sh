@@ -16,6 +16,11 @@ for _ in $(seq 1 20); do
 done
 echo "dashboard /login: HTTP $code"
 [ "$code" = "200" ] || fail=1
+# `/login` proves the process serves a page; `/health` proves the database is
+# readable. A dashboard that cannot read its DB must not be declared healthy.
+hcode="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:5000/health || true)"
+echo "dashboard /health: HTTP $hcode"
+[ "$hcode" = "200" ] || fail=1
 # Through nginx, as a visitor arrives (a 30x is the HTTPS redirect).
 APP_HOST="${APP_HOST:-app.vizhi.me}"
 if command -v nginx >/dev/null 2>&1 || [ -x /usr/sbin/nginx ]; then

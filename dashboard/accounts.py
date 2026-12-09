@@ -344,14 +344,20 @@ def _has_subscription_rows(db, uid):
 
 
 def _has_real_plan(db, uid):
-    """True when the account holds a non-trial subscription row (an admin
-    activated a plan for it). The signup auto-trial is a trial row and never
-    qualifies."""
+    """True when the account holds an ACTIVE non-trial plan with money paid.
+
+    A submitted payment is a Subscription row with status `pending` (and a
+    later `confirmed` payment row); neither is plan entitlement. Counting any
+    non-trial row marked an unverified signup as verified merely for
+    submitting a payment, even if it was later rejected.
+    """
     session = db.get_session()
     try:
         return session.query(Subscription).filter(
             Subscription.user_id == uid,
-            Subscription.plan != 'trial').first() is not None
+            Subscription.plan != 'trial',
+            Subscription.status == 'active',
+            Subscription.amount > 0).first() is not None
     finally:
         db.Session.remove()
 
@@ -557,6 +563,22 @@ def _payment_dict(s):
     return {'id': s.id, 'user_id': s.user_id, 'status': s.status, 'amount': s.amount or 0.0,
             'method': fields.get('method'), 'network': fields.get('network'),
             'reference': fields.get('ref'), 'submitted_at': _aware(s.created_at)}
+
+
+def payment_user_id(db, payment_id):
+    """Owner of a payment row, or None. Used before an admin decision so the
+    same owner/other-admin protection that guards live/trial also guards
+    money decisions."""
+    session = db.get_session()
+    try:
+        row = session.query(Subscription).filter_by(id=int(payment_id)).first()
+        if row is None or not (row.notes or '').startswith('payment '):
+            return None
+        return int(row.user_id)
+    except Exception:                             # noqa: BLE001 - reported
+        return None
+    finally:
+        db.Session.remove()
 
 
 def list_payments(db, uid=None, statuses=('pending', 'confirmed', 'rejected'), limit=50):

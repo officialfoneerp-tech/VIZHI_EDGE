@@ -36,9 +36,17 @@ __pycache__/
 *.py[cod]
 venv/
 .venv/
+.venv
 .DS_Store
 node_modules/
+node_modules
 package-lock.json
+
+# Runtime evidence written by the continuous monitor/collector. The frozen
+# release evidence is committed; a live host's growing sample files are not,
+# otherwise every monitor tick makes the release tree dirty.
+research/external_tech/evidence/stability_v14/
+research/external_tech/evidence/reports7d/live/
 
 .venv-win/
 .encryption.key

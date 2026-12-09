@@ -78,10 +78,15 @@ class UserRuntime:
         # Read back from the adapter rather than the config: that is the venue
         # whose data and rules this runtime actually uses.
         self.venue = getattr(self.exchange, 'exchange_id', cfg.get('exchange'))
-        self.exchange.ensure_one_way_position_mode()    # engine-only; was inside the constructor
+        # A PAPER runtime must never make a signed account-state change, even
+        # when the account has stored keys. Position mode is an execution
+        # setting, not a market-data read.
+        if not self.paper:
+            self.exchange.ensure_one_way_position_mode()  # engine-only
 
         self.wallet_balance = 0.0
         self.available_balance = 0.0
+        self.marked_equity = None
         self.credentials_ok = True
         self.can_enter = False
         # Whether the account is Pro right now. Set by RuntimeRegistry.sync on
@@ -654,6 +659,101 @@ class UserRuntime:
             return
         self.available_balance = self.exchange.get_balance()
         self.wallet_balance = self.exchange.get_wallet_balance()
+        # The drawdown brake needs wallet + floating PnL, not the realised
+        # wallet alone. Read it from the venue when the adapter can; when it
+        # cannot, leave it None so the caller uses the wallet instead of
+        # feeding NaN into the brake (which fails closed and holds every
+        # healthy account out of new entries).
+        marked = getattr(self.exchange, 'get_marked_equity', None)
+        if callable(marked):
+            try:
+                self.marked_equity = float(marked())
+                return
+            except Exception as e:                # noqa: BLE001 - reported
+                logger.warning(f"[user {self.user_id}] marked equity "
+                               f"unavailable: {e}")
+        try:
+            positions = self.exchange.fetch_positions_cached()
+            unreal = sum(float((p or {}).get('unrealized') or 0.0)
+                         for p in positions)
+            self.marked_equity = float(self.wallet_balance) + unreal
+        except Exception as e:                    # noqa: BLE001 - reported
+            self.marked_equity = None
+            logger.warning(f"[user {self.user_id}] marked equity "
+                           f"unavailable: {e}")
+
+    def account_entry_budget(self, db, strategy, *, max_open,
+                             max_same_side_positions,
+                             max_total_stop_risk_pct, equity, paper=False):
+        """Account-wide entry budget, not per-strategy.
+
+        The strategy engines enforce their own caps over rows of their own
+        strategy. A live account can hold a retired strategy's position while
+        the active one enters, so those caps must be narrowed by the *other*
+        strategies' exposure here. This is a conservative pre-trade guard; the
+        engine still performs its own checks with the narrowed values.
+        """
+        try:
+            from core.order_constraints import concurrent_stop_risk_dollars
+            rows = [t for t in db.get_open_trades(user_id=self.user_id,
+                                                 include_paper=True)
+                    if getattr(t, 'strategy', None) != strategy
+                    and bool(getattr(t, 'is_paper', False)) == bool(paper)]
+            pending = [t for t in db.get_pending_trades(user_id=self.user_id)
+                       if getattr(t, 'strategy', None) != strategy
+                       and bool(getattr(t, 'is_paper', False)) == bool(paper)]
+            slots = int(max_open) - len(rows) - len(pending)
+            out = {'ok': True, 'reason': None, 'other_positions':
+                   len(rows), 'other_pending': len(pending),
+                   'max_open': max(0, slots),
+                   'max_same_side': max_same_side_positions,
+                   'max_total_stop_risk_pct': max_total_stop_risk_pct}
+            if slots <= 0:
+                out.update(ok=False, reason='account_slots_full')
+                return out
+            cap = float(max_total_stop_risk_pct or 0.0)
+            if cap > 0:
+                other_risk, unmeasurable = concurrent_stop_risk_dollars(
+                    list(rows) + list(pending))
+                if unmeasurable:
+                    out.update(ok=False, reason='account_stop_risk_unknown')
+                    return out
+                remaining = cap - (other_risk / float(equity) * 100.0
+                                   if equity and equity > 0 else cap)
+                if remaining <= 0:
+                    out.update(ok=False, reason='account_stop_risk_full',
+                               max_total_stop_risk_pct=0.0)
+                    return out
+                out['max_total_stop_risk_pct'] = remaining
+            cap_side = max_same_side_positions
+            if cap_side is None:
+                # Same derived default run_live uses, but now account-wide.
+                cap_side = max(2, (int(max_open) + 1) // 2)
+            if cap_side is not None and int(cap_side) > 0:
+                cap_side = int(cap_side)
+                counts = {'LONG': 0, 'SHORT': 0}
+                for t in list(rows) + list(pending):
+                    side = (getattr(t, 'side', '') or '').upper()
+                    if side in counts:
+                        counts[side] += 1
+                # run_live takes one cap for either side; use the tighter
+                # remaining allowance so neither side can breach the account
+                # total. If a side is already full, entries are held.
+                remaining_side = min(cap_side - counts['LONG'],
+                                     cap_side - counts['SHORT'])
+                if remaining_side <= 0:
+                    out.update(ok=False, reason='account_side_cap_full',
+                               max_same_side=0)
+                    return out
+                out['max_same_side'] = remaining_side
+            return out
+        except Exception as e:                    # noqa: BLE001 - reported
+            logger.warning(f"[user {self.user_id}] account entry budget "
+                           f"unavailable - entries held: {e}")
+            return {'ok': False, 'reason': 'account_budget_unreadable',
+                    'max_open': 0, 'max_same_side': 0,
+                    'max_total_stop_risk_pct': 0.0, 'other_positions': 0,
+                    'other_pending': 0}
 
     def __repr__(self):
         return f'<UserRuntime {self.user_id} {self.email}>'
@@ -698,6 +798,13 @@ class RuntimeRegistry:
             # dropped, and a later fill was a position with no stop.
             with_open |= {t.user_id for t in db.get_pending_trades()
                           if t.user_id and not getattr(t, 'is_paper', False)}
+            # A closed trade whose protective-order cleanup has not completed
+            # still needs its runtime: the leftover reduceOnly order can only
+            # be cancelled by the same close path that set the flag.
+            cleanup = getattr(db, 'get_pending_cleanup', None)
+            if callable(cleanup):
+                with_open |= {t.user_id for t in cleanup()
+                              if t.user_id and not getattr(t, 'is_paper', False)}
         except Exception as e:
             logger.error(f'Could not load users: {e}')
             # Without the roster nobody's plan is known: no Pro-only entries

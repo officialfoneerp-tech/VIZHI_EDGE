@@ -112,28 +112,30 @@ class TestB02IsolationAndFairness:
             worker.stop()
 
     def test_a_slow_book_does_not_starve_the_others(self):
-        """Round-robin: a book that takes long must not monopolise the worker."""
-        started, finished = [], []
+        """Bounded concurrency: a slow book must not monopolise the worker."""
+        started, finished, times = [], [], {}
 
         def settle(uid, strategy):
             started.append(strategy)
+            times.setdefault(strategy, [time.monotonic(), None])
             if strategy == 'slow':
                 time.sleep(0.3)
             finished.append(strategy)
+            times[strategy][1] = time.monotonic()
             return {'ok': True, 'coverage': 'complete', 'booked': 1}
 
         worker = FundingWorker(db=None, settle=settle,
-                               retry_interval_s=0.05)
+                               retry_interval_s=0.05, max_workers=2)
         worker.start()
         try:
             worker.enqueue(1, 'slow')
             for i in range(3):
                 worker.enqueue(10 + i, 'fast')
             assert worker.join(timeout=10), worker.status()
-            # Every fast book completed after the slow one started, i.e. the
-            # worker interleaved rather than draining one book at a time.
             assert finished.count('fast') == 3, finished
-            assert started.index('fast') < len(started) - 1 or True
+            # A fast book started while the slow call was still running, not
+            # only after it finished.
+            assert times['fast'][0] < times['slow'][1], times
         finally:
             worker.stop()
 
@@ -208,13 +210,41 @@ class TestB03MarkScope:
         assert doc['unrealised_pnl'] is None, doc
         assert doc['marks_refused'], doc
 
+    def test_a_bare_pair_price_has_no_provenance_and_is_refused(self, dbf):
+        """Even the only price for a pair is refused without a venue."""
+        uid = _user(dbf, 'b03e')
+        self._short(dbf, uid, 'binance', 10.0)
+        doc = fsum.book_financials(dbf, uid, 'adaptive', 1000.0,
+                                   {'WIF/USDT': 0.9})
+        assert doc['unrealised_pnl'] is None, doc
+        assert doc['equity_mtm'] is None
+        assert 'bare pair mark' in doc['marks_refused'][0]['reason'], doc
+
+    def test_a_pair_mapping_with_the_matching_venue_is_accepted(self, dbf):
+        uid = _user(dbf, 'b03f')
+        self._short(dbf, uid, 'binance', 10.0)
+        doc = fsum.book_financials(
+            dbf, uid, 'adaptive', 1000.0,
+            {'WIF/USDT': {'price': 0.9, 'venue': 'binance-usdm'}})
+        assert doc['unrealised_pnl'] == pytest.approx(1.0), doc
+        assert doc['marks_used']['WIF/USDT'] == 'pair:binance-usdm'
+
+    def test_an_unknown_trade_venue_cannot_verify_a_pair_mark(self, dbf):
+        uid = _user(dbf, 'b03g')
+        _trade(dbf, uid, pair='WIF/USDT', side='SHORT', amount=10.0,
+               entry=T0, exchange=None)
+        doc = fsum.book_financials(dbf, uid, 'adaptive', 1000.0,
+                                   {'WIF/USDT': 0.9})
+        assert doc['unrealised_pnl'] is None, doc
+        assert doc['marks_refused'], doc
+
     def test_dashboard_scope_helper_refuses_another_venue(self):
         from dashboard.app import position_mark_scope
         assert position_mark_scope('binance', 'binance') == 'own'
         assert position_mark_scope('gate', 'gateio') == 'own'
         assert position_mark_scope('gate', 'binance') == 'other_venue'
-        assert position_mark_scope(None, 'binance') == 'own'   # legacy row
-        assert position_mark_scope('binance', None) == 'own'   # unknown account
+        assert position_mark_scope(None, 'binance') == 'unknown'
+        assert position_mark_scope('binance', None) == 'unknown'
 
 
 # ===================================================================== B04

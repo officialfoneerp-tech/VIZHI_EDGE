@@ -48,6 +48,27 @@ say "Python environment"
 venv/bin/pip install --upgrade pip
 venv/bin/pip install -r requirements.txt
 
+say "Encryption key"
+# One key decrypts every stored exchange secret. Create it once, outside the
+# web root, readable only by the service user (never a umask-derived 0664).
+sudo install -d -m 0750 -o "$RUN_USER" -g "$RUN_USER" /etc/tradingbot
+if [ ! -s /etc/tradingbot/encryption.key ]; then
+    sudo -u "$RUN_USER" venv/bin/python - <<'PY'
+import os
+from cryptography.fernet import Fernet
+path = '/etc/tradingbot/encryption.key'
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+try:
+    os.write(fd, Fernet.generate_key())
+finally:
+    os.close(fd)
+os.chmod(path, 0o600)
+PY
+    echo "Created /etc/tradingbot/encryption.key (0600, $RUN_USER)"
+else
+    echo "Keeping existing /etc/tradingbot/encryption.key"
+fi
+
 say "Environment file"
 # .env may already exist (filled in by hand from .env.example) - it is never
 # overwritten. Only its database line is completed when it still holds the

@@ -191,6 +191,26 @@ def settle_paper_fill_bar_stops(strategy, user_id, db, market, notifier, strateg
     return closed
 
 
+def _account_entry_budget(rt, db, strategy, *, max_open,
+                          max_same_side_positions,
+                          max_total_stop_risk_pct, equity, paper):
+    """Read the runtime's account-wide budget, with a safe fallback.
+
+    Test/legacy runtimes may not implement it; the engine still gets the
+    strategy-level values instead of crashing the account's cycle.
+    """
+    fn = getattr(rt, 'account_entry_budget', None)
+    if callable(fn):
+        return fn(db, strategy, max_open=max_open,
+                  max_same_side_positions=max_same_side_positions,
+                  max_total_stop_risk_pct=max_total_stop_risk_pct,
+                  equity=equity, paper=paper)
+    return {'ok': True, 'reason': None, 'other_positions': 0,
+            'other_pending': 0, 'max_open': max_open,
+            'max_same_side': max_same_side_positions,
+            'max_total_stop_risk_pct': max_total_stop_risk_pct}
+
+
 def settle_paper_funding_books(db, user_id, engines, config=None):
     """Book every pending funding settlement for this account's paper books.
 
@@ -221,8 +241,6 @@ def settle_paper_funding_books(db, user_id, engines, config=None):
         return {}
     out = {}
     for strategy in books:
-        if strategy not in engines:
-            continue
         queued = False
         try:
             queued = worker.enqueue(user_id, strategy)
@@ -230,6 +248,39 @@ def settle_paper_funding_books(db, user_id, engines, config=None):
             logger.warning(f"[user {user_id}][{strategy}] funding enqueue "
                            f"failed: {e}")
         out[strategy] = {'queued': bool(queued)}
+    return out
+
+
+def enqueue_paper_funding_books(db, config=None):
+    """Enqueue every paper book with open or recently closed funding work.
+
+    V15: this is deliberately independent of the runtime roster. An account
+    that is disabled, has no runtime, switched strategy or switched exchange
+    still owes funding on its positions and its recent closes; those books
+    must not disappear from settlement because a setting changed.
+    """
+    if config is not None and not bool((config.get('paper') or {}).get(
+            'funding_settlement', True)):
+        return {}
+    try:
+        books = db.paper_books_with_funding_work()
+    except Exception as e:                       # noqa: BLE001 - reported
+        logger.warning(f'funding settlement sweep skipped: {e}')
+        return {}
+    if not books:
+        return {}
+    worker = funding_worker()
+    if worker is None:
+        return {}
+    out = {}
+    for book in books:
+        uid, strategy = int(book['user_id']), book['strategy']
+        try:
+            out[f'{uid}/{strategy}'] = bool(worker.enqueue(uid, strategy))
+        except Exception as e:                   # noqa: BLE001 - reported
+            logger.warning(f"[user {uid}][{strategy}] funding enqueue "
+                           f"failed: {e}")
+            out[f'{uid}/{strategy}'] = False
     return out
 
 
@@ -431,6 +482,14 @@ def trading_loop(config, db, exchange, notifier):
 
             # Who should be trading this cycle
             runtimes = registry.sync(db)
+
+            # Funding settlement is account-wide and independent of the
+            # runtime roster: disabled, closed-only and exchange-switched
+            # books still carry outstanding obligations (V15).
+            try:
+                enqueue_paper_funding_books(db, config)
+            except Exception as e:               # noqa: BLE001 - reported
+                logger.warning(f'funding settlement sweep failed: {e}')
 
             # (Messages and button presses to the bot are read by the
             # TelegramPoller thread, not here.)
@@ -745,7 +804,7 @@ def trading_loop(config, db, exchange, notifier):
                     # closed before its strategy was reached.
                     if (rt.can_enter and not rt.paper
                             and rt.peak_drawdown_limit_reached(
-                                db, current_equity=getattr(rt, 'marked_equity', float('nan')))):
+                                db, current_equity=getattr(rt, 'marked_equity', None))):
                         rt.can_enter = False
 
                     # ---- the user's own strategy ----
@@ -890,16 +949,16 @@ def trading_loop(config, db, exchange, notifier):
                             # suspended, validation and paper-test strategies
                             # keep managing what they already hold.
                             if run_can_enter and live_mode:
-                                registry, lc_err = load_lifecycle(db)
+                                lifecycle_registry, lc_err = load_lifecycle(db)
                                 # live_entries_allowed(registry, s_name, verify_code=True)
                                 if not live_entries_allowed(
-                                        registry, s_name, verify_code=True,
+                                        lifecycle_registry, s_name, verify_code=True,
                                         active_fingerprints=(active_code_hashes.get(s_name),
                                                              active_config_hash),
                                         profile_fingerprint=runtime_profile_fingerprint(
                                             rt.config, rt.settings, s_name),
                                 ):
-                                    state = (registry.get(s_name) or {}).get('state', 'PAPER_TEST')
+                                    state = (lifecycle_registry.get(s_name) or {}).get('state', 'PAPER_TEST')
                                     if (uid, s_name, 'lifecycle') not in unknown_logged:
                                         unknown_logged.add((uid, s_name, 'lifecycle'))
                                         logger.warning(
@@ -948,10 +1007,27 @@ def trading_loop(config, db, exchange, notifier):
                                     if hidden:
                                         live_market = {p: m for p, m in live_market.items()
                                                        if p not in hidden}
+                                # Account-wide caps, not per-strategy: a
+                                # retired strategy's live row still counts
+                                # against this account's slots, side cap and
+                                # total stop risk.
+                                entry_budget = _account_entry_budget(
+                                    rt, db, s_name,
+                                    max_open=int(rt.config['risk'].get(
+                                        'max_open_trades', 3)),
+                                    max_same_side_positions=rt.config['risk'].get(
+                                        'max_same_side_positions'),
+                                    max_total_stop_risk_pct=float(
+                                        rt.config['risk'].get(
+                                            'max_total_stop_risk_pct', 10.0)),
+                                    equity=rt.wallet_balance, paper=False)
+                                if run_can_enter and not entry_budget['ok']:
+                                    run_can_enter = False
+                                    gate_reason = entry_budget['reason']
                                 res = sd_mod.run_live(
                                     s_inst, uid, db, live_market, rt.exchange,
                                     rt.wallet_balance, notifier=notifier,
-                                    max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                    max_open=entry_budget['max_open'],
                                     min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
                                     can_enter=run_can_enter,
                                     max_margin_utilization_pct=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
@@ -966,17 +1042,18 @@ def trading_loop(config, db, exchange, notifier):
                                     liq_stop_buffer=float(rt.config['risk'].get('liq_stop_buffer', 0.2)),
                                     maintenance_margin_rate=float(rt.config['risk'].get('maintenance_margin_rate', 0.005)),
                                     # Correlation guard: cap on open+pending
-                                    # positions on one side. None = derived
-                                    # (half the slots, min 2); 0 = off.
-                                    max_same_side_positions=rt.config['risk'].get('max_same_side_positions'),
+                                    # positions on one side. The account-wide
+                                    # budget has already narrowed it.
+                                    max_same_side_positions=entry_budget['max_same_side'],
                                     # Owner rule 2026-10-28: every open position
                                     # stopping out at once loses <= this % of equity.
-                                    max_total_stop_risk_pct=float(rt.config['risk'].get('max_total_stop_risk_pct', 10.0)),
+                                    max_total_stop_risk_pct=(
+                                        entry_budget['max_total_stop_risk_pct']),
                                     # Asked again inside run_live, after it has
                                     # booked this cycle's closes: a loss booked
                                     # there is not visible to the check above.
                                     entry_hold=lambda: (rt.daily_loss_limit_reached(db)
-                                                       or rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', float('nan')))),
+                                                       or rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', None))),
                                     # Entry timeframe: the break-even trigger
                                     # excludes the entry bar, as paper does.
                                     timeframe_s=tf_s,
@@ -1034,19 +1111,47 @@ def trading_loop(config, db, exchange, notifier):
                                             db, s_inst.paper_start_equity, equity,
                                             strategy=s_name, paper=True):
                                         logger.warning(f"[user {uid}][{s_name}] paper drawdown hold")
+                                    elif (
+                                        float(rt.config['risk'].get(
+                                            'daily_loss_limit_percent', 0.0) or 0.0) > 0
+                                        and db.paper_daily_loss(uid, s_name)
+                                        <= -abs(float(s_inst.paper_start_equity))
+                                        * float(rt.config['risk'].get(
+                                            'daily_loss_limit_percent')) / 100.0
+                                    ):
+                                        # The real-money daily brake is
+                                        # deliberately REAL_ONLY; paper needs
+                                        # its own, per book, or a paper book can
+                                        # lose indefinitely in one UTC day.
+                                        logger.warning(
+                                            f"[user {uid}][{s_name}] paper daily "
+                                            f"loss limit hold")
                                     else:
+                                        paper_budget = _account_entry_budget(
+                                            rt, db, s_name,
+                                            max_open=int(rt.config['risk'].get(
+                                                'max_open_trades', 3)),
+                                            max_same_side_positions=rt.config['risk'].get(
+                                                'max_same_side_positions'),
+                                            max_total_stop_risk_pct=float(
+                                                rt.config['risk'].get(
+                                                    'max_total_stop_risk_pct', 10.0)),
+                                            equity=equity, paper=True)
+                                        if not paper_budget['ok']:
+                                            paper_budget['max_open'] = 0
                                         sd_mod.run_paper(
                                             s_inst, uid, db, strategy_market(market_for(rt), s_name), equity, notifier=notifier,
                                             timeframe_s=tf_s, closed=sd_closed,
-                                            max_open=int(rt.config['risk'].get('max_open_trades', 3)),
+                                            max_open=paper_budget['max_open'],
                                             min_notional=float(rt.config['risk'].get('min_trade_value', 5.0)),
                                             # Paper = live: the same total and
                                             # per-trade margin caps run_live gets.
                                             max_margin_usage_percent=float(rt.config['risk'].get('max_margin_utilization_pct', 50.0)),
                                             max_margin_per_trade_pct=float(rt.config['risk'].get('max_margin_per_trade_pct', 10.0)),
-                                            max_total_stop_risk_pct=float(rt.config['risk'].get('max_total_stop_risk_pct', 10.0)),
+                                            max_total_stop_risk_pct=(
+                                                paper_budget['max_total_stop_risk_pct']),
                                             # ... and the same one-side cap
-                                            max_same_side_positions=rt.config['risk'].get('max_same_side_positions'),
+                                            max_same_side_positions=paper_budget['max_same_side'],
                                             strategy_name=s_name,
                                             risk_percent=user_risk,
                                             # Honest paper fills: an entry fills only
@@ -1080,8 +1185,9 @@ def trading_loop(config, db, exchange, notifier):
 
                 # Funding settlement (V14, audit H1): book what the venue
                 # actually charged on every cross the open/closed book made.
+                # V15 enqueues it once per cycle for every account, before the
+                # runtime loop, so this block only publishes the money view.
                 if bool(rt.settings.get('paper_mode')):
-                    settle_paper_funding_books(db, uid, engines, config)
                     # Publish realised vs mark-to-market money (audit M3):
                     # equity, fees, funding and unrealised P&L side by side.
                     try:
@@ -1105,11 +1211,9 @@ def trading_loop(config, db, exchange, notifier):
                                     _px = float(_df['close'].iloc[-1])
                                     if _mkt_venue:
                                         marks[(_mkt_venue, _p)] = _px
-                                    else:
-                                        # No venue identity for these prices:
-                                        # usable only because no competing
-                                        # venue was declared (B03).
-                                        marks[_p] = _px
+                                    # Without a venue identity the price has
+                                    # no provenance, so it is not published
+                                    # as a financial mark (B03).
                             except Exception:
                                 continue
                         try:
@@ -1120,6 +1224,16 @@ def trading_loop(config, db, exchange, notifier):
                         start_map = {
                             _n: float(getattr(_i, 'paper_start_equity', 100.0))
                             for _n, _i in engines.items()}
+                        # Historical/inactive strategy names may not have a
+                        # live engine object. Their own configured stake is
+                        # still their original book capital; a constant 100
+                        # would misstate every such book.
+                        for _n, _blk in (config or {}).items():
+                            if (_n not in start_map and isinstance(_blk, dict)
+                                    and _blk.get('paper_start_equity')
+                                    is not None):
+                                start_map[_n] = float(
+                                    _blk['paper_start_equity'])
                         try:
                             book_list = db.books_needing_financials(uid)
                         except Exception:            # noqa: BLE001 - reported
@@ -1183,7 +1297,7 @@ def trading_loop(config, db, exchange, notifier):
                         _risk['daily_loss_limit_reached'] = bool(rt.daily_loss_limit_reached(db))
                         _risk['losing_streak_reached'] = bool(rt.losing_streak_reached(db))
                         _risk['peak_drawdown_limit_reached'] = bool(
-                            rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', float('nan'))))
+                            rt.peak_drawdown_limit_reached(db, current_equity=getattr(rt, 'marked_equity', None)))
                     else:
                         _s_inst = engines.get(strat_mode)
                         if _s_inst is not None:

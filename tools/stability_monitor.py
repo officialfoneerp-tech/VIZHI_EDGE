@@ -180,8 +180,21 @@ def db_files(db):
 
 
 def sample(db, dashboard, since_text):
+    # The continuous monitor must run the same funding-evidence freshness
+    # check as the CLI, not a weaker subset (V15). If the service cannot be
+    # built, the check is a failure, not an unasserted None.
+    funding_kwargs = {}
+    if os.environ.get('VIZHI_SKIP_EVIDENCE') != '1':
+        try:
+            from core.funding_schedule import get_default_service
+            funding_kwargs['funding_service'] = get_default_service()
+        except Exception as exc:                 # noqa: BLE001 - reported
+            class _Unavailable:
+                def coverage(self, *a, **k):
+                    raise RuntimeError(f'funding evidence unavailable: {exc}')
+            funding_kwargs['funding_service'] = _Unavailable()
     v = sv.verify(db, dashboard=dashboard, since=since_text,
-                  require_log_evidence=True)
+                  require_log_evidence=True, funding_kwargs=funding_kwargs)
     return {'ts': now_utc().isoformat(),
             'ok': v['ok'], 'critical': v['critical'],
             'heartbeat_age_s': v['checks']['heartbeat']['age_s'],
@@ -192,11 +205,12 @@ def sample(db, dashboard, since_text):
             'evaluations': v['checks']['strategy_evaluations'],
             'funding': v['checks']['funding_ledger'],
             'coverage': v['checks']['funding_coverage']['ok'],
-            # Taken from the verifier's single database lifecycle: opening
-            # the database a second time just to read funding evidence made
-            # SQLite checkpoint the WAL on close, which a read-only sample
-            # must never cause (tests/test_stability_report.py pins it).
-            'funding_evidence': v['checks'].get('funding_observability'),
+            # Both questions, separately: the venue's own evidence freshness
+            # (`funding_evidence`) and the durable evidence ledger
+            # (`funding_observability`). The old sample mislabelled the
+            # ledger as the freshness check.
+            'funding_evidence': v['checks'].get('funding_evidence'),
+            'funding_observability': v['checks'].get('funding_observability'),
             'dashboard': v['checks'].get('dashboard', {}).get('ok'),
             'resources': {n: process_stats(n) for n in
                           ('vizhi-staging-engine', 'vizhi-staging-web',

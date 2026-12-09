@@ -147,6 +147,22 @@ class TestPaymentFlow:
 
 class TestLiveGate:
 
+    @pytest.fixture(autouse=True)
+    def _isolate_bob(self, env):
+        # This module shares one session-scoped database. Earlier tests can
+        # leave an open paper position that correctly blocks a mode switch,
+        # so each Live-gate case starts from a clean paper state.
+        from database.models import Trade
+        s = env.db.get_session()
+        try:
+            s.query(Trade).filter_by(user_id=env.bob_id,
+                                     is_paper=True).delete()
+            s.commit()
+        finally:
+            env.db.Session.remove()
+        env.db.update_user_settings(env.bob_id, paper_mode=True,
+                                    bot_enabled=False)
+
     def test_request_live_needs_exchange(self, env, actors):
         env.db.set_meta(f'exsel:{env.bob_id}', '')   # isolate from other tests
         r = actors.bob.post('/api/account/request_live', json={})
@@ -154,7 +170,9 @@ class TestLiveGate:
         assert 'exchange' in r.get_json()['error'].lower()
 
     def test_set_mode_real_blocked_without_live_decision(self, env, actors, sd_live_switched_on):
-        env.db.update_user_settings(env.bob_id, api_key_enc='x', api_verified=1)
+        env.db.update_user_settings(env.bob_id, paper_mode=True,
+                                    bot_enabled=False,
+                                    api_key_enc='x', api_verified=1)
         env.db.set_meta(f'exsel:{env.bob_id}', 'binance')
         actors.bob.post('/api/account/request_live', json={})  # becomes LIVE_REQUESTED
         r = actors.bob.post('/api/set_mode', json={'mode': 'real'})

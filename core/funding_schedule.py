@@ -229,8 +229,18 @@ class FundingScheduleService:
                     'last_ms': entry.get('last_ms'),
                     'source': entry.get('source') or 'venue-settlement-history',
                     'fetched_at': float(fetched_at) if fetched_at else None,
+                    # The on-disk snapshot deliberately omits settlement rows
+                    # (the cache stays small). They are not evidence until a
+                    # refresh reloads them, so `evidence()` must not treat
+                    # this entry as covering a window.
+                    'settlements': [],
+                    'truncated': False,
+                    'evidence_loaded': False,
+                    'window_since_ms': None,
+                    'window_until_ms': None,
                     'error': None, 'failures': 0, 'next_retry_at': 0.0,
                 }
+        self._evict()
 
     def _flush_disk(self):
         if not self.persist or not self.cache_path:
@@ -259,6 +269,18 @@ class FundingScheduleService:
         schedules = data.setdefault('schedules', {})
         for venue, block in snapshots.items():
             schedules.setdefault(venue, {}).update(block)
+        # A bounded in-memory cache is not enough if the on-disk snapshot
+        # grows forever: evicted symbols would come back on the next restart.
+        entries = [(float(entry.get('fetched_at') or 0), venue, symbol)
+                   for venue, block in schedules.items()
+                   for symbol, entry in block.items()
+                   if isinstance(entry, dict)]
+        excess = len(entries) - self.max_entries
+        if excess > 0:
+            for _, venue, symbol in sorted(entries)[:excess]:
+                schedules.get(venue, {}).pop(symbol, None)
+            for venue in [v for v, block in schedules.items() if not block]:
+                schedules.pop(venue, None)
         data['generated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S+00:00',
                                              time.gmtime(self._clock()))
         try:
@@ -308,7 +330,9 @@ class FundingScheduleService:
             entry = {'segments': [], 'samples': None, 'first_ms': None,
                      'last_ms': None, 'source': None, 'fetched_at': None,
                      'error': None, 'failures': 0, 'next_retry_at': 0.0,
-                     'settlements': []}
+                     'settlements': [], 'truncated': False,
+                     'evidence_loaded': False,
+                     'window_since_ms': None, 'window_until_ms': None}
             self._cache[key] = entry
         return key, entry
 
@@ -324,7 +348,13 @@ class FundingScheduleService:
         return float(self._clock())
 
     def _is_fresh(self, entry, now):
-        if not entry.get('segments') or entry.get('fetched_at') is None:
+        if entry.get('fetched_at') is None:
+            return False
+        # An answer with zero settlements is still an answer: cache it for the
+        # same TTL instead of re-asking the venue on every call (F09).
+        if entry.get('evidence_loaded'):
+            return (now - entry['fetched_at']) <= self.ttl_s
+        if not entry.get('segments'):
             return False
         return (now - entry['fetched_at']) <= self.ttl_s
 
@@ -357,6 +387,9 @@ class FundingScheduleService:
                                          f'fundingTime history'),
                               'fetched_at': now, 'error': None, 'failures': 0,
                               'next_retry_at': 0.0,
+                              'evidence_loaded': True,
+                              'window_since_ms': int(since_ms),
+                              'window_until_ms': int(until_ms),
                               'settlements': settlements[
                         -self.max_settlements_per_symbol:],
                     'truncated': (len(settlements)
@@ -369,6 +402,9 @@ class FundingScheduleService:
                            f'fundingTime history'),
                 'fetched_at': now, 'error': None, 'failures': 0,
                 'next_retry_at': 0.0,
+                'evidence_loaded': True,
+                'window_since_ms': int(since_ms),
+                'window_until_ms': int(until_ms),
                 # Bound what an entry can hold: the booking path needs the
                 # settlements inside its own window, not the venue's history.
                 'settlements': settlements[-self.max_settlements_per_symbol:],
@@ -398,17 +434,18 @@ class FundingScheduleService:
             fetched = entry.get('fetched_at')
             first = entry.get('first_ms')
             last = entry.get('last_ms')
-            # The venue's newest settlement can legitimately be one whole
-            # cadence (up to 8h) behind ``until``; that is not a cache miss.
-            # The venue's newest settlement can legitimately be one whole
-            # cadence (up to 8h) behind ``until``, and its oldest can be one
-            # cadence after ``since`` (there is no settlement before the first
-            # one). Both are cache HITS, not misses: treating them as misses
-            # re-fetched every pair on every cycle.
-            covered = (fetched is not None and first is not None
-                       and last is not None
-                       and int(first) <= int(since_ms) + 9 * 3600_000
-                       and int(last) >= int(until_ms) - 9 * 3600_000)
+            # A successful answer covers the window it was asked for. Using
+            # the observed first/last settlement as a proxy failed for an
+            # empty answer (no rows -> no bounds -> a fetch on every call)
+            # and could treat a narrow refresh as covering older history.
+            covered = False
+            if entry.get('evidence_loaded'):
+                ws = entry.get('window_since_ms')
+                wu = entry.get('window_until_ms')
+                covered = (fetched is not None and ws is not None
+                           and wu is not None
+                           and int(ws) <= int(since_ms)
+                           and int(wu) >= int(until_ms))
             needs = (not self._is_fresh(entry, now)) or not covered
             blocked = (entry.get('error') and entry.get('next_retry_at')
                        and now < entry['next_retry_at'])
@@ -444,23 +481,39 @@ class FundingScheduleService:
             _, entry = self._entry(venue, symbol)
             stale = (entry.get('fetched_at') is not None
                      and (now - entry['fetched_at']) > self.max_age_s)
+            window_since = entry.get('window_since_ms')
+            need_history = (window_since is not None
+                            and int(at_ms) < int(window_since))
             if not entry.get('segments') or stale:
                 need = True
             else:
                 need = not self._is_fresh(entry, now)
+            if need_history:
+                need = True
             blocked = (entry.get('error') and entry.get('next_retry_at')
                        and now < entry['next_retry_at'])
         if need and not blocked:
             # A resolve call has no window of its own: ask for a bounded
             # recent history, which is enough to establish the cadence.
             # `now` is seconds; the provider speaks milliseconds.
-            self.refresh(venue, symbol, now * 1000 - 30 * 24 * 3600_000,
-                         now * 1000)
+            since = now * 1000 - 30 * 24 * 3600_000
+            if need_history:
+                # A narrow cache warm must not lend its *current* cadence to
+                # a historic timestamp. Ask for evidence that actually covers
+                # the instant being judged.
+                since = max(0, min(since, int(at_ms) - 30 * 24 * 3600_000))
+            self.refresh(venue, symbol, since, now * 1000)
         with self._lock:
             _, entry = self._entry(venue, symbol)
             segments = entry.get('segments') or []
             fetched = entry.get('fetched_at')
-        if not segments or fetched is None or (now - fetched) > self.max_age_s:
+            window_since = entry.get('window_since_ms')
+        if (not segments or fetched is None
+                or (now - fetched) > self.max_age_s):
+            return None
+        if window_since is not None and int(at_ms) < int(window_since):
+            # The refresh still does not cover the instant asked about: the
+            # cadence there is unknown, so it is not guessed.
             return None
         chosen = None
         for seg in segments:

@@ -983,15 +983,16 @@ def position_mark_scope(trade_exchange, account_venue):
     B03: the paper payload priced every open position with the account's
     CURRENT venue quote. A historical Gate.io position inside an account now
     routed through Binance was therefore valued at a Binance price. Returns
-    'own' when the quote belongs to the trade's own venue (or when either side
-    is unknown, in which case there is nothing to contradict) and
-    'other_venue' when it provably does not.
+    'own' only when both sides identify the same venue; 'unknown' when either
+    side is unknown (no verified provenance) and 'other_venue' when they
+    provably differ.
     """
     if not trade_exchange or not account_venue:
-        return 'own'
+        return 'unknown'
     try:
         from core.paper_funding import venue_for_exchange
-        a, b = venue_for_exchange(trade_exchange), venue_for_exchange(account_venue)
+        a = venue_for_exchange(trade_exchange)
+        b = venue_for_exchange(account_venue)
     except Exception:                             # noqa: BLE001 - reported
         a, b = str(trade_exchange).lower(), str(account_venue).lower()
     return 'own' if a == b else 'other_venue'
@@ -1497,7 +1498,7 @@ def api_my_paper():
     if not paper:
         return jsonify({'paper': False})
 
-    closed = db_instance.strategy_trades(uid, strategy, True, limit=200)
+    closed = db_instance.strategy_trades(uid, strategy, True, limit=None)
     start = paper_start_equity(strategy)
     # Equity comes from the SAME helper the engine sizes with, which sums every
     # closed row. Deriving it from `closed` would silently stop matching once a
@@ -1529,10 +1530,14 @@ def api_my_paper():
         account_venue = None
     for t in openrows:
         try:
-            if position_mark_scope(getattr(t, 'exchange', None),
-                                   account_venue) == 'other_venue':
-                unpriced.append({'pair': t.pair, 'trade_id': t.id,
-                                 'reason': 'position is on another venue'})
+            scope = position_mark_scope(getattr(t, 'exchange', None),
+                                        account_venue)
+            if scope != 'own':
+                unpriced.append({
+                    'pair': t.pair, 'trade_id': t.id,
+                    'reason': ('position venue is unknown'
+                               if scope == 'unknown'
+                               else 'position is on another venue')})
                 continue
             px = cached_price(t.pair, uid=uid)
             if not px or px <= 0:
@@ -2943,11 +2948,16 @@ def disconnect_exchange():
 
 
 @app.route('/api/my_bot', methods=['POST'])
-@subscription_required(_db)
+@login_required(_db)
 def my_bot_control():
     uid = g.user['id']
     data = request.json or {}
     action = data.get('action')
+    # A lapsed plan must never remove the owner's ability to STOP. Every other
+    # action still requires an active subscription (or admin support).
+    if (action != 'stop' and g.user.get('role') != 'admin'
+            and not db_instance.active_subscription(uid)):
+        return jsonify({'error': 'subscription_required'}), 402
 
     if action in ('start', 'stop'):
         if action == 'start':
@@ -3083,7 +3093,7 @@ def _close_all_paper(uid):
 
 
 @app.route('/api/my_close_all', methods=['POST'])
-@subscription_required(_db)
+@login_required(_db)
 def my_close_all():
     """Emergency: close this user's open positions and stop their bot."""
     uid = g.user['id']
@@ -3442,7 +3452,7 @@ def api_closed_paper():
                 'id': t.id, 'pair': t.pair, 'side': t.side,
                 'entry_price': t.entry_price, 'exit_price': t.exit_price,
                 'exit_reason': t.exit_reason, 'pnl': t.pnl,
-                'fees': t.fees, 'net_pnl': (t.pnl or 0) - (t.fees or 0) if t.pnl is not None else None,
+                'fees': t.fees, 'net_pnl': t.pnl,
                 'entry_time': t.entry_time.isoformat() if t.entry_time else None,
                 'exit_time': t.exit_time.isoformat() if t.exit_time else None,
                 'duration': duration, 'strategy': t.strategy,

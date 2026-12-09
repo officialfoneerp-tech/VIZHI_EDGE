@@ -63,8 +63,14 @@ FUNDING_VENUES = ('binance-usdm', 'gate-usdt')
 
 
 def venue_for_exchange(exchange):
-    """Map an account/exchange name onto a funding-evidence venue."""
-    e = str(exchange or 'binance').lower()
+    """Map an account/exchange name onto a funding-evidence venue.
+
+    Unknown provenance is not Binance. A trade with no exchange must fail
+    closed as 'unknown' rather than silently borrowing Binance evidence.
+    """
+    e = str(exchange or '').lower()
+    if not e:
+        return 'unknown'
     if e in ('gate', 'gateio', 'gate-usdt', 'gate_usdt'):
         return 'gate-usdt'
     if e in ('binance', 'binanceusdm', 'binance-usdm', 'binance_futures'):
@@ -103,7 +109,7 @@ def _clock(clock):
 def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                 instrument_lookup=None, backfill_days=DEFAULT_BACKFILL_DAYS,
                 max_trades=500, budget_s=DEFAULT_BUDGET_S, clock=None,
-                monotonic=None):
+                monotonic=None, scope_cursor=None, skip_venues=()):
     """Book every eligible funding settlement for one paper book.
 
     Always states what was **not** proven: `coverage` is `complete` only when
@@ -130,6 +136,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         return deadline is not None and mono() >= deadline
 
     session = db.get_session()
+    malformed_closed = []
     try:
         rows = session.query(Trade).filter(
             Trade.user_id == int(user_id),
@@ -141,6 +148,12 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             if entry is None:
                 continue
             exit_ = _ms(t.exit_time)
+            if t.status == 'CLOSED' and exit_ is None:
+                # Do not charge a closed position as if it were still open
+                # until the end of time: its exit is unknown, so it is
+                # reported and excluded (F12).
+                malformed_closed.append(int(t.id))
+                continue
             closed = (t.status == 'CLOSED' and exit_ is not None)
             if closed and exit_ < now_ms - int(backfill_days) * 86_400_000:
                 continue
@@ -164,6 +177,10 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
     booked, already, refused, amounts = 0, 0, 0, 0.0
     exact_marks = estimated_marks = 0
     errors, gaps, pairs, coverage_rows, deferred = [], [], {}, [], []
+    if malformed_closed:
+        errors.append(
+            f'{len(malformed_closed)} CLOSED trade(s) have no exit_time; '
+            'their funding end is unknown, so they were not charged')
     failing_venues = set()
     by_scope = {}
     for t in trades:
@@ -171,8 +188,24 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         t['venue'] = venue
         key = (venue, t['pair'], str(t['venue_account'] or ''))
         by_scope.setdefault(key, []).append(t)
+    venues = sorted({key[0] for key in by_scope})
+    skipped = {str(v).lower() for v in (skip_venues or ())}
+    scope_keys = sorted(by_scope)
+    start = 0
+    if scope_cursor:
+        try:
+            cursor = tuple(str(x) for x in scope_cursor)
+            start = next((i for i, key in enumerate(scope_keys)
+                          if key >= cursor), 0)
+        except (TypeError, ValueError):
+            start = 0
+    ordered = scope_keys[start:] + scope_keys[:start]
+    next_cursor = ordered[0] if ordered else None
+    stopped = False
 
-    for (venue, pair, account), group in by_scope.items():
+    for index, key in enumerate(ordered):
+        venue, pair, account = key
+        group = by_scope[key]
         exchange = next((t['exchange'] for t in group if t['exchange']), None)
         info = {'pair': pair, 'venue': venue, 'venue_account': account or None,
                 'trades': len(group), 'settlements': 0, 'booked': 0,
@@ -186,16 +219,42 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             failing_venues.add(venue)
 
         def record(status, reason, expected=0, booked_here=0):
+            quality = (None if not (info['exact_marks'] or
+                                    info['estimated_marks'])
+                       else 'mixed' if info['exact_marks'] and
+                       info['estimated_marks']
+                       else 'estimated' if info['estimated_marks']
+                       else 'exact')
+            info['mark_quality'] = quality
             pairs[label] = {**info, 'status': status, 'reason': reason}
             coverage_rows.append({'user_id': int(user_id), 'strategy': strategy,
                                   'venue': str(venue)[:24], 'pair': pair,
                                   'status': status, 'reason': reason,
                                   'checked_ms': now_ms, 'expected': expected,
-                                  'booked': booked_here})
+                                  'booked': booked_here,
+                                  'mark_quality': quality})
 
-        if out_of_time():
+        if stopped:
             deferred.append(label)
             record('deferred', 'settlement time budget exhausted')
+            continue
+        if out_of_time():
+            # This scope was not attempted. The next pass starts exactly here,
+            # so a budget-limited pass cannot skip work it never touched.
+            next_cursor = key
+            stopped = True
+            deferred.append(label)
+            record('deferred', 'settlement time budget exhausted')
+            continue
+        # The scope was attempted (even if the venue breaker made it a
+        # no-request deferral), so the next pass moves past it.
+        next_cursor = ordered[(index + 1) % len(ordered)]
+        if venue in skipped:
+            # V15: this venue's per-book breaker is open. Do not send a
+            # request; report the scope as deferred and let healthy venues in
+            # the same book proceed.
+            deferred.append(label)
+            record('deferred', 'venue circuit open')
             continue
         meta = instrument_lookup(exchange, pair)
         if meta.get('error'):
@@ -268,9 +327,16 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             record('unresolved', info['reason'])
             continue
         expected = 0
+        group_deferred = False
         for t in group:
             if out_of_time():
+                group_deferred = True
                 deferred.append(label)
+                # Persist the group as deferred, not complete: the coverage
+                # ledger is what the dashboard and report consume, and a
+                # half-checked group must not read as "nothing owed" (F09).
+                info.update(status='deferred',
+                            reason='settlement time budget exhausted')
                 break
             end = t['exit_ms'] if t['exit_ms'] is not None else now_ms
             if t['entry_ms'] >= end:
@@ -397,16 +463,33 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         ledger_total = db.paper_funding_total(int(user_id), strategy)
     except Exception:                            # noqa: BLE001 - reported
         ledger_total = None
+    try:
+        mark_ledger = db.paper_funding_mark_quality(int(user_id), strategy)
+    except Exception:                            # noqa: BLE001 - reported
+        mark_ledger = {'quality': None, 'error': 'unreadable'}
     return SettlementResult({
         'user_id': int(user_id), 'strategy': strategy, 'as_of_ms': now_ms,
         'booked': booked, 'already_booked': already, 'refused': refused,
         'amount': round(amounts, 10), 'ledger_total': ledger_total,
         'trades_total': trades_total, 'trades_processed': len(trades),
+        'malformed_closed': malformed_closed,
         'omitted': omitted, 'deferred': deferred,
         'exact_marks': exact_marks, 'estimated_marks': estimated_marks,
         'mark_exact': estimated_marks == 0,
+        # This pass's rows, plus the whole ledger's quality (F04): an earlier
+        # estimated row must not become "exact" just because this pass booked
+        # nothing new.
+        'mark_quality': (mark_ledger.get('quality') or (
+            'mixed' if exact_marks and estimated_marks
+            else 'estimated' if estimated_marks
+            else 'exact' if exact_marks else None)),
+        'mark_ledger': mark_ledger,
         'pairs': pairs, 'gaps': gaps[:50], 'gap_count': len(gaps),
         'errors': errors[:20], 'coverage': coverage,
+        # V15: which venues this book contains, and where the next pass
+        # should start. A budget-limited pass does not restart at scope 0.
+        'venues': venues,
+        'scope_cursor': (list(next_cursor) if next_cursor else None),
         # Venues whose evidence failed this pass (worker breaker scope, B02).
         'failing_venues': sorted(failing_venues),
         'elapsed_s': round(mono() - started, 3),

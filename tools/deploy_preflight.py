@@ -49,8 +49,12 @@ def sha256(path):
     return h.hexdigest()
 
 
+def _readonly_uri(db_path):
+    return f'file:{db_path}?mode=ro'
+
+
 def counts(db_path):
-    con = sqlite3.connect(db_path)
+    con = sqlite3.connect(_readonly_uri(db_path), uri=True)
     try:
         out = {}
         for t in REQUIRED_TABLES:
@@ -63,13 +67,31 @@ def counts(db_path):
         con.close()
 
 
-def checkpoint(db_path):
-    con = sqlite3.connect(db_path)
+def checkpoint(db_path, allow_write=False):
+    """Report the journal state; only a quiesced deploy may truncate the WAL.
+
+    `PRAGMA wal_checkpoint(TRUNCATE)` needs a write lock and truncates the WAL.
+    A preflight tool documented as read-only must not do that to a database an
+    engine may be serving (F08). The deploy script calls this with
+    `allow_write=True` only after both staging writers are stopped.
+    """
+    if allow_write:
+        con = sqlite3.connect(db_path)
+        try:
+            mode = con.execute('PRAGMA journal_mode').fetchone()[0]
+            busy, _log, _ckpt = con.execute(
+                'PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
+            return {'journal_mode': mode, 'checkpoint_busy': busy,
+                    'wal_present': os.path.exists(str(db_path) + '-wal'),
+                    'skipped': None}
+        finally:
+            con.close()
+    con = sqlite3.connect(_readonly_uri(db_path), uri=True)
     try:
         mode = con.execute('PRAGMA journal_mode').fetchone()[0]
-        busy, _log, _ckpt = con.execute(
-            'PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
-        return {'journal_mode': mode, 'checkpoint_busy': busy}
+        wal = os.path.exists(str(db_path) + '-wal')
+        return {'journal_mode': mode, 'checkpoint_busy': None,
+                'wal_present': wal, 'skipped': 'read-only preflight'}
     finally:
         con.close()
 
@@ -105,6 +127,14 @@ def backup(db_path, dest_path):
     finally:
         dst.close()
         src.close()
+    # A completed backup has no need for sidecars; leaving a stale `-wal`
+    # next to the archive makes the sealed backup ambiguous (and the runbook
+    # treats the file as the recovery path).
+    for suffix in ('-wal', '-shm'):
+        try:
+            os.unlink(dest_path + suffix)
+        except FileNotFoundError:
+            pass
     return {'path': dest_path, 'sha256': sha256(dest_path),
             'bytes': os.path.getsize(dest_path)}
 
@@ -184,7 +214,7 @@ def funding_coverage(db_path, since_hours=24 * 30, instrument_lookup=None):
     service = get_default_service()
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=since_hours)) \
         .strftime('%Y-%m-%d %H:%M:%S')
-    con = sqlite3.connect(db_path)
+    con = sqlite3.connect(_readonly_uri(db_path), uri=True)
     try:
         cols = {r[1] for r in con.execute('PRAGMA table_info(trades)')}
         if {'pair', 'status', 'entry_time'} <= cols:
@@ -295,6 +325,12 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
     report['checks']['restore']['ok'] = (
         report['checks']['restore']['restored_counts'] == before
         and report['checks']['restore']['verification']['integrity_check'] == 'ok')
+    # Sealing the backup: no sidecar may remain after the read-only checks.
+    for suffix in ('-wal', '-shm'):
+        try:
+            os.unlink(bk['path'] + suffix)
+        except FileNotFoundError:
+            pass
     rc = os.path.join(bdir, 'running-commit.txt')
     rollback = actual_running or release_commit or 'UNKNOWN'
     with open(rc, 'w', encoding='utf-8') as fh:
@@ -309,6 +345,7 @@ def preflight(db_path, workdir, release_commit=None, runbook=None,
           and report['checks']['backup_verify']['integrity_check'] == 'ok'
           and report['checks']['counts_match']['ok']
           and report['checks']['migration']['migration_complete']
+          and report['checks']['migration'].get('old_code_read', True)
           and report['checks']['restore']['ok']
           and report['checks']['funding_coverage']['ok']
           and report['checks'].get('runbook', {'ok': True})['ok'])

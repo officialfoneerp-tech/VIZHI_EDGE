@@ -31,7 +31,8 @@ def start_equity_map(root=None):
     # report used to assume 1000 for every book. That is where the V13 audit's
     # "1001.4926" came from - the real book is a 100 stake (101.4926).
     defaults = {'adaptive': 100.0, 'supply_demand': 100.0,
-                'gold_oil': 1000.0}
+                'supply_demand_v2': 100.0, 'supply_demand_pro': 100.0,
+                'mean_reversion': 100.0, 'gold_oil': 1000.0}
     try:
         import yaml
         with open(os.path.join(root, 'config.yaml'), encoding='utf-8') as fh:
@@ -179,11 +180,13 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
                           ('unavailable: ' + mark_error if mark_error else 'none'),
            'books': [], 'financial_validity': {}}
     try:
+        stake_map = (start_equity_by_strategy
+                     if start_equity_by_strategy is not None
+                     else start_equity_map())
         for b in books(staging_db):
             uid, strat = b['user_id'], b['strategy']
             # Per-strategy stake FIRST: equity = stake + realised + funding.
-            start = float((start_equity_by_strategy or {}).get(
-                strat, start_equity))
+            start = float(stake_map.get(strat, start_equity))
             eq = float(dh.paper_momentum_equity(uid, start, strategy=strat,
                                                 include_funding=True))
             pnl = closed_pnl(staging_db, uid, strat, since)

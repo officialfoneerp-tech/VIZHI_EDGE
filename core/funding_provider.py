@@ -37,6 +37,7 @@ MAX_PAGE = 1000          # both venues cap a page at 1000 rows
 MAX_PAGES = 32           # bounded backfill: 32 pages * 1000 rows
 MIN_REQUEST_GAP_S = 0.20  # polite: <= 5 requests/s per venue
 DEFAULT_TIMEOUT_S = 8
+DEFAULT_CALL_BUDGET_S = 10  # one settlements() call, including retries/pages
 
 
 class FundingEvidenceError(RuntimeError):
@@ -110,12 +111,14 @@ class FundingProvider:
 
     def __init__(self, transport=None, sleep=time.sleep, clock=time.monotonic,
                  timeout=DEFAULT_TIMEOUT_S, retries=3, min_gap_s=MIN_REQUEST_GAP_S,
-                 max_pages=MAX_PAGES):
+                 max_pages=MAX_PAGES, call_budget_s=DEFAULT_CALL_BUDGET_S):
         self._transport = transport or self._http_get
         self._sleep = sleep
         self._clock = clock
         self.timeout = timeout
         self.retries = max(1, int(retries))
+        self.call_budget_s = (None if call_budget_s is None
+                              else max(0.1, float(call_budget_s)))
         self.limiter = _RateLimiter(min_gap_s, sleep=sleep, clock=clock)
         self.max_pages = max_pages
 
@@ -130,10 +133,13 @@ class FundingProvider:
             body = resp.read()
         return json.loads(body.decode('utf-8'))
 
-    def fetch(self, url, params):
+    def fetch(self, url, params, deadline=None):
         """One rate-limited, retried GET. Retries only transient failures."""
         last = None
         for attempt in range(self.retries):
+            if deadline is not None and time.monotonic() >= deadline:
+                raise FundingEvidenceError(
+                    f'{self.venue} evidence call exceeded its time budget')
             try:
                 self.limiter.wait()
                 return self._transport(url, params)
@@ -214,10 +220,12 @@ class BinanceUsdmFunding(FundingProvider):
         cursor = int(since_ms)
         until = int(until_ms)
         events = []
+        deadline = (None if self.call_budget_s is None
+                    else time.monotonic() + self.call_budget_s)
         for _ in range(self.max_pages):
             rows = self.fetch(self.endpoint, {
                 'symbol': sym, 'startTime': cursor, 'endTime': until,
-                'limit': MAX_PAGE})
+                'limit': MAX_PAGE}, deadline=deadline)
             if not isinstance(rows, list):
                 raise FundingEvidenceError(
                     f'{self.venue} returned {type(rows).__name__}, not a list')
@@ -288,10 +296,12 @@ class GateUsdtFunding(FundingProvider):
         cursor = int(since_ms) // 1000
         until = int(until_ms) // 1000
         events = []
+        deadline = (None if self.call_budget_s is None
+                    else time.monotonic() + self.call_budget_s)
         for _ in range(self.max_pages):
             rows = self.fetch(self.endpoint, {
                 'contract': contract, 'from': cursor, 'to': until,
-                'limit': MAX_PAGE})
+                'limit': MAX_PAGE}, deadline=deadline)
             if not isinstance(rows, list):
                 raise FundingEvidenceError(
                     f'{self.venue} returned {type(rows).__name__}, not a list')

@@ -12,6 +12,7 @@ message body (which carries a one-time link) is never logged.
 import logging
 import os
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 logger = logging.getLogger(__name__)
@@ -35,10 +36,14 @@ def send(to, subject, body):
         msg = EmailMessage()
         msg['From'], msg['To'], msg['Subject'] = sender, to, subject
         msg.set_content(body)
-        cls = smtplib.SMTP_SSL if security == 'ssl' else smtplib.SMTP
-        with cls(host, port, timeout=15) as smtp:
+        context = ssl.create_default_context()
+        if security == 'ssl':
+            smtp = smtplib.SMTP_SSL(host, port, timeout=15, context=context)
+        else:
+            smtp = smtplib.SMTP(host, port, timeout=15)
+        with smtp:
             if security == 'starttls':
-                smtp.starttls()
+                smtp.starttls(context=context)
             if user:
                 smtp.login(user, os.environ.get('SMTP_PASSWORD') or '')
             smtp.send_message(msg)

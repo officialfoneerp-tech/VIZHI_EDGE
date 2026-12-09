@@ -30,9 +30,9 @@ B03 — **marks were not scoped to an instrument.** A single price per pair was
 applied to every position holding that pair, whatever venue it was opened on,
 so a Gate.io position could be valued at a Binance price (they differ by double
 digits in the tail). Marks are now resolved with identity: a trade-id mark
-first, then `(venue, pair)`, and a bare pair price only when the caller has not
-declared a different venue for that pair. A refused mark is reported, never
-substituted.
+first, then `(venue, pair)`, then a pair-keyed mapping that explicitly declares
+the same venue. A bare pair price has no provenance and is refused, never
+substituted; so is a mark for another venue.
 
 B04 — **missing funding evidence passed as "nothing to check".** The verdict
 only looked at coverage rows that happened to exist, so an empty
@@ -104,13 +104,17 @@ def _entry_venue(entry):
 
 
 def resolve_mark(marks, trade_id, venue, pair):
-    """Resolve one position's mark WITHOUT borrowing another venue's price.
+    """Resolve one position's mark WITH verified instrument provenance.
 
-    Order: trade identity, then (venue, pair), then a bare pair price — the
-    last only when no venue was declared for that pair, because with two
-    venues' prices in hand a bare number belongs to neither of them.
+    A financial valuation may use:
+    1. a mark keyed by this trade's id (the trade itself is the identity);
+    2. a mark keyed by ``(venue, pair)`` when the trade's venue is known; or
+    3. a pair-keyed mapping that explicitly declares its venue and that venue
+       matches the trade.
 
-    Returns `(price|None, source, refusal_reason|None)`.
+    A bare price under a pair name has no provenance: with one price per pair
+    it cannot be known whether it came from this position's venue, so it is
+    refused rather than guessed. Returns `(price|None, source, reason|None)`.
     """
     venue = _canon_venue(venue)
     tid_keys = []
@@ -126,29 +130,27 @@ def resolve_mark(marks, trade_id, venue, pair):
             if declared and venue and declared != venue:
                 return None, None, f'trade mark belongs to {declared}'
             return price, 'trade', None
-    declared_venues = {_canon_venue(key[0]) for key in marks
-                       if isinstance(key, tuple) and len(key) == 2
-                       and key[1] == pair}
-    declared_venues.discard(None)
     if venue and (venue, pair) in marks:
         price = _price_of(marks[(venue, pair)])
         declared = _entry_venue(marks[(venue, pair)])
-        if price is not None and (not declared or declared == venue):
-            return price, f'venue:{venue}', None
-        return None, None, f'unreadable {venue} mark'
+        if price is None:
+            return None, None, f'unreadable {venue} mark'
+        if declared and declared != venue:
+            return None, None, f'{venue} mark belongs to {declared}'
+        return price, f'venue:{venue}', None
     if pair in marks:
-        price = _price_of(marks[pair])
-        declared = _entry_venue(marks[pair])
+        entry = marks[pair]
+        declared = _entry_venue(entry)
+        if not isinstance(entry, dict) or declared is None:
+            return None, None, 'bare pair mark has no venue provenance'
+        if venue is None:
+            return None, None, 'trade venue unknown; mark cannot be verified'
+        if declared != venue:
+            return None, None, f'pair mark belongs to {declared}'
+        price = _price_of(entry)
         if price is None:
             return None, None, 'unreadable pair mark'
-        if declared and venue and declared != venue:
-            return None, None, f'pair mark belongs to {declared}'
-        if declared_venues - {venue}:
-            # Another venue's prices are present for this pair; a bare number
-            # cannot be attributed, so it is not used (B03).
-            return None, None, (f'ambiguous pair mark: '
-                                f'{", ".join(sorted(declared_venues))} present')
-        return price, 'pair', None
+        return price, f'pair:{declared}', None
     return None, None, 'no mark supplied'
 
 
@@ -164,8 +166,8 @@ def funding_obligation_scopes(trades, instrument_lookup):
     """
     out = set()
     for t in trades:
-        venue = _canon_venue(getattr(t, 'exchange', None))
-        if venue not in PERP_VENUES:
+        venue = _canon_venue(getattr(t, 'exchange', None)) or 'unknown'
+        if venue not in PERP_VENUES and venue != 'unknown':
             continue
         kind = None
         if instrument_lookup is not None:
@@ -339,6 +341,10 @@ def book_financials(db, user_id, strategy, start_equity, marks=None,
     except Exception as exc:                     # noqa: BLE001 - reported
         problems.append(f'conservation: equity unreadable ({type(exc).__name__})')
     funding = ledger_sum
+    try:
+        mark_ledger = db.paper_funding_mark_quality(int(user_id), strategy)
+    except Exception:                            # noqa: BLE001 - reported
+        mark_ledger = {'quality': None, 'error': 'unreadable'}
 
     unrealised = bracket = 0.0
     unpriced, refused, marks_used = [], [], {}
@@ -413,6 +419,9 @@ def book_financials(db, user_id, strategy, start_equity, marks=None,
         'unpriced_pairs': sorted(set(unpriced)),
         'funding_ledger_rows': len(ledger),
         'funding_ledger_total': ledger_sum,
+        # F04: an estimated settlement mark is never presented as exact.
+        'funding_mark_quality': mark_ledger.get('quality'),
+        'funding_mark_rows': mark_ledger,
         'funding_coverage': coverage,
         'funding_coverage_gaps': coverage_gaps,
         # B04: present | missing | stale | unreadable | not_applicable.

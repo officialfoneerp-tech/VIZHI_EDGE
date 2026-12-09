@@ -31,12 +31,25 @@ class ConfigWriter:
             with open(dev_key_path, 'rb') as f:
                 key = f.read().strip()
         else:
-            # Generate one for local dev if missing
+            # Generate one for local dev if missing. It decrypts every stored
+            # exchange key, so it must never inherit the umask (0664 on this
+            # host); create it 0600 and atomically.
             key = Fernet.generate_key()
             try:
-                with open(dev_key_path, 'wb') as f:
-                    f.write(key)
+                fd = os.open(dev_key_path,
+                             os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                try:
+                    os.write(fd, key)
+                finally:
+                    os.close(fd)
+                try:
+                    os.chmod(dev_key_path, 0o600)
+                except OSError:
+                    pass
                 logger.warning(f"Generated new encryption key at {dev_key_path}. NEVER commit this file.")
+            except FileExistsError:
+                with open(dev_key_path, 'rb') as f:
+                    key = f.read().strip()
             except Exception as e:
                 logger.error(f"Could not save generated encryption key: {e}")
                 

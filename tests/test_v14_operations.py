@@ -139,6 +139,7 @@ class TestFinancialPublishing:
                             'entry_price': 1.0, 'amount': 100.0,
                             'stop_loss': 1.1, 'take_profit': 0.8,
                             'strategy': 'adaptive', 'is_paper': True,
+                            'exchange': 'binance',
                             'status': 'OPEN'})
         tid = int(row['id'])
         db.record_paper_funding({
@@ -147,6 +148,11 @@ class TestFinancialPublishing:
             'rate': 0.001, 'notional': 100.0, 'amount': 0.1,
             'mark_source': 'venue_settlement_mark',
             'settlement_id': f'{tid}:1'})
+        db.upsert_funding_coverage({
+            'user_id': uid, 'strategy': 'adaptive', 'venue': 'binance-usdm',
+            'pair': 'WIF/USDT', 'status': 'complete', 'reason': None,
+            'checked_ms': int(datetime.now(timezone.utc).timestamp() * 1000),
+            'expected': 1, 'booked': 1})
         return uid, tid
 
     def test_unrealised_is_unknown_when_no_mark(self, db):
@@ -163,7 +169,7 @@ class TestFinancialPublishing:
         uid, _ = self._book(db)
         from core.funding_summary import book_financials
         doc = book_financials(db, uid, 'adaptive', 1000.0,
-                              marks={'WIF/USDT': 0.99})
+                              marks={('binance-usdm', 'WIF/USDT'): 0.99})
         assert doc['funding'] == pytest.approx(0.1)
         assert doc['unrealised_pnl'] == pytest.approx(1.0)   # short 100 @1 -> .99
         assert doc['equity_realised'] == pytest.approx(1000.1)

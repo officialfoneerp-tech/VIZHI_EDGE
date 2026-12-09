@@ -614,7 +614,7 @@ class TestA11MarkToMarket:
         from core.funding_summary import book_financials
         # mark far above the target: true MTM is 2.0, bracket exit is 1.2
         doc = book_financials(dbf, uid, 'adaptive', 1000.0,
-                              marks={'WIF/USDT': 2.0})
+                              marks={('binance-usdm', 'WIF/USDT'): 2.0})
         assert doc['equity_mtm'] == pytest.approx(1100.0), doc
         assert doc['equity_bracket'] == pytest.approx(1020.0), doc
         assert doc['unrealised_pnl'] == pytest.approx(100.0)

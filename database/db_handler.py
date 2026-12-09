@@ -471,8 +471,17 @@ class DBHandler:
         try:
             s = session.query(UserSettings).filter_by(user_id=user_id).first()
             if not s:
-                s = UserSettings(user_id=user_id)
-                session.add(s); session.commit()
+                # A READ must not create a row. Any read endpoint called with
+                # an arbitrary id would otherwise write an orphan settings row
+                # (F15). These are the model's own defaults.
+                return {
+                    'user_id': user_id, 'api_key_enc': None,
+                    'api_secret_enc': None, 'api_verified': False,
+                    'bot_enabled': False, 'risk_per_trade_percent': 2.0,
+                    'max_open_trades': 3, 'daily_loss_limit_percent': 10.0,
+                    'pairs_json': None, 'strategy_mode': '',
+                    'health_status': 'READY', 'safe_mode_reason': None,
+                    'paper_mode': True, 'updated_at': None}
             return {'user_id': s.user_id, 'api_key_enc': s.api_key_enc,
                     'api_secret_enc': s.api_secret_enc, 'api_verified': s.api_verified,
                     'bot_enabled': s.bot_enabled,
@@ -1208,15 +1217,17 @@ class DBHandler:
         finally: self.Session.remove()
 
     def strategy_trades(self, user_id: int, strategy: str, paper: bool,
-                        limit: int = 200):
+                        limit: int = None):
         """Closed trades for one user's one strategy track, newest first.
 
         Scoped by both strategy AND paper flag so the lab page can show a
-        simulated book without ever mixing it into a real one.
+        simulated book without ever mixing it into a real one. `limit=None`
+        returns the whole closed book, which the paper API needs for drawdown
+        and win rate; the display list is sliced by the caller.
         """
         session = self.get_session()
         try:
-            rows = session.execute(text("""
+            sql = """
                 SELECT id, pair, side, amount, entry_price, exit_price,
                        stop_loss, take_profit, pnl, exit_reason,
                        entry_time, exit_time,
@@ -1228,9 +1239,13 @@ class DBHandler:
                   AND COALESCE(strategy, 'mean_reversion') = :st
                   AND COALESCE(is_paper, 0) = :paper
                 ORDER BY id DESC
-                LIMIT :lim
-            """), {'uid': user_id, 'st': strategy,
-                   'paper': 1 if paper else 0, 'lim': int(limit)}).fetchall()
+            """
+            args = {'uid': user_id, 'st': strategy,
+                    'paper': 1 if paper else 0}
+            if limit is not None:
+                sql += " LIMIT :lim"
+                args['lim'] = int(limit)
+            rows = session.execute(text(sql), args).fetchall()
             out = []
             for r in rows:
                 entry = float(r[4])
@@ -1424,11 +1439,29 @@ class DBHandler:
             price, size = float(entry_price), float(amount)
             if not all(math.isfinite(v) and v > 0 for v in (price, size)):
                 return None
-            session.query(Trade).filter_by(id=trade_id, status='PENDING').update({
+            promoted = session.query(Trade).filter_by(
+                id=trade_id, status='PENDING').update({
                 Trade.entry_price: price, Trade.amount: size, Trade.initial_entry_price: price,
                 Trade.initial_amount: size, Trade.status: 'OPEN',
                 Trade.entry_time: entry_time if entry_time is not None else datetime.now(timezone.utc),
             }, synchronize_session=False)
+            if promoted != 1:
+                session.rollback()
+                t = session.get(Trade, trade_id)
+                if t is None or t.status != 'OPEN':
+                    return None
+                # A second caller (lost response, overlapping reconciliation)
+                # gets the already-open row unchanged; it must not resize or
+                # re-price the position. Marked so callers can avoid duplicate
+                # notifications/bracketing.
+                return {'id': t.id, 'pair': t.pair, 'side': t.side,
+                        'amount': t.amount, 'entry_price': t.entry_price,
+                        'stop_loss': t.stop_loss, 'take_profit': t.take_profit,
+                        'user_id': t.user_id, 'strategy': t.strategy,
+                        'is_paper': t.is_paper, 'zone_key': t.zone_key,
+                        'stop_order_id': t.stop_order_id,
+                        'tp_order_id': t.tp_order_id,
+                        'already_open': True}
             session.commit()
             t = session.get(Trade, trade_id)
             if t is None or t.status != 'OPEN':
@@ -1712,7 +1745,9 @@ class DBHandler:
     # funding reconciliation vacuous (V13 audit, defect H1).
     @staticmethod
     def _funding_venue(exchange):
-        e = (exchange or 'binance').lower()
+        e = (exchange or '').lower()
+        if not e:
+            return 'unknown'
         if e in ('gate', 'gateio', 'gate-usdt'):
             return 'gate-usdt'
         if e in ('binance', 'binanceusdm', 'binance-usdm', 'binance_futures'):
@@ -1787,11 +1822,35 @@ class DBHandler:
                 if abs(expected - float(r.amount or 0.0)) > max(
                         1e-8, abs(expected) * 1e-6):
                     sign_mismatch.append(r.id)
-            event_keys = [(r.venue, r.exchange_event_id) for r in rows
-                          if r.exchange_event_id]
-            duplicate_event_ids = len(event_keys) - len(set(event_keys))
-            conflicts = sorted({k for k in event_keys
-                                if event_keys.count(k) > 1})
+            event_groups = {}
+            per_trade_events = {}
+            for r in rows:
+                if not r.exchange_event_id:
+                    continue
+                key = (r.venue, r.exchange_event_id)
+                event_groups.setdefault(key, []).append(r)
+                per_trade_events.setdefault(key + (r.trade_id,), []).append(r)
+            # One venue funding event is legitimately shared by every open
+            # position at that instant. A duplicate is the same event booked
+            # twice for the SAME trade, not the same event applied to two
+            # different trades.
+            duplicate_keys = {(venue, event_id, trade_id)
+                              for (venue, event_id, trade_id), group
+                              in per_trade_events.items() if len(group) > 1}
+            conflicts = sorted({
+                f'{venue}:{event_id}'
+                for (venue, event_id), group in event_groups.items()
+                if len({(int(r.settlement_ms), round(float(r.rate or 0.0), 12))
+                        for r in group}) > 1})
+            for (venue, event_id), group in event_groups.items():
+                conflicting = len({(int(r.settlement_ms),
+                                    round(float(r.rate or 0.0), 12))
+                                   for r in group}) > 1
+                if conflicting and len({r.trade_id for r in group}) > 1:
+                    # A reused event id with contradictory time/rate across
+                    # trades is a duplicate signal too (usually an orphan).
+                    duplicate_keys.add((venue, event_id, '*'))
+            duplicate_event_ids = len(duplicate_keys)
             rows_by_trade = {}
             for r in rows:
                 if r.trade_id in trades:
@@ -1983,12 +2042,22 @@ class DBHandler:
                 user_id, 0.0, strategy=strategy, include_funding=False))
             violations = bool(foreign or orphans or provenance or
                               account_mismatch or venue_mismatch or
-                              sign_mismatch or duplicate_event_ids or missing or
-                              unexpected)
+                              sign_mismatch or duplicate_event_ids or conflicts
+                              or missing or unexpected)
             coverage = 'unresolved' if unresolved else 'complete'
+            exact_rows = sum(1 for r in rows if r.mark_source in (
+                'venue_mark', 'venue_settlement_mark'))
+            estimated_rows = sum(1 for r in rows if r.mark_source not in (
+                'venue_mark', 'venue_settlement_mark', None, 'entry_price'))
+            mark_quality = {
+                'quality': ('mixed' if exact_rows and estimated_rows
+                            else 'estimated' if estimated_rows
+                            else 'exact' if exact_rows else 'unknown'),
+                'exact_rows': exact_rows, 'estimated_rows': estimated_rows}
             return {'user_id': int(user_id), 'strategy': strategy,
                     'rows': len(rows), 'signed_total': ledger,
                     'equity_delta_from_funding': with_f - without_f,
+                    'mark_quality': mark_quality,
                     'ownership_mismatches': len(foreign),
                     'foreign_rows': foreign, 'orphan_rows': orphans,
                     'provenance_mismatches': len(provenance),
@@ -2032,6 +2101,41 @@ class DBHandler:
         except Exception as e:
             logger.error(f"paper_funding_total failed: {e}")
             return None
+        finally:
+            self.Session.remove()
+
+    def paper_funding_mark_quality(self, user_id, strategy):
+        """Exact vs estimated settlement marks already in the ledger.
+
+        `settle_book` can report `mark_exact` for the rows it just booked;
+        that says nothing about rows booked earlier. This reads the ledger so
+        a summary never calls an estimated result exact (F04).
+        """
+        session = self.get_session()
+        try:
+            rows = session.execute(text(
+                "SELECT mark_source, COUNT(*) FROM paper_funding "
+                "WHERE user_id = :uid AND strategy = :st "
+                "GROUP BY mark_source"),
+                {'uid': int(user_id), 'st': strategy}).fetchall()
+            estimated = exact = unknown = 0
+            for source, count in rows:
+                n = int(count or 0)
+                if source in ('venue_mark', 'venue_settlement_mark'):
+                    exact += n
+                elif source in (None, 'entry_price'):
+                    unknown += n
+                else:
+                    estimated += n
+            quality = ('mixed' if exact and estimated
+                       else 'estimated' if estimated
+                       else 'exact' if exact
+                       else 'unknown' if unknown else None)
+            return {'quality': quality, 'exact_rows': exact,
+                    'estimated_rows': estimated, 'unknown_rows': unknown}
+        except Exception as e:                    # noqa: BLE001 - reported
+            logger.error(f"paper_funding_mark_quality failed: {e}")
+            return {'quality': None, 'error': f'{type(e).__name__}: {e}'}
         finally:
             self.Session.remove()
 
@@ -2087,6 +2191,39 @@ class DBHandler:
         """
         from core.funding_summary import books_needing_financials
         return books_needing_financials(self, user_id)
+
+    def paper_books_with_funding_work(self, backfill_days=30):
+        """Paper books with an OPEN position or a CLOSED trade still inside
+        the backfill window, across every account.
+
+        V15: funding settlement used to be enqueued only from an account's
+        runtime loop, so a disabled account, a closed-only book or an account
+        that switched exchange/strategy could keep an outstanding obligation
+        that nothing ever revisited. This query is deliberately independent of
+        the runtime roster and of the currently selected strategy.
+        """
+        cutoff = (datetime.now(timezone.utc)
+                  - timedelta(days=max(1, int(backfill_days)))).replace(
+                      tzinfo=None)
+        session = self.get_session()
+        try:
+            rows = session.execute(text("""
+                SELECT DISTINCT user_id, strategy
+                  FROM trades
+                 WHERE is_paper = 1
+                   AND strategy IS NOT NULL
+                   AND (status = 'OPEN'
+                        OR (status = 'CLOSED' AND exit_time IS NOT NULL
+                            AND exit_time >= :cutoff))
+                 ORDER BY user_id, strategy
+            """), {'cutoff': cutoff}).fetchall()
+            return [{'user_id': int(r[0]), 'strategy': r[1]}
+                    for r in rows if r[0] is not None and r[1]]
+        except Exception as e:                    # noqa: BLE001 - reported
+            logger.error(f'paper_books_with_funding_work failed: {e}')
+            return []
+        finally:
+            self.Session.remove()
 
     def paper_funding_count(self, user_id, strategy):
         """How many settlements this book has been charged."""
@@ -2156,13 +2293,13 @@ class DBHandler:
         apart, so the failure mode is a field here, not an empty list.
         """
         try:
-            return {'rows': self.funding_coverage_rows(user_id, strategy),
+            return {'rows': self._funding_coverage_rows(user_id, strategy),
                     'error': None}
         except Exception as exc:                  # noqa: BLE001 - reported
             return {'rows': [], 'error': f'{type(exc).__name__}: {exc}'}
 
-    def funding_coverage_rows(self, user_id, strategy=None):
-        """Funding-evidence state per pair for one book (M5 observability)."""
+    def _funding_coverage_rows(self, user_id, strategy=None):
+        """The strict reader: raises when the ledger cannot be read."""
         session = self.get_session()
         try:
             q = session.query(FundingCoverage).filter_by(
@@ -2181,11 +2318,16 @@ class DBHandler:
                             'expected_settlements': r.expected_settlements,
                             'booked_settlements': r.booked_settlements})
             return out
-        except Exception as e:
-            logger.error(f"funding_coverage_rows failed: {e}")
-            return []
         finally:
             self.Session.remove()
+
+    def funding_coverage_rows(self, user_id, strategy=None):
+        """Funding-evidence state per pair for one book (M5 observability)."""
+        try:
+            return self._funding_coverage_rows(user_id, strategy)
+        except Exception as e:                    # noqa: BLE001 - reported
+            logger.error(f"funding_coverage_rows failed: {e}")
+            return []
 
     def paper_daily_loss(self, user_id, strategy):
         """Today's realized PnL for ONE paper book, in that book's own scope.
@@ -2250,7 +2392,28 @@ class DBHandler:
                 curve += [(datetime.fromtimestamp(int(r[1]) / 1000.0, tz=timezone.utc),
                            float(r[0])) for r in fund_rows
                           if r[0] is not None and r[1] is not None]
-                curve.sort(key=lambda x: (x[0] is None, x[0]))
+
+                def _when(value):
+                    if value is None:
+                        return (1, 0.0)
+                    if isinstance(value, datetime):
+                        if value.tzinfo is not None:
+                            value = value.astimezone(timezone.utc).replace(
+                                tzinfo=None)
+                        return (0, value.timestamp())
+                    try:
+                        parsed = datetime.fromisoformat(str(value))
+                        if parsed.tzinfo is not None:
+                            parsed = parsed.astimezone(
+                                timezone.utc).replace(tzinfo=None)
+                        return (0, parsed.timestamp())
+                    except ValueError:
+                        return (1, 0.0)
+
+                # SQLite returns DATETIME as text while the funding rows above
+                # are datetime objects; comparing them directly raised
+                # TypeError and made the whole curve unreadable (F06).
+                curve.sort(key=lambda x: _when(x[0]))
             return [v for _t, v in curve]
         except Exception as e:
             logger.error(f"realized_pnl_curve failed for {user_id}/{strategy}: {e}")
@@ -2928,12 +3091,17 @@ class DBHandler:
 
     def rate_limit_count(self, key, window_seconds, now=None):
         from sqlalchemy import text
-        full_key, _ = self._rate_key(key, window_seconds, now)
+        full_key, bucket = self._rate_key(key, window_seconds, now)
+        # The window is a sliding period, but the counters are bucketed. Sum
+        # the current and previous bucket so a lockout tripped at the end of a
+        # bucket does not expire one second later (F12).
+        prev_key = f'{str(key)[:150]}:{bucket - 1}'
         session = self.get_session()
         try:
             row = session.execute(text(
-                'SELECT `count` FROM rate_limit_counters WHERE `key` = :k'
-            ), {'k': full_key}).scalar()
+                'SELECT COALESCE(SUM(`count`),0) FROM rate_limit_counters '
+                'WHERE `key` IN (:k0, :k1)'
+            ), {'k0': full_key, 'k1': prev_key}).scalar()
             return int(row or 0)
         except Exception:
             session.rollback()
@@ -2946,11 +3114,12 @@ class DBHandler:
 
     def rate_limit_clear(self, key, window_seconds, now=None):
         from sqlalchemy import text
-        full_key, _ = self._rate_key(key, window_seconds, now)
+        full_key, bucket = self._rate_key(key, window_seconds, now)
         session = self.get_session()
         try:
-            session.execute(text('DELETE FROM rate_limit_counters WHERE `key` = :k'),
-                            {'k': full_key})
+            session.execute(text(
+                'DELETE FROM rate_limit_counters WHERE `key` IN (:k0, :k1)'),
+                {'k0': full_key, 'k1': f'{str(key)[:150]}:{bucket - 1}'})
             session.commit()
         except Exception:
             session.rollback()

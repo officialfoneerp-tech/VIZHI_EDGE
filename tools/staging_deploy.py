@@ -34,14 +34,16 @@ def run(cmd, **kw):
 
 
 def sudo(*args):
-    if args and args[0] in ('start', 'stop', 'restart'):
-        try:
-            guard_argv(list(args))
-        except ServiceGuardError as exc:
-            # A refused action is a failed action: the caller sees a non-zero
-            # return code and the refusal in stderr, never a silent skip.
-            return subprocess.CompletedProcess(
-                ['systemctl', *args], 1, '', f'REFUSED: {exc}')
+    # Every systemctl invocation through this helper is guarded, whatever the
+    # verb: `reload`, `kill`, `disable` and `mask` are as destructive as
+    # restart. The guard allows read-only verbs and refuses protected units.
+    try:
+        guard_argv(list(args))
+    except ServiceGuardError as exc:
+        # A refused action is a failed action: the caller sees a non-zero
+        # return code and the refusal in stderr, never a silent skip.
+        return subprocess.CompletedProcess(
+            ['systemctl', *args], 1, '', f'REFUSED: {exc}')
     return run(['sudo', '-n', 'systemctl', *args])
 
 
@@ -142,7 +144,8 @@ def main():
         return 1
 
     # 4. checkpoint + verified backup + state
-    rep['steps']['checkpoint'] = dp.checkpoint(args.staging_db)
+    rep['steps']['checkpoint'] = dp.checkpoint(args.staging_db,
+                                               allow_write=True)
     b = dp.backup(args.staging_db, os.path.join(bk, 'staging.db'))
     rep['steps']['backup'] = b
     rep['steps']['backup_verify'] = dp.verify(b['path'])

@@ -314,6 +314,8 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                     'equity_delta_from_funding':
                         rec.get('equity_delta_from_funding'),
                     'coverage': rec.get('coverage'),
+                    'mark_quality': rec.get('mark_quality'),
+                    'mark_ledger': rec.get('mark_ledger'),
                     'coverage_state': coverage_state,
                     'coverage_rows': len(cov_rows),
                     'perp_pairs': perp_pairs,
@@ -335,6 +337,12 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                 # Evidence freshness/completeness for this book's pairs.
                 pairs = []
                 for sch in rec.get('schedule') or []:
+                    # A spot instrument has no funding evidence to be fresh;
+                    # requiring it made a legitimate spot book permanently
+                    # critical (F08).
+                    if (sch.get('instrument') == 'spot'
+                            or not sch.get('interval_h')):
+                        continue
                     venue = sch.get('venue')
                     pair = sch.get('pair')
                     status, age = 'unknown', None
@@ -352,9 +360,9 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                                   'evidence_age_s': age})
                 evidence_books[key] = {
                     'pairs': pairs,
-                    'ok': bool(pairs) and all(
-                        p['evidence_status'] in ('fresh', 'stale')
-                        and p['interval_h'] for p in pairs),
+                    'required': bool(pairs),
+                    'ok': all(p['evidence_status'] in ('fresh', 'stale')
+                              and p['interval_h'] for p in pairs),
                 }
             c['funding_ledger'] = {
                 'books': books,
@@ -371,10 +379,10 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                       if service is not None else None,
             }
             if service is None:
-                # No evidence service provided: freshness cannot be asserted,
-                # so it is not claimed. The financial check already fails
-                # closed on unresolved evidence.
-                c['funding_evidence'].pop('ok', None)
+                # No evidence service provided: freshness is NOT asserted.
+                # Keep `ok: None` so a caller (and the release gate) can
+                # distinguish "not checked" from "checked and passed".
+                c['funding_evidence']['not_asserted'] = True
         finally:
             try:
                 dh.Session.remove()
@@ -431,14 +439,17 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
     c['position_recovery'] = {'open': len(open_trades),
                               'ok': all(t['entry_time'] for t in open_trades)}
     c['account_isolation'] = {
+        # Not a tautology: every open paper row must have a real owner, and a
+        # user may not have two OPEN rows for the same pair on the same venue
+        # (that is the shape a cross-account mix-up produces).
         'ok': all((t.get('user_id') or 0) > 0 for t in open_trades)
-        and len({t['user_id'] for t in open_trades}) == len(
-            {t['user_id'] for t in open_trades}),
+        and len({(t['user_id'], t['pair']) for t in open_trades})
+        == len(open_trades),
         'users_with_open': sorted({t['user_id'] for t in open_trades})}
     if dashboard:
         c['dashboard'] = dashboard_check(dashboard, env, db)
     else:
-        c['dashboard'] = {'ok': True, 'skipped': 'no dashboard url'}
+        c['dashboard'] = {'ok': None, 'skipped': 'no dashboard url'}
     log = BOT_LOG
     evidence = {'window': since, 'provided': since is not None,
                 'path': log, 'readable': False, 'complete': False,
@@ -494,8 +505,13 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
             crit.append(k)
     rep['critical'] = crit
     # Running services are writers by design; the quiesce gate belongs to the
-    # deployment preflight, not to runtime acceptance.
-    rep['ok'] = not crit and all(c['services'].values())
+    # deployment preflight, not to runtime acceptance. A skipped dashboard or
+    # an unasserted evidence check is NOT a pass (F09).
+    checks_asserted = (c.get('dashboard', {}).get('ok') is True
+                       and c.get('funding_evidence', {}).get('ok') is True)
+    rep['ok'] = (not crit and all(c['services'].values())
+                 and checks_asserted)
+    rep['checks_asserted'] = checks_asserted
     return rep
 
 

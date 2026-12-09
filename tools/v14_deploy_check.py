@@ -227,9 +227,10 @@ def check(database, workdir, app_dir=None, user=None, env_file=None,
             'self_check': '--self-check' in chk,
             'timer_periodic': 'OnUnitActiveSec' in timer,
             'timer_persistent': 'Persistent=true' in timer,
-            'bounded_rotation': '--max-bytes' in mon or True,
+            'bounded_rotation': ('--max-bytes' in mon and '--keep' in mon),
             'ok': ('--outdir' in mon and '--self-check' in chk
-                   and 'OnUnitActiveSec' in timer),
+                   and 'OnUnitActiveSec' in timer
+                   and '--max-bytes' in mon and '--keep' in mon),
         }
     except Exception as exc:                     # noqa: BLE001 - reported
         rep['checks']['monitor_lifecycle'] = {'ok': False,

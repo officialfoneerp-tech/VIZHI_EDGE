@@ -269,6 +269,11 @@ def api_admin_decide():
     ip = client_ip()
     try:
         if kind == 'payment':
+            payment_owner = accounts.payment_user_id(db, int(d.get('id')))
+            if payment_owner is not None:
+                refused = _manage_refusal(db, actor, payment_owner)
+                if refused:
+                    return refused
             res = accounts.decide_payment(db, int(d.get('id')), action, actor['id'], ip)
             ok = res['ok']
         elif kind == 'live':

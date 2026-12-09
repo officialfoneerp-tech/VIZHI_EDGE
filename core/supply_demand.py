@@ -1315,6 +1315,16 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
                 outs = [f for f in fills if f.get('side') == closing
                         and (entry_ms is None or f.get('timestamp') is None
                              or int(f.get('timestamp') or 0) >= entry_ms - 1000)]
+                if not outs:
+                    # The venue says the position is gone but published no
+                    # closing fill for it. Closestop, TP or a reduced fill is
+                    # not evidence that the stop was hit; finalise nothing and
+                    # retry when the history can answer. (A guessed stop exit
+                    # is a fabricated loss.)
+                    errors.append(
+                        f'{t.pair}: position gone but no closing fill in the '
+                        'venue history - row stays OPEN, retried next cycle')
+                    continue
                 if outs:
                     # A position can leave in several fills at different
                     # prices. The LAST fill's price is not the position's
@@ -1565,7 +1575,8 @@ def run_live(sd, user_id, db, market, exchange, equity, notifier=None,
             # already consumed, so cleanup must not try to cancel it; the other
             # half of the bracket is the one still resting.
             exit_oid = t.stop_order_id if reason == 'Stop Loss' else t.tp_order_id
-            if notifier and closed_row:
+            already_closed = bool(closed_row.get('already_closed'))
+            if notifier and closed_row and not already_closed:
                 # The protective order that fired is the id worth reporting;
                 # a close from anywhere else has none.
                 _notify(notifier.notify_trade_close, closed_row, realized, reason,
