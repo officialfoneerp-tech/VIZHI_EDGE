@@ -333,3 +333,37 @@ CL/USDT: two one-time learning lines, **0 since 08:32**. Runtime acceptance PASS
 Fresh 24h monitor `stability_v13/` (sample 3 PASS) and 7-day report collector
 `reports7d/` running. Rollback target `318ea4d`; backup
 `20261208T083034Z`.
+
+## v13 24h stability audit (read-only, 2026-12-09T09:27Z–09:55Z)
+
+Independent audit of the first complete 24 h after the V13 staging deployment
+(`1d073705e89c7b401133c4ee1056832411530163`, 2026-12-08T08:30:45Z). Verdict
+**PARTIAL**. Deliverable: `STABILITY_24H_V13_AUDIT.md`.
+
+Measured: monitoring window 2026-12-08T08:31:27Z → 2026-12-09T08:33:36Z =
+24.0358 h, **97/97 expected samples, 0 missing**, interval 900.5–908.3 s,
+**40 ok / 57 red** (55 × `funding_coverage` over 13.52 h; 2 × startup error
+window). Engine/dashboard/C2 up 97/97 samples, **NRestarts 0**, engine 1,500
+cycles, 0 tracebacks, 2 `[ERROR]` (CL/USDT at 08:31:47/49 only), 2 warnings,
+CL/USDT BadSymbol 2,828 → 2 (−99.93 %).
+
+Performance: Adaptive 2 closed (+2.5245 / −1.0319), realised +1.4926, win 50 %,
+PF 2.446, fees 0.080569, max realised DD 1.0319; 2 open (WIF, BAS) unrealised
++4.0266 → equity incl. MTM 1005.5192 vs 1001.4926 reported. Gold & Oil 14 XAU
+evaluations, all “no breakout”, 0 trades; CL/USDT 0 evaluations. S&D inert
+(0 evaluations). C2 5 open / 0 closed, equity 1005.4171, DD 0.6679 %, funding
+−0.030396 reconciled exactly, 38 signals skipped by `max_open`.
+
+New findings (not fixed): **H1 HIGH** funding reconciliation classifies staging
+perp pairs as spot (`_is_spot_pair` = `':' not in pair`) → coverage “complete”,
+missing 0, ledger empty; staged funding omission **+0.0810 USDT**. **H2 HIGH**
+`data/funding_schedules.json` has no BASUSDT and no refresh → 55 red samples /
+13.52 h; public `fundingRate` evidence exists. Also M1 (monitor is one-shot and
+now inactive), M2 (undocumented C2 restart 2026-12-08T06:30:02Z), M3 (equity is
+realised-only), M4 (CL/USDT leg dead), M5 (vacuous ledger), L1–L5.
+
+7-day collector: 5/29 runs, 0 missed, next 2026-12-09T14:31Z, ends
+2026-12-15T08:31Z (PID 719666 alive).
+
+No code, service, strategy, database or account change; no restart; no deploy;
+no real order. Documentation and Git push only.
