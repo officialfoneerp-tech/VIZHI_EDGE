@@ -1,22 +1,45 @@
-"""Authoritative funding-settlement schedules (V10).
+"""Authoritative funding-settlement schedules (V10, refreshed in V14).
 
 Funding coverage must never be inferred from the ledger being audited: a
 missing row is a missing row, not evidence that the exchange changed its
 schedule. Schedules come only from recorded venue settlement history — the
 public funding-rate endpoints, whose `fundingTime` values ARE the settlements
-the venue charged — captured with provenance by
-`tools/funding_schedule_probe.py` into `data/funding_schedules.json`.
+the venue charged.
 
-A pair with no matching evidence is returned as unresolved. Callers must
-report unresolved coverage, never PASS.
+V14 adds `FundingScheduleService`, which *discovers* that evidence instead of
+reading a hand-captured file:
+
+* one provider per venue, keyless, no cross-venue fallback;
+* a bounded in-memory + on-disk cache keyed by (venue, symbol);
+* a TTL that separates *stale* evidence from *absent* evidence, so a source
+  outage is reported as staleness rather than masquerading as a missing
+  instrument;
+* bounded retry with exponential backoff and a per-venue request gap;
+* interval segments derived from the venue's own settlement timestamps, so a
+  venue that changes its cadence (8h -> 4h -> 1h) or lists a new instrument is
+  followed rather than assumed;
+* fail-closed: no evidence means `resolve()` returns None and callers report
+  `unresolved`.
+
+The legacy `FundingScheduleStore` and `get_default_store()` are kept unchanged
+so every existing caller and test keeps working.
 """
 import json
 import os
+import tempfile
+import threading
+import time
 
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)),
                             'data', 'funding_schedules.json')
 KNOWN_INTERVALS_MS = (3600_000, 2 * 3600_000, 4 * 3600_000, 8 * 3600_000)
 TOLERANCE_MS = 5_000          # venue clocks jitter by milliseconds
+
+DEFAULT_TTL_S = 3600          # a resolved schedule is trusted for an hour
+DEFAULT_MAX_AGE_S = 24 * 3600  # older than this is not usable evidence
+RETRY_BASE_S = 60
+RETRY_MAX_S = 3600
+MAX_CACHE_ENTRIES = 2048
 
 
 def pair_symbol(pair):
@@ -40,6 +63,43 @@ def infer_interval_ms(sample_times_ms):
         if all(abs(d - interval) <= TOLERANCE_MS for d in diffs):
             return interval, diffs[0]
     return None, None
+
+
+def _interval_for_diff(diff):
+    for interval in KNOWN_INTERVALS_MS:
+        if abs(int(diff) - interval) <= TOLERANCE_MS:
+            return interval
+    return None
+
+
+def segments_from_settlements(times_ms):
+    """Interval segments with change points, from venue settlement times.
+
+    Returns ``[{'from_ms': t0, 'interval_ms': i}, ...]`` or ``[]`` when the
+    series cannot establish an interval. A change point is the first
+    settlement that followed the new cadence, which is exactly the instant the
+    venue's schedule changed. Gaps (missing pages, venue outages) never look
+    like a cadence change: only consecutive settlements with a recognised
+    interval produce a segment, and an unrecognised diff ends the evidence
+    rather than guessing.
+    """
+    times = sorted({int(t) for t in times_ms})
+    if len(times) < 2:
+        return []
+    segments = []
+    current = None
+    for a, b in zip(times, times[1:]):
+        interval = _interval_for_diff(b - a)
+        if interval is None:
+            # Unknown cadence between these two settlements: the series is
+            # not usable across the gap. Close the current segment and let the
+            # next recognised diff open a new one.
+            current = None
+            continue
+        if current is None or current['interval_ms'] != interval:
+            current = {'from_ms': int(a), 'interval_ms': int(interval)}
+            segments.append(current)
+    return segments
 
 
 class FundingScheduleStore:
@@ -87,6 +147,358 @@ class FundingScheduleStore:
                 'from_ms': int(chosen.get('from_ms') or 0),
                 'source': entry.get('source') or self.data.get('source')
                 or 'venue-settlement-history'}
+
+
+class FundingScheduleService:
+    """Discover, cache and serve one venue's funding evidence.
+
+    `provider_factory(venue)` returns an object with
+    ``settlements(symbol, since_ms, until_ms)`` and ``mark_close(symbol, ms)``
+    (see `core.funding_provider`). Injecting it is how tests stay offline.
+    """
+
+    def __init__(self, provider_factory=None, clock=time.time,
+                 ttl_s=DEFAULT_TTL_S, max_age_s=DEFAULT_MAX_AGE_S,
+                 cache_path=DEFAULT_PATH, persist=True,
+                 retry_base_s=RETRY_BASE_S, retry_max_s=RETRY_MAX_S,
+                 max_entries=MAX_CACHE_ENTRIES):
+        self._factory = provider_factory
+        self._clock = clock
+        self.ttl_s = float(ttl_s)
+        self.max_age_s = float(max_age_s)
+        self.cache_path = cache_path
+        self.persist = bool(persist)
+        self.retry_base_s = float(retry_base_s)
+        self.retry_max_s = float(retry_max_s)
+        self.max_entries = int(max_entries)
+        self._cache = {}          # (venue, symbol) -> entry dict
+        self._lock = threading.RLock()
+        self._loaded_path = None
+        self._load_disk()
+
+    # -- persistence -----------------------------------------------------
+    def _load_disk(self):
+        try:
+            with open(self.cache_path, encoding='utf-8') as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            return
+        if not isinstance(data, dict):
+            return
+        self._loaded_path = self.cache_path
+        for venue, block in (data.get('schedules') or {}).items():
+            if not isinstance(block, dict):
+                continue
+            for symbol, entry in block.items():
+                if not isinstance(entry, dict):
+                    continue
+                fetched_at = entry.get('fetched_at')
+                key = (str(venue).lower(), str(symbol).upper())
+                if key in self._cache:
+                    continue
+                self._cache[key] = {
+                    'segments': entry.get('segments') or [],
+                    'samples': entry.get('samples'),
+                    'first_ms': entry.get('first_ms'),
+                    'last_ms': entry.get('last_ms'),
+                    'source': entry.get('source') or 'venue-settlement-history',
+                    'fetched_at': float(fetched_at) if fetched_at else None,
+                    'error': None, 'failures': 0, 'next_retry_at': 0.0,
+                }
+
+    def _flush_disk(self):
+        if not self.persist or not self.cache_path:
+            return
+        snapshots = {}
+        with self._lock:
+            for (venue, symbol), entry in self._cache.items():
+                if not entry.get('segments'):
+                    continue
+                snapshots.setdefault(venue, {})[symbol] = {
+                    'segments': entry['segments'],
+                    'samples': entry.get('samples'),
+                    'first_ms': entry.get('first_ms'),
+                    'last_ms': entry.get('last_ms'),
+                    'source': entry['source'],
+                    'fetched_at': entry.get('fetched_at'),
+                }
+        try:
+            with open(self.cache_path, encoding='utf-8') as fh:
+                data = json.load(fh)
+            if not isinstance(data, dict):
+                data = {}
+        except (OSError, ValueError):
+            data = {}
+        data.setdefault('schema', 1)
+        schedules = data.setdefault('schedules', {})
+        for venue, block in snapshots.items():
+            schedules.setdefault(venue, {}).update(block)
+        data['generated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S+00:00',
+                                             time.gmtime(self._clock()))
+        try:
+            directory = os.path.dirname(os.path.abspath(self.cache_path))
+            os.makedirs(directory, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(prefix='.funding-', dir=directory)
+            try:
+                with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                    json.dump(data, fh, indent=2, sort_keys=True)
+                os.replace(tmp, self.cache_path)
+            finally:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+        except OSError:
+            # A read-only evidence directory must not stop the engine: the
+            # in-memory cache still serves this process, and the next cycle
+            # retries the write.
+            pass
+
+    # -- provider --------------------------------------------------------
+    def _provider(self, venue):
+        if self._factory is not None:
+            return self._factory(venue)
+        if os.environ.get('VIZHI_FUNDING_OFFLINE', '') not in (
+                '', '0', 'false', 'no'):
+            raise FundingScheduleUnresolved(
+                'funding evidence disabled (VIZHI_FUNDING_OFFLINE)')
+        from core.funding_provider import get_provider
+        return get_provider(venue)
+
+    def mark_close(self, venue, pair, settlement_ms):
+        """The venue's own mark/close at a settlement, or None."""
+        try:
+            provider = self._provider(venue)
+        except FundingScheduleUnresolved:
+            return None
+        try:
+            return provider.mark_close(pair_symbol(pair), settlement_ms)
+        except Exception:                            # noqa: BLE001 - reported
+            return None
+
+    # -- cache -----------------------------------------------------------
+    def _entry(self, venue, symbol):
+        key = (str(venue).lower(), str(symbol).upper())
+        entry = self._cache.get(key)
+        if entry is None:
+            entry = {'segments': [], 'samples': None, 'first_ms': None,
+                     'last_ms': None, 'source': None, 'fetched_at': None,
+                     'error': None, 'failures': 0, 'next_retry_at': 0.0,
+                     'settlements': []}
+            self._cache[key] = entry
+        return key, entry
+
+    def _evict(self):
+        if len(self._cache) <= self.max_entries:
+            return
+        ordered = sorted(self._cache.items(),
+                         key=lambda kv: kv[1].get('fetched_at') or 0)
+        for key, _ in ordered[:len(self._cache) - self.max_entries]:
+            self._cache.pop(key, None)
+
+    def _now_s(self):
+        return float(self._clock())
+
+    def _is_fresh(self, entry, now):
+        if not entry.get('segments') or entry.get('fetched_at') is None:
+            return False
+        return (now - entry['fetched_at']) <= self.ttl_s
+
+    def _backoff(self, failures):
+        delay = self.retry_base_s * (2 ** max(0, failures - 1))
+        return min(delay, self.retry_max_s)
+
+    def refresh(self, venue, symbol, since_ms, until_ms, min_samples=4):
+        """Ask the venue, update the cache. Returns (entry, error)."""
+        symbol = pair_symbol(symbol)
+        key, entry = self._entry(venue, symbol)
+        try:
+            provider = self._provider(venue)
+            if provider is None:
+                raise RuntimeError(f'no funding provider for {venue}')
+            settlements = provider.settlements(symbol, since_ms, until_ms) or []
+            times = [s.ms for s in settlements]
+            segments = segments_from_settlements(times)
+            now = self._clock()
+            if not segments or len(times) < min_samples:
+                # The venue answered and its settlements ARE evidence: they
+                # are kept for booking. What cannot be established yet is a
+                # *cadence* (a new listing has one settlement, not four), so
+                # `resolve()` stays unresolved while `evidence()` serves the
+                # rows. Nothing is guessed.
+                entry.update({'segments': [], 'samples': len(times),
+                              'first_ms': min(times) if times else None,
+                              'last_ms': max(times) if times else None,
+                              'source': (f'{getattr(provider, "endpoint", venue)} '
+                                         f'fundingTime history'),
+                              'fetched_at': now, 'error': None, 'failures': 0,
+                              'next_retry_at': 0.0,
+                              'settlements': settlements[-2000:]})
+                return entry, None
+            entry.update({
+                'segments': segments, 'samples': len(times),
+                'first_ms': min(times), 'last_ms': max(times),
+                'source': (f'{getattr(provider, "endpoint", venue)} '
+                           f'fundingTime history'),
+                'fetched_at': now, 'error': None, 'failures': 0,
+                'next_retry_at': 0.0,
+                # Bound what an entry can hold: the booking path needs the
+                # settlements inside its own window, not the venue's history.
+                'settlements': settlements[-2000:]})
+            return entry, None
+        except Exception as exc:                     # noqa: BLE001 - reported
+            now = self._clock()
+            failures = int(entry.get('failures') or 0) + 1
+            entry.update({'error': f'{type(exc).__name__}: {exc}',
+                          'failures': failures,
+                          'next_retry_at': now + self._backoff(failures)})
+            return entry, entry['error']
+
+    # -- public API ------------------------------------------------------
+    def evidence(self, venue, symbol, since_ms, until_ms):
+        """Settlements for a window, refreshing when the cache cannot answer.
+
+        Returns ``(settlements, error)``. An empty list with ``error is None``
+        means the venue genuinely published nothing in that window.
+        """
+        symbol = pair_symbol(symbol)
+        now = int(self._clock())
+        with self._lock:
+            key, entry = self._entry(venue, symbol)
+            fetched = entry.get('fetched_at')
+            first = entry.get('first_ms')
+            last = entry.get('last_ms')
+            # The venue's newest settlement can legitimately be one whole
+            # cadence (up to 8h) behind ``until``; that is not a cache miss.
+            covered = (fetched is not None and first is not None
+                       and last is not None
+                       and int(first) <= int(since_ms)
+                       and int(last) >= int(until_ms) - 9 * 3600_000)
+            needs = (not self._is_fresh(entry, now)) or not covered
+            blocked = (entry.get('error') and entry.get('next_retry_at')
+                       and now < entry['next_retry_at'])
+        if needs and not blocked:
+            self.refresh(venue, symbol, since_ms, until_ms)
+        with self._lock:
+            _, entry = self._entry(venue, symbol)
+            segments = list(entry.get('segments') or [])
+            fetched = entry.get('fetched_at')
+            error = entry.get('error')
+        if error and not segments:
+            return [], error
+        if fetched is None or (now - fetched) > self.max_age_s:
+            return [], (error or f'funding evidence for {symbol} on {venue} '
+                                 f'expired (age {int(now - (fetched or 0))}s)')
+        values = [s for s in entry.get('settlements') or []
+                  if int(since_ms) <= s.ms <= int(until_ms)]
+        return values, error
+
+    def resolve(self, venue, pair, at_ms):
+        """{'interval_ms','source','from_ms'} or None, never guessed."""
+        symbol = pair_symbol(pair)
+        now = int(self._clock())
+        with self._lock:
+            _, entry = self._entry(venue, symbol)
+            stale = (entry.get('fetched_at') is not None
+                     and (now - entry['fetched_at']) > self.max_age_s)
+            if not entry.get('segments') or stale:
+                need = True
+            else:
+                need = not self._is_fresh(entry, now)
+            blocked = (entry.get('error') and entry.get('next_retry_at')
+                       and now < entry['next_retry_at'])
+        if need and not blocked:
+            # A resolve call has no window of its own: ask for a bounded
+            # recent history, which is enough to establish the cadence.
+            # `now` is seconds; the provider speaks milliseconds.
+            self.refresh(venue, symbol, now * 1000 - 30 * 24 * 3600_000,
+                         now * 1000)
+        with self._lock:
+            _, entry = self._entry(venue, symbol)
+            segments = entry.get('segments') or []
+            fetched = entry.get('fetched_at')
+        if not segments or fetched is None or (now - fetched) > self.max_age_s:
+            return None
+        chosen = None
+        for seg in segments:
+            if int(seg.get('from_ms') or 0) <= int(at_ms):
+                chosen = seg
+        if chosen is None or not chosen.get('interval_ms'):
+            return None
+        return {'interval_ms': int(chosen['interval_ms']),
+                'from_ms': int(chosen.get('from_ms') or 0),
+                'source': entry.get('source') or 'venue-settlement-history'}
+
+    def coverage(self, venue, pair, at_ms=None):
+        """Status of the evidence backing a pair. Never raises."""
+        symbol = pair_symbol(pair)
+        now_s = self._now_s() if at_ms is None else int(at_ms) / 1000.0
+        now = int(now_s)
+        with self._lock:
+            _, entry = self._entry(venue, symbol)
+            fetched = entry.get('fetched_at')
+            error = entry.get('error')
+            segments = entry.get('segments') or []
+        if not segments:
+            return {'ok': False, 'status': 'unresolved',
+                    'venue': venue, 'symbol': symbol, 'error': error,
+                    'age_s': None, 'interval_h': None, 'source': None}
+        age = None if fetched is None else max(0.0, now - fetched)
+        if age is not None and age > self.max_age_s:
+            status = 'expired'
+        elif age is not None and age > self.ttl_s:
+            status = 'stale'
+        else:
+            status = 'fresh'
+        ev = (self.resolve(venue, pair, int(now_s * 1000))
+              if status in ('fresh', 'stale') else None)
+        return {'ok': status in ('fresh', 'stale') and ev is not None,
+                'status': status, 'venue': venue, 'symbol': symbol,
+                'error': error, 'age_s': (None if age is None else round(age, 1)),
+                'interval_h': (round(ev['interval_ms'] / 3600000, 3) if ev else None),
+                'source': (ev or {}).get('source'),
+                'segments': len(segments)}
+
+    def segments(self, venue, pair):
+        with self._lock:
+            _, entry = self._entry(venue, pair_symbol(pair))
+            return list(entry.get('segments') or [])
+
+    def warm(self, venue, pairs, since_ms=None, until_ms=None):
+        """Refresh a bounded set of pairs; returns {pair: coverage}."""
+        now_ms = int(self._now_s() * 1000)
+        since = (since_ms if since_ms is not None
+                 else now_ms - 30 * 24 * 3600_000)
+        until = until_ms if until_ms is not None else now_ms
+        out = {}
+        for pair in pairs:
+            self.refresh(venue, pair_symbol(pair), since, until)
+            out[pair] = self.coverage(venue, pair, now_ms)
+        self._evict()
+        self._flush_disk()
+        return out
+
+
+class FundingScheduleUnresolved(RuntimeError):
+    """No authoritative settlement evidence exists for the requested pair."""
+
+
+_DEFAULT_SERVICE = None
+_DEFAULT_LOCK = threading.Lock()
+
+
+def get_default_service():
+    """Process-wide schedule service backed by the venues' public endpoints."""
+    global _DEFAULT_SERVICE
+    with _DEFAULT_LOCK:
+        if _DEFAULT_SERVICE is None:
+            _DEFAULT_SERVICE = FundingScheduleService()
+        return _DEFAULT_SERVICE
+
+
+def reset_default_service():
+    """Test hook: forget the process-wide service (and its cache)."""
+    global _DEFAULT_SERVICE
+    with _DEFAULT_LOCK:
+        _DEFAULT_SERVICE = None
 
 
 _DEFAULT = None

@@ -191,6 +191,61 @@ def settle_paper_fill_bar_stops(strategy, user_id, db, market, notifier, strateg
     return closed
 
 
+def settle_paper_funding_books(db, user_id, engines, config=None):
+    """Book every pending funding settlement for this account's paper books.
+
+    V13 booked none: the engine had no funding step at all, so every paper
+    perp book was optimistic by exactly the funding it would have paid
+    (audit defect H1). Settlement evidence comes from the venue's public
+    funding-rate history per pair (`core.paper_funding`), never from an
+    assumed grid, and a missing evidence source is reported, never booked as
+    zero.
+
+    Runs once per account per cycle. It is bounded, cached by the schedule
+    service and never raises into the trading loop: a funding outage must not
+    stop exits.
+    """
+    if config is not None and not bool((config.get('paper') or {}).get(
+            'funding_settlement', True)):
+        return {}
+    out = {}
+    try:
+        from core.paper_funding import settle_book
+        rows = db.get_session()
+        try:
+            from sqlalchemy import text as _text
+            books = [r[0] for r in rows.execute(_text(
+                "SELECT DISTINCT strategy FROM trades "
+                "WHERE user_id = :uid AND is_paper = 1"), {'uid': user_id})]
+        finally:
+            db.Session.remove()
+    except Exception as e:                       # noqa: BLE001 - reported
+        logger.warning(f"[user {user_id}] funding settlement skipped: {e}")
+        return {}
+    for strategy in books:
+        if strategy not in engines:
+            continue
+        try:
+            res = settle_book(db, user_id, strategy)
+            out[strategy] = {k: res[k] for k in
+                             ('booked', 'already_booked', 'amount',
+                              'ledger_total', 'coverage', 'ok', 'gap_count')}
+            if res['booked']:
+                logger.info(f"[user {user_id}][{strategy}] funding booked "
+                            f"{res['booked']} settlement(s), "
+                            f"{res['amount']:+.6f}; ledger "
+                            f"{res['ledger_total']:+.6f}")
+            if res['coverage'] not in ('complete', 'empty'):
+                logger.warning(f"[user {user_id}][{strategy}] funding coverage "
+                               f"{res['coverage']}: "
+                               f"{(res['errors'] or [''])[0]}")
+        except Exception as e:                   # noqa: BLE001 - reported
+            out[strategy] = {'ok': False, 'error': f'{type(e).__name__}: {e}'}
+            logger.warning(f"[user {user_id}][{strategy}] funding settlement "
+                           f"failed: {e}")
+    return out
+
+
 def load_config():
     with open("config.yaml", "r") as f: return yaml.safe_load(f)
 
@@ -1012,6 +1067,39 @@ def trading_loop(config, db, exchange, notifier):
                         import traceback
                         notifier.notify_error(f"User {uid} cycle failed: {e}", traceback.format_exc(), db=db)
                     continue
+
+                # Funding settlement (V14, audit H1): book what the venue
+                # actually charged on every cross the open/closed book made.
+                if bool(rt.settings.get('paper_mode')):
+                    settle_paper_funding_books(db, uid, engines, config)
+                    # Publish realised vs mark-to-market money (audit M3):
+                    # equity, fees, funding and unrealised P&L side by side.
+                    try:
+                        from core.funding_summary import publish_book_financials
+                        marks = {}
+                        for _p, _m in (market_for(rt) or {}).items():
+                            try:
+                                _df = (_m or {}).get('df')
+                                if _df is not None and len(_df):
+                                    marks[_p] = float(_df['close'].iloc[-1])
+                            except Exception:
+                                continue
+                        for _s_name, _s_inst in engines.items():
+                            if _s_name not in {getattr(t, 'strategy', None)
+                                               for t in db.get_open_trades(
+                                                   user_id=uid, include_paper=True)} \
+                                    and not db.paper_funding_count(uid, _s_name):
+                                continue
+                            doc = publish_book_financials(
+                                db, uid, _s_name,
+                                float(getattr(_s_inst, 'paper_start_equity',
+                                              100.0)), marks)
+                            if doc.get('ok') is False:
+                                logger.warning(
+                                    f"[user {uid}][{_s_name}] financials "
+                                    f"inconsistent: {doc.get('problems')}")
+                    except Exception as e:           # noqa: BLE001 - reported
+                        logger.debug(f"[user {uid}] financials publish failed: {e}")
 
                 # Publish this account's Adaptive leader reading so the
                 # dashboard can say "blocked by market filter" instead of

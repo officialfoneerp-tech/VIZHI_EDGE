@@ -109,3 +109,9 @@ def sd_live_switched_on(env, monkeypatch):
     on, and tests/test_sd_real_money_gate.py covers the default."""
     monkeypatch.setattr(env.mod, 'LIVE_ENABLED_STRATEGIES',
                         env.mod.LIVE_ENABLED_STRATEGIES | {'supply_demand'})
+
+# V14: never let a unit test reach an exchange. Funding-schedule discovery and
+# instrument classification both honour these switches, so the suite is
+# deterministic and offline unless a test injects its own provider/lookup.
+os.environ['VIZHI_FUNDING_OFFLINE'] = '1'
+os.environ['VIZHI_METADATA_OFFLINE'] = '1'

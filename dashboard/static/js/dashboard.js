@@ -382,9 +382,19 @@
       if (S.papErr) ['kEquity', 'kToday', 'kRealOpen', 'kExposure', 'kRisk', 'kWin'].forEach(function (id) { VE.setText(id, DASH, 'text-fg-muted'); });
       return;
     }
-    var eq = isNum(p.equity_live) ? p.equity_live : p.equity;
+    // V14: name every money component. The headline is mark-to-market (what
+    // the book is worth now); the sub-line shows realised money, fees and
+    // funding, which V13 published nowhere.
+    var eq = isNum(p.equity_mtm) ? p.equity_mtm
+           : (isNum(p.equity_live) ? p.equity_live : p.equity);
     VE.setText('kEquity', fmt.money(eq), 'text-fg');
-    $('kEquitySub').textContent = 'Start ' + fmt.money(p.start_equity, 0) + ' · ' + fmt.pct(p.pnl_pct, 2);
+    var eqBits = ['Realised ' + fmt.money(isNum(p.equity_realised) ? p.equity_realised : p.equity)];
+    if (isNum(p.fees)) eqBits.push('fees ' + fmt.money(p.fees));
+    if (isNum(p.funding)) eqBits.push('funding ' + fmt.signed(p.funding));
+    $('kEquitySub').textContent = eqBits.join(' · ');
+    $('kEquitySub').title = 'Start ' + fmt.money(p.start_equity, 0)
+      + ' · realised P&L ' + fmt.pct(p.pnl_pct, 2)
+      + (isNum(p.unrealised) ? ' · open P&L ' + fmt.signed(p.unrealised) : '');
 
     VE.setText('kToday', fmt.signed(p.today_pnl), VE.tone(p.today_pnl));
     $('kTodaySub').textContent = 'Realized · paper';
@@ -392,7 +402,7 @@
     var pos = openPositions();
     if (!pos.length) { VE.setText('kRealOpen', fmt.signed(0), 'text-fg'); $('kRealOpenSub').textContent = 'No open positions'; }
     else if (pos.some(function (x) { return !isNum(x.pnl); })) { VE.setText('kRealOpen', DASH, 'text-fg-muted'); $('kRealOpenSub').textContent = 'Live price unavailable'; }
-    else { VE.setText('kRealOpen', fmt.signed(p.unrealised), VE.tone(p.unrealised)); $('kRealOpenSub').textContent = 'Total realized ' + fmt.signed(p.pnl); }
+    else { VE.setText('kRealOpen', fmt.signed(p.unrealised), VE.tone(p.unrealised)); $('kRealOpenSub').textContent = 'Total realized ' + fmt.signed(p.pnl) + (isNum(p.funding) ? ' · funding ' + fmt.signed(p.funding) : ''); }
 
     renderExposure(pos);
 

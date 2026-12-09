@@ -4,7 +4,7 @@ from database.models import (Base, Trade, BotState, DailyStats, User,
                              Subscription, UserSettings, AuditLog,
                              Coupon, CouponRedemption, ShadowSignal,
                              SignalEvent, PaperFunding, PositionReservation, VenueExecutionEvent,
-                             PaymentEntitlement, ProtectionIntent)
+                             PaymentEntitlement, ProtectionIntent, FundingCoverage)
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 import json
@@ -1195,7 +1195,7 @@ class DBHandler:
                        entry_time, exit_time,
                        COALESCE(original_stop_loss, stop_loss) AS initial_stop,
                        COALESCE(initial_entry_price, entry_price),
-                       COALESCE(initial_amount, amount)
+                       COALESCE(initial_amount, amount), fees
                 FROM trades
                 WHERE user_id = :uid AND status = 'CLOSED'
                   AND COALESCE(strategy, 'mean_reversion') = :st
@@ -1220,6 +1220,7 @@ class DBHandler:
                     'entry_price': entry,
                     'exit_price': float(r[5]) if r[5] else None,
                     'pnl': pnl,
+                    'fees': float(r[15]) if r[15] is not None else None,
                     'r_multiple': round(pnl / risk, 2)
                     if (risk and pnl is not None and risk > 0) else None,
                     'exit_reason': r[9],
@@ -1656,13 +1657,13 @@ class DBHandler:
             self.Session.remove()
 
     # Funding schedules are NOT inferred from this ledger. Authoritative
-    # venue settlement history lives in data/funding_schedules.json (captured
-    # by tools/funding_schedule_probe.py from the venue's public funding-rate
-    # endpoint). A pair without matching evidence is reported as unresolved.
-    @staticmethod
-    def _is_spot_pair(pair):
-        return ':' not in str(pair or '')
-
+    # venue settlement history is discovered from the venue's public
+    # funding-rate endpoint (`core.funding_schedule.FundingScheduleService`).
+    # The instrument type comes from the venue's own market metadata
+    # (`core.instrument_metadata`), never from the symbol spelling: staging
+    # stores perps as `WIF/USDT` without a settle suffix, and the old
+    # `':' not in pair` test classified every one of them as spot, which made
+    # funding reconciliation vacuous (V13 audit, defect H1).
     @staticmethod
     def _funding_venue(exchange):
         e = (exchange or 'binance').lower()
@@ -1680,7 +1681,9 @@ class DBHandler:
 
     def paper_funding_reconciliation(self, user_id, strategy, since_ms=None,
                                      funding_intervals=None,
-                                     funding_schedules=None):
+                                     funding_schedules=None,
+                                     instrument_lookup=None,
+                                     funding_service=None):
         """Full funding-integrity audit for one paper book (read-only).
 
         Coverage uses authoritative venue settlement evidence only. Recorded
@@ -1694,6 +1697,12 @@ class DBHandler:
         own schedule, with `since_ms` aligned to the grid.
         """
         from core.funding_schedule import FundingScheduleStore, get_default_store
+        if instrument_lookup is None:
+            from core import instrument_metadata
+            instrument_lookup = instrument_metadata.lookup
+        if funding_service is None:
+            from core.funding_schedule import get_default_service
+            funding_service = get_default_service()
         now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
         if since_ms is None:
             since_ms = now_ms - 7 * 24 * 3600 * 1000
@@ -1750,26 +1759,44 @@ class DBHandler:
             schedule, missing, delayed, unexpected = [], [], [], []
             unresolved, unjudged = [], []
             for pair, pair_trades in by_pair.items():
-                instrument = ('spot' if self._is_spot_pair(pair)
-                              else 'perp/future')
+                pair_rows = rows_by_pair.get(pair, [])
+                exchange = ((pair_rows[0].venue if pair_rows else None)
+                            or (getattr(pair_trades[0], 'exchange', None)))
+                venue = self._funding_venue(exchange)
+                meta = instrument_lookup(exchange, pair)
+                if meta.get('error'):
+                    # The venue did not answer: the instrument type is
+                    # unknown, so nothing about this pair can be judged.
+                    unresolved.append({'pair': pair, 'venue': venue,
+                                       'reason': 'instrument metadata: '
+                                                 + str(meta['error'])})
+                    schedule.append({'pair': pair, 'instrument': 'unknown',
+                                     'interval_h': None,
+                                     'source': 'unresolved'})
+                    for r in pair_rows:
+                        unjudged.append(r.id)
+                    continue
+                instrument = meta.get('kind')
                 if instrument == 'spot':
                     schedule.append({'pair': pair, 'instrument': instrument,
                                      'interval_h': None,
-                                     'source': 'spot (no funding)'})
+                                     'source': 'venue metadata: spot (no funding)'})
                     for r in rows_by_pair.get(pair, []):
                         unexpected.append({'row_id': r.id, 'pair': pair,
                                            'settlement_ms': int(r.settlement_ms),
                                            'reason': 'spot instrument funds nothing'})
                     continue
-                pair_rows = rows_by_pair.get(pair, [])
-                exchange = ((pair_rows[0].venue if pair_rows else None)
-                            or (getattr(pair_trades[0], 'exchange', None)))
-                venue = self._funding_venue(exchange)
 
                 def interval_at(t_ms, _pair=pair, _venue=venue):
                     if _pair in overrides:
                         return (int(overrides[_pair]), 'operator override')
                     ev = store.resolve(_venue, _pair, t_ms)
+                    if ev:
+                        return (ev['interval_ms'], ev['source'])
+                    try:
+                        ev = funding_service.resolve(_venue, _pair, t_ms)
+                    except Exception:               # noqa: BLE001 - reported
+                        ev = None
                     return ((ev['interval_ms'], ev['source']) if ev else
                             (None, None))
 
@@ -1948,6 +1975,76 @@ class DBHandler:
         except Exception as e:
             logger.error(f"paper_funding_count failed: {e}")
             return None
+        finally:
+            self.Session.remove()
+
+    def upsert_funding_coverage(self, data: dict):
+        """Record the latest funding-evidence state for one (book, venue, pair).
+
+        One row per key, updated in place: the observability ledger must not
+        grow with every engine cycle. Returns True when the row was written.
+        """
+        for attempt in range(2):
+            session = self.get_session()
+            try:
+                row = session.query(FundingCoverage).filter_by(
+                    user_id=int(data['user_id']), strategy=data['strategy'],
+                    venue=data['venue'], pair=data['pair']).first()
+                now = datetime.now(timezone.utc)
+                if row is None:
+                    row = FundingCoverage(
+                        user_id=int(data['user_id']), strategy=data['strategy'],
+                        venue=data['venue'], pair=data['pair'],
+                        status=data['status'], reason=data.get('reason'),
+                        checked_ms=int(data['checked_ms']),
+                        expected_settlements=data.get('expected'),
+                        booked_settlements=data.get('booked'),
+                        created_at=now, updated_at=now)
+                    session.add(row)
+                else:
+                    row.status = data['status']
+                    row.reason = data.get('reason')
+                    row.checked_ms = int(data['checked_ms'])
+                    row.expected_settlements = data.get('expected')
+                    row.booked_settlements = data.get('booked')
+                    row.updated_at = now
+                session.commit()
+                return True
+            except Exception as e:
+                session.rollback()
+                # Two processes can insert the same (book, venue, pair) at the
+                # same instant; the UNIQUE key decides and the loser updates.
+                if attempt == 0 and 'ntegrity' in type(e).__name__ + str(e):
+                    continue
+                logger.error(f"upsert_funding_coverage failed: {e}")
+                return False
+            finally:
+                self.Session.remove()
+        return False
+
+    def funding_coverage_rows(self, user_id, strategy=None):
+        """Funding-evidence state per pair for one book (M5 observability)."""
+        session = self.get_session()
+        try:
+            q = session.query(FundingCoverage).filter_by(
+                user_id=int(user_id))
+            if strategy:
+                q = q.filter_by(strategy=strategy)
+            out = []
+            for r in q.order_by(FundingCoverage.pair).all():
+                out.append({'pair': r.pair, 'venue': r.venue,
+                            'strategy': r.strategy, 'status': r.status,
+                            'reason': r.reason,
+                            'checked_ms': int(r.checked_ms),
+                            'checked_at': datetime.fromtimestamp(
+                                int(r.checked_ms) / 1000.0,
+                                tz=timezone.utc).isoformat(),
+                            'expected_settlements': r.expected_settlements,
+                            'booked_settlements': r.booked_settlements})
+            return out
+        except Exception as e:
+            logger.error(f"funding_coverage_rows failed: {e}")
+            return []
         finally:
             self.Session.remove()
 

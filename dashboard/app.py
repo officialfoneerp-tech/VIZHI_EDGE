@@ -1554,9 +1554,35 @@ def api_my_paper():
     # Where the account stands against its own high-water mark right now.
     current_dd = round((peak - running) / peak * 100, 2) if peak > 0 else 0.0
 
+    # Money components, named (V14, audit M3). `equity` is realised money
+    # including funding; `equity_mtm` adds the open book. Fees live inside the
+    # realised P&L of each closed trade and are reported beside it.
+    try:
+        funding_total = round(float(db_instance.paper_funding_total(uid, strategy)
+                                    or 0.0), 4)
+    except Exception:
+        funding_total = None
+    fees_total = round(sum(float(t['fees'] or 0) for t in closed
+                           if t.get('fees') is not None), 4)
+    try:
+        coverage_rows = db_instance.funding_coverage_rows(uid, strategy)
+    except Exception:
+        coverage_rows = []
+    funding_gaps = [c for c in coverage_rows
+                    if c.get('status') not in ('complete', 'not_applicable')]
+
     return jsonify({
         'paper': True, 'strategy': strategy,
-        'start_equity': start, 'equity': round(equity, 2),
+        'start_equity': start,
+        # `equity` is kept for older clients; the explicit names below are
+        # the contract from V14 onward.
+        'equity': round(equity, 2),
+        'equity_realised': round(equity, 4),
+        'equity_mtm': round(equity + unrealised, 4),
+        'fees': fees_total,
+        'funding': funding_total,
+        'funding_coverage': coverage_rows,
+        'funding_coverage_gaps': funding_gaps,
         'pnl': round(pnl, 4), 'pnl_pct': round(pnl / start * 100, 2) if start else 0,
         'today_pnl': round(today_pnl, 4),
         'unrealised': unrealised,

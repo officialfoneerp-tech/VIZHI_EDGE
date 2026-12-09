@@ -21,10 +21,36 @@ sys.path.insert(0, ROOT)
 from database.db_handler import DBHandler  # noqa: E402
 from database.models import PaperFunding, Trade  # noqa: E402
 
-FUNDING_MS = 8 * 3600 * 1000
+FUNDING_MS = 8 * 3600 * 1000   # only the legacy default when no schedule
 
 
-def audit(db: DBHandler, since_ms=None) -> dict:
+def default_interval_resolver(venue, pair, at_ms):
+    """Authoritative settlement interval for a pair, or None (unknown).
+
+    The V13 audit caught this tool judging every open position on an 8 h grid,
+    which flags a genuine 1 h or 4 h pair as covered when it is not (and vice
+    versa). The interval now comes from the venue's settlement evidence.
+    """
+    from core.funding_schedule import get_default_store, get_default_service
+    try:
+        ev = get_default_store().resolve(venue, pair, at_ms)
+        if ev:
+            return ev['interval_ms']
+    except (OSError, ValueError):
+        pass
+    try:
+        ev = get_default_service().resolve(venue, pair, at_ms)
+        return ev['interval_ms'] if ev else None
+    except Exception:                        # noqa: BLE001 - reported as unknown
+        return None
+
+
+def audit(db: DBHandler, since_ms=None, instrument_lookup=None,
+          interval_resolver=None) -> dict:
+    if instrument_lookup is None:
+        from core import instrument_metadata
+        instrument_lookup = instrument_metadata.lookup
+    interval_resolver = interval_resolver or default_interval_resolver
     session = db.get_session()
     try:
         pairs = sorted({(r.user_id, r.strategy) for r in
@@ -37,7 +63,8 @@ def audit(db: DBHandler, since_ms=None) -> dict:
            'books': [], 'problems': []}
     for uid, strategy in pairs:
         rec = db.paper_funding_reconciliation(
-            uid, strategy, since_ms=since_ms)
+            uid, strategy, since_ms=since_ms,
+            instrument_lookup=instrument_lookup)
         out['books'].append(rec)
         if rec.get('error'):
             out['problems'].append(f'{uid}/{strategy}: {rec["error"]}')
@@ -84,31 +111,59 @@ def audit(db: DBHandler, since_ms=None) -> dict:
             out['problems'].append(f'{uid}/{strategy}: ownership mismatch')
         if rec['duplicate_event_ids']:
             out['problems'].append(f'{uid}/{strategy}: duplicate event ids')
-    # settlement coverage for open paper positions
+    # settlement coverage for open paper positions, on the pair's OWN grid
     now = datetime.now(timezone.utc)
+    now_ms = int(now.timestamp() * 1000)
     session = db.get_session()
     try:
         open_trades = session.query(Trade).filter(
             Trade.is_paper == True, Trade.status == 'OPEN').all()  # noqa: E712
-        uncovered = []
+        uncovered, unknown = [], []
         for t in open_trades:
             if t.entry_time is None:
                 continue
-            entry_ms = int(t.entry_time.replace(tzinfo=timezone.utc).timestamp() * 1000)
-            first = ((entry_ms // FUNDING_MS) + 1) * FUNDING_MS
-            if first > int(now.timestamp() * 1000):
+            venue = ('gate-usdt' if str(getattr(t, 'exchange', '') or '')
+                     .lower().startswith('gate') else 'binance-usdm')
+            meta = instrument_lookup(getattr(t, 'exchange', None), t.pair)
+            if meta.get('error'):
+                unknown.append({'user_id': t.user_id, 'trade_id': t.id,
+                                'pair': t.pair, 'reason': meta['error']})
+                continue
+            if meta.get('kind') == 'spot':
+                continue
+            entry_ms = int(t.entry_time.replace(
+                tzinfo=timezone.utc).timestamp() * 1000)
+            try:
+                step = interval_resolver(venue, t.pair, entry_ms)
+            except Exception:                # noqa: BLE001 - reported
+                step = None
+            if not step:
+                unknown.append({'user_id': t.user_id, 'trade_id': t.id,
+                                'pair': t.pair,
+                                'reason': 'no authoritative settlement '
+                                          'schedule evidence'})
+                continue
+            grid = int(step)
+            first = ((entry_ms // grid) + 1) * grid
+            if first > now_ms:
                 continue
             has = session.query(PaperFunding.id).filter_by(
                 user_id=t.user_id, trade_id=t.id, settlement_ms=first).first()
             if not has:
                 uncovered.append({'user_id': t.user_id, 'trade_id': t.id,
                                   'pair': t.pair, 'strategy': t.strategy,
-                                  'first_settlement_ms': first})
+                                  'first_settlement_ms': first,
+                                  'interval_ms': grid})
         out['open_positions_missing_first_settlement'] = uncovered
+        out['open_positions_unjudged'] = unknown
         if uncovered:
             out['problems'].append(
                 f'{len(uncovered)} open position(s) have no funding row for their '
                 f'first crossed settlement')
+        if unknown:
+            out['problems'].append(
+                f'{len(unknown)} open position(s) cannot be judged: no '
+                f'authoritative instrument/schedule evidence')
     finally:
         db.Session.remove()
     out['ok'] = not out['problems']

@@ -358,3 +358,32 @@ class RateLimitCounter(Base):
     count = Column(Integer, nullable=False, default=0)
     bucket_start = Column(DateTime, nullable=False)
     expires_at = Column(DateTime, nullable=True)
+
+
+class FundingCoverage(Base):
+    """Latest funding-evidence state per (book, venue, pair) — V14 (M5).
+
+    The `paper_funding` ledger records what was *charged*. This table records
+    what could and could not be *established*: whether the instrument's type
+    came from the venue, whether the settlement source answered, and how many
+    settlements were expected against booked. Without it, "no funding rows"
+    and "funding check never ran" look identical.
+
+    One row per key, updated in place, so observability costs a bounded number
+    of rows regardless of how long the engine runs.
+    """
+    __tablename__ = 'funding_coverage'
+    __table_args__ = (UniqueConstraint('user_id', 'strategy', 'venue', 'pair',
+                                       name='uq_funding_coverage_scope'),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    strategy = Column(String(32), nullable=False, index=True)
+    venue = Column(String(24), nullable=False)
+    pair = Column(String(32), nullable=False)
+    status = Column(String(16), nullable=False)   # complete/partial/unresolved/not_applicable
+    reason = Column(Text, nullable=True)
+    checked_ms = Column(BigInteger, nullable=False)
+    expected_settlements = Column(Integer, nullable=True)
+    booked_settlements = Column(Integer, nullable=True)
+    created_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, nullable=True)
