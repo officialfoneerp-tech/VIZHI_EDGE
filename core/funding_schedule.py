@@ -229,6 +229,8 @@ class FundingScheduleService:
                     'last_ms': entry.get('last_ms'),
                     'source': entry.get('source') or 'venue-settlement-history',
                     'fetched_at': float(fetched_at) if fetched_at else None,
+                    'window_since_ms': entry.get('window_since_ms'),
+                    'window_until_ms': entry.get('window_until_ms'),
                     # The on-disk snapshot deliberately omits settlement rows
                     # (the cache stays small). They are not evidence until a
                     # refresh reloads them, so `evidence()` must not treat
@@ -236,8 +238,6 @@ class FundingScheduleService:
                     'settlements': [],
                     'truncated': False,
                     'evidence_loaded': False,
-                    'window_since_ms': None,
-                    'window_until_ms': None,
                     'error': None, 'failures': 0, 'next_retry_at': 0.0,
                 }
         self._evict()
@@ -257,6 +257,8 @@ class FundingScheduleService:
                     'last_ms': entry.get('last_ms'),
                     'source': entry['source'],
                     'fetched_at': entry.get('fetched_at'),
+                    'window_since_ms': entry.get('window_since_ms'),
+                    'window_until_ms': entry.get('window_until_ms'),
                 }
         try:
             with open(self.cache_path, encoding='utf-8') as fh:

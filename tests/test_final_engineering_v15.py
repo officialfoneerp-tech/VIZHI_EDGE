@@ -184,6 +184,34 @@ class TestF04PersistedEvidenceReload:
         assert second == [] and err2 is None
         assert len(provider.calls) == 1, provider.calls
 
+    def test_a_reloaded_narrow_cache_still_refreshes_old_history(self,
+                                                                 tmp_path):
+        class WindowProvider:
+            def __init__(self):
+                self.calls = []
+
+            def settlements(self, symbol, since_ms, until_ms):
+                self.calls.append((symbol, since_ms, until_ms))
+                if int(since_ms) < T0 + 10 * 86400_000:
+                    return [Settlement(T0 + i * 8 * H, 0.0001, 1.0)
+                            for i in range(60)]
+                return [Settlement(T0 + 18 * 86400_000 + i * H, 0.0001, 1.0)
+                        for i in range(48)]
+
+        path = tmp_path / 'narrow.json'
+        now = T0 + 20 * 86400_000
+        provider = WindowProvider()
+        svc = fs.FundingScheduleService(
+            provider_factory=lambda v: provider, clock=lambda: now / 1000.0,
+            cache_path=str(path), ttl_s=3600)
+        svc.evidence('binance-usdm', 'BTC/USDT', T0 + 18 * 86400_000, now)
+        svc._flush_disk()
+        reloaded = fs.FundingScheduleService(
+            provider_factory=lambda v: provider, clock=lambda: now / 1000.0,
+            cache_path=str(path), ttl_s=3600)
+        ev = reloaded.resolve('binance-usdm', 'BTC/USDT', T0)
+        assert ev and ev['interval_ms'] == 8 * H, (ev, provider.calls)
+
     def test_a_narrow_cache_warm_cannot_lend_its_cadence_to_history(self):
         class WindowProvider:
             def __init__(self):
