@@ -115,6 +115,7 @@ Details: `INTELLIGENCE_MCP_CONNECTION.md`.
 
 ## 7. Git
 
-Implementation and tests are committed on `research/intelligence-mcp-v1` and
-pushed to `origin`. The exact implementation commit SHA is recorded in the
-final response and git log. No merge into the V15 release branch was made.
+Implementation and tests are committed on `research/intelligence-mcp-v1` at
+`ad3015ed9528c04c488915aa420a0b34ff33b475` and pushed to `origin`. The exact
+implementation commit SHA is also recorded in the final response and git log.
+No merge into the V15 release branch was made.
