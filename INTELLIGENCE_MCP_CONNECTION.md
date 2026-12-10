@@ -44,8 +44,9 @@ npx @modelcontextprotocol/inspector@latest
 In the Inspector, choose **stdio**, command:
 `/home/ubuntu/edge-v14/.venv/bin/python`, arguments:
 `-m intelligence_mcp.server --transport stdio`, and set the three environment
-variables above. This path is standard MCP stdio and was exercised by the
-functional tests; it does not imply ChatGPT compatibility.
+variables above. The server's stdio protocol was exercised by the functional
+tests; MCP Inspector itself was not run in this session. This path does not
+imply ChatGPT compatibility.
 
 ---
 
