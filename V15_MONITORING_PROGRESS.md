@@ -65,3 +65,24 @@ the monitoring clock is never restarted to erase a failure.
 - Mid-window review: **2026-12-10T09:57:24Z** (12 h)
 - Final sample / completion: **2026-12-10T21:57:24Z**
 - `V15_24H_FINAL_REPORT.md`: generate **only after** completion.
+
+---
+
+## Automated final-report task
+
+| Item | Value |
+|---|---|
+| Unit | `vizhi-v15-final-report.service` (oneshot) |
+| Timer | `vizhi-v15-final-report.timer` |
+| Timer state | **enabled + active**, next elapse **2026-12-10T22:00:00Z** |
+| Persistence | `Persistent=true`; one-time calendar, `RemainAfterElapse=false` |
+| Reporting worktree | `/home/ubuntu/edge-v15-report` (separate detached worktree) |
+| Script | `tools/v15_final_report.py` |
+| Script commit | `c94d4f5b28fde83f6841c9fcba6730ed05e577aa` |
+| Behaviour | waits for 97 samples (up to 30 min), audits evidence, generates the report, commits and pushes to `release/v14-financial-integrity` |
+| Service restart | `Restart=no`; never starts/stops staging, C2 or the collector |
+| Push credential | ubuntu’s existing `gh auth git-credential` helper (no new secret) |
+
+The task writes only into `/home/ubuntu/edge-v15-report` and the read-only
+evidence path. It does not modify the running deployment.
+
