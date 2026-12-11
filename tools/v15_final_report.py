@@ -70,21 +70,34 @@ def sys_show(unit):
 
 def load_samples():
     rows = []
-    try:
-        with open(MONITOR, encoding='utf-8') as fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    d = json.loads(line)
-                except ValueError:
-                    continue
-                d['_ts'] = ts(d.get('ts'))
-                if d['_ts'] and START - timedelta(seconds=120) <= d['_ts'] <= END + timedelta(seconds=300):
+    seen = set()
+    for path in sorted(EVIDENCE_ROOT.glob('monitor.jsonl*')):
+        if path.name == MONITOR.name and path != MONITOR:
+            continue
+        try:
+            with open(path, encoding='utf-8') as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        d = json.loads(line)
+                    except ValueError:
+                        continue
+                    d['_ts'] = ts(d.get('ts'))
+                    if not d['_ts']:
+                        continue
+                    if not (START - timedelta(seconds=120) <= d['_ts']
+                            <= END + timedelta(seconds=300)):
+                        continue
+                    key = (d['_ts'].isoformat(), d.get('sample_no'),
+                           (d.get('monitor') or {}).get('pid'))
+                    if key in seen:
+                        continue
+                    seen.add(key)
                     rows.append(d)
-    except OSError:
-        pass
+        except OSError:
+            continue
     rows.sort(key=lambda d: d['_ts'])
     return rows
 
@@ -381,7 +394,8 @@ def main():
     raw = ev_dir / 'v15_monitor_24h.jsonl'
     with open(raw, 'w', encoding='utf-8') as fh:
         for r in rows:
-            fh.write(json.dumps(r, sort_keys=True) + '\n')
+            clean = {k: v for k, v in r.items() if k != '_ts'}
+            fh.write(json.dumps(clean, sort_keys=True, default=str) + '\n')
     summary = {
         'generated_utc': datetime.now(timezone.utc).isoformat(),
         'window': {'start': START.isoformat(), 'end': END.isoformat(),
@@ -468,7 +482,15 @@ def render_md(s):
         '', '## Acceptance failures', '',
     ]
     lines += [f'- {x}' for x in s['fails']] or ['- None.']
+    if a['failed']:
+        lines += ['', '### Failed samples', '']
+        lines += ['| Timestamp | ok | critical |', '|---|---|---|']
+        for f in a['failed'][:25]:
+            lines.append(f"| {f.get('ts')} | {f.get('ok')} | "
+                         f"{', '.join(f.get('critical') or [])} |")
     lines += ['', '## Monitoring audit', '',
+              f"- Source files: {len(list(EVIDENCE_ROOT.glob('monitor.jsonl*')))} "
+              "(including rotated `monitor.jsonl.1`)",
               f"- First/last sample: {a['first']} / {a['last']}",
               f"- Gap events > interval+120 s: {len(a['gaps'])}",
               f"- Service states: {s['services']}",
