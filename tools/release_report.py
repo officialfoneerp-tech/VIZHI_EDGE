@@ -326,6 +326,18 @@ def post_window_snapshot(db_path, repo, generated, c2_state=None):
 
 
 # ------------------------------------------------------------------ config --
+REQUIRED_FP_FIELDS = (
+    'trades_rows', 'paper_funding_rows', 'funding_coverage_rows',
+    'users_rows', 'user_settings_rows', 'paper_realised_pnl', 'paper_fees',
+    'paper_funding_total', 'paper_funding_rows_distinct',
+    'funding_coverage_unresolved')
+REQUIRED_CHECKS = ('heartbeat', 'paper_only', 'funding_ledger',
+                   'funding_financial', 'funding_observability',
+                   'funding_evidence', 'fees', 'position_recovery',
+                   'account_isolation')
+EXACT_MARK_QUALITIES = (None, 'exact')
+DEFAULT_COLLECTOR_INTERVAL_S = 6 * 3600
+
 REQUIRED_CONFIG = ('release_id', 'interval_s', 'evidence_root', 'staging_db',
                    'c2_state', 'collector_log', 'baseline', 'output_root',
                    'repo', 'title')
@@ -507,36 +519,58 @@ def generate(config, *, force=False, write=True, samples=None,
     rows = samples if samples is not None else load_samples(
         config['evidence_root'], start, end)
     audit = sample_audit(rows, start, end, interval)
-    c2_state = {}
+
+    # ---- C2 state: missing/unreadable is never "nothing to check" ----------
+    c2_state, c2_error = {}, None
     try:
-        c2_state = json.loads(Path(config['c2_state']).read_text())
-    except (OSError, ValueError):
-        pass
+        text = Path(config['c2_state']).read_text(encoding='utf-8')
+        c2_state = json.loads(text)
+        if not isinstance(c2_state, dict):
+            raise ValueError('C2 state is not an object')
+    except (OSError, UnicodeError, ValueError) as exc:
+        c2_error = f'{type(exc).__name__}: {exc}'
+        c2_state = {}
+
+    # ---- service identity --------------------------------------------------
     identities_fn = identities_fn or rb.service_identities
+    identity_error = None
     try:
         current_services = identities_fn()
     except Exception as exc:                     # noqa: BLE001 - reported
-        current_services = {'error': f'{type(exc).__name__}: {exc}'}
-    restarts = []
+        identity_error = f'{type(exc).__name__}: {exc}'
+        current_services = {}
+    identity_problems = []
     for name, wanted in (baseline.get('services') or {}).items():
-        now_id = (current_services or {}).get(name) or {}
+        now_id = current_services.get(name)
+        if not isinstance(now_id, dict):
+            identity_problems.append(f'{name}: identity missing')
+            continue
+        if now_id.get('active') is not True:
+            identity_problems.append(f'{name}: not active')
+        if not now_id.get('pid'):
+            identity_problems.append(f'{name}: MainPID missing')
+        if not now_id.get('invocation_id'):
+            identity_problems.append(f'{name}: InvocationID missing')
+            continue
         if wanted.get('pid') and now_id.get('pid') and \
                 int(wanted['pid']) != int(now_id['pid']):
-            restarts.append({'unit': name, 'field': 'pid',
-                             'baseline': wanted['pid'],
-                             'current': now_id.get('pid')})
-        if wanted.get('invocation_id') and now_id.get('invocation_id') and \
-                wanted['invocation_id'] != now_id['invocation_id']:
-            restarts.append({'unit': name, 'field': 'invocation_id',
-                             'baseline': wanted['invocation_id'],
-                             'current': now_id.get('invocation_id')})
+            identity_problems.append(f'{name}: pid changed')
+        if wanted.get('invocation_id') != now_id['invocation_id']:
+            identity_problems.append(f'{name}: invocation changed')
+    restarts = [{'unit': name, 'reason': reason}
+                for reason in identity_problems
+                for name in [reason.split(':', 1)[0]]]
+
+    # ---- release checkout --------------------------------------------------
     current_commit = None
     release_checkout = config.get('release_checkout')
-    if release_checkout and config.get('verify_checkout_commit', True):
+    checkout_checked = bool(release_checkout
+                            and config.get('verify_checkout_commit', True))
+    if checkout_checked:
         check = rgit.run_git(release_checkout, ['rev-parse', 'HEAD'])
         current_commit = check['stdout'].strip() if check['rc'] == 0 else None
-        if check['rc'] != 0:
-            current_commit = None
+
+    # ---- host boot identity ------------------------------------------------
     boot = boot_id
     if boot is None:
         try:
@@ -546,80 +580,231 @@ def generate(config, *, force=False, write=True, samples=None,
             boot = None
     host_reboot = bool(baseline.get('host_boot_id') and boot
                        and baseline['host_boot_id'] != boot)
+
+    # ---- collector continuity ---------------------------------------------
     collector_fn = collector_fn or rb.collector_identity
-    current_collector = collector_fn()
-    baseline_pids = (baseline.get('collector') or {}).get('pids') or []
-    collector_runs, bad_runs = [], []
     try:
-        for line in Path(config['collector_log']).read_text(
-                errors='replace').splitlines():
+        current_collector = collector_fn()
+    except Exception as exc:                     # noqa: BLE001 - reported
+        current_collector = {'pids': [], 'running': False,
+                             'error': f'{type(exc).__name__}: {exc}'}
+    baseline_pids = (baseline.get('collector') or {}).get('pids') or []
+    collector_cfg = config.get('collector') or {}
+    collector_required = bool(collector_cfg.get('required', True))
+    try:
+        collector_interval = int(collector_cfg.get('interval_s')
+                                 or config.get('collector_interval_s')
+                                 or DEFAULT_COLLECTOR_INTERVAL_S)
+    except (TypeError, ValueError):
+        collector_interval = 0
+    collector_log = {'path': config['collector_log'], 'readable': False,
+                     'lines': 0, 'error': None, 'runs_in_window': 0,
+                     'expected_runs': None, 'max_gap_s': None}
+    collector_runs, bad_runs, run_times = [], [], []
+    collector_text = None
+    try:
+        collector_text = Path(config['collector_log']).read_text(
+            encoding='utf-8')
+        collector_log['readable'] = True
+    except (OSError, UnicodeError) as exc:
+        collector_log['error'] = f'{type(exc).__name__}: {exc}'
+    if collector_text is not None:
+        for line in collector_text.splitlines():
+            if not line.strip():
+                continue
+            collector_log['lines'] += 1
             stamp = ts(line.split()[0] if line.split() else None)
-            if stamp and start - timedelta(seconds=60) <= stamp <= end + \
-                    timedelta(seconds=300):
-                marker = [x for x in line.split() if x.startswith('rc=')]
-                rc = int(marker[0].split('=', 1)[1]) if marker else None
-                collector_runs.append({'at': line.split()[0], 'rc': rc})
-                if rc not in (0,):
-                    bad_runs.append(rc)
-    except OSError:
-        pass
+            if not stamp or not (start - timedelta(seconds=60) <= stamp
+                                 <= end + timedelta(seconds=300)):
+                continue
+            marker = [x for x in line.split() if x.startswith('rc=')]
+            rc = int(marker[0].split('=', 1)[1]) if marker else None
+            collector_runs.append({'at': line.split()[0], 'rc': rc})
+            run_times.append(stamp)
+            if rc != 0:
+                bad_runs.append(rc)
+        collector_log['runs_in_window'] = len(collector_runs)
+        run_times.sort()
+        window_s = max(0.0, (end - start).total_seconds())
+        expected_runs = (max(1, int(window_s // collector_interval))
+                         if collector_interval > 0 else 0)
+        collector_log['expected_runs'] = expected_runs
+        if len(run_times) > 1:
+            collector_log['max_gap_s'] = max(
+                (b - a).total_seconds() for a, b in
+                zip(run_times, run_times[1:]))
+    gap_limit = (collector_interval * 1.5 + 300
+                 if collector_interval > 0 else None)
+    collector_runs_ok = bool(
+        collector_interval > 0
+        and collector_log['readable']
+        and len(run_times) >= (collector_log['expected_runs'] or 0)
+        and not bad_runs
+        and (collector_log['max_gap_s'] is None
+             or collector_log['max_gap_s'] <= gap_limit))
     collector_pid_ok = bool(baseline_pids) and all(
         pid in (current_collector.get('pids') or []) for pid in baseline_pids)
+    collector_ok = bool(collector_pid_ok and collector_runs_ok)
+    if not collector_required:
+        collector_ok = bool(collector_pid_ok)
+
+    # ---- financial fingerprint --------------------------------------------
     from tools import deploy_preflight as dp
+    fingerprint_error = None
     try:
         fingerprint = dp.financial_fingerprint(config['staging_db'])
+        if not isinstance(fingerprint, dict):
+            raise ValueError('fingerprint is not an object')
     except Exception as exc:                     # noqa: BLE001 - reported
-        fingerprint = {'error': f'{type(exc).__name__}: {exc}'}
+        fingerprint = {}
+        fingerprint_error = f'{type(exc).__name__}: {exc}'
+    if fingerprint.get('error'):
+        fingerprint_error = str(fingerprint['error'])
+    fp_problems = []
+    if fingerprint_error:
+        fp_problems.append(f'unreadable: {fingerprint_error}')
+    for key in REQUIRED_FP_FIELDS:
+        value = fingerprint.get(key)
+        if key not in fingerprint or value is None:
+            fp_problems.append(f'{key} missing')
+        elif not isinstance(value, (int, float)):
+            fp_problems.append(f'{key} is not numeric')
+    rows_total = fingerprint.get('paper_funding_rows')
+    rows_distinct = fingerprint.get('paper_funding_rows_distinct')
+    if isinstance(rows_total, (int, float)) and \
+            isinstance(rows_distinct, (int, float)) and \
+            rows_distinct > rows_total:
+        fp_problems.append('distinct funding rows exceed total rows')
+    cov_unresolved = fingerprint.get('funding_coverage_unresolved')
+    cov_rows = fingerprint.get('funding_coverage_rows')
+    if isinstance(cov_unresolved, (int, float)) and \
+            isinstance(cov_rows, (int, float)) and cov_unresolved > cov_rows:
+        fp_problems.append('unresolved coverage exceeds coverage rows')
+    try:
+        integrity = rb.db_integrity(config['staging_db'])
+    except Exception as exc:                     # noqa: BLE001 - reported
+        integrity = {'integrity_check': None,
+                     'error': f'{type(exc).__name__}: {exc}'}
+    if integrity.get('integrity_check') != 'ok' or \
+            integrity.get('foreign_key_violations'):
+        fp_problems.append('database integrity is not ok')
     baseline_fp = baseline.get('financial_fingerprint') or {}
     changed = sorted(k for k in set(baseline_fp) | set(fingerprint)
                      if baseline_fp.get(k) != fingerprint.get(k))
     decreased = []
-    for key in ('trades_rows', 'paper_funding_rows', 'users_rows'):
+    for key in ('trades_rows', 'paper_funding_rows', 'users_rows',
+                'user_settings_rows'):
         before, after = baseline_fp.get(key), fingerprint.get(key)
         if isinstance(before, int) and isinstance(after, int) and after < before:
             decreased.append({key: [before, after]})
+
+    # ---- runtime verification ---------------------------------------------
     verify_fn = verify_fn or _verify
-    verify = verify_fn(config['staging_db'], start)
+    try:
+        verify = verify_fn(config['staging_db'], start)
+    except Exception as exc:                     # noqa: BLE001 - reported
+        verify = {'ok': False,
+                  'critical': [f'verify failed: {type(exc).__name__}: {exc}'],
+                  'checks_asserted': False, 'checks': {}}
+    verify_checks = verify.get('checks') or {}
+    verify_problems = []
+    if verify.get('ok') is not True:
+        verify_problems.append('runtime verification not ok')
+    if verify.get('checks_asserted') is not True:
+        verify_problems.append('checks not asserted')
+    for name in REQUIRED_CHECKS:
+        value = verify_checks.get(name)
+        if not isinstance(value, dict):
+            verify_problems.append(f'{name} not asserted')
+        elif value.get('ok') is not True:
+            verify_problems.append(f'{name} failed')
+    mark_problems = []
+    fin = verify_checks.get('funding_financial') or {}
+    for book, rec in (fin.get('books') or {}).items():
+        quality = (rec or {}).get('mark_quality')
+        if quality not in EXACT_MARK_QUALITIES:
+            mark_problems.append(f'{book}: mark quality {quality}')
+    ledger_quality = (fin.get('mark_ledger') or {}).get('quality')
+    if ledger_quality not in EXACT_MARK_QUALITIES:
+        mark_problems.append(f'ledger: mark quality {ledger_quality}')
+    obs = verify_checks.get('funding_observability') or {}
+    if obs.get('gaps'):
+        mark_problems.append('funding observability gaps present')
+    if int(obs.get('unresolved') or 0) > 0:
+        mark_problems.append('unresolved funding coverage present')
+
+    # ---- verdict inputs ----------------------------------------------------
+    window_ended = (now or datetime.now(timezone.utc)) >= end
     duration_ok = bool(
         audit['matched'] == audit['expected']
         and audit['first'] and audit['last']
         and ts(audit['first']) <= start + timedelta(seconds=interval)
         and ts(audit['last']) >= end - timedelta(seconds=interval))
     fails = []
+    if not window_ended:
+        fails.append('observation window has not ended')
     if not duration_ok:
         fails.append('observation duration incomplete')
     if audit['missing']:
         fails.append(f"missing samples: {len(audit['missing'])}")
     if audit['failed']:
         fails.append(f"failed samples: {len(audit['failed'])}")
+    if audit['gaps']:
+        fails.append(f"monitoring gaps: {len(audit['gaps'])}")
     if audit['in_sample_restarts'] or audit['numbering_resets']:
         fails.append(
             f"monitor restarts: {len(set(audit['in_sample_restarts']
                                         + audit['numbering_resets']))}")
-    if restarts:
-        fails.append(f'service restarts vs baseline: '
-                     f'{sorted({r["unit"] for r in restarts})}')
+    if identity_error:
+        fails.append(f'service identity unavailable: {identity_error}')
+    if identity_problems:
+        fails.append('service identity: ' + '; '.join(identity_problems[:8]))
     if host_reboot:
         fails.append('host reboot during/after the baseline')
-    checkout_checked = bool(release_checkout
-                            and config.get('verify_checkout_commit', True))
+    if not boot:
+        fails.append('host boot identity unreadable')
     if checkout_checked and current_commit is None:
         fails.append('release checkout commit is unreadable')
     if current_commit and baseline.get('deployed_commit') and \
             current_commit != baseline['deployed_commit']:
         fails.append('running commit differs from the baseline deployment')
-    if not collector_pid_ok or bad_runs:
-        fails.append(f'collector continuity: baseline {baseline_pids}, '
-                     f'current {current_collector.get("pids")}, '
-                     f'bad runs {len(bad_runs)}')
-    if verify.get('ok') is not True:
-        fails.append('final runtime verification is not ok')
+    if not collector_ok:
+        fails.append(
+            f'collector continuity: baseline pids {baseline_pids}, '
+            f'current {(current_collector.get("pids") or [])}, '
+            f'log readable {collector_log["readable"]}, '
+            f'runs {len(collector_runs)}/{collector_log["expected_runs"]}, '
+            f'bad {len(bad_runs)}, max gap {collector_log["max_gap_s"]}')
+    if fp_problems:
+        fails.append('financial fingerprint: ' + '; '.join(fp_problems[:8]))
     if decreased:
         fails.append(f'financial row counts decreased: {decreased}')
-    if fingerprint.get('funding_coverage_unresolved') not in (0, None):
-        fails.append(
-            f"funding coverage unresolved: "
-            f"{fingerprint['funding_coverage_unresolved']}")
+    if cov_unresolved not in (0, None):
+        fails.append(f'funding coverage unresolved: {cov_unresolved}')
+    if verify_problems:
+        fails.append('runtime verification: ' + '; '.join(verify_problems[:8]))
+    if mark_problems:
+        fails.append('funding mark quality: ' + '; '.join(mark_problems[:5]))
+    if config.get('require_c2', True):
+        baseline_cycles = (baseline.get('c2') or {}).get('cycles')
+        if not isinstance(baseline_cycles, (int, float)):
+            fails.append('baseline C2 continuity missing')
+        if c2_error:
+            fails.append(f'C2 state unavailable: {c2_error}')
+        else:
+            cycles = c2_state.get('cycles')
+            equity = c2_state.get('equity')
+            if not isinstance(cycles, (int, float)):
+                fails.append('C2 cycle counter missing')
+            if not isinstance(equity, (int, float)) or equity <= 0:
+                fails.append('C2 equity missing or non-positive')
+            if c2_state.get('error') or c2_state.get('errors'):
+                fails.append('C2 state reports an error')
+            baseline_cycles = (baseline.get('c2') or {}).get('cycles')
+            if isinstance(baseline_cycles, (int, float)) and \
+                    isinstance(cycles, (int, float)) and \
+                    cycles < baseline_cycles:
+                fails.append('C2 cycle counter went backwards')
     verdict = 'FAIL' if fails else 'PASS'
     closed_in_window = sum(int(b['closed_trades_in_window'])
                            for b in window_performance(
@@ -643,13 +828,22 @@ def generate(config, *, force=False, write=True, samples=None,
         'checkout_checked': checkout_checked,
         'current_commit': current_commit,
         'host_reboot': host_reboot,
+        'host_boot_ok': bool(boot),
+        'identity_problems': identity_problems,
         'collector': {'baseline': baseline_pids,
                       'current': current_collector.get('pids'),
                       'pid_unchanged': collector_pid_ok,
+                      'ok': collector_ok,
+                      'log': collector_log,
                       'runs': collector_runs, 'bad_runs': bad_runs},
         'verify': {'ok': verify.get('ok'),
                    'critical': verify.get('critical'),
-                   'checks_asserted': verify.get('checks_asserted')},
+                   'checks_asserted': verify.get('checks_asserted'),
+                   'problems': verify_problems},
+        'mark_quality_problems': mark_problems,
+        'c2_error': c2_error,
+        'fingerprint_problems': fp_problems,
+        'integrity': integrity,
         'fingerprint': fingerprint,
         'financial_changed_fields': changed,
         'financial_decreased': decreased,
@@ -697,6 +891,11 @@ def generate(config, *, force=False, write=True, samples=None,
 
 
 def _verify(db_path, since):
+    """Runtime acceptance with the full check detail the gate needs.
+
+    A bare `ok: true` is not enough: the report must see that the checks ran
+    and which ones passed. An exception or a partial answer is a failure.
+    """
     try:
         from tools import staging_verify as sv
         kwargs = {}
@@ -705,13 +904,45 @@ def _verify(db_path, since):
             kwargs['funding_service'] = get_default_service()
         except Exception:                        # noqa: BLE001 - reported
             pass
-        out = sv.verify(db_path, since=since.strftime('%Y-%m-%d %H:%M:%S'),
+        try:
+            dashboard = (sv.env_file().get('PUBLIC_URL')
+                         or 'http://127.0.0.1:8500')
+        except Exception:                        # noqa: BLE001 - reported
+            dashboard = 'http://127.0.0.1:8500'
+        out = sv.verify(db_path, dashboard=dashboard,
+                        since=since.strftime('%Y-%m-%d %H:%M:%S'),
                         require_log_evidence=False, funding_kwargs=kwargs)
-        return {'ok': out.get('ok'), 'critical': out.get('critical'),
-                'checks_asserted': out.get('checks_asserted')}
     except Exception as exc:                     # noqa: BLE001 - reported
         return {'ok': False,
-                'critical': [f'verify failed: {type(exc).__name__}: {exc}']}
+                'critical': [f'verify failed: {type(exc).__name__}: {exc}'],
+                'checks_asserted': False, 'checks': {}}
+    checks = out.get('checks') or {}
+    shape = {}
+    for name in REQUIRED_CHECKS:
+        value = checks.get(name)
+        shape[name] = {'ok': value.get('ok')} if isinstance(value, dict) \
+            else value
+    def _quality(value):
+        if isinstance(value, dict):
+            return value.get('quality')
+        return value
+
+    fin = checks.get('funding_financial') or {}
+    shape['funding_financial'] = {
+        'ok': fin.get('ok'),
+        'mark_ledger': {'quality': _quality(fin.get('mark_ledger'))},
+        'books': {book: {'mark_quality':
+                         _quality((rec or {}).get('mark_quality'))}
+                  for book, rec in (fin.get('books') or {}).items()}}
+    obs = checks.get('funding_observability') or {}
+    shape['funding_observability'] = {
+        'ok': obs.get('ok'),
+        'gaps': obs.get('gaps') or [],
+        'unresolved': sum(int((b or {}).get('unresolved') or 0)
+                          for b in (obs.get('books') or {}).values())}
+    return {'ok': out.get('ok'), 'critical': out.get('critical'),
+            'checks_asserted': out.get('checks_asserted'),
+            'checks': shape}
 
 
 def main(argv=None):
@@ -860,8 +1091,16 @@ def self_test():
             'verify_checkout_commit': False}
         summary = generate(
             config, samples=None,
-            verify_fn=lambda db, since: {'ok': True, 'critical': [],
-                                         'checks_asserted': True},
+            verify_fn=lambda db, since: {
+                'ok': True, 'critical': [], 'checks_asserted': True,
+                'checks': {
+                    name: {'ok': True} for name in REQUIRED_CHECKS}
+                    | {'funding_financial': {
+                           'ok': True, 'mark_ledger': {'quality': 'exact'},
+                           'books': {'1/adaptive': {
+                               'mark_quality': 'exact'}}},
+                       'funding_observability': {'ok': True, 'gaps': [],
+                                                 'unresolved': 0}}},
             identities_fn=lambda: services,
             collector_fn=lambda: {'pids': [777], 'running': True},
             write=True)

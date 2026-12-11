@@ -560,6 +560,7 @@ def _release_fixture(tmp_path, *, slots=5, fail_slot=None, extra=None):
         db_counts=dp.counts(str(db_path)),
         integrity={'integrity_check': 'ok', 'foreign_key_violations': 0},
         boot_id='boot-x', now=start,
+        c2={'cycles': 5, 'equity': 1000.0, 'positions': 0},
         out=str(tmp_path / 'baseline.json'))
     config = {
         'release_id': 'v16.1', 'window_id': 'auto', 'window_hours': 24,
@@ -574,7 +575,14 @@ def _release_fixture(tmp_path, *, slots=5, fail_slot=None, extra=None):
 
 
 def _ok_verify(db, since):
-    return {'ok': True, 'critical': [], 'checks_asserted': True}
+    checks = {name: {'ok': True} for name in rrep.REQUIRED_CHECKS}
+    checks['funding_financial'] = {
+        'ok': True, 'mark_ledger': {'quality': 'exact'},
+        'books': {'1/adaptive': {'mark_quality': 'exact'}}}
+    checks['funding_observability'] = {'ok': True, 'gaps': [],
+                                       'unresolved': 0}
+    return {'ok': True, 'critical': [], 'checks_asserted': True,
+            'checks': checks}
 
 
 def _generate(config, **kwargs):
@@ -671,7 +679,8 @@ class TestReleaseReporting:
             collector_fn=lambda: {'pids': [777], 'running': True})
         assert summary['verdict'] == 'FAIL'
         assert summary['service_restarts_vs_baseline']
-        assert any('service restarts' in x for x in summary['fails'])
+        assert any('service identity' in x or 'service restarts' in x
+                   for x in summary['fails'])
 
     def test_failed_sample_preserves_fail_verdict(self, tmp_path):
         f = _release_fixture(tmp_path, fail_slot=2)

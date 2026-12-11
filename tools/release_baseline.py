@@ -30,7 +30,8 @@ from tools import deploy_preflight as dp  # noqa: E402
 
 SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web', 'vizhi-c2-paper')
 COLLECTOR_SCRIPT = 'paper_report_collector.py'
-REQUIRED_SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web')
+REQUIRED_SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web',
+                     'vizhi-c2-paper')
 
 
 class BaselineError(RuntimeError):
@@ -136,7 +137,7 @@ def validate(baseline):
 def capture(release_id, deployed_commit, staging_db, *, window_start=None,
             checkout=None, services=None, collector=None, out=None,
             now=None, force=False, db_counts=None, fingerprint=None,
-            boot_id=None, integrity=None):
+            boot_id=None, integrity=None, c2=None):
     """Build and persist one verified baseline. Refuses unverifiable input."""
     if not re.fullmatch(r'[0-9a-f]{40}', str(deployed_commit or '')):
         raise BaselineError('deployed_commit must be a full 40-hex SHA')
@@ -186,6 +187,7 @@ def capture(release_id, deployed_commit, staging_db, *, window_start=None,
         'db_integrity': integrity,
         'window_start': window_start or captured.isoformat(),
         'host_boot_id': boot_id,
+        'c2': c2 or {},
     }
     errors = validate(baseline)
     if errors:

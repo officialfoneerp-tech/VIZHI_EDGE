@@ -1,0 +1,455 @@
+FFFFF..FFFF.FFFF.FFFF.FFFFF...FFFF                                       [100%]
+=================================== FAILURES ===================================
+________________ TestCollectorContinuity.test_missing_log_fails ________________
+
+self = <tests.test_v16_2_missing_evidence.TestCollectorContinuity object at 0xf7de0b7b8710>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b78b2c0>
+
+    def test_missing_log_fails(self, env):
+        os.unlink(env.log)
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:164: AssertionError
+______________ TestCollectorContinuity.test_unreadable_log_fails _______________
+
+self = <tests.test_v16_2_missing_evidence.TestCollectorContinuity object at 0xf7de0b78bb00>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b4be2a0>
+
+    def test_unreadable_log_fails(self, env):
+        os.unlink(env.log)
+        env.log.mkdir()                      # a directory is unreadable as text
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:171: AssertionError
+_________________ TestCollectorContinuity.test_empty_log_fails _________________
+
+self = <tests.test_v16_2_missing_evidence.TestCollectorContinuity object at 0xf7de0b7b8b90>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b3f3260>
+
+    def test_empty_log_fails(self, env):
+        env.log.write_text('')
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:177: AssertionError
+___________ TestCollectorContinuity.test_too_few_scheduled_runs_fail ___________
+
+self = <tests.test_v16_2_missing_evidence.TestCollectorContinuity object at 0xf7de0b7b8e60>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b3f2f00>
+
+    def test_too_few_scheduled_runs_fail(self, env):
+        env.log.write_text(
+            f"{(START + timedelta(hours=2)).isoformat()} rc=0\n")
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:184: AssertionError
+____________ TestCollectorContinuity.test_a_gap_between_runs_fails _____________
+
+self = <tests.test_v16_2_missing_evidence.TestCollectorContinuity object at 0xf7de0b7b9100>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b2cf890>
+
+    def test_a_gap_between_runs_fails(self, env):
+        times = [START + timedelta(hours=1), START + timedelta(hours=2),
+                 START + timedelta(hours=12), START + timedelta(hours=13)]
+        env.log.write_text('\n'.join(
+            f"{t.strftime('%Y-%m-%dT%H:%M:%S+00:00')} rc=0"
+            for t in times) + '\n')
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:194: AssertionError
+__________ TestFinancialFingerprint.test_unreadable_fingerprint_fails __________
+
+self = <tests.test_v16_2_missing_evidence.TestFinancialFingerprint object at 0xf7de0b7b9940>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b156330>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf7de0b124620>
+
+    def test_unreadable_fingerprint_fails(self, env, monkeypatch):
+        monkeypatch.setattr(dp, 'financial_fingerprint',
+                            lambda db: {'error': 'unable to open database'})
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:213: AssertionError
+__________ TestFinancialFingerprint.test_missing_required_field_fails __________
+
+self = <tests.test_v16_2_missing_evidence.TestFinancialFingerprint object at 0xf7de0b7b9b80>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b4be660>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf7de0b4bc950>
+
+    def test_missing_required_field_fails(self, env, monkeypatch):
+        fp = dict(dp.financial_fingerprint(str(env.db)))
+        fp.pop('paper_funding_total')
+        monkeypatch.setattr(dp, 'financial_fingerprint', lambda db: fp)
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:221: AssertionError
+________________ TestFinancialFingerprint.test_none_field_fails ________________
+
+self = <tests.test_v16_2_missing_evidence.TestFinancialFingerprint object at 0xf7de0b7b9e20>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b1bed20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf7de0b1bcc80>
+
+    def test_none_field_fails(self, env, monkeypatch):
+        fp = dict(dp.financial_fingerprint(str(env.db)))
+        fp['paper_realised_pnl'] = None
+        monkeypatch.setattr(dp, 'financial_fingerprint', lambda db: fp)
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:229: AssertionError
+____________ TestFinancialFingerprint.test_inconsistent_counts_fail ____________
+
+self = <tests.test_v16_2_missing_evidence.TestFinancialFingerprint object at 0xf7de0b7ba0c0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b0212e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xf7de0b2cea50>
+
+    def test_inconsistent_counts_fail(self, env, monkeypatch):
+        fp = dict(dp.financial_fingerprint(str(env.db)))
+        fp['paper_funding_rows_distinct'] = fp['paper_funding_rows'] + 5
+        monkeypatch.setattr(dp, 'financial_fingerprint', lambda db: fp)
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:236: AssertionError
+________ TestServiceAndHostIdentity.test_missing_service_identity_fails ________
+
+self = <tests.test_v16_2_missing_evidence.TestServiceAndHostIdentity object at 0xf7de0b7b9fd0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b125fd0>
+
+    def test_missing_service_identity_fails(self, env):
+        current = services()
+        current.pop('vizhi-staging-web')
+        summary = env.run(identities_fn=lambda: current)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:251: AssertionError
+_______ TestServiceAndHostIdentity.test_zero_pid_or_no_invocation_fails ________
+
+self = <tests.test_v16_2_missing_evidence.TestServiceAndHostIdentity object at 0xf7de0b7b9df0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b3f3cb0>
+
+    def test_zero_pid_or_no_invocation_fails(self, env):
+        current = services()
+        current['vizhi-staging-engine'] = {'active': True, 'pid': 0,
+                                           'invocation_id': None}
+        summary = env.run(identities_fn=lambda: current)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:259: AssertionError
+__________ TestServiceAndHostIdentity.test_identity_query_error_fails __________
+
+self = <tests.test_v16_2_missing_evidence.TestServiceAndHostIdentity object at 0xf7de0b7b97f0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b1bd0d0>
+
+    def test_identity_query_error_fails(self, env):
+        def boom():
+            raise RuntimeError('systemd unavailable')
+        summary = env.run(identities_fn=boom)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:265: AssertionError
+________ TestServiceAndHostIdentity.test_unreadable_boot_identity_fails ________
+
+self = <tests.test_v16_2_missing_evidence.TestServiceAndHostIdentity object at 0xf7de0b7b9490>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b0127b0>
+
+    def test_unreadable_boot_identity_fails(self, env):
+        summary = env.run(boot_id='')
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:269: AssertionError
+_________________ TestC2Continuity.test_missing_c2_state_fails _________________
+
+self = <tests.test_v16_2_missing_evidence.TestC2Continuity object at 0xf7de0b7b8aa0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b1b4c80>
+
+    def test_missing_c2_state_fails(self, env):
+        os.unlink(env.c2)
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:281: AssertionError
+_______________ TestC2Continuity.test_unreadable_c2_state_fails ________________
+
+self = <tests.test_v16_2_missing_evidence.TestC2Continuity object at 0xf7de0b7b8920>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b0db860>
+
+    def test_unreadable_c2_state_fails(self, env):
+        env.c2.write_text('{not json')
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:287: AssertionError
+______________ TestC2Continuity.test_cycles_going_backwards_fail _______________
+
+self = <tests.test_v16_2_missing_evidence.TestC2Continuity object at 0xf7de0b7ba480>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b1be540>
+
+    def test_cycles_going_backwards_fail(self, env):
+        state = json.loads(env.c2.read_text())
+        state['cycles'] = 10
+        env.c2.write_text(json.dumps(state))
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:294: AssertionError
+__________________ TestC2Continuity.test_c2_error_field_fails __________________
+
+self = <tests.test_v16_2_missing_evidence.TestC2Continuity object at 0xf7de0b7ba750>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0b0b0d40>
+
+    def test_c2_error_field_fails(self, env):
+        state = json.loads(env.c2.read_text())
+        state['errors'] = ['execution loop failed']
+        env.c2.write_text(json.dumps(state))
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:302: AssertionError
+____ TestMonitoringAndAttribution.test_account_isolation_not_asserted_fails ____
+
+self = <tests.test_v16_2_missing_evidence.TestMonitoringAndAttribution object at 0xf7de0b7bac90>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0af94290>
+
+    def test_account_isolation_not_asserted_fails(self, env):
+        def verify(db, since):
+            out = verify_ok(db, since)
+            out['checks'].pop('account_isolation')
+            return out
+        summary = env.run(verify_fn=verify)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:326: AssertionError
+_______ TestMonitoringAndAttribution.test_account_isolation_false_fails ________
+
+self = <tests.test_v16_2_missing_evidence.TestMonitoringAndAttribution object at 0xf7de0b7baf90>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0aee5be0>
+
+    def test_account_isolation_false_fails(self, env):
+        def verify(db, since):
+            out = verify_ok(db, since)
+            out['checks']['account_isolation'] = {'ok': False}
+            return out
+        summary = env.run(verify_fn=verify)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:335: AssertionError
+________ TestMonitoringAndAttribution.test_estimated_mark_quality_fails ________
+
+self = <tests.test_v16_2_missing_evidence.TestMonitoringAndAttribution object at 0xf7de0b7bb290>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0af728d0>
+
+    def test_estimated_mark_quality_fails(self, env):
+        def verify(db, since):
+            out = verify_ok(db, since)
+            out['checks']['funding_financial']['books']['1/adaptive'][
+                'mark_quality'] = 'estimated'
+            return out
+        summary = env.run(verify_fn=verify)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:344: AssertionError
+_________ TestMonitoringAndAttribution.test_checks_not_asserted_fails __________
+
+self = <tests.test_v16_2_missing_evidence.TestMonitoringAndAttribution object at 0xf7de0b7bb530>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0afbbaa0>
+
+    def test_checks_not_asserted_fails(self, env):
+        def verify(db, since):
+            out = verify_ok(db, since)
+            out['checks_asserted'] = False
+            return out
+        summary = env.run(verify_fn=verify)
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:353: AssertionError
+_ TestMonitoringAndAttribution.test_runtime_verification_without_checks_fails __
+
+self = <tests.test_v16_2_missing_evidence.TestMonitoringAndAttribution object at 0xf7de0b7bb7d0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0ae6b830>
+
+    def test_runtime_verification_without_checks_fails(self, env):
+        summary = env.run(
+            verify_fn=lambda db, since: {'ok': True, 'critical': []})
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:358: AssertionError
+_ TestAutomaticWindowSelection.test_prepared_timer_config_requires_continuity __
+
+self = <tests.test_v16_2_missing_evidence.TestAutomaticWindowSelection object at 0xf7de0b7baed0>
+
+    def test_prepared_timer_config_requires_continuity(self):
+        config = json.loads(
+            (ROOT / 'deploy' / 'v16_1_report.json').read_text())
+>       assert config['collector'] == {'required': True, 'interval_s': 21600}
+               ^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'collector'
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:393: KeyError
+_ TestWindowAndBaselineCompleteness.test_baseline_without_c2_continuity_fails __
+
+self = <tests.test_v16_2_missing_evidence.TestWindowAndBaselineCompleteness object at 0xf7de0b7bab40>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0af942f0>
+
+    def test_baseline_without_c2_continuity_fails(self, env):
+        baseline = json.loads(env.baseline_path.read_text())
+        baseline.pop('c2', None)
+        env.baseline_path.write_text(json.dumps(baseline))
+        summary = env.run()
+>       assert summary['verdict'] == 'FAIL'
+E       AssertionError: assert 'PASS' == 'FAIL'
+E         
+E         - FAIL
+E         + PASS
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:405: AssertionError
+___ TestWindowAndBaselineCompleteness.test_a_window_that_has_not_ended_fails ___
+
+self = <tests.test_v16_2_missing_evidence.TestWindowAndBaselineCompleteness object at 0xf7de0b7b8e00>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0ae463f0>
+
+    def test_a_window_that_has_not_ended_fails(self, env):
+        env.config['window_end'] = (datetime.now(timezone.utc)
+                                    + timedelta(hours=6)).isoformat()
+        summary = env.run()
+        assert summary['verdict'] == 'FAIL'
+>       assert any('not ended' in x for x in summary['fails'])
+E       assert False
+E        +  where False = any(<generator object TestWindowAndBaselineCompleteness.test_a_window_that_has_not_ended_fails.<locals>.<genexpr> at 0xf7de0ae6d560>)
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:413: AssertionError
+___ TestWindowAndBaselineCompleteness.test_baseline_must_name_the_c2_service ___
+
+self = <tests.test_v16_2_missing_evidence.TestWindowAndBaselineCompleteness object at 0xf7de0b7b86e0>
+env = <tests.test_v16_2_missing_evidence.Env object at 0xf7de0af71d00>
+
+    def test_baseline_must_name_the_c2_service(self, env):
+        baseline = json.loads(env.baseline_path.read_text())
+        baseline['services'].pop('vizhi-c2-paper')
+>       assert rb.validate(baseline)
+E       AssertionError: assert []
+E        +  where [] = <function validate at 0xf7de0b7d4400>({'accepted': True, 'c2': {'cycles': 50, 'equity': 1000.0, 'positions': 0}, 'checkout': None, 'collector': {'pids': [777], 'running': True}, ...})
+E        +    where <function validate at 0xf7de0b7d4400> = rb.validate
+
+/tmp/opencode/v162-audited/tests/test_v16_2_missing_evidence.py:418: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v16_2_missing_evidence.py::TestCollectorContinuity::test_missing_log_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestCollectorContinuity::test_unreadable_log_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestCollectorContinuity::test_empty_log_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestCollectorContinuity::test_too_few_scheduled_runs_fail
+FAILED tests/test_v16_2_missing_evidence.py::TestCollectorContinuity::test_a_gap_between_runs_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestFinancialFingerprint::test_unreadable_fingerprint_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestFinancialFingerprint::test_missing_required_field_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestFinancialFingerprint::test_none_field_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestFinancialFingerprint::test_inconsistent_counts_fail
+FAILED tests/test_v16_2_missing_evidence.py::TestServiceAndHostIdentity::test_missing_service_identity_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestServiceAndHostIdentity::test_zero_pid_or_no_invocation_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestServiceAndHostIdentity::test_identity_query_error_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestServiceAndHostIdentity::test_unreadable_boot_identity_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestC2Continuity::test_missing_c2_state_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestC2Continuity::test_unreadable_c2_state_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestC2Continuity::test_cycles_going_backwards_fail
+FAILED tests/test_v16_2_missing_evidence.py::TestC2Continuity::test_c2_error_field_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestMonitoringAndAttribution::test_account_isolation_not_asserted_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestMonitoringAndAttribution::test_account_isolation_false_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestMonitoringAndAttribution::test_estimated_mark_quality_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestMonitoringAndAttribution::test_checks_not_asserted_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestMonitoringAndAttribution::test_runtime_verification_without_checks_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestAutomaticWindowSelection::test_prepared_timer_config_requires_continuity
+FAILED tests/test_v16_2_missing_evidence.py::TestWindowAndBaselineCompleteness::test_baseline_without_c2_continuity_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestWindowAndBaselineCompleteness::test_a_window_that_has_not_ended_fails
+FAILED tests/test_v16_2_missing_evidence.py::TestWindowAndBaselineCompleteness::test_baseline_must_name_the_c2_service
+26 failed, 8 passed in 14.52s

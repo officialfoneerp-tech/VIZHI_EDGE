@@ -1,0 +1,68 @@
+{
+  "drill": "first completed 24-hour window, prepared timer semantics, actual running deployment",
+  "started_utc": "2026-12-11T09:15:22.160020+00:00",
+  "ok": true,
+  "steps": {
+    "baseline": {
+      "ok": true,
+      "path": "/tmp/opencode/v162-timer-uy2xlwj1/baseline.json",
+      "deployed_commit": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
+      "window_start": "2026-12-10T09:05:00+00:00",
+      "services": {
+        "vizhi-staging-engine": {
+          "pid": 1600702,
+          "invocation_id": "b4833c7207f4410893228e14c93861f0",
+          "active": true
+        },
+        "vizhi-staging-web": {
+          "pid": 1600933,
+          "invocation_id": "0f5aa8bb745a40b3a247f9402c2c1547",
+          "active": true
+        },
+        "vizhi-c2-paper": {
+          "pid": 1600928,
+          "invocation_id": "d425aa7db3cc402b95259e441c8279a0",
+          "active": true
+        }
+      },
+      "collector": {
+        "pids": [
+          719666
+        ],
+        "running": true
+      },
+      "c2_cycles": 1399
+    },
+    "window": {
+      "ok": true,
+      "window_id": "20261210T0905Z-24h",
+      "window": {
+        "start": "2026-12-10T09:05:00+00:00",
+        "end": "2026-12-11T09:05:00+00:00",
+        "interval_s": 900,
+        "expected_samples": 97
+      },
+      "expected": 97,
+      "matched": 97,
+      "duration_ok": true,
+      "duplicate_records": 0
+    },
+    "report": {
+      "ok": true,
+      "verdict": "PASS",
+      "fails": [],
+      "report": "/tmp/opencode/v162-timer-uy2xlwj1/reports/v16.1/20261210T0905Z-24h/REPORT.md",
+      "summary": "/tmp/opencode/v162-timer-uy2xlwj1/reports/v16.1/20261210T0905Z-24h/summary.json",
+      "collector_runs": 4,
+      "collector_expected": 4,
+      "collector_ok": true,
+      "c2_cycles": 287,
+      "verify_ok": true,
+      "verify_problems": [],
+      "fingerprint_problems": []
+    }
+  },
+  "deployment_commit": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
+  "staging_copy": "/tmp/opencode/v162-timer-uy2xlwj1/staging-copy.db",
+  "report_verdict": "PASS"
+}

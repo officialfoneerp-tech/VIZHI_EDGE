@@ -7,7 +7,8 @@
     "repo/output_root point at a dedicated report worktree, so committing evidence never dirties the release checkout.",
     "branch is a dedicated evidence branch; no code branch is written by the timer.",
     "release_checkout is the staging checkout whose HEAD must equal the baseline commit; the report branch worktree is `repo`.",
-    "The baseline is captured by the approved deployment (staging_deploy.py --release-id v16.1) into the release checkout evidence path; the report worktree only reads it."
+    "The baseline is captured by the approved deployment (staging_deploy.py --release-id v16.1) into the release checkout evidence path; the report worktree only reads it.",
+    "Collector continuity requires a readable log, at least four 6-hour runs in the 24-hour window, no failed run and no gap above 1.5 intervals; C2 state is required and must not go backwards."
   ],
   "release_id": "v16.1",
   "window_id": "auto",
@@ -24,5 +25,10 @@
   "branch": "ops/release-evidence",
   "push_retries": 3,
   "release_checkout": "/home/ubuntu/edge",
-  "verify_checkout_commit": true
+  "verify_checkout_commit": true,
+  "collector": {
+    "required": true,
+    "interval_s": 21600
+  },
+  "require_c2": true
 }
