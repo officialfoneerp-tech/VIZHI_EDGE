@@ -93,3 +93,10 @@ evidence path. It does not modify the running deployment.
 - Verdict: **FAIL**
 - Samples: 0/97; failed 0; missing 97
 - Report: `V15_24H_FINAL_REPORT.md`
+
+
+## Final
+
+- Verdict: **FAIL**
+- Samples: 98/97; failed 17; missing 0
+- Report: `V15_24H_FINAL_REPORT.md`
