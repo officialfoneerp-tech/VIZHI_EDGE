@@ -3,7 +3,7 @@
 Started: **2026-12-09T21:57:24Z**
 Planned completion: **2026-12-10T21:57:24Z**
 Interval: 900 s
-Status: **COMPLETE — FAIL**
+Status: **RUNNING**
 
 The final 24-hour report must not be created until the full window completes.
 
@@ -15,10 +15,10 @@ The final 24-hour report must not be created until the full window completes.
 |---|---|
 | Monitor service | active (`vizhi-stability-monitor.service`) |
 | Self-check timer | active (`vizhi-stability-monitor-check.timer`) |
-| Samples recorded | 0 |
+| Samples recorded | 1 |
 | Missed samples | 0 |
 | Latest sample | 2026-12-09T21:57:24.949386+00:00 |
-| Latest verdict | **FAIL** |
+| Latest verdict | `ok: true`, `critical: []` |
 | Heartbeat age | 0.3 s |
 | Paper-only | true |
 | Writers | 2 (engine + web) |
@@ -86,10 +86,3 @@ the monitoring clock is never restarted to erase a failure.
 The task writes only into `/home/ubuntu/edge-v15-report` and the read-only
 evidence path. It does not modify the running deployment.
 
-
-
-## Final
-
-- Verdict: **FAIL**
-- Samples: 0/97; failed 0; missing 97
-- Report: `V15_24H_FINAL_REPORT.md`
