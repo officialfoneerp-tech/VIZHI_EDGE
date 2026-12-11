@@ -10,11 +10,11 @@
     "Collector continuity requires a readable log, at least four 6-hour runs in the 24-hour window, no failed run and no gap above 1.5 intervals; C2 state is required and must not go backwards.",
     "INSTALLED for the V16.2 staging deployment on 2026-12-11; window anchored at 2026-12-11T09:45:22Z."
   ],
-  "release_id": "v16.1",
+  "release_id": "v16.2",
   "window_id": "auto",
   "window_hours": 24,
   "interval_s": 900,
-  "title": "VIZHI EDGE V16.1 - 24-HOUR RELEASE ACCEPTANCE",
+  "title": "VIZHI EDGE V16.2 - 24-HOUR RELEASE ACCEPTANCE",
   "evidence_root": "/home/ubuntu/edge-staging/evidence/v16-2/stability",
   "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
   "c2_state": "/home/ubuntu/c2-paper/state.json",
