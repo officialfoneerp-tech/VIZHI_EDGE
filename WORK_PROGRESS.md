@@ -336,3 +336,24 @@ change.
   worktrees (`ok: true`); no running service was touched.
 - Next action: owner-approved staging deployment, baseline capture, then a
   real 24-hour window. The prepared timer stays disabled until then.
+
+### V16.2 final pre-deployment correction (2026-12-11)
+
+Audited base `f426d95`; code/test commit `bf77e83`. Closes the remaining
+false-PASS paths in the release acceptance. Not deployed; no service restart,
+live DB write or strategy change.
+
+| Gap | Closure |
+|---|---|
+| Collector continuity | readable log, ≥ window/interval scheduled runs, no `rc!=0`, no gap > 1.5 intervals; PID alone is insufficient |
+| Financial fingerprint | required numeric fields, error field, internal consistency, DB integrity; missing evidence fails |
+| Service/boot/C2/account/marks | missing identity, unreadable boot id, missing/inconsistent C2 (and baseline C2 record), monitoring gaps, unasserted account isolation, non-exact mark quality and unasserted checks all fail; window must have ended |
+| Prepared timer | verified against the running `dbea66e` deployment with a migrated disposable DB copy: first completed window `20261210T0905Z-24h`, 97/97 samples, 4/4 collector runs, **PASS** |
+
+- Negative suite: 34 tests, 26 failing on the audited tree
+  (`research/external_tech/evidence/v16_2/reproduction_before_fix.log`).
+- Full suite, all gates: **1766 passed, 0 skipped, 0 failed**.
+- Rehearsal end-to-end on copies: `ok: true`.
+- Next action: owner-approved deployment (captures the baseline and applies
+  the additive migration), then the prepared timer may be enabled for the
+  first real 24-hour window.
