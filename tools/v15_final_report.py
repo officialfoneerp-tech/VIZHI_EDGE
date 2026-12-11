@@ -511,6 +511,16 @@ def render_md(s):
               'automatic rollback could not checkout because a generated '
               'metadata cache was dirty. The worker was fixed, the cache was '
               'backed up and cleaned, and `dbea66e` passed.', '',
+              '## Automation recovery', '',
+              '- The scheduled oneshot started at 2026-12-10T22:00:10Z and '
+              'failed at 22:00:15Z with `TypeError: Object of type datetime '
+              'is not JSON serializable` while writing raw evidence.',
+              '- The monitor rotated the first 71 samples into '
+              '`monitor.jsonl.1`; the remaining samples are in '
+              '`monitor.jsonl`. The original files were preserved.',
+              '- This recovery read all monitor.jsonl* files, matched 97/97 '
+              'expected slots and did not reset the observation window.',
+              '- The monitoring service was not restarted during recovery.', '',
               '## Discipline', '',
               'No deployment, service restart, C2/collector interruption, '
               'financial record deletion or real-money order was performed by '
