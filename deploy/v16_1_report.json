@@ -1,25 +1,25 @@
 {
-  "_prepared_only": true,
+  "_prepared_only": false,
   "_notes": [
-    "PREPARED ONLY - not installed and not enabled. Enabling requires owner approval.",
     "The window is anchored to the baseline's window_start; each timer run reports the most recent completed 24-hour window and derives a unique window_id.",
     "The baseline does not exist until an approved V16.1 deployment captures it with tools/release_baseline.py. Until then every run fails closed.",
     "repo/output_root point at a dedicated report worktree, so committing evidence never dirties the release checkout.",
     "branch is a dedicated evidence branch; no code branch is written by the timer.",
     "release_checkout is the staging checkout whose HEAD must equal the baseline commit; the report branch worktree is `repo`.",
     "The baseline is captured by the approved deployment (staging_deploy.py --release-id v16.1) into the release checkout evidence path; the report worktree only reads it.",
-    "Collector continuity requires a readable log, at least four 6-hour runs in the 24-hour window, no failed run and no gap above 1.5 intervals; C2 state is required and must not go backwards."
+    "Collector continuity requires a readable log, at least four 6-hour runs in the 24-hour window, no failed run and no gap above 1.5 intervals; C2 state is required and must not go backwards.",
+    "INSTALLED for the V16.2 staging deployment on 2026-12-11; window anchored at 2026-12-11T09:45:22Z."
   ],
   "release_id": "v16.1",
   "window_id": "auto",
   "window_hours": 24,
   "interval_s": 900,
   "title": "VIZHI EDGE V16.1 - 24-HOUR RELEASE ACCEPTANCE",
-  "evidence_root": "/home/ubuntu/edge/research/external_tech/evidence/stability_v14",
+  "evidence_root": "/home/ubuntu/edge-staging/evidence/v16-2/stability",
   "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
   "c2_state": "/home/ubuntu/c2-paper/state.json",
   "collector_log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
-  "baseline": "/home/ubuntu/edge/research/external_tech/evidence/releases/v16.1/baseline.json",
+  "baseline": "/home/ubuntu/edge-staging/evidence/v16-2/baseline.json",
   "output_root": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases",
   "repo": "/home/ubuntu/edge-report-v16-1",
   "branch": "ops/release-evidence",
@@ -30,5 +30,6 @@
     "required": true,
     "interval_s": 21600
   },
-  "require_c2": true
+  "require_c2": true,
+  "_installed": true
 }
