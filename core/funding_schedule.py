@@ -37,9 +37,11 @@ TOLERANCE_MS = 5_000          # venue clocks jitter by milliseconds
 
 DEFAULT_TTL_S = 3600          # a resolved schedule is trusted for an hour
 DEFAULT_MAX_AGE_S = 24 * 3600  # older than this is not usable evidence
+DEFAULT_SCHEDULE_TTL_S = 60   # a declared next boundary moves every boundary
 RETRY_BASE_S = 60
 RETRY_MAX_S = 3600
 MAX_CACHE_ENTRIES = 2048
+MAX_BOUNDARIES = 1000         # bound the per-trade boundary walk
 
 
 def pair_symbol(pair):
@@ -81,6 +83,58 @@ def _interval_for_diff(diff):
         if abs(int(diff) - interval) <= TOLERANCE_MS:
             return interval
     return None
+
+
+def _iso_ms(ms):
+    import datetime as _dt
+    try:
+        return _dt.datetime.fromtimestamp(
+            int(ms) / 1000.0, tz=_dt.timezone.utc).isoformat()
+    except (TypeError, ValueError, OSError):
+        return str(ms)
+
+
+def first_boundary_after(at_ms, interval_ms, next_boundary_ms):
+    """The first declared funding boundary strictly after `at_ms`.
+
+    Boundaries repeat every `interval_ms` backwards from the venue's declared
+    next boundary. Returns None when the arithmetic cannot be trusted.
+    """
+    interval_ms = int(interval_ms or 0)
+    next_boundary_ms = int(next_boundary_ms or 0)
+    if interval_ms <= 0 or next_boundary_ms <= 0:
+        return None
+    if next_boundary_ms > at_ms:
+        return next_boundary_ms
+    steps = (int(at_ms) - next_boundary_ms) // interval_ms + 1
+    if steps > MAX_BOUNDARIES * 10:
+        return None
+    return next_boundary_ms + steps * interval_ms
+
+
+def boundaries_between(since_ms, until_ms, interval_ms, next_boundary_ms):
+    """How many declared boundaries fall in ``(since_ms, until_ms]``.
+
+    Returns None when the schedule cannot place them, so a caller never reads
+    an unavailable schedule as "nothing was owed".
+    """
+    interval_ms = int(interval_ms or 0)
+    next_boundary_ms = int(next_boundary_ms or 0)
+    if interval_ms <= 0 or next_boundary_ms <= 0:
+        return None
+    since_ms, until_ms = int(since_ms), int(until_ms)
+    if until_ms <= since_ms:
+        return 0
+    # Largest boundary <= until_ms.
+    steps = (until_ms - next_boundary_ms) // interval_ms
+    boundary = next_boundary_ms + steps * interval_ms
+    count = 0
+    while boundary > since_ms and count < MAX_BOUNDARIES:
+        count += 1
+        boundary -= interval_ms
+    if count >= MAX_BOUNDARIES:
+        return None
+    return count
 
 
 def segments_from_settlements(times_ms):
@@ -125,8 +179,14 @@ def segments_from_settlements(times_ms):
 class FundingScheduleStore:
     def __init__(self, data=None, path=None):
         if data is None:
-            with open(path or DEFAULT_PATH, encoding='utf-8') as fh:
-                data = json.load(fh)
+            try:
+                with open(path or DEFAULT_PATH, encoding='utf-8') as fh:
+                    data = json.load(fh)
+            except (OSError, ValueError):
+                # V16: the shipped capture is a fallback, not a requirement.
+                # A missing/corrupt cache means "no fallback evidence", which
+                # callers report as unresolved — never as spot or as settled.
+                data = {}
         self.data = data or {}
         self.schedules = (self.data.get('schedules')
                           or self.data.get('venues') or {})
@@ -182,11 +242,13 @@ class FundingScheduleService:
                  cache_path=DEFAULT_PATH, persist=True,
                  retry_base_s=RETRY_BASE_S, retry_max_s=RETRY_MAX_S,
                  max_entries=MAX_CACHE_ENTRIES,
+                 schedule_ttl_s=DEFAULT_SCHEDULE_TTL_S,
                  max_settlements_per_symbol=2000):
         self._factory = provider_factory
         self._clock = clock
         self.ttl_s = float(ttl_s)
         self.max_age_s = float(max_age_s)
+        self.schedule_ttl_s = float(schedule_ttl_s)
         self.cache_path = cache_path
         self.persist = bool(persist)
         self.retry_base_s = float(retry_base_s)
@@ -198,12 +260,15 @@ class FundingScheduleService:
         # that looks complete.
         self.max_settlements_per_symbol = int(max_settlements_per_symbol)
         self._cache = {}          # (venue, symbol) -> entry dict
+        self._declared = {}       # (venue, symbol) -> schedule/error
         self._lock = threading.RLock()
         self._loaded_path = None
         self._load_disk()
 
     # -- persistence -----------------------------------------------------
     def _load_disk(self):
+        if not self.cache_path:
+            return
         try:
             with open(self.cache_path, encoding='utf-8') as fh:
                 data = json.load(fh)
@@ -538,6 +603,27 @@ class FundingScheduleService:
             error = entry.get('error')
             segments = entry.get('segments') or []
         if not segments:
+            # No settlement history can establish a cadence (a new listing
+            # has one settlement, not four). The venue's *declared* schedule
+            # is still authoritative evidence that the pair funds on a known
+            # cadence, but only for the present: a historical instant keeps
+            # failing closed because the cadence then is not proven.
+            declared = None
+            if at_ms is None:
+                try:
+                    declared, _ = self.declared_schedule(venue, pair)
+                except Exception:                # noqa: BLE001 - reported
+                    declared = None
+            if declared:
+                return {'ok': True, 'status': 'fresh', 'venue': venue,
+                        'symbol': symbol, 'error': None, 'age_s': 0.0,
+                        'interval_h': round(
+                            declared['interval_ms'] / 3600000, 3),
+                        'source': declared.get('source'),
+                        'segments': 0,
+                        'next_boundary_ms': declared['next_boundary_ms'],
+                        'declared': True,
+                        'truncated': bool(entry.get('truncated'))}
             return {'ok': False, 'status': 'unresolved',
                     'venue': venue, 'symbol': symbol, 'error': error,
                     'age_s': None, 'interval_h': None, 'source': None,
@@ -563,6 +649,146 @@ class FundingScheduleService:
         with self._lock:
             _, entry = self._entry(venue, venue_symbol(pair))
             return list(entry.get('segments') or [])
+
+    def last_settlement_ms(self, venue, pair):
+        """The newest settlement actually observed for this instrument."""
+        with self._lock:
+            _, entry = self._entry(venue, venue_symbol(pair))
+            last = entry.get('last_ms')
+            return None if last is None else int(last)
+
+    def declared_schedule(self, venue, pair):
+        """(schedule, error) from the venue's own schedule endpoint.
+
+        Cached for `schedule_ttl_s`; a failure is cached for `retry_base_s`
+        so an outage cannot turn into a request storm. Never raises.
+        """
+        key = (str(venue).lower(), venue_symbol(pair))
+        now = self._clock()
+        with self._lock:
+            held = self._declared.get(key)
+            if held is not None:
+                age = now - float(held.get('fetched_at') or 0)
+                if held.get('value') and age <= self.schedule_ttl_s:
+                    return dict(held['value']), None
+                if (held.get('error')
+                        and now < float(held.get('next_retry_at') or 0)):
+                    return None, held['error']
+        try:
+            provider = self._provider(venue)
+            if provider is None:
+                raise FundingScheduleUnresolved(
+                    f'no funding provider for {venue}')
+            value = provider.schedule(key[1])
+            interval = int(value.get('interval_ms') or 0)
+            nxt = int(value.get('next_boundary_ms') or 0)
+            if interval not in KNOWN_INTERVALS_MS:
+                raise FundingScheduleUnresolved(
+                    f'{venue} declared an unrecognised funding interval '
+                    f'{interval} ms for {key[1]}')
+            if nxt <= 0:
+                raise FundingScheduleUnresolved(
+                    f'{venue} declared no next funding boundary for {key[1]}')
+            value = {'next_boundary_ms': nxt, 'interval_ms': interval,
+                     'source': value.get('source') or f'{venue} schedule',
+                     'interval_updated_ms': value.get('interval_updated_ms'),
+                     'fetched_at': float(value.get('fetched_at') or now)}
+            with self._lock:
+                self._declared[key] = {'value': value, 'fetched_at': now,
+                                       'error': None, 'next_retry_at': 0.0}
+            return dict(value), None
+        except Exception as exc:                 # noqa: BLE001 - reported
+            err = f'{type(exc).__name__}: {exc}'
+            with self._lock:
+                self._declared[key] = {'value': None, 'fetched_at': now,
+                                       'error': err,
+                                       'next_retry_at':
+                                           now + self.retry_base_s}
+            return None, err
+
+    def verify_window(self, venue, pair, since_ms, until_ms):
+        """Classify a holding window: `settled`, `no_settlement`, `unresolved`.
+
+        An empty settlement list is *not* by itself evidence that no funding
+        was charged. It is a verified zero-settlement window only when:
+
+        * the venue answered the in-window query successfully, and
+        * the venue itself declares its funding cadence and next boundary
+          (Binance `premiumIndex`/`fundingInfo`, Gate contract detail), and
+        * the first declared boundary strictly after `since_ms` falls after
+          `until_ms`, and
+        * the declared cadence agrees with the settlements actually observed.
+
+        Otherwise the window stays `unresolved` and nothing is assumed.
+        """
+        since_ms, until_ms = int(since_ms), int(until_ms)
+        settlements, error = self.evidence(venue, pair, since_ms, until_ms)
+        out = {'status': 'unresolved', 'settlements': settlements or [],
+               'interval_ms': None, 'next_boundary_ms': None,
+               'schedule_source': None, 'reason': None,
+               'window_since_ms': since_ms, 'window_until_ms': until_ms}
+        if error:
+            out['reason'] = f'settlement evidence: {error}'
+            return out
+        if settlements:
+            out['status'] = 'settled'
+            # The published rows are evidence the window was charged. The
+            # declared cadence is still fetched (cheap, cached) so the caller
+            # can prove that no *unpublished* boundary was skipped; if the
+            # schedule endpoint is unavailable, the settled evidence stands
+            # and the extra completeness check is skipped, not faked.
+            sched, serr = self.declared_schedule(venue, pair)
+            if sched:
+                out.update({'interval_ms': int(sched['interval_ms']),
+                            'next_boundary_ms': int(sched['next_boundary_ms']),
+                            'schedule_source': sched.get('source'),
+                            'interval_updated_ms':
+                                sched.get('interval_updated_ms')})
+            else:
+                out['schedule_error'] = serr
+            return out
+        sched, serr = self.declared_schedule(venue, pair)
+        if serr:
+            out['reason'] = f'settlement schedule: {serr}'
+            return out
+        interval = int(sched['interval_ms'])
+        nxt = int(sched['next_boundary_ms'])
+        out.update({'interval_ms': interval, 'next_boundary_ms': nxt,
+                    'schedule_source': sched.get('source'),
+                    'interval_updated_ms': sched.get('interval_updated_ms')})
+        updated = sched.get('interval_updated_ms')
+        if updated and int(updated) > until_ms:
+            # The venue changed the cadence *after* this holding window.
+            # Today's interval cannot prove where the boundaries fell then,
+            # so a zero cannot be verified from it.
+            out['reason'] = (
+                f'venue funding interval changed at {_iso_ms(int(updated))}, '
+                'after the holding window; the cadence in force then is not '
+                'established')
+            return out
+        last = self.last_settlement_ms(venue, pair)
+        if last is not None and last <= nxt:
+            steps = (nxt - last) / float(interval)
+            if abs(steps - round(steps)) > 0.01:
+                out['reason'] = (
+                    'settlement schedule disagrees with observed settlements '
+                    f'(last {last}, next {nxt}, interval {interval})')
+                return out
+        boundary = first_boundary_after(since_ms, interval, nxt)
+        if boundary is None:
+            out['reason'] = 'could not place a settlement boundary'
+            return out
+        if boundary > until_ms + TOLERANCE_MS:
+            out['status'] = 'no_settlement'
+            out['reason'] = (
+                'verified zero-settlement window: next funding boundary '
+                f'{_iso_ms(boundary)} is after the holding window end '
+                f'{_iso_ms(until_ms)}')
+            return out
+        out['reason'] = (
+            f'venue declared a settlement boundary at {_iso_ms(boundary)} '
+            'inside the holding window but published no rate')
+        return out
 
     def warm(self, venue, pairs, since_ms=None, until_ms=None):
         """Refresh a bounded set of pairs; returns {pair: coverage}."""

@@ -21,6 +21,19 @@ V14 (audit M1/M5) fixes what the 24 h audit caught:
 * the sample carries the funding evidence ledger (`funding_coverage`) and the
   per-book funding totals, so "no funding rows" and "the check never ran" are
   distinguishable.
+
+V16 adds the identity and durability the 24-hour audit found missing:
+
+* monitor identity survives a process restart: the cumulative sample number,
+  run id, previous pid and host boot id live in `monitor_state.json`, so a
+  restart is detected and reported instead of resetting the window;
+* a service interruption is detected from the unit's `InvocationID` and
+  `ExecMainStartTimestampMonotonic`, which a `NRestarts` counter reset cannot
+  hide;
+* every sample records financial reconciliation, funding mark quality,
+  account isolation, resource use and collector continuity;
+* samples are also appended to a date-partitioned `samples/` directory that is
+  never rotated, so evidence rotation can never remove an acceptance record.
 """
 import argparse
 import json
@@ -30,6 +43,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +53,10 @@ from tools import staging_verify as sv  # noqa: E402
 LOG = '/home/ubuntu/edge-staging/logs/bot.log'
 DEFAULT_OUTDIR = os.path.join(ROOT, 'research/external_tech/evidence/stability')
 HEARTBEAT = 'monitor_heartbeat.json'
+STATE = 'monitor_state.json'
+TRACKED_SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web',
+                    'vizhi-c2-paper')
+COLLECTOR_SCRIPT = 'paper_report_collector.py'
 
 
 def now_utc():
@@ -67,6 +85,112 @@ def disk_usage():
             'used_gb': round(u.used / 1e9, 1),
             'free_gb': round(u.free / 1e9, 1),
             'used_pct': round(100 * u.used / u.total, 1)}
+
+
+def boot_id():
+    try:
+        with open('/proc/sys/kernel/random/boot_id', encoding='utf-8') as fh:
+            return fh.read().strip()
+    except OSError:
+        return None
+
+
+def unit_identity(name):
+    """PID, invocation and start time — the identity a restart changes.
+
+    `NRestarts` is a counter that resets with the unit's accounting; the
+    invocation id changes on every start, so comparing it (and the main PID)
+    detects an interruption even when the counter reads zero.
+    """
+    p = subprocess.run(['systemctl', 'show', name, '-p', 'MainPID',
+                        '-p', 'InvocationID', '-p', 'NRestarts',
+                        '-p', 'ExecMainStartTimestampMonotonic'],
+                       capture_output=True, text=True)
+    out = {}
+    for line in (p.stdout or '').splitlines():
+        if '=' in line:
+            key, value = line.split('=', 1)
+            out[key] = value
+    def _int(key):
+        try:
+            return int(out.get(key) or 0)
+        except ValueError:
+            return 0
+    return {'pid': _int('MainPID'), 'invocation_id': out.get('InvocationID'),
+            'n_restarts': _int('NRestarts'),
+            'start_monotonic': _int('ExecMainStartTimestampMonotonic')}
+
+
+def service_identities(names=TRACKED_SERVICES):
+    return {name: unit_identity(name) for name in names}
+
+
+def read_state(path):
+    try:
+        with open(path, encoding='utf-8') as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_json_atomic(path, payload):
+    try:
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        tmp = f'{path}.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(payload, fh, default=str)
+        os.replace(tmp, path)
+        return True
+    except OSError:
+        return False
+
+
+def restart_findings(previous, identity, boot, pid):
+    """What changed since the previous sample, independent of NRestarts."""
+    out = {'monitor_restart': False, 'host_reboot': False,
+           'service_restarts': [], 'previous_pid': previous.get('pid'),
+           'previous_run_id': previous.get('run_id')}
+    if not previous:
+        return out
+    if previous.get('pid') and int(previous['pid']) != int(pid):
+        out['monitor_restart'] = True
+    if previous.get('boot_id') and boot and previous['boot_id'] != boot:
+        out['host_reboot'] = True
+    before = previous.get('services') or {}
+    for name, now in (identity or {}).items():
+        was = before.get(name) or {}
+        if not was:
+            continue
+        changed_pid = bool(was.get('pid')) and was.get('pid') != now.get('pid')
+        changed_inv = bool(was.get('invocation_id')) and now.get(
+            'invocation_id') and was['invocation_id'] != now['invocation_id']
+        if changed_pid or changed_inv:
+            out['service_restarts'].append({
+                'unit': name, 'old_pid': was.get('pid'),
+                'new_pid': now.get('pid'),
+                'old_invocation': was.get('invocation_id'),
+                'new_invocation': now.get('invocation_id')})
+    return out
+
+
+def collector_state():
+    """Collector continuity: one long-lived process, runs exiting 0."""
+    pids = []
+    ps = subprocess.run(['ps', '-eo', 'pid=,args='], capture_output=True,
+                        text=True).stdout
+    for line in ps.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) != 2 or COLLECTOR_SCRIPT not in parts[1]:
+            continue
+        exe = parts[1].split(None, 1)[0]
+        if exe.endswith('bash') or exe.endswith('sh'):
+            continue
+        try:
+            pids.append(int(parts[0]))
+        except ValueError:
+            pass
+    return {'pids': pids, 'running': bool(pids)}
 
 
 def log_errors(since_text):
@@ -101,7 +225,8 @@ def funding_state(db):
                 key = f'{uid}/{strategy}'
                 rows = dh.funding_coverage_rows(uid, strategy)
                 gaps = [r for r in rows
-                        if r['status'] not in ('complete', 'not_applicable')]
+                        if r['status'] not in ('complete', 'not_applicable',
+                                               'no_settlement')]
                 ledger = dh.paper_funding_total(uid, strategy)
                 out['books'][key] = {
                     'ledger_total': ledger,
@@ -122,22 +247,65 @@ def funding_state(db):
     return out
 
 
-def previous_sample(jsonl):
-    try:
-        with open(jsonl, 'rb') as fh:
-            fh.seek(0, os.SEEK_END)
-            size = fh.tell()
-            fh.seek(max(0, size - 20000))
-            lines = [ln for ln in fh.read().decode('utf-8', 'replace').splitlines()
-                     if ln.strip()]
+def previous_sample(path):
+    """The most recent sample across every evidence file (rotations included)."""
+    paths = []
+    if os.path.isdir(path):
+        paths += sorted(f for f in (os.path.join(path, n) for n in
+                                    os.listdir(path))
+                        if f.endswith('.jsonl') or '.jsonl.' in f)
+        daily = os.path.join(path, 'samples')
+        if os.path.isdir(daily):
+            for root, _, files in os.walk(daily):
+                paths += [os.path.join(root, f) for f in sorted(files)
+                          if '.jsonl' in f]
+    else:
+        paths = [path]
+    best = None
+    for candidate in paths:
+        try:
+            with open(candidate, 'rb') as fh:
+                fh.seek(0, os.SEEK_END)
+                size = fh.tell()
+                fh.seek(max(0, size - 40000))
+                lines = [ln for ln in fh.read().decode('utf-8', 'replace')
+                         .splitlines() if ln.strip()]
+        except OSError:
+            continue
         for line in reversed(lines):
             try:
-                return json.loads(line)
+                record = json.loads(line)
             except ValueError:
                 continue
-    except OSError:
-        pass
-    return None
+            stamp = record.get('ts')
+            if stamp and (best is None or str(stamp) > str(best.get('ts'))):
+                best = record
+            break
+    return best
+
+
+def daily_path(outdir, when):
+    return os.path.join(outdir, 'samples',
+                        f"monitor-{when.strftime('%Y-%m-%d')}.jsonl")
+
+
+def append_sample(outdir, record, max_bytes, keep):
+    """Append to the rotating live file and to the never-rotated day file.
+
+    Rotation must never be able to delete an acceptance record: the day file
+    is the durable copy the report reads, and it is not rotated at all.
+    """
+    errors = []
+    live = os.path.join(outdir, 'monitor.jsonl')
+    rotate(live, max_bytes, keep)
+    for target in (live, daily_path(outdir, now_utc())):
+        try:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, 'a', encoding='utf-8') as fh:
+                fh.write(json.dumps(record, default=str) + '\n')
+        except OSError as exc:
+            errors.append(f'{target}: {exc}')
+    return errors
 
 
 def rotate(path, max_bytes, keep):
@@ -179,7 +347,8 @@ def db_files(db):
     return out
 
 
-def sample(db, dashboard, since_text):
+def sample(db, dashboard, since_text, identity=None, boot=None,
+           collector=None):
     # The continuous monitor must run the same funding-evidence freshness
     # check as the CLI, not a weaker subset (V15). If the service cannot be
     # built, the check is a failure, not an unasserted None.
@@ -195,23 +364,54 @@ def sample(db, dashboard, since_text):
             funding_kwargs['funding_service'] = _Unavailable()
     v = sv.verify(db, dashboard=dashboard, since=since_text,
                   require_log_evidence=True, funding_kwargs=funding_kwargs)
+    checks = v.get('checks') or {}
+
+    def _ok(name):
+        value = checks.get(name)
+        return value.get('ok') if isinstance(value, dict) else value
+
+    funding_fin = checks.get('funding_financial') or {}
+    marks = {book: (rec or {}).get('mark_quality')
+             for book, rec in (funding_fin.get('books') or {}).items()}
+    obs = checks.get('funding_observability') or {}
     return {'ts': now_utc().isoformat(),
             'ok': v['ok'], 'critical': v['critical'],
-            'heartbeat_age_s': v['checks']['heartbeat']['age_s'],
-            'services': v['checks']['services'],
-            'writers': len(v['checks']['writers']),
-            'paper_only': v['checks']['paper_only']['ok'],
-            'status_docs': v['checks']['customer_heartbeat'],
-            'evaluations': v['checks']['strategy_evaluations'],
-            'funding': v['checks']['funding_ledger'],
-            'coverage': v['checks']['funding_coverage']['ok'],
+            'heartbeat_age_s': checks['heartbeat']['age_s'],
+            'services': checks['services'],
+            'service_identity': (identity if identity is not None
+                                 else service_identities()),
+            'boot_id': boot if boot is not None else boot_id(),
+            'writers': len(checks['writers']),
+            'paper_only': _ok('paper_only'),
+            'status_docs': checks['customer_heartbeat'],
+            'evaluations': checks['strategy_evaluations'],
+            'funding': checks['funding_ledger'],
+            'coverage': _ok('funding_coverage'),
             # Both questions, separately: the venue's own evidence freshness
             # (`funding_evidence`) and the durable evidence ledger
             # (`funding_observability`). The old sample mislabelled the
             # ledger as the freshness check.
-            'funding_evidence': v['checks'].get('funding_evidence'),
-            'funding_observability': v['checks'].get('funding_observability'),
-            'dashboard': v['checks'].get('dashboard', {}).get('ok'),
+            'funding_evidence': checks.get('funding_evidence'),
+            'funding_observability': checks.get('funding_observability'),
+            # V16: the financial questions a stability window must answer,
+            # recorded on every sample rather than only at the end.
+            'financial': {
+                'funding_financial_ok': funding_fin.get('ok'),
+                'mark_quality': marks,
+                'mark_quality_not_exact': sorted(
+                    book for book, quality in marks.items()
+                    if quality not in (None, 'exact')),
+                'position_recovery': checks.get('position_recovery'),
+                'account_isolation': checks.get('account_isolation'),
+                'fees': checks.get('fees'),
+                'heartbeat_ok': _ok('heartbeat'),
+                'verified_zero_books': {
+                    book: (rec or {}).get('verified_zero')
+                    for book, rec in (obs.get('books') or {}).items()},
+            },
+            'collector': (collector if collector is not None
+                          else collector_state()),
+            'dashboard': checks.get('dashboard', {}).get('ok'),
             'resources': {n: process_stats(n) for n in
                           ('vizhi-staging-engine', 'vizhi-staging-web',
                            'vizhi-c2-paper')},
@@ -306,56 +506,105 @@ def main():
     end = None if args.hours <= 0 else time.time() + args.hours * 3600
     since = (now_utc() - timedelta(seconds=args.interval)).strftime(
         '%Y-%m-%d %H:%M:%S')
+    state_path = os.path.join(args.outdir, STATE)
+    state = read_state(state_path)
+    run_id = uuid.uuid4().hex
+    run_started = now_utc().isoformat()
+    boot = boot_id()
+    cumulative = int(state.get('samples') or 0)
     n = 0
-    last_ts = None
     while True:
         started = time.time()
         n += 1
         gap_s, missed = None, 0
-        prev = previous_sample(jsonl)
-        if prev and prev.get('ts'):
+        prev = previous_sample(args.outdir)
+        last_stamp = max(filter(None, [(prev or {}).get('ts'),
+                                       state.get('last_ts')]), default=None)
+        if last_stamp:
             try:
-                last_ts = datetime.fromisoformat(prev['ts'])
+                last_ts = datetime.fromisoformat(str(last_stamp))
                 gap_s = round((now_utc() - last_ts).total_seconds(), 1)
                 missed = max(0, int(gap_s // args.interval) - 1)
             except (TypeError, ValueError):
                 gap_s = None
+        identity = service_identities()
+        # Compare against the previous record *before* overwriting it: a
+        # restart is only visible in the transition.
+        findings = restart_findings(state, identity, boot, os.getpid())
+        collector = collector_state()
         try:
-            s = sample(args.staging_db, args.dashboard, since)
+            s = sample(args.staging_db, args.dashboard, since,
+                       identity=identity, boot=boot, collector=collector)
         except Exception as e:                   # noqa: BLE001 - reported
             s = {'ts': now_utc().isoformat(), 'ok': False,
                  'error': f'{type(e).__name__}: {e}'}
-        s['sample_no'] = n
+        cumulative += 1
+        s['sample_no'] = cumulative
+        s['run_sample_no'] = n
         s['interval_s'] = args.interval
         s['gap_s'] = gap_s
         s['missed_samples'] = missed
-        s['monitor'] = {'pid': os.getpid(), 'started_utc': s['ts']}
+        s['monitor'] = {
+            'pid': os.getpid(), 'run_id': run_id,
+            'run_started_utc': run_started,
+            'cumulative_samples': cumulative,
+            'restart_detected': bool(findings.get('monitor_restart')),
+            'previous_pid': findings.get('previous_pid'),
+            'previous_run_id': findings.get('previous_run_id'),
+            'boot_id': boot,
+            'host_reboot': bool(findings.get('host_reboot')),
+        }
+        extra = []
         if gap_s is not None and gap_s > gap_limit:
             s['monitor_gap'] = True
+            extra.append('monitor_gap')
+        if findings.get('monitor_restart'):
+            extra.append('monitor_restart')
+        if findings.get('host_reboot'):
+            extra.append('host_reboot')
+        if findings.get('service_restarts'):
+            # A service that changed PID/invocation was interrupted, no
+            # matter what its NRestarts counter says.
+            s['service_restarts'] = findings['service_restarts']
+            extra.append('service_restart')
+        if extra:
             s['ok'] = False
-            s.setdefault('critical', [])
             s['critical'] = sorted(set(list(s.get('critical') or [])
-                                       + ['monitor_gap']))
-        rotate(jsonl, args.max_bytes, args.keep)
+                                       + extra))
+        errors = append_sample(args.outdir, s, args.max_bytes, args.keep)
         rotate(os.path.join(args.outdir, 'ALERTS.log'), args.max_bytes, args.keep)
-        try:
-            with open(jsonl, 'a', encoding='utf-8') as fh:
-                fh.write(json.dumps(s) + '\n')
-        except OSError as e:
-            print(f'evidence write failed: {e}', file=sys.stderr)
+        for error in errors:
+            print(f'evidence write failed: {error}', file=sys.stderr)
         if not s.get('ok'):
+            restarted = [r['unit'] for r in
+                         (findings.get('service_restarts') or [])]
             _alert(alerts, f"{s['ts']} ALERT critical={s.get('critical')} "
                            f"error={s.get('error')} "
                            f"heartbeat={s.get('heartbeat_age_s')} "
-                           f"gap_s={gap_s} missed={missed}")
+                           f"gap_s={gap_s} missed={missed} "
+                           f"restarts={restarted}")
+        state = {
+            'schema': 1, 'run_id': run_id, 'pid': os.getpid(),
+            'boot_id': boot,
+            'first_ts': state.get('first_ts') or s['ts'],
+            'last_ts': s['ts'], 'samples': cumulative,
+            'last_ok': s.get('ok'), 'critical': s.get('critical'),
+            'interval_s': args.interval, 'services': identity,
+            'collector': collector,
+        }
+        write_json_atomic(state_path, state)
         write_heartbeat(hb_path, {
-            'ts': s['ts'], 'ok': s.get('ok'), 'samples': n,
+            'ts': s['ts'], 'ok': s.get('ok'), 'samples': cumulative,
             'interval_s': args.interval, 'critical': s.get('critical'),
             'gap_s': gap_s, 'missed_samples': missed,
-            'pid': os.getpid(),
+            'pid': os.getpid(), 'run_id': run_id,
+            'restart_detected': bool(findings.get('monitor_restart')),
+            'service_restarts': [r['unit'] for r in
+                                 findings.get('service_restarts') or []],
         })
-        print(f"[{n}] ok={s.get('ok')} hb={s.get('heartbeat_age_s')} "
-              f"gap={gap_s} disk={s.get('disk', {}).get('used_pct')}%")
+        print(f"[{cumulative}] ok={s.get('ok')} hb={s.get('heartbeat_age_s')} "
+              f"gap={gap_s} disk={s.get('disk', {}).get('used_pct')}%"
+              f"{' restart' if findings.get('monitor_restart') else ''}")
         try:
             nxt = datetime.fromisoformat(s['ts']) + timedelta(seconds=1)
             since = nxt.strftime('%Y-%m-%d %H:%M:%S')

@@ -97,6 +97,34 @@ def _normalise(pair):
     return text.upper()
 
 
+def _listed_ms(market):
+    """When the venue says the instrument was listed, else None.
+
+    Binance publishes `onboardDate` in the futures market info; ccxt also
+    exposes `created` (milliseconds or ISO-8601). A listing time is only used
+    to *exclude* impossible funding (a position cannot predate its market),
+    never to infer a settlement that the venue did not publish.
+    """
+    info = market.get('info') or {}
+    for raw in (info.get('onboardDate'), market.get('created'),
+                info.get('listTime')):
+        if raw in (None, ''):
+            continue
+        try:
+            value = int(float(raw))
+        except (TypeError, ValueError):
+            try:
+                from datetime import datetime, timezone
+                value = int(datetime.fromisoformat(
+                    str(raw).replace('Z', '+00:00')).replace(
+                        tzinfo=timezone.utc).timestamp() * 1000)
+            except ValueError:
+                continue
+        if value > 0:
+            return value
+    return None
+
+
 def _store(venue, pair, market):
     kind = ('spot' if market.get('spot') else
             'swap' if market.get('swap') else
@@ -107,6 +135,7 @@ def _store(venue, pair, market):
         return None
     record = {'kind': kind, 'settle': market.get('settle'),
               'symbol': market.get('symbol'), 'id': market.get('id'),
+              'listed_ms': _listed_ms(market),
               'fetched_at': time.time()}
     _DISK['entries'].setdefault(venue, {})[_normalise(pair)] = record
     _DISK['entries'][venue].setdefault('__market_list__',
@@ -149,7 +178,8 @@ def market_for(exchange_id, pair):
         if record is None:
             return {'error': f'{symbol} is not a spot/derivative market'}
         return {'kind': record['kind'], 'settle': record['settle'],
-                'symbol': record['symbol'], 'id': record['id']}
+                'symbol': record['symbol'], 'id': record['id'],
+                'listed_ms': record.get('listed_ms')}
     except Exception as e:
         return {'error': f'{type(e).__name__}: {e}'}
 
@@ -170,7 +200,7 @@ def lookup(exchange_id, pair, ttl_s=DEFAULT_TTL_S):
         if age is not None and age <= ttl_s:
             return {'kind': entry['kind'], 'settle': entry.get('settle'),
                     'symbol': entry.get('symbol'), 'id': entry.get('id'),
-                    'source': 'cache'}
+                    'listed_ms': entry.get('listed_ms'), 'source': 'cache'}
     if is_offline():
         # A07: an offline reader may use the persisted cache, but only while
         # it is younger than the maximum usable age. Older evidence is not
@@ -179,6 +209,7 @@ def lookup(exchange_id, pair, ttl_s=DEFAULT_TTL_S):
                 and age is not None and age <= MAX_DISK_AGE_S):
             return {'kind': entry['kind'], 'settle': entry.get('settle'),
                     'symbol': entry.get('symbol'), 'id': entry.get('id'),
+                    'listed_ms': entry.get('listed_ms'),
                     'source': 'disk-cache'}
         return {'error': f'{pair} instrument metadata unavailable '
                          f'(offline; no fresh evidence)'}
@@ -193,6 +224,7 @@ def lookup(exchange_id, pair, ttl_s=DEFAULT_TTL_S):
                 return {'error': f'{pair} is not a spot/derivative market'}
             return {'kind': record['kind'], 'settle': record['settle'],
                     'symbol': record['symbol'], 'id': record['id'],
+                    'listed_ms': record.get('listed_ms'),
                     'source': 'venue-live'}
     result = market_for(exchange_id, pair)
     if not result.get('error'):

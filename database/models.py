@@ -385,5 +385,15 @@ class FundingCoverage(Base):
     checked_ms = Column(BigInteger, nullable=False)
     expected_settlements = Column(Integer, nullable=True)
     booked_settlements = Column(Integer, nullable=True)
+    # V16: the evidence behind the verdict, so an audit can tell a verified
+    # zero-settlement window from a settled one and from missing evidence.
+    booked_total = Column(Integer, nullable=True)
+    verified_zero = Column(Boolean, nullable=True)
+    interval_ms = Column(BigInteger, nullable=True)
+    next_boundary_ms = Column(BigInteger, nullable=True)
+    window_since_ms = Column(BigInteger, nullable=True)
+    window_until_ms = Column(BigInteger, nullable=True)
+    schedule_source = Column(String(64), nullable=True)
+    listing_ms = Column(BigInteger, nullable=True)
     created_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, nullable=True)

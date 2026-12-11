@@ -222,7 +222,8 @@ def _coverage_state(db, user_id, strategy, obligation_scopes):
     seen = {(_canon_venue(r.get('venue')), r.get('pair')) for r in relevant}
     missing = sorted(obligations - seen)
     gaps = [r for r in relevant
-            if r.get('status') not in ('complete', 'not_applicable')]
+            if r.get('status') not in ('complete', 'not_applicable',
+                                       'no_settlement')]
     now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
     oldest = min((int(r.get('checked_ms') or 0) for r in relevant), default=0)
     age_ms = (now_ms - oldest) if oldest else None

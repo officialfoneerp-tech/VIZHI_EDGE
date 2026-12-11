@@ -92,9 +92,15 @@ def test_real_mysqldump_and_restore_round_trip(stage, tmp_path, monkeypatch):
     with gzip.open(dump, 'rb') as f:
         assert b'CREATE TABLE `trades`' in f.read()
     out = restore_db.restore(dump, URL, yes=True)
-    assert out['target'].endswith('/vizhi_edge_staging')
+    # The target is whatever database DATABASE_URL names: a disposable test
+    # schema must not be required to be called `vizhi_edge_staging`.
+    assert out['target'].endswith('/' + URL.rsplit('/', 1)[-1])
     # The restored copy still holds the marker account.
     assert DBHandler(URL).verify_login(marker, 'password-c1')
+    # The import replaced the schema underneath the module-scoped engine's
+    # pooled connections. Drop them so later tests do not run against
+    # connections whose tables were replaced (order-dependent false failures).
+    stage.engine.dispose()
 
 
 def test_rate_limit_counter_is_atomic_on_mariadb(stage):
@@ -109,3 +115,34 @@ def test_rate_limit_counter_is_atomic_on_mariadb(stage):
         assert stage.rate_limit_count(key, 60) == 3
     finally:
         stage.rate_limit_clear(key, 60)
+
+
+def test_v16_funding_coverage_columns_migrate_on_mariadb(stage):
+    """The V16 provenance columns must be addable to an existing MariaDB.
+
+    SQLite's `ALTER TABLE ADD COLUMN` is permissive; MariaDB rejects a missing
+    VARCHAR length and enforces types. The deploy rehearsal only exercises the
+    SQLite path, so the real dialect is pinned here on a disposable schema.
+    """
+    from sqlalchemy import text
+    columns = ['booked_total', 'verified_zero', 'interval_ms',
+               'next_boundary_ms', 'window_since_ms', 'window_until_ms',
+               'schedule_source', 'listing_ms']
+    with stage.engine.begin() as con:
+        existing = {r[0] for r in con.execute(
+            text('SHOW COLUMNS FROM funding_coverage'))}
+        for column in columns:
+            if column in existing:
+                con.execute(text(
+                    f'ALTER TABLE funding_coverage DROP COLUMN {column}'))
+    db = DBHandler(URL)          # runs the additive migration
+    try:
+        with db.engine.connect() as con:
+            after = {r[0] for r in con.execute(
+                text('SHOW COLUMNS FROM funding_coverage'))}
+        assert set(columns) <= after
+        # Re-running the migration is safe (create_all + idempotent ALTERs).
+        DBHandler(URL)
+    finally:
+        db.Session.remove()
+        db.engine.dispose()

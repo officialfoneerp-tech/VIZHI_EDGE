@@ -293,3 +293,24 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
 - Samples: 98 collected / 97 expected slots matched; failed 17; missing 0; service PID change
 - Report: `V15_24H_FINAL_REPORT.md`
 - Raw evidence: `research/external_tech/evidence/funding_v14/v15_monitor_24h.jsonl`
+
+### V16 targeted stability correction (2026-12-11)
+
+Branch `fix/v16-stability-correction`, created from `945580c`. Five phases,
+each with tests; **not deployed**, no service restarted, no live DB write.
+
+| Phase | Correction | Evidence |
+|---|---|---|
+| 1 | Verified zero-settlement windows (`no_settlement`) proved from the venue's declared cadence; every unproven case still `unresolved`; listing timestamps and boundary completeness; per-row provenance | `V16_ROOT_CAUSE_ANALYSIS.md` RC-1, `tools/v16_verify_corrections.py` |
+| 2 | 06:27Z interruption root-caused to the glibc `2.39-0ubuntu8.12 → .13` postinst restarting all units; reboot/OOM/deploy ruled out; C2 and ledger continuity proven | same, RC-2 |
+| 3 | Report job: safe JSON, all rotations + day files, duplicate-slot preservation, window vs cumulative performance, bounded push + remote SHA/file verification, `--self-test` | `V16_CORRECTION_REPORT.md` §3 |
+| 4 | Runtime caches untracked; checkout/rollback survive dirty caches; foreign changes refused; rollback verifies SHA and financial counts; recovery drills | `V16_CORRECTION_REPORT.md` §4 |
+| 5 | Monitor identity/state across restarts; restart detection from `InvocationID`/`boot_id`; per-sample financial/collector facts; never-rotated day files; named failure causes | `V16_CORRECTION_REPORT.md` §5 |
+
+- New tests: `tests/test_v16_funding_evidence.py`,
+  `test_v16_monitor_identity.py`, `test_v16_report_automation.py`,
+  `test_v16_deploy_safety.py`, plus a MariaDB additive-migration test.
+- `V15_24H_FINAL_REPORT.md` remains the historical `FAIL` record; V16 does not
+  rewrite that verdict.
+- Next action: owner-approved staging deployment (migration is additive), then
+  a fresh 24-hour window. No deployment was performed here.

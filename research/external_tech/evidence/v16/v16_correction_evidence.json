@@ -1,0 +1,409 @@
+{
+  "generated_utc": "2026-12-11T07:03:04.698290+00:00",
+  "host": "instance-20261127-1908",
+  "funding": {
+    "venue_schedules": {
+      "binance-usdm:BTC/USDT": {
+        "service": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 28800000,
+          "source": "binance-usdm premiumIndex+fundingInfo",
+          "interval_updated_ms": null,
+          "fetched_at": 1796972585.4120312
+        },
+        "error": null,
+        "direct_provider": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 28800000,
+          "source": "binance-usdm premiumIndex+fundingInfo"
+        }
+      },
+      "binance-usdm:TUT/USDT": {
+        "service": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 14400000,
+          "source": "binance-usdm premiumIndex+fundingInfo",
+          "interval_updated_ms": 1742461367976,
+          "fetched_at": 1796972585.7788172
+        },
+        "error": null,
+        "direct_provider": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 14400000,
+          "source": "binance-usdm premiumIndex+fundingInfo"
+        }
+      },
+      "binance-usdm:ZK/USDT": {
+        "service": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 14400000,
+          "source": "binance-usdm premiumIndex+fundingInfo",
+          "interval_updated_ms": 1770159660106,
+          "fetched_at": 1796972586.1622922
+        },
+        "error": null,
+        "direct_provider": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 14400000,
+          "source": "binance-usdm premiumIndex+fundingInfo"
+        }
+      },
+      "binance-usdm:XAU/USDT": {
+        "service": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 14400000,
+          "source": "binance-usdm premiumIndex+fundingInfo",
+          "interval_updated_ms": 1769796333728,
+          "fetched_at": 1796972586.5810642
+        },
+        "error": null,
+        "direct_provider": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 14400000,
+          "source": "binance-usdm premiumIndex+fundingInfo"
+        }
+      },
+      "gate-usdt:BTC/USDT": {
+        "service": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 28800000,
+          "source": "gate-usdt futures contract detail",
+          "interval_updated_ms": null,
+          "fetched_at": 1796972587.328274
+        },
+        "error": null,
+        "direct_provider": {
+          "next_boundary_ms": 1796976000000,
+          "interval_ms": 28800000,
+          "source": "gate-usdt futures contract detail"
+        }
+      }
+    },
+    "windows": [
+      {
+        "label": "TUT before its first settlement",
+        "venue": "binance-usdm",
+        "pair": "TUT/USDT",
+        "since": "2026-12-09T22:00:55.332012+00:00",
+        "until": "2026-12-09T22:12:23.225978+00:00",
+        "status": "no_settlement",
+        "reason": "verified zero-settlement window: next funding boundary 2026-12-11T08:00:00+00:00 is after the holding window end 2026-12-09T22:12:23.225000+00:00",
+        "interval_ms": 14400000,
+        "next_boundary_ms": 1796976000000,
+        "schedule_source": "binance-usdm premiumIndex+fundingInfo",
+        "settlements_in_window": 0
+      },
+      {
+        "label": "ZK before its first settlement",
+        "venue": "binance-usdm",
+        "pair": "ZK/USDT",
+        "since": "2026-12-09T22:00:55.360740+00:00",
+        "until": "2026-12-09T22:12:23.225978+00:00",
+        "status": "no_settlement",
+        "reason": "verified zero-settlement window: next funding boundary 2026-12-11T08:00:00+00:00 is after the holding window end 2026-12-09T22:12:23.225000+00:00",
+        "interval_ms": 14400000,
+        "next_boundary_ms": 1796976000000,
+        "schedule_source": "binance-usdm premiumIndex+fundingInfo",
+        "settlements_in_window": 0
+      },
+      {
+        "label": "XAU before its first settlement",
+        "venue": "binance-usdm",
+        "pair": "XAU/USDT",
+        "since": "2026-12-10T20:00:07.144498+00:00",
+        "until": "2026-12-10T20:12:39.742690+00:00",
+        "status": "no_settlement",
+        "reason": "verified zero-settlement window: next funding boundary 2026-12-11T08:00:00+00:00 is after the holding window end 2026-12-10T20:12:39.742000+00:00",
+        "interval_ms": 14400000,
+        "next_boundary_ms": 1796976000000,
+        "schedule_source": "binance-usdm premiumIndex+fundingInfo",
+        "settlements_in_window": 0
+      },
+      {
+        "label": "TUT after 00:00 settlement (control)",
+        "venue": "binance-usdm",
+        "pair": "TUT/USDT",
+        "since": "2026-12-09T22:00:55.332012+00:00",
+        "until": "2026-12-10T00:12:23.225978+00:00",
+        "status": "settled",
+        "reason": null,
+        "interval_ms": 14400000,
+        "next_boundary_ms": 1796976000000,
+        "schedule_source": "binance-usdm premiumIndex+fundingInfo",
+        "settlements_in_window": 1
+      }
+    ],
+    "ok": true
+  },
+  "restart": {
+    "incident_window_utc": [
+      "2026-12-10 06:20:00",
+      "2026-12-10 06:40:00"
+    ],
+    "host": {
+      "boot_id": "76a013e3-2381-498b-a8b9-88985b406340",
+      "uptime_s": 576926.0,
+      "boot_utc_estimate": "2026-12-04T14:47:42.598463+00:00"
+    },
+    "rebooted": false,
+    "monitor_samples_at_restart": [
+      {
+        "file": "monitor.jsonl.1",
+        "ts": "2026-12-10T06:27:22.947594+00:00",
+        "sample_no": 35,
+        "ok": true,
+        "critical": [],
+        "pid": 1466143
+      },
+      {
+        "file": "monitor.jsonl.1",
+        "ts": "2026-12-10T06:27:46.665447+00:00",
+        "sample_no": 1,
+        "ok": false,
+        "critical": [],
+        "pid": 1600705
+      }
+    ],
+    "oom_kills": [],
+    "systemd_reexec_lines": [
+      "Dec 10 06:27:22 instance-20261127-1908 systemd[1]: Reexecuting requested from client PID 1599754 ('systemctl') (unit apt-daily-upgrade.service)...",
+      "Dec 10 06:27:22 instance-20261127-1908 systemd[1]: Reexecuting.",
+      "Dec 10 06:27:26 instance-20261127-1908 systemd[1]: Reexecuting requested from client PID 1600442 ('systemctl') (unit apt-daily-upgrade.service)...",
+      "Dec 10 06:27:26 instance-20261127-1908 systemd[1]: Reexecuting."
+    ],
+    "service_stops": {
+      "caddy": "Dec 10 06:27:36",
+      "cron": "Dec 10 06:27:36",
+      "fwupd": "Dec 10 06:27:36",
+      "iscsid": "Dec 10 06:27:36",
+      "mariadb": "Dec 10 06:27:36",
+      "multipathd": "Dec 10 06:27:36",
+      "nginx": "Dec 10 06:27:36",
+      "ModemManager": "Dec 10 06:27:36",
+      "postgresql@16-main": "Dec 10 06:27:36",
+      "rpcbind": "Dec 10 06:27:36",
+      "rsyslog": "Dec 10 06:27:36",
+      "snapd": "Dec 10 06:27:36",
+      "ssh": "Dec 10 06:27:36",
+      "systemd-journald": "Dec 10 06:27:36",
+      "systemd-networkd-wait-online": "Dec 10 06:27:36",
+      "systemd-networkd": "Dec 10 06:27:36",
+      "systemd-resolved": "Dec 10 06:27:36",
+      "systemd-timesyncd": "Dec 10 06:27:36",
+      "udisks2": "Dec 10 06:27:36",
+      "unified-monitoring-agent": "Dec 10 06:27:36",
+      "video-engine-bot": "Dec 10 06:27:36",
+      "video-engine-kasm": "Dec 10 06:27:37",
+      "video-engine-web": "Dec 10 06:27:37",
+      "video-engine-webhook-guard": "Dec 10 06:27:37",
+      "vizhi-c2-paper": "Dec 10 06:27:37",
+      "vizhi-stability-monitor": "Dec 10 06:27:37",
+      "vizhi-staging-web": "Dec 10 06:27:37",
+      "vizhi-staging-engine": "Dec 10 06:27:37",
+      "systemd-udevd": "Dec 10 06:27:37",
+      "polkit": "Dec 10 06:27:37"
+    },
+    "service_starts": {
+      "packagekit": "Dec 10 06:27:30",
+      "cron": "Dec 10 06:27:36",
+      "video-engine-webhook-guard": "Dec 10 06:27:37",
+      "multipathd": "Dec 10 06:27:37",
+      "vizhi-staging-engine": "Dec 10 06:27:37",
+      "vizhi-stability-monitor": "Dec 10 06:27:37",
+      "iscsid": "Dec 10 06:27:37",
+      "ssh": "Dec 10 06:27:37",
+      "rpcbind": "Dec 10 06:27:37",
+      "systemd-journald": "Dec 10 06:27:37",
+      "nginx": "Dec 10 06:27:37",
+      "systemd-timesyncd": "Dec 10 06:27:37",
+      "caddy": "Dec 10 06:27:37",
+      "polkit": "Dec 10 06:27:37",
+      "udisks2": "Dec 10 06:27:38",
+      "systemd-resolved": "Dec 10 06:27:38",
+      "rsyslog": "Dec 10 06:27:38",
+      "systemd-udevd": "Dec 10 06:27:38",
+      "ModemManager": "Dec 10 06:27:38",
+      "systemd-networkd": "Dec 10 06:27:38",
+      "fwupd": "Dec 10 06:27:40",
+      "vizhi-c2-paper": "Dec 10 06:27:40",
+      "vizhi-staging-web": "Dec 10 06:27:40",
+      "snapd": "Dec 10 06:27:40",
+      "systemd-timedated": "Dec 10 06:27:41",
+      "postgresql@16-main": "Dec 10 06:27:41",
+      "unified-monitoring-agent": "Dec 10 06:27:41",
+      "mariadb": "Dec 10 06:27:43",
+      "video-engine-kasm": "Dec 10 06:27:45",
+      "video-engine-bot": "Dec 10 06:27:45",
+      "video-engine-web": "Dec 10 06:27:45"
+    },
+    "apt_upgrades_started": [
+      {
+        "start": "2026-12-10 06:27:19",
+        "upgrade": "Upgrade: libc6:amd64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13), libc6:arm64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13), locales:arm64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13), libc-dev-bin:arm64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13), libc-bin:arm64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13), libc-devtools:arm64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13), libc6-dev:arm64 (2.39-0ubuntu8.12, 2.39-0ubuntu8.13)"
+      },
+      {
+        "start": "2026-12-10 06:27:55",
+        "upgrade": "Upgrade: libavif16:arm64 (1.0.4-1ubuntu3, 1.0.4-1ubuntu3+esm1)"
+      },
+      {
+        "start": "2026-12-10 06:28:10",
+        "upgrade": "Upgrade: libgstreamer-gl1.0-0:arm64 (1.24.2-1ubuntu0.7, 1.24.2-1ubuntu0.8), libgstreamer-plugins-base1.0-0:arm64 (1.24.2-1ubuntu0.7, 1.24.2-1ubuntu0.8)"
+      },
+      {
+        "start": "2026-12-10 06:28:22",
+        "upgrade": "Upgrade: libsndfile1:arm64 (1.2.2-1ubuntu5.24.04.2, 1.2.2-1ubuntu5.24.04.3)"
+      },
+      {
+        "start": "2026-12-10 06:28:34",
+        "upgrade": "Upgrade: libgdcm3.0t64:arm64 (3.0.22-2.1ubuntu1+esm1, 3.0.22-2.1ubuntu1+esm2)"
+      },
+      {
+        "start": "2026-12-10 06:28:45",
+        "upgrade": "Upgrade: libgstreamer-plugins-bad1.0-0:arm64 (1.24.2-1ubuntu4, 1.24.2-1ubuntu4+esm4)"
+      },
+      {
+        "start": "2026-12-10 06:28:57",
+        "upgrade": "Upgrade: libheif1:arm64 (1.17.6-1ubuntu4.10, 1.17.6-1ubuntu4.11), libheif-plugin-aomdec:arm64 (1.17.6-1ubuntu4.10, 1.17.6-1ubuntu4.11), libheif-plugin-aomenc:arm64 (1.17.6-1ubuntu4.10, 1.17.6-1ubuntu4.11)"
+      },
+      {
+        "start": "2026-12-10 06:29:08",
+        "upgrade": "Upgrade: dbus-user-session:arm64 (1.14.10-4ubuntu4.1, 1.14.10-4ubuntu4.2), dbus-daemon:arm64 (1.14.10-4ubuntu4.1, 1.14.10-4ubuntu4.2), libdbus-1-3:arm64 (1.14.10-4ubuntu4.1, 1.14.10-4ubuntu4.2), dbus-bin:arm64 (1.14.10-4ubuntu4.1, 1.14.10-4ubuntu4.2), dbus-x11:arm64 (1.14.10-4ubuntu4.1, 1.14.10-4ubuntu4.2), dbus-session-bus-common:arm64 (1.14.10-4ubuntu4.1, 1.14.10-4ubuntu4.2), dbus-system-bus-com"
+      },
+      {
+        "start": "2026-12-10 06:29:22",
+        "upgrade": "Upgrade: libpopt0:arm64 (1.19+dfsg-1build1, 1.19+dfsg-1ubuntu0.1)"
+      }
+    ],
+    "libc_postinst": {
+      "restarts_services": true,
+      "daemon_reexec": true
+    },
+    "mariadb_lines": [
+      "Dec 10 06:27:36 instance-20261127-1908 mariadbd[681791]: 2026-12-10  6:27:36 0 [Note] /usr/sbin/mariadbd (initiated by: unknown): Normal shutdown",
+      "Dec 10 06:27:42 instance-20261127-1908 mariadbd[1601022]: 2026-12-10  6:27:42 0 [Note] /usr/sbin/mariadbd: ready for connections."
+    ],
+    "monitor_stop_lines": [
+      "Dec 10 06:27:37 instance-20261127-1908 systemd[1]: Stopping vizhi-stability-monitor.service - VIZHI EDGE staging stability monitor (evidence + alerts)..."
+    ],
+    "c2_status_lines": [
+      {
+        "pid": 682404,
+        "updated": "2026-12-10T06:25:00+00:00",
+        "equity": 1000.1827,
+        "cash": 994.8884,
+        "open_positions": 5,
+        "cycles": 1077,
+        "error": null
+      },
+      {
+        "pid": 1600928,
+        "updated": "2026-12-10T06:27:56+00:00",
+        "equity": 1000.1827,
+        "cash": 994.8884,
+        "open_positions": 5,
+        "cycles": 1078,
+        "error": null
+      },
+      {
+        "pid": 1600928,
+        "updated": "2026-12-10T06:32:54+00:00",
+        "equity": 1000.1827,
+        "cash": 994.8884,
+        "open_positions": 5,
+        "cycles": 1079,
+        "error": null
+      },
+      {
+        "pid": 1600928,
+        "updated": "2026-12-10T06:37:53+00:00",
+        "equity": 1000.1827,
+        "cash": 994.8884,
+        "open_positions": 5,
+        "cycles": 1080,
+        "error": null
+      }
+    ],
+    "c2_state_now": {
+      "cycles": 1372,
+      "equity": 1015.4394,
+      "cash": 994.9067925196885,
+      "start_equity": 1000.0
+    },
+    "staging_recovery_lines": [
+      "2026-12-10 06:27:45,298 [INFO] Hydrating zone fills from DB...",
+      "2026-12-10 06:27:45,301 [INFO] Adaptive cooldowns rebuilt from 6 pair exit(s)",
+      "2026-12-10 06:27:45,389 [INFO] [user 1] staging@vizhi.me \u2014 runtime started (trading)",
+      "2026-12-10 06:27:45,407 [INFO] [user 2] cust1@staging.test \u2014 runtime started (trading)",
+      "2026-12-10 06:27:45,423 [INFO] [user 3] cust2@staging.test \u2014 runtime started (trading)"
+    ]
+  },
+  "drills": {
+    "workdir": "/tmp/opencode/v16-drills-6kseztmi",
+    "live_checkout": "/home/ubuntu/edge",
+    "head": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
+    "backup": {
+      "path": "/tmp/opencode/v16-drills-6kseztmi/staging-backup.db",
+      "sha256": "aaa99282f0397203e9839d97798d2daf27ebd3af5cc1a6784dfcef55eb8d1218",
+      "bytes": 335872
+    },
+    "db_recovery": {
+      "ok": true,
+      "damaged_fingerprint": {
+        "trades_rows": 8,
+        "paper_funding_rows": null,
+        "funding_coverage_rows": 8,
+        "paper_funding_total": null,
+        "paper_realised_pnl": 4.389099153029
+      },
+      "recovered_fingerprint": {
+        "trades_rows": 8,
+        "paper_funding_rows": 25,
+        "funding_coverage_rows": 8,
+        "paper_funding_total": 0.092945338575,
+        "paper_realised_pnl": 4.389099153029
+      },
+      "backup_fingerprint": {
+        "trades_rows": 8,
+        "paper_funding_rows": 25,
+        "funding_coverage_rows": 8,
+        "paper_funding_total": 0.092945338575,
+        "paper_realised_pnl": 4.389099153029
+      },
+      "verification": {
+        "integrity_check": "ok",
+        "quick_check": "ok",
+        "foreign_key_violations": 0
+      }
+    },
+    "rollback_drill": {
+      "ok": true,
+      "steps": {
+        "rollback_with_dirty_cache": {
+          "ok": true,
+          "head": "dbea66e7411fe8c6d8a5071aabd09eca91844314",
+          "preserved": [
+            "data/instrument_metadata.json"
+          ],
+          "error": null
+        },
+        "foreign_change_is_refused": {
+          "ok": true,
+          "refused": true,
+          "preserved": true,
+          "foreign": [
+            "README.md"
+          ]
+        }
+      }
+    },
+    "financial_fingerprint": {
+      "trades_rows": 8,
+      "paper_funding_rows": 25,
+      "funding_coverage_rows": 8,
+      "paper_funding_total": 0.092945338575,
+      "paper_realised_pnl": 4.389099153029
+    },
+    "ok": true
+  },
+  "ok": true
+}

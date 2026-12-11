@@ -59,6 +59,7 @@ DEFAULT_BUDGET_S = 5.0
 # The venue's own clock tolerance for matching a recorded settlement to the
 # nominal boundary (Binance stamps fundingTime a few hundred ms late).
 from core.funding_schedule import TOLERANCE_MS as VENUE_TOLERANCE_MS  # noqa: E402
+from core.funding_schedule import boundaries_between  # noqa: E402
 FUNDING_VENUES = ('binance-usdm', 'gate-usdt')
 
 
@@ -218,7 +219,8 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             # must not open the breaker for a Gate book (or another customer).
             failing_venues.add(venue)
 
-        def record(status, reason, expected=0, booked_here=0):
+        def record(status, reason, expected=0, booked_here=0,
+                   booked_total=None):
             quality = (None if not (info['exact_marks'] or
                                     info['estimated_marks'])
                        else 'mixed' if info['exact_marks'] and
@@ -232,6 +234,20 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                                   'status': status, 'reason': reason,
                                   'checked_ms': now_ms, 'expected': expected,
                                   'booked': booked_here,
+                                  'booked_total': (booked_here if booked_total
+                                                   is None else booked_total),
+                                  'verified_zero': bool(
+                                      info.get('verified_zero')),
+                                  'interval_ms': info.get('interval_ms'),
+                                  'next_boundary_ms':
+                                      info.get('next_boundary_ms'),
+                                  'window_since_ms':
+                                      info.get('window_since_ms'),
+                                  'window_until_ms':
+                                      info.get('window_until_ms'),
+                                  'schedule_source':
+                                      info.get('schedule_source'),
+                                  'listing_ms': info.get('listing_ms'),
                                   'mark_quality': quality})
 
         if stopped:
@@ -285,19 +301,56 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             record('unresolved', info['reason'])
             continue
         info['instrument'] = kind
+        listing = meta.get('listed_ms')
+        info['listing_ms'] = listing
         since = min(t['entry_ms'] for t in group)
+        if listing is not None and since < int(listing) - VENUE_TOLERANCE_MS:
+            # A position cannot exist before its instrument was listed, so the
+            # venue cannot have charged funding on it. That is a data defect,
+            # not a funding gap: report it and book nothing.
+            reason = (f'position entry {since} predates {pair} listing '
+                      f'{listing}')
+            errors.append(f'{label}: {reason}')
+            info.update(status='unresolved', reason=reason)
+            record('unresolved', reason)
+            continue
         if out_of_time():
             deferred.append(label)
             record('deferred', 'settlement time budget exhausted')
             continue
-        try:
-            settlements, err = service.evidence(venue, pair, since, now_ms)
-        except Exception as exc:                 # noqa: BLE001 - reported
-            settlements, err = [], f'{type(exc).__name__}: {exc}'
+        verdict = {}
+        if hasattr(service, 'verify_window'):
+            try:
+                verdict = service.verify_window(venue, pair, since, now_ms)
+            except Exception as exc:             # noqa: BLE001 - reported
+                verdict = {'status': 'unresolved', 'settlements': [],
+                           'reason': f'{type(exc).__name__}: {exc}'}
+            settlements = verdict.get('settlements') or []
+            err = (verdict.get('reason')
+                   if verdict.get('status') == 'unresolved' else None)
+        else:
+            # An injected service with only `evidence()` (tests, older
+            # callers) cannot verify a zero-settlement window: an empty list
+            # stays unresolved.
+            try:
+                settlements, err = service.evidence(venue, pair, since,
+                                                    now_ms)
+            except Exception as exc:             # noqa: BLE001 - reported
+                settlements, err = [], f'{type(exc).__name__}: {exc}'
+        if verdict:
+            info.update(verified_zero=verdict.get('status') == 'no_settlement',
+                        interval_ms=verdict.get('interval_ms'),
+                        next_boundary_ms=verdict.get('next_boundary_ms'),
+                        window_since_ms=verdict.get('window_since_ms',
+                                                    since),
+                        window_until_ms=verdict.get('window_until_ms',
+                                                    now_ms),
+                        schedule_source=verdict.get('schedule_source'))
         if err:
             info.update(status='unresolved',
-                        reason=f'settlement evidence: {err}')
-            errors.append(f'{label}: {err}')
+                        reason=(err if verdict
+                                else f'settlement evidence: {err}'))
+            errors.append(f'{label}: {info["reason"]}')
             note_venue_failure()
             record('unresolved', info['reason'])
             continue
@@ -319,6 +372,15 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         settlements = sorted(unique.values(), key=lambda s: s.ms)
         info['settlements'] = len(settlements)
         if not settlements:
+            if verdict.get('status') == 'no_settlement':
+                # The venue declared its cadence and the first boundary after
+                # entry falls after this holding window: no funding was
+                # charged, and that is a *verified* zero, not missing
+                # evidence. The schedule provenance is stored with the row.
+                info.update(status='no_settlement',
+                            reason=verdict.get('reason'))
+                record('no_settlement', info['reason'], 0, 0, 0)
+                continue
             # A listed derivative with no settlement in the window is not
             # "zero funding", it is missing evidence. Report; never book 0.
             info.update(status='unresolved',
@@ -353,8 +415,16 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                             reason=f'trade {t["id"]} has more settlements than '
                                    f'the booking budget')
                 continue
+            # How many settlements did the venue's own declared cadence put
+            # inside this position's holding interval? A published rate is not
+            # the whole obligation: a boundary without a rate is a gap, not a
+            # settled period. Unavailable schedule -> no extra assertion.
+            declared = boundaries_between(t['entry_ms'], edge,
+                                          info.get('interval_ms'),
+                                          info.get('next_boundary_ms'))
+            trade_expected = 0
             for s in eligible:
-                expected += 1
+                trade_expected += 1
                 if db.has_paper_funding(int(user_id), t['id'], s.ms):
                     already += 1
                     continue
@@ -420,18 +490,29 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                 else:
                     estimated_marks += 1
                     info['estimated_marks'] += 1
-        info['expected'] = expected
-        if info['status'] == 'complete' and expected:
-            covered = sum(1 for t in group
-                          for s in settlements
-                          if t['entry_ms'] < s.ms <= (
-                              (t['exit_ms'] + VENUE_TOLERANCE_MS)
-                              if t['exit_ms'] is not None else now_ms)
-                          and db.has_paper_funding(int(user_id), t['id'], s.ms))
-            if covered < expected:
+            expected += max(trade_expected, declared or 0)
+            if declared is not None and declared > trade_expected:
+                missing = declared - trade_expected
+                gaps.append({'trade_id': t['id'], 'pair': pair,
+                             'settlement_ms': None,
+                             'reason': f'{missing} venue settlement '
+                                       'boundary(ies) without a published rate'})
                 info['status'] = 'partial'
-                info['reason'] = info['reason'] or 'not every settlement is booked'
-        record(info['status'], info['reason'], expected, info['booked'])
+                info['reason'] = info['reason'] or (
+                    'venue boundary inside the holding window has no '
+                    'published settlement')
+        info['expected'] = expected
+        covered = sum(1 for t in group
+                      for s in settlements
+                      if t['entry_ms'] < s.ms <= (
+                          (t['exit_ms'] + VENUE_TOLERANCE_MS)
+                          if t['exit_ms'] is not None else now_ms)
+                      and db.has_paper_funding(int(user_id), t['id'], s.ms))
+        if info['status'] == 'complete' and expected and covered < expected:
+            info['status'] = 'partial'
+            info['reason'] = info['reason'] or 'not every settlement is booked'
+        record(info['status'], info['reason'], expected, info['booked'],
+               covered)
 
     # A deferred or omitted scope is never "complete".
     if omitted:
@@ -451,7 +532,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
     statuses = {p['status'] for p in pairs.values()}
     if not pairs:
         coverage = 'empty'
-    elif statuses <= {'complete', 'not_applicable'}:
+    elif statuses <= {'complete', 'not_applicable', 'no_settlement'}:
         coverage = 'complete'
     elif statuses & {'complete', 'partial'}:
         coverage = 'partial'

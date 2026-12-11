@@ -408,11 +408,19 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                 key = f'{uid}/{strategy}'
                 rows = dh2.funding_coverage_rows(uid, strategy)
                 gaps = [r for r in rows
-                        if r['status'] not in ('complete', 'not_applicable')]
+                        if r['status'] not in ('complete', 'not_applicable',
+                                               'no_settlement')]
                 observability['books'][key] = {
                     'rows': len(rows),
                     'statuses': sorted({r['status'] for r in rows}),
                     'unresolved': len(gaps),
+                    # V16: a verified zero-settlement window is a pass, but
+                    # it must be visible as such with its venue-declared
+                    # cadence, not silently merged into "complete".
+                    'verified_zero': len([r for r in rows
+                                          if r.get('verified_zero')]),
+                    'verified_zero_pairs': sorted(
+                        {r['pair'] for r in rows if r.get('verified_zero')}),
                     'ledger_total': dh2.paper_funding_total(uid, strategy),
                     'ledger_rows': dh2.paper_funding_count(uid, strategy),
                 }
@@ -499,16 +507,24 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
               and tbs == 0 and bad == 0 and errs == 0)
     c['errors_since_start'] = dict(
         evidence, errors=errs, tracebacks=tbs, bad_symbol=bad, ok=ok)
-    crit = []
-    for k, v in c.items():
-        if isinstance(v, dict) and v.get('ok') is False:
-            crit.append(k)
-    rep['critical'] = crit
     # Running services are writers by design; the quiesce gate belongs to the
     # deployment preflight, not to runtime acceptance. A skipped dashboard or
     # an unasserted evidence check is NOT a pass (F09).
     checks_asserted = (c.get('dashboard', {}).get('ok') is True
                        and c.get('funding_evidence', {}).get('ok') is True)
+    crit = []
+    for k, v in c.items():
+        if isinstance(v, dict) and v.get('ok') is False:
+            crit.append(k)
+    # V16: a down service and an unasserted check are failures with a cause.
+    # The V15 samples carried `ok=False, critical=[]` for a service-down
+    # sample, which made the failure impossible to attribute.
+    if isinstance(c.get('services'), dict) and not all(
+            c['services'].values()):
+        crit.append('services')
+    if not checks_asserted:
+        crit.append('checks_not_asserted')
+    rep['critical'] = crit
     rep['ok'] = (not crit and all(c['services'].values())
                  and checks_asserted)
     rep['checks_asserted'] = checks_asserted

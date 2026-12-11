@@ -1637,7 +1637,8 @@ def api_my_paper():
     except Exception:
         coverage_rows = []
     funding_gaps = [c for c in coverage_rows
-                    if c.get('status') not in ('complete', 'not_applicable')]
+                    if c.get('status') not in ('complete', 'not_applicable',
+                                               'no_settlement')]
     # B04: say whether the evidence is present, missing or stale - an empty
     # table is not "nothing to check" for a book that holds perpetuals. Spot
     # instruments are exempt only when the venue says they are spot; an

@@ -159,6 +159,19 @@ class DBHandler:
                 'venue_account': varchar,
                 'exchange_event_id': varchar,
             },
+            'funding_coverage': {
+                # V16: provenance for a funding verdict (verified zero vs
+                # settled vs unverified) and a scope-wide booked count.
+                'booked_total': integer,
+                'verified_zero': boolean,
+                'interval_ms': 'BIGINT',
+                'next_boundary_ms': 'BIGINT',
+                'window_since_ms': 'BIGINT',
+                'window_until_ms': 'BIGINT',
+                'schedule_source': 'VARCHAR(64)' if not is_sqlite
+                                   else 'VARCHAR',
+                'listing_ms': 'BIGINT',
+            },
             'user_settings': {
                 'strategy_mode': varchar,
                 'paper_mode': boolean,
@@ -2253,6 +2266,17 @@ class DBHandler:
                     user_id=int(data['user_id']), strategy=data['strategy'],
                     venue=data['venue'], pair=data['pair']).first()
                 now = datetime.now(timezone.utc)
+                values = {
+                    'booked_total': data.get('booked_total'),
+                    'verified_zero': data.get('verified_zero'),
+                    'interval_ms': data.get('interval_ms'),
+                    'next_boundary_ms': data.get('next_boundary_ms'),
+                    'window_since_ms': data.get('window_since_ms'),
+                    'window_until_ms': data.get('window_until_ms'),
+                    'schedule_source': (data.get('schedule_source') or None)
+                    and str(data['schedule_source'])[:64],
+                    'listing_ms': data.get('listing_ms'),
+                }
                 if row is None:
                     row = FundingCoverage(
                         user_id=int(data['user_id']), strategy=data['strategy'],
@@ -2261,7 +2285,7 @@ class DBHandler:
                         checked_ms=int(data['checked_ms']),
                         expected_settlements=data.get('expected'),
                         booked_settlements=data.get('booked'),
-                        created_at=now, updated_at=now)
+                        created_at=now, updated_at=now, **values)
                     session.add(row)
                 else:
                     row.status = data['status']
@@ -2269,6 +2293,8 @@ class DBHandler:
                     row.checked_ms = int(data['checked_ms'])
                     row.expected_settlements = data.get('expected')
                     row.booked_settlements = data.get('booked')
+                    for key, value in values.items():
+                        setattr(row, key, value)
                     row.updated_at = now
                 session.commit()
                 return True
@@ -2316,7 +2342,16 @@ class DBHandler:
                                 int(r.checked_ms) / 1000.0,
                                 tz=timezone.utc).isoformat(),
                             'expected_settlements': r.expected_settlements,
-                            'booked_settlements': r.booked_settlements})
+                            'booked_settlements': r.booked_settlements,
+                            'booked_total': r.booked_total,
+                            'verified_zero': (None if r.verified_zero is None
+                                              else bool(r.verified_zero)),
+                            'interval_ms': r.interval_ms,
+                            'next_boundary_ms': r.next_boundary_ms,
+                            'window_since_ms': r.window_since_ms,
+                            'window_until_ms': r.window_until_ms,
+                            'schedule_source': r.schedule_source,
+                            'listing_ms': r.listing_ms})
             return out
         finally:
             self.Session.remove()

@@ -28,6 +28,15 @@ from ops.service_guard import (ServiceGuardError, guard,  # noqa: E402
 # guard refuses it even if it were added here by mistake (V14, audit M2).
 SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web')
 
+# Files the engine writes at runtime that used to be committed. They are
+# regenerated from the venues on demand. A modification here must never be
+# able to block a code activation or a rollback — that is exactly how the V15
+# automatic rollback failed: `git checkout` refused because the tracked cache
+# had changed. Anything dirty that is NOT on this list is foreign work and the
+# deploy refuses to touch it.
+RUNTIME_CACHES = ('data/instrument_metadata.json',
+                  'data/funding_schedules.json')
+
 
 def run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
@@ -59,6 +68,61 @@ def wait_active(names, want=True, timeout=60):
             return states
         time.sleep(2)
     return {n: active(n) for n in names}
+
+
+def dirty_paths(checkout):
+    """Tracked paths whose working-tree content differs from HEAD."""
+    out = run(['git', '-C', checkout, 'status', '--porcelain',
+               '--untracked-files=no'])
+    paths = []
+    for line in out.stdout.splitlines():
+        if len(line) < 4:
+            continue
+        paths.append(line[3:].strip().strip('"'))
+    return paths
+
+
+def prepare_checkout(checkout, backup_dir, allow=RUNTIME_CACHES):
+    """Preserve runtime caches, then restore them so a checkout can proceed.
+
+    Refuses (and names) any dirty tracked path outside `allow`, so uncommitted
+    owner work is never discarded by a deploy or a rollback.
+    """
+    dirty = dirty_paths(checkout)
+    foreign = [p for p in dirty if p not in allow]
+    if foreign:
+        return {'ok': False, 'foreign': foreign, 'preserved': [],
+                'error': 'refusing to overwrite non-runtime changes'}
+    preserved = []
+    runtime_dir = os.path.join(backup_dir, 'runtime')
+    for path in [p for p in dirty if p in allow]:
+        src = os.path.join(checkout, path)
+        if os.path.exists(src):
+            dst = os.path.join(runtime_dir, path)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+            preserved.append(path)
+        # HEAD, not the index: a staged copy must not survive as "clean".
+        restored = run(['git', '-C', checkout, 'checkout', 'HEAD', '--', path])
+        if restored.returncode != 0:
+            return {'ok': False, 'foreign': [], 'preserved': preserved,
+                    'error': f'could not restore {path}: '
+                             f'{restored.stderr.strip()[-200:]}'}
+    return {'ok': True, 'foreign': [], 'preserved': preserved,
+            'runtime_cache_backup': runtime_dir if preserved else None}
+
+
+def checkout_detached(checkout, commit, backup_dir):
+    """Check out `commit` even when only runtime caches are dirty."""
+    prepared = prepare_checkout(checkout, backup_dir)
+    if not prepared['ok']:
+        return {**prepared, 'checked_out': False,
+                'head': dp.running_commit(checkout)}
+    co = run(['git', '-C', checkout, 'checkout', '--detach', commit])
+    head = dp.running_commit(checkout)
+    return {**prepared, 'checked_out': co.returncode == 0,
+            'head': head, 'target': commit,
+            'stderr': co.stderr[-300:]}
 
 
 def _funding_kwargs():
@@ -208,17 +272,17 @@ def main():
         return 1
 
     # 6. activate the exact commit
-    co = run(['git', '-C', args.checkout, 'checkout', '--detach', args.commit])
-    rep['steps']['checkout'] = {'ok': co.returncode == 0,
-                                'head': dp.running_commit(args.checkout),
-                                'stderr': co.stderr[-300:]}
-    if not rep['steps']['checkout']['ok'] or \
-            rep['steps']['checkout']['head'] != args.commit:
-        rep['alerts'].append('commit checkout failed')
-        run(['git', '-C', args.checkout, 'checkout', '--detach',
-             running or 'HEAD'])
-        for n in SERVICES:
-            sudo('start', f'{n}.service')
+    co = checkout_detached(args.checkout, args.commit, bk)
+    rep['steps']['checkout'] = {
+        'ok': co['checked_out'] and co.get('head') == args.commit,
+        'head': co.get('head'), 'preserved_runtime': co.get('preserved'),
+        'foreign_dirty': co.get('foreign'), 'stderr': co.get('stderr')}
+    if not rep['steps']['checkout']['ok']:
+        rep['alerts'].append(co.get('error') or 'commit checkout failed')
+        if co.get('foreign'):
+            rep['alerts'].append('uncommitted non-runtime changes present - '
+                                 'deployment refused, nothing discarded')
+        rollback(args, running, SERVICES, sudo, rep)
         save(False)
         return 1
     for n in SERVICES:
@@ -260,14 +324,29 @@ def main():
 
 
 def rollback(args, running, services, sudo, rep):
-    out = {}
+    """Return the checkout to `running` and prove the financial rows survived.
+
+    V15's automatic rollback restarted the services but could not move the
+    code back, because the running engine had modified the tracked metadata
+    cache. The checkout is now prepared (runtime caches preserved and
+    restored, foreign changes refused), the target SHA is verified, and the
+    financial row counts are compared with the pre-deploy counts.
+    """
+    out = {'target': running}
     for n in services:
         sudo('stop', f'{n}.service')
-    wait_active(services, want=False, timeout=60)
-    co = run(['git', '-C', args.checkout, 'checkout', '--detach',
-              running or 'HEAD'])
-    out['checkout'] = {'ok': co.returncode == 0,
-                       'head': dp.running_commit(args.checkout)}
+    out['stopped'] = wait_active(services, want=False, timeout=60)
+    backup_dir = os.path.join(args.backup_root, 'rollback')
+    co = checkout_detached(args.checkout, running or 'HEAD', backup_dir)
+    out['checkout'] = {'ok': (co['checked_out']
+                              and co.get('head') == (running or co.get('head'))),
+                       'head': co.get('head'),
+                       'preserved_runtime': co.get('preserved'),
+                       'foreign_dirty': co.get('foreign'),
+                       'error': co.get('error')}
+    if not out['checkout']['ok']:
+        # Never start a service on an unverified tree and claim a rollback.
+        out['alerts'] = ['rollback checkout did not reach the running commit']
     for n in services:
         sudo('start', f'{n}.service')
     out['states'] = wait_active(services, want=True, timeout=90)
@@ -279,6 +358,14 @@ def rollback(args, running, services, sudo, rep):
                                'heartbeat': v['checks']['heartbeat']}
     except Exception as e:
         out['verify_after'] = {'ok': False, 'error': str(e)}
+    before = (rep.get('steps') or {}).get('counts')
+    after = dp.counts(args.staging_db)
+    out['financial_counts_after'] = after
+    out['financial_records_unchanged'] = (
+        before is None or before == after)
+    if before is not None and before != after:
+        out.setdefault('alerts', []).append(
+            'financial row counts changed across the rollback')
     out['c2_active'] = active('vizhi-c2-paper')
     return out
 

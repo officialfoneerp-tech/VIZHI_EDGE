@@ -163,18 +163,33 @@ def migrate_and_read(backup_path, scratch_dir, old_code=None):
     con = sqlite3.connect(copy_path)
     try:
         cols = {r[1] for r in con.execute('PRAGMA table_info(paper_funding)')}
+        cov_cols = {r[1] for r in con.execute(
+            'PRAGMA table_info(funding_coverage)')}
+        trade_cols = {r[1] for r in con.execute('PRAGMA table_info(trades)')}
     finally:
         con.close()
     needed = {'venue', 'venue_account', 'exchange_event_id'}
-    result = {'copy': copy_path, 'columns_added': sorted(needed & cols),
-              'migration_complete': needed <= cols}
+    # V16: the funding verdict now carries its provenance. The rehearsal must
+    # prove the additive migration actually added every one of these columns.
+    needed_cov = {'booked_total', 'verified_zero', 'interval_ms',
+                  'next_boundary_ms', 'window_since_ms', 'window_until_ms',
+                  'schedule_source', 'listing_ms'}
+    result = {'copy': copy_path,
+              'columns_added': sorted(needed & cols),
+              'funding_coverage_columns_added': sorted(needed_cov & cov_cols),
+              'migration_complete': needed <= cols and needed_cov <= cov_cols,
+              'trades_present': 'pnl' in trade_cols}
     if old_code:
         code = f"""
 import sqlite3, sys
 con = sqlite3.connect({copy_path!r})
 cols = {{r[1] for r in con.execute('PRAGMA table_info(paper_funding)')}}
 assert {{'venue','venue_account','exchange_event_id'}} <= cols, cols
-print('old-code-read-ok', con.execute('select count(*) from trades').fetchone()[0])
+# The V16 columns are additive: old code must still read the table whole.
+cov = {{r[1] for r in con.execute('PRAGMA table_info(funding_coverage)')}}
+assert 'status' in cov and 'expected_settlements' in cov, cov
+print('old-code-read-ok', con.execute('select count(*) from trades').fetchone()[0],
+      con.execute('select count(*) from paper_funding').fetchone()[0])
 """
         proc = subprocess.run([sys.executable, '-c', code],
                               cwd=old_code, capture_output=True, text=True)

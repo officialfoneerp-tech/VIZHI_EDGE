@@ -176,6 +176,17 @@ class FundingProvider:
         """Settlements with ``since_ms <= t <= until_ms``, oldest first."""
         raise NotImplementedError
 
+    def schedule(self, symbol):
+        """The venue's own funding cadence and next boundary, or raise.
+
+        A holding window whose in-range settlement query is empty is only a
+        *verified* zero-settlement window when the venue itself states where
+        its settlement boundaries fall. Returns
+        ``{'next_boundary_ms', 'interval_ms', 'source', 'fetched_at'}``.
+        """
+        raise FundingEvidenceError(
+            f'{self.venue} does not publish a funding schedule')
+
     def mark_close(self, symbol, settlement_ms):
         """Venue mark/close at the settlement, or None (never a guess)."""
         return None
@@ -213,6 +224,83 @@ class BinanceUsdmFunding(FundingProvider):
     venue = BINANCE_USDM
     endpoint = 'https://fapi.binance.com/fapi/v1/fundingRate'
     klines = 'https://fapi.binance.com/fapi/v1/markPriceKlines'
+    premium = 'https://fapi.binance.com/fapi/v1/premiumIndex'
+    funding_info = 'https://fapi.binance.com/fapi/v1/fundingInfo'
+    DEFAULT_INTERVAL_H = 8
+    INFO_TTL_S = 3600
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._info = None
+        self._info_at = 0.0
+        self._info_updated = {}
+        self._info_lock = threading.Lock()
+
+    def _intervals(self):
+        """{SYMBOL: interval_hours} for instruments whose cadence is not 8h.
+
+        Binance documents `fundingInfo` as returning only symbols whose
+        funding interval differs from the default 8 hours, so an absent
+        symbol means the default. The answer is cached for an hour; a
+        schedule change is picked up, but a hot loop cannot hammer the
+        endpoint.
+        """
+        with self._info_lock:
+            fresh = (self._info is not None
+                     and (time.monotonic() - self._info_at) <= self.INFO_TTL_S)
+            if fresh:
+                return self._info
+        rows = self.fetch(self.funding_info, {})
+        if not isinstance(rows, list):
+            raise FundingEvidenceError(
+                f'{self.venue} fundingInfo returned '
+                f'{type(rows).__name__}, not a list')
+        out = {}
+        updated = {}
+        for row in rows:
+            try:
+                sym = str(row.get('symbol') or '').upper()
+                hours = float(row.get('fundingIntervalHours'))
+            except (AttributeError, TypeError, ValueError):
+                continue
+            if not sym or not math.isfinite(hours) or hours <= 0:
+                continue
+            out[sym] = hours
+            try:
+                updated[sym] = int(row.get('updateTime') or 0) or None
+            except (TypeError, ValueError):
+                updated[sym] = None
+        with self._info_lock:
+            self._info = out
+            self._info_updated = updated
+            self._info_at = time.monotonic()
+        return out
+
+    def schedule(self, symbol):
+        from core.funding_schedule import pair_symbol
+        sym = pair_symbol(symbol).split(':')[0]
+        row = self.fetch(self.premium, {'symbol': sym})
+        if not isinstance(row, dict):
+            raise FundingEvidenceError(
+                f'{self.venue} premiumIndex returned '
+                f'{type(row).__name__}, not an object')
+        try:
+            next_ms = int(row.get('nextFundingTime'))
+        except (TypeError, ValueError):
+            raise FundingEvidenceError(
+                f'{self.venue} premiumIndex has no usable nextFundingTime '
+                f'for {sym}')
+        if next_ms <= 0:
+            raise FundingEvidenceError(
+                f'{self.venue} published no next funding boundary for {sym}')
+        hours = self._intervals().get(sym, self.DEFAULT_INTERVAL_H)
+        return {'next_boundary_ms': next_ms,
+                'interval_ms': int(round(hours * 3600_000)),
+                # When the venue last changed the cadence: it lets a caller
+                # judge whether today's interval is valid for a past window.
+                'interval_updated_ms': self._info_updated.get(sym),
+                'source': f'{self.venue} premiumIndex+fundingInfo',
+                'fetched_at': time.time()}
 
     def settlements(self, symbol, since_ms, until_ms):
         from core.funding_schedule import pair_symbol
@@ -275,6 +363,7 @@ class GateUsdtFunding(FundingProvider):
     venue = GATE_USDT
     endpoint = 'https://api.gateio.ws/api/v4/futures/usdt/funding_rate'
     candles = 'https://api.gateio.ws/api/v4/futures/usdt/candlesticks'
+    contracts = 'https://api.gateio.ws/api/v4/futures/usdt/contracts'
 
     @staticmethod
     def contract(symbol):
@@ -290,6 +379,28 @@ class GateUsdtFunding(FundingProvider):
             base, quote = text.split('/', 1)
             return f'{base}_{quote}'
         return text
+
+    def schedule(self, symbol):
+        contract = self.contract(symbol)
+        row = self.fetch(f'{self.contracts}/{contract}', {})
+        if not isinstance(row, dict):
+            raise FundingEvidenceError(
+                f'{self.venue} contract detail for {contract} returned '
+                f'{type(row).__name__}, not an object')
+        try:
+            next_s = int(row.get('funding_next_apply'))
+            interval_s = int(row.get('funding_interval'))
+        except (TypeError, ValueError):
+            raise FundingEvidenceError(
+                f'{self.venue} contract detail for {contract} has no usable '
+                f'funding_next_apply/funding_interval')
+        if next_s <= 0 or interval_s <= 0:
+            raise FundingEvidenceError(
+                f'{self.venue} published no funding boundary for {contract}')
+        return {'next_boundary_ms': next_s * 1000,
+                'interval_ms': interval_s * 1000,
+                'source': f'{self.venue} futures contract detail',
+                'fetched_at': time.time()}
 
     def settlements(self, symbol, since_ms, until_ms):
         contract = self.contract(symbol)

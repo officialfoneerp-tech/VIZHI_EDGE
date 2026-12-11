@@ -51,3 +51,10 @@ research/external_tech/evidence/reports7d/live/
 .venv-win/
 .encryption.key
 node_modules/
+
+# Runtime caches written by the engine. These are regenerated from the
+# venues on demand and must never be release artifacts: a cache modified at
+# runtime made the V15 automatic rollback unable to check out the running
+# commit ("local changes would be overwritten").
+data/instrument_metadata.json
+data/funding_schedules.json
