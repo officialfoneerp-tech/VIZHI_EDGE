@@ -3,6 +3,10 @@
 **Branch:** `fix/v16-stability-correction`
 **Audited base:** `b40e62864783a04c2e39eabd7cb03f8eb9d5fe99`
 **Acceptance date:** 2026-12-11
+**Commit under test (all code, tests and docs):**
+`36b0ff7a0bdf2777e7e0296f0ca5332b9691547c`
+**Evidence-log follow-up (no code change):**
+`197c974716c24c8a4dac0a23576b7da0aaa3eaf0`
 **Verdict:** **PASS — READY FOR OWNER-APPROVED STAGING DEPLOYMENT (not deployed)**
 **Strategy, risk limits, security-update configuration:** unchanged
 **Services touched:** none · **Live database writes:** none · **Real orders:** none
