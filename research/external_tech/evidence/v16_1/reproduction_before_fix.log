@@ -1,0 +1,238 @@
+FFFF.FFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+___ TestFundingCompleteness.test_settled_without_a_schedule_is_not_complete ____
+
+self = <tests.test_v16_1_audit_remediation.TestFundingCompleteness object at 0xee0b355693d0>
+dbf = <database.db_handler.DBHandler object at 0xee0b35592840>
+
+    def test_settled_without_a_schedule_is_not_complete(self, dbf):
+        """A settled list with no provable cadence is partial, not complete."""
+        uid = _user(dbf)
+        entry = T0 - 4 * H
+        _trade(dbf, uid, entry)
+        now = T0 + H
+        p = FakeProvider(settlements={'TUT/USDT': [(T0, 0.0001, 1.0)]},
+                         schedule_supported=False)
+        svc = _service(p, now_ms=now)
+        res = settle_book(dbf, uid, 'adaptive', now_ms=now, service=svc,
+                          instrument_lookup=_lookup())
+        row = dbf.funding_coverage_rows(uid, 'adaptive')[0]
+>       assert res['coverage'] != 'complete', res
+E       AssertionError: {'user_id': 1, 'strategy': 'adaptive', 'as_of_ms': 1796086800000, 'booked': 1, 'already_booked': 0, 'refused': 0, 'amo...binance-usdm'], 'scope_cursor': ['binance-usdm', 'TUT/USDT', ''], 'failing_venues': [], 'elapsed_s': 0.025, 'ok': True}
+E       assert 'complete' != 'complete'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:131: AssertionError
+_______ TestFundingCompleteness.test_off_boundary_settlement_is_detected _______
+
+self = <tests.test_v16_1_audit_remediation.TestFundingCompleteness object at 0xee0b35591790>
+dbf = <database.db_handler.DBHandler object at 0xee0b3517ee70>
+
+    def test_off_boundary_settlement_is_detected(self, dbf):
+        """A published settlement that is not on the declared grid is an
+        anomaly, not a clean complete period."""
+        uid = _user(dbf)
+        entry = T0
+        _trade(dbf, uid, entry)
+        now = T0 + 2 * H
+        off_grid = T0 + H                     # grid is every 4 h from T0+4h
+        p = FakeProvider(settlements={'TUT/USDT': [(off_grid, 0.0001, 1.0)]},
+                         next_boundary_ms=T0 + 4 * H, interval_ms=4 * H)
+        svc = _service(p, now_ms=now)
+        res = settle_book(dbf, uid, 'adaptive', now_ms=now, service=svc,
+                          instrument_lookup=_lookup())
+        row = dbf.funding_coverage_rows(uid, 'adaptive')[0]
+>       assert res['coverage'] != 'complete', res
+E       AssertionError: {'user_id': 1, 'strategy': 'adaptive', 'as_of_ms': 1796090400000, 'booked': 1, 'already_booked': 0, 'refused': 0, 'amo...binance-usdm'], 'scope_cursor': ['binance-usdm', 'TUT/USDT', ''], 'failing_venues': [], 'elapsed_s': 0.019, 'ok': True}
+E       assert 'complete' != 'complete'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:150: AssertionError
+____ TestFundingCompleteness.test_coverage_write_failure_is_never_complete _____
+
+self = <tests.test_v16_1_audit_remediation.TestFundingCompleteness object at 0xee0b35591ac0>
+dbf = <database.db_handler.DBHandler object at 0xee0b35032780>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xee0b35032f60>
+
+    def test_coverage_write_failure_is_never_complete(self, dbf, monkeypatch):
+        """A silent False from the ledger writer must not look like success."""
+        uid = _user(dbf)
+        _trade(dbf, uid, T0 - 4 * H)
+        now = T0 + H
+        p = FakeProvider(settlements={'TUT/USDT': [(T0, 0.0001, 1.0)]},
+                         next_boundary_ms=T0 + 4 * H, interval_ms=4 * H)
+        svc = _service(p, now_ms=now)
+        monkeypatch.setattr(dbf, 'upsert_funding_coverage', lambda row: False)
+        res = settle_book(dbf, uid, 'adaptive', now_ms=now, service=svc,
+                          instrument_lookup=_lookup())
+>       assert res['coverage'] != 'complete', res
+E       AssertionError: {'user_id': 1, 'strategy': 'adaptive', 'as_of_ms': 1796086800000, 'booked': 1, 'already_booked': 0, 'refused': 0, 'amo...binance-usdm'], 'scope_cursor': ['binance-usdm', 'TUT/USDT', ''], 'failing_venues': [], 'elapsed_s': 0.012, 'ok': True}
+E       assert 'complete' != 'complete'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:165: AssertionError
+__ TestFundingCompleteness.test_cadence_change_inside_the_window_fails_closed __
+
+self = <tests.test_v16_1_audit_remediation.TestFundingCompleteness object at 0xee0b35591d30>
+dbf = <database.db_handler.DBHandler object at 0xee0b34ed79e0>
+
+    def test_cadence_change_inside_the_window_fails_closed(self, dbf):
+        """Today's 4 h grid cannot prove boundaries before an in-window change."""
+        uid = _user(dbf)
+        entry = T0
+        _trade(dbf, uid, entry)
+        now = T0 + 5 * H
+        p = FakeProvider(settlements={'TUT/USDT': [(T0 + 4 * H, 0.0001, 1.0)]},
+                         next_boundary_ms=T0 + 8 * H, interval_ms=4 * H,
+                         interval_updated_ms=T0 + 3 * H)
+        svc = _service(p, now_ms=now)
+        res = settle_book(dbf, uid, 'adaptive', now_ms=now, service=svc,
+                          instrument_lookup=_lookup())
+        row = dbf.funding_coverage_rows(uid, 'adaptive')[0]
+>       assert res['coverage'] != 'complete', res
+E       AssertionError: {'user_id': 1, 'strategy': 'adaptive', 'as_of_ms': 1796101200000, 'booked': 1, 'already_booked': 0, 'refused': 0, 'amo...binance-usdm'], 'scope_cursor': ['binance-usdm', 'TUT/USDT', ''], 'failing_venues': [], 'elapsed_s': 0.032, 'ok': True}
+E       assert 'complete' != 'complete'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:182: AssertionError
+__ TestFundingCompleteness.test_gate_settled_without_schedule_is_not_complete __
+
+self = <tests.test_v16_1_audit_remediation.TestFundingCompleteness object at 0xee0b35592180>
+dbf = <database.db_handler.DBHandler object at 0xee0b34f36480>
+
+    def test_gate_settled_without_schedule_is_not_complete(self, dbf):
+        uid = _user(dbf)
+        _trade(dbf, uid, T0 - 4 * H, pair='BTC/USDT')
+        now = T0 + H
+        p = FakeProvider(settlements={'BTC/USDT': [(T0, 0.0002, 1.0)]},
+                         schedule_supported=False)
+        svc = _service(p, now_ms=now)
+        res = settle_book(dbf, uid, 'adaptive', now_ms=now, service=svc,
+                          instrument_lookup=_lookup())
+>       assert res['coverage'] != 'complete', res
+E       AssertionError: {'user_id': 1, 'strategy': 'adaptive', 'as_of_ms': 1796086800000, 'booked': 1, 'already_booked': 0, 'refused': 0, 'amo...binance-usdm'], 'scope_cursor': ['binance-usdm', 'BTC/USDT', ''], 'failing_venues': [], 'elapsed_s': 0.017, 'ok': True}
+E       assert 'complete' != 'complete'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:209: AssertionError
+________ TestRollbackSafety.test_failed_checkout_never_starts_services _________
+
+self = <tests.test_v16_1_audit_remediation.TestRollbackSafety object at 0xee0b35592390>
+repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_failed_checkout_never_sta0/release')
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_failed_checkout_never_sta0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xee0b34df5880>
+
+    def test_failed_checkout_never_starts_services(self, repo, tmp_path,
+                                                   monkeypatch):
+        running = git(repo, 'rev-parse', 'HEAD').stdout.strip()
+        (repo / 'README.md').write_text('# release\n\nowner edit\n')
+        events = _quiet(monkeypatch)
+        rep = {'steps': {'counts': {'trades': 4}}}
+        out = sd.rollback(_args(repo, tmp_path), running,
+                          ('vizhi-staging-engine',), sd.sudo, rep)
+        assert out['checkout']['ok'] is False
+>       assert out['services_started'] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'services_started'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:277: KeyError
+___ TestRollbackSafety.test_writers_still_active_blocks_checkout_and_restart ___
+
+self = <tests.test_v16_1_audit_remediation.TestRollbackSafety object at 0xee0b355925d0>
+repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_writers_still_active_bloc0/release')
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_writers_still_active_bloc0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xee0b34df5fd0>
+
+    def test_writers_still_active_blocks_checkout_and_restart(
+            self, repo, tmp_path, monkeypatch):
+        running = git(repo, 'rev-parse', 'HEAD').stdout.strip()
+        events = _quiet(monkeypatch, writers=[('sqlite', '/tmp/x.db')])
+        rep = {'steps': {'counts': {'trades': 4}}}
+        out = sd.rollback(_args(repo, tmp_path), running,
+                          ('vizhi-staging-engine',), sd.sudo, rep)
+>       assert out['writers_stopped'] is False
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'writers_stopped'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:288: KeyError
+____ TestRollbackSafety.test_financial_integrity_uses_more_than_row_counts _____
+
+self = <tests.test_v16_1_audit_remediation.TestRollbackSafety object at 0xee0b35592810>
+repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_financial_integrity_uses_0/release')
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_financial_integrity_uses_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xee0b34df6840>
+
+    def test_financial_integrity_uses_more_than_row_counts(
+            self, repo, tmp_path, monkeypatch):
+        running = git(repo, 'rev-parse', 'HEAD').stdout.strip()
+        events = _quiet(monkeypatch)
+        fingerprints = iter([
+            {'trades_rows': 4, 'paper_funding_total': 1.0},
+            {'trades_rows': 4, 'paper_funding_total': 0.5}])
+        monkeypatch.setattr(sd.dp, 'financial_fingerprint',
+                            staticmethod(lambda db: next(fingerprints)))
+        rep = {'steps': {'counts': {'trades': 4},
+                         'financial_fingerprint': {
+                             'trades_rows': 4, 'paper_funding_total': 1.0}}}
+        out = sd.rollback(_args(repo, tmp_path), running,
+                          ('vizhi-staging-engine',), sd.sudo, rep)
+>       assert out['financial_records_unchanged'] is False
+E       assert True is False
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:307: AssertionError
+_____________ TestRollbackSafety.test_restart_failure_is_reported ______________
+
+self = <tests.test_v16_1_audit_remediation.TestRollbackSafety object at 0xee0b35592a50>
+repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_restart_failure_is_report0/release')
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_restart_failure_is_report0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xee0b34df7650>
+
+    def test_restart_failure_is_reported(self, repo, tmp_path, monkeypatch):
+        running = git(repo, 'rev-parse', 'HEAD').stdout.strip()
+        events = _quiet(monkeypatch)
+        monkeypatch.setattr(sd, 'wait_active',
+                            lambda names, want=True, timeout=60:
+                            {n: False for n in names})
+        monkeypatch.setattr(sd, 'active', lambda name: False)
+        rep = {'steps': {'counts': {'trades': 4}}}
+        out = sd.rollback(_args(repo, tmp_path), running,
+                          ('vizhi-staging-engine',), sd.sudo, rep)
+>       assert out['services_started'] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'services_started'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:320: KeyError
+______ TestRollbackSafety.test_successful_rollback_reaches_the_exact_sha _______
+
+self = <tests.test_v16_1_audit_remediation.TestRollbackSafety object at 0xee0b35592c60>
+repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_successful_rollback_reach0/release')
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-937/test_successful_rollback_reach0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xee0b34df7bc0>
+
+    def test_successful_rollback_reaches_the_exact_sha(self, repo, tmp_path,
+                                                       monkeypatch):
+        running = git(repo, 'rev-parse', 'HEAD').stdout.strip()
+        (repo / 'README.md').write_text('# release\n\nsecond\n')
+        git(repo, 'add', 'README.md')
+        git(repo, 'commit', '-q', '-m', 'second')
+        (repo / 'data' / 'instrument_metadata.json').write_text('{"v": 2}\n')
+        events = _quiet(monkeypatch)
+        rep = {'steps': {'counts': {'trades': 4},
+                         'financial_fingerprint': {
+                             'trades_rows': 4, 'paper_funding_total': 1.0}}}
+        out = sd.rollback(_args(repo, tmp_path), running,
+                          ('vizhi-staging-engine',), sd.sudo, rep)
+        assert out['checkout']['ok'] is True
+        assert out['checkout']['head'] == running
+>       assert out['services_started'] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'services_started'
+
+/home/ubuntu/edge-v16/tests/test_v16_1_audit_remediation.py:339: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_v16_1_audit_remediation.py::TestFundingCompleteness::test_settled_without_a_schedule_is_not_complete
+FAILED tests/test_v16_1_audit_remediation.py::TestFundingCompleteness::test_off_boundary_settlement_is_detected
+FAILED tests/test_v16_1_audit_remediation.py::TestFundingCompleteness::test_coverage_write_failure_is_never_complete
+FAILED tests/test_v16_1_audit_remediation.py::TestFundingCompleteness::test_cadence_change_inside_the_window_fails_closed
+FAILED tests/test_v16_1_audit_remediation.py::TestFundingCompleteness::test_gate_settled_without_schedule_is_not_complete
+FAILED tests/test_v16_1_audit_remediation.py::TestRollbackSafety::test_failed_checkout_never_starts_services
+FAILED tests/test_v16_1_audit_remediation.py::TestRollbackSafety::test_writers_still_active_blocks_checkout_and_restart
+FAILED tests/test_v16_1_audit_remediation.py::TestRollbackSafety::test_financial_integrity_uses_more_than_row_counts
+FAILED tests/test_v16_1_audit_remediation.py::TestRollbackSafety::test_restart_failure_is_reported
+FAILED tests/test_v16_1_audit_remediation.py::TestRollbackSafety::test_successful_rollback_reaches_the_exact_sha
+10 failed, 1 passed in 2.31s
