@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "steps": {
+    "synthetic_window": {
+      "ok": true,
+      "verdict": "FAIL",
+      "matched": 5,
+      "duplicate_records": 1
+    },
+    "unique_output_dir": {
+      "ok": true
+    },
+    "no_overwrite": {
+      "ok": true
+    },
+    "baseline_validation": {
+      "ok": true
+    },
+    "release_scoped": {
+      "ok": true
+    }
+  }
+}

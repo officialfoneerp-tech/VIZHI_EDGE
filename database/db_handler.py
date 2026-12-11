@@ -164,6 +164,7 @@ class DBHandler:
                 # settled vs unverified) and a scope-wide booked count.
                 'booked_total': integer,
                 'verified_zero': boolean,
+                'evidence_complete': boolean,
                 'interval_ms': 'BIGINT',
                 'next_boundary_ms': 'BIGINT',
                 'window_since_ms': 'BIGINT',
@@ -2269,6 +2270,7 @@ class DBHandler:
                 values = {
                     'booked_total': data.get('booked_total'),
                     'verified_zero': data.get('verified_zero'),
+                    'evidence_complete': data.get('evidence_complete'),
                     'interval_ms': data.get('interval_ms'),
                     'next_boundary_ms': data.get('next_boundary_ms'),
                     'window_since_ms': data.get('window_since_ms'),
@@ -2346,6 +2348,9 @@ class DBHandler:
                             'booked_total': r.booked_total,
                             'verified_zero': (None if r.verified_zero is None
                                               else bool(r.verified_zero)),
+                            'evidence_complete': (
+                                None if r.evidence_complete is None
+                                else bool(r.evidence_complete)),
                             'interval_ms': r.interval_ms,
                             'next_boundary_ms': r.next_boundary_ms,
                             'window_since_ms': r.window_since_ms,

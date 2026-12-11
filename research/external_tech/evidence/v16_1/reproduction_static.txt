@@ -1,0 +1,70 @@
+== Audited commit b40e628: tools/v15_final_report.py (release identity baked into the reusable workflow) ==
+42:START = datetime(2026, 12, 9, 21, 57, 24, tzinfo=timezone.utc)
+43:END = datetime(2026, 12, 10, 21, 57, 24, tzinfo=timezone.utc)
+45:DB = '/home/ubuntu/edge-staging/data/staging.db'
+46:C2_STATE = '/home/ubuntu/c2-paper/state.json'
+47:EVIDENCE_ROOT = Path('/home/ubuntu/edge/research/external_tech/evidence/stability_v14')
+51:REPO = Path('/home/ubuntu/edge-v15-report')
+52:PY = '/home/ubuntu/edge-v14/.venv/bin/python'
+53:BRANCH = 'release/v14-financial-integrity'
+54:REPORT_NAME = 'V15_24H_FINAL_REPORT.md'
+55:BASELINE_C2_PID = 682404
+56:BASELINE_COLLECTOR_PID = 719666
+57:BASELINE_C2_CYCLES = 913
+58:BASELINE_RESTARTS = {'vizhi-staging-engine': 0, 'vizhi-staging-web': 0,
+60:BASELINE_PIDS = {'vizhi-staging-engine': 1465649,
+61:                 'vizhi-staging-web': 1465652,
+62:                 'vizhi-c2-paper': 682404}
+
+== Audited commit b40e628: git_commit_and_push (HEAD computed once; rc ignored) ==
+16:    head = run(['git', '-C', str(repo), 'rev-parse', 'HEAD']).stdout.strip()
+21:    for attempt in range(1, retries + 1):
+29:            run(['git', '-C', str(repo), 'fetch', 'origin'], env=env)
+30:            run(['git', '-C', str(repo), 'rebase',
+38:    fetch = run(['git', '-C', str(repo), 'fetch', 'origin'], env=env)
+45:    tree = run(['git', '-C', str(repo), 'ls-tree', '-r', '--name-only',
+47:    out['report_on_remote'] = REPORT_NAME in tree.splitlines()
+49:                       and out['report_on_remote']
+
+== Audited commit b40e628: rollback (starts after failed checkout) ==
+11:    for n in services:
+16:    out['checkout'] = {'ok': (co['checked_out']
+22:    if not out['checkout']['ok']:
+25:    for n in services:
+26:        sudo('start', f'{n}.service')
+38:    out['financial_counts_after'] = after
+
+== Audited commit b40e628: verify_window settled branch (no completeness) ==
+25:        if settlements:
+26:            out['status'] = 'settled'
+31:            # and the extra completeness check is skipped, not faked.
+37:                            'interval_updated_ms':
+38:                                sched.get('interval_updated_ms')})
+40:                out['schedule_error'] = serr
+50:                    'interval_updated_ms': sched.get('interval_updated_ms')})
+51:        updated = sched.get('interval_updated_ms')
+52:        if updated and int(updated) > until_ms:
+54:            # Today's interval cannot prove where the boundaries fell then,
+57:                f'venue funding interval changed at {_iso_ms(int(updated))}, '
+
+== Audited commit b40e628: coverage write return ignored ==
+526:    for row in coverage_rows:
+527-        try:
+528-            db.upsert_funding_coverage(row)
+529-        except Exception as exc:                 # noqa: BLE001 - reported
+
+== Audited commit b40e628: coverage write (return value ignored) ==
+527-        try:
+528:            db.upsert_funding_coverage(row)
+529-        except Exception as exc:                 # noqa: BLE001 - reported
+530-            errors.append(f'coverage ledger write failed: {exc}')
+531-
+
+== Audited commit b40e628: financial check (row counts only) ==
+2:    """Return the checkout to `running` and prove the financial rows survived.
+8:    financial row counts are compared with the pre-deploy counts.
+36:    before = (rep.get('steps') or {}).get('counts')
+37:    after = dp.counts(args.staging_db)
+38:    out['financial_counts_after'] = after
+39:    out['financial_records_unchanged'] = (
+43:            'financial row counts changed across the rollback')

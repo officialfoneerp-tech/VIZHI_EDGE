@@ -1,0 +1,14 @@
+# PREPARED ONLY - NOT INSTALLED AND NOT ENABLED.
+# Reports the most recent completed 24-hour window; a run whose baseline is
+# missing or whose window is incomplete fails closed (exit 2).
+[Unit]
+Description=Schedule the VIZHI EDGE V16.1 release acceptance report (prepared)
+
+[Timer]
+OnCalendar=*-*-* 00:10:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+AccuracySec=60
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,14 @@
+{
+  "audited_commit": "b40e628",
+  "scenario": "push rejected by a concurrent remote commit, then rebased and pushed",
+  "local_head_before": "47fb10c45764de8a2004ff124dc05e42b929cc75",
+  "reported_head": "47fb10c45764de8a2004ff124dc05e42b929cc75",
+  "actual_head_after_rebase": "7f23196d41fa5bf50b0a08bda0ed170afdb604e9",
+  "remote_sha_after": "7f23196d41fa5bf50b0a08bda0ed170afdb604e9",
+  "reported_pushed": true,
+  "reported_head_matches_remote": false,
+  "reported_report_on_remote": true,
+  "reported_verified": false,
+  "defect": "the audited implementation verifies the pre-rebase HEAD and the report filename only: a successful push is reported as unverified (or a stale commit could pass if it names the file)",
+  "reproduced": true
+}

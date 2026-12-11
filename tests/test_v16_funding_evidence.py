@@ -161,7 +161,7 @@ class TestVerifiedZeroWindow:
         svc = _service(p, now_ms=until)
         v = svc.verify_window('binance-usdm', 'TUT/USDT', T0, until)
         assert v['status'] == 'unresolved'
-        assert 'published no rate' in v['reason']
+        assert 'published rate' in v['reason']
 
     def test_schedule_disagreeing_with_observed_settlements_fails_closed(self):
         # The cache already knows a settlement at 20:00; the declared cadence
@@ -406,6 +406,12 @@ class TestBoundaryArithmetic:
         assert fs.first_boundary_after(nxt - 1, 4 * H, nxt) == nxt
         assert fs.first_boundary_after(T0, 0, nxt) is None
         assert fs.first_boundary_after(T0, 4 * H, 0) is None
+        # A past instant must resolve backwards, not borrow today's boundary.
+        assert fs.first_boundary_after(T0, 4 * H, T0 + 8 * H) == T0 + 4 * H
+        assert fs.first_boundary_after(T0 + 5 * H, 4 * H,
+                                       T0 + 8 * H) == T0 + 8 * H
+        assert fs.first_boundary_after(T0 + 9 * H, 4 * H,
+                                       T0 + 8 * H) == T0 + 12 * H
 
     def test_boundaries_between(self):
         nxt = T0 + 2 * H

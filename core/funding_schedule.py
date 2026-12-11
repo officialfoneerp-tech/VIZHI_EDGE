@@ -97,17 +97,19 @@ def _iso_ms(ms):
 def first_boundary_after(at_ms, interval_ms, next_boundary_ms):
     """The first declared funding boundary strictly after `at_ms`.
 
-    Boundaries repeat every `interval_ms` backwards from the venue's declared
-    next boundary. Returns None when the arithmetic cannot be trusted.
+    Boundaries repeat every `interval_ms` in both directions from the venue's
+    declared next boundary, so a *past* instant resolves to the first grid
+    point after it — not to today's next boundary. Returning today's boundary
+    for a past window is how a missed settlement looked like "no boundary".
+    Returns None when the arithmetic cannot be trusted.
     """
     interval_ms = int(interval_ms or 0)
     next_boundary_ms = int(next_boundary_ms or 0)
     if interval_ms <= 0 or next_boundary_ms <= 0:
         return None
-    if next_boundary_ms > at_ms:
-        return next_boundary_ms
-    steps = (int(at_ms) - next_boundary_ms) // interval_ms + 1
-    if steps > MAX_BOUNDARIES * 10:
+    at_ms = int(at_ms)
+    steps = (at_ms - next_boundary_ms) // interval_ms + 1
+    if abs(steps) > MAX_BOUNDARIES * 10:
         return None
     return next_boundary_ms + steps * interval_ms
 
@@ -608,15 +610,35 @@ class FundingScheduleService:
             # is still authoritative evidence that the pair funds on a known
             # cadence, but only for the present: a historical instant keeps
             # failing closed because the cadence then is not proven.
+            #
+            # The declared cadence is only usable when the venue has actually
+            # answered a settlement query inside its freshness bound. A
+            # service that never asked, or whose evidence is older than
+            # `max_age_s`, is not fresh just because a schedule endpoint
+            # answered: schedule freshness is not settlement freshness.
+            if at_ms is None and not entry.get('evidence_loaded'):
+                try:
+                    window_end = int(now * 1000)
+                    self.refresh(venue, symbol, window_end - 30 * 86400_000,
+                                 window_end)
+                except Exception:                # noqa: BLE001 - reported
+                    pass
+            with self._lock:
+                _, entry = self._entry(venue, symbol)
+                fetched = entry.get('fetched_at')
+                error = entry.get('error')
+            age = None if fetched is None else max(0.0, now - fetched)
             declared = None
-            if at_ms is None:
+            if (at_ms is None and entry.get('evidence_loaded')
+                    and age is not None and age <= self.max_age_s):
                 try:
                     declared, _ = self.declared_schedule(venue, pair)
                 except Exception:                # noqa: BLE001 - reported
                     declared = None
             if declared:
                 return {'ok': True, 'status': 'fresh', 'venue': venue,
-                        'symbol': symbol, 'error': None, 'age_s': 0.0,
+                        'symbol': symbol, 'error': None,
+                        'age_s': (None if age is None else round(age, 1)),
                         'interval_h': round(
                             declared['interval_ms'] / 3600000, 3),
                         'source': declared.get('source'),
@@ -706,67 +728,33 @@ class FundingScheduleService:
                                            now + self.retry_base_s}
             return None, err
 
-    def verify_window(self, venue, pair, since_ms, until_ms):
-        """Classify a holding window: `settled`, `no_settlement`, `unresolved`.
+    def _grid_check(self, venue, pair, since_ms, until_ms, sched, settlements):
+        """Prove the declared grid explains every published settlement.
 
-        An empty settlement list is *not* by itself evidence that no funding
-        was charged. It is a verified zero-settlement window only when:
-
-        * the venue answered the in-window query successfully, and
-        * the venue itself declares its funding cadence and next boundary
-          (Binance `premiumIndex`/`fundingInfo`, Gate contract detail), and
-        * the first declared boundary strictly after `since_ms` falls after
-          `until_ms`, and
-        * the declared cadence agrees with the settlements actually observed.
-
-        Otherwise the window stays `unresolved` and nothing is assumed.
+        Returns `complete` only when a single declared cadence applies to the
+        whole window, it agrees with observed history, every expected boundary
+        has exactly one settlement and every settlement is on the grid.
+        Anything else is reported with a reason and is NOT complete.
         """
-        since_ms, until_ms = int(since_ms), int(until_ms)
-        settlements, error = self.evidence(venue, pair, since_ms, until_ms)
-        out = {'status': 'unresolved', 'settlements': settlements or [],
-               'interval_ms': None, 'next_boundary_ms': None,
-               'schedule_source': None, 'reason': None,
-               'window_since_ms': since_ms, 'window_until_ms': until_ms}
-        if error:
-            out['reason'] = f'settlement evidence: {error}'
-            return out
-        if settlements:
-            out['status'] = 'settled'
-            # The published rows are evidence the window was charged. The
-            # declared cadence is still fetched (cheap, cached) so the caller
-            # can prove that no *unpublished* boundary was skipped; if the
-            # schedule endpoint is unavailable, the settled evidence stands
-            # and the extra completeness check is skipped, not faked.
-            sched, serr = self.declared_schedule(venue, pair)
-            if sched:
-                out.update({'interval_ms': int(sched['interval_ms']),
-                            'next_boundary_ms': int(sched['next_boundary_ms']),
-                            'schedule_source': sched.get('source'),
-                            'interval_updated_ms':
-                                sched.get('interval_updated_ms')})
-            else:
-                out['schedule_error'] = serr
-            return out
-        sched, serr = self.declared_schedule(venue, pair)
-        if serr:
-            out['reason'] = f'settlement schedule: {serr}'
-            return out
+        out = {'complete': False, 'interval_ms': None,
+               'next_boundary_ms': None, 'boundaries': [],
+               'off_boundary': [], 'missing_boundaries': [],
+               'edge_settlements': [], 'reason': None}
+        updated = sched.get('interval_updated_ms')
         interval = int(sched['interval_ms'])
         nxt = int(sched['next_boundary_ms'])
-        out.update({'interval_ms': interval, 'next_boundary_ms': nxt,
-                    'schedule_source': sched.get('source'),
-                    'interval_updated_ms': sched.get('interval_updated_ms')})
-        updated = sched.get('interval_updated_ms')
-        if updated and int(updated) > until_ms:
-            # The venue changed the cadence *after* this holding window.
-            # Today's interval cannot prove where the boundaries fell then,
-            # so a zero cannot be verified from it.
+        out.update(interval_ms=interval, next_boundary_ms=nxt)
+        if updated and int(updated) > since_ms:
+            where = ('inside' if int(updated) <= until_ms else 'after')
             out['reason'] = (
                 f'venue funding interval changed at {_iso_ms(int(updated))}, '
-                'after the holding window; the cadence in force then is not '
-                'established')
+                f'{where} the holding window; the cadence in force then is '
+                'not established')
             return out
-        last = self.last_settlement_ms(venue, pair)
+        # With no in-window rows, the observed history is the only cadence
+        # cross-check. With rows, the grid match below is authoritative and
+        # reports an off-grid settlement by name.
+        last = None if settlements else self.last_settlement_ms(venue, pair)
         if last is not None and last <= nxt:
             steps = (nxt - last) / float(interval)
             if abs(steps - round(steps)) > 0.01:
@@ -774,20 +762,129 @@ class FundingScheduleService:
                     'settlement schedule disagrees with observed settlements '
                     f'(last {last}, next {nxt}, interval {interval})')
                 return out
-        boundary = first_boundary_after(since_ms, interval, nxt)
-        if boundary is None:
+        first = first_boundary_after(since_ms, interval, nxt)
+        if first is None:
             out['reason'] = 'could not place a settlement boundary'
             return out
-        if boundary > until_ms + TOLERANCE_MS:
+        boundaries = []
+        boundary = first
+        while boundary <= until_ms and len(boundaries) < MAX_BOUNDARIES:
+            boundaries.append(boundary)
+            boundary += interval
+        if len(boundaries) >= MAX_BOUNDARIES:
+            out['reason'] = 'settlement boundaries exceed the validation budget'
+            return out
+        out['boundaries'] = boundaries
+        used = set()
+        for bms in boundaries:
+            hit = next((s for s in settlements
+                        if abs(s.ms - bms) <= TOLERANCE_MS), None)
+            if hit is None:
+                out['missing_boundaries'].append(bms)
+            else:
+                used.add(hit.ms)
+        for settlement in settlements:
+            if settlement.ms in used:
+                continue
+            if abs(settlement.ms - since_ms) <= TOLERANCE_MS:
+                # The venue stamps a settlement a few hundred ms after the
+                # nominal boundary; at the entry edge that makes "did this
+                # position exist?" genuinely ambiguous. It is reported, and
+                # it is still booked by its own edge rules, but it is not an
+                # off-grid anomaly.
+                out['edge_settlements'].append(settlement.ms)
+            else:
+                out['off_boundary'].append(settlement.ms)
+        if out['off_boundary']:
+            out['reason'] = (
+                f"{len(out['off_boundary'])} settlement(s) are not on the "
+                'declared funding grid')
+            return out
+        if out['missing_boundaries']:
+            out['reason'] = (
+                f"{len(out['missing_boundaries'])} declared settlement "
+                'boundary(ies) have no published rate')
+            return out
+        out['complete'] = True
+        return out
+
+    def verify_window(self, venue, pair, since_ms, until_ms):
+        """Classify a holding window and whether completeness is *proven*.
+
+        `status` is `settled`, `no_settlement` or `unresolved`. `complete` is
+        a separate fact: a settled window can be `partial` evidence when the
+        venue's cadence cannot be established for the whole window, when a
+        boundary has no published rate, when a settlement is off the declared
+        grid, or when the cadence changed inside the window. Callers must
+        never book a coverage claim of "complete" from settlement rows alone.
+
+        A zero-settlement window is verified only when the venue answered the
+        in-window query successfully, declared its cadence and next boundary,
+        the grid is consistent with observed history, and no boundary falls
+        inside the holding window.
+        """
+        since_ms, until_ms = int(since_ms), int(until_ms)
+        settlements, error = self.evidence(venue, pair, since_ms, until_ms)
+        out = {'status': 'unresolved', 'settlements': settlements or [],
+               'complete': False,
+               'interval_ms': None, 'next_boundary_ms': None,
+               'schedule_source': None, 'interval_updated_ms': None,
+               'boundaries': [], 'off_boundary': [],
+               'missing_boundaries': [], 'edge_settlements': [],
+               'reason': None,
+               'window_since_ms': since_ms, 'window_until_ms': until_ms}
+        if error:
+            out['reason'] = f'settlement evidence: {error}'
+            return out
+        sched, serr = self.declared_schedule(venue, pair)
+        if sched is None:
+            # The venue published rows (or none) but its cadence cannot be
+            # established: funding that was charged is still bookable, but a
+            # completeness claim is not. With no rows this stays unresolved.
+            out['schedule_error'] = serr
+            if settlements:
+                out['status'] = 'settled'
+                out['reason'] = (f'settlement schedule unavailable ({serr}); '
+                                 'completeness not established')
+            else:
+                out['reason'] = f'settlement schedule: {serr}'
+            return out
+        out.update({'schedule_source': sched.get('source'),
+                    'interval_updated_ms': sched.get('interval_updated_ms')})
+        grid = self._grid_check(venue, pair, since_ms, until_ms, sched,
+                                settlements)
+        out.update({'interval_ms': grid['interval_ms'],
+                    'next_boundary_ms': grid['next_boundary_ms'],
+                    'boundaries': grid['boundaries'],
+                    'off_boundary': grid['off_boundary'],
+                    'missing_boundaries': grid['missing_boundaries'],
+                    'edge_settlements': grid['edge_settlements'],
+                    'complete': grid['complete']})
+        if settlements:
+            out['status'] = 'settled'
+            if not grid['complete']:
+                out['reason'] = grid['reason']
+                return out
+            if not grid['boundaries']:
+                # Published rows with no boundary in the window: the venue and
+                # the declared cadence contradict each other. Never complete.
+                out['complete'] = False
+                out['reason'] = ('settlements published but the declared grid '
+                                 'places no boundary inside the window')
+            return out
+        # No published settlements in the window.
+        if grid['complete'] and not grid['boundaries']:
             out['status'] = 'no_settlement'
+            boundary = first_boundary_after(since_ms,
+                                            int(sched['interval_ms']),
+                                            int(sched['next_boundary_ms']))
             out['reason'] = (
                 'verified zero-settlement window: next funding boundary '
                 f'{_iso_ms(boundary)} is after the holding window end '
                 f'{_iso_ms(until_ms)}')
             return out
-        out['reason'] = (
-            f'venue declared a settlement boundary at {_iso_ms(boundary)} '
-            'inside the holding window but published no rate')
+        out['reason'] = grid['reason'] or (
+            'settlement evidence is incomplete for the holding window')
         return out
 
     def warm(self, venue, pairs, since_ms=None, until_ms=None):

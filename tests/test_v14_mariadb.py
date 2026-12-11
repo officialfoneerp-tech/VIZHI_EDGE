@@ -36,6 +36,13 @@ class FakeProvider:
         return [Settlement(ms, rate, mark) for ms, rate, mark in self.rows
                 if int(since_ms) <= ms <= int(until_ms)]
 
+    def schedule(self, symbol):
+        rows = sorted(ms for ms, _rate, _mark in self.rows)
+        interval = 4 * H
+        return {'next_boundary_ms': (rows[-1] + interval) if rows else T0,
+                'interval_ms': interval, 'interval_updated_ms': None,
+                'source': 'fake venue schedule', 'fetched_at': 0.0}
+
     def mark_close(self, symbol, ms):
         return None
 

@@ -1,0 +1,305 @@
+{
+  "generated_utc": "2026-12-11T08:30:33.608178+00:00",
+  "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
+  "release_commit": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99",
+  "running_commit": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99",
+  "steps": {
+    "preflight": {
+      "generated_utc": "2026-12-11T08:30:33.611458+00:00",
+      "db": "/tmp/opencode/rehearsal-v16-1/live-copy.db",
+      "workdir": "/tmp/opencode/rehearsal-v16-1/pre",
+      "release_commit": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99",
+      "running_commit": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99",
+      "rollback_target": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99",
+      "checks": {
+        "writers": {
+          "count": 0,
+          "processes": [],
+          "ok": true
+        },
+        "checkpoint": {
+          "journal_mode": "wal",
+          "checkpoint_busy": null,
+          "wal_present": true,
+          "skipped": "read-only preflight"
+        },
+        "backup": {
+          "path": "/tmp/opencode/rehearsal-v16-1/pre/backup/staging.db",
+          "sha256": "39b9af15efbb1af0d869f9421a41d57edff0a594ba483e5d7bacbcd8c85ff87b",
+          "bytes": 335872
+        },
+        "backup_verify": {
+          "integrity_check": "ok",
+          "quick_check": "ok",
+          "foreign_key_violations": 0
+        },
+        "live_counts": {
+          "users": 5,
+          "trades": 8,
+          "paper_funding": 27,
+          "user_settings": 5,
+          "bot_state": 50
+        },
+        "backup_counts": {
+          "users": 5,
+          "trades": 8,
+          "paper_funding": 27,
+          "user_settings": 5,
+          "bot_state": 50
+        },
+        "counts_match": {
+          "ok": true,
+          "live": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 27,
+            "user_settings": 5,
+            "bot_state": 50
+          },
+          "backup": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 27,
+            "user_settings": 5,
+            "bot_state": 50
+          }
+        },
+        "migration": {
+          "copy": "/tmp/opencode/rehearsal-v16-1/pre/migrate/migrated.db",
+          "columns_added": [
+            "exchange_event_id",
+            "venue",
+            "venue_account"
+          ],
+          "funding_coverage_columns_added": [
+            "booked_total",
+            "interval_ms",
+            "listing_ms",
+            "next_boundary_ms",
+            "schedule_source",
+            "verified_zero",
+            "window_since_ms",
+            "window_until_ms"
+          ],
+          "migration_complete": true,
+          "trades_present": true
+        },
+        "restore": {
+          "restored_counts": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 27,
+            "user_settings": 5,
+            "bot_state": 50
+          },
+          "verification": {
+            "integrity_check": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0
+          },
+          "ok": true
+        },
+        "funding_coverage": {
+          "active_pairs": [
+            "AVAX/USDT",
+            "BAS/USDT",
+            "TUT/USDT",
+            "WIF/USDT",
+            "XAU/USDT",
+            "ZK/USDT",
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "resolved": [
+            {
+              "pair": "AVAX/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 8.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "BAS/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "TUT/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "WIF/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "XAU/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "ZK/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 0.0,
+              "evidence_status": "fresh"
+            }
+          ],
+          "unresolved": [],
+          "spot": [],
+          "ok": true
+        },
+        "rollback_target": {
+          "path": "/tmp/opencode/rehearsal-v16-1/pre/backup/running-commit.txt",
+          "commit": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99"
+        },
+        "runbook": {
+          "runbook": "V14_DEPLOYMENT_RUNBOOK.md",
+          "missing_steps": [],
+          "ok": true
+        }
+      },
+      "ok": true
+    },
+    "quiesce_copy": [],
+    "compile": {
+      "ok": true,
+      "output": ""
+    },
+    "import": {
+      "ok": true,
+      "output": "imports-ok"
+    },
+    "rollback_read": {
+      "copy": "/tmp/vizhi-rb-x1ugd2pd/migrated.db",
+      "columns_added": [
+        "exchange_event_id",
+        "venue",
+        "venue_account"
+      ],
+      "funding_coverage_columns_added": [
+        "booked_total",
+        "interval_ms",
+        "listing_ms",
+        "next_boundary_ms",
+        "schedule_source",
+        "verified_zero",
+        "window_since_ms",
+        "window_until_ms"
+      ],
+      "migration_complete": true,
+      "trades_present": true,
+      "old_code_read": true,
+      "old_code_output": "old-code-read-ok 8 27"
+    },
+    "restore": {
+      "restored_counts": {
+        "users": 5,
+        "trades": 8,
+        "paper_funding": 27,
+        "user_settings": 5,
+        "bot_state": 50
+      },
+      "verification": {
+        "integrity_check": "ok",
+        "quick_check": "ok",
+        "foreign_key_violations": 0
+      },
+      "ok": true
+    },
+    "db_recovery": {
+      "ok": true,
+      "damaged_fingerprint": {
+        "trades_rows": 8,
+        "paper_funding_rows": null,
+        "funding_coverage_rows": 8,
+        "user_settings_rows": 5,
+        "users_rows": 5,
+        "paper_realised_pnl": 4.389099153029,
+        "paper_fees": 0.262188782183,
+        "paper_funding_total": null,
+        "paper_funding_rows_distinct": null,
+        "funding_coverage_unresolved": 0
+      },
+      "recovered_fingerprint": {
+        "trades_rows": 8,
+        "paper_funding_rows": 27,
+        "funding_coverage_rows": 8,
+        "user_settings_rows": 5,
+        "users_rows": 5,
+        "paper_realised_pnl": 4.389099153029,
+        "paper_fees": 0.262188782183,
+        "paper_funding_total": 0.092945338575,
+        "paper_funding_rows_distinct": 27.0,
+        "funding_coverage_unresolved": 0
+      },
+      "backup_fingerprint": {
+        "trades_rows": 8,
+        "paper_funding_rows": 27,
+        "funding_coverage_rows": 8,
+        "user_settings_rows": 5,
+        "users_rows": 5,
+        "paper_realised_pnl": 4.389099153029,
+        "paper_fees": 0.262188782183,
+        "paper_funding_total": 0.092945338575,
+        "paper_funding_rows_distinct": 27.0,
+        "funding_coverage_unresolved": 0
+      },
+      "verification": {
+        "integrity_check": "ok",
+        "quick_check": "ok",
+        "foreign_key_violations": 0
+      }
+    },
+    "rollback_drill": {
+      "ok": true,
+      "steps": {
+        "rollback_with_dirty_cache": {
+          "ok": true,
+          "head": "b40e62864783a04c2e39eabd7cb03f8eb9d5fe99",
+          "preserved": [],
+          "error": null
+        },
+        "foreign_change_is_refused": {
+          "ok": true,
+          "refused": true,
+          "preserved": true,
+          "foreign": [
+            "README.md"
+          ]
+        }
+      }
+    }
+  },
+  "ok": true,
+  "duration_s": 9.5
+}

@@ -191,10 +191,8 @@ class TestPushVerification:
         _git(work, 'commit', '-q', '-m', 'report')
         _git(work, 'remote', 'add', 'origin', str(bare))
         out = rep.git_commit_and_push(
-            work, [rep.REPORT_NAME, 'missing.txt'], 'update',
+            work, [rep.REPORT_NAME], 'update',
             branch='release/v14-financial-integrity', retries=2)
-        # 'missing.txt' does not exist: git add fails, but the already
-        # committed report still pushes and verifies.
         assert out['pushed'] is True
         assert out['head_matches_remote'] is True
         assert out['report_on_remote'] is True
@@ -225,5 +223,34 @@ class TestPackagedSelfTest:
         assert proc.returncode == 0, proc.stdout + proc.stderr
         report = json.loads(proc.stdout)
         assert report['ok'] is True
-        assert report['steps']['datetime_serialization']['ok'] is True
-        assert report['steps']['duplicate_slot_preserved']['ok'] is True
+        assert report['steps']['synthetic_window']['ok'] is True
+        assert report['steps']['no_overwrite']['ok'] is True
+        assert report['steps']['baseline_validation']['ok'] is True
+
+
+def test_a_failed_git_add_is_reported_and_not_pushed(tmp_path):
+    """V16.1: every git return code is checked; a bad add stops the job."""
+    from tools import release_git
+    bare = tmp_path / 'remote.git'
+    work = tmp_path / 'work'
+    work.mkdir()
+    subprocess.run(['git', 'init', '--bare', '-q', str(bare)], check=True)
+    subprocess.run(['git', 'init', '-q', '-b', 'main', str(work)], check=True)
+    subprocess.run(['git', '-C', str(work), 'config', 'user.email',
+                    't@example.invalid'], check=True)
+    subprocess.run(['git', '-C', str(work), 'config', 'user.name', 'T'],
+                   check=True)
+    (work / 'README.md').write_text('x\n')
+    subprocess.run(['git', '-C', str(work), 'add', '.'], check=True)
+    subprocess.run(['git', '-C', str(work), 'commit', '-q', '-m', 'x'],
+                   check=True)
+    subprocess.run(['git', '-C', str(work), 'remote', 'add', 'origin',
+                    str(bare)], check=True)
+    out = release_git.commit_and_push(
+        work, ['no-such-file.txt'], 'bad add', 'main',
+        network_timeout=30, verify_path='README.md', sleep=lambda s: None)
+    assert out['add_rc'] != 0
+    assert out['commit'] == 'not-attempted'
+    assert out['pushed'] is False
+    assert out['verified'] is False
+    assert out['errors']

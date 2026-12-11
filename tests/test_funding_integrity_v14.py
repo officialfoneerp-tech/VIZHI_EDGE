@@ -55,6 +55,27 @@ class FakeProvider:
                 for ms, rate, mark in rows
                 if int(since_ms) <= ms <= int(until_ms)]
 
+    def schedule(self, symbol):
+        """A venue double must declare a cadence (V16.1).
+
+        Completeness is only provable against a declared grid, so a double
+        that publishes settlements but no schedule models an outage and would
+        (correctly) make coverage partial.
+        """
+        rows = sorted(ms for ms, _, _ in
+                      self.settlements_by_symbol.get(symbol.upper(), []))
+        interval = 4 * H
+        if len(rows) >= 2:
+            diffs = {b - a for a, b in zip(rows, rows[1:])}
+            if len(diffs) == 1:
+                observed = next(iter(diffs))
+                if observed in (H, 2 * H, 4 * H, 8 * H):
+                    interval = observed
+        return {'next_boundary_ms': (rows[-1] + interval) if rows else T0,
+                'interval_ms': interval,
+                'interval_updated_ms': None,
+                'source': 'fake venue schedule', 'fetched_at': 0.0}
+
     def mark_close(self, symbol, settlement_ms):
         if self.mark_error:
             raise FundingEvidenceError(self.mark_error)

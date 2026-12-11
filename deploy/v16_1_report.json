@@ -1,0 +1,28 @@
+{
+  "_prepared_only": true,
+  "_notes": [
+    "PREPARED ONLY - not installed and not enabled. Enabling requires owner approval.",
+    "The window is anchored to the baseline's window_start; each timer run reports the most recent completed 24-hour window and derives a unique window_id.",
+    "The baseline does not exist until an approved V16.1 deployment captures it with tools/release_baseline.py. Until then every run fails closed.",
+    "repo/output_root point at a dedicated report worktree, so committing evidence never dirties the release checkout.",
+    "branch is a dedicated evidence branch; no code branch is written by the timer.",
+    "release_checkout is the staging checkout whose HEAD must equal the baseline commit; the report branch worktree is `repo`.",
+    "The baseline is captured by the approved deployment (staging_deploy.py --release-id v16.1) into the release checkout evidence path; the report worktree only reads it."
+  ],
+  "release_id": "v16.1",
+  "window_id": "auto",
+  "window_hours": 24,
+  "interval_s": 900,
+  "title": "VIZHI EDGE V16.1 - 24-HOUR RELEASE ACCEPTANCE",
+  "evidence_root": "/home/ubuntu/edge/research/external_tech/evidence/stability_v14",
+  "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
+  "c2_state": "/home/ubuntu/c2-paper/state.json",
+  "collector_log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+  "baseline": "/home/ubuntu/edge/research/external_tech/evidence/releases/v16.1/baseline.json",
+  "output_root": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases",
+  "repo": "/home/ubuntu/edge-report-v16-1",
+  "branch": "ops/release-evidence",
+  "push_retries": 3,
+  "release_checkout": "/home/ubuntu/edge",
+  "verify_checkout_commit": true
+}

@@ -314,3 +314,25 @@ each with tests; **not deployed**, no service restarted, no live DB write.
   rewrite that verdict.
 - Next action: owner-approved staging deployment (migration is additive), then
   a fresh 24-hour window. No deployment was performed here.
+
+### V16.1 independent audit remediation (2026-12-11)
+
+Audited base `b40e628`. Four release blockers reproduced first, then corrected;
+**not deployed**, no service restarted, no live DB write, no strategy/risk
+change.
+
+| Blocker | Reproduced | Correction | Tests |
+|---|---|---|---|
+| Funding completeness | 6 failing tests | `_grid_check` + independent `complete` flag; off-boundary/missing/cadence-change detection; coverage-write return checked; exposure-bounded evidence window; `evidence_complete` column; schedule freshness is not settlement freshness | 6 + 23 |
+| Rollback safety | 5 failing tests | no start on unverified checkout; writer quiesce required; exact SHA verified before start; financial fingerprint (not counts) compared | 5 + 8 |
+| Release-specific reporting | hardcoded V15 dates/PIDs/outputs | `tools/release_report.py` (generic) + `tools/release_baseline.py` (verified baseline) + unique per-release/window output + no overwrite; V15 shim preserves the historical FAIL; V16.1 timer/config prepared but **not enabled** | 16 + 11 |
+| Git push reliability | HEAD read once, rc ignored, filename-only verification | `tools/release_git.py`: every rc checked, HEAD recalculated after rebase, conflicts aborted, bounded timeouts, remote SHA + blob content verified | 6 |
+
+- New/changed evidence: `research/external_tech/evidence/v16_1/`
+  (`reproduction_before_fix.log`, `reproduction_static.txt`,
+  `deployment_rehearsal.json`, gated-suite log, hashes in
+  `V16_1_FINAL_ACCEPTANCE.md`).
+- Deployment and rollback rehearsed end to end on disposable copies and
+  worktrees (`ok: true`); no running service was touched.
+- Next action: owner-approved staging deployment, baseline capture, then a
+  real 24-hour window. The prepared timer stays disabled until then.

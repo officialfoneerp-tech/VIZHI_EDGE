@@ -238,6 +238,8 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
                                                    is None else booked_total),
                                   'verified_zero': bool(
                                       info.get('verified_zero')),
+                                  'evidence_complete': bool(
+                                      info.get('evidence_complete')),
                                   'interval_ms': info.get('interval_ms'),
                                   'next_boundary_ms':
                                       info.get('next_boundary_ms'),
@@ -304,6 +306,12 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         listing = meta.get('listed_ms')
         info['listing_ms'] = listing
         since = min(t['entry_ms'] for t in group)
+        # The evidence window ends when the book's exposure ends, not at the
+        # wall clock: demanding settlements after a closed position ended is
+        # not an obligation and would make every closed book look incomplete.
+        group_end = max((t['exit_ms'] if t['exit_ms'] is not None else now_ms)
+                        for t in group)
+        evidence_until = group_end + VENUE_TOLERANCE_MS
         if listing is not None and since < int(listing) - VENUE_TOLERANCE_MS:
             # A position cannot exist before its instrument was listed, so the
             # venue cannot have charged funding on it. That is a data defect,
@@ -321,7 +329,8 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         verdict = {}
         if hasattr(service, 'verify_window'):
             try:
-                verdict = service.verify_window(venue, pair, since, now_ms)
+                verdict = service.verify_window(venue, pair, since,
+                                                evidence_until)
             except Exception as exc:             # noqa: BLE001 - reported
                 verdict = {'status': 'unresolved', 'settlements': [],
                            'reason': f'{type(exc).__name__}: {exc}'}
@@ -334,17 +343,18 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             # stays unresolved.
             try:
                 settlements, err = service.evidence(venue, pair, since,
-                                                    now_ms)
+                                                    evidence_until)
             except Exception as exc:             # noqa: BLE001 - reported
                 settlements, err = [], f'{type(exc).__name__}: {exc}'
         if verdict:
             info.update(verified_zero=verdict.get('status') == 'no_settlement',
+                        evidence_complete=bool(verdict.get('complete')),
                         interval_ms=verdict.get('interval_ms'),
                         next_boundary_ms=verdict.get('next_boundary_ms'),
                         window_since_ms=verdict.get('window_since_ms',
                                                     since),
                         window_until_ms=verdict.get('window_until_ms',
-                                                    now_ms),
+                                                    evidence_until),
                         schedule_source=verdict.get('schedule_source'))
         if err:
             info.update(status='unresolved',
@@ -388,6 +398,13 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
             errors.append(f'{label}: {info["reason"]}')
             record('unresolved', info['reason'])
             continue
+        if verdict.get('status') == 'settled' and not verdict.get('complete'):
+            # The rows are real charges and are booked, but the venue's
+            # cadence does not prove the window is complete. A settled list
+            # is not a completeness proof (audit V16.1, HIGH).
+            info.update(status='partial',
+                        reason=verdict.get('reason')
+                        or 'settlement completeness not established')
         expected = 0
         group_deferred = False
         for t in group:
@@ -523,11 +540,22 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
     if gaps:
         errors.append(f'{len(gaps)} settlement(s) could not be marked')
 
+    write_failures = []
     for row in coverage_rows:
+        written = False
         try:
-            db.upsert_funding_coverage(row)
+            written = bool(db.upsert_funding_coverage(row))
         except Exception as exc:                 # noqa: BLE001 - reported
-            errors.append(f'coverage ledger write failed: {exc}')
+            errors.append(f'coverage ledger write failed: '
+                          f'{row["pair"]}: {exc}')
+        if not written:
+            write_failures.append(row['pair'])
+            errors.append(f'coverage ledger write failed for {row["pair"]}: '
+                          'the ledger row was not persisted')
+    # A ledger row that was not actually written cannot back a coverage claim:
+    # the dashboard and the acceptance gate read the persisted row, not this
+    # process's memory.
+    write_failures = sorted(set(write_failures))
 
     statuses = {p['status'] for p in pairs.values()}
     if not pairs:
@@ -539,6 +567,8 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
     else:
         coverage = 'unresolved'
     if omitted or deferred:
+        coverage = 'partial' if coverage == 'complete' else coverage
+    if write_failures:
         coverage = 'partial' if coverage == 'complete' else coverage
     try:
         ledger_total = db.paper_funding_total(int(user_id), strategy)
@@ -570,6 +600,7 @@ def settle_book(db, user_id, strategy, *, now_ms=None, service=None,
         # V15: which venues this book contains, and where the next pass
         # should start. A budget-limited pass does not restart at scope 0.
         'venues': venues,
+        'coverage_write_failures': write_failures,
         'scope_cursor': (list(next_cursor) if next_cursor else None),
         # Venues whose evidence failed this pass (worker breaker scope, B02).
         'failing_venues': sorted(failing_venues),

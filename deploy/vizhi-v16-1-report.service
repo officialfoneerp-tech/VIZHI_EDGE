@@ -1,0 +1,22 @@
+# PREPARED ONLY - NOT INSTALLED AND NOT ENABLED.
+# Enabling this unit requires explicit owner approval after a V16.1 staging
+# deployment has captured a verified baseline and the 24-hour window has
+# completed. The report job never starts, stops or restarts a service.
+[Unit]
+Description=VIZHI EDGE V16.1 24-hour release acceptance report (prepared)
+Documentation=file:/home/ubuntu/edge-report-v16-1/V16_1_FINAL_ACCEPTANCE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/edge-report-v16-1
+Environment=PYTHONPATH=/home/ubuntu/edge-report-v16-1
+Environment=GIT_TERMINAL_PROMPT=0
+ExecStart=/home/ubuntu/edge/.venv/bin/python /home/ubuntu/edge-report-v16-1/tools/release_report.py --config /home/ubuntu/edge-report-v16-1/deploy/v16_1_report.json --commit --push
+TimeoutStartSec=1200
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

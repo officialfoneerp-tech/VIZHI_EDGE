@@ -389,6 +389,7 @@ class FundingCoverage(Base):
     # zero-settlement window from a settled one and from missing evidence.
     booked_total = Column(Integer, nullable=True)
     verified_zero = Column(Boolean, nullable=True)
+    evidence_complete = Column(Boolean, nullable=True)
     interval_ms = Column(BigInteger, nullable=True)
     next_boundary_ms = Column(BigInteger, nullable=True)
     window_since_ms = Column(BigInteger, nullable=True)

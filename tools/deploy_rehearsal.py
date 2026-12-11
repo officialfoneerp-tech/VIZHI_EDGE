@@ -53,28 +53,7 @@ def rollback_read(old_code_root, migrated_copy):
 
 def financial_fingerprint(db_path):
     """Read-only proof that a recovery kept every financial row and total."""
-    con = sqlite3.connect(dp._readonly_uri(db_path), uri=True)
-    try:
-        out = {}
-        for table in ('trades', 'paper_funding', 'funding_coverage'):
-            try:
-                out[f'{table}_rows'] = con.execute(
-                    f'SELECT COUNT(*) FROM {table}').fetchone()[0]
-            except sqlite3.Error:
-                out[f'{table}_rows'] = None
-        for label, sql in (
-                ('paper_funding_total',
-                 "SELECT COALESCE(SUM(amount), 0) FROM paper_funding"),
-                ('paper_realised_pnl',
-                 "SELECT COALESCE(SUM(pnl), 0) FROM trades "
-                 "WHERE is_paper = 1 AND status = 'CLOSED'")):
-            try:
-                out[label] = round(float(con.execute(sql).fetchone()[0]), 12)
-            except sqlite3.Error:
-                out[label] = None
-        return out
-    finally:
-        con.close()
+    return dp.financial_fingerprint(db_path)
 
 
 def rollback_drill(running_checkout, commit, workdir):

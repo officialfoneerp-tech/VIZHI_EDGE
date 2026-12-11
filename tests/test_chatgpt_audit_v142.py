@@ -455,7 +455,7 @@ class TestB05MonotonicDeadline:
     def test_a_deferred_scope_is_booked_on_the_retry(self, dbf):
         """Bounded work + B01 together: the retry actually completes the book."""
         uid = _user(dbf, 'b05f')
-        _trade(dbf, uid, pair='ABB/USDT', entry=T0)
+        _trade(dbf, uid, pair='ABB/USDT', entry=T0, exit_=T0 + 5 * H)
         slow_once = {'n': 0}
 
         def on_call():

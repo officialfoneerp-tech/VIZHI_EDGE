@@ -198,6 +198,54 @@ print('old-code-read-ok', con.execute('select count(*) from trades').fetchone()[
     return result
 
 
+def financial_fingerprint(db_path):
+    """Read-only identity of the financial ledger, not just row counts.
+
+    A rollback that leaves the row count intact while changing a funding
+    amount is still a financial-integrity failure. This fingerprint covers the
+    rows, the funding total, realised P&L, fees and the funding-coverage
+    ledger's own totals.
+    """
+    con = sqlite3.connect(_readonly_uri(db_path), uri=True)
+    try:
+        out = {}
+        for table in ('trades', 'paper_funding', 'funding_coverage',
+                      'user_settings', 'users'):
+            try:
+                out[f'{table}_rows'] = con.execute(
+                    f'SELECT COUNT(*) FROM {table}').fetchone()[0]
+            except sqlite3.Error:
+                out[f'{table}_rows'] = None
+        queries = {
+            'paper_realised_pnl':
+                "SELECT COALESCE(SUM(pnl), 0) FROM trades "
+                "WHERE is_paper = 1 AND status = 'CLOSED'",
+            'paper_fees':
+                "SELECT COALESCE(SUM(fees), 0) FROM trades "
+                "WHERE is_paper = 1",
+            'paper_funding_total':
+                "SELECT COALESCE(SUM(amount), 0) FROM paper_funding",
+            'paper_funding_rows_distinct':
+                "SELECT COUNT(*) FROM (SELECT trade_id, settlement_ms "
+                "FROM paper_funding GROUP BY 1, 2)",
+        }
+        for label, sql in queries.items():
+            try:
+                out[label] = round(float(con.execute(sql).fetchone()[0]), 12)
+            except sqlite3.Error:
+                out[label] = None
+        try:
+            out['funding_coverage_unresolved'] = con.execute(
+                "SELECT COUNT(*) FROM funding_coverage WHERE status "
+                "NOT IN ('complete', 'not_applicable', 'no_settlement')"
+            ).fetchone()[0]
+        except sqlite3.Error:
+            out['funding_coverage_unresolved'] = None
+        return out
+    finally:
+        con.close()
+
+
 def restore_and_compare(backup_path, scratch_path):
     if os.path.exists(scratch_path):
         os.remove(scratch_path)

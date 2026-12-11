@@ -54,6 +54,21 @@ class FakeProvider:
         return [Settlement(ms, rate, mark) for ms, rate, mark in rows
                 if int(since_ms) <= ms <= int(until_ms)]
 
+    def schedule(self, symbol):
+        rows = sorted(ms for ms, _, _ in
+                      (self.rows.get(str(symbol).upper())
+                       or self.rows.get(str(symbol)) or []))
+        interval = 4 * H
+        if len(rows) >= 2:
+            diffs = {b - a for a, b in zip(rows, rows[1:])}
+            if len(diffs) == 1:
+                observed = next(iter(diffs))
+                if observed in (H, 2 * H, 4 * H, 8 * H):
+                    interval = observed
+        return {'next_boundary_ms': (rows[-1] + interval) if rows else T0,
+                'interval_ms': interval, 'interval_updated_ms': None,
+                'source': 'fake venue schedule', 'fetched_at': 0.0}
+
     def mark_close(self, symbol, ms):
         return self.marks.get((str(symbol).upper(), int(ms)))
 
@@ -384,7 +399,7 @@ class TestA05FaultInjection:
     def test_cold_cache_is_one_bounded_pass(self, dbf):
         uid = _user(dbf, 'a05c')
         for pair in ('AAA/USDT', 'BBB/USDT'):
-            _trade(dbf, uid, pair=pair, entry=T0)
+            _trade(dbf, uid, pair=pair, entry=T0, exit_=T0 + 5 * H)
         prov = FakeProvider({p: [(T0 + 4 * H, 0.001, 1.0)]
                              for p in ('AAA/USDT', 'BBB/USDT')}, delay=0.05)
         started = time.monotonic()
@@ -439,7 +454,7 @@ class TestA05FaultInjection:
         from core import funding_worker
         users = [_user(dbf, f'a05f{i}') for i in range(4)]
         for uid in users:
-            _trade(dbf, uid, pair='AAA/USDT', entry=T0)
+            _trade(dbf, uid, pair='AAA/USDT', entry=T0, exit_=T0 + 5 * H)
         prov = FakeProvider({'AAA/USDT': [(T0 + 4 * H, 0.001, 1.0)]},
                             delay=0.05)
         worker = funding_worker.FundingWorker(
@@ -592,21 +607,35 @@ class TestA10FailClosed:
         uid = _user(db, 'a10b')
         _trade(db, uid, entry=T0, exit_=T0 + 4 * H)
         db.Session.remove()
-        old = FakeProvider({'WIF/USDT': [(T0 + 4 * H, 0.001, 1.0)]})
-        svc = fs.FundingScheduleService(provider_factory=lambda v: old,
+
+        class DownProvider(FakeProvider):
+            def settlements(self, *args, **kwargs):
+                raise FundingEvidenceError('venue unavailable')
+
+            def schedule(self, *args, **kwargs):
+                raise FundingEvidenceError('schedule unavailable')
+
+        svc = fs.FundingScheduleService(provider_factory=lambda v: DownProvider(),
                                         clock=lambda: NOW / 1000.0,
                                         persist=False, ttl_s=1, max_age_s=60)
+        # Aged evidence for exactly the observed symbol: the venue is down, so
+        # it cannot be refreshed, and the monitor must not call it fresh.
+        svc._cache[('binance-usdm', 'WIF/USDT')] = {
+            'segments': [{'from_ms': 0, 'interval_ms': 4 * H}],
+            'samples': 8, 'first_ms': T0, 'last_ms': NOW - 8 * H,
+            'source': 'aged evidence', 'fetched_at': NOW / 1000.0 - 3600,
+            'settlements': [], 'truncated': False, 'evidence_loaded': True,
+            'error': None, 'failures': 0, 'next_retry_at': 0.0,
+            'window_since_ms': NOW - 9 * H, 'window_until_ms': NOW}
         v = sv.verify(str(path), dashboard=None, since=None,
                       funding_kwargs={'instrument_lookup': _lookup(),
                                       'funding_service': svc})
         ev = v['checks']['funding_evidence']
         assert ev['ok'] is False, ev
-        assert ev['books']['1/adaptive']['pairs'][0]['evidence_status'] in (
-            'expired', 'stale', 'unresolved')
+        assert any(p.get('evidence_status') not in ('fresh', 'stale')
+                   for b in (ev.get('books') or {}).values()
+                   for p in (b.get('pairs') or []))
 
-
-# ===================================================================== A11
-class TestA11MarkToMarket:
     def test_equity_mtm_is_the_raw_mark_not_the_bracket_exit(self, dbf):
         uid = _user(dbf, 'a11')
         _trade(dbf, uid, pair='WIF/USDT', side='LONG', amount=100.0,

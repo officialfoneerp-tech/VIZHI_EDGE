@@ -154,6 +154,11 @@ def main():
     ap.add_argument('--backup-root', default='/home/ubuntu/edge-staging/backups')
     ap.add_argument('--runbook')
     ap.add_argument('--execute', action='store_true')
+    ap.add_argument('--release-id', default=None,
+                    help='capture a verified reporting baseline for this '
+                         'release after runtime acceptance')
+    ap.add_argument('--baseline-out', default=None)
+    ap.add_argument('--baseline-force', action='store_true')
     ap.add_argument('--out')
     args = ap.parse_args()
     if not args.staging_db:
@@ -315,8 +320,34 @@ def main():
         rep['steps']['post'] = {
             'c2_active': active('vizhi-c2-paper'),
             'running_commit': dp.running_commit(args.checkout)}
-        save(True)
-        return 0
+        baseline_ok = True
+        if args.release_id:
+            # A 24-hour report is only meaningful against the deployment that
+            # opened the window. Capture it while the accepted runtime is
+            # still verifiably green; never invent it later.
+            from tools import release_baseline as rb
+            baseline_out = args.baseline_out or os.path.join(
+                args.checkout, 'research/external_tech/evidence/releases',
+                args.release_id, 'baseline.json')
+            try:
+                baseline = rb.capture(
+                    args.release_id, args.commit, args.staging_db,
+                    window_start=started.isoformat(), checkout=args.checkout,
+                    out=baseline_out, force=args.baseline_force)
+                rep['steps']['baseline'] = {
+                    'ok': True, 'path': baseline_out,
+                    'deployed_commit': baseline['deployed_commit'],
+                    'window_start': baseline['window_start']}
+            except Exception as exc:             # noqa: BLE001 - reported
+                baseline_ok = False
+                rep['steps']['baseline'] = {
+                    'ok': False, 'error': f'{type(exc).__name__}: {exc}'}
+                rep['alerts'].append(
+                    'reporting baseline capture failed; no 24-hour acceptance '
+                    'report can be produced for this deployment')
+        rep['reporting_baseline_ok'] = baseline_ok
+        save(baseline_ok)
+        return 0 if baseline_ok else 4
     rep['alerts'].append('runtime acceptance failed - automatic rollback')
     rep['steps']['rollback'] = rollback(args, running, SERVICES, sudo, rep)
     save(False)
@@ -324,48 +355,87 @@ def main():
 
 
 def rollback(args, running, services, sudo, rep):
-    """Return the checkout to `running` and prove the financial rows survived.
+    """Return the checkout to `running`, or leave services stopped.
 
-    V15's automatic rollback restarted the services but could not move the
-    code back, because the running engine had modified the tracked metadata
-    cache. The checkout is now prepared (runtime caches preserved and
-    restored, foreign changes refused), the target SHA is verified, and the
-    financial row counts are compared with the pre-deploy counts.
+    The order is deliberate and non-negotiable:
+
+    1. stop both staging writers and prove they stopped (units inactive and no
+       live database writer);
+    2. only then check out the *recorded* running commit, preserving runtime
+       caches and refusing foreign changes;
+    3. verify the exact SHA, and only then start the services;
+    4. verify the financial fingerprint (rows, totals, realised P&L, fees and
+       coverage state) against the pre-deploy baseline, not merely counts.
+
+    If any verification fails before step 3, the services stay stopped and the
+    rollback reports `services_started: false`: an unverified tree is never
+    started and never presented as a rollback.
     """
-    out = {'target': running}
+    out = {'target': running, 'alerts': [], 'services_started': False,
+           'services_active': None}
     for n in services:
         sudo('stop', f'{n}.service')
-    out['stopped'] = wait_active(services, want=False, timeout=60)
+    stopped = wait_active(services, want=False, timeout=60)
+    out['stopped'] = stopped
+    writers = dp.live_writers(args.staging_db)
+    out['writers_after_stop'] = writers
+    out['writers_stopped'] = (not any(stopped.values())) and not writers
+    if not out['writers_stopped']:
+        out['alerts'].append(
+            'staging writers did not stop; checkout not attempted and '
+            'services left stopped for operator intervention')
+        out['checkout'] = {'attempted': False, 'ok': False}
+        out['c2_active'] = active('vizhi-c2-paper')
+        return out
+    before = (rep.get('steps') or {}).get('financial_fingerprint')
+    if before is None:
+        before = dp.financial_fingerprint(args.staging_db)
+    out['financial_before'] = before
     backup_dir = os.path.join(args.backup_root, 'rollback')
     co = checkout_detached(args.checkout, running or 'HEAD', backup_dir)
-    out['checkout'] = {'ok': (co['checked_out']
-                              and co.get('head') == (running or co.get('head'))),
-                       'head': co.get('head'),
+    reached = bool(co['checked_out']) and bool(running) and \
+        co.get('head') == running
+    out['checkout'] = {'attempted': True, 'ok': reached,
+                       'target': running, 'head': co.get('head'),
                        'preserved_runtime': co.get('preserved'),
                        'foreign_dirty': co.get('foreign'),
                        'error': co.get('error')}
-    if not out['checkout']['ok']:
-        # Never start a service on an unverified tree and claim a rollback.
-        out['alerts'] = ['rollback checkout did not reach the running commit']
+    if not reached:
+        # Never start an unverified tree and call it a rollback.
+        out['alerts'].append(
+            'rollback checkout did not reach the recorded running commit; '
+            'services left stopped (never started on an unverified tree)')
+        out['c2_active'] = active('vizhi-c2-paper')
+        return out
     for n in services:
         sudo('start', f'{n}.service')
+    out['services_started'] = True
     out['states'] = wait_active(services, want=True, timeout=90)
+    out['services_active'] = all(out['states'].values())
+    if not out['services_active']:
+        out['alerts'].append(
+            'a staging service is not active after the rollback restart')
     time.sleep(20)
     try:
         v = sv.verify(args.staging_db, dashboard=sv.env_file().get('PUBLIC_URL')
             or 'http://127.0.0.1:8500', funding_kwargs=_funding_kwargs())
         out['verify_after'] = {'ok': v['ok'], 'critical': v['critical'],
                                'heartbeat': v['checks']['heartbeat']}
-    except Exception as e:
+    except Exception as e:                       # noqa: BLE001 - reported
         out['verify_after'] = {'ok': False, 'error': str(e)}
-    before = (rep.get('steps') or {}).get('counts')
-    after = dp.counts(args.staging_db)
-    out['financial_counts_after'] = after
-    out['financial_records_unchanged'] = (
-        before is None or before == after)
-    if before is not None and before != after:
-        out.setdefault('alerts', []).append(
-            'financial row counts changed across the rollback')
+    after = dp.financial_fingerprint(args.staging_db)
+    out['financial_after'] = after
+    out['financial_counts_after'] = dp.counts(args.staging_db)
+    changed = sorted(k for k in set(before) | set(after)
+                     if before.get(k) != after.get(k))
+    out['financial_changed_fields'] = changed
+    out['financial_records_unchanged'] = not changed
+    if changed:
+        out['alerts'].append(
+            'financial integrity changed across the rollback: '
+            + ', '.join(changed))
+    if out.get('verify_after', {}).get('ok') is not True:
+        out['alerts'].append('runtime verification after rollback is not ok')
     out['c2_active'] = active('vizhi-c2-paper')
     return out
 

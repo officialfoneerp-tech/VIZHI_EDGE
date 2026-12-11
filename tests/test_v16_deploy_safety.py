@@ -111,8 +111,13 @@ class TestRollbackVerification:
         monkeypatch.setattr(sd, '_funding_kwargs', lambda: {})
         monkeypatch.setattr(sd.sv, 'env_file', lambda: {})
         counts = {'trades': 4, 'paper_funding': 21}
+        fingerprint = {'trades_rows': 4, 'paper_funding_total': 1.0}
         monkeypatch.setattr(sd.dp, 'counts', lambda db: dict(counts))
-        rep = {'steps': {'counts': dict(counts)}}
+        monkeypatch.setattr(sd.dp, 'live_writers', lambda db: [])
+        monkeypatch.setattr(sd.dp, 'financial_fingerprint',
+                            lambda db: dict(fingerprint))
+        rep = {'steps': {'counts': dict(counts),
+                         'financial_fingerprint': dict(fingerprint)}}
         args = type('A', (), {'checkout': str(repo),
                               'staging_db': 'unused.db',
                               'backup_root': str(tmp_path / 'bk')})()
@@ -121,7 +126,8 @@ class TestRollbackVerification:
         assert out['checkout']['ok'] is True
         assert out['checkout']['head'] == running
         assert out['financial_records_unchanged'] is True
-        assert 'alerts' not in out
+        assert out['services_started'] is True
+        assert out['alerts'] == []
 
     def test_rollback_reports_changed_financial_counts(
             self, repo, tmp_path, monkeypatch):
@@ -139,14 +145,20 @@ class TestRollbackVerification:
         monkeypatch.setattr(sd.sv, 'env_file', lambda: {})
         monkeypatch.setattr(sd.dp, 'counts',
                             lambda db: {'trades': 3, 'paper_funding': 21})
-        rep = {'steps': {'counts': {'trades': 4, 'paper_funding': 21}}}
+        monkeypatch.setattr(sd.dp, 'live_writers', lambda db: [])
+        monkeypatch.setattr(sd.dp, 'financial_fingerprint',
+                            lambda db: {'trades_rows': 3,
+                                        'paper_funding_total': 0.5})
+        rep = {'steps': {'counts': {'trades': 4, 'paper_funding': 21},
+                         'financial_fingerprint': {'trades_rows': 4,
+                                                   'paper_funding_total': 1.0}}}
         args = type('A', (), {'checkout': str(repo),
                               'staging_db': 'unused.db',
                               'backup_root': str(tmp_path / 'bk')})()
         out = sd.rollback(args, running, ('vizhi-staging-engine',), sd.sudo,
                           rep)
         assert out['financial_records_unchanged'] is False
-        assert any('financial row counts' in a for a in out['alerts'])
+        assert any('financial integrity' in a for a in out['alerts'])
 
 
 class TestDatabaseRecovery:
