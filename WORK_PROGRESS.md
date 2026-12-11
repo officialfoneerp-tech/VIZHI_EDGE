@@ -285,3 +285,11 @@ POCs, benchmarks, evidence. **No strategy, staging service or production change.
    re-qualification (it changes R at the 1e-16 level).
 4. Any funding/OI signal idea goes through `STRATEGY_TRIAL_LEDGER.md` first;
    the data is already free through `ccxt`, so no new dependency is needed.
+
+
+### V15 24-hour observation (completed 2026-12-10T21:57:24+00:00)
+
+- Verdict: **FAIL**
+- Samples: 0/97; failed 0; missing 97
+- Report: `V15_24H_FINAL_REPORT.md`
+- Raw evidence: `research/external_tech/evidence/funding_v14/v15_monitor_24h.jsonl`
