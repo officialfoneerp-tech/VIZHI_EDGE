@@ -5,7 +5,7 @@ Planned completion: **2026-12-10T21:57:24Z**
 Interval: 900 s
 Status: **COMPLETE — FAIL**
 
-The final 24-hour report must not be created until the full window completes.
+The window is complete. The final report is `V15_24H_FINAL_REPORT.md`.
 
 ---
 
@@ -15,10 +15,10 @@ The final 24-hour report must not be created until the full window completes.
 |---|---|
 | Monitor service | active (`vizhi-stability-monitor.service`) |
 | Self-check timer | active (`vizhi-stability-monitor-check.timer`) |
-| Samples recorded | 0 |
+| Samples recorded | 98 (97/97 expected slots matched) |
 | Missed samples | 0 |
-| Latest sample | 2026-12-09T21:57:24.949386+00:00 |
-| Latest verdict | **FAIL** |
+| Latest sample | 2026-12-10T21:57:38.643911+00:00 |
+| Latest verdict | **FAIL** — 17 failed samples, service PID change |
 | Heartbeat age | 0.3 s |
 | Paper-only | true |
 | Writers | 2 (engine + web) |
@@ -34,6 +34,14 @@ Evidence path: `/home/ubuntu/edge/research/external_tech/evidence/stability_v14/
 (`monitor.jsonl`, `monitor_heartbeat.json`, `ALERTS.log`).
 
 ---
+
+## Final audit summary
+
+- **98 collected / 97 expected slots matched / 0 missing.**
+- **17 failed samples**: 8 TUT/ZK funding-evidence (new listings), 8 XAU gold/oil funding-evidence, 1 service-down sample during the 06:27Z host-level restart.
+- **Service PID change**: engine/web/C2 all changed at the 06:27Z restart. Collector PID 719666 remained unchanged and all 4 collector runs returned `rc=0`.
+- Final financial reconciliation (`staging_verify`) is **green**; the earlier failed samples still make the 24-hour gate **FAIL**.
+- Verdict: **FAIL** (strict zero-failed-sample / zero-restart gate).
 
 ## Acceptance criteria for the completed window
 

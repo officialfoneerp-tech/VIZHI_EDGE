@@ -6275,5 +6275,10 @@
     "failed_attempt_commit": "77a664d471806f8c0dbc3962b5a5a3419a1655cb",
     "failed_attempt": "funding worker bound to default DB; runtime acceptance failed; automatic rollback checkout could not move because generated metadata cache was dirty; fixed and redeployed",
     "accepted_deployment": "2026-12-09T21:56:42Z"
+  },
+  "git": {
+    "head": "eba1a42d86b386f14b05ecc3301fb92705b47809",
+    "pushed": true,
+    "remote": "eba1a42d86b386f14b05ecc3301fb92705b47809\trefs/heads/release/v14-financial-integrity"
   }
 }
