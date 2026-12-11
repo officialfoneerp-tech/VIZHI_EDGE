@@ -357,3 +357,16 @@ live DB write or strategy change.
 - Next action: owner-approved deployment (captures the baseline and applies
   the additive migration), then the prepared timer may be enabled for the
   first real 24-hour window.
+
+### V16.2 controlled staging deployment (2026-12-11)
+
+- Deployed `1eac8ddda287021e432957a3aacf87abd5ac3b1a` to staging at
+  09:44:11–09:44:47Z; additive migration applied; runtime acceptance green
+  (exact marks, funding reconciled, isolation/position recovery ok).
+- Backup verified: `edge-staging/backups/20261211T094411Z/` (integrity ok).
+- New isolated 24-hour window started 2026-12-11T09:45:22Z in
+  `edge-staging/evidence/v16-2/stability`; first two samples ok, 900 s cadence.
+- Baseline and report config installed; timer `vizhi-v16-1-report.timer`
+  active, next `2026-12-12 09:50:06Z`; evidence branch `ops/release-evidence`.
+- C2 (`1600928`) and collector (`719666`) uninterrupted. V15 evidence and its
+  FAIL verdict preserved.
