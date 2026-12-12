@@ -345,5 +345,38 @@
     "summary": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/summary.json",
     "raw": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/raw_monitor.jsonl"
   },
-  "git": null
+  "git": {
+    "branch": "ops/release-evidence",
+    "attempts": [
+      {
+        "attempt": 1,
+        "push_rc": 0,
+        "rc": 0,
+        "timed_out": false,
+        "ok": true
+      }
+    ],
+    "pushed": true,
+    "verified": true,
+    "errors": [],
+    "add_rc": 0,
+    "staged_rc": 1,
+    "commit_rc": 0,
+    "commit": "ok",
+    "head_rc": 0,
+    "head": "49657253e2b86c07c3e77e424ca9559d009155df",
+    "verification": {
+      "verified": true,
+      "branch": "ops/release-evidence",
+      "expected_sha": "49657253e2b86c07c3e77e424ca9559d009155df",
+      "fetch_rc": 0,
+      "ls_remote_rc": 0,
+      "remote_sha": "49657253e2b86c07c3e77e424ca9559d009155df",
+      "head_matches_remote": true,
+      "local_sha256": "e63a04379e05accc06a5d99306dbf260f660bacb07ecd6f2984047c0ff803450",
+      "remote_blob": "73219cef54a350ce881105acfff7d453ed83a648",
+      "remote_sha256": "e63a04379e05accc06a5d99306dbf260f660bacb07ecd6f2984047c0ff803450",
+      "content_matches": true
+    }
+  }
 }
