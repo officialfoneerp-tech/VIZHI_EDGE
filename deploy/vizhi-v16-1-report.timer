@@ -5,7 +5,7 @@
 Description=Schedule the VIZHI EDGE V16.1 release acceptance report (prepared)
 
 [Timer]
-OnCalendar=*-*-* 00:10:00 UTC
+OnCalendar=*-*-* 09:50:00 UTC
 Persistent=true
 RandomizedDelaySec=300
 AccuracySec=60
