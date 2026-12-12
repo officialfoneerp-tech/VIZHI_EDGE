@@ -15,6 +15,8 @@ Group=ubuntu
 WorkingDirectory=/home/ubuntu/edge-report-v16-1
 Environment=PYTHONPATH=/home/ubuntu/edge-report-v16-1
 Environment=GIT_TERMINAL_PROMPT=0
+Environment=HOME=/home/ubuntu
+Environment=PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/home/ubuntu/edge/.venv/bin/python /home/ubuntu/edge-report-v16-1/tools/release_report.py --config /home/ubuntu/edge-report-v16-1/deploy/v16_2_report.json --commit --push
 TimeoutStartSec=1200
 Nice=10
