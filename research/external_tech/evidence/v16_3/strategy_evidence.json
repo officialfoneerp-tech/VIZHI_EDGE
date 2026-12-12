@@ -1,0 +1,742 @@
+{
+  "generated_utc": "2026-12-12T13:59:17.170256+00:00",
+  "windows": {
+    "all_time": null,
+    "last_24h": {
+      "start": "2026-12-11T13:59:17.170256+00:00",
+      "end": "2026-12-12T13:59:17.170256+00:00"
+    },
+    "v16_3": {
+      "start": "2026-12-12T13:54:53.399947+00:00",
+      "end": "2026-12-12T13:59:17.170256+00:00"
+    }
+  },
+  "books": {
+    "1/adaptive": {
+      "user_id": 1,
+      "strategy": "adaptive",
+      "start_equity": 100.0,
+      "closed_trades": 6,
+      "wins": 3,
+      "losses": 3,
+      "win_rate_pct": 50.0,
+      "realised_pnl": 4.389099153,
+      "fees": 0.2621887822,
+      "funding": 0.0909309718,
+      "equity_realised": 104.4800301248,
+      "unrealised_pnl": 0.0,
+      "equity_mark_to_market": 104.4800301248,
+      "max_drawdown_pct": 2.082,
+      "open_positions": [],
+      "closed": [
+        {
+          "id": 1,
+          "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+          "side": "SHORT",
+          "pnl": -1.0318949685097296,
+          "fees": 0.03189496850972973,
+          "exit_reason": "Stop Loss",
+          "entry_time": "2026-12-06T22:00:19.062871",
+          "exit_time": "2026-12-07T00:00:29.338785"
+        },
+        {
+          "id": 2,
+          "pair": "AVAX/USDT",
+          "side": "SHORT",
+          "pnl": 2.5244968288926875,
+          "fees": 0.048673901926062774,
+          "exit_reason": "Take Profit",
+          "entry_time": "2026-12-07T16:01:24.225377",
+          "exit_time": "2026-12-07T17:01:07.198314"
+        },
+        {
+          "id": 4,
+          "pair": "BAS/USDT",
+          "side": "SHORT",
+          "pnl": 2.5770974520544327,
+          "fees": 0.061710196315528175,
+          "exit_reason": "Take Profit",
+          "entry_time": "2026-12-08T19:00:24.458519",
+          "exit_time": "2026-12-09T12:00:35.273291"
+        },
+        {
+          "id": 3,
+          "pair": "WIF/USDT",
+          "side": "SHORT",
+          "pnl": 2.5392122153980643,
+          "fees": 0.033958515420684385,
+          "exit_reason": "Take Profit",
+          "entry_time": "2026-12-07T16:01:24.246261",
+          "exit_time": "2026-12-09T12:01:26.178283"
+        },
+        {
+          "id": 5,
+          "pair": "TUT/USDT",
+          "side": "SHORT",
+          "pnl": -1.1186738067106456,
+          "fees": 0.05174321931306902,
+          "exit_reason": "Stop Loss",
+          "entry_time": "2026-12-09T22:00:55.332012",
+          "exit_time": "2026-12-10T05:00:53.944745"
+        },
+        {
+          "id": 6,
+          "pair": "ZK/USDT",
+          "side": "SHORT",
+          "pnl": -1.101138568095907,
+          "fees": 0.03420798069833011,
+          "exit_reason": "Stop Loss",
+          "entry_time": "2026-12-09T22:00:55.360740",
+          "exit_time": "2026-12-10T06:00:55.146384"
+        }
+      ]
+    },
+    "2/gold_oil": {
+      "user_id": 2,
+      "strategy": "gold_oil",
+      "start_equity": 100.0,
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": null,
+      "realised_pnl": 0,
+      "fees": 0,
+      "funding": 0.0010071834,
+      "equity_realised": 100.0010071834,
+      "unrealised_pnl": -0.2529296181,
+      "equity_mark_to_market": 99.7480775653,
+      "max_drawdown_pct": 0.0,
+      "open_positions": [
+        {
+          "id": 7,
+          "pair": "XAU/USDT",
+          "side": "SHORT",
+          "amount": 0.00900105402342613,
+          "entry_price": 3703.27,
+          "entry_time": "2026-12-10T20:00:07.144498",
+          "mark": 3731.37,
+          "unrealised_pnl": -0.25292961805827346
+        }
+      ],
+      "closed": []
+    },
+    "3/gold_oil": {
+      "user_id": 3,
+      "strategy": "gold_oil",
+      "start_equity": 100.0,
+      "closed_trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate_pct": null,
+      "realised_pnl": 0,
+      "fees": 0,
+      "funding": 0.0010071834,
+      "equity_realised": 100.0010071834,
+      "unrealised_pnl": -0.2529296181,
+      "equity_mark_to_market": 99.7480775653,
+      "max_drawdown_pct": 0.0,
+      "open_positions": [
+        {
+          "id": 8,
+          "pair": "XAU/USDT",
+          "side": "SHORT",
+          "amount": 0.00900105402342613,
+          "entry_price": 3703.27,
+          "entry_time": "2026-12-10T20:00:07.438224",
+          "mark": 3731.37,
+          "unrealised_pnl": -0.25292961805827346
+        }
+      ],
+      "closed": []
+    }
+  },
+  "signals": {
+    "all_time": {
+      "total": 14,
+      "by_book": {
+        "1/adaptive": {
+          "generated": 12,
+          "accepted": 6,
+          "rejected": 6,
+          "rejection_reasons": {
+            "SAME_SIDE_CAP (2)": 6
+          },
+          "accepted_signals": [
+            {
+              "symbol": "\u5e01\u5b89\u4eba\u751f/USDT",
+              "side": "SHORT",
+              "signal_score": 97.0,
+              "timestamp": "2026-12-06 22:00:19.052214"
+            },
+            {
+              "symbol": "AVAX/USDT",
+              "side": "SHORT",
+              "signal_score": 85.0,
+              "timestamp": "2026-12-07 16:01:24.213413"
+            },
+            {
+              "symbol": "WIF/USDT",
+              "side": "SHORT",
+              "signal_score": 93.0,
+              "timestamp": "2026-12-07 16:01:24.240644"
+            },
+            {
+              "symbol": "BAS/USDT",
+              "side": "SHORT",
+              "signal_score": 85.0,
+              "timestamp": "2026-12-08 19:00:24.441920"
+            },
+            {
+              "symbol": "TUT/USDT",
+              "side": "SHORT",
+              "signal_score": 85.0,
+              "timestamp": "2026-12-09 22:00:55.313053"
+            },
+            {
+              "symbol": "ZK/USDT",
+              "side": "SHORT",
+              "signal_score": 85.0,
+              "timestamp": "2026-12-09 22:00:55.355136"
+            }
+          ],
+          "rejected_signals": [
+            {
+              "symbol": "FET/USDT",
+              "side": "SHORT",
+              "signal_score": 97.0,
+              "rejection_reason": "SAME_SIDE_CAP (2)",
+              "timestamp": "2026-12-09 09:01:21.430753"
+            },
+            {
+              "symbol": "S/USDT",
+              "side": "SHORT",
+              "signal_score": 85.0,
+              "rejection_reason": "SAME_SIDE_CAP (2)",
+              "timestamp": "2026-12-09 22:00:55.377743"
+            },
+            {
+              "symbol": "RARE/USDT",
+              "side": "SHORT",
+              "signal_score": 93.0,
+              "rejection_reason": "SAME_SIDE_CAP (2)",
+              "timestamp": "2026-12-09 22:00:55.386552"
+            },
+            {
+              "symbol": "BROCCOLIF3B/USDT",
+              "side": "SHORT",
+              "signal_score": 97.0,
+              "rejection_reason": "SAME_SIDE_CAP (2)",
+              "timestamp": "2026-12-09 22:00:55.393691"
+            },
+            {
+              "symbol": "CLANKER/USDT",
+              "side": "SHORT",
+              "signal_score": 84.0,
+              "rejection_reason": "SAME_SIDE_CAP (2)",
+              "timestamp": "2026-12-09 22:00:55.403047"
+            },
+            {
+              "symbol": "INX/USDT",
+              "side": "SHORT",
+              "signal_score": 97.0,
+              "rejection_reason": "SAME_SIDE_CAP (2)",
+              "timestamp": "2026-12-10 04:01:20.195816"
+            }
+          ]
+        },
+        "2/gold_oil": {
+          "generated": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "rejection_reasons": {},
+          "accepted_signals": [
+            {
+              "symbol": "XAU/USDT",
+              "side": "SHORT",
+              "signal_score": null,
+              "timestamp": "2026-12-10 20:00:07.018399"
+            }
+          ],
+          "rejected_signals": []
+        },
+        "3/gold_oil": {
+          "generated": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "rejection_reasons": {},
+          "accepted_signals": [
+            {
+              "symbol": "XAU/USDT",
+              "side": "SHORT",
+              "signal_score": null,
+              "timestamp": "2026-12-10 20:00:07.320159"
+            }
+          ],
+          "rejected_signals": []
+        }
+      },
+      "rows": [
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "\u5e01\u5b89\u4eba\u751f/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": 97.0,
+          "timestamp": "2026-12-06 22:00:19.052214"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "AVAX/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": 85.0,
+          "timestamp": "2026-12-07 16:01:24.213413"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "WIF/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": 93.0,
+          "timestamp": "2026-12-07 16:01:24.240644"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "BAS/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": 85.0,
+          "timestamp": "2026-12-08 19:00:24.441920"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "FET/USDT",
+          "side": "SHORT",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "signal_score": 97.0,
+          "timestamp": "2026-12-09 09:01:21.430753"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "TUT/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": 85.0,
+          "timestamp": "2026-12-09 22:00:55.313053"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "ZK/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": 85.0,
+          "timestamp": "2026-12-09 22:00:55.355136"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "S/USDT",
+          "side": "SHORT",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "signal_score": 85.0,
+          "timestamp": "2026-12-09 22:00:55.377743"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "RARE/USDT",
+          "side": "SHORT",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "signal_score": 93.0,
+          "timestamp": "2026-12-09 22:00:55.386552"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "BROCCOLIF3B/USDT",
+          "side": "SHORT",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "signal_score": 97.0,
+          "timestamp": "2026-12-09 22:00:55.393691"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "CLANKER/USDT",
+          "side": "SHORT",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "signal_score": 84.0,
+          "timestamp": "2026-12-09 22:00:55.403047"
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "symbol": "INX/USDT",
+          "side": "SHORT",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "signal_score": 97.0,
+          "timestamp": "2026-12-10 04:01:20.195816"
+        },
+        {
+          "user_id": 2,
+          "strategy": "gold_oil",
+          "symbol": "XAU/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": null,
+          "timestamp": "2026-12-10 20:00:07.018399"
+        },
+        {
+          "user_id": 3,
+          "strategy": "gold_oil",
+          "symbol": "XAU/USDT",
+          "side": "SHORT",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "signal_score": null,
+          "timestamp": "2026-12-10 20:00:07.320159"
+        }
+      ]
+    },
+    "last_24h": {
+      "total": 0,
+      "by_book": {},
+      "rows": []
+    },
+    "v16_3": {
+      "total": 0,
+      "by_book": {},
+      "rows": []
+    }
+  },
+  "entry_diagnostics": {
+    "adaptive_stages:1:adaptive_baseline_v1": {
+      "bar_already_judged": 96,
+      "no_setup": 8
+    },
+    "adaptive_stages:1:adaptive_conservative_v1": {
+      "bar_already_judged": 96,
+      "no_setup": 8
+    },
+    "entry_diag:1:adaptive": {
+      "days": {
+        "2026-12-06": {
+          "account_cannot_enter": 2
+        },
+        "2026-12-08": {
+          "account_cannot_enter": 10
+        }
+      },
+      "last": {
+        "at": "2026-12-08T08:17:17+00:00",
+        "reason": "account_cannot_enter"
+      },
+      "total": 12
+    },
+    "entry_diag:2:supply_demand": {
+      "days": {
+        "2026-12-06": {
+          "account_cannot_enter": 2
+        }
+      },
+      "last": {
+        "at": "2026-12-06T09:39:15+00:00",
+        "reason": "account_cannot_enter"
+      },
+      "total": 2
+    },
+    "entry_diag:3:gold_oil": {
+      "days": {
+        "2026-12-06": {
+          "account_cannot_enter": 1
+        }
+      },
+      "last": {
+        "at": "2026-12-06T09:19:27+00:00",
+        "reason": "account_cannot_enter"
+      },
+      "total": 1
+    },
+    "adaptive_stages:1": {
+      "no_setup": 500,
+      "bar_already_judged": 2000
+    },
+    "entry_diag:4:adaptive": {
+      "days": {
+        "2026-12-07": {
+          "pro_required": 1
+        }
+      },
+      "last": {
+        "at": "2026-12-07T06:23:07+00:00",
+        "reason": "pro_required"
+      },
+      "total": 1
+    }
+  },
+  "market_data": {
+    "last_heartbeat": "2026-12-12T13:58:50.724549+00:00",
+    "last_market_update": "2026-12-12T13:58:50.724549+00:00",
+    "last_cycle": "2026-12-12T13:58:50.724549+00:00",
+    "heartbeat_age_s": 26.4,
+    "pair_count": "500",
+    "pairs_meta": "{\"t\":\"2026-12-12T13:58:50.738202+00:00\",\"mode\":\"auto\",\"eligible\":500,\"scanned\":547}",
+    "user_heartbeats": {
+      "1": "2026-12-12T13:58:50.744767+00:00",
+      "2": "2026-12-12T13:58:50.753249+00:00",
+      "3": "2026-12-12T13:58:50.763956+00:00",
+      "4": "2026-12-07T06:23:07.790004+00:00"
+    },
+    "monitor_sample": {
+      "sample_ts": "2026-12-12T13:54:53.399947+00:00",
+      "ok": false,
+      "heartbeat_age_s": 67.1,
+      "funding_observability": false,
+      "financial_ok": true
+    }
+  },
+  "c2": {
+    "strategy": "c2_trend_pullback",
+    "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+    "cycles": 1743,
+    "start_equity": 1000.0,
+    "equity": 1013.6787,
+    "cash": 1010.0070795730708,
+    "closed_trades": 5,
+    "wins": 4,
+    "losses": 1,
+    "win_rate_pct": 80.0,
+    "realised_pnl": 9.9911,
+    "fees": 0.4123,
+    "funding": -0.0348,
+    "unrealised_pnl": 2.1675756876,
+    "max_drawdown_pct": 2.23965399014691,
+    "open_positions": [
+      {
+        "pair": "BTC/USDT:USDT",
+        "side": "SHORT",
+        "entry": 49897.0,
+        "qty": 0.0020512350905468185,
+        "mark": 47815.0,
+        "unrealised_pnl": 4.270671458518476,
+        "funding": 0.014875618372673542,
+        "bars_held": 16
+      },
+      {
+        "pair": "BNB/USDT:USDT",
+        "side": "SHORT",
+        "entry": 446.01,
+        "qty": 0.3474761108111658,
+        "mark": 450.45,
+        "unrealised_pnl": -1.5427939320015753,
+        "funding": 0.0,
+        "bars_held": 3
+      },
+      {
+        "pair": "DOGE/USDT:USDT",
+        "side": "SHORT",
+        "entry": 0.04773,
+        "qty": 2805.648944710718,
+        "mark": 0.04777,
+        "unrealised_pnl": -0.11222595778842415,
+        "funding": 0.0011302309876659994,
+        "bars_held": 2
+      },
+      {
+        "pair": "XRP/USDT:USDT",
+        "side": "SHORT",
+        "entry": 0.7813,
+        "qty": 213.36946720627517,
+        "mark": 0.7834,
+        "unrealised_pnl": -0.4480758811331759,
+        "funding": 0.0,
+        "bars_held": 0
+      }
+    ],
+    "closed": [
+      {
+        "pair": "ETH/USDT:USDT",
+        "side": "SHORT",
+        "entry": 1449.32,
+        "exit": 1539.87361844,
+        "reason": "Stop Loss",
+        "net_pnl": -5.087,
+        "cost": 0.0862,
+        "funding": -0.0017,
+        "r": -1.0176,
+        "entry_time": "2026-12-06T20:02:27+00:00",
+        "exit_time": "2026-12-09 16:00:00+00:00"
+      },
+      {
+        "pair": "SOL/USDT:USDT",
+        "side": "SHORT",
+        "entry": 61.64,
+        "exit": 56.84,
+        "reason": "Time",
+        "net_pnl": 5.8343,
+        "cost": 0.079,
+        "funding": 0.0168,
+        "r": 1.1669,
+        "entry_time": "2026-12-06T16:02:06+00:00",
+        "exit_time": "2026-12-11 16:00:00+00:00"
+      },
+      {
+        "pair": "DOGE/USDT:USDT",
+        "side": "SHORT",
+        "entry": 0.04899,
+        "exit": 0.04668,
+        "reason": "Time",
+        "net_pnl": 3.2569,
+        "cost": 0.0742,
+        "funding": 0.0287,
+        "r": 0.6514,
+        "entry_time": "2026-12-06T16:02:08+00:00",
+        "exit_time": "2026-12-11 16:00:00+00:00"
+      },
+      {
+        "pair": "ADA/USDT:USDT",
+        "side": "SHORT",
+        "entry": 0.1291,
+        "exit": 0.1244,
+        "reason": "Time",
+        "net_pnl": 2.5915,
+        "cost": 0.0809,
+        "funding": -0.0889,
+        "r": 0.5183,
+        "entry_time": "2026-12-06T16:02:09+00:00",
+        "exit_time": "2026-12-11 16:00:00+00:00"
+      },
+      {
+        "pair": "BNB/USDT:USDT",
+        "side": "SHORT",
+        "entry": 462.03,
+        "exit": 443.49,
+        "reason": "Time",
+        "net_pnl": 3.3954,
+        "cost": 0.092,
+        "funding": 0.0103,
+        "r": 0.6792,
+        "entry_time": "2026-12-06T20:02:35+00:00",
+        "exit_time": "2026-12-11 20:00:00+00:00"
+      }
+    ],
+    "error": [],
+    "marks": {
+      "BNB/USDT:USDT": {
+        "mark": 450.45,
+        "mark_ts": "2026-12-12T13:59:12.379000+00:00"
+      },
+      "BTC/USDT:USDT": {
+        "mark": 47815.0,
+        "mark_ts": "2026-12-12T13:59:15.581000+00:00"
+      },
+      "DOGE/USDT:USDT": {
+        "mark": 0.04777,
+        "mark_ts": "2026-12-12T13:59:13.142000+00:00"
+      },
+      "XRP/USDT:USDT": {
+        "mark": 0.7834,
+        "mark_ts": "2026-12-12T13:59:16.172000+00:00"
+      }
+    }
+  },
+  "missed_opportunities": {
+    "rejected_signals_all_time": 6,
+    "rejected_by_reason_all_time": {
+      "SAME_SIDE_CAP (2)": 6
+    },
+    "entry_diagnostics": {
+      "adaptive_stages:1:adaptive_baseline_v1": {
+        "bar_already_judged": 96,
+        "no_setup": 8
+      },
+      "adaptive_stages:1:adaptive_conservative_v1": {
+        "bar_already_judged": 96,
+        "no_setup": 8
+      },
+      "entry_diag:1:adaptive": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 2
+          },
+          "2026-12-08": {
+            "account_cannot_enter": 10
+          }
+        },
+        "last": {
+          "at": "2026-12-08T08:17:17+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 12
+      },
+      "entry_diag:2:supply_demand": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 2
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:39:15+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 2
+      },
+      "entry_diag:3:gold_oil": {
+        "days": {
+          "2026-12-06": {
+            "account_cannot_enter": 1
+          }
+        },
+        "last": {
+          "at": "2026-12-06T09:19:27+00:00",
+          "reason": "account_cannot_enter"
+        },
+        "total": 1
+      },
+      "adaptive_stages:1": {
+        "no_setup": 500,
+        "bar_already_judged": 2000
+      },
+      "entry_diag:4:adaptive": {
+        "days": {
+          "2026-12-07": {
+            "pro_required": 1
+          }
+        },
+        "last": {
+          "at": "2026-12-07T06:23:07+00:00",
+          "reason": "pro_required"
+        },
+        "total": 1
+      }
+    },
+    "shadow_signals": 0,
+    "note": "signals rejected by the strategy/risk layer; the entry_diag counters are pre-signal entry refusals (account/entitlement), not price opportunities"
+  },
+  "marks": {
+    "XAU/USDT": {
+      "mark": 3731.37,
+      "mark_ts": "2026-12-12T13:59:12.601000+00:00"
+    }
+  }
+}

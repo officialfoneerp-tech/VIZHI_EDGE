@@ -1,0 +1,179 @@
+{
+  "source": "/home/ubuntu/edge-staging/data/staging.db",
+  "copy": "/tmp/opencode/v163-deadline/staging-copy.db",
+  "deadline_s": 120,
+  "boundaries": [
+    {
+      "boundary": "2026-12-11T12:00",
+      "rows_removed": 14,
+      "booking_delays_s": [
+        30.37,
+        30.4
+      ],
+      "at_plus_16s": {
+        "pending": 1,
+        "missing": 0,
+        "oldest_pending_age_s": 16.0,
+        "remaining_s": 104.0,
+        "ok": true,
+        "reconciled": true
+      },
+      "pending_not_missing": true
+    },
+    {
+      "boundary": "2026-12-11T16:00",
+      "rows_removed": 12,
+      "booking_delays_s": [
+        30.73,
+        31.14
+      ],
+      "at_plus_16s": {
+        "pending": 1,
+        "missing": 0,
+        "oldest_pending_age_s": 16.0,
+        "remaining_s": 104.0,
+        "ok": true,
+        "reconciled": true
+      },
+      "pending_not_missing": true
+    },
+    {
+      "boundary": "2026-12-11T20:00",
+      "rows_removed": 10,
+      "booking_delays_s": [
+        30.82,
+        31.37
+      ],
+      "at_plus_16s": {
+        "pending": 1,
+        "missing": 0,
+        "oldest_pending_age_s": 16.0,
+        "remaining_s": 104.0,
+        "ok": true,
+        "reconciled": true
+      },
+      "pending_not_missing": true
+    },
+    {
+      "boundary": "2026-12-12T00:00",
+      "rows_removed": 8,
+      "booking_delays_s": [
+        30.86,
+        31.06
+      ],
+      "at_plus_16s": {
+        "pending": 1,
+        "missing": 0,
+        "oldest_pending_age_s": 16.0,
+        "remaining_s": 104.0,
+        "ok": true,
+        "reconciled": true
+      },
+      "pending_not_missing": true
+    },
+    {
+      "boundary": "2026-12-12T04:00",
+      "rows_removed": 6,
+      "booking_delays_s": [
+        30.34,
+        30.84
+      ],
+      "at_plus_16s": {
+        "pending": 1,
+        "missing": 0,
+        "oldest_pending_age_s": 16.0,
+        "remaining_s": 104.0,
+        "ok": true,
+        "reconciled": true
+      },
+      "pending_not_missing": true
+    },
+    {
+      "boundary": "2026-12-12T08:00",
+      "rows_removed": 4,
+      "booking_delays_s": [
+        31.07,
+        31.25
+      ],
+      "at_plus_16s": {
+        "pending": 1,
+        "missing": 0,
+        "oldest_pending_age_s": 16.0,
+        "remaining_s": 104.0,
+        "ok": true,
+        "reconciled": true
+      },
+      "pending_not_missing": true
+    }
+  ],
+  "ok": true,
+  "retry": {
+    "boundary": "2026-12-11T12:00",
+    "initial_pending": 1,
+    "pending_after": 0,
+    "settled_after_s": 0.646,
+    "attempts": [
+      {
+        "at": "2026-12-12T13:53:51.473361+00:00",
+        "pending": 1,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      },
+      {
+        "at": "2026-12-12T13:53:51.583386+00:00",
+        "pending": 1,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      },
+      {
+        "at": "2026-12-12T13:53:51.690909+00:00",
+        "pending": 1,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      },
+      {
+        "at": "2026-12-12T13:53:51.795918+00:00",
+        "pending": 1,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      },
+      {
+        "at": "2026-12-12T13:53:51.902530+00:00",
+        "pending": 1,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      },
+      {
+        "at": "2026-12-12T13:53:52.010855+00:00",
+        "pending": 1,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      },
+      {
+        "at": "2026-12-12T13:53:52.115419+00:00",
+        "pending": 0,
+        "missing": 0,
+        "reconciled": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "reconciled": true,
+    "elapsed_s": 0.646
+  },
+  "retry_ok": true,
+  "overdue": {
+    "boundary": "2026-12-11T12:00",
+    "pending": 0,
+    "missing": 1,
+    "ok": false,
+    "reconciled": false
+  },
+  "overdue_ok": true
+}

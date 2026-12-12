@@ -396,3 +396,23 @@ monitoring reset.
 - Tests: 20 new; full suite with all gates **1785 passed, 0 skipped, 0 failed**;
   gated subset 96 passed.
 - Next action: owner review and, if accepted, deployment of V16.3 (not done).
+
+
+### V16.3 deployment, monitoring and strategy evidence (2026-12-12)
+
+- Settlement deadline/retry verified on the real V16.2 window copy: six
+  boundaries pending at +16 s, booking at ~0.65 s in the retry drill, overdue
+  fails (`evidence/v16_3/settlement_deadline_verification.json`).
+- Deployed `937f4b9` to staging at 13:54:10–13:54:27Z; backup
+  `backups/20261212T135410Z` verified; runtime acceptance green; C2 `1600928`
+  and collector `719666` untouched.
+- New V16.3 monitoring window started 2026-12-12T13:54:53Z in
+  `edge-staging/evidence/v16-3/stability`; first sample failed on a deferred
+  funding coverage row (recovered 13:56:46Z), second sample green. Window not
+  reset.
+- Baseline `v16.3` and report config installed; evidence branch
+  `ops/release-evidence` @ `43c2e01`; timer next 2026-12-13 14:06:32Z.
+- Strategy evidence snapshot: adaptive 6 closed (50 %), +4.389099153;
+  gold/oil XAU open; C2 5 closed (80 %), +9.9911, 4 open; 14 signals
+  all-time, 6 rejected `SAME_SIDE_CAP (2)`; 0 signals in the last 24 h.
+  See `STRATEGY_EVIDENCE_V16_3.md`.

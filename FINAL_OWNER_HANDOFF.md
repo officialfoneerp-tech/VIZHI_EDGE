@@ -58,3 +58,23 @@ Running on the fixed code (funding accounting, dynamic stop-risk cap,
 idempotent settlement included). Prior records preserved. Forward trades so
 far: **0** — deliberately not manufactured; the record will fill at the
 market's pace.
+
+
+---
+
+## Current state — 2026-12-12 (V16.3)
+
+This handoff above is historical. The current verified state is:
+
+- **Deployed:** staging `937f4b971440927fa1868052bd280884e4b3da7a` (V16.3),
+  with verified backup and green runtime acceptance.
+- **Monitoring:** new isolated window from 2026-12-12T13:54:53Z (97 samples,
+  15 min); automatic report timer next 2026-12-13 14:06:32Z; evidence branch
+  `ops/release-evidence`.
+- **Paper trading:** adaptive +4.389099153 realised (6 closed, 50 %); C2
+  +9.9911 realised (5 closed, 80 %), 4 open; gold/oil XAU open. No forced
+  trades, no parameter changes.
+- **Read in order:** `V16_3_POST_DEPLOYMENT_ACCEPTANCE.md`,
+  `STRATEGY_EVIDENCE_V16_3.md`, `V16_3_FINAL_ACCEPTANCE.md`,
+  `WORK_PROGRESS.md`.
+- **Not done:** production deployment, live trading, strategy/risk changes.

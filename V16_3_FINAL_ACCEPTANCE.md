@@ -2,9 +2,11 @@
 
 **Branch:** `fix/v16.3-stability-closure` (isolated worktree `/home/ubuntu/edge-v16-3`)
 **Base:** V16.2 release `1eac8ddda287021e432957a3aacf87abd5ac3b1a` (docs head `3e09cbc`)
-**Scope:** the four correction areas in the V16.3 brief. **Not deployed.**
-No running service was restarted, no live database was written, monitoring was
-not reset, C2 and the seven-day collector were not touched.
+**Scope:** the four correction areas in the V16.3 brief.
+**Deployed to staging on 2026-12-12T13:54:27Z** — see
+`V16_3_POST_DEPLOYMENT_ACCEPTANCE.md`. No production deployment, no live
+database writes during the correction work, no monitoring reset, no C2 or
+seven-day-collector interruption.
 
 ---
 
@@ -175,9 +177,12 @@ untracked by design since V16; the deployed host has the same files.
 
 ## 5. Remaining limitations
 
-1. **Not deployed.** The running monitor still executes the V16.2 code, so
-   boundary samples in the current window will continue to fail until V16.3 is
-   deployed by the owner. The V16.2 report and its FAIL verdict are preserved.
+1. **Deployed to staging; not production.** The V16.3 code is live on staging
+   and a new window started at 13:54:53Z. Its first sample failed on a deferred
+   coverage row from the worker's first pass; the row recovered at 13:56:46Z
+   and the next sample was green. The window is not reset, so the 24-hour
+   verdict will reflect that startup sample. The V16.2 report and its FAIL
+   verdict are preserved.
 2. **Deadline policy.** 120 s is deliberate: observed booking latency is
    ≤31.4 s. A venue/worker genuinely slower than the deadline still fails
    closed. The value is explicit and configurable, not a hidden extension.
