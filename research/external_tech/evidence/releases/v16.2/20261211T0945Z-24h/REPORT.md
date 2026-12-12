@@ -2,7 +2,7 @@
 
 Release: `v16.2` · window `20261211T0945Z-24h`
 
-Generated: 2026-12-12T09:52:55.404110+00:00
+Generated: 2026-12-12T11:02:19.698489+00:00
 
 | Item | Value |
 |---|---|
@@ -121,7 +121,7 @@ Report-time cumulative state; kept separate so a window is never presented as li
 
 ```json
 {
-  "as_of": "2026-12-12T09:52:55.404110+00:00",
+  "as_of": "2026-12-12T11:02:19.698489+00:00",
   "note": "cumulative snapshot at report time, not the window",
   "staging_books": [
     {
@@ -156,7 +156,7 @@ Report-time cumulative state; kept separate so a window is never presented as li
     }
   ],
   "c2": {
-    "cycles": 1694,
+    "cycles": 1707,
     "equity": 1014.289,
     "start_equity": 1000.0,
     "cash": 1010.003541035352,
