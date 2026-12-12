@@ -1,0 +1,195 @@
+{
+  "source": "V16.2 deployed window evidence (read-only)",
+  "window": {
+    "start": "2026-12-11T09:45:22.065099+00:00",
+    "end": "2026-12-12T09:45:22.065099+00:00"
+  },
+  "failures": [
+    {
+      "boundary": "2026-12-11T12:00",
+      "sample_ts": "2026-12-11T12:00:16.765158+00:00",
+      "sample_delay_s": 16.77,
+      "critical": [
+        "funding_financial"
+      ],
+      "bookings": [
+        {
+          "trade_id": 7,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1796990400002,
+          "created_at": "2026-12-11 12:00:30.369317",
+          "booking_delay_s": 30.37
+        },
+        {
+          "trade_id": 8,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1796990400002,
+          "created_at": "2026-12-11 12:00:30.395237",
+          "booking_delay_s": 30.4
+        }
+      ],
+      "booked_before_sample": false,
+      "next_sample_ts": "2026-12-11T12:15:19.458396+00:00",
+      "next_sample_ok": true
+    },
+    {
+      "boundary": "2026-12-11T16:00",
+      "sample_ts": "2026-12-11T16:00:17.730049+00:00",
+      "sample_delay_s": 17.73,
+      "critical": [
+        "funding_financial"
+      ],
+      "bookings": [
+        {
+          "trade_id": 7,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797004800002,
+          "created_at": "2026-12-11 16:00:31.138915",
+          "booking_delay_s": 31.14
+        },
+        {
+          "trade_id": 8,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797004800002,
+          "created_at": "2026-12-11 16:00:30.734629",
+          "booking_delay_s": 30.73
+        }
+      ],
+      "booked_before_sample": false,
+      "next_sample_ts": "2026-12-11T16:15:16.051732+00:00",
+      "next_sample_ok": true
+    },
+    {
+      "boundary": "2026-12-11T20:00",
+      "sample_ts": "2026-12-11T20:00:16.344434+00:00",
+      "sample_delay_s": 16.34,
+      "critical": [
+        "funding_financial"
+      ],
+      "bookings": [
+        {
+          "trade_id": 7,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797019200001,
+          "created_at": "2026-12-11 20:00:30.817815",
+          "booking_delay_s": 30.82
+        },
+        {
+          "trade_id": 8,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797019200001,
+          "created_at": "2026-12-11 20:00:31.366162",
+          "booking_delay_s": 31.37
+        }
+      ],
+      "booked_before_sample": false,
+      "next_sample_ts": "2026-12-11T20:15:16.150067+00:00",
+      "next_sample_ok": true
+    },
+    {
+      "boundary": "2026-12-12T00:00",
+      "sample_ts": "2026-12-12T00:00:15.691833+00:00",
+      "sample_delay_s": 15.69,
+      "critical": [
+        "funding_financial"
+      ],
+      "bookings": [
+        {
+          "trade_id": 7,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797033600002,
+          "created_at": "2026-12-12 00:00:30.857845",
+          "booking_delay_s": 30.86
+        },
+        {
+          "trade_id": 8,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797033600002,
+          "created_at": "2026-12-12 00:00:31.058466",
+          "booking_delay_s": 31.06
+        }
+      ],
+      "booked_before_sample": false,
+      "next_sample_ts": "2026-12-12T00:15:15.999443+00:00",
+      "next_sample_ok": true
+    },
+    {
+      "boundary": "2026-12-12T04:00",
+      "sample_ts": "2026-12-12T04:00:15.916170+00:00",
+      "sample_delay_s": 15.92,
+      "critical": [
+        "funding_financial"
+      ],
+      "bookings": [
+        {
+          "trade_id": 7,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797048000002,
+          "created_at": "2026-12-12 04:00:30.338529",
+          "booking_delay_s": 30.34
+        },
+        {
+          "trade_id": 8,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797048000002,
+          "created_at": "2026-12-12 04:00:30.839571",
+          "booking_delay_s": 30.84
+        }
+      ],
+      "booked_before_sample": false,
+      "next_sample_ts": "2026-12-12T04:15:15.699257+00:00",
+      "next_sample_ok": true
+    },
+    {
+      "boundary": "2026-12-12T08:00",
+      "sample_ts": "2026-12-12T08:00:15.864161+00:00",
+      "sample_delay_s": 15.86,
+      "critical": [
+        "funding_financial"
+      ],
+      "bookings": [
+        {
+          "trade_id": 7,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797062400001,
+          "created_at": "2026-12-12 08:00:31.251934",
+          "booking_delay_s": 31.25
+        },
+        {
+          "trade_id": 8,
+          "pair": "XAU/USDT",
+          "rate": 0.0,
+          "amount": 0.0,
+          "settlement_ms": 1797062400001,
+          "created_at": "2026-12-12 08:00:31.066910",
+          "booking_delay_s": 31.07
+        }
+      ],
+      "booked_before_sample": false,
+      "next_sample_ts": "2026-12-12T08:15:17.711603+00:00",
+      "next_sample_ok": true
+    }
+  ]
+}

@@ -379,3 +379,20 @@ live DB write or strategy change.
   verification green. Not hidden or re-scored.
 - Report pushed to `ops/release-evidence` after fixing the service PATH for
   the `gh` credential helper: report `4965725`, summary `0ccdb69`.
+
+### V16.3 targeted stability closure (2026-12-12)
+
+Isolated worktree `edge-v16-3`, branch `fix/v16.3-stability-closure`, from the
+V16.2 release docs head. **Not deployed**; no service restart, live DB write or
+monitoring reset.
+
+| Area | Correction |
+|---|---|
+| Settlement sync | explicit 120 s deadline: just-passed boundaries are `pending` (age/remaining), overdue/missing still fail; bounded retries (5 s, 150 s shared) preserve the initial observation and retry trail; exhausted budget fails closed; one snapshot per audit; wrong-venue rows cannot satisfy an obligation |
+| Report reliability | actual service environment verified: `ls-remote` rc0, authenticated no-op push rc0, self-test rc0; V16.2 FAIL report hash unchanged |
+| Storage | measured +9.1 GB (72.5→81.2%): 7.13 GiB in-window writes (IDB 2.92, .gradle 1.19, .codex 0.57, /tmp 1.66, /var 0.29) + 2.08 GiB deleted-open; VIZHI-owned growth <0.2 GB; retention plan only, nothing deleted |
+| Monitoring accuracy | union-quality record interpreted correctly; per-book pending/settlement timing/retry evidence added; six boundary failures reproduced and corrected in isolated tests |
+
+- Tests: 20 new; full suite with all gates **1785 passed, 0 skipped, 0 failed**;
+  gated subset 96 passed.
+- Next action: owner review and, if accepted, deployment of V16.3 (not done).

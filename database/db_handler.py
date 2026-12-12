@@ -1778,7 +1778,9 @@ class DBHandler:
                                      funding_intervals=None,
                                      funding_schedules=None,
                                      instrument_lookup=None,
-                                     funding_service=None):
+                                     funding_service=None,
+                                     settlement_deadline_s=120,
+                                     now_ms=None):
         """Full funding-integrity audit for one paper book (read-only).
 
         Coverage uses authoritative venue settlement evidence only. Recorded
@@ -1790,6 +1792,15 @@ class DBHandler:
         signed amounts, duplicate/conflicting event ids, venue/account
         provenance, and missing/delayed/unexpected settlements on the pair's
         own schedule, with `since_ms` aligned to the grid.
+
+        V16.3 settlement synchronization: a boundary that passed less than
+        `settlement_deadline_s` ago is reported as **pending**, not missing.
+        The venue publishes and the booking worker commits a few seconds after
+        the nominal boundary (observed 30-31 s); a verifier sampling at +16 s
+        was calling that "missing". Pending obligations are explicit and
+        bounded: after the deadline they become missing and fail. All reads
+        share one transaction snapshot so ledger, trades and equity describe
+        the same instant.
         """
         from core.funding_schedule import FundingScheduleStore, get_default_store
         if instrument_lookup is None:
@@ -1798,7 +1809,13 @@ class DBHandler:
         if funding_service is None:
             from core.funding_schedule import get_default_service
             funding_service = get_default_service()
-        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        now_ms = int(now_ms if now_ms is not None
+                     else datetime.now(timezone.utc).timestamp() * 1000)
+        snapshot_started_ms = now_ms
+        try:
+            deadline_s = max(0.0, float(settlement_deadline_s))
+        except (TypeError, ValueError):
+            deadline_s = 120.0
         if since_ms is None:
             since_ms = now_ms - 7 * 24 * 3600 * 1000
         overrides = funding_intervals or {}
@@ -1810,6 +1827,16 @@ class DBHandler:
             store = get_default_store()
         session = self.get_session()
         try:
+            # One read transaction = one snapshot. Without it every statement
+            # could see a different instant while the booking worker commits,
+            # so a settlement could be both "booked" and "missing" in one
+            # report. WAL readers keep the snapshot until rollback.
+            if session.bind is not None and \
+                    session.bind.dialect.name == 'sqlite':
+                try:
+                    session.execute(text('BEGIN'))
+                except Exception:                 # noqa: BLE001 - reported
+                    pass
             rows = session.query(PaperFunding).filter_by(
                 user_id=int(user_id), strategy=strategy).all()
             trade_ids = {r.trade_id for r in rows}
@@ -1889,10 +1916,16 @@ class DBHandler:
                               and _canonical(r.venue) != venue_for_exchange(
                                   getattr(trades[r.trade_id], 'exchange', None))]
             schedule, missing, delayed, unexpected = [], [], [], []
+            pending = []
             unresolved, unjudged = [], []
             for (venue, pair, account), pair_trades in by_scope.items():
+                # A row recorded against another venue is contaminated
+                # evidence: it must be reported (venue_mismatches) and it must
+                # NOT satisfy this venue's obligation.
                 pair_rows = [r for t in pair_trades
-                             for r in rows_by_trade.get(t.id, [])]
+                             for r in rows_by_trade.get(t.id, [])
+                             if not r.venue
+                             or venue_for_exchange(r.venue) == venue]
                 exchange = next((getattr(t, 'exchange', None)
                                  for t in pair_trades
                                  if getattr(t, 'exchange', None)), None)
@@ -1960,9 +1993,11 @@ class DBHandler:
                     for r in pair_rows:
                         unjudged.append(r.id)
                     continue
+                next_boundary_ms = self._align_up(now_ms + 1, first_ev[0])
                 schedule.append({'pair': pair, 'instrument': instrument,
                                  'venue': venue, 'venue_account': account or None,
                                  'interval_h': round(first_ev[0] / 3600000, 3),
+                                 'next_boundary_ms': next_boundary_ms,
                                  'source': first_ev[1]})
                 # A venue settles at its own instant: Binance's fundingTime
                 # is routinely a few hundred milliseconds after the nominal
@@ -2047,6 +2082,18 @@ class DBHandler:
                         # flat before it. Reported as neither charged nor
                         # missing rather than guessing.
                         continue
+                    age_s = max(0.0, (now_ms - int(exp_ms)) / 1000.0)
+                    if age_s < deadline_s:
+                        # The boundary has just passed. The venue has not
+                        # published / the worker has not booked yet; this is
+                        # pending within an explicit deadline, never healthy
+                        # silence and never an immediate failure.
+                        pending.append({'trade_id': tid, 'pair': pair,
+                                        'settlement_ms': int(exp_ms),
+                                        'age_s': round(age_s, 1),
+                                        'remaining_s': round(
+                                            deadline_s - age_s, 1)})
+                        continue
                     missing.append({'trade_id': tid, 'pair': pair,
                                     'settlement_ms': exp_ms})
             ledger = float(sum(r.amount or 0.0 for r in rows))
@@ -2059,6 +2106,12 @@ class DBHandler:
                               sign_mismatch or duplicate_event_ids or conflicts
                               or missing or unexpected)
             coverage = 'unresolved' if unresolved else 'complete'
+            pending_count = len(pending)
+            oldest_pending_age_s = (max((p['age_s'] for p in pending),
+                                        default=None))
+            ledger_ms = [int(r.settlement_ms) for r in rows]
+            next_boundaries = [s['next_boundary_ms'] for s in schedule
+                               if s.get('next_boundary_ms')]
             exact_rows = sum(1 for r in rows if r.mark_source in (
                 'venue_mark', 'venue_settlement_mark'))
             estimated_rows = sum(1 for r in rows if r.mark_source not in (
@@ -2088,6 +2141,15 @@ class DBHandler:
                                             if s['interval_h']],
                     'missing_settlements': missing,
                     'missing_count': len(missing),
+                    'pending_settlements': pending,
+                    'pending_count': pending_count,
+                    'oldest_pending_age_s': oldest_pending_age_s,
+                    'settlement_deadline_s': deadline_s,
+                    'snapshot_started_ms': snapshot_started_ms,
+                    'last_settlement_ms': (max(ledger_ms) if ledger_ms
+                                           else None),
+                    'next_boundary_ms': (min(next_boundaries)
+                                         if next_boundaries else None),
                     'delayed_settlements': delayed,
                     'unexpected_settlements': unexpected,
                     'since_ms': int(since_ms),

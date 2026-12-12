@@ -370,9 +370,37 @@ def sample(db, dashboard, since_text, identity=None, boot=None,
         value = checks.get(name)
         return value.get('ok') if isinstance(value, dict) else value
 
+    def _quality(value):
+        # `paper_funding_reconciliation` reports the venue's quality *record*
+        # ({"quality": "exact", ...}); the old helper compared the record with
+        # the string "exact" and mislabelled every exact book as not exact.
+        if isinstance(value, dict):
+            return value.get('quality')
+        return value
+
     funding_fin = checks.get('funding_financial') or {}
-    marks = {book: (rec or {}).get('mark_quality')
+    marks = {book: _quality((rec or {}).get('mark_quality'))
              for book, rec in (funding_fin.get('books') or {}).items()}
+    settlement_books = {}
+    for book, rec in (funding_fin.get('books') or {}).items():
+        rec = rec or {}
+        settlement_books[book] = {
+            'mark_quality': _quality(rec.get('mark_quality')),
+            'coverage': rec.get('coverage'),
+            'coverage_state': rec.get('coverage_state'),
+            'reconciled': rec.get('reconciled'),
+            'pending_count': rec.get('pending_count'),
+            'pending_initial': rec.get('pending_initial'),
+            'pending': (rec.get('pending') or [])[:5],
+            'pending_unresolved': rec.get('pending_unresolved'),
+            'oldest_pending_age_s': rec.get('oldest_pending_age_s'),
+            'settled_after_s': rec.get('settled_after_s'),
+            'settle_attempts': len(rec.get('settle_attempts') or []),
+            'settlement_deadline_s': rec.get('settlement_deadline_s'),
+            'last_settlement_ms': rec.get('last_settlement_ms'),
+            'next_boundary_ms': rec.get('next_boundary_ms'),
+            'missing_count': rec.get('missing'),
+        }
     obs = checks.get('funding_observability') or {}
     return {'ts': now_utc().isoformat(),
             'ok': v['ok'], 'critical': v['critical'],
@@ -408,6 +436,9 @@ def sample(db, dashboard, since_text, identity=None, boot=None,
                 'verified_zero_books': {
                     book: (rec or {}).get('verified_zero')
                     for book, rec in (obs.get('books') or {}).items()},
+                # V16.3: per-book settlement timing, pending obligations and
+                # reconciliation evidence (including the retry trail).
+                'books': settlement_books,
             },
             'collector': (collector if collector is not None
                           else collector_state()),

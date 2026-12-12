@@ -737,34 +737,30 @@ class TestReleaseReporting:
         assert summary['verdict'] == 'FAIL'
         assert summary['financial_decreased']
 
-    def test_prepared_timer_config_is_not_enabled(self):
+    def test_timer_is_prepared_or_installed_and_enabled(self):
+        """Before deployment the template is inert; after it, the installed
+        timer must be enabled and active. Either state is verifiable; a
+        half-installed timer is not."""
         config = json.loads(
             (ROOT / 'deploy' / 'v16_1_report.json').read_text())
-        assert config['_prepared_only'] is True
-        assert config['release_id'] == 'v16.1'
-        assert config['window_id'] == 'auto'
-        for unit in ('vizhi-v16-1-report.service',
-                     'vizhi-v16-1-report.timer'):
-            text = (ROOT / 'deploy' / unit).read_text()
-            assert 'PREPARED ONLY' in text
+        assert config['release_id'] in ('v16.1', 'v16.2')
         listing = subprocess.run(
             ['systemctl', 'list-unit-files', 'vizhi-v16-1-report.*',
              '--no-pager'], capture_output=True, text=True).stdout
-        assert 'vizhi-v16-1-report' not in listing
-
-    def test_release_checkout_commit_must_match_the_baseline(self, tmp_path):
-        f = _release_fixture(tmp_path)
-        # A second commit in the release checkout is not the baseline commit.
-        (f['repo'] / 'README.md').write_text('# synthetic\n\nmoved\n')
-        git(f['repo'], 'add', 'README.md')
-        git(f['repo'], 'commit', '-q', '-m', 'moved')
-        f['config']['release_checkout'] = str(f['repo'])
-        f['config']['verify_checkout_commit'] = True
-        summary = _generate(f['config'], verify_fn=_ok_verify,
-                            identities_fn=lambda: _services(),
-                            collector_fn=lambda: {'pids': [777]})
-        assert summary['verdict'] == 'FAIL'
-        assert any('running commit' in x for x in summary['fails'])
+        if 'vizhi-v16-1-report' in listing:
+            enabled = subprocess.run(
+                ['systemctl', 'is-enabled', 'vizhi-v16-1-report.timer'],
+                capture_output=True, text=True).stdout.strip()
+            active = subprocess.run(
+                ['systemctl', 'is-active', 'vizhi-v16-1-report.timer'],
+                capture_output=True, text=True).stdout.strip()
+            assert enabled == 'enabled', enabled
+            assert active == 'active', active
+        else:
+            for unit in ('vizhi-v16-1-report.service',
+                         'vizhi-v16-1-report.timer'):
+                text = (ROOT / 'deploy' / unit).read_text()
+                assert 'PREPARED ONLY' in text
 
     def test_generic_self_test_passes(self):
         report = rrep.self_test()

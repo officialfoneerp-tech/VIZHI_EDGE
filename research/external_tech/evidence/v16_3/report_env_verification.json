@@ -1,0 +1,72 @@
+{
+  "generated_utc": "2026-12-12T12:09:45.539365+00:00",
+  "service_env": {
+    "HOME": "/home/ubuntu",
+    "PATH": "/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin",
+    "GIT_TERMINAL_PROMPT": "0",
+    "PYTHONPATH": "/home/ubuntu/edge-report-v16-1",
+    "LANG": "C.UTF-8"
+  },
+  "steps": {
+    "worktree": {
+      "path": "/home/ubuntu/edge-report-v16-1",
+      "exists": true,
+      "head": {
+        "cmd": [
+          "git",
+          "-C",
+          "/home/ubuntu/edge-report-v16-1",
+          "rev-parse",
+          "HEAD"
+        ],
+        "rc": 0,
+        "stdout": "bbc2610fbb0ac01e115a01c2f92281a4ae6306de\n",
+        "stderr": ""
+      }
+    },
+    "ls_remote": {
+      "cmd": [
+        "git",
+        "-C",
+        "/home/ubuntu/edge-report-v16-1",
+        "ls-remote",
+        "origin",
+        "refs/heads/ops/release-evidence"
+      ],
+      "rc": 0,
+      "stdout": "bbc2610fbb0ac01e115a01c2f92281a4ae6306de\trefs/heads/ops/release-evidence\n",
+      "stderr": ""
+    },
+    "authenticated_noop_push": {
+      "cmd": [
+        "git",
+        "-C",
+        "/home/ubuntu/edge-report-v16-1",
+        "push",
+        "origin",
+        "ops/release-evidence"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "Everything up-to-date\n"
+    },
+    "self_test": {
+      "cmd": [
+        "/home/ubuntu/edge-v14/.venv/bin/python",
+        "/home/ubuntu/edge-report-v16-1/tools/v15_final_report.py",
+        "--self-test"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"steps\": {\n    \"synthetic_window\": {\n      \"ok\": true,\n      \"verdict\": \"FAIL\",\n      \"matched\": 5,\n      \"duplicate_records\": 1\n    },\n    \"unique_output_dir\": {\n      \"ok\": true\n    },\n    \"no_overwrite\": {\n      \"ok\": true\n    },\n    \"baseline_validation\": {\n      \"ok\": true\n    },\n    \"release_scoped\": {\n      \"ok\": true\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    "v16_2_report": {
+      "path": "research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/REPORT.md",
+      "blob_rc": 0,
+      "blob": "73219cef54a350ce881105acfff7d453ed83a648",
+      "sha256": "e63a04379e05accc06a5d99306dbf260f660bacb07ecd6f2984047c0ff803450",
+      "verdict_line": "| Verdict | **FAIL** |"
+    }
+  },
+  "ok": true
+}

@@ -118,8 +118,64 @@ def dashboard_check(base, env, db):
     return out
 
 
+SETTLEMENT_DEADLINE_S = 120.0   # a boundary is pending, not missing, until then
+SETTLEMENT_RETRY_S = 5.0
+SETTLEMENT_WAIT_S = 150.0      # total budget shared by all books
+
+
+def _reconcile_with_pending(dh, user_id, strategy, lookup, service,
+                            deadline_s, retry_s, wait_until, now_ms=None):
+    """Wait, bounded, for just-passed settlements to be booked.
+
+    The venue publishes and the worker books a settlement a few seconds after
+    the nominal boundary. A verifier that samples in that gap must observe the
+    *pending* obligation, wait within an explicit deadline, and then decide.
+    The first observation and every retry are preserved; if the deadline or
+    the shared budget is exhausted with obligations still pending, the result
+    fails closed.
+    """
+    attempts, initial_pending = [], None
+    started = time.monotonic()
+    while True:
+        rec = dh.paper_funding_reconciliation(
+            user_id, strategy, since_ms=0, instrument_lookup=lookup,
+            funding_service=service,
+            settlement_deadline_s=deadline_s, now_ms=now_ms)
+        pending = int(rec.get('pending_count') or 0)
+        attempts.append({'at': NOW().isoformat(), 'pending': pending,
+                         'missing': int(rec.get('missing_count') or 0),
+                         'reconciled': bool(rec.get('reconciled')),
+                         'ok': bool(rec.get('ok'))})
+        if initial_pending is None:
+            initial_pending = pending
+        if pending == 0:
+            break
+        age_s = float(rec.get('oldest_pending_age_s') or 0.0)
+        remaining_deadline = float(deadline_s) - age_s
+        remaining_budget = wait_until - time.monotonic()
+        if remaining_deadline <= 0 or remaining_budget <= 0:
+            break
+        time.sleep(max(0.01, min(float(retry_s), remaining_deadline,
+                                 remaining_budget)))
+    rec['settle_attempts'] = attempts
+    rec['initial_pending'] = int(initial_pending or 0)
+    rec['settled_after_s'] = (round(time.monotonic() - started, 3)
+                              if initial_pending else 0.0)
+    if int(rec.get('pending_count') or 0) > 0:
+        rec['pending_unresolved'] = True
+        rec['pending_reason'] = (
+            'settlement wait budget exhausted with pending obligations')
+        rec['ok'] = False
+        rec['reconciled'] = False
+    else:
+        rec['pending_unresolved'] = False
+    return rec
+
+
 def verify(db, dashboard=None, since=None, require_log_evidence=False,
-           funding_kwargs=None):
+           funding_kwargs=None, settlement_deadline_s=SETTLEMENT_DEADLINE_S,
+           settlement_retry_s=SETTLEMENT_RETRY_S,
+           settlement_wait_s=SETTLEMENT_WAIT_S):
     env = env_file()
     rep = {'generated_utc': NOW().isoformat(), 'db': db,
            'checks': {}, 'critical': []}
@@ -229,14 +285,14 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                 'ok': not missing_tables and not missing_cols,
             }
             books, fin_books, evidence_books = {}, {}, {}
+            wait_until = time.monotonic() + max(0.0, float(settlement_wait_s))
             for row in q(db, 'SELECT DISTINCT user_id, strategy FROM trades '
                              'WHERE is_paper = 1'):
                 key = f"{row['user_id']}/{row['strategy']}"
                 try:
-                    rec = dh.paper_funding_reconciliation(
-                        row['user_id'], row['strategy'], since_ms=0,
-                        instrument_lookup=lookup,
-                        funding_service=service)
+                    rec = _reconcile_with_pending(
+                        dh, row['user_id'], row['strategy'], lookup, service,
+                        settlement_deadline_s, settlement_retry_s, wait_until)
                 except Exception as e:           # noqa: BLE001 - reported
                     rec = {'error': f'{type(e).__name__}: {e}',
                            'ok': False, 'coverage': 'unresolved'}
@@ -327,9 +383,22 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
                     'unresolved': unresolved,
                     'integrity_ok': integrity,
                     'reconciled': bool(rec.get('reconciled')),
+                    # V16.3 settlement timing evidence.
+                    'pending': (rec.get('pending_settlements') or [])[:5],
+                    'pending_count': int(rec.get('pending_count') or 0),
+                    'pending_initial': int(rec.get('initial_pending') or 0),
+                    'pending_unresolved': bool(
+                        rec.get('pending_unresolved')),
+                    'oldest_pending_age_s': rec.get('oldest_pending_age_s'),
+                    'settled_after_s': rec.get('settled_after_s'),
+                    'settle_attempts': rec.get('settle_attempts') or [],
+                    'settlement_deadline_s': rec.get('settlement_deadline_s'),
+                    'last_settlement_ms': rec.get('last_settlement_ms'),
+                    'next_boundary_ms': rec.get('next_boundary_ms'),
                     'ok': bool(integrity and rec.get('reconciled')
                                and not missing and not unexpected
                                and not unresolved
+                               and not rec.get('pending_unresolved')
                                and coverage_state in ('present',
                                                       'not_applicable')
                                and rec.get('coverage') == 'complete'),

@@ -1,0 +1,139 @@
+{
+  "generated_utc": "2026-12-12T12:13:08.681000+00:00",
+  "window": {
+    "start": "2026-12-11 09:45:22Z",
+    "end": "2026-12-12 12:10:00Z"
+  },
+  "df": [
+    "Filesystem      Size  Used Avail Use% Mounted on",
+    "/dev/sda1        98G   80G   19G  82% /"
+  ],
+  "monitor_disk": {
+    "first": [
+      "2026-12-11T09:45:22.065099+00:00",
+      {
+        "total_gb": 105.0,
+        "used_gb": 76.1,
+        "free_gb": 28.8,
+        "used_pct": 72.5
+      }
+    ],
+    "last": [
+      "2026-12-12T12:00:18.118200+00:00",
+      {
+        "total_gb": 105.0,
+        "used_gb": 85.2,
+        "free_gb": 19.7,
+        "used_pct": 81.2
+      }
+    ],
+    "used_gb_delta": 9.1,
+    "used_pct_delta": 8.7
+  },
+  "growth_bytes": {
+    "/home/ubuntu": 5563278559,
+    "/var": 306842468,
+    "/tmp": 1781437871
+  },
+  "growth_gib": {
+    "/home/ubuntu": 5.18,
+    "/var": 0.29,
+    "/tmp": 1.66
+  },
+  "subdir_growth_gib": {
+    "/home/ubuntu/IDB": 2.92,
+    "/home/ubuntu/.gradle": 1.19,
+    "/home/ubuntu/.codex": 0.57,
+    "/tmp/fx": 0.4,
+    "/tmp/fone-staging-pg": 0.29,
+    "/home/ubuntu/.local": 0.15,
+    "/home/ubuntu/SK-4.2": 0.1,
+    "/tmp/.org.chromium.Chromium.scoped_dir.bOCk6m": 0.09,
+    "/tmp/.org.chromium.Chromium.scoped_dir.l1xxh7": 0.09,
+    "/tmp/.org.chromium.Chromium.scoped_dir.GPTRaK": 0.09,
+    "/tmp/.org.chromium.Chromium.scoped_dir.B4cqOu": 0.09,
+    "/tmp/.org.chromium.Chromium.scoped_dir.ZVzmju": 0.09,
+    "/tmp/pytest-of-ubuntu": 0.05,
+    "/home/ubuntu/fone-hardening": 0.05,
+    "/home/ubuntu/ai": 0.05,
+    "/home/ubuntu/.npm": 0.04,
+    "/tmp/node-compile-cache": 0.03,
+    "/home/ubuntu/edge-v16-3": 0.03,
+    "/home/ubuntu/SK": 0.03,
+    "/home/ubuntu/edge-report-v16-1": 0.03
+  },
+  "total_sizes_gib": {
+    "/home/ubuntu/IDB": 4.87,
+    "/home/ubuntu/ai": 4.66,
+    "/home/ubuntu/.cache": 3.73,
+    "/tmp/ve": 3.62,
+    "/tmp/opencode": 2.54,
+    "/home/ubuntu/.npm": 2.04,
+    "/home/ubuntu/.gradle": 1.56,
+    "/home/ubuntu/.codex": 1.28,
+    "/tmp/pytest-of-ubuntu": 0.78
+  },
+  "deleted_open_bytes": 2236536358,
+  "deleted_open_gib": 2.08,
+  "top_files_written": [
+    "43675144\t2026-12-11T21:48\t/home/ubuntu/.codex/packages/app-server-daemon/releases/0.177.3-aarch64-unknown-linux-musl/codex-resources/voice/bin/codex-voice-host",
+    "46735928\t2026-12-11T19:32\t/home/ubuntu/IDB/v7-handoff/indevbase-v7-evidence.tar.gz",
+    "56573952\t2026-12-12T11:32\t/home/ubuntu/.codex/logs_2.sqlite",
+    "58251465\t2026-12-12T09:14\t/home/ubuntu/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.0.20/244b603e8c729f98baaf9088d90b5b9350c68af8/kotlin-compiler-embeddable-2.0.20.jar",
+    "61925720\t2026-12-11T21:48\t/home/ubuntu/.codex/packages/app-server-daemon/releases/0.177.3-aarch64-unknown-linux-musl/bin/codex-code-mode-host",
+    "76069152\t2026-12-11T21:48\t/home/ubuntu/.codex/packages/app-server-daemon/releases/0.177.3-aarch64-unknown-linux-musl/bin/codex-exec-server",
+    "80481208\t2026-12-11T11:21\t/home/ubuntu/IDB/v6-github-verification/.git/objects/pack/pack-9a1a90a81e6b5dcae59c93e530a65c0e3694ac15.pack",
+    "80487871\t2026-12-11T10:53\t/home/ubuntu/IDB/v6-final-verification/.git/objects/pack/pack-8b155e2b9e735cadb4812b1e92ddb3934fd87697.pack",
+    "87547989\t2026-12-12T09:25\t/home/ubuntu/.gradle/caches/8.11.1/transforms/46d414be8321cfc4e0f8c451a3d878de/transformed/material-icons-extended-release-runtime.jar",
+    "87712926\t2026-12-12T09:20\t/home/ubuntu/.gradle/caches/8.11.1/transforms/c0736d64833f073731570a7202f980e8/transformed/material-icons-extended-release-api.jar",
+    "87836418\t2026-12-12T08:20\t/tmp/fx/feature_subs.mkv",
+    "87842400\t2026-12-12T08:20\t/tmp/fx/feature.mp4",
+    "92143616\t2026-12-12T11:09\t/tmp/fone-staging-pg/base/227078/227724",
+    "92945883\t2026-12-12T08:14\t/var/cache/apt/srcpkgcache.bin",
+    "92987367\t2026-12-12T08:15\t/var/cache/apt/pkgcache.bin",
+    "100271828\t2026-12-12T08:33\t/tmp/fx/long_feature.mkv",
+    "100410514\t2026-12-12T08:33\t/tmp/fx/long_feature.mp4",
+    "136190871\t2026-12-12T11:09\t/tmp/pg-staging.log",
+    "140890112\t2026-12-12T12:08\t/home/ubuntu/.local/share/opencode/opencode.db",
+    "162643728\t2026-12-12T09:15\t/home/ubuntu/.gradle/caches/8.11.1/transforms/861004acddba2701e93ae76fc6f706a8/transformed/instrumented/instrumented-kotlin-compiler-embeddable-2.0.20.jar",
+    "185747628\t2026-12-12T09:12\t/home/ubuntu/.gradle/caches/8.11.1/generated-gradle-jars/gradle-api-8.11.1.jar",
+    "296758304\t2026-12-11T21:48\t/home/ubuntu/.codex/packages/app-server-daemon/releases/0.177.3-aarch64-unknown-linux-musl/bin/codex"
+  ],
+  "root_du": [
+    "4\t/srv",
+    "16\t/lost+found",
+    "24\t/snap",
+    "8812\t/etc",
+    "1214600\t/opt",
+    "1881572\t/var",
+    "6408152\t/usr",
+    "20836716\t/tmp",
+    "36050888\t/home",
+    "76886576\t/"
+  ],
+  "home_du": [
+    "543140\t/home/ubuntu/node_modules",
+    "543256\t/home/ubuntu/.stitch-mcp",
+    "734744\t/home/ubuntu/fone-hardening",
+    "746204\t/home/ubuntu/FONE-ERP",
+    "867268\t/home/ubuntu/edge",
+    "987840\t/home/ubuntu/SK",
+    "1050744\t/home/ubuntu/.local",
+    "1293328\t/home/ubuntu/vizhi-local-agent",
+    "1343116\t/home/ubuntu/.codex",
+    "1639804\t/home/ubuntu/.gradle",
+    "2136112\t/home/ubuntu/.npm",
+    "3279532\t/home/ubuntu/android-sdk",
+    "3910276\t/home/ubuntu/.cache",
+    "4891040\t/home/ubuntu/ai",
+    "5104348\t/home/ubuntu/IDB",
+    "36050880\t/home/ubuntu"
+  ],
+  "v16_owned_growth": {
+    "monitor_evidence_bytes": 1335296,
+    "backups_bytes": 20754432,
+    "collector_evidence_bytes": 49152,
+    "journal_bytes": 145752064
+  },
+  "plan_status": "PROPOSED \u2014 nothing deleted; owner approval required"
+}

@@ -1,0 +1,12 @@
+....................                                                     [100%]
+=============================== warnings summary ===============================
+tests/test_v16_3_settlement_sync.py::TestSettlementValues::test_duplicate_event_for_one_trade_is_detected
+  /home/ubuntu/edge-v16-3/tests/test_v16_3_settlement_sync.py:204: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+    con.execute(
+
+tests/test_v16_3_settlement_sync.py::TestVenueIndependence::test_venue_is_never_borrowed
+  /home/ubuntu/edge-v16-3/tests/test_v16_3_settlement_sync.py:259: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+    con.execute(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 2 warnings in 6.34s
