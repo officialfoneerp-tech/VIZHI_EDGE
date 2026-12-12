@@ -112,6 +112,49 @@ SHA and content hash. Nothing needs to be started manually.
 
 ---
 
+## 4a. First completed 24-hour report (automatic run)
+
+| Item | Value |
+|---|---|
+| Window | 2026-12-11T09:45:22.065099Z → 2026-12-12T09:45:22.065099Z |
+| Samples | **97/97 slots matched**, 0 missing, 0 duplicate records, duration complete |
+| Restarts | none detected (monitor, services, host) |
+| **Verdict** | **FAIL — 6 failed samples** |
+| Report commit | `49657253e2b86c07c3e77e424ca9559d009155df` |
+| Summary/push record | `0ccdb699c441ee5d2628c8cb2738ace77bdd0af1` (remote `ops/release-evidence`) |
+| Report content | SHA-256 `e63a04379e05accc06a5d99306dbf260f660bacb07ecd6f2984047c0ff803450` (remote matches) |
+| Path | `research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/` |
+
+### Why FAIL (honest, not hidden)
+
+The six failed samples are exactly the 4-hour funding boundaries:
+
+`12:00:16`, `16:00:16`, `20:00:16`, `00:00:15`, `04:00:15`, `08:00:15` UTC —
+all with `critical: ["funding_financial"]`.
+
+Each boundary settlement was booked by the funding worker ~14–30 seconds
+**after** the monitor sampled (e.g. 12:00 settlement row `created_at
+12:00:30`, sample at `12:00:16`). The next sample (15 minutes later) was
+green, and the final `staging_verify` is fully green (`funding_financial`
+true, 0 missing/unexpected/unresolved, exact marks). The report's window
+funding is `0.0` because those XAU settlement rates were `0.0`.
+
+The strict acceptance criterion is **zero failed samples**, so the report
+correctly says **FAIL**. The samples were not removed, re-timed or re-scored.
+
+### Push failure and recovery (operational)
+
+The first automatic run at 09:52:55Z generated the report correctly but its
+push failed: the systemd service PATH did not contain `gh`, which the
+repository credential helper invokes. The run was honest about it
+(`pushed:false, verified:false`) and left the first report commit in history.
+Remediation: the service unit now sets
+`PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin` and
+`HOME=/home/ubuntu`; the window was regenerated from the same evidence with
+`--force`, pushed, and verified (remote SHA and report blob content). The
+timer's one-shot occurrence has now fired; for a subsequent window the daily
+`OnCalendar` line is restored.
+
 ## 5. C2 and collector continuity
 
 | Item | Before | After |

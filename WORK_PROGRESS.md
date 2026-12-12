@@ -370,3 +370,12 @@ live DB write or strategy change.
   active, next `2026-12-12 09:50:06Z`; evidence branch `ops/release-evidence`.
 - C2 (`1600928`) and collector (`719666`) uninterrupted. V15 evidence and its
   FAIL verdict preserved.
+
+### First 24-hour report (2026-12-12)
+
+- Window complete: 97/97 samples, 0 missing, duration 24 h, no restarts.
+- Verdict **FAIL**: 6 `funding_financial` samples at 4-hour boundaries, each
+  sampled ~14–30 s before the settlement was booked; next sample green, final
+  verification green. Not hidden or re-scored.
+- Report pushed to `ops/release-evidence` after fixing the service PATH for
+  the `gh` credential helper: report `4965725`, summary `0ccdb69`.
