@@ -7,7 +7,10 @@
 | `v16_5_collector_checkpoint.json` | Corrected checkpoint read of the live collector log |
 | `v16_5_recovery_gap_correction.json` | Derived correction of the V16.4 missed-interval count (3 → 4) |
 | `v16_5_full_suite.log` | Full suite in a **fresh** worktree: 7 failed, 1795 passed, 19 skipped |
-| `v16_5_full_suite_cached.log` | Same suite after the host's runtime cache was restored: **1802 passed, 19 skipped, 0 failed** |
+| `v16_5_full_suite_cached.log` | Same suite after the host's runtime cache was restored: **1802 passed, 19 skipped, 0 failed** (before the round-3 test additions) |
+| `v16_5_final_full_suite.log` | Round-3 run that was killed by host CPU starvation at 73 % (other tenants' Java/preview builds); kept as evidence, not as a result |
+| `v16_5_final_full_suite2.log` | Round-3 run: 1 failed (a V15 test asserting the old funding-worker call text), 1809 passed |
+| `v16_5_final_full_suite3.log` | **Final: 1810 passed, 19 skipped, 0 failed, 31 subtests** |
 | `v16_5_missing_cache_proof.log` | The seven tests that failed in the fresh worktree, passing with the cache present (and failing without it at `8dfdbbb`) |
 | `../strategy/` | Strategy replay, C2, gold/oil and live-book evidence (see `STRATEGY_PERFORMANCE_FINAL_REPORT.md`) |
 
@@ -32,5 +35,10 @@ MariaDB schemas and the UI toolchain were enabled for that run. This run had no
 skipped (12 MariaDB, 3 UI, 1 canonical-sync toolchain). The three
 `test_engine_no_lookahead.py` data-dependent skips are the same ones V16.4
 reported. The two runs are therefore **not** directly comparable by count:
-V16.4 = 1800 passed with the gates on; V16.5 = 1802 passed (1800 − 16 gated +
-18 new) with the gates off.
+V16.4 = 1800 passed with the gates on; V16.5 = **1810 passed** (1800 − 16 gated
++ 26 new in `tests/test_v16_5_audit_remediation.py`) with the gates off. The
+one failure in `v16_5_final_full_suite2.log` was `test_final_security_v15`'s
+literal-text assertion `funding_worker(db=db)`, which the round-3 change to
+`funding_worker(config=config, db=db)` invalidated; the test now asserts the
+original intent (every call site binds the engine's own `db`) instead of the
+exact string.

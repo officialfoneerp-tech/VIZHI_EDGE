@@ -85,10 +85,31 @@ invocation `research/external_tech/evidence/audit/round2/`.
 | N7 | a bounded restart can leave the collector `failed` and silent | **DEFERRED** with a live condition: `boot_verify` fails closed at boot on a stale collector, and the report window fails on missing runs. Trigger: add `systemctl is-failed vizhi-collector` to `stability_monitor` when the monitor is next changed; until then a failed unit is visible in `systemctl --failed` |
 | N8 | two tests asserted presence, not a bound | **FIXED** — `StartLimitBurst=5`/`900` and `collector_max_age_s == 7*3600` asserted exactly |
 
-## Round 3 — closure (this commit)
+## Round 3 — closure and the re-audit blocker
 
-No new auditor round was run before this commit; round 3 is the response to
-round 2, and every item above is pinned by a test that fails on `04ee882`
-(the same mutation method the auditor used). The next audit round re-checks it;
-until that report exists, the independent verdict stands at round 2's REJECT
-and this document does not claim otherwise.
+All six round-2 conditions are closed in `9a6e523`, each pinned by a test that
+fails on `04ee882` (the same /tmp mutation method the auditor used). The
+independent round-3 re-audit **could not be completed**: the Free Pi account's
+daily free allowance reached zero mid-cycle
+
+```
+GET https://api.freepi.ai/me
+  remaining_credits_today: 0
+  remaining_usd_today: 0
+  refill_at: 2026-12-14T00:00:00Z
+```
+
+and every retry returned `hourly_ceiling` ("Our spare capacity is busy right
+now… or use /buy-credits"). Buying credits is not authorised, and the other
+sessions holding the account's 4 slots belong to other projects and were left
+alone. Attempts are recorded in `research/external_tech/evidence/audit/round3/`
+(`round3c*`, `round3d*`, with exit codes and the exact error text).
+
+Round 1 and round 2 are complete and preserved. **The independent verdict
+therefore stands at round 2's REJECT**, and this document does not claim
+otherwise. A retry is scheduled for 00:05Z after the daily refill; it runs the
+same prompt against `9a6e523` (including the strategy-claims section) and, if it
+produces a report, commits the auditor's section and the evidence.
+
+Honest status: the conditions are closed and locally verified; the closure is
+**not** independently verified yet.

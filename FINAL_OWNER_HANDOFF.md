@@ -143,6 +143,13 @@ strategy is qualified for capital**, nothing was promoted, `config.yaml` is
 unchanged, and live trading remains off. Read
 `STRATEGY_PERFORMANCE_FINAL_REPORT.md` before quoting any return number.
 
+**Blocker you should know about:** the independent round-3 re-audit could not
+run — Free Pi's free daily allowance hit zero (`remaining_credits_today: 0`,
+refill 2026-12-14T00:00Z) and buying credits is not authorised. Rounds 1–2 are
+complete; the six round-2 conditions are closed and locally tested; the
+independent verdict still stands at **round 2 REJECT** until the scheduled
+00:05Z retry produces a report. Nothing in this cycle claims otherwise.
+
 **Owner decisions still required:** deploy V16.5 or stay on `937f4b9`; approve
 storage cleanup (plan only, ~0.7 GB cache candidates plus ~4.3 GB other-project
 review items); any future change to risk limits or live enablement.

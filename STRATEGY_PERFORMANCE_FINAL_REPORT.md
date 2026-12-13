@@ -28,8 +28,8 @@ This report separates three kinds of evidence and never mixes them:
 |---|---|---|
 | Adaptive Pro | `core/adaptive_strategy.AdaptiveStrategy` (a `SupplyDemandPro` subclass, the same family the docs call "Adaptive Pro") | staging `1/adaptive` |
 | C2 | frozen `trend_pullback` in `edge-research-v4/tools/research_v4/regime_framework.py` (the code the C2 paper service executes) | `/home/ubuntu/c2-paper/state.json` |
-| Supply & Demand V1 | `core/supply_demand.SupplyDemand` | staging `supply_demand` books |
-| Supply & Demand V2 | `core/supply_demand_v2.SupplyDemandV2` (+ the unified variant `supply_demand_unified`) | staging V2 books |
+| Supply & Demand V1 | `core/supply_demand.SupplyDemand` | no live book in this window (replay only) |
+| Supply & Demand V2 | `core/supply_demand_v2.SupplyDemandV2` (+ the unified variant `supply_demand_unified`) | no live book in this window (replay only) |
 | Golden Oil | `tools/gold_oil_lab.py` (XAU/CL, SL 3 %, TP 10 %, 4 h) | staging `2/gold_oil`, `3/gold_oil` |
 
 Windows: 30, 90 and 365 days. Metrics: trade count, win rate, expectancy in R,
@@ -328,4 +328,29 @@ No candidate is promoted, no risk limit is raised, and nothing here changes
 
 ## 11. Independent audit of these claims
 
-<!-- AUDIT -->
+The engineering claims in this cycle were audited twice by the independent
+Free Pi auditor (`INDEPENDENT_MASTER_AUDIT.md`; rounds 1–2 complete, round 2
+rejected the first repair, all six conditions are now closed). The **strategy
+claims in this report have not yet been independently audited**: the round-3
+prompt asks the auditor to recompute the Adaptive Pro and Supply & Demand V1
+numbers from the committed trade lists, look for look-ahead and leakage, check
+the cost/funding accounting, and judge whether the verdict rule was applied
+consistently. That round is blocked by the Free Pi free-tier daily ceiling
+(`remaining_credits_today: 0`, refill 2026-12-14T00:00Z) and is scheduled to run
+after the refill.
+
+Until that report exists, treat every number here as **self-reported**, with
+the mitigation that each one is reproducible from the committed JSON:
+
+```
+.venv/bin/python tools/strategy_report.py \
+  --qual-30 research/external_tech/evidence/strategy/win30.json \
+  --qual-90 research/external_tech/evidence/strategy/win90.json \
+  --qual-365 research/external_tech/evidence/strategy/win365.json \
+  --gold-trades <(the committed trades) --gold-json .../gold_oil_lab_tp6.json \
+  --out .../summary.json
+```
+
+A spot recomputation of Adaptive Pro's 365-day stream (97 trades) from
+`win365.json` gives exactly the reported numbers: 43.30 % win, +0.7371 R
+expectancy, PF 2.169, −14.75 R maximum drawdown.

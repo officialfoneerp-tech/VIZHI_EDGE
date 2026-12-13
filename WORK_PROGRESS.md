@@ -501,6 +501,13 @@ C2 replay of the frozen research code and a gold/oil replay at the shipped
 TP 6 %. No strategy is qualified for capital; nothing was promoted and
 `config.yaml` is unchanged.
 
+**Audit status:** rounds 1 and 2 ran and are preserved; round 3 (the
+re-audit of the six closed conditions plus the strategy claims) is blocked by
+the Free Pi free-tier daily ceiling — `remaining_credits_today: 0`, refill
+2026-12-14T00:00Z. No credits were purchased and other projects' sessions were
+not touched. A retry is scheduled for 00:05Z; the independent verdict remains
+round 2's REJECT until it produces a report.
+
 **Still not done:** V16.5 is not deployed; the two paper units are installed
 from the V16.4 templates, not re-rendered; the L2 timer bound is implemented in
 code but the running boot-verify unit will only use it after deployment.
