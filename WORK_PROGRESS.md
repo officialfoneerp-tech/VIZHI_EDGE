@@ -509,11 +509,13 @@ not touched. A retry is scheduled for 00:05Z; the independent verdict remains
 round 2's REJECT until it produces a report.
 
 **Handoff:** branch `fix/v16.5-audit-remediation` pushed to
-`officialfoneerp-tech/VIZHI_EDGE`; remote and local both at
-`b20177b99435f37eaf829e41b9da6d5f6df83d0a` (60 files, 46,639 insertions vs
-`8dfdbbb`; verified with `git ls-remote` and `git diff HEAD origin/<branch>`,
-empty). The scheduled post-refill audit may add one follow-up commit with the
-auditor's round-3 section.
+`officialfoneerp-tech/VIZHI_EDGE`. The substantive commits are `04ee882`
+(round-1 repair), `a5e2120` (round-2 closure) and `9a6e523` (strategy
+evidence); later commits are documentation only, so the branch head is whatever
+`git ls-remote origin fix/v16.5-audit-remediation` reports — 60 files and 46,639
+insertions versus `8dfdbbb`, and `git diff HEAD origin/<branch>` is empty after
+each push. The scheduled post-refill audit may add one follow-up commit with
+the auditor's round-3 section.
 
 **Still not done:** V16.5 is not deployed; the two paper units are installed
 from the V16.4 templates, not re-rendered; the L2 timer bound is implemented in
