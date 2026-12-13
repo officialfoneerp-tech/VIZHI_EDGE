@@ -15,6 +15,7 @@ silently filled.
 """
 import argparse
 import json
+import math
 import os
 import signal
 import subprocess
@@ -81,7 +82,8 @@ def main(argv=None):
                 'last_ok_run': previous.get('last_ok_run')
                 or previous['last_run'],
                 'gap_s': round(gap, 1),
-                'missed_intervals': (max(0, int(gap // args.interval) - 1)
+                'missed_intervals': (max(0, int(math.ceil(
+                    gap / float(args.interval))) - 1)
                                      if args.interval > 0 else None)})
         except (KeyError, TypeError, ValueError):
             pass
@@ -93,7 +95,9 @@ def main(argv=None):
              'last_run': startup.get('last_run'),
              'last_ok_run': startup.get('last_ok_run'),
              'failed_runs': startup.get('failed_runs'),
-             'restarts': int(previous.get('restarts') or 0),
+             # V16.5 (audit M4): this process *is* a restart. The counter
+            # used to be read and never written, so it stayed at its seed.
+            'restarts': int(previous.get('restarts') or 0) + 1,
              'exits': previous.get('exits') or [],
              'last_exit': None}
     state['reboot_detected'] = bool(previous.get('boot_id')

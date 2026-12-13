@@ -297,16 +297,20 @@ def funding_worker(config=None, db=None):
     """
     global _FUNDING_WORKER
     try:
-        from core.funding_worker import FundingWorker
+        from core.funding_worker import DEFAULT_BUDGET_S, FundingWorker
         inst = _FUNDING_WORKER['instance']
         if inst is None:
             if db is None:
                 from database.db_handler import DBHandler
                 db = DBHandler()
+            # V16.5 (audit H1): the budget comes from the module default the
+            # report already advertises. The literal 5.0 here silently
+            # overrode it, because config.yaml has no `paper:` section.
             inst = FundingWorker(db, service=None,
                                  budget_s=float((config or {}).get(
                                      'paper', {}).get(
-                                         'funding_budget_s', 5.0)),)
+                                         'funding_budget_s',
+                                         DEFAULT_BUDGET_S)),)
             inst.start()
             _FUNDING_WORKER['instance'] = inst
         return inst

@@ -171,8 +171,18 @@ bash site/build.sh
 
 say "Services"
 mkdir -p logs
-for unit in tradingbot vizhi-edge-web; do
-    sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" "deploy/$unit.service" \
+# The paper-research units (collector, boot verification, stability monitor)
+# are staging/paper infrastructure, so they are installed only when asked for.
+# They are rendered with the same four placeholders the preflight validates
+# (V16.5, audit M7).
+PAPER_UNITS=""
+if [ "${VIZHI_PAPER_UNITS:-0}" = "1" ]; then
+    PAPER_UNITS="vizhi-collector vizhi-boot-verify vizhi-stability-monitor vizhi-stability-monitor-check"
+fi
+for unit in tradingbot vizhi-edge-web $PAPER_UNITS; do
+    sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" \
+        -e "s|__ENV_FILE__|${VIZHI_ENV_FILE:-/etc/tradingbot/.env}|g" \
+        -e "s|__PYTHON__|$APP_DIR/venv/bin/python|g" "deploy/$unit.service" \
         | sudo tee "/etc/systemd/system/$unit.service" >/dev/null
 done
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" deploy/logrotate \

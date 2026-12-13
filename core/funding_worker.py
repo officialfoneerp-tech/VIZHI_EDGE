@@ -188,7 +188,12 @@ class FundingWorker:
                     'open': b['next_at'] > now,
                     'retry_in_s': round(max(0.0, b['next_at'] - now), 3),
                 }
-            ready = not self._pending
+            # V16.5 (audit M3): "ready" used to be `not pending`, which was
+            # vacuously true before any book was enqueued. A book is ready
+            # only when nothing is queued *and* at least one settle has
+            # completed in this process.
+            ready = (not self._pending
+                     and int(self.stats.get('settled') or 0) > 0)
             return {'pending': sorted(f'{u}/{s}' for u, s in self._pending),
                     'ready': ready,
                     'books': books, 'breakers': breakers,

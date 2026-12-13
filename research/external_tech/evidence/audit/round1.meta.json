@@ -1,0 +1,23 @@
+{
+  "round": "round1",
+  "model": "deepseek/deepseek-v4-flash",
+  "worktree": "/home/ubuntu/edge-audit-v164",
+  "started_utc": "2026-12-13T18:14:55.997875+00:00",
+  "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+  "provider": "/home/ubuntu/edge-v16-4/tools/freepi_provider.mjs",
+  "attempts": [
+    {
+      "attempt": 1,
+      "session_id": "audit-round1-0f1a729d",
+      "rc": 0,
+      "elapsed_s": 281.2,
+      "report": "/home/ubuntu/edge-audit-v164/INDEPENDENT_MASTER_AUDIT.md",
+      "report_bytes": 18330,
+      "log": "/home/ubuntu/edge-v16-4/research/external_tech/evidence/audit/round1.attempt1.log",
+      "produced_report": true,
+      "stdout_tail": " M4** \u2014 supervisor `restarts` counter never increments.\n- **MEDIUM M5** \u2014 boot-verify's 2 h coverage freshness can fail a healthy stack (funding model allows 26 h).\n- **MEDIUM M6** \u2014 naive heartbeat ISO timestamp causes an uncaught `TypeError`.\n- **MEDIUM M7** \u2014 new units bypass the render/validate deploy pipeline and hardcode paths.\n- **MEDIUM M8** \u2014 `StartLimitIntervalSec=0` + `Restart=always` = unbounded restart loop.\n\n**Could not verify:** the full `1800 passed` gated suite (needs MariaDB + UI toolchain), live systemd state, and real-remote push (local bare remote only).\n\nToolchain note: `/home/ubuntu/edge-v14/.venv/bin/python` was used (no `.venv` in this worktree).\n\n--- stderr ---\nWarning: No project session found with id 'audit-round1-0f1a729d'; creating a new session with that id.\n"
+    }
+  ],
+  "ok": true,
+  "finished_utc": "2026-12-13T18:19:37.232200+00:00"
+}

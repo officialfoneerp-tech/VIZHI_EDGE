@@ -868,6 +868,7 @@ def generate(config, *, force=False, write=True, samples=None,
         Path(paths['report']).write_text(render_md(summary),
                                          encoding='utf-8')
     summary['git'] = None
+    committed_summary = False
     if write and (git_commit or git_push):
         try:
             rel = str(Path(paths['report']).relative_to(repo))
@@ -910,16 +911,24 @@ def generate(config, *, force=False, write=True, samples=None,
                 }
                 dump_json(delivery_path, delivery)
                 rel_delivery = str(delivery_path.relative_to(repo))
+                # V16.5 (audit L3): commit the delivery record *and* the
+                # summary that references it in one commit, so the committed
+                # summary is not left with the `git: null` it was written
+                # with and the tree is not dirty after a clean run.
+                summary['delivery'] = {'record': delivery, 'git': None}
+                committed_summary = True
+                dump_json(paths['summary'], summary)
                 delivery_git = rgit.commit_and_push(
-                    repo, [rel_delivery],
+                    repo, [rel_delivery, rel_summary],
                     f"report({config['release_id']}): verified delivery "
                     f"{window_id}",
                     config.get('branch') or 'main', push=git_push,
                     verify_path=rel_delivery,
                     retries=int(config.get('push_retries') or 3))
-                summary['delivery'] = {'record': delivery,
-                                       'git': delivery_git}
-    if write:
+                # In memory for the caller; the file on disk is the committed
+                # one, so the evidence tree stays clean.
+                summary['delivery']['git'] = delivery_git
+    if write and not committed_summary:
         dump_json(paths['summary'], summary)
     return summary
 

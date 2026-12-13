@@ -1,21 +1,29 @@
 # V16.4: the seven-day collector is a supervised, systemd-managed service.
 # Before this, it was started with nohup and a host reboot killed it until an
 # operator noticed (V16.3 report: 1 of 4 expected runs, current pids empty).
+#
+# V16.5 (audit M7/M8): rendered from placeholders like every other unit, so
+# `tools/v14_deploy_check.py` validates it, and the restart policy is bounded.
+# `Restart=always` with no start limit would restart a permanently broken
+# collector every 30 s forever and hide the failure.
 [Unit]
 Description=VIZHI EDGE seven-day paper report collector (checkpointed)
 After=network-online.target vizhi-staging-engine.service
 Wants=network-online.target
-StartLimitIntervalSec=0
+StartLimitIntervalSec=900
+StartLimitBurst=5
 
 [Service]
 Type=simple
-User=ubuntu
-Group=ubuntu
-WorkingDirectory=/home/ubuntu/edge
-EnvironmentFile=/home/ubuntu/edge-staging/staging.env
+User=__USER__
+Group=__USER__
+WorkingDirectory=__APP_DIR__
+# Optional: the collector is driven by --db/--outdir, not by the env file, so a
+# missing staging env must not stop the unit from starting.
+EnvironmentFile=-__ENV_FILE__
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/home/ubuntu/edge/.venv/bin/python -u /home/ubuntu/edge/tools/collector_supervisor.py --collector /home/ubuntu/edge-tools/tools/paper_report_collector.py --db /home/ubuntu/edge-staging/data/staging.db --outdir /home/ubuntu/edge-tools/research/external_tech/evidence/reports7d --state /home/ubuntu/edge-staging/evidence/collector_state.json --interval 21600 --days 7
+ExecStart=__PYTHON__ -u __APP_DIR__/tools/collector_supervisor.py --collector /home/ubuntu/edge-tools/tools/paper_report_collector.py --db /home/ubuntu/edge-staging/data/staging.db --outdir /home/ubuntu/edge-tools/research/external_tech/evidence/reports7d --state /home/ubuntu/edge-staging/evidence/collector_state.json --interval 21600 --days 7
 Restart=always
 RestartSec=30
 StandardOutput=journal

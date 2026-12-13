@@ -17,6 +17,7 @@ Modes:
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -65,14 +66,19 @@ def checkpoint(log_path, interval_s=6 * 3600, max_age_s=None, now=None,
         gap = max(0.0, (now - _ts(last['at'])).total_seconds())
         out['gap_s'] = round(gap, 1)
         if interval_s > 0:
-            out['missed_intervals'] = max(0, int(gap // interval_s) - 1)
+            # Missed scheduled slots = slots strictly *before* now. An exactly
+            # on-schedule log (gap == interval) has one slot due now, not one
+            # missed; a 13 h gap over a 6 h interval has two (V16.5, audit M2).
+            out['missed_intervals'] = max(
+                0, int(math.ceil(gap / float(interval_s))) - 1)
         if last['rc'] != 0:
             out['last_ok_run'] = out['last_ok_run']  # already None if no rc=0
     if max_age_s is not None and last is not None:
         out['stale'] = out['gap_s'] > float(max_age_s)
     elif max_age_s is not None:
         out['stale'] = True
-    out['ok'] = bool(out['readable'] and last is not None
+    # V16.5 (audit M1): a log whose only runs failed must not read as OK.
+    out['ok'] = bool(out['readable'] and out['last_ok_run'] is not None
                      and not out['stale'])
     return out
 

@@ -16,6 +16,33 @@ restored after the host reboot (it had been dead).
 
 ---
 
+## 0. V16.5 independent-audit remediation (2026-12-13)
+
+An independent auditor (Free Pi, `deepseek-v4-flash`, isolated worktree at
+`8dfdbbb`) reviewed V16.4 and returned **REJECT** on the *claims*, not on the
+fail-closed mechanics. Its report is `INDEPENDENT_MASTER_AUDIT.md`; every
+finding is reproduced, fixed and tested in V16.5, and the repair trail is in
+`AUDIT_REPAIR_HISTORY.md`. Corrections that change numbers in this document:
+
+* **H1** — the engine built the funding worker with a literal `5.0` budget while
+  this report said 15 s. `main.py` now uses `DEFAULT_BUDGET_S` (15 s); the
+  report's number is now true by construction, with a regression test.
+* **H2** — the statement that a 300 s retry was "longer than the monitor's
+  boundary sample gap" was wrong: the monitor samples every 900 s. The real
+  mechanism was repeated deferral at a 5 s budget; the wording below is fixed.
+* **M2** — the 90,688 s recovery gap skipped **4** six-hour slots, not 3. The
+  arithmetic is corrected here and in
+  `research/external_tech/evidence/audit/v16_5_recovery_gap_correction.json`;
+  the original evidence file is preserved, not overwritten.
+* **M3/M4/M5/M6/M7/M8/L1/L3** — `status.ready`, the supervisor `restarts`
+  counter, the funding-coverage freshness age, naive heartbeat parsing, the
+  deploy gate for the recovery units, the unbounded restart policy, the
+  default collector age and the post-push summary ordering are all fixed and
+  covered by `tests/test_v16_5_audit_remediation.py` (18 tests).
+
+The V16.4 evidence below is retained as recorded; this section states what the
+audit changed.
+
 ## 1. Executive summary
 
 The V16.3 24-hour report failed for five samples and one continuity check.
@@ -25,8 +52,9 @@ The audit traced them to **three systemic causes**, not five independent bugs:
    so the 2026-12-12 host reboot killed it and nothing restarted it
    (`current pids []`, 1 of 4 expected runs);
 2. the **funding worker's fixed 5 s budget** deferred scopes during the first
-   pass after restart and at the 02:00 boundary; the deferred retry was 300 s,
-   longer than the monitor's boundary sample gap;
+   pass after restart and at the 02:00 boundary; each retry hit the same 5 s
+   budget and re-deferred, so the scope was still deferred across the monitor's
+   900 s boundary sample;
 3. an **external host maintenance reboot** (kernel 7.0.0-1020 boot at 18:30,
    manual `apt-get upgrade` at 18:33, reboot at 18:34) restarted every unit;
    systemd recovered engine/web/C2/monitor, but the unmanaged collector never
@@ -69,7 +97,7 @@ RC-5/RC-6/RC-7/RC-9.
 |---|---|---|
 | Collector recovery | `tools/collector_checkpoint.py`, `tools/collector_supervisor.py`, `deploy/vizhi-collector.service`; checkpoint records last run, gap and missed intervals; no fabricated runs | checkpoint, supervisor restart/gap, child failure |
 | Boot recovery | `tools/boot_verify.py`, `deploy/vizhi-boot-verify.service`; verifies services, collector freshness, DB integrity/FK, heartbeat, funding coverage freshness, report timer; writes per-boot evidence | healthy + 6 failure modes |
-| Funding worker | `DEFAULT_BUDGET_S 15`, warm-up `30`, deferred retry `60`; first pass per book uses warm-up; `status.ready` | warm-up budget, retry interval |
+| Funding worker | `DEFAULT_BUDGET_S 15`, warm-up `30`, deferred retry `60`; first pass per book uses warm-up; `status.ready` (V16.5: requires a completed settle and is wired through `main.py`) | warm-up budget, retry interval, ready semantics |
 | Reporting | verified push now commits `delivery.json` (remote SHA + report hash) after the report commit; CLI requires delivery verification | local bare-remote generate/push |
 | Retention | `tools/retention_plan.py` dry-run; protected data never proposed; `--apply` refused | protected/cache classification, apply refusal |
 | Operational recovery | collector unit installed and running; boot-verify unit installed and PASS; report timer re-armed daily 14:05 | live evidence |
@@ -131,7 +159,8 @@ removed afterwards; the worktree carried the host's untracked runtime caches.
 * engine/web/C2/monitor auto-started at 18:34:51 (PIDs 994/998/993/995), C2
   state recovered, no financial loss;
 * collector did **not** recover (nohup); restarted at 15:43:19Z under the new
-  unit, with **90,688 s gap and 3 missed 6-hour intervals recorded**, then a
+  unit, with **90,688 s gap and 4 missed 6-hour intervals** (3 in the
+  supervisor state as recorded; corrected by the V16.5 arithmetic fix), then a
   successful run; no missed observation was invented.
 
 ### V16.3 report (`caacc89`)
@@ -139,8 +168,10 @@ removed afterwards; the worktree carried the host's untracked runtime caches.
 Verdict **FAIL**, correctly: 5 failed samples (startup deferred coverage,
 three reboot samples, 02:04 deferred gold coverage), 3 monitor restarts, host
 reboot, service identity changes, collector 1/4 expected runs. The 02:04
-failure was the 5 s budget deferring one XAU scope; the 300 s retry landed
-after the monitor sample. Both causes are corrected in V16.4.
+failure was the 5 s budget deferring one XAU scope and re-deferring it on
+every retry until it was caught by the 900 s monitor sample. Both causes are
+corrected in V16.4 (budgets) and V16.5 (the engine wiring that made the
+advertised 15 s budget real).
 
 ### Financial integrity
 

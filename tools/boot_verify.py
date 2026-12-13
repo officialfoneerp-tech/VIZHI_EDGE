@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from core.funding_summary import COVERAGE_MAX_AGE_MS  # noqa: E402
 from tools.collector_checkpoint import checkpoint  # noqa: E402
 
 SERVICES = ('vizhi-staging-engine', 'vizhi-staging-web',
@@ -77,9 +78,13 @@ def db_state(db_path):
             heartbeat = con.execute(
                 "SELECT value FROM bot_state WHERE key='last_heartbeat'"
             ).fetchone()
+            # V16.5 (audit M5): coverage freshness is the funding model's
+            # 26 h evidence age, not an ad-hoc 2 h. The 2 h rule failed a
+            # healthy stack whose rows were last refreshed 2-26 h ago, which
+            # the model still accepts.
             stale_cov = con.execute(
                 'SELECT COUNT(*) FROM funding_coverage WHERE checked_ms < ?',
-                (int(time.time() * 1000) - 2 * 3600 * 1000,)).fetchone()[0]
+                (int(time.time() * 1000) - COVERAGE_MAX_AGE_MS,)).fetchone()[0]
         finally:
             con.close()
         return {'readable': True, 'integrity': integrity,
@@ -101,7 +106,7 @@ def boot_id():
 
 def verify(db, collector_log, *, boot=None, services=None, collector=None,
            timer=None, db_state_fn=None, max_heartbeat_age_s=300,
-           collector_interval_s=6 * 3600, collector_max_age_s=None,
+           collector_interval_s=6 * 3600, collector_max_age_s=7 * 3600,
            now=None):
     now = now or datetime.now(timezone.utc)
     boot = boot or boot_id()
@@ -135,8 +140,13 @@ def verify(db, collector_log, *, boot=None, services=None, collector=None,
             fails.append('engine heartbeat missing')
         else:
             try:
-                age = (now - datetime.fromisoformat(heartbeat)).total_seconds()
-            except ValueError:
+                parsed = datetime.fromisoformat(str(heartbeat))
+                if parsed.tzinfo is None:
+                    # V16.5 (audit M6): a naive timestamp used to raise
+                    # TypeError outside the handler and crash the verifier.
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                age = (now - parsed).total_seconds()
+            except (TypeError, ValueError):
                 age = None
             if age is None or age > max_heartbeat_age_s:
                 fails.append(f'engine heartbeat stale: {age}s')

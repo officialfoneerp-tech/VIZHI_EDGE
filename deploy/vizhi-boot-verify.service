@@ -1,19 +1,24 @@
 # V16.4: prove the stack recovered after a host reboot instead of assuming it.
 # The report/collector failures after the 2026-12-12 kernel/manual-upgrade
 # reboot were only visible in the 24-hour report, hours later.
+#
+# V16.5 (audit M7/M8): rendered from placeholders so the deployment preflight
+# validates it, with an explicit start limit.
 [Unit]
 Description=VIZHI EDGE boot recovery verification (paper stack)
 After=network-online.target vizhi-staging-engine.service vizhi-staging-web.service vizhi-c2-paper.service vizhi-stability-monitor.service vizhi-collector.service
 Wants=network-online.target
-ConditionPathExists=/home/ubuntu/edge/tools/boot_verify.py
+ConditionPathExists=__APP_DIR__/tools/boot_verify.py
+StartLimitIntervalSec=900
+StartLimitBurst=3
 
 [Service]
 Type=oneshot
-User=ubuntu
-Group=ubuntu
-WorkingDirectory=/home/ubuntu/edge
-EnvironmentFile=/home/ubuntu/edge-staging/staging.env
-ExecStart=/home/ubuntu/edge/.venv/bin/python /home/ubuntu/edge/tools/boot_verify.py --db /home/ubuntu/edge-staging/data/staging.db --collector-log /home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log --evidence-dir /home/ubuntu/edge-staging/evidence/boot --wait-s 180 --max-heartbeat-age 300 --collector-max-age 25200
+User=__USER__
+Group=__USER__
+WorkingDirectory=__APP_DIR__
+EnvironmentFile=-__ENV_FILE__
+ExecStart=__PYTHON__ __APP_DIR__/tools/boot_verify.py --db /home/ubuntu/edge-staging/data/staging.db --collector-log /home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log --evidence-dir /home/ubuntu/edge-staging/evidence/boot --wait-s 180 --max-heartbeat-age 300 --collector-max-age 25200
 TimeoutStartSec=240
 
 [Install]

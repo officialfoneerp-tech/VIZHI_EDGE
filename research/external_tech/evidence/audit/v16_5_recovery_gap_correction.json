@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-13T18:27:55.465688+00:00",
+  "purpose": "V16.5 correction of the V16.4 missed-interval count (audit M2)",
+  "source_state": "/home/ubuntu/edge-staging/evidence/collector_state.json",
+  "source_gap_s": 90688.0,
+  "interval_s": 21600,
+  "recorded_value_v16_4": 3,
+  "corrected_value": 4,
+  "formula": "max(0, ceil(gap/interval) - 1)  # scheduled slots strictly before now",
+  "note": "The V16.4 supervisor used floor(gap/interval) - 1, which loses one slot. 90,688 s over 21,600 s = 4.198 intervals -> 4 skipped slots. The old state file is left untouched; this is a derived correction.",
+  "history_rule": "The V16.4 evidence file is preserved as recorded, not overwritten."
+}

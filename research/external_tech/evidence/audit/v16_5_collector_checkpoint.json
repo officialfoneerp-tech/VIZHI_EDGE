@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-13T18:27:37.763624+00:00",
+  "log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+  "interval_s": 21600,
+  "readable": true,
+  "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+  "runs": 19,
+  "failed_runs": 0,
+  "last_run": {
+    "at": "2026-12-13T15:43:19.567139+00:00",
+    "rc": 0
+  },
+  "last_ok_run": {
+    "at": "2026-12-13T15:43:19.567139+00:00",
+    "rc": 0
+  },
+  "gap_s": 9858.2,
+  "missed_intervals": 0,
+  "stale": false,
+  "error": null,
+  "ok": true
+}

@@ -36,7 +36,12 @@ sys.path.insert(0, ROOT)
 
 UNITS = ('vizhi-stability-monitor.service',
          'vizhi-stability-monitor-check.service',
-         'vizhi-stability-monitor-check.timer')
+         'vizhi-stability-monitor-check.timer',
+         # V16.5 (audit M7): the V16.4 recovery units were installed outside
+         # this gate, so a bad render would only surface at boot. Appended so
+         # the monitor indices above stay stable.
+         'vizhi-collector.service',
+         'vizhi-boot-verify.service')
 LOGROTATE = 'logrotate-stability'
 RUNBOOK = 'V14_DEPLOYMENT_RUNBOOK.md'
 PLACEHOLDERS = ('__APP_DIR__', '__USER__', '__ENV_FILE__',

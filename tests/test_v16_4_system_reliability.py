@@ -60,7 +60,9 @@ class TestCollectorCheckpoint:
         _log(log, [NOW - timedelta(hours=13)])
         out = cc.checkpoint(log, 6 * 3600, now=NOW, boot_id='b')
         assert out['stale'] is False  # no freshness policy requested
-        assert out['missed_intervals'] == 1
+        # V16.5 (audit M2): a 13 h gap over a 6 h interval skips the slots at
+        # +6 h and +12 h. The old formula reported one.
+        assert out['missed_intervals'] == 2
         assert out['runs'] == 1        # nothing invented
         checked = cc.checkpoint(log, 6 * 3600, max_age_s=7 * 3600, now=NOW)
         assert checked['stale'] is True and checked['ok'] is False
