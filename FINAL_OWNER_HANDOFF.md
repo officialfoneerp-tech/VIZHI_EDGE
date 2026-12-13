@@ -78,3 +78,28 @@ This handoff above is historical. The current verified state is:
   `STRATEGY_EVIDENCE_V16_3.md`, `V16_3_FINAL_ACCEPTANCE.md`,
   `WORK_PROGRESS.md`.
 - **Not done:** production deployment, live trading, strategy/risk changes.
+
+
+---
+
+## Current state — 2026-12-13 (V16.4 master stabilization)
+
+The V16.3 staging deployment (`937f4b9`) remains live; the V16.3 24-hour
+report is **FAIL** (`caacc897` on `ops/release-evidence`) and is preserved.
+
+Systemic audit and corrections are in `MASTER_ENGINEERING_FINAL_REPORT.md`:
+
+- the collector is now a systemd service (checkpointed supervisor) and was
+  restored after the 2026-12-12 reboot; the 90,688 s gap / 3 missed intervals
+  are recorded, never fabricated;
+- boot verification (`vizhi-boot-verify.service`) proves services, DB,
+  heartbeat, funding coverage, collector and report timer after a reboot;
+- funding worker uses 15 s normal / 30 s warm-up budgets with a 60 s deferred
+  retry, removing the startup and boundary deferrals;
+- report delivery is recorded in a committed `delivery.json`;
+- retention is a protected-data-aware dry-run plan; nothing deleted;
+- report timer re-armed daily 14:05Z (next 2026-12-14).
+
+V16.4 is **not deployed**; recovery units are installed from
+`edge-staging/recovery/`. Production and live trading remain off. Read
+`MASTER_ENGINEERING_FINAL_REPORT.md`, then `WORK_PROGRESS.md`.

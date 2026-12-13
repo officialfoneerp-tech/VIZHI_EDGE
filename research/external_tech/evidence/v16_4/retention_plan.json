@@ -1,0 +1,289 @@
+{
+  "generated_utc": "2026-12-13T15:45:12.934539+00:00",
+  "dry_run": true,
+  "apply_permitted": false,
+  "policy": {
+    "min_age_days": 7,
+    "min_size_mb": 50
+  },
+  "totals": {
+    "protected_bytes": 0.0,
+    "cache_candidate_bytes": 0.7,
+    "review_bytes": 4.34
+  },
+  "items": [
+    {
+      "path": "/home/ubuntu/.local/bin/claude",
+      "bytes": 400025168,
+      "age_days": 11.3,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.local/share/claude/versions/2.1.334",
+      "bytes": 400025168,
+      "age_days": 11.3,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome",
+      "bytes": 302321032,
+      "age_days": 9.5,
+      "kind": "cache_candidate",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.local/bin/agy",
+      "bytes": 299324392,
+      "age_days": 8.2,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.local/bin/antigravity",
+      "bytes": 299324392,
+      "age_days": 8.2,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/v3-assets/makehuman_system_assets_cc0.zip",
+      "bytes": 280737770,
+      "age_days": 7.3,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.opencode/bin/opencode",
+      "bytes": 267832312,
+      "age_days": 15023.3,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell",
+      "bytes": 204672400,
+      "age_days": 9.5,
+      "kind": "cache_candidate",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/var/cache/apt/archives/linux-modules-7.0.0-1020-oracle_7.0.0-1020.24~24.04.1_arm64.deb",
+      "bytes": 174059712,
+      "age_days": 8.5,
+      "kind": "cache_candidate",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/lib/liblldb.so",
+      "bytes": 172547296,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/lib/python3.11/site-packages/lldb/_lldb.cpython-311-x86_64-linux-gnu.so",
+      "bytes": 172547296,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/edge/.venv/lib/python3.12/site-packages/playwright/driver/node",
+      "bytes": 153114576,
+      "age_days": 9.5,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/huggingface/hub/blobs/0c/0c4d8d814973160f53608ff0aa1618a90abbce9ed632bbc54930475ba82ce973",
+      "bytes": 145217532,
+      "age_days": 8.8,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/huggingface/hub/models--Systran--faster-whisper-base/snapshots/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/model.bin",
+      "bytes": 145217532,
+      "age_days": 8.8,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/huggingface/hub/models--Systran--faster-whisper-base/blobs/d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+      "bytes": 145217532,
+      "age_days": 8.8,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang",
+      "bytes": 135210856,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++",
+      "bytes": 135210856,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-18",
+      "bytes": 135210856,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.mlai/app/0.3.38-079865b0ef33/engine/mlai-engine",
+      "bytes": 91298480,
+      "age_days": 14.9,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/musl/lib/libclang.so",
+      "bytes": 88003624,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.npm/_npx/a1722018f28f9df2/node_modules/frida/build/frida_binding.node",
+      "bytes": 87093496,
+      "age_days": 65.1,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/re-tools/jadx/lib/jadx-1.5.7-all.jar",
+      "bytes": 80716359,
+      "age_days": 17117.7,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/huggingface/hub/models--Systran--faster-whisper-tiny/snapshots/d90ca5fe260221311c53c58e660288d3deb8d356/model.bin",
+      "bytes": 75538270,
+      "age_days": 8.8,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/huggingface/hub/models--Systran--faster-whisper-tiny/blobs/dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+      "bytes": 75538270,
+      "age_days": 8.8,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.cache/huggingface/hub/blobs/95/95d706516af777831fff6b2c35837dfb450afca078db361910d44a435b24dc2c",
+      "bytes": 75538270,
+      "age_days": 8.8,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-scan-deps",
+      "bytes": 74523984,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-check",
+      "bytes": 74261224,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/var/cache/apt/archives/openjdk-17-jdk-headless_17.0.21.1+2-1~24.04.1_arm64.deb",
+      "bytes": 71024446,
+      "age_days": 24.7,
+      "kind": "cache_candidate",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/gradle-8.7/lib/kotlin-compiler-embeddable-1.9.22.jar",
+      "bytes": 60150247,
+      "age_days": 17117.7,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld",
+      "bytes": 60015536,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/wasm-ld",
+      "bytes": 60015536,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/ld",
+      "bytes": 60015536,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/lld-link",
+      "bytes": 60015536,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/lld",
+      "bytes": 60015536,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/android-sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/ld64.lld",
+      "bytes": 60015536,
+      "age_days": 15.0,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.local/share/apktool/framework/1.apk",
+      "bytes": 58828398,
+      "age_days": 986.9,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.gradle/wrapper/dists/gradle-8.11.1-bin/bpt9gzteqjrbo1mjrsomdt32c/gradle-8.11.1/lib/kotlin-compiler-embeddable-2.0.20.jar",
+      "bytes": 58251465,
+      "age_days": 11.3,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1/lib/kotlin-compiler-embeddable-2.3.0.jar",
+      "bytes": 57669576,
+      "age_days": 11.2,
+      "kind": "review",
+      "action": "owner approval required"
+    },
+    {
+      "path": "/home/ubuntu/gradle-9.4.1/lib/kotlin-compiler-embeddable-2.3.0.jar",
+      "bytes": 57669576,
+      "age_days": 17117.7,
+      "kind": "review",
+      "action": "owner approval required"
+    }
+  ]
+}

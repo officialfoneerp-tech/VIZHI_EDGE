@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+  "generated_utc": "2026-12-13T15:44:41.119246+00:00",
+  "ok": true,
+  "fails": [],
+  "services": {
+    "vizhi-staging-engine": {
+      "active": true,
+      "n_restarts": 0,
+      "pid": 994
+    },
+    "vizhi-staging-web": {
+      "active": true,
+      "n_restarts": 0,
+      "pid": 998
+    },
+    "vizhi-c2-paper": {
+      "active": true,
+      "n_restarts": 0,
+      "pid": 993
+    },
+    "vizhi-stability-monitor": {
+      "active": true,
+      "n_restarts": 0,
+      "pid": 995
+    },
+    "vizhi-collector": {
+      "active": true,
+      "n_restarts": 0,
+      "pid": 1172088
+    }
+  },
+  "collector": {
+    "schema": 1,
+    "generated_utc": "2026-12-13T15:44:41.119246+00:00",
+    "log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+    "interval_s": 21600,
+    "readable": true,
+    "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+    "runs": 19,
+    "failed_runs": 0,
+    "last_run": {
+      "at": "2026-12-13T15:43:19.567139+00:00",
+      "rc": 0
+    },
+    "last_ok_run": {
+      "at": "2026-12-13T15:43:19.567139+00:00",
+      "rc": 0
+    },
+    "gap_s": 81.6,
+    "missed_intervals": 0,
+    "stale": false,
+    "error": null,
+    "ok": true
+  },
+  "database": {
+    "readable": true,
+    "integrity": "ok",
+    "foreign_key_violations": 0,
+    "last_heartbeat": "2026-12-13T15:44:32.126978+00:00",
+    "stale_coverage_rows": 0
+  },
+  "timer": {
+    "enabled": "enabled",
+    "active": "active"
+  }
+}

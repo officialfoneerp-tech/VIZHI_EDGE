@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+  "started_utc": "2026-12-13T15:43:18.834748+00:00",
+  "pid": 1172088,
+  "child_pid": 1172103,
+  "previous_boot_id": null,
+  "startup_gap_s": 90688.0,
+  "startup_missed_intervals": 3,
+  "last_run": {
+    "at": "2026-12-13T15:43:19.567139+00:00",
+    "rc": 0
+  },
+  "last_ok_run": {
+    "at": "2026-12-13T15:43:19.567139+00:00",
+    "rc": 0
+  },
+  "failed_runs": 0,
+  "restarts": 0,
+  "exits": [],
+  "last_exit": null,
+  "reboot_detected": false,
+  "last_check_utc": "2026-12-13T15:54:18.852628+00:00"
+}

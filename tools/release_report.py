@@ -885,6 +885,40 @@ def generate(config, *, force=False, write=True, samples=None,
                 verify_path=rel,
                 retries=int(config.get('push_retries') or 3))
             summary['git'] = git_out
+            # The commit above cannot contain its own push result. Write a
+            # separate delivery record *after* the verified push and commit it,
+            # so the evidence branch states the remote SHA/content hash it was
+            # actually verified against (V16.2/V16.3 committed summaries had
+            # `git: null` because of this ordering).
+            if git_out.get('verified'):
+                delivery_path = Path(paths['dir']) / 'delivery.json'
+                delivery = {
+                    'schema': 1,
+                    'generated_utc': datetime.now(timezone.utc).isoformat(),
+                    'release_id': config['release_id'],
+                    'window_id': window_id,
+                    'verdict': verdict,
+                    'report_commit': git_out.get('head'),
+                    'remote_sha': (git_out.get('verification') or {}
+                                   ).get('remote_sha'),
+                    'report_sha256': (git_out.get('verification') or {}
+                                      ).get('local_sha256'),
+                    'content_matches': (git_out.get('verification') or {}
+                                        ).get('content_matches'),
+                    'pushed': git_out.get('pushed'),
+                    'verified': git_out.get('verified'),
+                }
+                dump_json(delivery_path, delivery)
+                rel_delivery = str(delivery_path.relative_to(repo))
+                delivery_git = rgit.commit_and_push(
+                    repo, [rel_delivery],
+                    f"report({config['release_id']}): verified delivery "
+                    f"{window_id}",
+                    config.get('branch') or 'main', push=git_push,
+                    verify_path=rel_delivery,
+                    retries=int(config.get('push_retries') or 3))
+                summary['delivery'] = {'record': delivery,
+                                       'git': delivery_git}
     if write:
         dump_json(paths['summary'], summary)
     return summary
@@ -975,7 +1009,11 @@ def main(argv=None):
                       'git': summary.get('git')}, indent=2,
                      default=json_default))
     if args.push:
-        return 0 if (summary.get('git') or {}).get('verified') else 1
+        git_ok = bool((summary.get('git') or {}).get('verified'))
+        delivery = summary.get('delivery') or {}
+        delivery_ok = (not delivery
+                       or bool((delivery.get('git') or {}).get('verified')))
+        return 0 if git_ok and delivery_ok else 1
     return 0 if summary['verdict'] in ('PASS', 'FAIL') else 1
 
 

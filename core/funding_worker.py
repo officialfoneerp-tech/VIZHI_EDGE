@@ -49,8 +49,13 @@ from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_BUDGET_S = 5.0
-DEFAULT_INTERVAL_S = 300.0        # how often a deferred book may be retried
+DEFAULT_BUDGET_S = 15.0
+# A cold process has to resolve every scope and its venue evidence before
+# the first settlement can be booked; a 5 s pass deferred scopes at startup
+# and at boundaries (V16.3 first sample, 02:04 sample). The first pass per
+# book therefore gets a larger, explicit warm-up budget.
+DEFAULT_WARMUP_BUDGET_S = 30.0
+DEFAULT_INTERVAL_S = 60.0        # retry a deferred book before the next sample
 DEFAULT_BACKOFF_S = (60, 300, 900, 1800, 3600)
 DEFAULT_MAX_WORKERS = 3           # bounded concurrency, never one per customer
 IDLE_SLEEP_S = 0.05
@@ -63,6 +68,7 @@ def key_done(completed, key):
 class FundingWorker:
     def __init__(self, db, service=None, instrument_lookup=None,
                  budget_s=DEFAULT_BUDGET_S, retry_interval_s=DEFAULT_INTERVAL_S,
+                 warmup_budget_s=DEFAULT_WARMUP_BUDGET_S,
                  max_history=50, settle=None,
                  backoff_s=DEFAULT_BACKOFF_S,
                  max_workers=DEFAULT_MAX_WORKERS):
@@ -70,6 +76,7 @@ class FundingWorker:
         self.service = service
         self.instrument_lookup = instrument_lookup
         self.budget_s = float(budget_s)
+        self.warmup_budget_s = max(float(warmup_budget_s), self.budget_s)
         self.retry_interval_s = float(retry_interval_s)
         self.backoff_s = tuple(backoff_s) or (0.0,)
         self.max_history = int(max_history)
@@ -181,7 +188,9 @@ class FundingWorker:
                     'open': b['next_at'] > now,
                     'retry_in_s': round(max(0.0, b['next_at'] - now), 3),
                 }
+            ready = not self._pending
             return {'pending': sorted(f'{u}/{s}' for u, s in self._pending),
+                    'ready': ready,
                     'books': books, 'breakers': breakers,
                     'max_workers': self.max_workers,
                     'running': sum(1 for st in self._pending.values()
@@ -194,10 +203,12 @@ class FundingWorker:
         if self._settle is not None:
             return self._settle(user_id, strategy)
         from core.paper_funding import settle_book
+        warm = bool((state or {}).get('warmed'))
+        budget = self.budget_s if warm else self.warmup_budget_s
         return settle_book(
             self.db, user_id, strategy, service=self.service,
             instrument_lookup=self.instrument_lookup,
-            budget_s=self.budget_s,
+            budget_s=budget,
             # B05: a monotonic deadline, whatever the worker was given.
             monotonic=time.monotonic,
             # V15: continue after the last attempted scope, and do not ask a
@@ -320,6 +331,7 @@ class FundingWorker:
                 self._clear_breakers(key)
                 with self._lock:
                     state['ok'] = True
+                    state['warmed'] = True
                     state['running'] = False
                     state['next_at'] = 0.0
                     self._pending.pop(key, None)

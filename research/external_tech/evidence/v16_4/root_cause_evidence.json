@@ -1,0 +1,218 @@
+{
+  "generated_utc": "2026-12-13T15:45:12.722493+00:00",
+  "host": {
+    "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+    "uptime_s": 76230.84,
+    "last_boots": [
+      "reboot   system boot  7.0.0-1020-oracl Sat Dec 12 18:34   still running",
+      "reboot   system boot  7.0.0-1020-oracl Sat Dec 12 18:30 - 18:34  (00:04)",
+      "reboot   system boot  7.0.0-1017-oracl Fri Dec  4 14:47 - 18:30 (8+03:42)",
+      "reboot   system boot  7.0.0-1017-oracl Thu Dec  3 05:09 - 14:47 (1+09:37)"
+    ]
+  },
+  "reboot": {
+    "first_boot_reported": [
+      "-2 0a4129651b314a63b96c8a9d2d1f9380 Fri 2026-12-04 12:47:21 UTC Fri 2026-12-04 14:38:07 UTC",
+      " -1 b6d5a3d759fb4cfe8cc31db770488c66 Sat 2026-12-12 18:30:27 UTC Sat 2026-12-12 18:34:36 UTC",
+      "  0 a416e46c34734dfca8ef85269045750f Sat 2026-12-12 18:34:46 UTC Sun 2026-12-13 15:45:12 UTC"
+    ],
+    "apt_upgrade_18_33": "Start-Date: 2026-12-12  18:33:15\nCommandline: apt-get upgrade -y\nRequested-By: ubuntu (1001)",
+    "shutdown": "systemd-reboot at 2026-12-12 18:34:35 (boot -1), clients: systemd-reboot.service",
+    "cause": "external host maintenance: kernel 7.0.0-1020 boot at 18:30, then manual apt-get upgrade (Requested-By: ubuntu) at 18:33:15 and a second reboot at 18:34:35; no OOM/panic"
+  },
+  "services_after_reboot": {
+    "vizhi-staging-engine": "MainPID=994 NRestarts=0 ActiveState=active",
+    "vizhi-staging-web": "MainPID=998 NRestarts=0 ActiveState=active",
+    "vizhi-c2-paper": "MainPID=993 NRestarts=0 ActiveState=active",
+    "vizhi-stability-monitor": "MainPID=995 NRestarts=0 ActiveState=active",
+    "vizhi-collector": "MainPID=1172088 NRestarts=0 ActiveState=active"
+  },
+  "collector": {
+    "recovered_state": {
+      "schema": 1,
+      "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+      "started_utc": "2026-12-13T15:43:18.834748+00:00",
+      "pid": 1172088,
+      "child_pid": 1172103,
+      "previous_boot_id": null,
+      "startup_gap_s": 90688.0,
+      "startup_missed_intervals": 3,
+      "last_run": {
+        "at": "2026-12-13T15:43:19.567139+00:00",
+        "rc": 0
+      },
+      "last_ok_run": {
+        "at": "2026-12-13T15:43:19.567139+00:00",
+        "rc": 0
+      },
+      "failed_runs": 0,
+      "restarts": 0,
+      "exits": [],
+      "last_exit": null,
+      "reboot_detected": false,
+      "last_check_utc": "2026-12-13T15:44:18.841020+00:00"
+    },
+    "log_tail": [
+      "2026-12-12T02:31:48.378164+00:00 rc=0",
+      "2026-12-12T08:31:49.961036+00:00 rc=0",
+      "2026-12-12T14:31:50.874022+00:00 rc=0",
+      "2026-12-13T15:43:19.567139+00:00 rc=0"
+    ],
+    "root_cause": "collector was a nohup process with no systemd unit; the reboot killed it and nothing restarted it"
+  },
+  "report_caacc89": {
+    "verdict": "FAIL",
+    "fails": [
+      "failed samples: 5",
+      "monitor restarts: 3",
+      "service identity: vizhi-c2-paper: pid changed; vizhi-c2-paper: invocation changed; vizhi-staging-engine: pid changed; vizhi-staging-engine: invocation changed; vizhi-staging-web: pid changed; vizhi-staging-web: invocation changed",
+      "host reboot during/after the baseline",
+      "collector continuity: baseline pids [719666], current [], log readable True, runs 1/4, bad 0, max gap None"
+    ],
+    "failed": [
+      {
+        "ts": "2026-12-12T13:54:53.399947+00:00",
+        "ok": false,
+        "critical": [
+          "funding_observability"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-12T18:31:07.416978+00:00",
+        "ok": false,
+        "critical": [
+          "host_reboot",
+          "monitor_restart",
+          "service_restart"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-12T18:33:46.442395+00:00",
+        "ok": false,
+        "critical": [
+          "funding_observability",
+          "monitor_restart",
+          "service_restart",
+          "services"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-12T18:35:06.980518+00:00",
+        "ok": false,
+        "critical": [
+          "funding_observability",
+          "host_reboot",
+          "monitor_restart",
+          "service_restart"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-13T02:04:55.838962+00:00",
+        "ok": false,
+        "critical": [
+          "funding_observability"
+        ],
+        "source": "monitor.jsonl"
+      }
+    ],
+    "restarts": [
+      "2026-12-12T18:31:07.416978+00:00",
+      "2026-12-12T18:33:46.442395+00:00",
+      "2026-12-12T18:35:06.980518+00:00"
+    ],
+    "collector_runs": [
+      {
+        "at": "2026-12-12T14:31:50.874022+00:00",
+        "rc": 0
+      }
+    ],
+    "collector_log": {
+      "path": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+      "readable": true,
+      "lines": 18,
+      "error": null,
+      "runs_in_window": 1,
+      "expected_runs": 4,
+      "max_gap_s": null
+    }
+  },
+  "funding_02_04": {
+    "root_cause": "3/gold_oil XAU coverage row deferred by the 5 s worker budget at 02:00; retry interval 300 s > monitor sample at 02:04:55"
+  },
+  "boot_verify": {
+    "schema": 1,
+    "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+    "generated_utc": "2026-12-13T15:44:41.119246+00:00",
+    "ok": true,
+    "fails": [],
+    "services": {
+      "vizhi-staging-engine": {
+        "active": true,
+        "n_restarts": 0,
+        "pid": 994
+      },
+      "vizhi-staging-web": {
+        "active": true,
+        "n_restarts": 0,
+        "pid": 998
+      },
+      "vizhi-c2-paper": {
+        "active": true,
+        "n_restarts": 0,
+        "pid": 993
+      },
+      "vizhi-stability-monitor": {
+        "active": true,
+        "n_restarts": 0,
+        "pid": 995
+      },
+      "vizhi-collector": {
+        "active": true,
+        "n_restarts": 0,
+        "pid": 1172088
+      }
+    },
+    "collector": {
+      "schema": 1,
+      "generated_utc": "2026-12-13T15:44:41.119246+00:00",
+      "log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+      "interval_s": 21600,
+      "readable": true,
+      "boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+      "runs": 19,
+      "failed_runs": 0,
+      "last_run": {
+        "at": "2026-12-13T15:43:19.567139+00:00",
+        "rc": 0
+      },
+      "last_ok_run": {
+        "at": "2026-12-13T15:43:19.567139+00:00",
+        "rc": 0
+      },
+      "gap_s": 81.6,
+      "missed_intervals": 0,
+      "stale": false,
+      "error": null,
+      "ok": true
+    },
+    "database": {
+      "readable": true,
+      "integrity": "ok",
+      "foreign_key_violations": 0,
+      "last_heartbeat": "2026-12-13T15:44:32.126978+00:00",
+      "stale_coverage_rows": 0
+    },
+    "timer": {
+      "enabled": "enabled",
+      "active": "active"
+    }
+  },
+  "storage": {
+    "v16_2_growth": "72.5% -> 81.2% (+9.1 GB), 7.13 GiB in-window writes + 2.08 GiB deleted-open; VIZHI-owned <0.2 GB",
+    "current_df": "/dev/sda1        98G   50G   48G  51% /"
+  }
+}

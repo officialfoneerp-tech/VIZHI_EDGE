@@ -416,3 +416,26 @@ monitoring reset.
   gold/oil XAU open; C2 5 closed (80 %), +9.9911, 4 open; 14 signals
   all-time, 6 rejected `SAME_SIDE_CAP (2)`; 0 signals in the last 24 h.
   See `STRATEGY_EVIDENCE_V16_3.md`.
+
+### V16.4 master stabilization and final qualification (2026-12-13)
+
+Audited from code `7723ee7` / deployed `937f4b9` / evidence `caacc897`. The
+V16.3 report failed for three systemic reasons, not five bugs: the collector
+was not service-managed (died at the 2026-12-12 18:34 reboot), the funding
+worker's fixed 5 s budget deferred scopes at startup and 02:00 (retry 300 s >
+sample gap), and external host maintenance restarted every unit.
+
+| Correction | Evidence |
+|---|---|
+| Collector checkpoint + supervisor + systemd unit; restored after reboot with a 90,688 s gap / 3 missed intervals recorded, no fabrication | `collector_state_after_recovery.json` |
+| Boot verification unit (services, collector freshness, DB, heartbeat, coverage, timer); installed and PASS | `boot_verify.json` |
+| Funding worker 15 s normal / 30 s warm-up / 60 s deferred retry + `ready` | `reliability_tests.log` |
+| Report commits verified `delivery.json` after push | reliability test |
+| Retention plan (dry-run, protected data) | `retention_plan.json` |
+| Report timer re-armed daily 14:05Z (next 2026-12-14) | systemd |
+
+- Full suite with every environment gate: **1800 passed, 3 data-dependent
+  skips, 0 failed, 31 subtests**.
+- The 3 skips are real-bar no-lookahead cases with no setups; disclosed.
+- V16.4 is **not deployed**; recovery bridge installed from
+  `edge-staging/recovery/`. C2 untouched; collector restored.

@@ -1,0 +1,28 @@
+# V16.4: the seven-day collector is a supervised, systemd-managed service.
+# Before this, it was started with nohup and a host reboot killed it until an
+# operator noticed (V16.3 report: 1 of 4 expected runs, current pids empty).
+[Unit]
+Description=VIZHI EDGE seven-day paper report collector (checkpointed)
+After=network-online.target vizhi-staging-engine.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/edge
+EnvironmentFile=/home/ubuntu/edge-staging/staging.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/ubuntu/edge/.venv/bin/python -u /home/ubuntu/edge/tools/collector_supervisor.py --collector /home/ubuntu/edge-tools/tools/paper_report_collector.py --db /home/ubuntu/edge-staging/data/staging.db --outdir /home/ubuntu/edge-tools/research/external_tech/evidence/reports7d --state /home/ubuntu/edge-staging/evidence/collector_state.json --interval 21600 --days 7
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vizhi-collector
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

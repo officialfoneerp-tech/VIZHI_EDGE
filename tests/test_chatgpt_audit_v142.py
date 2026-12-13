@@ -467,7 +467,8 @@ class TestB05MonotonicDeadline:
                             on_call=on_call)
         worker = FundingWorker(db=dbf, service=_service(prov),
                                instrument_lookup=_lookup(),
-                               budget_s=0.3, retry_interval_s=0.05)
+                               budget_s=0.3, warmup_budget_s=0.3,
+                               retry_interval_s=0.05)
         worker.start()
         try:
             assert worker.enqueue(uid, 'adaptive') is True
