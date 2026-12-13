@@ -1,8 +1,9 @@
 # STRATEGY PERFORMANCE — FINAL REPORT
 
 **Cycle:** V16.5 (post-audit remediation, continuing V16.4 qualification)
-**Data cut-off:** 2026-12-13T19:00Z
-**Code:** `fix/v16.5-audit-remediation` (from `8dfdbbb`, remediation `04ee882`)
+**Data cut-off:** replays 2026-12-13T20:32Z; live books 2026-12-13T18:58Z
+**Code:** `fix/v16.5-audit-remediation` (base `8dfdbbb`; remediation `04ee882`,
+closure `a5e2120`, strategy evidence `9a6e523`)
 **Live environment:** staging paper only, `937f4b9` deployed; no production
 deployment, no real-money order, no strategy/risk parameter changed.
 **Verdict in one line:** none of the four core strategies is qualified for
