@@ -197,7 +197,7 @@ def _markdown(data):
             cells.append(f"{item.get('n', 0)} / {_fmt(item.get('exp'), 3, True)}")
         lines.append(f'| {LABELS[name]} | ' + ' | '.join(cells) + ' |')
     if data.get('gold_oil'):
-        lines += ['', '**Gold / oil (4 h, SL 3 %, TP 10 %, 0.07 %/side)**', '',
+        lines += ['', '**Gold / oil (4 h, SL 3 %, TP 6 %, 0.07 %/side — the shipped config)**', '',
                   '| Instrument | n | Win % | Exp R | Total R | PF | Verdict |',
                   '|---|---:|---:|---:|---:|---:|---|']
         for symbol, item in data['gold_oil'].items():

@@ -42,8 +42,14 @@ def test_drawdown_calls_never_pass_nan_as_equity():
 
 
 def test_funding_worker_is_bound_to_the_engine_database():
+    import re
     src = (ROOT / 'main.py').read_text()
-    assert 'funding_worker(db=db)' in src
+    # V16.5: the call sites also pass config (so paper.funding_budget_s is
+    # reachable), but every one of them must still bind the engine's own db.
+    calls = [c for c in re.findall(r'funding_worker\(([^)]*)\)', src)
+             if 'config=None, db=None' not in c]      # the definition itself
+    assert len(calls) >= 2, calls
+    assert all('db=db' in call for call in calls), calls
     assert 'FundingWorker(DBHandler(), service=None' not in src
 
 

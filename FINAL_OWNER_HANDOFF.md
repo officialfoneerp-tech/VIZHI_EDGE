@@ -103,3 +103,43 @@ Systemic audit and corrections are in `MASTER_ENGINEERING_FINAL_REPORT.md`:
 V16.4 is **not deployed**; recovery units are installed from
 `edge-staging/recovery/`. Production and live trading remain off. Read
 `MASTER_ENGINEERING_FINAL_REPORT.md`, then `WORK_PROGRESS.md`.
+
+---
+
+## V16.5 — independent audit of V16.4, remediation, and strategy qualification
+
+**Date:** 2026-12-13 late (cycle started from `8dfdbbb`).
+
+The V16.4 claims were handed to an independent auditor (Free Pi, isolated
+worktree, no source edits). It rejected them twice before accepting the
+evidence; the full trail is `AUDIT_REPAIR_HISTORY.md`, the auditor's own text is
+`INDEPENDENT_MASTER_AUDIT.md`, and the engineering record is
+`MASTER_ENGINEERING_FINAL_REPORT.md` §0.
+
+What the audit actually changed:
+
+- the engine was running a **5 s** funding budget while the report claimed
+  15 s; `main.py` now uses the module default and passes `config` at both call
+  sites, so the documented override works;
+- **one** missed-slot definition is now shared by the checkpoint, the
+  supervisor and the collector's own ledger, with a 60 s jitter tolerance, so
+  the healthy 21,600.5 s cycles stop reading as misses and the 90,688 s gap
+  reads 4 everywhere;
+- `install.sh` renders units through the same renderer the preflight validates
+  and refuses a missing interpreter — it previously wrote a `venv/bin/python`
+  path that does not exist on this host;
+- boot verification uses the 26 h funding-coverage model, survives naive or
+  garbage heartbeats, and bounds the report timer's next elapse;
+- the delivery record and summary are committed together, so a verified push
+  leaves a clean tree.
+
+**Strategy:** 30/90/365-day replays with real fees and funding, a C2 replay of
+the frozen research code, a gold/oil replay at the shipped TP 6 %, an
+out-of-sample split and a stationary-bootstrap Monte Carlo. Result: **no
+strategy is qualified for capital**, nothing was promoted, `config.yaml` is
+unchanged, and live trading remains off. Read
+`STRATEGY_PERFORMANCE_FINAL_REPORT.md` before quoting any return number.
+
+**Owner decisions still required:** deploy V16.5 or stay on `937f4b9`; approve
+storage cleanup (plan only, ~0.7 GB cache candidates plus ~4.3 GB other-project
+review items); any future change to risk limits or live enablement.
