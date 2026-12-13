@@ -15,7 +15,6 @@ silently filled.
 """
 import argparse
 import json
-import math
 import os
 import signal
 import subprocess
@@ -25,7 +24,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tools.collector_checkpoint import checkpoint  # noqa: E402
+from tools.collector_checkpoint import (  # noqa: E402
+    checkpoint, missed_slot_count)
 
 DEFAULT_INTERVAL_S = 6 * 3600
 
@@ -82,9 +82,8 @@ def main(argv=None):
                 'last_ok_run': previous.get('last_ok_run')
                 or previous['last_run'],
                 'gap_s': round(gap, 1),
-                'missed_intervals': (max(0, int(math.ceil(
-                    gap / float(args.interval))) - 1)
-                                     if args.interval > 0 else None)})
+                'missed_intervals': missed_slot_count(
+                    gap, args.interval)})
         except (KeyError, TypeError, ValueError):
             pass
     state = {'schema': 1, 'boot_id': boot, 'started_utc': started.isoformat(),

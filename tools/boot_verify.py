@@ -63,8 +63,14 @@ def service_states(names=SERVICES):
 def timer_state(name=REPORT_TIMER):
     enabled = _run(['systemctl', 'is-enabled', name])
     active = _run(['systemctl', 'is-active', name])
+    # V16.5 round-2 (audit L2): an enabled+active timer stuck far in the future
+    # used to pass. The next elapse is now part of the fact set.
+    nxt = _run(['systemctl', 'show', '-p', 'NextElapseUSecRealtime',
+                '--value', name])
+    next_elapse = (nxt.stdout.strip() if nxt else '') or None
     return {'enabled': (enabled.stdout.strip() if enabled else None),
-            'active': (active.stdout.strip() if active else None)}
+            'active': (active.stdout.strip() if active else None),
+            'next_elapse': next_elapse}
 
 
 def db_state(db_path):
@@ -157,6 +163,33 @@ def verify(db, collector_log, *, boot=None, services=None, collector=None,
         fails.append(f"report timer not enabled: {timer.get('enabled')}")
     if timer.get('active') not in ('active', 'waiting'):
         fails.append(f"report timer not active: {timer.get('active')}")
+    # A daily timer must have an elapse inside the next 36 h. `next_elapse` is
+    # absent when systemd cannot answer (unit absent); then only the two flags
+    # above apply.
+    if timer.get('next_elapse'):
+        raw = str(timer['next_elapse']).strip()
+        moment = None
+        for fmt in ('%a %Y-%m-%d %H:%M:%S %Z', '%a %Y-%m-%d %H:%M:%S',
+                    '%Y-%m-%d %H:%M:%S %Z', '%Y-%m-%d %H:%M:%S'):
+            try:
+                moment = datetime.strptime(raw, fmt)
+                break
+            except ValueError:
+                continue
+        if moment is None:
+            try:
+                moment = datetime.fromisoformat(raw.replace('Z', '+00:00'))
+            except (TypeError, ValueError):
+                moment = None
+        if moment is None:
+            fails.append('report timer next elapse unreadable')
+        else:
+            if moment.tzinfo is None:
+                moment = moment.replace(tzinfo=timezone.utc)
+            delta_h = (moment - now).total_seconds() / 3600.0
+            if delta_h > 36:
+                fails.append(f'report timer next elapse too far away: '
+                             f'{delta_h:.1f}h')
     out = {'schema': 1, 'boot_id': boot, 'generated_utc': now.isoformat(),
            'ok': not fails, 'fails': fails, 'services': services,
            'collector': collector, 'database': db, 'timer': timer}

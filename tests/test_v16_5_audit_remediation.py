@@ -110,6 +110,17 @@ class TestCheckpointFindings:
         out = cc.checkpoint(log, 6 * 3600, now=NOW)
         assert out['missed_intervals'] == missed
 
+    def test_scheduling_jitter_is_not_a_missed_interval(self, tmp_path):
+        # The production log's healthy intervals are 21,600.5-21,601.6 s.
+        log = tmp_path / 'collector.log'
+        started = NOW - timedelta(seconds=21600.5)
+        log.write_text(started.strftime('%Y-%m-%dT%H:%M:%S.%f+00:00')
+                       + ' rc=0\n')
+        out = cc.checkpoint(log, 6 * 3600, now=NOW)
+        assert out['missed_intervals'] == 0
+        for jitter in (21600.5, 21601.6, 21600.0):
+            assert cc.missed_slot_count(jitter, 21600) == 0
+
     def test_recovery_gap_reports_four_slots(self, tmp_path):
         # The V16.4 evidence gap: 90,688 s over a 6 h interval.
         log = tmp_path / 'collector.log'
@@ -117,6 +128,29 @@ class TestCheckpointFindings:
         out = cc.checkpoint(log, 6 * 3600, now=NOW)
         assert out['gap_s'] == pytest.approx(90688.0)
         assert out['missed_intervals'] == 4
+
+
+class TestCanonicalMissedSlots:
+    def test_checkpoint_and_collector_ledger_agree(self, tmp_path):
+        from tools import paper_report_collector as prc
+        now = NOW
+        gap = 90688.0
+        last = now - timedelta(seconds=gap)
+        log = tmp_path / 'collector.log'
+        _log(log, [(last, 0)])
+        out = cc.checkpoint(log, 6 * 3600, now=now)
+        state = {'runs': [{'finished_utc': last.isoformat(), 'rc': 0}]}
+        ledger = prc.missed_slots(state, 6 * 3600, now)
+        assert out['missed_intervals'] == 4
+        assert len(ledger) == out['missed_intervals']
+
+    def test_ledger_and_count_agree_across_gaps(self, tmp_path):
+        from tools import paper_report_collector as prc
+        for gap_s in (21600, 21600.5, 46800, 90688, 3 * 86400):
+            last = NOW - timedelta(seconds=gap_s)
+            state = {'runs': [{'finished_utc': last.isoformat(), 'rc': 0}]}
+            ledger = prc.missed_slots(state, 6 * 3600, NOW)
+            assert len(ledger) == cc.missed_slot_count(gap_s, 6 * 3600), gap_s
 
 
 FAKE_COLLECTOR = '''\
@@ -234,7 +268,7 @@ class TestBootVerifyFindings:
     def test_default_collector_age_is_bounded(self):
         import inspect
         sig = inspect.signature(bv.verify)
-        assert sig.parameters['collector_max_age_s'].default is not None
+        assert sig.parameters['collector_max_age_s'].default == 7 * 3600
 
 
 class TestUnitsUnderTheGate:
@@ -249,6 +283,9 @@ class TestUnitsUnderTheGate:
             directives = [line.strip() for line in text.splitlines()
                           if line.strip() and not line.strip().startswith('#')]
             assert 'StartLimitIntervalSec=0' not in directives
+        text = units['vizhi-collector.service']
+        assert 'StartLimitBurst=5' in text
+        assert 'StartLimitIntervalSec=900' in text
 
     def test_collector_restart_is_bounded(self):
         units = vdc.render_units(app_dir=str(ROOT))
@@ -286,3 +323,77 @@ class TestDeliveryTreeClean:
             capture_output=True, text=True).stdout
         payload = json.loads(committed)
         assert payload['delivery']['record']['verified'] is True
+
+
+class TestTimerElapse:
+    def _healthy(self):
+        return {
+            'services': {name: {'active': True, 'pid': 10}
+                         for name in bv.SERVICES},
+            'collector': {'readable': True, 'last_ok_run': {
+                'at': (NOW - timedelta(hours=1)).isoformat(), 'rc': 0},
+                'stale': False, 'gap_s': 3600},
+            'db_state_fn': lambda db: {
+                'readable': True, 'integrity': 'ok',
+                'foreign_key_violations': 0,
+                'last_heartbeat': (NOW - timedelta(seconds=5)).isoformat(),
+                'stale_coverage_rows': 0},
+            'now': NOW,
+        }
+
+    def test_a_daily_timer_must_elapse_within_36_hours(self):
+        healthy = self._healthy()
+        healthy['timer'] = {'enabled': 'enabled', 'active': 'active',
+                            'next_elapse':
+                                (NOW + timedelta(days=9)).strftime(
+                                    '%a %Y-%m-%d %H:%M:%S UTC')}
+        out = bv.verify('unused.db', 'unused.log', **healthy)
+        assert out['ok'] is False
+        assert any('next elapse' in fail for fail in out['fails'])
+
+    def test_a_normal_next_elapse_passes(self):
+        healthy = self._healthy()
+        healthy['timer'] = {'enabled': 'enabled', 'active': 'active',
+                            'next_elapse':
+                                (NOW + timedelta(hours=19)).strftime(
+                                    '%a %Y-%m-%d %H:%M:%S UTC')}
+        out = bv.verify('unused.db', 'unused.log', **healthy)
+        assert out['ok'] is True, out['fails']
+
+    def test_an_unreadable_elapse_fails_closed(self):
+        healthy = self._healthy()
+        healthy['timer'] = {'enabled': 'enabled', 'active': 'active',
+                            'next_elapse': 'soon'}
+        out = bv.verify('unused.db', 'unused.log', **healthy)
+        assert out['ok'] is False
+        assert any('unreadable' in fail for fail in out['fails'])
+
+
+class TestSingleUnitRenderer:
+    def test_installer_uses_the_preflight_renderer(self):
+        script = (ROOT / 'deploy' / 'install.sh').read_text()
+        assert 'v14_deploy_check.py --render-dir' in script
+        # The old second renderer substituted its own __PYTHON__ with
+        # venv/bin/python and shipped a dead path on .venv hosts (N1).
+        assert 's|__PYTHON__' not in script
+        assert 'STOP: ' in script
+
+    def test_render_dir_resolves_the_existing_interpreter(self, tmp_path):
+        app = tmp_path / 'app'
+        (app / 'deploy').mkdir(parents=True)
+        (app / '.venv' / 'bin').mkdir(parents=True)
+        (app / '.venv' / 'bin' / 'python').write_text('')
+        (app / '.venv' / 'bin' / 'python').chmod(0o755)
+        for name in vdc.UNITS:
+            src = ROOT / 'deploy' / name
+            (app / 'deploy' / name).write_text(src.read_text())
+        (app / 'deploy' / vdc.LOGROTATE).write_text(
+            (ROOT / 'deploy' / vdc.LOGROTATE).read_text())
+        out = tmp_path / 'rendered'
+        code = vdc.main(['--render-dir', str(out), '--app-dir', str(app),
+                         '--user', 'ubuntu', '--env-file', '/tmp/none.env'])
+        assert code == 0
+        text = (out / 'vizhi-collector.service').read_text()
+        assert f'ExecStart={app}/.venv/bin/python' in text
+        assert '/venv/bin/python' not in text.replace('.venv/bin/python',
+                                                      '')

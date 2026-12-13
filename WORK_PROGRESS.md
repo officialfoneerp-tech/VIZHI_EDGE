@@ -422,12 +422,13 @@ monitoring reset.
 Audited from code `7723ee7` / deployed `937f4b9` / evidence `caacc897`. The
 V16.3 report failed for three systemic reasons, not five bugs: the collector
 was not service-managed (died at the 2026-12-12 18:34 reboot), the funding
-worker's fixed 5 s budget deferred scopes at startup and 02:00 (retry 300 s >
-sample gap), and external host maintenance restarted every unit.
+worker's fixed 5 s budget deferred scopes at startup and 02:00 (each retry hit
+the same 5 s budget and re-deferred, so the scope was still deferred across the
+monitor's 900 s sample), and external host maintenance restarted every unit.
 
 | Correction | Evidence |
 |---|---|
-| Collector checkpoint + supervisor + systemd unit; restored after reboot with a 90,688 s gap / 3 missed intervals recorded, no fabrication | `collector_state_after_recovery.json` |
+| Collector checkpoint + supervisor + systemd unit; restored after reboot with a 90,688 s gap recorded (3 in the state file as written; the corrected count is 4 — see V16.5 below), no fabrication | `collector_state_after_recovery.json`, `v16_5_recovery_gap_correction.json` |
 | Boot verification unit (services, collector freshness, DB, heartbeat, coverage, timer); installed and PASS | `boot_verify.json` |
 | Funding worker 15 s normal / 30 s warm-up / 60 s deferred retry + `ready` | `reliability_tests.log` |
 | Report commits verified `delivery.json` after push | reliability test |
@@ -439,3 +440,67 @@ sample gap), and external host maintenance restarted every unit.
 - The 3 skips are real-bar no-lookahead cases with no setups; disclosed.
 - V16.4 is **not deployed**; recovery bridge installed from
   `edge-staging/recovery/`. C2 untouched; collector restored.
+
+### V16.5 independent-audit remediation and strategy qualification (2026-12-13)
+
+Base `8dfdbbb` (V16.4). An independent auditor (Free Pi, `deepseek-v4-flash`,
+isolated worktree, no source edits allowed) reviewed V16.4 and rejected it on
+claims the code did not support. Two rounds ran; the repair trail with every
+finding, verdict and test is `AUDIT_REPAIR_HISTORY.md`, and the auditor's own
+reports are appended to `INDEPENDENT_MASTER_AUDIT.md`.
+
+| Round | Verdict | What it found |
+|---|---|---|
+| 1 | REJECT | 2 HIGH (5 s budget actually ran in the engine; false "300 s > 900 s" mechanism), 8 MEDIUM, 4 LOW |
+| 2 | REJECT | 9 of 12 fixed; installer wrote a dead interpreter, two missed-slot definitions disagreed, `WORK_PROGRESS` not updated, `status.ready` overstated, red full-suite log unexplained, timer bound skipped |
+| 3 | (this commit) | every remaining condition closed with a test that fails on the previous commit |
+
+**What changed in V16.5**
+
+- `main.py` builds the funding worker with `DEFAULT_BUDGET_S` (15 s) and passes
+  `config` at both engine call sites, so the override is reachable.
+- `tools/collector_checkpoint.py`: one canonical `missed_slot_count()` with a
+  60 s jitter tolerance, shared by the supervisor and the collector's own
+  `missed_slots()` ledger; an all-failed log is no longer `ok`.
+- `tools/boot_verify.py`: the 26 h funding-coverage model, timezone-safe
+  heartbeat parsing, a bounded default collector age, and a report-timer
+  next-elapse bound (36 h).
+- `tools/release_report.py`: the delivery record and the summary are committed
+  together, so a verified push leaves a clean tree.
+- `deploy/vizhi-{collector,boot-verify}.service`: placeholders + finite start
+  limits; `deploy/install.sh` renders through `tools/v14_deploy_check.py
+  --render-dir` (single renderer) and refuses a missing `ExecStart` binary.
+  Paper units install only with `VIZHI_PAPER_UNITS=1`.
+- `tools/strategy_qualification.py`, `tools/strategy_report.py`,
+  `tools/c2_replay.py`, `tools/freepi_audit.py`: reproducible strategy replays
+  and the auditor runner.
+
+**Tests**
+
+```
+PYTHONPATH=.:tests .venv/bin/python -m pytest tests -q -rs
+=> 1802 passed, 19 skipped, 0 failed, 31 subtests passed in 519.56s
+```
+
+- The 19 skips are 16 environment gates (MariaDB ×12, UI toolchain ×3,
+  canonical-sync ×1) plus the same 3 data-dependent no-lookahead cases V16.4
+  reported. V16.4's "1800 passed / 3 skipped" ran with those gates enabled, so
+  the two counts are not directly comparable; see
+  `research/external_tech/evidence/audit/README.md`.
+- A first run in a **fresh** worktree showed 7 failed because
+  `data/funding_schedules.json` (untracked runtime cache) was absent. The same
+  tests fail at `8dfdbbb` without it and pass with it restored (94 passed);
+  both logs are committed beside the explanation.
+- New regression file: `tests/test_v16_5_audit_remediation.py` (26 tests). 15
+  of its first 18 failed at `8dfdbbb`; the other 3 are boundary/compat guards.
+
+**Strategy qualification** (detail in `STRATEGY_PERFORMANCE_FINAL_REPORT.md`):
+30/90/365-day replays on Binance candles with real fees and funding, causal
+causality check, out-of-sample split, stationary-bootstrap Monte Carlo, plus a
+C2 replay of the frozen research code and a gold/oil replay at the shipped
+TP 6 %. No strategy is qualified for capital; nothing was promoted and
+`config.yaml` is unchanged.
+
+**Still not done:** V16.5 is not deployed; the two paper units are installed
+from the V16.4 templates, not re-rendered; the L2 timer bound is implemented in
+code but the running boot-verify unit will only use it after deployment.

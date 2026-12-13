@@ -230,7 +230,9 @@ def settle_paper_funding_books(db, user_id, engines, config=None):
         return {}
     # A05: settlement is venue I/O, so it runs on the funding worker thread.
     # The trading loop only enqueues (O(1), no lock held across a request).
-    worker = funding_worker(db=db)
+    # V16.5 round-2 (audit N5): pass the config so paper.funding_budget_s can
+    # actually reach the worker from the engine's call sites.
+    worker = funding_worker(config=config, db=db)
     if worker is None:
         return {}
     try:
@@ -269,7 +271,7 @@ def enqueue_paper_funding_books(db, config=None):
         return {}
     if not books:
         return {}
-    worker = funding_worker(db=db)
+    worker = funding_worker(config=config, db=db)
     if worker is None:
         return {}
     out = {}

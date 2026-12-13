@@ -1,0 +1,517 @@
+{
+  "generated": "2026-12-13T19:01:47.123839+00:00",
+  "sl_pct": 0.03,
+  "tp_pct": 0.06,
+  "fee_per_side": 0.0007,
+  "instruments": [
+    {
+      "venue": "gate",
+      "symbol": "XAU/USDT:USDT",
+      "bars": 2001,
+      "first": "2026-01-14 08:00:00+00:00",
+      "last": "2026-12-13 16:00:00+00:00",
+      "buy_hold_pct": -19.367,
+      "n": 20,
+      "win_pct": 50.0,
+      "exp_r": 0.4898,
+      "tot_r": 9.7954,
+      "pf": 2.005,
+      "maxdd_r": -2.2347,
+      "halves": [
+        {
+          "n": 10,
+          "win_pct": 60.0,
+          "exp_r": 0.7539,
+          "tot_r": 7.5389,
+          "pf": 2.8007
+        },
+        {
+          "n": 10,
+          "win_pct": 40.0,
+          "exp_r": 0.2256,
+          "tot_r": 2.2565,
+          "pf": 1.4059
+        }
+      ],
+      "quarters": [
+        {
+          "period": "2026Q1",
+          "n": 5,
+          "win_pct": 60.0,
+          "exp_r": 0.7539,
+          "tot_r": 3.7695,
+          "pf": 2.8019
+        },
+        {
+          "period": "2026Q2",
+          "n": 4,
+          "win_pct": 75.0,
+          "exp_r": 1.2042,
+          "tot_r": 4.8168,
+          "pf": 5.599
+        },
+        {
+          "period": "2026Q3",
+          "n": 5,
+          "win_pct": 20.0,
+          "exp_r": -0.4469,
+          "tot_r": -2.2347,
+          "pf": 0.4662
+        },
+        {
+          "period": "2026Q4",
+          "n": 6,
+          "win_pct": 50.0,
+          "exp_r": 0.574,
+          "tot_r": 3.4439,
+          "pf": 2.4229
+        }
+      ],
+      "positive_quarters": 3,
+      "quarter_count": 4,
+      "doubled_cost": {
+        "n": 20,
+        "exp_r": 0.4435,
+        "tot_r": 8.8696,
+        "pf": 1.8684
+      },
+      "positive_halves": 2,
+      "half_count": 2
+    },
+    {
+      "venue": "gate",
+      "symbol": "CL/USDT:USDT",
+      "bars": 1366,
+      "first": "2026-04-30 04:00:00+00:00",
+      "last": "2026-12-13 16:00:00+00:00",
+      "buy_hold_pct": -29.424,
+      "n": 23,
+      "win_pct": 47.826,
+      "exp_r": 0.3034,
+      "tot_r": 6.9792,
+      "pf": 1.5556,
+      "maxdd_r": -3.1393,
+      "halves": [
+        {
+          "n": 11,
+          "win_pct": 45.455,
+          "exp_r": 0.3167,
+          "tot_r": 3.4839,
+          "pf": 1.5546
+        },
+        {
+          "n": 12,
+          "win_pct": 50.0,
+          "exp_r": 0.2913,
+          "tot_r": 3.4953,
+          "pf": 1.5566
+        }
+      ],
+      "quarters": [
+        {
+          "period": "2026Q2",
+          "n": 5,
+          "win_pct": 40.0,
+          "exp_r": 0.1535,
+          "tot_r": 0.7674,
+          "pf": 1.2442
+        },
+        {
+          "period": "2026Q3",
+          "n": 10,
+          "win_pct": 50.0,
+          "exp_r": 0.4528,
+          "tot_r": 4.5284,
+          "pf": 1.8657
+        },
+        {
+          "period": "2026Q4",
+          "n": 8,
+          "win_pct": 50.0,
+          "exp_r": 0.2104,
+          "tot_r": 1.6834,
+          "pf": 1.402
+        }
+      ],
+      "positive_quarters": 3,
+      "quarter_count": 3,
+      "doubled_cost": {
+        "n": 23,
+        "exp_r": 0.2566,
+        "tot_r": 5.9017,
+        "pf": 1.4485
+      },
+      "positive_halves": 2,
+      "half_count": 2
+    },
+    {
+      "venue": "binance",
+      "symbol": "PAXG/USDT",
+      "bars": 13037,
+      "first": "2021-01-01 00:00:00+00:00",
+      "last": "2026-12-13 16:00:00+00:00",
+      "buy_hold_pct": 91.677,
+      "n": 81,
+      "win_pct": 49.383,
+      "exp_r": 0.4444,
+      "tot_r": 35.9994,
+      "pf": 1.8548,
+      "maxdd_r": -5.6554,
+      "halves": [
+        {
+          "n": 40,
+          "win_pct": 47.5,
+          "exp_r": 0.3779,
+          "tot_r": 15.1158,
+          "pf": 1.6876
+        },
+        {
+          "n": 41,
+          "win_pct": 51.22,
+          "exp_r": 0.5094,
+          "tot_r": 20.8835,
+          "pf": 2.0375
+        }
+      ],
+      "quarters": [
+        {
+          "period": "2021Q1",
+          "n": 1,
+          "win_pct": 100.0,
+          "exp_r": 1.9547,
+          "tot_r": 1.9547,
+          "pf": null
+        },
+        {
+          "period": "2021Q2",
+          "n": 4,
+          "win_pct": 50.0,
+          "exp_r": 0.4526,
+          "tot_r": 1.8105,
+          "pf": 1.8649
+        },
+        {
+          "period": "2021Q3",
+          "n": 2,
+          "win_pct": 50.0,
+          "exp_r": 0.4544,
+          "tot_r": 0.9088,
+          "pf": 1.8688
+        },
+        {
+          "period": "2021Q4",
+          "n": 1,
+          "win_pct": 0.0,
+          "exp_r": -1.0474,
+          "tot_r": -1.0474,
+          "pf": 0.0
+        },
+        {
+          "period": "2022Q1",
+          "n": 3,
+          "win_pct": 66.667,
+          "exp_r": 0.9526,
+          "tot_r": 2.8579,
+          "pf": 3.7323
+        },
+        {
+          "period": "2022Q2",
+          "n": 3,
+          "win_pct": 0.0,
+          "exp_r": -1.0469,
+          "tot_r": -3.1407,
+          "pf": 0.0
+        },
+        {
+          "period": "2022Q3",
+          "n": 3,
+          "win_pct": 66.667,
+          "exp_r": 0.954,
+          "tot_r": 2.8621,
+          "pf": 3.7327
+        },
+        {
+          "period": "2022Q4",
+          "n": 2,
+          "win_pct": 0.0,
+          "exp_r": -1.0474,
+          "tot_r": -2.0947,
+          "pf": 0.0
+        },
+        {
+          "period": "2023Q1",
+          "n": 5,
+          "win_pct": 20.0,
+          "exp_r": -0.4472,
+          "tot_r": -2.2361,
+          "pf": 0.4661
+        },
+        {
+          "period": "2023Q2",
+          "n": 2,
+          "win_pct": 50.0,
+          "exp_r": 0.453,
+          "tot_r": 0.906,
+          "pf": 1.8662
+        },
+        {
+          "period": "2023Q4",
+          "n": 4,
+          "win_pct": 50.0,
+          "exp_r": 0.4533,
+          "tot_r": 1.8133,
+          "pf": 1.8662
+        },
+        {
+          "period": "2024Q1",
+          "n": 1,
+          "win_pct": 100.0,
+          "exp_r": 1.9519,
+          "tot_r": 1.9519,
+          "pf": null
+        },
+        {
+          "period": "2024Q2",
+          "n": 2,
+          "win_pct": 100.0,
+          "exp_r": 1.9519,
+          "tot_r": 3.9039,
+          "pf": null
+        },
+        {
+          "period": "2024Q3",
+          "n": 2,
+          "win_pct": 100.0,
+          "exp_r": 1.9519,
+          "tot_r": 3.9039,
+          "pf": null
+        },
+        {
+          "period": "2024Q4",
+          "n": 3,
+          "win_pct": 33.333,
+          "exp_r": -0.0476,
+          "tot_r": -0.1428,
+          "pf": 0.9318
+        },
+        {
+          "period": "2025Q1",
+          "n": 5,
+          "win_pct": 40.0,
+          "exp_r": 0.1529,
+          "tot_r": 0.7646,
+          "pf": 1.2435
+        },
+        {
+          "period": "2025Q2",
+          "n": 6,
+          "win_pct": 50.0,
+          "exp_r": 0.453,
+          "tot_r": 2.7179,
+          "pf": 1.8662
+        },
+        {
+          "period": "2025Q3",
+          "n": 5,
+          "win_pct": 40.0,
+          "exp_r": 0.1526,
+          "tot_r": 0.7632,
+          "pf": 1.243
+        },
+        {
+          "period": "2025Q4",
+          "n": 4,
+          "win_pct": 50.0,
+          "exp_r": 0.453,
+          "tot_r": 1.8119,
+          "pf": 1.8662
+        },
+        {
+          "period": "2026Q1",
+          "n": 9,
+          "win_pct": 66.667,
+          "exp_r": 0.9533,
+          "tot_r": 8.5793,
+          "pf": 3.7341
+        },
+        {
+          "period": "2026Q2",
+          "n": 4,
+          "win_pct": 75.0,
+          "exp_r": 1.2042,
+          "tot_r": 4.8168,
+          "pf": 5.599
+        },
+        {
+          "period": "2026Q3",
+          "n": 5,
+          "win_pct": 20.0,
+          "exp_r": -0.4469,
+          "tot_r": -2.2347,
+          "pf": 0.4662
+        },
+        {
+          "period": "2026Q4",
+          "n": 5,
+          "win_pct": 60.0,
+          "exp_r": 0.9138,
+          "tot_r": 4.5691,
+          "pf": 4.5281
+        }
+      ],
+      "positive_quarters": 17,
+      "quarter_count": 23,
+      "doubled_cost": {
+        "n": 81,
+        "exp_r": 0.3975,
+        "tot_r": 32.1996,
+        "pf": 1.7313
+      },
+      "positive_halves": 2,
+      "half_count": 2
+    },
+    {
+      "venue": "binance",
+      "symbol": "XAU/USDT:USDT",
+      "bars": 2205,
+      "first": "2025-12-11 08:00:00+00:00",
+      "last": "2026-12-13 16:00:00+00:00",
+      "buy_hold_pct": -11.6,
+      "n": 27,
+      "win_pct": 44.444,
+      "exp_r": 0.3139,
+      "tot_r": 8.4763,
+      "pf": 1.5662,
+      "maxdd_r": -3.2779,
+      "halves": [
+        {
+          "n": 13,
+          "win_pct": 46.154,
+          "exp_r": 0.3381,
+          "tot_r": 4.3954,
+          "pf": 1.6001
+        },
+        {
+          "n": 14,
+          "win_pct": 42.857,
+          "exp_r": 0.2915,
+          "tot_r": 4.0809,
+          "pf": 1.5338
+        }
+      ],
+      "quarters": [
+        {
+          "period": "2026Q1",
+          "n": 10,
+          "win_pct": 50.0,
+          "exp_r": 0.4535,
+          "tot_r": 4.5354,
+          "pf": 1.8672
+        },
+        {
+          "period": "2026Q2",
+          "n": 5,
+          "win_pct": 60.0,
+          "exp_r": 0.7539,
+          "tot_r": 3.7695,
+          "pf": 2.7995
+        },
+        {
+          "period": "2026Q3",
+          "n": 5,
+          "win_pct": 20.0,
+          "exp_r": -0.4469,
+          "tot_r": -2.2347,
+          "pf": 0.4662
+        },
+        {
+          "period": "2026Q4",
+          "n": 7,
+          "win_pct": 42.857,
+          "exp_r": 0.3437,
+          "tot_r": 2.4062,
+          "pf": 1.6958
+        }
+      ],
+      "positive_quarters": 3,
+      "quarter_count": 4,
+      "doubled_cost": {
+        "n": 27,
+        "exp_r": 0.2675,
+        "tot_r": 7.2218,
+        "pf": 1.4609
+      },
+      "positive_halves": 2,
+      "half_count": 2
+    },
+    {
+      "venue": "binance",
+      "symbol": "CL/USDT:USDT",
+      "bars": 1539,
+      "first": "2026-04-01 08:00:00+00:00",
+      "last": "2026-12-13 16:00:00+00:00",
+      "buy_hold_pct": -22.686,
+      "n": 24,
+      "win_pct": 45.833,
+      "exp_r": 0.2472,
+      "tot_r": 5.9332,
+      "pf": 1.436,
+      "maxdd_r": -3.1393,
+      "halves": [
+        {
+          "n": 12,
+          "win_pct": 41.667,
+          "exp_r": 0.2032,
+          "tot_r": 2.4379,
+          "pf": 1.3327
+        },
+        {
+          "n": 12,
+          "win_pct": 50.0,
+          "exp_r": 0.2913,
+          "tot_r": 3.4953,
+          "pf": 1.5566
+        }
+      ],
+      "quarters": [
+        {
+          "period": "2026Q2",
+          "n": 6,
+          "win_pct": 33.333,
+          "exp_r": -0.0464,
+          "tot_r": -0.2786,
+          "pf": 0.9335
+        },
+        {
+          "period": "2026Q3",
+          "n": 10,
+          "win_pct": 50.0,
+          "exp_r": 0.4528,
+          "tot_r": 4.5284,
+          "pf": 1.8657
+        },
+        {
+          "period": "2026Q4",
+          "n": 8,
+          "win_pct": 50.0,
+          "exp_r": 0.2104,
+          "tot_r": 1.6834,
+          "pf": 1.4019
+        }
+      ],
+      "positive_quarters": 2,
+      "quarter_count": 3,
+      "doubled_cost": {
+        "n": 24,
+        "exp_r": 0.2004,
+        "tot_r": 4.8097,
+        "pf": 1.3375
+      },
+      "positive_halves": 2,
+      "half_count": 2
+    }
+  ],
+  "_trades": [],
+  "validation": {},
+  "validation_ok": false
+}

@@ -171,19 +171,32 @@ bash site/build.sh
 
 say "Services"
 mkdir -p logs
+# ONE renderer. `tools/v14_deploy_check.py` resolves the interpreter that
+# actually exists (venv or .venv), substitutes every placeholder and refuses a
+# unit whose ExecStart binary is missing. install.sh used to do its own sed and
+# wrote a dead `venv/bin/python` path on hosts that use `.venv` (V16.5 round-2
+# audit N1).
+RENDER_DIR="$(mktemp -d)"
+python3 tools/v14_deploy_check.py --render-dir "$RENDER_DIR" \
+    --app-dir "$APP_DIR" --user "$RUN_USER" \
+    --env-file "${VIZHI_ENV_FILE:-/etc/tradingbot/.env}" >/dev/null || {
+    echo "STOP: a unit failed to render (see tools/v14_deploy_check.py --render-dir)."
+    exit 1
+}
 # The paper-research units (collector, boot verification, stability monitor)
 # are staging/paper infrastructure, so they are installed only when asked for.
-# They are rendered with the same four placeholders the preflight validates
-# (V16.5, audit M7).
-PAPER_UNITS=""
+INSTALL_UNITS="tradingbot.service vizhi-edge-web.service"
 if [ "${VIZHI_PAPER_UNITS:-0}" = "1" ]; then
-    PAPER_UNITS="vizhi-collector vizhi-boot-verify vizhi-stability-monitor vizhi-stability-monitor-check"
+    INSTALL_UNITS="$INSTALL_UNITS vizhi-collector.service vizhi-boot-verify.service vizhi-stability-monitor.service vizhi-stability-monitor-check.service vizhi-stability-monitor-check.timer"
 fi
-for unit in tradingbot vizhi-edge-web $PAPER_UNITS; do
-    sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" \
-        -e "s|__ENV_FILE__|${VIZHI_ENV_FILE:-/etc/tradingbot/.env}|g" \
-        -e "s|__PYTHON__|$APP_DIR/venv/bin/python|g" "deploy/$unit.service" \
-        | sudo tee "/etc/systemd/system/$unit.service" >/dev/null
+for unit in $INSTALL_UNITS; do
+    # Fail before installing, not at boot: the interpreter must run.
+    exec_bin="$(sed -n 's|^ExecStart=||p' "$RENDER_DIR/$unit" | head -1 | awk '{print $1}')"
+    if [ -n "$exec_bin" ] && [ ! -x "$exec_bin" ]; then
+        echo "STOP: $unit would start a missing binary: $exec_bin"
+        exit 1
+    fi
+    sudo install -m 644 "$RENDER_DIR/$unit" "/etc/systemd/system/$unit"
 done
 sed -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__USER__|$RUN_USER|g" deploy/logrotate \
     | sudo tee /etc/logrotate.d/vizhi-edge >/dev/null

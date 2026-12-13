@@ -312,3 +312,553 @@ hardening** failure. **REJECT** until conditions 1–7 in the Verdict are met; a
 that point the evidence supports ACCEPT.
 
 *End of report. No source was edited; no service was deployed or restarted.*
+
+---
+
+# ROUND 2 — V16.5 remediation re-audit
+
+**Auditor:** the same independent auditor that filed the round-1 REJECT.
+**Worktree:** `/home/ubuntu/edge-v16-5` (detached at `04ee882`, "fix(v16.5):
+independent-audit remediation for V16.4 claims and hardening").
+**Interpreter:** `/home/ubuntu/edge-v14/.venv/bin/python` (no `.venv` in this worktree).
+**Scope:** `AUDIT_REPAIR_HISTORY.md` claims every round-1 finding is fixed —
+verified finding by finding against the source, plus a regression sweep and a
+search for defects introduced *by* the fix.
+**Constraint observed:** no source edited, no service touched, no deploy; the
+only repo file written is this section. Scratch copies for mutation testing
+were made under `/tmp`.
+
+### Audit-integrity note (must be stated before the verdict)
+
+1. **The tree is not quiescent.** A separate process was writing into this
+   worktree during the audit: `tools/strategy_report.py` (`M`),
+   `tools/c2_replay.py` (`??`, 18:57:47Z) and
+   `research/external_tech/evidence/strategy/*.json` (18:50–19:00Z), i.e. after
+   the audited commit. Every file in scope was verified byte-identical to
+   `04ee882` before and after the audit:
+
+   ```
+   for f in main.py core/funding_worker.py tools/collector_{checkpoint,supervisor}.py \
+            tools/boot_verify.py tools/release_report.py tools/v14_deploy_check.py \
+            deploy/vizhi-{collector,boot-verify}.service deploy/install.sh \
+            tests/test_v16_5_audit_remediation.py MASTER_ENGINEERING_FINAL_REPORT.md \
+            AUDIT_REPAIR_HISTORY.md; do git diff --quiet HEAD -- $f ...
+   => 13/13 "clean vs 04ee882"
+   ```
+
+   The findings below are therefore about `04ee882`, not about the drifted
+   working tree. (A concurrent writer is also the most plausible cause of the
+   7 no-repro failures described in N6.)
+2. The claims are judged as claims. Where the repair history says "FIXED …
+   `<test>`", I ran that test on the fix **and** on the previous code, because a
+   test that also passes at `8dfdbbb` is not evidence of a fix.
+
+---
+
+## Verdict per finding
+
+| ID | Round-1 finding | Round-2 verdict |
+|---|---|---|
+| H1 | engine built the worker with 5.0 | **FIXED** (with a residual: the config knob is unreachable from the engine's real call sites) |
+| H2 | false "300 s > 900 s" mechanism | **PARTIALLY FIXED** — `WORK_PROGRESS.md:425` still states it verbatim |
+| M1 | all-failed log reads `ok:true` | **FIXED** |
+| M2 | missed-interval accounting off by one | **PARTIALLY FIXED** — the 4 is now right, but the formula has zero tolerance and now contradicts the collector's own slot ledger |
+| M3 | `status.ready` vacuous, no consumer | **PARTIALLY FIXED** — no longer vacuous; still no consumer, and the report's "wired through `main.py`" is false |
+| M4 | `restarts` never written | **FIXED** |
+| M5 | ad-hoc 2 h coverage age | **FIXED** |
+| M6 | naive heartbeat `TypeError` | **FIXED** |
+| M7 | units outside the render gate, hardcoded paths | **PARTIALLY FIXED** — now rendered and validated by the preflight; the *installer* still writes a dead interpreter path (N1) |
+| M8 | unbounded restart loop | **FIXED** (bounded; see N7 for the operational consequence) |
+| L1 | `collector_max_age_s=None` default | **FIXED** |
+| L2 | report-timer next-elapse not bounded | **NOT ACCEPTABLY DEFERRED** — trigger is dishonest and the fix is ~6 lines |
+| L3 | dirty evidence tree after a verified push | **FIXED** |
+
+---
+
+### H1 — FIXED (residual)
+
+`main.py:300,306-313` now imports and passes `DEFAULT_BUDGET_S`:
+
+```text
+300:  from core.funding_worker import DEFAULT_BUDGET_S, FundingWorker
+312:                                          'funding_budget_s',
+313:                                          DEFAULT_BUDGET_S)),)
+```
+
+Proof (live objects, not the test's mocks):
+
+```text
+DEFAULT_BUDGET_S 15.0 warmup 30.0 interval 60.0
+engine budget with empty config -> 15.0
+```
+
+No other construction path remains: `grep -rn "FundingWorker(" --include=*.py .`
+(excluding tests) → only `main.py:309`, and `grep funding_budget_s` outside the
+audit reports → only `main.py:312` and the new test. `config.yaml` still has no
+`paper:` section, so the deployed budget is now genuinely 15 s. **Residual
+(LOW):** the production call sites pass no config —
+`main.py:233` and `main.py:272` call `funding_worker(db=db)` — so
+`paper.funding_budget_s` can never take effect in the engine. The repair
+history's "an explicit `paper.funding_budget_s` still wins" is true of the
+function and false of the deployed path; it is the same class of statement that
+produced H1.
+
+Settlement-timing regression check (asked for in the brief): the budget is
+passed to `settle_book(budget_s=...)` as a monotonic deadline
+(`core/funding_worker.py:212-217`), the worker runs on its own thread pool
+(`:70-79`, `max_workers=3`), and the retry interval is 60 s
+(`core/funding_worker.py:58`). No test, monitor or qualifier asserts a settle
+latency bound that 15 s violates; the V16.4+ suites are green
+(`tests/test_v16_4_system_reliability.py` 30 passed as part of the 121). The
+only untested corner is many-books-per-tick (the concurrency test is skipped
+without `STAGING_DATABASE_URL`, see N6); at 15 s × 3 workers a tick with > 12
+books can exceed the 60 s retry interval. Not a defect today (1–2 books/user),
+worth a load test.
+
+### H2 — PARTIALLY FIXED
+
+`MASTER_ENGINEERING_FINAL_REPORT.md:30-32,57,172` are corrected as claimed
+("the monitor samples every 900 s. The real mechanism was repeated deferral at
+a 5 s budget"). But the exact sentence round 1 flagged is still in the tree:
+
+```text
+$ grep -rn "sample gap" WORK_PROGRESS.md
+425:worker’s fixed 5 s budget deferred scopes at startup and 02:00 (retry 300 s >
+426:sample gap), and external host maintenance restarted every unit.
+```
+
+`WORK_PROGRESS.md` was **not touched by `04ee882`** (`git show --name-only`
+lists it nowhere), so the false mechanism survives in the progress record that
+§7 of the engineering policy makes the durable hand-off document. The claim
+"FIXED (text)" is therefore true of one document and false of the repo.
+
+### M1 — FIXED
+
+`tools/collector_checkpoint.py:81-82,111` now require a successful run and
+return 1:
+
+```text
+success 1h ago then 3 failures -> {'ok': True,  'last_ok_run': {...11:00 rc 0}, 'failed_runs': 3}
+all failed                     -> False None 2
+CLI --check rc = 1
+```
+
+Mutation: `test_all_failed_log_is_not_ok` fails at `8dfdbbb` (see §Mutation).
+**Residual (informational):** `ok` requires *a* success within the age window,
+not the *latest* run, so "success 1 h ago then 3 consecutive failures" still
+reads `ok:true`. That matches the documented contract ("last successful run"),
+and `failed_runs` is reported, so I do not treat it as a defect.
+
+### M2 — PARTIALLY FIXED (the number is right, the formula is wrong)
+
+Answering the brief's three cases for `ceil(gap/interval)-1`
+(`tools/collector_checkpoint.py:72-73`, `tools/collector_supervisor.py:85-86`):
+
+| case | count | correct? |
+|---|---|---|
+| exactly on schedule, `gap == interval` (21 600 s) | **0** | yes — the slot is due now, not missed (`floor` would say 1) |
+| 13 h over 6 h (46 800 s) | **2** | yes — slots at +6 h and +12 h |
+| recovery gap 90 688 s | **4** | yes — matches `MASTER_ENGINEERING_FINAL_REPORT.md:162` and `v16_5_recovery_gap_correction.json`, and the V16.4 evidence file was preserved |
+
+So the report's corrected **4 is now right**, and the choice of `ceil` over my
+round-1 `floor` suggestion is the better one at the exact boundary (my `floor`
+proposal was also boundary-wrong; I record that).
+
+But the implementation has **no tolerance, and the live log has jitter**:
+
+```text
+$ # gaps between consecutive runs in the live collector log
+21601.2 21601.6 21601.1 21601.2 21600.6 21601.2 21600.5 ... 90688.7   (19 runs)
+gap=21600.5 -> checkpoint missed = 1      gap=90688 -> 4
+```
+
+17 of the 18 real intervals in the production log are 21 600.5–21 601.6 s, so
+`ceil` reports **one missed interval for a perfectly healthy cycle** whenever a
+checkpoint is evaluated in the ~1 s window before the next run starts (a
+supervisor restart or `collector_checkpoint --check` landing there). See N3.
+
+Worse, the fix was applied to only one of the two implementations of the same
+metric — see **N2**, where the collector's own `missed_slots()` still says 3
+for the same 90 688 s gap.
+
+### M3 — PARTIALLY FIXED
+
+`core/funding_worker.py:191-196`:
+
+```python
+ready = (not self._pending
+         and int(self.stats.get('settled') or 0) > 0)
+```
+
+Not vacuous any more (`settled` is written at `:313` on a successful settle;
+`test_ready_is_false_before_any_settle` fails at `8dfdbbb`). But:
+
+```text
+$ grep -rn "\.status()" --include=*.py . | grep -vi test     => (no matches)
+$ grep -rn "funding_worker\|FundingWorker" --include=*.py . | grep -v tests
+  ./main.py:233  ./main.py:272  ./main.py:290  ./main.py:300  ./main.py:309
+```
+
+`worker.status()` is still called by nobody, `ready` never leaves the object,
+and `MASTER_ENGINEERING_FINAL_REPORT.md:100` now asserts it "is wired through
+`main.py`" — that sentence is false. My round-1 condition was "made meaningful
+**or** removed from the advertised surface"; it was made meaningful and then
+advertised as delivered, which re-creates the original overstatement. No wedge
+risk exists only because there is no consumer.
+
+### M4 — FIXED
+
+`tools/collector_supervisor.py:100` `'restarts': int(previous.get('restarts') or 0) + 1`.
+`test_restarts_counter_increments` seeds 2 and observes 3 in the state file, and
+fails at `8dfdbbb`. (Cosmetic: the comment above it is mis-indented into the
+dict literal — harmless, legal Python.)
+
+### M5 — FIXED
+
+`tools/boot_verify.py:30` `from core.funding_summary import COVERAGE_MAX_AGE_MS`
+(the constant is defined once, `core/funding_summary.py:56` = 26 h) and `:87`
+uses it. No duplicate literal. `test_coverage_age_uses_the_funding_model`
+proves 3 h fresh / 27 h stale and fails at `8dfdbbb`. `core/funding_summary`
+has no module-level imports, so the new dependency cannot break the verifier.
+
+### M6 — FIXED
+
+`tools/boot_verify.py:143-150` normalises naive timestamps to UTC and catches
+`(TypeError, ValueError)`. Probe over the whole class of bad inputs:
+
+```text
+naive recent   -> ok=True  fails=[]                      (normalised, not crashed)
+naive old 3h   -> ok=False fails=['engine heartbeat stale: 10800.0s']
+garbage str    -> ok=False fails=['engine heartbeat stale: Nones']
+int 12345      -> ok=False fails=['engine heartbeat stale: Nones']
+'...Z' suffix  -> ok=True  fails=[]
+naive ' ' form -> ok=True  fails=[]
+None           -> ok=False fails=['engine heartbeat missing']
+```
+
+No path raises. (Cosmetic: `Nones` — `None` formatted with `s` — is sloppy but
+it is a failure message, not a false pass.)
+
+### M7 — PARTIALLY FIXED (new defect N1 in the install path)
+
+Now under the gate: `tools/v14_deploy_check.py:39-44` adds
+`vizhi-collector.service` and `vizhi-boot-verify.service` to `UNITS`; both
+templates use `__APP_DIR__/__USER__/__ENV_FILE__/__PYTHON__`; and the preflight
+really renders and validates them against the live layout:
+
+```text
+$ tools/v14_deploy_check.py check('/home/ubuntu/edge-staging/data/staging.db',
+                                   app_dir='/home/ubuntu/edge')
+ok True
+units {"rendered": [... 6 units incl. vizhi-collector.service, vizhi-boot-verify.service],
+       "missing": [], "dangling_exec": [], "ok": true}
+```
+
+**Not fixed:** (a) the installer writes a different, non-existent interpreter;
+(b) `--db /home/ubuntu/edge-staging/data/staging.db`,
+`--collector /home/ubuntu/edge-tools/...`, `--outdir`, `--state` and
+`--evidence-dir` are still hardcoded absolute staging paths and the preflight
+does not validate them (it only checks the first token of `ExecStart`);
+(c) `install.sh` installs `vizhi-stability-monitor-check.service` but never
+installs `deploy/vizhi-stability-monitor-check.timer`, so the self-check it
+advertises is never scheduled by the installer; (d) `install.sh` never
+`enable --now`s any paper unit (`:264-267` only enable mariadb/nginx/web/
+tradingbot); (e) `VIZHI_PAPER_UNITS` appears nowhere outside `install.sh` and
+the repair history — no runbook entry, i.e. the install path is undocumented.
+See **N1**.
+
+### M8 — FIXED
+
+`deploy/vizhi-collector.service:13-14` `StartLimitIntervalSec=900` /
+`StartLimitBurst=5`; `deploy/vizhi-boot-verify.service:48-49` `900`/`3`;
+`EnvironmentFile=-__ENV_FILE__` in both. `StartLimitIntervalSec=0` is gone and
+`test_recovery_units_render_without_placeholders` asserts it (and fails at
+`8dfdbbb`). `Restart=always` now terminates in a `failed` unit after 5 starts in
+15 min instead of looping forever — see N7 for the consequence that the
+preflight does not assert boundedness and nothing in the runtime watches a
+`failed` collector unit.
+
+### L1 — FIXED
+
+`tools/boot_verify.py:109` `collector_max_age_s=7 * 3600`, matching the unit's
+`--collector-max-age 25200` and `main`'s default (`:180`).
+`test_default_collector_age_is_bounded` fails at `8dfdbbb`.
+
+### L2 — NOT ACCEPTABLY DEFERRED
+
+`tools/boot_verify.py:63-67` `timer_state()` already runs two `systemctl`
+calls through the `_run()` helper; adding
+`_run(['systemctl','show','-p','NextElapseUSecRealtime',name])` plus one bound
+check is ~6 lines — it is not a hard problem being deferred, it is a skipped
+one. And the stated trigger is not honest: the report timer is
+`vizhi-v16-1-report.timer` with `OnCalendar=*-*-* 00:10:00 UTC`
+(`deploy/vizhi-v16-1-report.timer:8`), which systemd re-arms itself every day;
+there is no "automation re-arms the report timer" event that could ever fire to
+trigger the work. A deferred item must name a condition that can become true.
+
+### L3 — FIXED
+
+`tools/release_report.py:914-931` now writes the delivery record **and** the
+summary before the delivery commit (`committed_summary = True`), and the final
+dump is gated on `not committed_summary` (`:933`). `rel_summary` is defined at
+`:875`. `test_verified_push_leaves_no_dirty_summary` asserts an empty
+`git status --porcelain` after a verified push and that `HEAD:<summary>`
+contains `delivery.record.verified: true`; it fails at `8dfdbbb`. Residual
+(inherent, not a defect): the committed summary's `delivery.git` is `null`,
+because a commit cannot contain its own SHA. When the push is *not* verified the
+final dump still runs (tree dirty) — which is the honest outcome.
+
+---
+
+## New findings introduced or left by the fix
+
+**N1 — MEDIUM-HIGH — the installer writes an interpreter the preflight never
+checks, and it does not exist on this host.**
+`deploy/install.sh:185` substitutes `__PYTHON__` with `$APP_DIR/venv/bin/python`,
+while the preflight resolves `interpreter()` to `venv/` **or** `.venv/`
+(`tools/v14_deploy_check.py:57-66`). On this host only `.venv` exists:
+
+```text
+$ sed -e "s|__PYTHON__|$APP_DIR/venv/bin/python|g" deploy/vizhi-collector.service
+ExecStart=/home/ubuntu/edge/venv/bin/python -u .../collector_supervisor.py ...
+$ test -x /home/ubuntu/edge/venv/bin/python  -> NO   (systemd 203/EXEC)
+$ v14_deploy_check.interpreter('/home/ubuntu/edge')
+  -> /home/ubuntu/edge/.venv/bin/python          (exists, and is what the gate validates)
+```
+
+So `VIZHI_PAPER_UNITS=1 bash deploy/install.sh` installs a collector and a
+boot verifier that cannot start, and the deployment gate passes because it
+renders a different string than the installer writes. This is a regression
+introduced by the M7 fix (before it, the units carried a working absolute
+`/home/ubuntu/edge/.venv/bin/python`). **Required fix:** make `install.sh` use
+`tools/v14_deploy_check.py --render` output (single renderer), or substitute
+`${VIZHI_PYTHON:-$(for d in venv .venv; do [ -x "$APP_DIR/$d/bin/python" ] &&
+echo "$APP_DIR/$d/bin/python" && break; done)}`; and add an assertion in
+`preflight.sh` that every installed unit's `ExecStart` binary exists.
+
+**N2 — MEDIUM — two definitions of "missed interval" now disagree on the same
+gap, and the collector's own ledger under-reports by one.**
+`tools/paper_report_collector.py:71-95` `missed_slots()` counts slots with
+`while slot + interval <= now`, i.e. it never counts a slot that became due less
+than one interval ago:
+
+```text
+gap=21600  collector 0  checkpoint 0
+gap=21601  collector 0  checkpoint 1
+gap=43200  collector 1  checkpoint 1
+gap=46800  collector 1  checkpoint 2
+gap=90688  collector 3  checkpoint 4      <-- the corrected number
+```
+
+The 90 688 s gap therefore produces `missed_intervals: 4` in the checkpoint
+(and in `MASTER_ENGINEERING_FINAL_REPORT.md:162`) but only **3** entries in the
+collector's `missed_slots` list, which is what `research/REPORTS7D_ACCEPTANCE_CRITERIA.md`
+criterion C2 ("every miss is in `missed_slots`") audits. One real missed slot is
+unrecorded in the ledger that is supposed to be the record of misses. **Required
+fix:** one canonical slot computation (checkpoint imports it), `slot <= now`,
+plus a test that asserts the checkpoint count equals `len(missed_slots)` for the
+same gap.
+
+**N3 — LOW — the new formula has zero tolerance for sub-second jitter.**
+Measured above: 17/18 intervals of the production log are 21 600.5–21 601.6 s
+and each would report "1 missed" if evaluated at the wrong instant. **Required
+fix:** `max(0, ceil((gap - tol)/interval) - 1)` with `tol` ≥ a few seconds (the
+collector's own scheduling jitter), and a test with a 21 600.5 s gap asserting
+0 — which the current test suite cannot catch because `tests/test_v16_5_audit_remediation.py:47-52`
+formats log timestamps at whole-second granularity (`%H:%M:%S`), so the jitter
+case is invisible to the tests.
+
+**N4 — MEDIUM — the durable progress record was not updated; the repair history
+claims it was.** `AUDIT_REPAIR_HISTORY.md` §"What the audit could not verify"
+says "This cycle reruns the suite in the fix worktree and records exact counts
+in `WORK_PROGRESS.md`". `WORK_PROGRESS.md` is untouched by `04ee882`:
+
+```text
+$ grep -n "V16.5\|1802\|1795" WORK_PROGRESS.md   -> no output
+$ tail -25 WORK_PROGRESS.md                      -> ends at the V16.4 section
+```
+
+It also still carries the round-1-false mechanism (H2) and the un-corrected
+"3 missed intervals recorded" (`WORK_PROGRESS.md:430`). **Required fix:** a
+V16.5 section with the real suite counts (see N6), the corrected 4, and the
+install path.
+
+**N5 — LOW/MEDIUM — `MASTER_ENGINEERING_FINAL_REPORT.md:100` advertises
+`status.ready` as "wired through `main.py`"; it is not, and the
+`paper.funding_budget_s` override is unreachable from the engine's call sites
+(`main.py:233,272` pass no config).** **Required fix:** delete both claims or
+pass `config` at those two call sites and expose `worker.status()` (e.g. in
+`status.py`).
+
+**N6 — MEDIUM — the committed V16.5 "full suite" evidence is red, and the
+green rerun is weaker than the V16.4 run it is compared with.**
+`research/external_tech/evidence/audit/v16_5_full_suite.log` (18:40Z) ends:
+
+```text
+7 failed, 1795 passed, 19 skipped, 192 warnings, 31 subtests passed in 707.48s
+```
+
+with the seven failures being `test_chatgpt_audit_v14::TestA02VerifierHonesty::
+test_missing_and_unexpected_settlements_are_financial_failures`,
+`TestA10FailClosed::test_monitor_marks_stale_evidence_not_ok`,
+`test_chatgpt_audit_v142::TestB04CoverageNeverPasses::test_verifier_does_not_pass_a_book_without_coverage`,
+`::test_verifier_fails_partial_coverage`,
+`test_deploy_preflight::test_active_instrument_without_evidence_blocks_deployment`,
+`test_funding_ledger::test_reconcile_tool_flags_uncovered_open_position`,
+`test_funding_ledger::test_shipped_evidence_has_venue_provenance` — all
+coverage/financial-evidence tests, exactly the class that fails when the
+staging DB or evidence tree is being written concurrently (see the
+audit-integrity note; a research writer was active in this worktree at
+18:50–19:00Z). The later `v16_5_full_suite_cached.log` says
+**1802 passed, 19 skipped**, and *that* is what the commit message and the
+repair history quote. I re-ran precisely the seven failing tests here:
+
+```text
+pytest tests/test_chatgpt_audit_v142.py::TestB04CoverageNeverPasses \
+       tests/test_deploy_preflight.py tests/test_funding_ledger.py \
+       tests/test_chatgpt_audit_v14.py::TestA02VerifierHonesty \
+       tests/test_chatgpt_audit_v14.py::TestA10FailClosed -q
+=> 48 passed
+```
+
+so they are not reproducibly broken, but the repo ships a red log beside a
+"0 failed" claim with no explanation, and the green run is **not comparable to
+V16.4**: 19 skips vs 3, i.e. 16 tests that ran in the V16.4 gated run
+(12 MariaDB, 3 `node`/playwright UI, 1 `canonical_sync` toolchain) were skipped
+here. Per the brief I list what the log skipped and why:
+
+| skipped | reason in log |
+|---|---|
+| `test_mariadb_staging.py` ×4, `test_v14_mariadb.py` ×4, `test_settlement_concurrency.py`, `test_independent_audit_cases.py` ×3, `test_acceptance_execution_evidence.py` | `STAGING_DATABASE_URL` / `AUDIT_DEFECT_DB_URL` / "disposable native-account MariaDB schema" not set |
+| `test_ui_layout.py` ×2, `test_canonical_sync.py` | `node` / `tailwindcss` / `playwright` not installed |
+| `test_engine_no_lookahead.py` ×3 | "produced no setups on the synthetic series" (data-dependent, was also skipped in V16.4) |
+
+**Required fix:** commit the *green* full-suite log (or explain the red one),
+state the skip delta versus V16.4, and stop quoting "1802 passed" as if it were
+the gated run of 1800.
+
+**N7 — LOW — a bounded restart can now leave the collector silently dead.**
+With `StartLimitBurst=5`/900 s a permanently failing collector ends in
+`failed` and stays down; nothing in the runtime notices:
+`grep -n "collector" tools/stability_monitor.py` only measures collector
+*continuity* through the report evidence, and `boot_verify` runs once per boot
+(`deploy/vizhi-boot-verify.service`). This is the intended trade (no infinite
+loop) but it should be named: **required fix** — have the 15-min monitor check
+`systemctl is-failed vizhi-collector.service` (it already shells out for
+other units) or alert on a stale `collector_state.json` `last_check_utc`.
+
+**N8 — LOW — two of the new tests assert presence, not behaviour.**
+`test_collector_restart_is_bounded` accepts any `StartLimitBurst=` value
+(`StartLimitBurst=100000` would pass) and `test_default_collector_age_is_bounded`
+only asserts the default is not `None`. Both still fail at `8dfdbbb`, so they
+are evidence of a change but not of a *bound*. **Required fix:** assert
+`<= 900`/`<= 5` and `== 7 * 3600`.
+
+**L2 (re-open)** — see the L2 row: dishonest trigger, trivial fix.
+
+---
+
+## Regression sweep
+
+Everything below was run by me in `/home/ubuntu/edge-v16-5` with
+`/home/ubuntu/edge-v14/.venv/bin/python`.
+
+```text
+# brief's focused set
+PYTHONPATH=.:tests /home/ubuntu/edge-v14/.venv/bin/python -m pytest \
+  tests/test_v16_5_audit_remediation.py tests/test_v16_4_system_reliability.py \
+  tests/test_v16_3_settlement_sync.py tests/test_v16_2_missing_evidence.py \
+  tests/test_v16_1_audit_remediation.py -q
+=> 121 passed, 2 warnings in 65.92s
+# repeated with -p no:cacheprovider: 121 passed in 58.90s
+
+# deployment tests
+PYTHONPATH=.:tests /home/ubuntu/edge-v14/.venv/bin/python -m pytest \
+  tests/test_chatgpt_audit_v14.py -q -k "deploy or unit or render"
+=> 3 passed, 29 deselected, 5 warnings in 1.99s
+
+# the new file alone
+pytest tests/test_v16_5_audit_remediation.py -q  => 18 passed
+# full audit-v14 file (because it contains 4 of the 7 failures) => 32 passed
+# test_v16_4 + test_v16_3 alone => 38 passed
+# the seven tests that failed in the committed full-suite log => 48 passed
+```
+
+Count reconciliation: V16.4 focused set = 103 passed (round 1); V16.5 = 121
+= 103 + 18 new. Consistent.
+
+### Mutation check — do the new tests actually fail on the old code?
+
+Scratch copy of the worktree at `/tmp/r2mut` with the nine fixed files restored
+from `git show 8dfdbbb:<path>` (no repo file touched):
+
+```text
+pytest tests/test_v16_5_audit_remediation.py -q
+=> 15 failed, 3 passed
+```
+
+The 15 failures cover H1, M1, M2 (7 h, 13 h, 90 688 s), M4, M3, M5, M6 ×3, L1,
+M7 ×2, L3. The 3 that pass on the old code are
+`test_explicit_config_still_wins` (the old code honoured the config key too —
+it is a *guard* against regression, correctly kept), and
+`test_missed_slots_are_counted[6-0]`/`[12-1]`, whose cases coincide under
+`floor-1` and `ceil-1`. So the "named test" evidence in `AUDIT_REPAIR_HISTORY.md`
+is real for 15 of 18 tests, and honestly so for the other 3.
+
+### Live check (read-only, `verify()` writes nothing)
+
+```text
+tools.boot_verify.verify(staging db, collector log)
+=> ok: true, fails: []
+   services: engine/web/c2/monitor/collector all active
+   db: readable, integrity ok, stale_coverage_rows 0, heartbeat 2026-12-13T19:02:32Z
+   collector: last_ok_run 2026-12-13T15:43:19Z, gap 11959.1 s, missed 0, stale false
+```
+
+This corroborates the repair history's live claim (`ok: true`, zero stale
+coverage rows) with a fresh heartbeat.
+
+### What I did not verify
+
+* **systemd runtime state of the two new units** (unit text only; no
+  `systemctl`, no restart). Whether the deployed `/etc/systemd/system` copies
+  match these templates is unverified.
+* **A real remote push** (local bare remote only, via the committed test).
+* **The gated full suite** (no MariaDB, no `node`/playwright) — see N6 for the
+  skip delta.
+
+---
+
+## Final verdict
+
+**REJECT.** The fail-closed mechanics remain sound — no money or data-loss
+defect, settlement timing is unchanged in any test or doc, live boot
+verification passes — and nine of the twelve findings are genuinely fixed with
+tests that fail on `8dfdbbb`. But the remediation re-created the exact failure
+class it was meant to remove: **claims that the code and the evidence do not
+support**, plus one new installer regression.
+
+Exact remaining condition to flip to ACCEPT (all of them):
+
+1. **N1** — one renderer: `install.sh` must install the same interpreter the
+   preflight validates (`.venv` present, `venv` absent on this host), and the
+   preflight must assert the installed `ExecStart` binary exists.
+2. **N2** — one canonical missed-slot definition shared by
+   `collector_checkpoint.py` and `paper_report_collector.missed_slots()`
+   (the 90 688 s gap must be 4 in both, and a test must compare them), and
+   **N3** a jitter tolerance with a sub-second-gap test.
+3. **H2/N4** — `WORK_PROGRESS.md` updated: the false "retry 300 s > sample gap"
+   sentence removed, the corrected 4 recorded, the V16.5 suite counts and the
+   skip delta recorded, and the install path documented.
+4. **N5/M3** — either wire `worker.status()`/`config` through `main.py:233,272`
+   or delete the `status.ready` and `paper.funding_budget_s` claims.
+5. **N6** — commit the green full-suite log (or explain the red one) and state
+   that the V16.5 run skipped 16 gated tests relative to V16.4.
+6. **L2** — implement the report-timer next-elapse bound or restate the
+   deferral with a trigger that can actually occur.
+
+If those six are closed with tests that fail on `04ee882`, the evidence
+supports ACCEPT; the fail-closed core does not need re-litigation.
+
+*End of round 2. No source was edited, no service was restarted, nothing was
+deployed; the only repo file written is this section.*

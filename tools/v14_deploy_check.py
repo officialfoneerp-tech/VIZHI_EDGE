@@ -255,12 +255,34 @@ def main(argv=None):
     ap.add_argument('--out', default=None)
     ap.add_argument('--render', action='store_true',
                     help='print the rendered units and exit')
+    ap.add_argument('--render-dir', default=None,
+                    help='write the rendered units into this directory '
+                         '(used by deploy/install.sh so there is one '
+                         'renderer, not two)')
     args = ap.parse_args(argv)
     if args.render:
         units = render_units(app_dir=args.app_dir, user=args.user,
                              env_file=args.env_file)
         print(json.dumps(units, indent=2))
         return 0
+    if args.render_dir:
+        units = render_units(app_dir=args.app_dir, user=args.user,
+                             env_file=args.env_file)
+        out = os.path.abspath(args.render_dir)
+        os.makedirs(out, exist_ok=True)
+        missing = []
+        for name, text in units.items():
+            with open(os.path.join(out, name), 'w', encoding='utf-8') as fh:
+                fh.write(text)
+            for line in text.splitlines():
+                if line.startswith('ExecStart='):
+                    binary = line.split('=', 1)[1].split()[0]
+                    if binary.startswith('/') and not os.path.exists(binary):
+                        missing.append({'unit': name, 'exec': binary})
+        print(json.dumps({'rendered': sorted(units), 'dir': out,
+                          'dangling_exec': missing,
+                          'ok': not missing}, indent=2))
+        return 0 if not missing else 1
     if not args.database:
         ap.error('set V14_CHECK_DB or --database')
     work = args.workdir or tempfile.mkdtemp(prefix='v14-deploy-check-')

@@ -46,6 +46,37 @@ def parse_log(path):
     return runs, None
 
 
+# The collector schedules on wall-clock intervals and drifts by up to ~2 s
+# between runs (measured: 21,600.5-21,601.6 s in the production log). A slot is
+# counted as missed only once it is more than this late, so a healthy cycle is
+# never reported as a miss (V16.5 round-2 audit N2/N3).
+SLOT_TOLERANCE_S = 60.0
+
+
+def missed_slot_count(gap_s, interval_s, tolerance_s=SLOT_TOLERANCE_S):
+    """Scheduled slots that fell due before `now`, tolerating jitter.
+
+    This is the single definition of "missed interval" in the system:
+    `checkpoint()` uses it for the count, and `tools/paper_report_collector.py`
+    uses it to bound its own slot ledger, so the two cannot disagree.
+
+    Slots are due at last + k*interval; a slot counts once it is more than
+    `tolerance_s` late. For a 21,600 s interval:
+    21,600 s -> 0, 21,600.5 s -> 0, 46,800 s (13 h) -> 2, 90,688 s -> 4.
+    """
+    try:
+        gap = float(gap_s)
+        interval = float(interval_s)
+    except (TypeError, ValueError):
+        return 0
+    if interval <= 0 or gap <= 0:
+        return 0
+    late = gap - max(0.0, float(tolerance_s))
+    if late <= 0:
+        return 0
+    return int(late // interval)
+
+
 def checkpoint(log_path, interval_s=6 * 3600, max_age_s=None, now=None,
                boot_id=None):
     now = now or datetime.now(timezone.utc)
@@ -66,11 +97,8 @@ def checkpoint(log_path, interval_s=6 * 3600, max_age_s=None, now=None,
         gap = max(0.0, (now - _ts(last['at'])).total_seconds())
         out['gap_s'] = round(gap, 1)
         if interval_s > 0:
-            # Missed scheduled slots = slots strictly *before* now. An exactly
-            # on-schedule log (gap == interval) has one slot due now, not one
-            # missed; a 13 h gap over a 6 h interval has two (V16.5, audit M2).
-            out['missed_intervals'] = max(
-                0, int(math.ceil(gap / float(interval_s))) - 1)
+            # One canonical definition, shared with the collector ledger.
+            out['missed_intervals'] = missed_slot_count(gap, interval_s)
         if last['rc'] != 0:
             out['last_ok_run'] = out['last_ok_run']  # already None if no rc=0
     if max_age_s is not None and last is not None:

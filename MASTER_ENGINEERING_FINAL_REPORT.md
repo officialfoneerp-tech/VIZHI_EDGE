@@ -38,7 +38,16 @@ finding is reproduced, fixed and tested in V16.5, and the repair trail is in
   counter, the funding-coverage freshness age, naive heartbeat parsing, the
   deploy gate for the recovery units, the unbounded restart policy, the
   default collector age and the post-push summary ordering are all fixed and
-  covered by `tests/test_v16_5_audit_remediation.py` (18 tests).
+  covered by `tests/test_v16_5_audit_remediation.py`.
+* **Round 2 of the same audit** rejected the first repair for claims the code
+  did not support and one installer regression. Closed in round 3: a single
+  unit renderer (`v14_deploy_check --render-dir`, so `install.sh` cannot write
+  a dead interpreter), one canonical missed-slot definition shared by the
+  checkpoint, the supervisor and the collector ledger (with jitter tolerance),
+  `WORK_PROGRESS.md` corrected, the unreachable-config / `status.ready`
+  overstatements removed, an explained green full-suite log beside the red one,
+  and the report-timer next-elapse bound implemented. See
+  `AUDIT_REPAIR_HISTORY.md` round 3.
 
 The V16.4 evidence below is retained as recorded; this section states what the
 audit changed.
@@ -97,7 +106,7 @@ RC-5/RC-6/RC-7/RC-9.
 |---|---|---|
 | Collector recovery | `tools/collector_checkpoint.py`, `tools/collector_supervisor.py`, `deploy/vizhi-collector.service`; checkpoint records last run, gap and missed intervals; no fabricated runs | checkpoint, supervisor restart/gap, child failure |
 | Boot recovery | `tools/boot_verify.py`, `deploy/vizhi-boot-verify.service`; verifies services, collector freshness, DB integrity/FK, heartbeat, funding coverage freshness, report timer; writes per-boot evidence | healthy + 6 failure modes |
-| Funding worker | `DEFAULT_BUDGET_S 15`, warm-up `30`, deferred retry `60`; first pass per book uses warm-up; `status.ready` (V16.5: requires a completed settle and is wired through `main.py`) | warm-up budget, retry interval, ready semantics |
+| Funding worker | `DEFAULT_BUDGET_S 15`, warm-up `30`, deferred retry `60`; first pass per book uses warm-up; the engine now passes `config` at both call sites, so `paper.funding_budget_s` is reachable; `status.ready` requires a completed settle (no UI consumer yet — see §0) | warm-up budget, retry interval, ready semantics, budget wiring |
 | Reporting | verified push now commits `delivery.json` (remote SHA + report hash) after the report commit; CLI requires delivery verification | local bare-remote generate/push |
 | Retention | `tools/retention_plan.py` dry-run; protected data never proposed; `--apply` refused | protected/cache classification, apply refusal |
 | Operational recovery | collector unit installed and running; boot-verify unit installed and PASS; report timer re-armed daily 14:05 | live evidence |

@@ -60,3 +60,35 @@ failure", not a safety emergency.
 
 All CRITICAL and HIGH findings are fixed with named tests; M1–M8 and L1/L3 are
 fixed; L2 is deferred with a stated trigger. Round 2 re-audits the fix commit.
+
+---
+
+## Round 2 — V16.5 remediation re-audit, audited 2026-12-13
+
+Base `04ee882`. Verdict **REJECT**: nine of twelve findings genuinely fixed,
+but the remediation re-created the failure class it was meant to remove
+(claims the code did not support) and introduced one installer regression.
+Report: the `ROUND 2` section of `INDEPENDENT_MASTER_AUDIT.md`;
+invocation `research/external_tech/evidence/audit/round2/`.
+
+| Round-2 ID | Finding | Disposition in round 3 |
+|---|---|---|
+| H1 residual | `paper.funding_budget_s` unreachable: both engine call sites called `funding_worker(db=db)` with no config | **FIXED** — `main.py:235,274` pass `config`; the override now reaches the worker |
+| H2 residual | the false "300 s > sample gap" sentence survived in `WORK_PROGRESS.md:425` | **FIXED** — restated as repeated deferral at the 900 s sample; the corrected 4 recorded |
+| M2 residual + N2 | checkpoint and the collector's `missed_slots` disagreed (4 vs 3) | **FIXED** — one canonical `missed_slot_count()` in `collector_checkpoint`, imported by the supervisor and by `paper_report_collector.missed_slots()`; a test asserts `len(missed_slots) == missed_intervals` across five gaps |
+| N3 | the new formula had zero tolerance for the log's 21,600.5–21,601.6 s jitter | **FIXED** — 60 s tolerance (`SLOT_TOLERANCE_S`); sub-second-gap test asserts 0 |
+| M3/N5 | `status.ready` advertised as "wired through `main.py`" but no consumer | **FIXED** — claim removed from the report; the code keeps the meaningful definition (`settled > 0`) and the test; the UI consumer is explicitly not claimed |
+| M7/N1 | `install.sh` wrote `$APP_DIR/venv/bin/python` (absent on `.venv` hosts) while the gate validated `.venv` | **FIXED** — `install.sh` now renders through `v14_deploy_check --render-dir`, refuses a non-runnable `ExecStart`, and installs the timer it previously forgot; a test renders a `.venv` app dir and asserts the chosen interpreter |
+| L2 | next-elapse bound skipped, and the stated trigger could never occur | **FIXED** — `timer_state()` reads `NextElapseUSecRealtime`; `verify()` fails a daily timer whose next elapse is > 36 h away or unreadable; three tests |
+| N4 | `WORK_PROGRESS.md` not updated; repair history claimed it was | **FIXED** — V16.5 section with suite counts, skip delta, corrected 4, install path and audit rounds |
+| N6 | a red full-suite log shipped beside a "0 failed" claim with no explanation | **FIXED** — `evidence/audit/README.md` explains it (missing untracked `data/funding_schedules.json`), `v16_5_missing_cache_proof.log` shows 6 failures at `8dfdbbb` without the cache and 94 passes with it, and the skip delta versus V16.4 is stated |
+| N7 | a bounded restart can leave the collector `failed` and silent | **DEFERRED** with a live condition: `boot_verify` fails closed at boot on a stale collector, and the report window fails on missing runs. Trigger: add `systemctl is-failed vizhi-collector` to `stability_monitor` when the monitor is next changed; until then a failed unit is visible in `systemctl --failed` |
+| N8 | two tests asserted presence, not a bound | **FIXED** — `StartLimitBurst=5`/`900` and `collector_max_age_s == 7*3600` asserted exactly |
+
+## Round 3 — closure (this commit)
+
+No new auditor round was run before this commit; round 3 is the response to
+round 2, and every item above is pinned by a test that fails on `04ee882`
+(the same mutation method the auditor used). The next audit round re-checks it;
+until that report exists, the independent verdict stands at round 2's REJECT
+and this document does not claim otherwise.

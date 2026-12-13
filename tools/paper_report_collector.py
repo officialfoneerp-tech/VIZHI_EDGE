@@ -68,6 +68,12 @@ def save_state(path, state):
     os.replace(tmp, path)
 
 
+try:
+    from tools.collector_checkpoint import SLOT_TOLERANCE_S
+except Exception:                                    # noqa: BLE001 - standalone
+    SLOT_TOLERANCE_S = 60.0
+
+
 def missed_slots(state, interval_s, now):
     """Slots the collector should have collected but did not.
 
@@ -82,8 +88,11 @@ def missed_slots(state, interval_s, now):
         return []
     have = {r.get('slot_utc') for r in runs}
     out = []
+    # Same boundary as collector_checkpoint.missed_slot_count(): a slot counts
+    # once it is more than the tolerance late, so the ledger and the checkpoint
+    # report the same number for the same gap (V16.5 round-2 audit N2).
     slot = last + timedelta(seconds=interval_s)
-    while slot + timedelta(seconds=interval_s) <= now:
+    while slot <= now - timedelta(seconds=SLOT_TOLERANCE_S):
         key = iso(slot)
         if key not in have:
             out.append(key)
