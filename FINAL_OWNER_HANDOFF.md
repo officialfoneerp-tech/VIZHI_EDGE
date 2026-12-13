@@ -111,10 +111,13 @@ V16.4 is **not deployed**; recovery units are installed from
 **Date:** 2026-12-13 late (cycle started from `8dfdbbb`).
 
 The V16.4 claims were handed to an independent auditor (Free Pi, isolated
-worktree, no source edits). It rejected them twice before accepting the
-evidence; the full trail is `AUDIT_REPAIR_HISTORY.md`, the auditor's own text is
+worktree, no source edits). Round 1 rejected V16.4; round 2 rejected the first
+repair and named six conditions; those conditions are closed in `9a6e523` and
+the final round is re-auditing them. The full trail is
+`AUDIT_REPAIR_HISTORY.md`, the auditor's own text is
 `INDEPENDENT_MASTER_AUDIT.md`, and the engineering record is
-`MASTER_ENGINEERING_FINAL_REPORT.md` §0.
+`MASTER_ENGINEERING_FINAL_REPORT.md` §0. **Read the last audit round before
+treating any claim here as accepted** — this section does not pre-empt it.
 
 What the audit actually changed:
 
