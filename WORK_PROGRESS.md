@@ -508,6 +508,13 @@ the Free Pi free-tier daily ceiling — `remaining_credits_today: 0`, refill
 not touched. A retry is scheduled for 00:05Z; the independent verdict remains
 round 2's REJECT until it produces a report.
 
+**Handoff:** branch `fix/v16.5-audit-remediation` pushed to
+`officialfoneerp-tech/VIZHI_EDGE`; remote and local both at
+`b20177b99435f37eaf829e41b9da6d5f6df83d0a` (60 files, 46,639 insertions vs
+`8dfdbbb`; verified with `git ls-remote` and `git diff HEAD origin/<branch>`,
+empty). The scheduled post-refill audit may add one follow-up commit with the
+auditor's round-3 section.
+
 **Still not done:** V16.5 is not deployed; the two paper units are installed
 from the V16.4 templates, not re-rendered; the L2 timer bound is implemented in
 code but the running boot-verify unit will only use it after deployment.

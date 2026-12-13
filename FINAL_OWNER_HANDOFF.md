@@ -143,6 +143,11 @@ strategy is qualified for capital**, nothing was promoted, `config.yaml` is
 unchanged, and live trading remains off. Read
 `STRATEGY_PERFORMANCE_FINAL_REPORT.md` before quoting any return number.
 
+**Where the code is:** branch `fix/v16.5-audit-remediation` on
+`officialfoneerp-tech/VIZHI_EDGE`, remote SHA
+`b20177b99435f37eaf829e41b9da6d5f6df83d0a`. Everything is paper/staging; the
+deployed checkout is still `937f4b9` and all live units are active.
+
 **Blocker you should know about:** the independent round-3 re-audit could not
 run — Free Pi's free daily allowance hit zero (`remaining_credits_today: 0`,
 refill 2026-12-14T00:00Z) and buying credits is not authorised. Rounds 1–2 are
