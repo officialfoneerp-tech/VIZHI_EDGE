@@ -206,7 +206,7 @@ from the public ticker).
 | `1/adaptive` (Adaptive Pro) | 6 | 50.0 % | +4.389 | 0 | 6 signals rejected `SAME_SIDE_CAP (2)`; 12 signals all-time, 0 in the last 24 h |
 | `2/gold_oil` | 0 | — | 0 | 1 XAU short | MTM −0.288 at 3,735.22 |
 | `3/gold_oil` | 0 | — | 0 | 1 XAU short | same entry, separate book |
-| C2 (file book) | 5 | 80.0 % | +9.991 | 5 | MTM +0.780; max DD 2.24 %; 2,083 cycles |
+| C2 (file book) | 5 | 80.0 % | +9.991 | 5 | MTM +0.780; max DD 2.24 %; 2,083 cycles at the 18:58Z snapshot (the live book keeps counting; the auditor saw 2,092 minutes later) |
 
 These books are **too small to qualify anything**: 6 and 5 closed trades are
 an observation, not evidence. Their value is that the replay and the live book
