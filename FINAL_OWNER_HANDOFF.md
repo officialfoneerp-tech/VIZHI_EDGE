@@ -159,3 +159,39 @@ independent verdict still stands at **round 2 REJECT** until the scheduled
 **Owner decisions still required:** deploy V16.5 or stay on `937f4b9`; approve
 storage cleanup (plan only, ~0.7 GB cache candidates plus ~4.3 GB other-project
 review items); any future change to risk limits or live enablement.
+
+---
+
+## V16.6 — round-3 ACCEPT, gated regression, endurance and recovery (2026-12-14)
+
+The independent auditor returned **ACCEPT with six follow-ups** in round 3
+after the Free Pi quota refilled. It recomputed every strategy number from the
+committed trade lists and found them exact; it found no look-ahead, no cost
+error and no quietly exempted losing strategy. All six follow-ups are closed
+(`AUDIT_REPAIR_HISTORY.md` round 3).
+
+**What is now verified**
+
+- Full regression with **every environment gate enabled** (MariaDB staging,
+  defect and native schemas on the ports the tests assert; playwright +
+  tailwind; committed no-lookahead fixture): **1829 passed, 0 skipped, 0 failed,
+  31 subtests**, tested SHA in the log header — `evidence/audit/v16_6_full_suite_gated.log`.
+- The three no-lookahead tests that skipped in every prior cycle now run on a
+  committed real-market fixture; there are **no data-dependent skips left**.
+- Integrated endurance/recovery: real collector double-run with no fabricated
+  runs, supervisor crash/restart/SIGTERM semantics, corrupt/locked/unreadable
+  database fail-closed then restore, funding deferral retry, 24 repeated paper
+  cycles with 0 errors and +0.4 MB RSS — all PASS
+  (`evidence/audit/v16_6_endurance_recovery.json`).
+- Deployment drill **20/20 PASS** including rollback/roll-forward; the only
+  prior failure (`pip-audit`) is four orjson advisories with **no patched
+  release**, documented as an explicit exception with a review trigger and
+  `orjson>=3.13,<4` pinned.
+
+**Still true:** V16.6 is not deployed; the deployed checkout is `937f4b9` and
+its venv still has the older orjson until a deployment upgrades it; live
+trading stays off; no strategy or risk parameter changed.
+
+**Owner decisions:** deployment of V16.6 (with the interpreter-rendered units
+and the dependency upgrade), storage cleanup approval, and any future
+risk/live-enablement change.

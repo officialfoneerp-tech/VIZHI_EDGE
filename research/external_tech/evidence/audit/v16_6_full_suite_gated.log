@@ -1,0 +1,97 @@
+== VIZHI EDGE gated regression ==
+tested_sha: a44a2606a6e07f6be119d59cb2a4e8740df74b7d
+branch: fix/v16.5-audit-remediation
+date_utc: 2026-12-14T04:03:10Z
+python: 3.12.3  (venv)
+gates: STAGING_DATABASE_URL=mysql+pymysql://<redacted>@127.0.0.1:3306/vizhi_edge_staging
+gates: AUDIT_DEFECT_DB_URL=mysql+pymysql://<redacted>@127.0.0.1:43367/vizhi_defect_test
+gates: AUDIT_NATIVE_DB_URL=mysql+pymysql://<redacted>@127.0.0.1:43368/vizhi_native_test
+gates: node=v24.24.0 playwright=present tailwindcss=present
+gates: committed no-lookahead fixture=present
+command: PYTHONPATH=.:tests /home/ubuntu/edge-v14/.venv/bin/python -m pytest tests -q -rs 
+
+........................................................................ [  3%]
+......................................... [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+............................................................             [100%]
+=============================== warnings summary ===============================
+tests/test_engine_loop_safety.py: 8 warnings
+tests/test_exchange_venue_isolation.py: 9 warnings
+tests/test_final_engineering_v15.py: 1 warning
+tests/test_final_security_v15.py: 6 warnings
+tests/test_gold_oil.py: 2 warnings
+tests/test_independent_audit_cases.py: 2 warnings
+tests/test_launch_day2.py: 57 warnings
+tests/test_launch_final.py: 6 warnings
+tests/test_market_sourcing.py: 19 warnings
+tests/test_rate_limit_distributed.py: 78 warnings
+tests/test_security_review_fixes.py: 1 warning
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+    cursor.execute(statement, parameters)
+
+tests/test_v14_operations.py::TestDashboardMoneySurfaces::test_kpi_sublines_are_short_enough_not_to_clip
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'js' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_v16_3_settlement_sync.py::TestSettlementValues::test_duplicate_event_for_one_trade_is_detected
+  /home/ubuntu/edge-v16-5/tests/test_v16_3_settlement_sync.py:204: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+    con.execute(
+
+tests/test_v16_3_settlement_sync.py::TestVenueIndependence::test_venue_is_never_borrowed
+  /home/ubuntu/edge-v16-5/tests/test_v16_3_settlement_sync.py:259: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+    con.execute(
+
+../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_our_config_without_the_ca0
+  <class 'OSError'>: [Errno 39] Directory not empty: 'test_our_config_without_the_ca0'
+    warnings.warn(
+
+../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_config_nginx_never_re0/w
+  <class 'OSError'>: [Errno 39] Directory not empty: 'w'
+    warnings.warn(
+
+../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_config_nginx_never_re0
+  <class 'OSError'>: [Errno 39] Directory not empty: 'test_sim_config_nginx_never_re0'
+    warnings.warn(
+
+../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_rejected_config_puts_0/w
+  <class 'OSError'>: [Errno 39] Directory not empty: 'w'
+    warnings.warn(
+
+../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
+  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_rejected_config_puts_0
+  <class 'OSError'>: [Errno 39] Directory not empty: 'test_sim_rejected_config_puts_0'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1829 passed, 197 warnings, 31 subtests passed in 367.60s (0:06:07)
+RC=0

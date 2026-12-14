@@ -10,9 +10,26 @@
 | `v16_5_full_suite_cached.log` | Same suite after the host's runtime cache was restored: **1802 passed, 19 skipped, 0 failed** (before the round-3 test additions) |
 | `v16_5_final_full_suite.log` | Round-3 run that was killed by host CPU starvation at 73 % (other tenants' Java/preview builds); kept as evidence, not as a result |
 | `v16_5_final_full_suite2.log` | Round-3 run: 1 failed (a V15 test asserting the old funding-worker call text), 1809 passed |
-| `v16_5_final_full_suite3.log` | **Final: 1810 passed, 19 skipped, 0 failed, 31 subtests** |
+| `v16_5_final_full_suite3.log` | 1810 passed, 19 skipped, 0 failed, 31 subtests (before the gated environment existed) |
+| `v16_6_full_suite_gated.log` | **Final gated run, every environment gate on: 1829 passed, 0 skipped, 0 failed, 31 subtests.** Header states the tested SHA, date, gates and command, with credentials redacted |
+| `v16_6_endurance_recovery.json` | Integrated endurance/recovery E1–E5, all PASS |
+| `load_test_v16_6.json` | 20 accounts × 12 pairs load probe: 0 scan errors, 0 write errors, p95 340 ms |
 | `v16_5_missing_cache_proof.log` | The seven tests that failed in the fresh worktree, passing with the cache present (and failing without it at `8dfdbbb`) |
 | `../strategy/` | Strategy replay, C2, gold/oil and live-book evidence (see `STRATEGY_PERFORMANCE_FINAL_REPORT.md`) |
+
+## Running the gated suite yourself
+
+```
+bash tools/run_gated_suite.sh
+```
+
+It creates the disposable MariaDB schemas on 127.0.0.1:3306 plus the
+43367/43368 forwarders the gated tests assert (`tools/test_env_mariadb.sh`),
+requires `node_modules` (playwright + tailwind, installed from `package.json`)
+and the committed no-lookahead fixture, and writes a log whose header records
+the tested SHA and every gate. Credentials are redacted; the generated MariaDB
+password lives in `/tmp/ve-test-db.pass` (0600) and is never written to the
+repository.
 
 ## Why two full-suite logs (round-2 audit N6)
 

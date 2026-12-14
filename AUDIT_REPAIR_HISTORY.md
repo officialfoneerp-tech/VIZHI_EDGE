@@ -113,3 +113,38 @@ produces a report, commits the auditor's section and the evidence.
 
 Honest status: the conditions are closed and locally verified; the closure is
 **not** independently verified yet.
+
+---
+
+## Round 3 — independent re-audit after the refill (2026-12-14)
+
+Base audited: `b20177b` (code closure `a5e2120`, strategy evidence `9a6e523`).
+Verdict: **ACCEPT**, with six attached follow-ups (R3-1…R3-6). Report:
+`research/external_tech/evidence/audit/round3/INDEPENDENT_MASTER_AUDIT_round3.md`.
+The auditor recomputed every strategy table from the committed trade lists with
+its own aggregation and found them exact; it found no look-ahead, no cost
+fraud, no hidden losing strategy, and confirmed the verdict rule was applied
+consistently.
+
+| Round-3 ID | Finding | Disposition |
+|---|---|---|
+| R3-1 / R3-6 | the green `1810/19` log was gitignored and not verifiable at the audited HEAD; skips not in-log | **FIXED** — `tools/run_gated_suite.sh` writes a self-describing header (tested SHA, date, every gate, command) and the suite runs with `-rs`; the green log is force-added to git. Final gated run at `a44a260`: **1829 passed, 0 skipped, 0 failed, 31 subtests** |
+| R3-2 | "both halves of the out-of-sample split" described a split the JSON does not contain | **FIXED** — the report says "in sample and out of sample" (one holdout) |
+| R3-3 | the V15 DB-binding test no longer pinned `config=` | **FIXED** — the test now asserts `db=db` **and** `config=config` at every `funding_worker(...)` call site |
+| R3-4 | gold `validation_ok: false` undisclosed; "doubled-cost REJECTED" row contradicted this cycle's positive doubled-cost numbers | **FIXED** — the lab writes a `validation.note` when no frozen manifest is supplied; the report states `validation_ok:false` is by design, records doubled-cost exp +0.20…+0.44 R (PF 1.34–1.87) per instrument, and marks the old row as the earlier TP-10 cycle's measurement |
+| R3-5 | gold per-trade rows were referenced but not committed | **FIXED** — `research/external_tech/evidence/strategy/gold_oil_trades_tp6.json` (175 trades) is committed and the report cites it |
+| (B4 caveat) | causality sample was one pair / 3-5 trades | **FIXED (coverage)** — the three skipped no-lookahead tests now run on a committed real-market fixture (5 passed, 0 skipped) |
+| (N6) | 16 environment gates were skipped in the green run | **FIXED** — disposable MariaDB schemas on the exact asserted ports, playwright + tailwind installed; the final run has **zero skips** |
+
+The auditor's own remaining "could not verify" items were: live C2 book source
+(only its state dir is auditable), per-trade funding sign (verified from the
+function, not a gross/net dump), and systemd runtime state. The first is now
+addressed by recording the frozen research commit in the C2 evidence; the other
+two remain honestly unverified and are stated in the reports.
+
+## Round 4 — final re-audit
+
+Triggered automatically against the corrected commit after the tests above.
+Its verdict is appended to `INDEPENDENT_MASTER_AUDIT.md` and summarised here
+when it returns. No document in this repository claims round-4 acceptance
+before that report exists.

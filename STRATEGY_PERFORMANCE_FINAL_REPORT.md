@@ -339,29 +339,37 @@ No candidate is promoted, no risk limit is raised, and nothing here changes
 
 ## 11. Independent audit of these claims
 
-The engineering claims in this cycle were audited twice by the independent
-Free Pi auditor (`INDEPENDENT_MASTER_AUDIT.md`; rounds 1–2 complete, round 2
-rejected the first repair, all six conditions are now closed). The **strategy
-claims in this report have not yet been independently audited**: the round-3
-prompt asks the auditor to recompute the Adaptive Pro and Supply & Demand V1
-numbers from the committed trade lists, look for look-ahead and leakage, check
-the cost/funding accounting, and judge whether the verdict rule was applied
-consistently. That round is blocked by the Free Pi free-tier daily ceiling
-(`remaining_credits_today: 0`, refill 2026-12-14T00:00Z) and is scheduled to run
-after the refill.
+Round 3 of the independent Free Pi audit recomputed every table in this report
+from the committed trade lists, with its own aggregation rather than this
+repository's `metrics()`:
 
-Until that report exists, treat every number here as **self-reported**, with
-the mitigation that each one is reproducible from the committed JSON:
+* **Adaptive Pro 365 d** n=97, win 43.30 %, +0.7371 R, PF 2.169, maxDD −14.75 R
+  → exact match.
+* **Supply & Demand V1 365 d** n=290, win 29.66 %, −0.2573 R, PF 0.679,
+  maxDD −95.57 R → exact match.
+* OOS split, bootstrap inputs, regime split, 30- and 90-day tables, C2 windows
+  and gold instruments → all exact.
 
-```
-.venv/bin/python tools/strategy_report.py \
-  --qual-30 research/external_tech/evidence/strategy/win30.json \
-  --qual-90 research/external_tech/evidence/strategy/win90.json \
-  --qual-365 research/external_tech/evidence/strategy/win365.json \
-  --gold-trades <(the committed trades) --gold-json .../gold_oil_lab_tp6.json \
-  --out .../summary.json
-```
+It found **no look-ahead** (next-open entry, contiguity refusal, htf frame drops
+the forming bar, BTC leader time-clipped), **no cost or funding error** (fee on
+round-trip notional, funding charged once per settlement with the correct
+sign), **no hidden selection** (the 10-pair 365-day universe is a disclosed
+compute-budget choice, strategies are frozen), and confirmed the verdict rule
+was applied consistently — no strategy was quietly exempted.
 
-A spot recomputation of Adaptive Pro's 365-day stream (97 trades) from
-`win365.json` gives exactly the reported numbers: 43.30 % win, +0.7371 R
-expectancy, PF 2.169, −14.75 R maximum drawdown.
+Its follow-ups were document/evidence corrections, all closed:
+
+* R3-2 — the OOS text now says "in sample and out of sample" (one holdout, not
+  two halves);
+* R3-4 — gold `validation_ok:false` is explained (no frozen manifest supplied;
+  not a failed check), and the doubled-cost figures are recorded per instrument
+  (exp +0.20…+0.44 R, PF 1.34–1.87);
+* R3-5 — the gold per-trade rows are committed
+  (`gold_oil_trades_tp6.json`, 175 trades);
+* the causality caveat (one pair, 3–5 trades) is answered by the committed
+  fixture now driving the no-lookahead tests in five cases with zero skips.
+
+Maintainer spot check: recomputing Adaptive Pro from `win365.json` reproduces
+43.30 % / +0.7371 R / PF 2.169 / −14.75 R.
+
+Round 4 runs against the corrected commit; this report does not pre-empt it.

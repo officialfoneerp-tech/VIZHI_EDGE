@@ -520,3 +520,59 @@ the auditor's round-3 section.
 **Still not done:** V16.5 is not deployed; the two paper units are installed
 from the V16.4 templates, not re-rendered; the L2 timer bound is implemented in
 code but the running boot-verify unit will only use it after deployment.
+
+### V16.6 — round-3 closure, gated regression, endurance and recovery (2026-12-14)
+
+Independent round 3 (after the Free Pi quota refill) returned **ACCEPT with six
+follow-ups** (R3-1…R3-6); the full text is
+`research/external_tech/evidence/audit/round3/INDEPENDENT_MASTER_AUDIT_round3.md`.
+It recomputed every strategy table from the committed trade lists — pooled,
+OOS, bootstrap, regime, C2 and gold — and found them exact, with no look-ahead,
+no cost error and no quietly exempted losing strategy.
+
+| Follow-up | What was done | Evidence |
+|---|---|---|
+| R3-1 / R3-6 | self-describing gated-suite log (tested SHA + gates + command, `-rs`), committed to git | `evidence/audit/v16_6_full_suite_gated.log` |
+| R3-2 | "both halves" → "in sample and out of sample" | `STRATEGY_PERFORMANCE_FINAL_REPORT.md` §4 |
+| R3-3 | V15 test pins `config=config` as well as `db=db` | `tests/test_final_security_v15.py` |
+| R3-4 | gold `validation_ok:false` explained in the JSON and report; doubled-cost numbers recorded | `gold_oil_lab_tp6.json`, report §8/§9 |
+| R3-5 | gold per-trade rows committed (175 trades) | `gold_oil_trades_tp6.json` |
+| no-lookahead skips | committed real-market fixture; the three skips now run | `tests/fixtures/README.md`, 5 passed |
+| 16 environment gates | disposable MariaDB schemas on the asserted ports; playwright + tailwind installed | `tools/test_env_mariadb.sh`, `package.json` |
+
+**Full gated regression** (every gate on, no skips):
+
+```
+bash tools/run_gated_suite.sh
+tested_sha: a44a2606a6e07f6be119d59cb2a4e8740df74b7d
+=> 1829 passed, 0 skipped, 0 failed, 31 subtests passed (5:52)
+```
+
+The header of the committed log records the tested SHA, every gate and the
+command; credentials are redacted. The 16 previously-skipped MariaDB/UI tests
+ran and passed; the 3 no-lookahead tests ran on the committed fixture.
+
+**Endurance and recovery** (`tools/v16_6_endurance_recovery.py`, local copies
+and disposable schemas only):
+
+| Check | Result |
+|---|---|
+| E1 real collector, two consecutive runs on a copied staging DB | PASS — 2/2 rc=0, no fabricated runs |
+| E2 supervisor restart semantics | PASS — failing child → rc 1 recorded; SIGTERM stop; `restarts` increments; gap recorded |
+| E3 DB recovery | PASS — corrupt, locked (rollback-journal) and unreadable files fail closed (lock 10.0 s < 15 s); restore passes |
+| E4 funding deferral retry | PASS — deferred book retried inside the configured interval and settled; queue drains |
+| E5 repeated paper cycles | PASS — 8 accounts × 3 rounds, 0 errors, p95 182 ms, RSS +0.4 MB |
+
+Staging deployment drill: **PASS=20 FAIL=0**, including start/health on two
+releases, rollback and roll-forward, headers, auth refusal, monitoring probes,
+bandit and dependency consistency. The only prior failure was `pip-audit`;
+four orjson advisories have **no patched release** (OSV: 3.13.0 is the last
+affected), orjson is a hard ccxt dependency, so the drill lists them as explicit
+documented exceptions with a review trigger, and `requirements.txt` pins the
+release with the fewest open advisories (`orjson>=3.13,<4`).
+
+Load probe: 20 accounts × 12 pairs, 0 scan errors, 0 write errors, p95 340 ms
+(`evidence/audit/load_test_v16_6.json`).
+
+**Not done:** V16.6 is not deployed; the deployed checkout remains `937f4b9`
+with orjson 3.11.9 until a deployment upgrades it; live trading remains off.

@@ -52,6 +52,39 @@ finding is reproduced, fixed and tested in V16.5, and the repair trail is in
 The V16.4 evidence below is retained as recorded; this section states what the
 audit changed.
 
+### V16.6 — round-3 ACCEPT and its six follow-ups (2026-12-14)
+
+The independent auditor (Free Pi, same account, isolated worktree) re-ran after
+the free quota refilled and returned **ACCEPT with six follow-ups**. It
+recomputed every strategy table from the committed trade lists and found them
+exact; no look-ahead, no cost error, no hidden losing strategy, and the verdict
+rule applied consistently. All six are closed:
+
+| Follow-up | Closure |
+|---|---|
+| R3-1/R3-6 green suite log not committed | `tools/run_gated_suite.sh` writes tested SHA + gates + command; the gated log is committed |
+| R3-2 "both halves" OOS prose | replaced with "in sample and out of sample" |
+| R3-3 V15 test no longer pinned `config=` | the test now asserts `db=db` and `config=config` at every call site |
+| R3-4 gold `validation_ok:false` / doubled-cost row | explained in the JSON and report; doubled-cost recomputed positive (exp +0.20…+0.44 R, PF 1.34–1.87) |
+| R3-5 gold per-trade not committed | `gold_oil_trades_tp6.json` (175 trades) committed |
+| (coverage) 3 no-lookahead skips, 16 env gates | committed real-market fixture + disposable MariaDB + UI toolchain; final run has **0 skips** |
+
+**Final gated regression** at `a44a260` (log includes the SHA in its header):
+**1829 passed, 0 skipped, 0 failed, 31 subtests**.
+
+**Integrated endurance and recovery** (`tools/v16_6_endurance_recovery.py`):
+E1 real collector double-run (no fabrication), E2 supervisor restart/SIGTERM,
+E3 corrupt/locked/unreadable DB fail-closed then restore, E4 funding deferral
+retry, E5 repeated paper cycles (0 errors, RSS +0.4 MB) — all PASS. The staging
+deployment drill is **20/20 PASS** including rollback/roll-forward; the only
+prior failure, `pip-audit`, is now an explicit documented exception for four
+orjson advisories that have **no patched release** (orjson is a hard ccxt
+dependency), with `orjson>=3.13,<4` pinned as the least-exposed release.
+
+Round 4 of the same auditor runs against the commit that contains this section;
+its verdict is appended to `INDEPENDENT_MASTER_AUDIT.md` and this document does
+not pre-empt it.
+
 ## 1. Executive summary
 
 The V16.3 24-hour report failed for five samples and one continuity check.
