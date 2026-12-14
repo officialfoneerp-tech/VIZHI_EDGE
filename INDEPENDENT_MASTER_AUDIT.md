@@ -1467,3 +1467,311 @@ re-run with 0 skips.
 *End of round 4. No source was edited, no service was deployed or restarted,
 nothing was promoted; the only repo file written is this section on top of
 rounds 1 and 2.*
+
+---
+
+# ROUND 5 — post-round-4 delta audit
+
+**Auditor:** the same independent auditor that filed rounds 1–4
+(REJECT, REJECT, ACCEPT-with-follow-ups, ACCEPT).
+**Worktree:** `/home/ubuntu/edge-audit-v167` (detached at `ac29a2b`).
+**Scope:** exactly the delta after round 4's accepted `be0b2fc`, plus closure of
+round 4's one non-blocking item (the 3 UI/canonical tests).
+**Constraint observed:** no source edited, no service deployed or restarted;
+the only repo file written is this section (endurance JSON and probe logs to
+`/tmp`; MariaDB test env started and stopped by me, left stopped).
+
+## Part A — the delta, verdict with proof
+
+**Range.** The brief says `7acb5e0..HEAD`, but the three hardening changes are
+themselves commits `d7b9d05` + `7acb5e0`, so the true post-round-4 delta is
+`be0b2fc..HEAD` (5 commits: `d7b9d05`, `7acb5e0`, `db3122c`, `d94200e`,
+`2715ff3`, `ac29a2b`). I audited both ranges.
+
+**File list (`git diff --name-status be0b2fc..HEAD`)** — exactly the expected
+set and **nothing outside it**:
+the three hardening files (`tools/run_gated_suite.sh`,
+`tools/v16_6_endurance_recovery.py`, `tools/strategy_report.py`), the
+auditor-integration rewrite (`tools/freepi_audit.py`,
+`tools/freepi_provider.mjs`, new `tests/test_freepi_audit_policy.py`, new
+`AUDITOR_MODELS.md`), regenerated evidence
+(`v16_6_full_suite_gated.log`, `v16_6_endurance_recovery.json`, new
+`v16_6_soak.json`, `strategy/summary.json`, `gold_oil_lab_tp6.json`,
+`gold_oil_trades_tp6.json`) and docs (`AUDIT_REPAIR_HISTORY.md`,
+`FINAL_OWNER_HANDOFF.md`, `MASTER_ENGINEERING_FINAL_REPORT.md`,
+`STRATEGY_PERFORMANCE_FINAL_REPORT.md`, `WORK_PROGRESS.md`,
+`research/external_tech/evidence/audit/README.md`, the round-4 evidence
+archive). `git diff --name-only be0b2fc..HEAD | grep -E 'core/|config.yaml|main.py|risk'`
+→ no matches: **no frozen strategy, config, risk limit or qualification
+threshold was touched.**
+
+**A1. Interpreter probe — VERIFIED.** `tools/run_gated_suite.sh` now resolves
+`PYTHON_BIN` via `usable_python()` (`[ -x "$1" ] && "$1" -c 'import pandas,
+sqlalchemy'`), trying `PYTHON=`, then `.venv`/`venv`/two host venvs, then
+`python3`; if the chosen interpreter fails the probe it prints
+`STOP: ... cannot import pandas/sqlalchemy; set PYTHON=...` and `exit 2`
+**before** writing the log file. Tested live:
+`GATED_LOG=/tmp/... PYTHON=/usr/bin/python3 bash tools/run_gated_suite.sh` →
+`SCRIPT_RC=2`, STOP message, no log file created — and `/usr/bin/python3`
+genuinely cannot import pandas (`ModuleNotFoundError`), so the stop is real,
+not cosmetic. The 86-collection-error failure mode can no longer half-run.
+
+**A2. E1 checkpoint assertion — VERIFIED, and proven non-vacuous.**
+`e1_collector_real_runs` now calls `tools.collector_checkpoint.checkpoint(log,
+5, max_age_s=600)` and requires `readable is True`, `runs == 2`,
+`failed_runs == 0`, `last_ok_run is not None`, plus
+`no_fabrication = len(lines) == len(ok_lines) == 2`. I probed the assertion
+directly (offline): a **fabricated log** whose two lines contain `rc=0` but in
+a wrong format passes the **old** line-count check (`old-style ok=True`) and
+**fails** the new checkpoint condition (`checkpoint ok=False`, `runs=0`,
+`last_ok_run=None`); a **missing log** gives `readable=False, runs=0` → E1
+would fail; a well-formed 2-run log gives `readable=True, runs=2, failed=0,
+stale=False` → passes. The assertion has teeth in exactly the direction the
+commit claims.
+
+**A3. Gold `by_year` from the 365-day slice — VERIFIED.**
+`tools/strategy_report.py` now computes `by_year` over `subset365`
+(`edge365 = end_365 - 365d`), which is **the identical subset rule** used for
+the 365d window metrics (`edge = end_365 - timedelta(days=days)`, days=365, same
+`>=` comparison), so the year buckets cannot disagree with the table row; the
+all-time series moved to a new `all_time_by_year` key. In the regenerated
+`summary.json`: PAXG `by_year = {2025: n1 tot 1.95, 2026: n22 tot 13.78}`
+(sum 15.73 = the 365d `tot`), matching the report §8 row "2025 +2.0R (1),
+2026 +13.8R (22)" exactly. 2021–2024 appear **only** in the all-time sentence
+(report:253-254), which matches `all_time_by_year` exactly (2021 +5.58→"+5.6",
+2022 +0.48→"+0.5", 2023 +0.48→"+0.5", 2024 +6.62→"+6.6", 2025 +9.06→"+9.1",
+2026 +13.78→"+13.8"; n=81, total +36.0R ✓). Note the delta also **corrected**
+the old all-time sentence, which had carried the slice values (2021 +3.6,
+2024 +9.6, 2025 +6.1, 2026 +15.7) — a real mislabel fixed, not numbers quietly
+changed (Part D).
+
+**A4. Committed gated log — VERIFIED.**
+`research/external_tech/evidence/audit/v16_6_full_suite_gated.log`: header
+`tested_sha: 7acb5e048290...`, branch, `date_utc 2026-12-14T04:43:25Z`, python
+3.12.3 venv path, three `gates:` DB URLs all `://<redacted>@`, node/playwright/
+tailwindcss/fixture gates present, `command:` line. Tail: `1829 passed, 192
+warnings, 31 subtests passed in 364.06s`, `RC=0`. Grep for `[1-9]* skipped` → 0
+matches (0 skipped); "failed" → 0 matches; the only credential pattern in the
+file is `<redacted>`; no `v16test`/password leak (0 matches against the live
+pass file).
+
+## Part B — round 4's remaining UI item: CLOSED
+
+`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci` succeeded in this worktree
+(`node_modules/playwright` and `node_modules/tailwindcss/lib/cli.js` present;
+browsers already in `~/.cache/ms-playwright`). Then:
+
+```
+PYTHONPATH=.:tests /home/ubuntu/edge-v14/.venv/bin/python -m pytest \
+  tests/test_ui_layout.py tests/test_canonical_sync.py -q -rs
+  => 27 passed in 27.14s   (round 4 saw 24 passed, 3 skipped)
+```
+
+**The 3 previously-skipped tests now run and pass (0 skipped).** Round 4's one
+remaining condition is closed.
+
+## Part C — core evidence, exact counts
+
+```
+8 core files (v16_5/v16_4/v16_3/v16_2/v16_1/collector_v14/security_v15/
+no_lookahead) -q  =>  153 passed, 1 failed, 8 warnings (380.55s)
+    FAILED tests/test_v16_5_audit_remediation.py::TestBootVerifyFindings::
+           test_coverage_age_uses_the_funding_model   (see Part F, F1)
+5 MariaDB-gated files (staging/v14/settlement_concurrency/independent_audit_
+  cases/acceptance_execution_evidence), URLs sourced, env started+stopped
+                  =>  69 passed, 0 skipped, 0 failed (63.40s)
+tools/v16_6_endurance_recovery.py --json /tmp/r5_endurance.json
+                  =>  E1 PASS 20.6s, E2 PASS 4.2s, E3 PASS 10.1s,
+                      E4 PASS 0.6s, E5 PASS 4.2s, ok:true,
+                      live_db_untouched:true
+tests/test_freepi_audit_policy.py -q  =>  13 passed, 0 skipped
+```
+
+Endurance detail from `/tmp/r5_endurance.json`: E1 `checkpoint_runs=2,
+checkpoint_failed_runs=0, checkpoint_missed=0, no_fabrication=true`; E4
+`attempts=2, retried=1, settled=2`; E5 `error_count=0, db_probe=1`; **E3 fails
+closed** — `corrupt_ok:false, locked_ok:false, unreadable_ok:false,
+restored_ok:true` (it reports the three failure modes as failures and passes
+only after restoring the backup). The committed
+`v16_6_endurance_recovery.json` carries the same new checkpoint fields
+(`checkpoint_runs:2`, `checkpoint_failed_runs:0`) and `ok:true`.
+
+(The first endurance attempt without `STAGING_DATABASE_URL` exported refused
+with "STAGING_DATABASE_URL is required (never production)" — the tool also
+fails closed on a missing gate, which is correct behaviour, observed.)
+
+## Part D — strategy claims: consistent, no number changed
+
+`git diff --stat b20177b..HEAD -- research/external_tech/evidence/strategy/`
+→ exactly `gold_oil_lab_tp6.json` (+7: the by-design `validation` note),
+`gold_oil_trades_tp6.json` (the 175-trade per-trade file, first committed in
+this cycle) and `summary.json` (41 lines). I scrubbed `generated_utc`,
+`by_year`/`all_time_by_year` and the lab `validation` note from both revisions
+and compared the remainder: **value-identical** — every pooled, OOS and
+bootstrap number, every verdict, is unchanged since round 3's recomputation
+(PAXG 365d n=23 / exp 0.683936 / tot 15.730524 / pf 2.627238 in both).
+
+Report support: §8's five gold rows match `summary.json` to the printed
+precision; the year column now matches the 365-day slice (A3); the all-time
+sentence matches `all_time_by_year`; the doubled-cost sentence
+("exp +0.20…+0.44 R, PF 1.34–1.87") matches
+`gold_oil_lab_tp6.json` `doubled_cost` per instrument (exp_r 0.2004–0.4435,
+pf 1.3375–1.8684). The only other report change in the delta is the C2
+cycle-count caveat ("2,083 cycles at the 18:58Z snapshot … the auditor saw
+2,092 minutes later") — a precision improvement, not a claim change.
+
+## Part E — auditor integration (`tools/freepi_audit.py`, `tools/freepi_provider.mjs`, `tests/test_freepi_audit_policy.py`)
+
+1. **Fail-closed selection — YES, verified offline.** The runner filters
+   `access == 'free_unlimited' && !unavailable && id` from the server catalog;
+   on an unreachable catalog (`fetch_catalog` returns
+   `{'error':…, 'models':[]}`), a paid-only catalog, or `None`,
+   `free_unlimited_models` → `[]`, `candidates` → `[]`, and `main` writes the
+   meta with `error: "no free_unlimited model … refusing to select a credit or
+   premium model"` and returns 5 — no fallback, no guess. Even a caller asking
+   for paid ids (`--models deepseek-v4-pro,hy4-flash`) yields `[]`. The Node
+   provider independently re-fetches the catalog (2 attempts, then `null`) and
+   **throws** when `pickModels` is empty or when the requested `FREEPI_MODEL`
+   is not in the free-unlimited set — a paid or unknown model can never be
+   registered. Empirically: `pickModels(null)`, `pickModels(paid-only)` and
+   `pickModels(..., 'pro')` all → `[]` (throw path).
+2. **Preferred order and server classification — YES.** Order is
+   `PREFERRED = ('glm-5.3-flash', 'deepseek-v4.1-flash', 'particle')` used as a
+   rank key in the runner and as insertion order in the provider; access comes
+   from the server's `access` field, never a hard-coded free-id list (the only
+   hard-coded maps are context windows, not access). Pinned by
+   `test_preferred_order_is_glm_deepseek_particle` and
+   `test_only_free_unlimited_models`; verified live via node: order →
+   `["glm-5.3-flash","deepseek-v4.1-flash","particle"]`.
+3. **Stable session, no reset, no purchase — YES.** Both the runner and the
+   provider resolve the same id from `~/.free-pi/agent/vizhi-audit-session`
+   (0600, created once; `randomUUID()` appears exactly once in the provider,
+   asserted by test) and the runner exports `FREEPI_SESSION_ID` for every
+   attempt, so all attempts share one server slot. `grep '/session/reset'` →
+   no matches in either file; `PAID_CODES` (`premium_allowance`,
+   `upgrade_required`, `model_requires_credits`) set `refused_paid_model` and
+   abort; there is no purchase code path at all. (The per-attempt
+   `audit-<round>-<hex>` id is the *local* pi session label; the server slot is
+   the stable `x-session-id` header.)
+4. **Retry-After / wait codes — YES with one caveat (E-1, LOW).**
+   `WAIT_CODES` covers `hourly_ceiling`, `global_cap`, `queue_wait`,
+   `rolling_cap`, `daily_cap`, `concurrent`, `concurrent_session`,
+   `guest_allowance`; on such a code the runner waits `_sleep_for(...)`
+   (hint honoured, default 60 s, floor 5 s, **cap 300 s**) then moves to the
+   next free-unlimited model; `model_at_capacity`/`upstream_error` switch
+   immediately. Caveat: in the main loop the hint comes from the **body's**
+   `retry_after` field parsed out of the log tail; the HTTP `Retry-After`
+   **header** is captured only in the `--verify` probe path (`_chat`). If the
+   CLI logs only the body, a header-only hint degrades to the bounded default
+   — still bounded, still switching, policy intent preserved.
+5. **Meta attribution — YES.** `<round>.meta.json` records the catalog
+   (`error` + `free_unlimited` list), `candidates`, and **every attempt**
+   (`model`, `access`, `session_id`, `rc`, `elapsed_s`, log path,
+   `report_bytes`, `produced_report`, `error_code`, `stdout_tail`), plus
+   `model_used` on success — a report is attributable to the exact model and
+   attempt, and any fallback is visible in `attempts`. (The pre-rewrite
+   `round4.meta.json` committed in this delta lacks `catalog`/`model_used` —
+   it is the old format, superseded by this code.)
+6. **Privacy — PASS, one note (E-2, INFO).** The runner reads the token only
+   into the `authorization` header (and `--verify` output contains no token);
+   the provider reads it from the local credentials file and passes it as the
+   provider `apiKey`; neither prints it, and no code path reads `.env`,
+   database rows, or builds any prompt other than the audit prompt file.
+   Note: `meta.attempts[].stdout_tail` stores raw CLI stdout unredacted — no
+   leak observed (round-4's committed meta shows only report text), but a CLI
+   that ever echoed the token would land it in the meta; redacting or dropping
+   `stdout_tail` would close that channel.
+
+Policy tests: **13 passed, 0 skipped** in my run. `AUDITOR_MODELS.md` matches
+the code (policy items 1–7 each map to a mechanism verified above).
+
+## Part F — new defects
+
+**F1 (MEDIUM — pre-existing, NOT introduced by the delta, but it breaks
+evidence reproducibility today): time-bomb in
+`test_v16_5_audit_remediation.py::TestBootVerifyFindings::
+test_coverage_age_uses_the_funding_model`.** The fixture pins
+`NOW = 2026-12-13T12:00Z` and inserts a coverage row at `NOW − 3 h`, but
+`tools/boot_verify.db_state` compares `checked_ms` against **real**
+`time.time()` (`COVERAGE_MAX_AGE_MS = 26 h`, `core/funding_summary.py:56`).
+The row reads stale once the host clock passes `NOW − 3 h + 26 h =
+2026-12-14T11:00Z`. Proof: the committed gated run at 04:43Z was inside the
+window and passed; my rerun at 12:39Z failed with `assert 1 == 0`; and a
+clock-shift experiment (freezing `bv.time` at the round-4 clock, no source
+change) returns `stale_coverage_rows = 0` — the assertion is correct exactly
+inside the window and wrong after it. Both files are untouched in the delta
+(`boot_verify.py` last changed at `a5e2120`, the test at the `04ee882` era), so
+rounds 3–4 simply ran inside the window. Impact: **product behaviour is
+correct** (production compares real time correctly; the 26 h funding-model age
+is the intended rule) — this is a test-fixture defect, but it makes the
+committed `1829 passed` gated log non-reproducible after 2026-12-14T11:00Z,
+which is exactly the kind of evidence-fragility rounds 1–2 rejected. Fix
+direction: freeze the clock in the fixture (`monkeypatch` `bv.time` /
+`db_state`'s time source) or compute the row relative to real now — then
+regenerate the gated log at the fixed HEAD.
+
+**F2 (LOW): `run_gated_suite.sh` starts the disposable MariaDB environment
+before the interpreter probe and exits 2 without stopping it.** Observed: my
+`PYTHON=/usr/bin/python3` probe run brought the test schemas/forwarders up and
+left them running (I stopped them afterwards). A failed gate should not leave
+disposable infrastructure up. Also the import probe has no timeout — it cannot
+hang under normal conditions (imports complete in seconds) but nothing bounds
+a pathological interpreter.
+
+**F3 (LOW, = E-1):** header-level `Retry-After` is honoured only in the probe
+path; the main loop relies on the body's `retry_after` field. Bounded wait and
+model switching are unaffected.
+
+Checked and **not** defects: the checkpoint assertion cannot pass on a missing
+or wrongly-formatted log (A2); the 365-day year bucket cannot silently drop
+trades relative to the table row (identical subset rule; each instrument's
+`by_year` sums to its 365d `tot`, PAXG 1.95+13.78 = 15.73); no report row
+disagrees with the JSON (A3, D); E3 fails closed (C); the endurance tool
+refuses without `STAGING_DATABASE_URL` (C).
+
+## Bottom line
+
+The delta is exactly what it claims: the three hardening changes work and are
+proven non-vacuous, the auditor-integration rewrite fails closed on every
+path I could exercise offline and keeps the locked model policy, the strategy
+numbers are value-identical to what rounds 3–4 verified, and round 4's one
+remaining item (3 UI/canonical tests) is **closed: 27 passed, 0 skipped** in
+this worktree.
+
+One real defect surfaced: a **pre-existing time-bomb test** (F1) that today
+turns the 8-file core run into 153 passed + 1 failed and makes the committed
+gated log's `1829/0-skip` unreproducible until the fixture is fixed. It is not
+a product regression and not delta-introduced, but it is an evidence-
+reproducibility defect of the kind this audit has always treated as blocking-
+quality.
+
+**Verdict: ACCEPT** — with one exact remaining condition:
+
+> **Remaining condition:** fix F1 — pin the time source in
+> `test_coverage_age_uses_the_funding_model` (or make the fixture row relative
+> to the real clock) so the test passes at any wall-clock time — and
+> regenerate the committed gated log at that fixed HEAD, restoring an exact
+> `1829 passed, 0 skipped` reproduction independent of the date. Until then,
+> any fresh full-suite evidence must disclose the F1 failure rather than
+> claim the committed log reproduces.
+
+Non-blocking notes for the engineer: F2 (stop the MariaDB env on the harness's
+failure path; bound the import probe) and F3/E-2 (honour the header hint in
+the main loop; redact or drop `stdout_tail` in the audit meta).
+
+**What I could not verify:** (1) I did not re-run the full ~6-minute gated
+suite myself — and today an exact `1829` reproduction is impossible anyway
+until F1 is fixed; the committed log's authenticity was verified by header,
+signature and redaction checks as in round 4. (2) `tools/staging_drill.py`
+remains spot-checked only (it hard-writes a repo evidence file and spends up
+to ~12 min on bandit/pip-audit; same disclosure as round 4). (3) The Free Pi
+runner's live network behaviour (real catalog fetch, real `Retry-After`
+headers, real model probing) — verified offline via the policy tests, direct
+`pickModels`/`free_unlimited_models` probes and code reading, not against the
+live server; no credentials were used by me. (4) `E5`'s paper-path cycle was
+re-run successfully but only at the small scale the tool's flags allow.
+
+*End of round 5. No source was edited, no service was deployed or restarted,
+nothing was promoted; the only repo file written is this section; the MariaDB
+test environment was started and stopped by me and left stopped;
+`git status --short` is clean.*

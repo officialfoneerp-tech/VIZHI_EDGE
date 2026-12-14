@@ -1,0 +1,55 @@
+{
+  "round": "round5",
+  "started_utc": "2026-12-14T12:31:28.924008+00:00",
+  "worktree": "/home/ubuntu/edge-audit-v167",
+  "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+  "provider": "/home/ubuntu/edge-v16-5/tools/freepi_provider.mjs",
+  "session_id": "98d3da57-f86e-486a-a579-37ed92a1300e",
+  "catalog": {
+    "error": null,
+    "free_unlimited": [
+      {
+        "id": "glm-5.3-flash",
+        "display": "GLM 5.3 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "display": "DeepSeek V4.1 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "particle",
+        "display": "Particle-1",
+        "access": "free_unlimited",
+        "usage_x": null
+      }
+    ]
+  },
+  "candidates": [
+    "glm-5.3-flash",
+    "deepseek-v4.1-flash",
+    "particle"
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "model": "glm-5.3-flash",
+      "access": "free_unlimited",
+      "session_id": "audit-round5-7bdf22",
+      "rc": 0,
+      "elapsed_s": 803.7,
+      "report": "/home/ubuntu/edge-audit-v167/INDEPENDENT_MASTER_AUDIT.md",
+      "report_bytes": 105941,
+      "log": "/home/ubuntu/edge-v16-5/research/external_tech/evidence/audit/round5/round5.glm-5.3-flash.attempt1.log",
+      "produced_report": true,
+      "error_code": null,
+      "stdout_tail": "3T12:00Z` against real `time.time()`; passes only while the clock is before **2026-12-14T11:00Z** (proved by clock-shift experiment). Product behaviour is correct; it breaks reproducibility of the committed gated log today.\n- **F2 (LOW):** the harness starts the MariaDB env before the probe and exits 2 without stopping it (observed; I cleaned up).\n- **F3 (LOW):** header-level `Retry-After` honoured only in the probe path.\n\n**Remaining condition:** fix F1 (freeze the time source in the fixture) and regenerate the gated log at the fixed HEAD so `1829/0-skip` reproduces at any wall-clock time. **Not verified:** full gated suite re-run (impossible until F1 is fixed), `staging_drill.py` (repo-write + quota), and the runner's live network behaviour (offline verification only).\n\n--- stderr ---\nWarning: No project session found with id 'audit-round5-7bdf22'; creating a new session with that id.\n"
+    }
+  ],
+  "model_used": "glm-5.3-flash",
+  "ok": true,
+  "finished_utc": "2026-12-14T12:44:52.604736+00:00"
+}
