@@ -1,0 +1,55 @@
+{
+  "round": "strategy_r2",
+  "started_utc": "2026-12-14T21:17:26.684249+00:00",
+  "worktree": "/home/ubuntu/edge-strategy-audit-r2",
+  "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+  "provider": "/home/ubuntu/edge-research-v5/tools/freepi_provider.mjs",
+  "session_id": "98d3da57-f86e-486a-a579-37ed92a1300e",
+  "catalog": {
+    "error": null,
+    "free_unlimited": [
+      {
+        "id": "glm-5.3-flash",
+        "display": "GLM 5.3 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "display": "DeepSeek V4.1 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "particle",
+        "display": "Particle-1",
+        "access": "free_unlimited",
+        "usage_x": null
+      }
+    ]
+  },
+  "candidates": [
+    "glm-5.3-flash",
+    "deepseek-v4.1-flash",
+    "particle"
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "model": "glm-5.3-flash",
+      "access": "free_unlimited",
+      "session_id": "audit-strategy_r2-422a26",
+      "rc": 0,
+      "elapsed_s": 650.2,
+      "report": "/home/ubuntu/edge-strategy-audit-r2/INDEPENDENT_STRATEGY_AUDIT.md",
+      "report_bytes": 42296,
+      "log": "/home/ubuntu/edge-research-v5/research/external_tech/evidence/audit/strategy_round2/strategy_r2.glm-5.3-flash.attempt1.log",
+      "produced_report": true,
+      "error_code": null,
+      "server_message": ""
+    }
+  ],
+  "model_used": "glm-5.3-flash",
+  "ok": true,
+  "finished_utc": "2026-12-14T21:28:16.857636+00:00"
+}

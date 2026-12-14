@@ -91,10 +91,10 @@ class BtcStrict(AdaptiveStrategy):
     """Require BTC's own 4h structure to agree with the trade side.
 
     The shipped market filter reads BTC 4h ADX >= 35 and its 7-day direction;
-    this adds the slower EMA50/EMA200 structure. The conditioning study found
-    the 27 trades where that slower structure disagreed carried +0.16 R against
-    +1.03 R for the rest, so this is a real incremental filter, not the pair
-    trend the strategy already enforces.
+    this adds the slower EMA50/EMA200 structure. The corrected conditioning
+    study found the 20 trades whose slower BTC structure disagreed carried
+    -0.379 R against +1.027 R for the 77 aligned trades (the earlier +0.16 /
+    +1.03 figures were pre-fix and are withdrawn).
     """
 
     def prepare_market(self, user_id, market):

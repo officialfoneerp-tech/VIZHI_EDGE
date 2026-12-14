@@ -96,10 +96,14 @@ with a 70/30 calendar split and BH-FDR across every feature×bucket test.
 
 Significance is computed on the in-sample half only (the audit found the first
 version tested on the pooled stream, which lets the holdout pick the bucket);
-the code and this report were corrected, and after that correction **no
-feature×bucket in any strategy survives BH-FDR**. C2 funding was the strongest
-uncorrected signal (p=0.035) and was carried forward as a directly tested
-variant — its evidence is the variant table below, not the feature screen. As a
+the code and this report were corrected. After that correction **no bucket that
+would improve a strategy survives BH-FDR**; the single FDR survivor in the
+whole family is a negative one — Adaptive at low ATR (atr_pct 0.4–0.8 %:
+n=16, −0.880 R, in-sample p=0.00006, q=0.0019, holdout −1.20 R), a bucket to
+avoid rather than a signal, and not one this cycle turns into a rule. C2
+funding was the strongest uncorrected positive signal (p=0.035, q=0.61) and was
+carried forward as a directly tested variant — its evidence is the variant
+table below, not the feature screen. As a
 filter it shows a monotone threshold gradient (−0.5 bp → +0.144 R, 0 → +0.106,
 +0.25 bp → +0.313, +0.5 bp → +0.334, +1.0 bp → +0.720, +2 bp → no trades), so
 the direction is at least not a single lucky cut.

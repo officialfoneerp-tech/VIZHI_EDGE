@@ -73,7 +73,7 @@ expectancy by ≥ 0.10 R in both halves with a corrected q < 0.10.
 |---|---|---|---|
 | F-1 | 4h structure (EMA50/200 + slope) | S&D: no material improvement (−0.257 → −0.242 R); Adaptive: 0.737 → 0.917 R but the filter is already enforced by the shipped trend gate | **No incremental value for S&D; redundant for Adaptive** |
 | F-2 | BTC 4h structure | Adaptive 0.737 → 1.028 R (n=77); C2 +0.120 → +0.075 R (no help) | **Candidate for Adaptive only** (tested as V17-ADP2; not material) |
-| F-3 | ATR% / volume z / distance from EMA20 | no bucket passed FDR in any strategy | REJECTED as filters |
+| F-3 | ATR% / volume z / distance from EMA20 | no *positive* bucket passed FDR; the family's single FDR survivor is negative (Adaptive atr_pct 0.4–0.8 %: n=16, −0.880 R, q=0.0019, holdout −1.20 R) | REJECTED as filters (the negative bucket is noted, not turned into a rule) |
 | F-4 | Funding at entry (side-adjusted carry) | C2 positive-carry bucket: IS +0.292 R vs −0.165 R, uncorrected p=0.035, **BH q=0.61** on the in-sample half (the first run tested the pooled stream and overstated it; corrected per audit A2-F1) | **Not an FDR discovery**; carried to a direct variant test (V17-C2F) |
 | F-5 | Correlation with BTC (60 h) | no bucket passed FDR | REJECTED |
 | F-6 | Hour of day | no bucket passed FDR | REJECTED |
@@ -81,7 +81,8 @@ expectancy by ≥ 0.10 R in both halves with a corrected q < 0.10.
 **Correction (audit A2-F1).** The first version computed p-values and the BH
 family on all rows (in-sample + holdout); the code now computes them on the
 in-sample half only, and all feature JSONs were regenerated. After that change
-**no feature bucket in any strategy survives FDR**, including C2 funding.
+**no bucket that would improve a strategy survives FDR**, including C2 funding;
+the family's one FDR survivor is the negative Adaptive low-ATR bucket above.
 
 **Correction recorded.** The first F-1/F-2 run resampled the higher timeframe
 including the still-forming bucket, which is look-ahead. The study was fixed to
