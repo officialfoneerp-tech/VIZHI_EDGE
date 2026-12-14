@@ -540,12 +540,19 @@ no cost error and no quietly exempted losing strategy.
 | no-lookahead skips | committed real-market fixture; the three skips now run | `tests/fixtures/README.md`, 5 passed |
 | 16 environment gates | disposable MariaDB schemas on the asserted ports; playwright + tailwind installed | `tools/test_env_mariadb.sh`, `package.json` |
 
-**Full gated regression** (every gate on, no skips):
+**Independent round 4** audited the closure at `be0b2fc` and returned
+**ACCEPT**, with one non-blocking item (its worktree lacked `node_modules`, so
+the 3 UI/canonical tests skipped there; the committed log runs them). It
+re-ran 154 focused tests, 5 no-lookahead tests, 69 MariaDB-gated tests and the
+E1-E5 harness with zero skips and failures.
+
+**Full gated regression** (every gate on, no skips), after the post-round-4
+hardening:
 
 ```
 bash tools/run_gated_suite.sh
-tested_sha: a44a2606a6e07f6be119d59cb2a4e8740df74b7d
-=> 1829 passed, 0 skipped, 0 failed, 31 subtests passed (5:52)
+tested_sha: 7acb5e048290c0a03e342fbb4edd441fc52af21a
+=> 1829 passed, 0 skipped, 0 failed, 31 subtests passed (6:04)
 ```
 
 The header of the committed log records the tested SHA, every gate and the
@@ -562,6 +569,7 @@ and disposable schemas only):
 | E3 DB recovery | PASS — corrupt, locked (rollback-journal) and unreadable files fail closed (lock 10.0 s < 15 s); restore passes |
 | E4 funding deferral retry | PASS — deferred book retried inside the configured interval and settled; queue drains |
 | E5 repeated paper cycles | PASS — 8 accounts × 3 rounds, 0 errors, p95 182 ms, RSS +0.4 MB |
+| E5 soak (separate run) | PASS — 40 accounts × 10 rounds = 400 cycles, 0 errors, p50 66 ms, p95 131 ms, RSS +0.4 MB (`v16_6_soak.json`) |
 
 Staging deployment drill: **PASS=20 FAIL=0**, including start/health on two
 releases, rollback and roll-forward, headers, auth refusal, monitoring probes,
@@ -573,6 +581,12 @@ release with the fewest open advisories (`orjson>=3.13,<4`).
 
 Load probe: 20 accounts × 12 pairs, 0 scan errors, 0 write errors, p95 340 ms
 (`evidence/audit/load_test_v16_6.json`).
+
+**Post-round-4 hardening (not yet audited):** the gated harness now resolves an
+interpreter that can import the suite; E1 verifies the checkpoint it describes;
+gold year rows are computed from the 365-day slice. Round 5 is scheduled for
+the 2026-12-15T00:00Z refill. The Free Pi daily allowance is exhausted again
+(`remaining_credits_today: 0`), no credits were purchased.
 
 **Not done:** V16.6 is not deployed; the deployed checkout remains `937f4b9`
 with orjson 3.11.9 until a deployment upgrades it; live trading remains off.

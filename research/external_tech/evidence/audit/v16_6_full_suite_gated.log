@@ -1,8 +1,8 @@
 == VIZHI EDGE gated regression ==
-tested_sha: a44a2606a6e07f6be119d59cb2a4e8740df74b7d
+tested_sha: 7acb5e048290c0a03e342fbb4edd441fc52af21a
 branch: fix/v16.5-audit-remediation
-date_utc: 2026-12-14T04:03:10Z
-python: 3.12.3  (venv)
+date_utc: 2026-12-14T04:43:25Z
+python: 3.12.3  (/home/ubuntu/edge-v14/.venv/bin/python)
 gates: STAGING_DATABASE_URL=mysql+pymysql://<redacted>@127.0.0.1:3306/vizhi_edge_staging
 gates: AUDIT_DEFECT_DB_URL=mysql+pymysql://<redacted>@127.0.0.1:43367/vizhi_defect_test
 gates: AUDIT_NATIVE_DB_URL=mysql+pymysql://<redacted>@127.0.0.1:43368/vizhi_native_test
@@ -67,31 +67,6 @@ tests/test_v16_3_settlement_sync.py::TestVenueIndependence::test_venue_is_never_
   /home/ubuntu/edge-v16-5/tests/test_v16_3_settlement_sync.py:259: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
     con.execute(
 
-../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
-  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_our_config_without_the_ca0
-  <class 'OSError'>: [Errno 39] Directory not empty: 'test_our_config_without_the_ca0'
-    warnings.warn(
-
-../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
-  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_config_nginx_never_re0/w
-  <class 'OSError'>: [Errno 39] Directory not empty: 'w'
-    warnings.warn(
-
-../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
-  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_config_nginx_never_re0
-  <class 'OSError'>: [Errno 39] Directory not empty: 'test_sim_config_nginx_never_re0'
-    warnings.warn(
-
-../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
-  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_rejected_config_puts_0/w
-  <class 'OSError'>: [Errno 39] Directory not empty: 'w'
-    warnings.warn(
-
-../edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123
-  /home/ubuntu/edge-v14/.venv/lib/python3.12/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /tmp/pytest-of-ubuntu/garbage-bba7043d-2533-4683-a8b6-966fc4bc956f/test_sim_rejected_config_puts_0
-  <class 'OSError'>: [Errno 39] Directory not empty: 'test_sim_rejected_config_puts_0'
-    warnings.warn(
-
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1829 passed, 197 warnings, 31 subtests passed in 367.60s (0:06:07)
+1829 passed, 192 warnings, 31 subtests passed in 364.06s (0:06:04)
 RC=0

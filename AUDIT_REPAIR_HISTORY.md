@@ -142,9 +142,38 @@ function, not a gross/net dump), and systemd runtime state. The first is now
 addressed by recording the frozen research commit in the C2 evidence; the other
 two remain honestly unverified and are stated in the reports.
 
-## Round 4 — final re-audit
+## Round 4 — independent re-audit of the closure (2026-12-14)
 
-Triggered automatically against the corrected commit after the tests above.
-Its verdict is appended to `INDEPENDENT_MASTER_AUDIT.md` and summarised here
-when it returns. No document in this repository claims round-4 acceptance
-before that report exists.
+Base audited: `be0b2fc` (tested code `a44a260`). Verdict: **ACCEPT**. Report:
+`INDEPENDENT_MASTER_AUDIT.md` (ROUND 4 section) and
+`research/external_tech/evidence/audit/round4/`.
+
+It verified that `git diff a44a260..HEAD` is docs/evidence only, that the gated
+log is genuine (header SHA, per-test progression, `1829 passed`, `RC=0`, no
+`SKIPPED` lines) and not hand-written, and that the strategy JSONs are
+byte-identical to the round-3 base with only prose corrected. It re-ran 154
+focused tests, the 5 no-lookahead tests, the 69 MariaDB-gated tests and the
+E1–E5 endurance harness with zero skips and zero failures, and found no vacuous
+pass in any check.
+
+Its one remaining non-blocking item: its own worktree had no `node_modules`, so
+the 3 UI/canonical tests skipped there; the committed log runs them and passes.
+
+### Post-round-4 delta (disclosed, not covered by round 4)
+
+Round 4 accepted `be0b2fc`. Three hardening changes landed afterwards, all
+tested but **not yet independently audited**:
+
+1. `tools/run_gated_suite.sh` resolves an interpreter that can import the suite
+   (the first attempt accepted plain `python3` and produced 86 collection
+   errors; that is recorded, not hidden).
+2. `E1` verifies the collector checkpoint it describes (2 runs, 0 failed), not
+   just the log line count.
+3. Gold year-by-year rows are computed from the 365-day slice; the 2021–2024
+   rows belonged to the all-time series and were misleading in a 365-day table.
+
+Final tested SHA for those changes: `7acb5e0` — gated suite **1829 passed, 0
+skipped, 0 failed, 31 subtests**; 400-cycle soak 0 errors, RSS +0.4 MB. Round 5
+is scheduled for the next Free Pi refill (2026-12-15T00:00Z) to audit this
+delta; until it reports, the independent verdict of record is round 4's ACCEPT
+on the prior commit, and that distinction is preserved.

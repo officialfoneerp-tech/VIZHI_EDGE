@@ -188,6 +188,13 @@ error and no quietly exempted losing strategy. All six follow-ups are closed
   release**, documented as an explicit exception with a review trigger and
   `orjson>=3.13,<4` pinned.
 
+**Independent round 4: ACCEPT** on `be0b2fc`, with one non-blocking item (the
+auditor's isolated worktree lacked `node_modules`, so 3 UI tests skipped there;
+they run and pass in the committed gated log). Three post-round-4 hardening
+changes are tested at `7acb5e0` but not yet audited — round 5 is scheduled for
+the 2026-12-15T00:00Z Free Pi refill, because the daily allowance is exhausted
+again (no credits purchased).
+
 **Still true:** V16.6 is not deployed; the deployed checkout is `937f4b9` and
 its venv still has the older orjson until a deployment upgrades it; live
 trading stays off; no strategy or risk parameter changed.

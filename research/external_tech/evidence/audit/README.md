@@ -11,9 +11,11 @@
 | `v16_5_final_full_suite.log` | Round-3 run that was killed by host CPU starvation at 73 % (other tenants' Java/preview builds); kept as evidence, not as a result |
 | `v16_5_final_full_suite2.log` | Round-3 run: 1 failed (a V15 test asserting the old funding-worker call text), 1809 passed |
 | `v16_5_final_full_suite3.log` | 1810 passed, 19 skipped, 0 failed, 31 subtests (before the gated environment existed) |
-| `v16_6_full_suite_gated.log` | **Final gated run, every environment gate on: 1829 passed, 0 skipped, 0 failed, 31 subtests.** Header states the tested SHA, date, gates and command, with credentials redacted |
+| `v16_6_full_suite_gated.log` | **Final gated run, every environment gate on: 1829 passed, 0 skipped, 0 failed, 31 subtests.** Header states the tested SHA (`7acb5e0`), date, gates and command, with credentials redacted |
+| `v16_6_soak.json` | 40 accounts × 10 rounds = 400 paper cycles: 0 errors, p50 66 ms, p95 131 ms, RSS +0.4 MB |
 | `v16_6_endurance_recovery.json` | Integrated endurance/recovery E1–E5, all PASS |
 | `load_test_v16_6.json` | 20 accounts × 12 pairs load probe: 0 scan errors, 0 write errors, p95 340 ms |
+| `round4/` | Round-4 invocation, transcript and metadata (ACCEPT) |
 | `v16_5_missing_cache_proof.log` | The seven tests that failed in the fresh worktree, passing with the cache present (and failing without it at `8dfdbbb`) |
 | `../strategy/` | Strategy replay, C2, gold/oil and live-book evidence (see `STRATEGY_PERFORMANCE_FINAL_REPORT.md`) |
 

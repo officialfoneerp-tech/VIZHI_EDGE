@@ -81,9 +81,17 @@ prior failure, `pip-audit`, is now an explicit documented exception for four
 orjson advisories that have **no patched release** (orjson is a hard ccxt
 dependency), with `orjson>=3.13,<4` pinned as the least-exposed release.
 
-Round 4 of the same auditor runs against the commit that contains this section;
-its verdict is appended to `INDEPENDENT_MASTER_AUDIT.md` and this document does
-not pre-empt it.
+**Round 4 verdict: ACCEPT** on `be0b2fc` (tested code `a44a260`). The auditor
+confirmed the delivered diff was docs/evidence only, the gated log genuine and
+not hand-written, the strategy numbers byte-identical to round 3, and re-ran
+154 focused + 5 no-lookahead + 69 MariaDB-gated tests plus the E1–E5 harness
+with zero skips. Its only non-blocking item was that its own worktree had no
+`node_modules`, so the 3 UI tests skipped there.
+
+Three post-round-4 hardening changes (interpreter resolution in the harness, an
+E1 checkpoint assertion, gold year rows taken from the 365-day slice) are
+tested at `7acb5e0` and are **not yet independently audited**; round 5 is
+scheduled for the next refill. This document does not claim otherwise.
 
 ## 1. Executive summary
 
