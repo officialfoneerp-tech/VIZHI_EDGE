@@ -1,6 +1,6 @@
 {
   "tool": "tools/gold_qualification.py",
-  "generated_utc": "2026-12-14T16:45:44.237828+00:00",
+  "generated_utc": "2026-12-14T20:14:30.573874+00:00",
   "facts": {
     "gate:XAU/USDT:USDT": {
       "venue": "gate",
@@ -132,8 +132,25 @@
         "pf": 1.472,
         "maxdd_r": -3.21
       },
+      "funding_adjusted_median": {
+        "n": 24,
+        "win": 41.7,
+        "exp": 0.2665,
+        "tot": 6.39,
+        "pf": 1.472,
+        "maxdd_r": -3.21
+      },
+      "funding_excluded_only": {
+        "n": 24,
+        "win": 41.7,
+        "exp": 0.2665,
+        "tot": 6.39,
+        "pf": 1.472,
+        "maxdd_r": -3.21
+      },
+      "funding_median_rate": 0.0,
       "funding_unknown_trades": 0,
-      "funding_events_available": 1550,
+      "funding_events_available": 1551,
       "funding_floor_utc": null,
       "doubled_cost": {
         "n": 24,
@@ -222,6 +239,23 @@
         "pf": 2.494,
         "maxdd_r": -2.23
       },
+      "funding_adjusted_median": {
+        "n": 47,
+        "win": 57.4,
+        "exp": 0.6688,
+        "tot": 31.43,
+        "pf": 2.494,
+        "maxdd_r": -2.23
+      },
+      "funding_excluded_only": {
+        "n": 47,
+        "win": 57.4,
+        "exp": 0.6688,
+        "tot": 31.43,
+        "pf": 2.494,
+        "maxdd_r": -2.23
+      },
+      "funding_median_rate": 3.157e-05,
       "funding_unknown_trades": 0,
       "funding_events_available": 2399,
       "funding_floor_utc": null,
@@ -419,8 +453,25 @@
         "pf": 1.592,
         "maxdd_r": -3.49
       },
+      "funding_adjusted_median": {
+        "n": 27,
+        "win": 44.4,
+        "exp": 0.3193,
+        "tot": 8.62,
+        "pf": 1.592,
+        "maxdd_r": -3.49
+      },
+      "funding_excluded_only": {
+        "n": 27,
+        "win": 44.4,
+        "exp": 0.3193,
+        "tot": 8.62,
+        "pf": 1.592,
+        "maxdd_r": -3.49
+      },
+      "funding_median_rate": 0.0,
       "funding_unknown_trades": 0,
-      "funding_events_available": 2210,
+      "funding_events_available": 2211,
       "funding_floor_utc": null,
       "doubled_cost": {
         "n": 27,
@@ -524,9 +575,26 @@
         "pf": 1.627,
         "maxdd_r": -3.12
       },
+      "funding_adjusted_median": {
+        "n": 23,
+        "win": 47.8,
+        "exp": 0.3372,
+        "tot": 7.75,
+        "pf": 1.627,
+        "maxdd_r": -3.12
+      },
+      "funding_excluded_only": {
+        "n": 19,
+        "win": 52.6,
+        "exp": 0.4706,
+        "tot": 8.94,
+        "pf": 1.969,
+        "maxdd_r": -3.12
+      },
+      "funding_median_rate": 0.0,
       "funding_unknown_trades": 4,
       "funding_events_available": 537,
-      "funding_floor_utc": "2026-06-18T16:46:02.390000+00:00",
+      "funding_floor_utc": "2026-06-18T20:14:55.483000+00:00",
       "doubled_cost": {
         "n": 23,
         "win": 43.5,
@@ -596,28 +664,45 @@
       "executable": {
         "n": 20,
         "win": 50.0,
-        "exp": 0.5265,
-        "tot": 10.53,
-        "pf": 2.115,
+        "exp": 0.5239,
+        "tot": 10.48,
+        "pf": 2.11,
         "maxdd_r": -2.12
       },
       "funding_adjusted": {
         "n": 20,
         "win": 50.0,
-        "exp": 0.5265,
-        "tot": 10.53,
-        "pf": 2.115,
+        "exp": 0.5239,
+        "tot": 10.48,
+        "pf": 2.11,
         "maxdd_r": -2.12
       },
-      "funding_unknown_trades": 8,
+      "funding_adjusted_median": {
+        "n": 20,
+        "win": 50.0,
+        "exp": 0.5286,
+        "tot": 10.57,
+        "pf": 2.119,
+        "maxdd_r": -2.12
+      },
+      "funding_excluded_only": {
+        "n": 11,
+        "win": 36.4,
+        "exp": 0.172,
+        "tot": 1.89,
+        "pf": 1.3,
+        "maxdd_r": -2.12
+      },
+      "funding_median_rate": 2e-05,
+      "funding_unknown_trades": 9,
       "funding_events_available": 1074,
-      "funding_floor_utc": "2026-06-18T16:46:20.198000+00:00",
+      "funding_floor_utc": "2026-06-18T20:15:10.951000+00:00",
       "doubled_cost": {
         "n": 20,
         "win": 50.0,
-        "exp": 0.4798,
-        "tot": 9.6,
-        "pf": 1.968,
+        "exp": 0.4773,
+        "tot": 9.55,
+        "pf": 1.963,
         "maxdd_r": -2.26
       },
       "monthly": {
@@ -635,7 +720,7 @@
         },
         "2026-06": {
           "n": 3,
-          "r": 2.94
+          "r": 2.89
         },
         "2026-07": {
           "n": 1,

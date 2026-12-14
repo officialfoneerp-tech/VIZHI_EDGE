@@ -30,3 +30,37 @@ data; and confirm no frozen strategy, config or service changed.
 
 Its verdict and findings will be appended here, with the same
 `FOUND / FIXED / DEFERRED` discipline as the engineering audit history.
+
+---
+
+## Round 1 — independent research audit (2026-12-14)
+
+Auditor: GLM 5.3 Flash (`glm-5.3-flash`, `free_unlimited`), worktree at
+`b6e71a4`. Verdict: **ACCEPT WITH CONDITIONS** (8 conditions). It reproduced
+every headline number from the committed JSONs, re-ran the C2 baseline
+validation (850/850), probed the feature path for leaks (0/97 violations on
+4h/1d/funding/BTC joins), re-derived the BH implementation (200/200 random
+families) and confirmed the frozen code/config was untouched.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| **B1-F1** C2 "four calendar folds" were full-history exit-month quarters; the 365-day window's Jun–Sep 2026 quarter is **−0.426 R (PF 0.42)** and was undisclosed | MEDIUM→HIGH reporting | **FIXED** — `tools/c2_robustness.py` and `c2_robustness.json` publish both cuts; master §5.3, ledger, comparison and paper plan state the negative quarter and the convention |
+| **B1-F2** composition numbers not traceable (153 shorts/+0.379; 19 longs/−0.239) | MEDIUM | **FIXED** — replaced with evidence values: 141 shorts/+0.415, 19 longs/−0.270 (365 d) |
+| **A1-F1** funding coverage was endpoint-span only; an endpoint-only 4/541 cache passed | MEDIUM | **FIXED** — `funding_coverage()` now also requires `events/expected ≥ 0.98 − 2`; endpoint-only cache returns `ok=False` (verified) |
+| **A1-F2** `validation_ok` ignored pairs that failed to load | LOW | **FIXED** — gates on `loaded_pairs == requested_pairs`; recorded in the JSON |
+| **A2-F1** feature p-values/FDR computed on the pooled stream (docstring said IS only) | MEDIUM | **FIXED** — p-value and BH family now computed on the in-sample half only; all feature JSONs regenerated; after the correction **no bucket survives FDR** (C2 funding uncorrected p=0.035, q=0.61) and the reports now say so |
+| **A2-F2** `x not in group` used dict equality | LOW | **FIXED** — identity-based membership |
+| **A3-F1** `--runs` parsed but ignored | LOW | **FIXED** — passed through to the bootstrap |
+| **A4-F1** `strict_trend` (ADP1) had no committed evidence | MEDIUM | **FIXED** — dedicated run committed (`adaptive_strict_trend_365.json`) |
+| **A4-F2** stale docstring numbers | LOW | **FIXED** — docstrings cite the corrected study (−0.525 R / 20 trades −0.379 R) |
+| **A5-F1** Gate pre-floor trades were charged zero funding although a median fallback was documented | MEDIUM | **FIXED** — median-rate fallback implemented (0.0 for CL, 2 bp for XAU); effect quantified (XAU +0.524→+0.529 R) and the fully observed Gate XAU subset (n=11, +0.172 R) disclosed |
+| **A5-F2/F3** `executable` duplicated `funding_adjusted`; `--fee-double` unused | LOW | **FIXED** — `funding_adjusted_median` and `funding_excluded_only` blocks added; unused flag removed from the story |
+| **B6-F1/F2** monthly miscount (9/12 75 % → 8/11 73 %) and attributed-sum mismatch | LOW | **FIXED** — monthly report regenerated with the exit-month convention and corrected counts |
+| **C9/B-F3** "all baseline windows regenerated" was false for 30 d and 90 d | MEDIUM | **FIXED** — 30 d and 90 d regenerated under the fixed contract; ledger and master updated |
+| **C13** paper plan cited a "fold 1 negative" from an earlier cycle as if current | LOW | **FIXED** — plan now separates the earlier-cycle walk-forward from this cycle's folds |
+| **C14** portfolio correlation 0.066 unverifiable | NOT VERIFIED | **FIXED** — `c2_robustness.json` publishes both conventions: 0.066 by exit day (126 active days), −0.018 by entry day (136), 0.077/−0.005 over all 366 calendar days |
+
+## Round 2 (pending)
+
+The auditor is re-invoked on the corrected commit to verify each closure and
+re-run the affected numbers.

@@ -1,8 +1,12 @@
 # MONTHLY PERFORMANCE REPORT — V17
 
 R basis: 1R = the trade's own stop distance, after 0.07 %/side fees and settled
-funding. A month with no closed trade is shown flat and counted in the
-denominator. Positive share = months with R > 0 divided by all months shown.
+funding. **Convention:** a month is the month of the trade's EXIT timestamp, so
+a month's R can include trades entered in the previous month; the 365-day
+window totals in the master report are by ENTRY, which is why the exit-month
+sum for a year can differ by a trade or two (e.g. C2 funding 2026: +55.2 R by
+exit month vs +53.4 R by entry window). A month with no closed trade is shown
+flat and counted in the denominator.
 
 ## Adaptive Pro — 365 d (2026-01 … 2026-11)
 
@@ -161,12 +165,16 @@ Months: 68 · positive: 24 (35.3%) · flat: 32 · worst: -3.56 R · best: +13.26
 ## Notes
 
 * **Adaptive (365 d):** positive in 6 of 11 active months. June 2026 alone
-  contributed +54.2 R of the +71.5 R total; January (−6.6 R) and April
-  (−4.4 R) were the worst months. The yearly edge is concentrated.
-* **C2 baseline:** the worst month is −32.0 R (March 2026).
-* **C2 funding filter:** the worst month shrinks to −8.6 R while the year
-  total rises from +46.8 R to +55.2 R; the short-only refinement is positive
-  in 9 of 12 active 2026 months (75 %) with a −7.6 R worst month.
+  contributed +54.2 R of the +71.5 R total (75.8 %); January (−6.6 R) and
+  April (−4.4 R) were the worst months. The yearly edge is concentrated.
+* **C2 baseline:** over the last 13 months 9 of 13 positive, worst −32.0 R
+  (March 2026); over 27 months 15 of 27 positive — 2025 was flat.
+* **C2 funding filter:** last 13 months 8 of 13 positive (+61.5 %), worst
+  −8.6 R; over 27 months 14 of 27. The 365-day window's third quarter
+  (Jun–Sep 2026) is negative (−0.426 R); the monthly rows show the same
+  softness in July and August.
+* **C2 short-only:** 8 of 11 active 2026 months positive (73 %), worst
+  −7.6 R; 14 of 27 over the full history.
 * **Golden Oil:** the 68-month span includes long flat/early periods; the last
   12 months are 8 positive, 4 negative (worst −3.6 R).
 * The 80 % monthly win-rate aspiration is not met by any strategy without

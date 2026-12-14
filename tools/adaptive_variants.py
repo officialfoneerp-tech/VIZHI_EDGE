@@ -13,8 +13,9 @@ strict_trend
     Require the pair's own 4h structure to agree with the shipped market
     filter: EMA50 above EMA200 and rising for a long, below and falling for a
     short, with the last closed 4h bar on the correct side. The shipped filter
-    only reads BTC's ADX and 7-day direction; the conditioning study showed the
-    "mixed" 4h bucket carried -0.599 R a trade against -0.257 R overall.
+    only reads BTC's ADX and 7-day direction; the corrected conditioning study
+    showed the non-aligned bucket carried -0.525 R a trade against -0.242 R for
+    the aligned bucket (the earlier -0.599 figure was pre-fix and is withdrawn).
 
 funding_tailwind
     Only take a trade whose settled funding, from the trader's side, is not a
@@ -174,7 +175,7 @@ def mc(r_values, runs=2000, risk=0.01, dd_limit=0.15):
             'dd_limit': dd_limit, **res.as_dict()}
 
 
-def run_variant(name, model_cls, data, cfg, funding, fee, folds=3):
+def run_variant(name, model_cls, data, cfg, funding, fee, folds=3, runs=2000):
     model = model_cls(cfg)
     trades = []
     per_pair = {}
@@ -233,7 +234,7 @@ def run_variant(name, model_cls, data, cfg, funding, fee, folds=3):
                     'out_of_sample': metrics(oos)},
             'monthly': monthly(trades),
             'folds': fold_stats,
-            'monte_carlo': mc([t['r'] for t in trades]),
+            'monte_carlo': mc([t['r'] for t in trades], runs=runs),
             'trades': trades}
 
 
@@ -276,7 +277,7 @@ def main(argv=None):
             print(f'unknown variant {name}', file=sys.stderr)
             return 2
         res = run_variant(name, VARIANTS[name], data, cfg, funding, args.fee,
-                          args.folds)
+                          args.folds, args.runs)
         out['variants'][name] = res
         m = res['pooled'] or {}
         o = res['oos']['out_of_sample'] or {}

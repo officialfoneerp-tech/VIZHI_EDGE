@@ -10,8 +10,8 @@ Rules enforced here (AGENTS.md §2a):
 * a feature at entry uses only bars that closed at or before the entry time;
 * the stream is split by time into in-sample (first 70 %) and out-of-sample
   (last 30 %) before any bucket is read;
-* every bucket test is registered and Bonferroni/BH-FDR corrected across the
-  whole family, so one lucky tercile is not a result;
+* every bucket's p-value and the BH-FDR family are computed on the **in-sample
+  half only**; out-of-sample numbers are descriptive and never choose a bucket;
 * the output reports effect size, sample size and both halves; a filter is only
   "supported" when the improvement is materially positive in both.
 
@@ -298,19 +298,28 @@ def main(argv=None):
                 if v is None:
                     continue
                 buckets.setdefault(str(v), []).append(r)
-        base = np.array([x['r'] for x in rows])
+        is_ids = {id(x) for x in is_rows}
         for key, group in sorted(buckets.items()):
             if len(group) < args.min_n:
                 continue
-            g = np.array([x['r'] for x in group])
-            rest = np.array([x['r'] for x in rows if x not in group])
+            # Significance and the FDR family are computed on the IN-SAMPLE
+            # half only (V17 audit A2-F1): testing on the pooled stream lets
+            # the holdout choose the bucket. The full-sample and out-of-sample
+            # numbers are descriptive and never enter the decision.
+            g_ids = {id(x) for x in group}
+            g = np.array([x['r'] for x in group if id(x) in is_ids])
+            rest = np.array([x['r'] for x in is_rows if id(x) not in g_ids])
+            if len(g) < 5:
+                continue
             p = _welch(g, rest)
             tests.append({'feature': feature, 'bucket': key,
                           'stats': stats(group),
+                          'is_p': round(float(p), 6),
                           'vs_rest_p': round(float(p), 6),
-                          'is': stats([x for x in group if x in is_rows]),
+                          'p_basis': 'in_sample_only',
+                          'is': stats([x for x in group if id(x) in is_ids]),
                           'oos': stats([x for x in group
-                                        if x in oos_rows])})
+                                        if id(x) not in is_ids])})
     if tests:
         q = _bh([t['vs_rest_p'] for t in tests])
         for t, qv in zip(tests, q):

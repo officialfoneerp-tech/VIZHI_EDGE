@@ -90,14 +90,19 @@ with a 70/30 calendar split and BH-FDR across every feature×bucket test.
 | 4h structure (EMA50/200 + slope) | no material improvement for S&D; Adaptive already enforces it via its own trend gate | no incremental value |
 | BTC 4h structure | Adaptive +0.737 → +0.829 R as a variant (9 trades dropped); OOS +0.388 → +0.411 | marginal, not material |
 | ATR%, volume z, distance from EMA20 | no bucket passed FDR in any strategy | rejected |
-| Funding at entry (side-adjusted) | C2 positive-carry bucket **+0.500 R vs +0.120 R** (q=0.067, n=124, holdout +0.823) | **adopted as a candidate** |
+| Funding at entry (side-adjusted) | C2 positive-carry bucket: IS +0.292 R vs −0.165 R, uncorrected p=0.035, **BH q=0.61 after moving the test to the in-sample half** — no feature survives family correction | carried to a **direct variant test** (§5.3); not an FDR discovery |
 | BTC correlation (60 h) | no bucket passed FDR | rejected |
 | Hour of day | no bucket passed FDR | rejected |
 
-The funding result is not just a bucket: as a filter it produces a monotone
-gradient (threshold −0.5 bp → +0.144 R, 0 → +0.106, +0.25 bp → +0.313,
-+0.5 bp → +0.334, +1.0 bp → +0.720, +2 bp → no trades), so the edge lives in
-the signal, not in one lucky cut.
+Significance is computed on the in-sample half only (the audit found the first
+version tested on the pooled stream, which lets the holdout pick the bucket);
+the code and this report were corrected, and after that correction **no
+feature×bucket in any strategy survives BH-FDR**. C2 funding was the strongest
+uncorrected signal (p=0.035) and was carried forward as a directly tested
+variant — its evidence is the variant table below, not the feature screen. As a
+filter it shows a monotone threshold gradient (−0.5 bp → +0.144 R, 0 → +0.106,
++0.25 bp → +0.313, +0.5 bp → +0.334, +1.0 bp → +0.720, +2 bp → no trades), so
+the direction is at least not a single lucky cut.
 
 ## 5. Strategy-specific findings
 
@@ -121,10 +126,12 @@ entry mechanism, not add another filter.
 * **Concentration.** June 2026 alone contributed +54 R of the +71.5 R total;
   five of eleven active months are negative. A single-month dependency is not
   a qualification.
-* **Slow BTC-structure filter** (`btc_strict`): +0.829 R, PF 2.38, holdout
-  +0.411 (n=43). The gain is +0.09 R from dropping 9 trades — directionally
-  right, statistically weak. Not promoted; recorded as an option for the next
-  forward sample.
+* **Trend-structure filters** were tested directly: pair-level 4h EMA50/200
+  structure (`strict_trend`: n=87, +0.887 R, PF 2.49, holdout +0.428) and
+  BTC-level structure (`btc_strict`: n=88, +0.829 R, PF 2.38, holdout +0.411)
+  against the baseline (+0.737 / PF 2.17 / holdout +0.388). Both improve
+  in-sample by +0.09–0.15 R but only +0.02–0.04 R in the holdout — not
+  material. Not promoted; recorded for the next forward sample.
 * **Funding-tailwind filter on Adaptive** was tested and **rejected**: only
   13 of 97 trades qualify, expectancy +1.173 R on that tiny sample, and the
   holdout is −1.161 R over 4 trades. The first implementation keyed funding by
@@ -148,13 +155,23 @@ Taking only trades whose **settled funding is a tailwind** (carry = −side × r
 | Bootstrap P(E≤0) | 15.0 % | **1.8 %** |
 | DD p95 at 1 % risk | 49.2 % | **22.7 %** |
 
-All four calendar folds are positive (+0.274 / +0.079 / +0.195 / +0.455) and
-all eight pairs are positive. A stricter refinement — **short-only with positive
-carry** — reaches +0.415 R (365 d, PF 1.81), +0.348 R (730 d), folds
-+0.267/+0.191/+0.284/+0.488, P(E≤0) 0.9 %. It is disclosed as a **post-hoc
-refinement**: the long side of the filter (19 trades, −0.239 R) was removed
-after inspecting composition. The mechanism is visible in the data: the filter
-keeps 153 shorts at +0.379 R and drops the rest.
+**Fold convention and the negative quarter.** The four full-history span
+quarters (2024-10 → 2026-12, attributed by exit month) are all positive
+(+0.274 / +0.079 / +0.195 / +0.455). Inside the **365-day window** the
+quarters are +0.338 / +0.279 / **−0.426 (n=25, PF 0.42)** / +0.748 — the
+Jun–Sep 2026 quarter is negative and is disclosed here and in the comparison
+report (`c2_robustness.json`). So the candidate is positive in 3 of 4
+in-window quarters and all 4 long-run quarters; "all four folds positive"
+applies only to the full-history cut. All eight pairs are positive in 365 d
+(XRP the thinnest at +0.076 R).
+
+A stricter refinement — **short-only with positive carry** — reaches +0.415 R
+(365 d, PF 1.81), +0.348 R (730 d), full-history folds
++0.267/+0.191/+0.284/+0.488, in-window quarters +0.338/+0.618/**−0.372**/+0.740,
+P(E≤0) 0.9 %. It is disclosed as a **post-hoc refinement**: the long side of the
+filter (19 trades in 365 d, −0.270 R) was removed after inspecting composition.
+The mechanism is visible in the data: over 365 d the filter keeps 141 shorts at
++0.415 R and the 19 longs at −0.270 R.
 
 Exit experiments were rejected: a 1.5-ATR trail after +1 R gives +0.039 R
 (n=514), worsening both expectancy and drawdown.
@@ -164,18 +181,22 @@ Exit experiments were rejected: a 1.5-ATR trail after +1 R gives +0.039 R
 The lab's earlier numbers included 34 PAXG **spot shorts**, which are not
 executable, and charged no funding. After fixing both:
 
-| Instrument | n (executable) | Exp R after funding | Doubled cost |
-|---|---:|---:|---:|
-| XAU Gate perp | 20 | +0.526 | +0.480 |
-| XAU Binance perp | 27 | +0.319 | +0.273 |
-| CL Gate perp | 23 | +0.337 | +0.290 |
-| CL Binance perp | 24 | +0.267 | +0.220 |
-| PAXG spot (longs only) | 47 | +0.669 | +0.622 |
+| Instrument | n (executable) | Exp R, known funding | Exp R, median-rate fallback | Doubled cost | Funding-unknown trades |
+|---|---:|---:|---:|---:|---:|
+| XAU Gate perp | 20 | +0.524 | **+0.529** | +0.477 | 9 (and excluding them: n=11, **+0.172**) |
+| XAU Binance perp | 27 | +0.319 | +0.319 | +0.273 | 0 |
+| CL Gate perp | 23 | +0.337 | +0.337 | +0.290 | 4 (excluding them: n=19, +0.471) |
+| CL Binance perp | 24 | +0.267 | +0.267 | +0.220 | 0 |
+| PAXG spot (longs only) | 47 | +0.669 | +0.669 | +0.622 | 0 |
 
-All positive and cost-robust, but 20–27 trades per instrument-year is far below
-the 40-trade qualification floor; Gate's 180-day funding floor leaves 4–8 older
-trades funding-unknown (flagged in the evidence). Verdict:
-**INSUFFICIENT_EVIDENCE**, paper-only.
+The earlier Gate figures charged **zero** funding for trades before Gate's
+179-day history floor; the median-rate fallback now charges the instrument's
+median published rate (0.0 for CL, 2 bp for XAU). The effect is small on the
+full Gate samples (+0.005 R for XAU, 0 for CL) but **the fully observed Gate XAU
+subset is only 11 trades at +0.172 R** — the Gate XAU positive depends on the
+median-charged older trades. All five instruments remain positive and
+cost-robust, but 20–27 trades per instrument-year is far below the 40-trade
+qualification floor. Verdict: **INSUFFICIENT_EVIDENCE**, paper-only.
 
 ## 6. Monthly consistency and concentration
 
@@ -187,23 +208,29 @@ Full monthly tables are in `MONTHLY_PERFORMANCE_REPORT.md`. The essentials:
   **−32.0 R**; over the full 27 months it is 55.6 % positive (a flat 2025).
 * **C2 funding filter:** last 13 months 61.5 % positive, worst month
   **−8.6 R**; over 27 months 51.9 % (many small positive months, four larger
-  negatives). The short-only refinement is positive in 75 % of the 12 active
-  2026 months, 51.9 % over 27 months, worst −7.6 R.
+  negatives). The short-only refinement is positive in **8 of 11 active 2026
+  months (73 %)**, 51.9 % over 27 months, worst −7.6 R. Monthly tables bucket
+  by **exit month**, so a month's R can include trades entered in the previous
+  month; the 13-month sums and the 365-day entry-window totals therefore differ
+  (e.g. +55.2 R exit-month sum vs +53.4 R entry-window total).
 * **Golden Oil:** 67 % of the last 36 months positive, worst −3.6 R.
 
 The aspirational 80 % monthly win rate was **not** pursued by tuning: the best
-candidate reaches 75 % of active months (C2 short-only) and the honest note is
+candidate reaches 73 % of active months (C2 short-only) and the honest note is
 that forcing it higher would require cutting trade count below the sample-size
 floor.
 
 ## 7. Portfolio behaviour
 
-Adaptive and C2-funding trade different assets, venues and hours: daily R
-correlation over the common window is **0.066**, and both books hold positions
-on only 12 of 126 common days. Combined R over the year is +124.9 (71.5 + 53.4)
-against 71.5 and 53.4 separately — diversification, not leverage. Position-level
-overlap is low by construction (Adaptive on 1 h crypto signals, C2 on 4 h
-pullbacks), so no correlation guard is proposed.
+Adaptive and C2-funding trade different assets, venues and hours. The daily R
+correlation over the 365-day window is **0.066** when days are attributed by
+exit timestamp (126 active days, 12 days with both books open), **−0.018** by
+entry timestamp (136 active days) and **0.077 / −0.005** across all 366 calendar
+days — near zero under every convention (`c2_robustness.json`). Combined R over
+the year is +124.9 (71.5 + 53.4) against 71.5 and 53.4 separately —
+diversification, not leverage. Position-level overlap is low by construction
+(Adaptive on 1 h crypto signals, C2 on 4 h pullbacks), so no correlation guard
+is proposed.
 
 ## 8. Qualification verdicts
 
@@ -260,9 +287,9 @@ Raw trade lists, monthly tables, bootstrap results and data hashes are in
 4. Golden Oil is sample-starved by construction (instrument listing dates).
 5. The 730-day crypto window was not completed in this cycle (compute
    contention); it is marked pending and never extrapolated. C2 has its 730-day
-   window. The **90-day** crypto window is the pre-fix V16.5 run: for BTC, ETH
-   and SOL its funding cache covered 30 of 90 days; the 180- and 365-day
-   windows were regenerated under the fixed contract and the direction of the
-   90-day results does not depend on that ~0.001 R/trade funding difference.
+   window. The 30-, 90-, 180- and 365-day crypto windows were regenerated under
+   the fixed funding contract requiring both endpoint span and event-count
+   coverage; each evidence JSON records `requested_pairs`, `loaded_pairs` and
+   per-pair `funding_coverage`/`event_coverage`.
 6. No live/real-money result exists for any variant. Historical profitability is
    not a promise of future returns.

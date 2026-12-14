@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-13T19:01:22.230051+00:00",
+  "generated_utc": "2026-12-14T20:13:59.751311+00:00",
   "tool": "tools/strategy_qualification.py",
   "venue": "binance",
   "bars_requested": 2160,
@@ -36,8 +36,12 @@
       "end_utc": "2026-12-13T19:00:00+00:00",
       "missing_bars": 0,
       "candle_sha256": "6967a5fa9ba748f4a5173ff816055b226cf10add8ce121e9f00f2e12741c975a",
-      "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_events": 270,
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ETH/USDT:USDT": {
       "bars": 2160,
@@ -45,8 +49,12 @@
       "end_utc": "2026-12-13T19:00:00+00:00",
       "missing_bars": 0,
       "candle_sha256": "e5b659067be16af29b6fa2e7e19416ad3782ca32785ea9ef0f948480fb66b076",
-      "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_events": 270,
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "SOL/USDT:USDT": {
       "bars": 2160,
@@ -54,8 +62,12 @@
       "end_utc": "2026-12-13T19:00:00+00:00",
       "missing_bars": 0,
       "candle_sha256": "b7e912a52bfbc9b376810a09756c909138ef9d866ed369ea7f79998f2190bda0",
-      "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_events": 270,
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "XRP/USDT:USDT": {
       "bars": 2160,
@@ -64,7 +76,11 @@
       "missing_bars": 0,
       "candle_sha256": "81e6b82018dd635495c0cf08084f8acd036b6e87ba5ffc1e04c43b52037b3969",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "DOGE/USDT:USDT": {
       "bars": 2160,
@@ -73,7 +89,11 @@
       "missing_bars": 0,
       "candle_sha256": "770bf7dcd7455cbc46cc4d1aa7f48937c8db9a097895c834ad9b20071c4136af",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ADA/USDT:USDT": {
       "bars": 2160,
@@ -82,7 +102,11 @@
       "missing_bars": 0,
       "candle_sha256": "141981e90d565d97e18f2a76be5998b09c9681b03e2cb3ce53bef93b164fec17",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "BNB/USDT:USDT": {
       "bars": 2160,
@@ -91,7 +115,11 @@
       "missing_bars": 0,
       "candle_sha256": "8baea95be8b3428d6038f7e67ebd1e63dccb351913bf942efaa791270c2339cb",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "LTC/USDT:USDT": {
       "bars": 2160,
@@ -100,7 +128,11 @@
       "missing_bars": 0,
       "candle_sha256": "b9461620f4640b473a891b9a0060329bcb259be7217b5b7bfca86d51c7f3086f",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "AVAX/USDT:USDT": {
       "bars": 2160,
@@ -109,7 +141,11 @@
       "missing_bars": 0,
       "candle_sha256": "f790aea61623fde1308de2f754185568d29608d0087f09186ba0c70a6e930937",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "LINK/USDT:USDT": {
       "bars": 2160,
@@ -118,7 +154,11 @@
       "missing_bars": 0,
       "candle_sha256": "16d538e6c518b6aa1fe6db837a3ffbc7e68596b25ef214f465c64ec81240bf5a",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "DOT/USDT:USDT": {
       "bars": 2160,
@@ -127,7 +167,11 @@
       "missing_bars": 0,
       "candle_sha256": "e3bf4ad56b50abdb6f6524ee1d1682ff8f95da8d0a7836ac8f4da5784d32edf2",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "BCH/USDT:USDT": {
       "bars": 2160,
@@ -136,7 +180,11 @@
       "missing_bars": 0,
       "candle_sha256": "b88ff724470add36c2cae2ce91b36daebf6ff493d8f1d34731027a064c92fc87",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "TRX/USDT:USDT": {
       "bars": 2160,
@@ -145,7 +193,11 @@
       "missing_bars": 0,
       "candle_sha256": "fbfa21bab776379034c9d27a464eabbec93e60f6559a21f67ba0b822e2951950",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "NEAR/USDT:USDT": {
       "bars": 2160,
@@ -154,7 +206,11 @@
       "missing_bars": 0,
       "candle_sha256": "231088ff62538358b8ccd2b90c155d71c823251bbfdb9c852e43d14e01de4b80",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "APT/USDT:USDT": {
       "bars": 2160,
@@ -163,7 +219,11 @@
       "missing_bars": 0,
       "candle_sha256": "3f49923163774d983a02761c6b5dafece8cecec4f82781d9fb2174c099a398a2",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ARB/USDT:USDT": {
       "bars": 2160,
@@ -172,7 +232,11 @@
       "missing_bars": 0,
       "candle_sha256": "7b540e17fae9000c97b434a1cb673aa0e5393f8790c4691537219ececf9d404b",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "OP/USDT:USDT": {
       "bars": 2160,
@@ -181,7 +245,11 @@
       "missing_bars": 0,
       "candle_sha256": "9dd34cbedecec072a6da21d69f0ba9b8dce2169a57cda205e2e1f806cbf139bd",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "SUI/USDT:USDT": {
       "bars": 2160,
@@ -190,7 +258,11 @@
       "missing_bars": 0,
       "candle_sha256": "bc2761c6c15c721feec82e813f65577004d82534534df2b4da9ac707bc1d6413",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "INJ/USDT:USDT": {
       "bars": 2160,
@@ -199,7 +271,11 @@
       "missing_bars": 0,
       "candle_sha256": "d7826c8de2d6f2775a801c65ebdd4e84b0d9b1ee58f5b0b0608ba7af76c2a0bc",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ATOM/USDT:USDT": {
       "bars": 2160,
@@ -208,7 +284,11 @@
       "missing_bars": 0,
       "candle_sha256": "1e56f1ef78177627aa40e3829dc97208080fe9899ff1be24ac21f047d0e8ad25",
       "funding_events": 270,
-      "funding_first_utc": "2026-09-15T00:00:00+00:00"
+      "funding_expected": 269,
+      "funding_coverage": 0.9968,
+      "funding_covered": true,
+      "funding_first_utc": "2026-09-15T00:00:00+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     }
   },
   "funding_errors": [],
@@ -217,10 +297,10 @@
       "pooled": {
         "n": 132,
         "win": 32.57575757575758,
-        "exp": -0.14676787197923624,
-        "tot": -19.373359101259183,
-        "pf": 0.8050363603840031,
-        "maxdd": -33.858365581081,
+        "exp": -0.14663190765973733,
+        "tot": -19.355411811085325,
+        "pf": 0.8052506907572495,
+        "maxdd": -33.84041829090715,
         "avg_bars": 9.015151515151516
       },
       "per_pair": {
@@ -228,10 +308,10 @@
           "metrics": {
             "n": 5,
             "win": 0.0,
-            "exp": -1.2066893520009145,
-            "tot": -6.033446760004573,
+            "exp": -1.2078232198711087,
+            "tot": -6.039116099355544,
             "pf": 0.0,
-            "maxdd": -4.758258969717669,
+            "maxdd": -4.763928309068641,
             "avg_bars": 6.4
           },
           "trades": 5,
@@ -241,10 +321,10 @@
           "metrics": {
             "n": 7,
             "win": 14.285714285714285,
-            "exp": -0.8137932401198368,
-            "tot": -5.696552680838858,
-            "pf": 0.17979720748703326,
-            "maxdd": -4.465030887577741,
+            "exp": -0.810419435902004,
+            "tot": -5.672936051314029,
+            "pf": 0.18455190394904267,
+            "maxdd": -4.4414142580529115,
             "avg_bars": 8.428571428571429
           },
           "trades": 7,
@@ -1084,7 +1164,7 @@
         {
           "pair": "BTC/USDT:USDT",
           "side": "SHORT",
-          "r": -1.2446174889784938,
+          "r": -1.2502868283294652,
           "reason": "Stop Loss",
           "bars": 23,
           "dt": "2026-10-11 15:00:00+00:00",
@@ -1096,12 +1176,12 @@
           "exit": 83484.73824346784,
           "risk0": 476.43824346784095,
           "entry_dt": "2026-10-10 16:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": 0.0056693393509715615
         },
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": -1.2022142327566765,
+          "r": -1.2316079623789915,
           "reason": "Stop Loss",
           "bars": 24,
           "dt": "2026-10-11 15:00:00+00:00",
@@ -1113,7 +1193,7 @@
           "exit": 2525.031369954742,
           "risk0": 17.42136995474175,
           "entry_dt": "2026-10-10 15:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": 0.029393729622314943
         },
         {
           "pair": "BCH/USDT:USDT",
@@ -1356,7 +1436,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1442482507505631,
+          "r": -1.1368955042781896,
           "reason": "Stop Loss",
           "bars": 4,
           "dt": "2026-10-27 17:00:00+00:00",
@@ -1368,7 +1448,7 @@
           "exit": 2357.2174665689868,
           "risk0": 22.767466568986947,
           "entry_dt": "2026-10-27 13:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.0073527464723734835
         },
         {
           "pair": "BTC/USDT:USDT",
@@ -1645,7 +1725,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1477844552852805,
+          "r": -1.1372784227649033,
           "reason": "Stop Loss",
           "bars": 1,
           "dt": "2026-11-04 08:00:00+00:00",
@@ -1657,7 +1737,7 @@
           "exit": 2318.8535340747785,
           "risk0": 21.863534074778727,
           "entry_dt": "2026-11-04 07:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.010506032520377184
         },
         {
           "pair": "ARB/USDT:USDT",
@@ -1747,7 +1827,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": 1.2487451562796372,
+          "r": 1.2838967364340301,
           "reason": "Take Profit",
           "bars": 30,
           "dt": "2026-11-08 21:00:00+00:00",
@@ -1759,7 +1839,7 @@
           "exit": 2220.2171591945225,
           "risk0": 17.927339042289077,
           "entry_dt": "2026-11-07 15:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.03515158015439281
         },
         {
           "pair": "INJ/USDT:USDT",
@@ -2737,10 +2817,10 @@
       "pooled": {
         "n": 42,
         "win": 33.33333333333333,
-        "exp": -0.3518549385878708,
-        "tot": -14.777907420690575,
-        "pf": 0.5157807013019754,
-        "maxdd": -17.706692060617982,
+        "exp": -0.35045876810974186,
+        "tot": -14.719268260609159,
+        "pf": 0.5172183821077802,
+        "maxdd": -17.67611400282242,
         "avg_bars": 8.333333333333334
       },
       "per_pair": {
@@ -2761,10 +2841,10 @@
           "metrics": {
             "n": 4,
             "win": 0.0,
-            "exp": -0.9006567487596604,
-            "tot": -3.6026269950386416,
+            "exp": -0.8953508930115968,
+            "tot": -3.581403572046387,
             "pf": 0.0,
-            "maxdd": -2.4116830685764112,
+            "maxdd": -2.3904596455841567,
             "avg_bars": 1.0
           },
           "trades": 4,
@@ -2774,10 +2854,10 @@
           "metrics": {
             "n": 3,
             "win": 66.66666666666666,
-            "exp": 0.8366351614311601,
-            "tot": 2.5099054842934803,
-            "pf": 3.2178875677594183,
-            "maxdd": -1.131664887246321,
+            "exp": 0.8491070737942142,
+            "tot": 2.5473212213826426,
+            "pf": 3.269712154760867,
+            "maxdd": -1.1223102524430129,
             "avg_bars": 28.666666666666668
           },
           "trades": 3,
@@ -3113,7 +3193,7 @@
         {
           "pair": "SOL/USDT:USDT",
           "side": "SHORT",
-          "r": 3.489775638622454,
+          "r": 3.517836740908308,
           "reason": "Take Profit",
           "bars": 79,
           "dt": "2026-10-23 22:00:00+00:00",
@@ -3125,7 +3205,7 @@
           "exit": 102.43,
           "risk0": 1.470840114531299,
           "entry_dt": "2026-10-20 15:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.028061102285854
         },
         {
           "pair": "SUI/USDT:USDT",
@@ -3198,7 +3278,7 @@
         {
           "pair": "SOL/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1316648872463213,
+          "r": -1.1223102524430126,
           "reason": "Stop Loss",
           "bars": 4,
           "dt": "2026-10-28 08:00:00+00:00",
@@ -3210,7 +3290,7 @@
           "exit": 103.08026169534621,
           "risk0": 1.0902616953462143,
           "entry_dt": "2026-10-28 04:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.00935463480330866
         },
         {
           "pair": "APT/USDT:USDT",
@@ -3317,7 +3397,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1299074461608618,
+          "r": -1.1206783428636573,
           "reason": "Stop Loss",
           "bars": 2,
           "dt": "2026-11-04 08:00:00+00:00",
@@ -3329,7 +3409,7 @@
           "exit": 2317.147840970903,
           "risk0": 24.837840970903017,
           "entry_dt": "2026-11-04 06:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.009229103297204418
         },
         {
           "pair": "ARB/USDT:USDT",
@@ -3385,7 +3465,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": -0.13614101786891988,
+          "r": -0.12414669817386989,
           "reason": "Take Profit",
           "bars": 0,
           "dt": "2026-11-07 15:00:00+00:00",
@@ -3397,7 +3477,7 @@
           "exit": 2244.48,
           "risk0": 13.905779680762862,
           "entry_dt": "2026-11-07 15:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.011994319695049993
         },
         {
           "pair": "SUI/USDT:USDT",
@@ -3695,10 +3775,10 @@
       "pooled": {
         "n": 47,
         "win": 25.53191489361702,
-        "exp": -0.548512703325533,
-        "tot": -25.780097056300054,
-        "pf": 0.3465786242177208,
-        "maxdd": -29.64294063024077,
+        "exp": -0.5471637324658217,
+        "tot": -25.716695425893622,
+        "pf": 0.34760122008071226,
+        "maxdd": -29.60760010212019,
         "avg_bars": 7.9787234042553195
       },
       "per_pair": {
@@ -3706,10 +3786,10 @@
           "metrics": {
             "n": 3,
             "win": 0.0,
-            "exp": -1.1872287824970174,
-            "tot": -3.561686347491052,
+            "exp": -1.1816431858236622,
+            "tot": -3.544929557470987,
             "pf": 0.0,
-            "maxdd": -2.4001217913130493,
+            "maxdd": -2.383365001292985,
             "avg_bars": 2.6666666666666665
           },
           "trades": 3,
@@ -3719,10 +3799,10 @@
           "metrics": {
             "n": 4,
             "win": 0.0,
-            "exp": -1.1334042078473203,
-            "tot": -4.533616831389281,
+            "exp": -1.1310969320230193,
+            "tot": -4.524387728092077,
             "pf": 0.0,
-            "maxdd": -3.342672904927051,
+            "maxdd": -3.333443801629847,
             "avg_bars": 2.5
           },
           "trades": 4,
@@ -3732,10 +3812,10 @@
           "metrics": {
             "n": 3,
             "win": 33.33333333333333,
-            "exp": 0.42786013023378255,
-            "tot": 1.2835803907013477,
-            "pf": 1.5818072502471678,
-            "maxdd": -2.206195247921106,
+            "exp": 0.44033204259683667,
+            "tot": 1.32099612779051,
+            "pf": 1.601316326684132,
+            "maxdd": -2.196840613117798,
             "avg_bars": 30.666666666666668
           },
           "trades": 3,
@@ -4171,7 +4251,7 @@
         {
           "pair": "SOL/USDT:USDT",
           "side": "SHORT",
-          "r": 3.489775638622454,
+          "r": 3.517836740908308,
           "reason": "Take Profit",
           "bars": 79,
           "dt": "2026-10-23 22:00:00+00:00",
@@ -4183,7 +4263,7 @@
           "exit": 102.43,
           "risk0": 1.470840114531299,
           "entry_dt": "2026-10-20 15:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.028061102285854
         },
         {
           "pair": "SUI/USDT:USDT",
@@ -4222,7 +4302,7 @@
         {
           "pair": "BTC/USDT:USDT",
           "side": "SHORT",
-          "r": -1.235295060280911,
+          "r": -1.2185382702608458,
           "reason": "Stop Loss",
           "bars": 5,
           "dt": "2026-10-27 21:00:00+00:00",
@@ -4234,7 +4314,7 @@
           "exit": 81010.48070730474,
           "risk0": 480.5807073047472,
           "entry_dt": "2026-10-27 16:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.016756790020065068
         },
         {
           "pair": "SUI/USDT:USDT",
@@ -4256,7 +4336,7 @@
         {
           "pair": "SOL/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1316648872463213,
+          "r": -1.1223102524430126,
           "reason": "Stop Loss",
           "bars": 4,
           "dt": "2026-10-28 08:00:00+00:00",
@@ -4268,7 +4348,7 @@
           "exit": 103.08026169534621,
           "risk0": 1.0902616953462143,
           "entry_dt": "2026-10-28 04:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.00935463480330866
         },
         {
           "pair": "DOT/USDT:USDT",
@@ -4341,7 +4421,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1299074461608618,
+          "r": -1.1206783428636573,
           "reason": "Stop Loss",
           "bars": 2,
           "dt": "2026-11-04 08:00:00+00:00",
@@ -4353,7 +4433,7 @@
           "exit": 2317.147840970903,
           "risk0": 24.837840970903017,
           "entry_dt": "2026-11-04 06:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.009229103297204418
         },
         {
           "pair": "ARB/USDT:USDT",
@@ -4770,10 +4850,10 @@
       "pooled": {
         "n": 54,
         "win": 40.74074074074074,
-        "exp": 0.3264794447254963,
-        "tot": 17.629890015176798,
-        "pf": 1.4937187958513252,
-        "maxdd": -14.338621471234612,
+        "exp": 0.3272054554239095,
+        "tot": 17.669094592891113,
+        "pf": 1.49531678947511,
+        "maxdd": -14.2994168935203,
         "avg_bars": 25.12962962962963
       },
       "per_pair": {
@@ -4781,10 +4861,10 @@
           "metrics": {
             "n": 4,
             "win": 0.0,
-            "exp": -1.235131862324838,
-            "tot": -4.940527449299352,
+            "exp": -1.2261188633907678,
+            "tot": -4.904475453563071,
             "pf": 0.0,
-            "maxdd": -3.4931382322489624,
+            "maxdd": -3.4570862365126818,
             "avg_bars": 10.0
           },
           "trades": 4,
@@ -4794,9 +4874,9 @@
           "metrics": {
             "n": 3,
             "win": 33.33333333333333,
-            "exp": -0.5997589601881289,
-            "tot": -1.7992768805643866,
-            "pf": 0.1522941315633205,
+            "exp": -0.5987080995287852,
+            "tot": -1.7961242985863557,
+            "pf": 0.15377942950293855,
             "maxdd": -2.122524978955936,
             "avg_bars": 21.0
           },
@@ -5178,7 +5258,7 @@
         {
           "pair": "BTC/USDT:USDT",
           "side": "SHORT",
-          "r": -1.3363129537483216,
+          "r": -1.3172669186231043,
           "reason": "Stop Loss",
           "bars": 4,
           "dt": "2026-10-26 09:00:00+00:00",
@@ -5190,7 +5270,7 @@
           "exit": 80436.64532647657,
           "risk0": 334.14532647657325,
           "entry_dt": "2026-10-26 05:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.019046035125217253
         },
         {
           "pair": "DOT/USDT:USDT",
@@ -5297,7 +5377,7 @@
         {
           "pair": "BTC/USDT:USDT",
           "side": "SHORT",
-          "r": -1.1058187463264983,
+          "r": -1.088812785715435,
           "reason": "Stop Loss",
           "bars": 20,
           "dt": "2026-11-11 15:00:00+00:00",
@@ -5309,7 +5389,7 @@
           "exit": 74433.90162167828,
           "risk0": 978.3016216782707,
           "entry_dt": "2026-11-10 19:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.017005960611063277
         },
         {
           "pair": "DOGE/USDT:USDT",
@@ -5365,7 +5445,7 @@
         {
           "pair": "ETH/USDT:USDT",
           "side": "SHORT",
-          "r": 0.32324809839154944,
+          "r": 0.32640068036958053,
           "reason": "Take Profit",
           "bars": 45,
           "dt": "2026-11-12 13:00:00+00:00",
@@ -5377,7 +5457,7 @@
           "exit": 1988.1291008980393,
           "risk0": 97.21188426998492,
           "entry_dt": "2026-11-10 16:00:00+00:00",
-          "funding_r": -0.0
+          "funding_r": -0.0031525819780311055
         },
         {
           "pair": "ADA/USDT:USDT",
@@ -5961,5 +6041,7 @@
       "funding_covered": true
     }
   },
+  "requested_pairs": 20,
+  "loaded_pairs": 20,
   "validation_ok": true
 }

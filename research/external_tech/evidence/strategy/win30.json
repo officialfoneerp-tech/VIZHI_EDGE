@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-13T18:44:23.726935+00:00",
+  "generated_utc": "2026-12-14T20:28:27.827954+00:00",
   "tool": "tools/strategy_qualification.py",
   "venue": "binance",
   "bars_requested": 720,
@@ -37,7 +37,11 @@
       "missing_bars": 0,
       "candle_sha256": "14656ad28276330bc2bf245f82c3cae420617b4f7c7b27e971fade9f4c67d294",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ETH/USDT:USDT": {
       "bars": 720,
@@ -46,7 +50,11 @@
       "missing_bars": 0,
       "candle_sha256": "0fb92b5d9e925fea3c411faca4ae2afdf49ff9fcabd6c3f9083193e7d68100ca",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "SOL/USDT:USDT": {
       "bars": 720,
@@ -55,7 +63,11 @@
       "missing_bars": 0,
       "candle_sha256": "f4cbbf036a84ebd28ce1eab22a05f35d9c373eaeb4f9e11a9024c09958b9adef",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "XRP/USDT:USDT": {
       "bars": 720,
@@ -64,7 +76,11 @@
       "missing_bars": 0,
       "candle_sha256": "e346ba6fcb5ba99f4bee7122daca103d7e1fc3f2fa69aeaecc73f7da90fd759a",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "DOGE/USDT:USDT": {
       "bars": 720,
@@ -73,7 +89,11 @@
       "missing_bars": 0,
       "candle_sha256": "1825199b05d37e45b9af0f82c455920ed79a848b7fbdbd89b9de91d16e16d1ba",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ADA/USDT:USDT": {
       "bars": 720,
@@ -82,7 +102,11 @@
       "missing_bars": 0,
       "candle_sha256": "2a4efb63a334ea82000d6e5fa92f3673fd479ccc4659b3c0b3beb99907aff269",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "BNB/USDT:USDT": {
       "bars": 720,
@@ -91,7 +115,11 @@
       "missing_bars": 0,
       "candle_sha256": "e7116491f466aa9b808f6474bb0a2d3b6c4ec0eae5fc9829bdfc2756b774d36c",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "LTC/USDT:USDT": {
       "bars": 720,
@@ -100,7 +128,11 @@
       "missing_bars": 0,
       "candle_sha256": "a34932fc40d368d99e2fbd9f9962c9794ac58a4d581fead582449608841f73da",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "AVAX/USDT:USDT": {
       "bars": 720,
@@ -109,7 +141,11 @@
       "missing_bars": 0,
       "candle_sha256": "faaacd934168f497a15a59b334b20cf2ec77d223bc2849949964cd277cc45511",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "LINK/USDT:USDT": {
       "bars": 720,
@@ -118,7 +154,11 @@
       "missing_bars": 0,
       "candle_sha256": "ecef3a4647504e137c176bcda1f8b99998c4b633caa0425737f098d60d4ed7e7",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "DOT/USDT:USDT": {
       "bars": 720,
@@ -127,7 +167,11 @@
       "missing_bars": 0,
       "candle_sha256": "6f65d5a406b30728fdfc81ee75c4ab86ad77d384b6eb8ed83cb18d57d1559ebd",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "BCH/USDT:USDT": {
       "bars": 720,
@@ -136,7 +180,11 @@
       "missing_bars": 0,
       "candle_sha256": "d993e382ac30422b930c4bff63997eabc4689839164f3221ff52b2d35499a8ac",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "TRX/USDT:USDT": {
       "bars": 720,
@@ -145,7 +193,11 @@
       "missing_bars": 0,
       "candle_sha256": "318d4a46e257577c5f9daa011502fa3edc1411c0a1f4c7b7ea19170c65d0eaeb",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "NEAR/USDT:USDT": {
       "bars": 720,
@@ -154,7 +206,11 @@
       "missing_bars": 0,
       "candle_sha256": "af82d10cebff73910c4e0b7b0a3428e53b17bf37d54dd2a411edf08065c8c57d",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "APT/USDT:USDT": {
       "bars": 720,
@@ -163,7 +219,11 @@
       "missing_bars": 0,
       "candle_sha256": "c58f7619cf85b2f23a83d8bc8793c42a59664307b30c259c083f43489e3c65ae",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ARB/USDT:USDT": {
       "bars": 720,
@@ -172,7 +232,11 @@
       "missing_bars": 0,
       "candle_sha256": "29b06b9b89310d352f4a9c5d21afffcff55dc487a2560a761322ffa5ce217ad8",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "OP/USDT:USDT": {
       "bars": 720,
@@ -181,7 +245,11 @@
       "missing_bars": 0,
       "candle_sha256": "05477d17f779f24fbb02a7e0d8830f06b86bb6d16d07fe5bcd776049ecc9fdae",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "SUI/USDT:USDT": {
       "bars": 720,
@@ -190,7 +258,11 @@
       "missing_bars": 0,
       "candle_sha256": "5f01c21890b9b906ceec5b49fce9ce85917217556167fb116ebe9f749cbce8c5",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "INJ/USDT:USDT": {
       "bars": 720,
@@ -199,7 +271,11 @@
       "missing_bars": 0,
       "candle_sha256": "44cc750b103466059405c07d97c3a56a8f60d87e189f17d9ec8a8d2d6fc9bb1b",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     },
     "ATOM/USDT:USDT": {
       "bars": 720,
@@ -208,7 +284,11 @@
       "missing_bars": 0,
       "candle_sha256": "c22f1f54e20bf8d6287800d63bd4e9a1cfeb08f33d898945ebc691e383d9f017",
       "funding_events": 90,
-      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00"
+      "funding_expected": 89,
+      "funding_coverage": 0.9903,
+      "funding_covered": true,
+      "funding_first_utc": "2026-11-14T00:00:00.004000+00:00",
+      "funding_last_utc": "2026-12-13T16:00:00+00:00"
     }
   },
   "funding_errors": [],
@@ -1531,5 +1611,7 @@
       "funding_covered": true
     }
   },
+  "requested_pairs": 20,
+  "loaded_pairs": 20,
   "validation_ok": true
 }

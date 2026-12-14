@@ -23,8 +23,8 @@ service.
 
 | Book | Candidate | Status entering the forward test | What would qualify it |
 |---|---|---|---|
-| C2-FT | C2 trend pullback + funding-tailwind filter | `PROMISING_RESEARCH_CANDIDATE` (365 d +0.334 R, PF 1.61, holdout +0.715 R, P(E≤0) 1.8 %, all folds positive) | ≥ 100 closed forward trades, expectancy > +0.10 R after costs, PF ≥ 1.3, bootstrap P(E≤0) ≤ 0.10, no month worse than −10 R at the book's risk |
-| ADP | Adaptive Pro (unchanged) | `PROMISING_RESEARCH_CANDIDATE` (365 d +0.737 R, PF 2.17; fold 1 negative historically; BTC strict filter under test) | ≥ 100 closed forward trades with positive expectancy and PF ≥ 1.3; the current book has 6 |
+| C2-FT | C2 trend pullback + funding-tailwind filter | `PROMISING_RESEARCH_CANDIDATE` (365 d +0.334 R, PF 1.61, holdout +0.715 R, P(E≤0) 1.8 %, full-history folds positive, 3 of 4 in-window quarters positive) | ≥ 100 closed forward trades, expectancy > +0.10 R after costs, PF ≥ 1.3, bootstrap P(E≤0) ≤ 0.10, no month worse than −10 R at the book's risk |
+| ADP | Adaptive Pro (unchanged) | `PROMISING_RESEARCH_CANDIDATE` (365 d +0.737 R, PF 2.17; 76 % of the year is one month; an earlier-cycle walk-forward had a negative fold 1 — this cycle's full-history folds are all positive) | ≥ 100 closed forward trades with positive expectancy and PF ≥ 1.3; the current book has 6 |
 | GOLD | Golden Oil (XAU/CL perps, TP 6 %) | `INSUFFICIENT_EVIDENCE` (n=20–27 per instrument-year, all positive after funding and doubled costs) | ≥ 40 closed trades per instrument with funding charged, PF ≥ 1.3, and a positive quarter-through-quarter record |
 | SD | Supply & Demand V1/V2/Unified | `REJECTED` (negative in every window and both halves, no feature filter rescues it) | Nothing in this cycle; a future attempt must change the *mechanism*, not add another filter |
 

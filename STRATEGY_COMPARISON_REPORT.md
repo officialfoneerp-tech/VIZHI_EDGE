@@ -15,7 +15,7 @@ Numbers are point estimates; the bootstrap column is the honest uncertainty.
 | C2 short-only funding | 141 | — | +0.415 | 1.81 | — | 0.9 % | +0.706 | refinement, disclosed post-hoc |
 | C2 baseline | 391 | 38.6 | +0.126 | 1.21 | −45.4 | 15.0 % | +0.582 | paper-only |
 | C2 baseline 730 d | 766 | 36.6 | +0.061 | 1.10 | −45.4 | 21.4 % | — | flat long run |
-| Golden Oil (executable, all history) | 141 | 50.4 | **+0.459** (funding-adjusted; +0.447 before funding) | 1.88 | −3.6 worst month | n/a (n small) | — | INSUFFICIENT_EVIDENCE |
+| Golden Oil (executable, all history) | 141 | 50.4 | **+0.459** (funding-adjusted; Gate XAU falls to +0.172 on its 11 fully observed trades) | 1.88 | −3.6 worst month | n/a (n small) | — | INSUFFICIENT_EVIDENCE |
 | S&D V1 | 290 | 29.7 | **−0.257** | 0.68 | −95.6 | 99.5 % | −0.358 | REJECTED |
 | S&D V2 | 116 | 37.9 | **−0.298** | 0.57 | −34.5 | 98.9 % | −0.264 | REJECTED |
 | S&D Unified | 119 | 41.2 | **−0.196** | 0.70 | −23.9 | 92.8 % | −0.490 | REJECTED |
@@ -45,8 +45,8 @@ funding-adjusted); per-instrument numbers are in the master report §5.4
 | C2 baseline | +0.126 | 49.2 % | 97.0 % | 0.126 / 45.4 = 0.003 |
 
 The funding filter roughly halves C2's drawdown probability at the same risk
-budget; Adaptive earns more per trade but with a heavier tail and a
-single-month dependency.
+budget; Adaptive earns more per trade but with a heavier tail, a single-month
+dependency and a negative in-window quarter for the C2 candidate.
 
 ## 4. Consistency
 
@@ -54,7 +54,7 @@ single-month dependency.
 |---|---:|---:|---:|
 | Adaptive Pro | 6 / 11 | 6 / 11 | −6.6 R |
 | C2 funding tailwind | 8 / 13 | 14 / 27 | −8.6 R |
-| C2 short-only | 9 / 12 | 14 / 27 | −7.6 R |
+| C2 short-only | 8 / 11 active (73 %) | 14 / 27 | −7.6 R |
 | C2 baseline | 9 / 13 | 15 / 27 | −32.0 R |
 | Golden Oil | 9 / 12 | 24 / 36 (trade months) | −3.6 R |
 
@@ -64,9 +64,11 @@ single-month dependency.
   selection variable (settled funding), not from moving a stop or a target.
   Supply & Demand failures are structural: 70 % stop-outs against a 38.4 %
   break-even win rate.
-* **Robustness cuts agree.** C2 funding is positive in all four folds and all
-  eight pairs; Adaptive is positive in all windows but concentrated in one
-  month; Supply & Demand is negative in every window, half and regime.
+* **Robustness cuts mostly agree.** C2 funding is positive in all 4
+  full-history folds, all 8 pairs, and 3 of 4 in-window quarters (Jun–Sep 2026
+  is −0.426 R, disclosed); Adaptive is positive in all windows but
+  76 % of the year is one month; Supply & Demand is negative in every window,
+  half and regime.
 * **Sample sizes differ by an order of magnitude.** 290 S&D trades, 160–391 C2
   trades, 97 Adaptive trades, 20–47 gold trades per instrument. The rejections
   are well-sampled; the gold positive is not.

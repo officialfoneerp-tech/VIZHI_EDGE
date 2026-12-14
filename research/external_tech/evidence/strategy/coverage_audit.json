@@ -1,0 +1,52 @@
+{
+  "tool": "tools/coverage_audit.py",
+  "generated_utc": "2026-12-14T21:17:08.108627+00:00",
+  "gate": "loaded == requested pairs; funding endpoint span >= 0.98 and events/expected >= 0.98 - 2",
+  "windows": {
+    "30": {
+      "bars": 720,
+      "requested_pairs": 20,
+      "loaded_pairs": 20,
+      "validation_ok": true,
+      "min_funding_span_coverage": 0.9903,
+      "min_funding_event_ratio": 1.0,
+      "funding_errors": [],
+      "native_fields_present": true,
+      "ok": true
+    },
+    "90": {
+      "bars": 2160,
+      "requested_pairs": 20,
+      "loaded_pairs": 20,
+      "validation_ok": true,
+      "min_funding_span_coverage": 0.9968,
+      "min_funding_event_ratio": 1.0,
+      "funding_errors": [],
+      "native_fields_present": true,
+      "ok": true
+    },
+    "180": {
+      "bars": 4320,
+      "requested_pairs": 20,
+      "loaded_pairs": 20,
+      "validation_ok": true,
+      "min_funding_span_coverage": 0.9928,
+      "min_funding_event_ratio": 0.9944,
+      "funding_errors": [],
+      "native_fields_present": false,
+      "ok": true
+    },
+    "365": {
+      "bars": 8760,
+      "requested_pairs": 10,
+      "loaded_pairs": 10,
+      "validation_ok": true,
+      "min_funding_span_coverage": 0.9965,
+      "min_funding_event_ratio": 0.9973,
+      "funding_errors": [],
+      "native_fields_present": false,
+      "ok": true
+    }
+  },
+  "ok": true
+}

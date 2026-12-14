@@ -79,10 +79,17 @@ def funding_coverage(rows, since_ms, until_ms):
     hi = min(int(until_ms), last)
     span = max(0, hi - lo)
     total = max(1, int(until_ms) - int(since_ms))
-    return {'ok': span / total >= 0.98,
+    expected = max(1, (int(until_ms) - int(since_ms)) // FUNDING_MS)
+    # Endpoint span alone accepts a cache with a missing middle (4 of 541
+    # events at the ends passes the span test). Completeness requires the
+    # events themselves to be there, with two events of boundary tolerance.
+    span_ok = span / total >= 0.98
+    count_ok = len(stamps) >= 0.98 * expected - 2
+    return {'ok': span_ok and count_ok,
             'events': len(stamps),
-            'expected': max(1, (int(until_ms) - int(since_ms)) // FUNDING_MS),
+            'expected': expected,
             'coverage': round(span / total, 4),
+            'event_coverage': round(len(stamps) / expected, 4),
             'first_utc': pd.to_datetime(first, unit='ms', utc=True).isoformat(),
             'last_utc': pd.to_datetime(last, unit='ms', utc=True).isoformat()}
 
@@ -328,8 +335,12 @@ def main(argv=None):
         }
         print(f'=== {name}: {pm}', flush=True)
 
+    loaded_pairs = [p for p, v in out['data'].items() if 'bars' in v]
+    out['requested_pairs'] = len(pairs)
+    out['loaded_pairs'] = len(loaded_pairs)
     out['validation_ok'] = (
-        not out['funding_errors']
+        len(loaded_pairs) == len(pairs)
+        and not out['funding_errors']
         and all(v.get('missing_bars', 1) <= 0
                 for v in out['data'].values() if 'missing_bars' in v)
         # Complete funding is part of the contract, not a bonus: a window

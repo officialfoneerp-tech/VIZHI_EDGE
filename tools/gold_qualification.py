@@ -160,7 +160,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--trades', required=True)
     ap.add_argument('--json', required=True)
-    ap.add_argument('--fee-double', action='store_true', default=True)
     args = ap.parse_args(argv)
     rows = json.loads(Path(args.trades).read_text())['trades']
     facts = instrument_facts()
@@ -181,7 +180,10 @@ def main(argv=None):
         if not f.get('exists'):
             spot = True
         clean = []
+        median_clean = []
+        excluded_clean = []
         funding_unknown = 0
+        median_rate = st.median([r for _t, r in series]) if series else 0.0
         for t in trades:
             side = t.get('side')
             # A spot token cannot be shorted: that trade was never executable.
@@ -189,17 +191,38 @@ def main(argv=None):
                 continue
             entry_ms, exit_ms = _ts(t['entry_dt']), _ts(t['exit_available_dt'])
             item = dict(t)
+            m_item = dict(t)
+            sign = 1 if side == 1 or str(side).upper() == 'LONG' else -1
             if series:
                 cost = funding_cost_r(side, t['entry'], t['risk0'],
                                       entry_ms, exit_ms, series, floor_ms)
-                if cost is None:
-                    funding_unknown += 1
-                    cost = 0.0
+            else:
+                cost = None
+            if cost is None and not spot:
+                # Unknown funding for older Gate trades (before the 179-day
+                # API floor): charge the instrument's median published rate
+                # over the number of 8 h boundaries crossed instead of leaving
+                # the trade free (V17 audit A5-F1). The excluded variant drops
+                # these trades entirely and is reported beside it.
+                funding_unknown += 1
+                settlements = max(1, (exit_ms - entry_ms) // FUNDING_MS)
+                median_cost = sign * t['entry'] * median_rate * settlements / t['risk0']
+                m_item['r'] = t['r'] - median_cost
+                m_item['funding_r'] = round(median_cost, 5)
+                med_cost = median_cost
+            elif cost is None:
+                m_item['r'] = t['r']
+                med_cost = 0.0
+            else:
                 item['r'] = t['r'] - cost
                 item['funding_r'] = round(cost, 5)
-            elif not spot:
-                funding_unknown += 1
+                m_item['r'] = t['r'] - cost
+                m_item['funding_r'] = round(cost, 5)
+                med_cost = cost
             clean.append(item)
+            median_clean.append(m_item)
+            if funding_unknown == 0 or cost is not None or spot:
+                excluded_clean.append(item)
         # Doubled transaction cost: the lab charged 0.07 %/side; double the fee
         # component only (0.07 % extra per side of the notional).
         stressed = []
@@ -211,6 +234,9 @@ def main(argv=None):
         out['instruments'][key] = {
             'facts': f, 'raw': stats(trades), 'executable': stats(clean),
             'funding_adjusted': stats(clean),
+            'funding_adjusted_median': stats(median_clean),
+            'funding_excluded_only': stats(excluded_clean),
+            'funding_median_rate': median_rate,
             'funding_unknown_trades': funding_unknown,
             'funding_events_available': len(series),
             'funding_floor_utc': (datetime.fromtimestamp(floor_ms / 1000,
@@ -223,7 +249,8 @@ def main(argv=None):
         i = out['instruments'][key]
         print(f"{key:26} raw n={i['raw'].get('n',0):3d} "
               f"exec n={i['executable'].get('n',0):3d} "
-              f"exp={i['funding_adjusted'].get('exp',0):+.3f}R "
+              f"exp_known={i['funding_adjusted'].get('exp',0):+.3f}R "
+              f"exp_median={i['funding_adjusted_median'].get('exp',0):+.3f}R "
               f"2x={i['doubled_cost'].get('exp',0):+.3f}R "
               f"funding_unknown={funding_unknown}")
     path = Path(args.json)
