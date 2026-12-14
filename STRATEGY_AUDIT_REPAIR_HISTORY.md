@@ -64,3 +64,34 @@ families) and confirmed the frozen code/config was untouched.
 
 The auditor is re-invoked on the corrected commit to verify each closure and
 re-run the affected numbers.
+
+---
+
+## Round 2 — condition closure (2026-12-14)
+
+Auditor: GLM 5.3 Flash (`glm-5.3-flash`, `free_unlimited`), worktree at
+`12d1dd4`. Verdict: **ACCEPT** — all eight round-1 conditions closed with
+reproduced numbers. The auditor re-ran `c2_robustness.py`,
+`coverage_audit.py`, `feature_conditioning.py` (bit-identical p-values),
+the endpoint-only cache probe (rejected), the stubbed missing-pair run
+(`validation_ok False`, exit 2), and the `--runs` pass-through. Frozen code
+and config untouched (`git diff cbf4dee..HEAD -- core config.yaml` empty);
+staging still on `cbf4dee`, paper-only.
+
+Two LOW residual items were raised, neither affecting a number or verdict:
+
+| Finding | Disposition |
+|---|---|
+| **N1** `BtcStrict` docstring still carried the pre-fix numbers | **FIXED** at `3bdb186` — cites 20 trades −0.379 R / 77 aligned +1.027 R |
+| **N2** "no bucket survives FDR" was literally false: Adaptive low-ATR is an FDR survivor (n=16, −0.880 R, q=0.0019) | **FIXED** at `3bdb186` — reports say no bucket that would *improve* a strategy survives FDR and name the negative survivor |
+
+## Round 3 — N1/N2 closure (2026-12-14)
+
+Auditor: GLM 5.3 Flash (`glm-5.3-flash`, `free_unlimited`), worktree at
+`3bdb186`. Verdict: **ACCEPT, no remaining conditions.** It verified both
+docstring and report wording against the committed feature JSONs (exactly one
+q<0.10 bucket across five strategy files, negative), confirmed the commit is
+documentation/docstring only, and that no report figure, frozen strategy,
+config or deployed service changed.
+
+**The V17 strategy-research audit chain is closed at `3bdb186`.**

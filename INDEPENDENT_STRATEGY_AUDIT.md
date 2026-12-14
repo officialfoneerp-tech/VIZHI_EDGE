@@ -234,3 +234,93 @@ env | grep ^PI_   # PI_PROVIDER=free-pi, PI_MODEL=glm-5.3-flash
 ```
 
 Evidence files inspected: 22 JSONs under `research/external_tech/evidence/strategy/`, 2 under `…/evidence/`, 6 tools, 4 strategy classes, 1 frozen simulator, 5 reports, 3 policy/ledger files.
+
+---
+
+# ROUND 2 — condition closure
+
+**Auditor:** the same independent session lineage (`PI_PROVIDER=free-pi`, `PI_MODEL=glm-5.3-flash`, verified via `env | grep ^PI_`); the auditor wrote none of the audited code.
+**Worktree:** `/home/ubuntu/edge-strategy-audit-r2`, detached at `12d1dd4` (branch `research/strategy-v5`, repair commit on top of `b6e71a4`, base `cbf4dee`). No source file modified; the only file written is this section. No service restarted or deployed.
+**Verdict: ACCEPT — all eight round-1 conditions are closed and verified**, with two LOW new findings (N1, N2) that do not change any verdict and one residual NOT-VERIFIED item (C14 sub-check), detailed below.
+
+Scope check first: `git diff cbf4dee..HEAD -- core config.yaml` → **0 lines**. The repair commit touches only `tools/` (6 files, +279/−22), the strategy reports, the repair history and evidence JSONs. Deployed staging commit re-confirmed from `research/external_tech/evidence/deployment_v167.json`: `target_commit = steps.checkout.head = steps.preflight.release_commit = cbf4dee8f5bf…` and `steps.post.running_commit = cbf4dee8f5bf…`; `staging_verify_v167.json` has `critical: []`, `ok: true`, services `vizhi-staging-engine / vizhi-staging-web / vizhi-c2-paper` all True, `dashboard.paper_mode = true`, `paper_only.live_mode_accounts` and `stored_api_keys` empty. No live/real-money change exists.
+
+## Per-condition table
+
+| # | Condition | Verdict | Proof (file:line / command / reproduced number) |
+|---|---|---|---|
+| 1 | **B1-F1** fold conventions + negative quarter disclosure | **FIXED** | New `tools/c2_robustness.py` writes `c2_robustness.json` with `conventions` (entry_dt/dt/365d_window) and three cuts per variant. Re-ran `python3 tools/c2_robustness.py --json /tmp/audit2_c2_robustness.json`: byte-equal to the committed file except `generated_utc`. Reproduced `funding_tailwind 365d_span_quarters_by_entry` = **+0.338 / +0.279 / −0.426 (n=25, PF 0.415) / +0.748**, `funding_short_only` fold 3 = **−0.372 (PF 0.48)**, exit-attribution cut −0.401/−0.341, full-history by-exit +0.274/+0.079/+0.195/+0.455 — all as the task stated. Disclosed at `STRATEGY_MASTER_FINAL_REPORT.md:158-167` ("−0.426 (n=25, PF 0.42) … 'all four folds positive' applies only to the full-history cut"), `STRATEGY_EXPERIMENT_LEDGER.md:118` (both cuts, negative quarter named), `STRATEGY_COMPARISON_REPORT.md:67-69`, `PAPER_TRADING_QUALIFICATION_PLAN.md:26` ("3 of 4 in-window quarters positive"). |
+| 2 | **B1-F2 / A4-F2** traceable composition + docstring numbers | **FIXED** | Recomputed from `c2_variants.json` 365 d trades: n=160 = 141 SHORT (+0.4152) + 19 LONG (−0.2702); `c2_short_only.json` 365 d = 141 shorts +0.4152. Master §5.3 (`STRATEGY_MASTER_FINAL_REPORT.md:168-174`) states exactly these. `tools/adaptive_variants.py:17-19` now cites −0.525 R vs −0.242 aligned, explicitly withdrawing −0.599 as pre-fix. I could not reproduce a "20 trades −0.379 R" docstring line because **the `BtcStrict` docstring still carries the old numbers** ("the 27 trades … +0.16 R against +1.03 R", `tools/adaptive_variants.py:94-96`) — see N1. The claimed `−0.525` edit is real; the `BtcStrict` half of A4-F2 was **not** applied. |
+| 3 | **A1-F1** event-count coverage gate | **FIXED** | `strategy_qualification.py:84-93`: `count_ok = len(stamps) >= 0.98*expected − 2`, `ok = span_ok and count_ok`. Re-ran the round-1 endpoint-only probe (`funding_coverage` with 4 events at window ends, span 1.0, expected 540): `{'ok': False, 'events': 4, 'expected': 540, 'coverage': 1.0, 'event_coverage': 0.0074}` — **rejected**. Committed windows: `coverage_audit.json` min event ratio 1.000 (30 d), 1.000 (90 d), 0.9944 (180 d), 0.9973 (365 d); `win30/win90` carry `loaded_pairs == requested_pairs` (20/20) natively. |
+| 4 | **A1-F2** `validation_ok` on loaded pairs | **FIXED (code + stubbed run)** | `strategy_qualification.py:338-342`: `loaded_pairs = [p for p,v in out['data'].items() if 'bars' in v]`; gate requires `len(loaded_pairs) == len(pairs)`. Stubbed run: forced `ATOM/USDT:USDT` candle load to raise → record `{'error': 'RuntimeError: stubbed candle failure'}`, output `requested 20 / loaded 19 / validation_ok False`, **process exit code 2**. |
+| 5 | **A2-F1 / A2-F2** IS-only p-values, identity membership | **FIXED** | Diff `b6e71a4..HEAD -- tools/feature_conditioning.py`: `g`/`rest`/p computed from `is_rows` via `id(x)` sets, `p_basis: 'in_sample_only'`, BH family over IS-only p's. Re-ran `feature_conditioning.py` for `adaptive_pro` and `supply_demand_v1` on `win365.json`: **max |Δp| = 0.0** across all 31/35 tests vs the committed JSONs (bit-identical this time), same split cutoff and family sizes. C2 funding bucket: `is_p=0.0348, q=0.6093` as claimed. Master §4 (`:93,97-102`) and ledger F-4 (`:77,83`) state IS-only testing, q=0.61, "no feature×bucket in any strategy survives BH-FDR", and that the variant table is the evidence, not the feature screen. **But the sentence "no bucket survives FDR in any strategy" is contradicted by `features_adaptive_pro_365.json`**: `atr_pct [0.004,0.008)` has q=0.0019 — see N2. |
+| 6 | **A3-F1 / A5-F3** `--runs` reaches bootstrap; `--fee-double` removed | **FIXED** | `adaptive_variants.py:178,237,280`: `runs` threaded `argparse → run_variant → mc → simulate`; `simulate(r, runs=500, block=…)` returns `runs: 500` (deterministic engine, verified). `gold_qualification.py`: `--fee-double` argparse entry deleted (diff b6e71a4..HEAD confirms). |
+| 7 | **A4-F1** strict_trend evidence committed | **FIXED** | `adaptive_strict_trend_365.json` committed (8760 bars, 10 pairs, fee 0.0007). Pooled: **n=87, exp +0.8865 R, PF 2.4877, win 45.98 %, tot +77.13 R**; OOS (cutoff 2026-08-17 14:30Z): **n=46, +0.4282 R**; MC (2000 runs) `prob_exp_le_0 = 0.012`. Ledger ADP1 (`STRATEGY_EXPERIMENT_LEDGER.md:106`) quotes n=87/+0.887/PF 2.49/holdout +0.428 and the REJECTED-as-not-material decision (IS Δ +0.15 vs baseline IS 1.0653→1.4007; OOS Δ +0.04 vs 0.3883→0.4282) — deltas check out. |
+| 8 | **A5-F1** median-rate fallback + sensitivity | **FIXED** | `gold_qualification.py` diff adds `funding_adjusted_median`, `funding_excluded_only`, `funding_median_rate` (median charged over 8 h boundaries). Committed `gold_qualification.json`: gate:XAU known +0.5239 → median **+0.5286** (median rate 2e-05, 9 unknown), excluded-only **n=11, +0.1720**; gate:CL +0.3372 (median rate 0.0, 4 unknown), excluded-only **n=19, +0.4706**; Binance/PAXG blocks unchanged as expected. Master §5.4 table (`:184-197`) and ledger V17-GOLD (`:140`) publish all of these numbers and the dependency disclosure ("the Gate XAU positive depends on the median-charged older trades"). Comparison report `:18` repeats the n=11 +0.172 caveat. |
+| 9 | **B6-F1/F2** monthly counts + attribution convention | **FIXED** | `MONTHLY_PERFORMANCE_REPORT.md:1-9` states the exit-month convention and the entry-vs-exit sum difference explicitly (+55.2 exit vs +53.4 entry). Recomputed C2 short-only 2026 exit-month months: **11 active, 8 positive (73 %)** — matches `MONTHLY_PERFORMANCE_REPORT.md:176` and master `:211-213`. Master §6 also states the 55.2/53.4 attribution difference. |
+| 10 | **C9/B-F3** win30/win90 regenerated; 730 d caveat | **FIXED** | Both files now carry `validation_ok: true, loaded_pairs: 20, requested_pairs: 20` and per-pair funding coverage fields (min span coverage 0.9903 / 0.9968, event ratio 1.000). Ledger `:56-62` no longer claims "all windows": it says 30/90/180/365 were regenerated **and** that win180/win365 predate the two new fields and are re-evaluated by `coverage_audit.json` under the current gate; 730 d is stated pending. `tools/coverage_audit.py` re-run reproduces the committed audit file field-for-field (all four `ok: true`). |
+| 11 | **C13** paper-plan fold wording | **FIXED** | `PAPER_TRADING_QUALIFICATION_PLAN.md:27`: "an earlier-cycle walk-forward had a negative fold 1 — this cycle's full-history folds are all positive". Separates the cycles explicitly. |
+| 12 | **C14** portfolio correlation reproducible | **FIXED** | `c2_robustness.json` `portfolio` block: by exit `corr_active_days 0.066` (126 active days, 12 overlap days), by entry `−0.018` (136 days), all-366-calendar-days `0.077 / −0.005`; combined 124.93 = 71.52 + 53.41. Re-ran the tool: identical. Master §7 (`:226-232`) and comparison report quote it with the convention. |
+
+## New findings (this round)
+
+* **N1 (LOW) — the `BtcStrict` docstring still cites the stale round-1 numbers.** `tools/adaptive_variants.py:94-96` still says "the 27 trades where that slower structure disagreed carried +0.16 R against +1.03 R" — exactly what round-1 A4-F2 required replacing (corrected study: 20 non-aligned trades at −0.379 R, 77 aligned at +1.027 R). The `StrictTrend` docstring was fixed; the `BtcStrict` one was missed. No committed report quotes these numbers, so no published figure is wrong — it is a tool-docstring defect only. Remaining condition: replace the `BtcStrict` docstring figures with the corrected study values.
+* **N2 (LOW) — the reports' "no bucket survives FDR in any strategy" is contradicted by the committed adaptive feature JSON.** `features_adaptive_pro_365.json` contains `atr_pct [0.004,0.008)`: n=16, exp −0.880 R, IS p=0.000061, **q=0.0019** — it survives BH-FDR. It survives *because it is bad* (a low-ATR bucket where the strategy loses), so nothing was selected on it and no verdict changes; but master `:92` ("no bucket passed FDR in any strategy") and ledger F-3 are literally false as written. Remaining condition: reword to "no bucket that would *improve* a strategy survives FDR" (or "no positive-survivor exists"), citing the adaptive ATR bucket as the negative-survivor example.
+* **No vacuous-pass metric introduced.** The new gates bind on real data (event ratios 0.994–1.000, well above the 0.98 floor; the stubbed-missing-pair run fails hard with exit 2); the IS-only p-values reproduce bit-identically; `coverage_audit.py` re-derives the committed audit exactly. No committed evidence JSON was silently rewritten: `git diff b6e71a4..HEAD` leaves `c2_variants.json`, `c2_short_only.json`, `win180.json`, `win365.json`, `adaptive_variants_365.json`, `gold_oil_trades_tp6.json`, `monthly_*.json` untouched.
+* **No tool stopped running.** All five touched tools execute under the audit environment (`c2_robustness.py`, `coverage_audit.py`, `feature_conditioning.py` ×2, `mc_robustness.simulate`, `strategy_qualification.py` stubbed run); only a benign pandas 4 `concat` sort deprecation warning appears.
+
+## What this round could not verify
+
+* The **upstream candle/funding caches** (`/tmp/ve-qual`, `/tmp/ve-v4`) were again taken as given (committed hashes, no re-fetch from Binance/Gate). All reproductions are relative to that data.
+* The **A5-F1 median-fallback arithmetic on the Gate trades themselves** — the JSON blocks reproduce (see #8) and the code path was read, but I did not independently re-derive the per-settlement count for each of the 9 unknown XAU trades from the raw trades file.
+* **Live exchange state** — as in round 1, "no order placed / paper only" rests on the committed staging evidence (`paper_only.ok=true`, empty live-mode accounts and stored keys), not a direct exchange query.
+
+## Final verdict
+
+**ACCEPT.** Every round-1 condition is closed with committed, reproducible evidence; the deployed staging commit remains `cbf4dee`; frozen code and config are untouched; paper-only is intact. Two LOW residual items remain, neither affecting any published number or verdict:
+
+1. Fix the `BtcStrict` docstring figures in `tools/adaptive_variants.py` (−0.379 R / 20 trades, +1.027 R / 77 aligned) — the last unapplied half of round-1 A4-F2.
+2. Reword the "no bucket survives FDR in any strategy" claims (master §4 line 92, ledger F-3) to acknowledge the negative adaptive ATR survivor (q=0.0019, a *bad*-trade bucket).
+
+---
+
+# ROUND 3 — N1/N2 closure
+
+**Auditor:** the same independent session lineage (`PI_PROVIDER=free-pi`, `PI_MODEL=glm-5.3-flash`); the auditor wrote none of the audited code.
+**Worktree:** `/home/ubuntu/edge-strategy-audit-r3`, detached at `3bdb186` (single commit after round-2's `12d1dd4`; base `cbf4dee`). No source file modified; the only file written is this section. No service restarted or deployed.
+
+## Scope check
+
+* `git diff 12d1dd4..3bdb186 --name-only`: **5 files** — `STRATEGY_EXPERIMENT_LEDGER.md`, `STRATEGY_MASTER_FINAL_REPORT.md`, `tools/adaptive_variants.py`, and two round-2 audit evidence files under `research/external_tech/evidence/audit/strategy_round2/` (the round-2 session log and meta JSON — audit provenance, not strategy evidence). Documentation/docstring + audit-provenance only.
+* `git diff cbf4dee..HEAD -- core config.yaml` → **0 lines** (still).
+* **No report figure changed:** the master-report diff alters exactly one paragraph (§4 FDR wording) and the ledger diff exactly two lines (F-3 row + the A2-F1 correction sentence); every other number in both documents is byte-unchanged. No evidence JSON under `evidence/strategy/` was touched.
+
+## N1 — `BtcStrict` docstring — **CLOSED / FIXED**
+
+`tools/adaptive_variants.py` (the only tool change in the commit) replaces the stale "27 trades … +0.16 R against +1.03 R" text with: *the 20 trades whose slower BTC structure disagreed carried −0.379 R against +1.027 R for the 77 aligned trades*, explicitly stating the earlier figures were pre-fix and withdrawn. This matches the corrected study cited in round-1 A4-F2 (20 non-aligned −0.379 R / 77 aligned +1.027 R) verbatim. No pre-fix figure remains anywhere in the file (grep `+0.16`/`1.03` → only the "withdrawn" sentence).
+
+## N2 — "no bucket survives FDR" rewording — **CLOSED / FIXED, numbers verified**
+
+Both documents no longer say "no bucket passed FDR in any strategy":
+
+* `STRATEGY_MASTER_FINAL_REPORT.md` §4: now "**no bucket that would improve a strategy survives BH-FDR**; the single FDR survivor in the whole family is a negative one — Adaptive at low ATR (atr_pct 0.4–0.8 %: n=16, −0.880 R, in-sample p=0.00006, q=0.0019, holdout −1.20 R)".
+* `STRATEGY_EXPERIMENT_LEDGER.md` F-3: "no *positive* bucket passed FDR; the family's single FDR survivor is negative (Adaptive atr_pct 0.4–0.8 %: n=16, −0.880 R, q=0.0019, holdout −1.20 R) … noted, not turned into a rule", and the A2-F1 correction paragraph carries the same survivor statement.
+
+**Independent verification against `features_adaptive_pro_365.json` (recomputed, not copied):** exactly **1** test has q < 0.10 — `atr_pct [0.004,0.008)`: n=16, exp **−0.8801** R, `is_p = 6.1e-05`, **q = 0.0019**, OOS n=5 exp **−1.1999** (−1.20) — every figure in both documents matches. Cross-checking all five committed feature JSONs: **zero positive-survivor (q<0.10, exp>0) buckets in any strategy** (adaptive_pro, c2, sd_v1, sd_v2, sd_unified). The rewording is accurate, not softened: the sole survivor is a bad-trade bucket and nothing was selected on it.
+
+## Checks and counts
+
+```
+git log --oneline -3                       # 3bdb186 docs(v17): close round-2 findings N1 and N2 / 12d1dd4 …
+git diff 12d1dd4..HEAD --name-only         # 5 files (see scope check)
+git diff cbf4dee..HEAD -- core config.yaml # 0 lines
+# N2 verification: features_adaptive_pro_365.json → 1 survivor (atr_pct
+# [0.004,0.008), n=16, −0.8801 R, is_p=6.1e-05, q=0.0019, oos −1.1999);
+# 5/5 feature JSONs → 0 positive survivors. No re-runs needed — pure
+# documentation/docstring commit; no tool was executed and no figure changed.
+```
+
+## Final verdict
+
+**ACCEPT.** Both round-2 residual items are closed exactly as specified, with every quoted number independently verified against the committed evidence JSON; the commit is documentation/docstring/audit-provenance only; no report figure, frozen strategy, config or deployed service was touched. **No remaining conditions.** The V17 audit chain is closed at `3bdb186`.
+

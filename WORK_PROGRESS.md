@@ -674,3 +674,12 @@ Deliverables: `STRATEGY_MASTER_FINAL_REPORT.md`, `STRATEGY_COMPARISON_REPORT.md`
 `STRATEGY_AUDIT_REPAIR_HISTORY.md`.
 
 No strategy promoted; no `config.yaml`, risk limit or running service changed.
+
+
+**V17 audit closure (2026-12-14):** independent Free Pi audit (GLM 5.3 Flash,
+`free_unlimited`) ran three rounds — round 1 ACCEPT WITH CONDITIONS (8
+conditions, all closed), round 2 ACCEPT (two LOW residual doc items), round 3
+ACCEPT with no remaining conditions at `3bdb186`. The register is
+`INDEPENDENT_STRATEGY_AUDIT.md` and the repair trail
+`STRATEGY_AUDIT_REPAIR_HISTORY.md`. Final staging deployment remains `cbf4dee`
+verified, paper-only; the 730-day crypto window is pending and disclosed.

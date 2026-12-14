@@ -239,6 +239,11 @@ a look-ahead in the feature resampler), and one variant bug (Adaptive funding
 filter n=0) is recorded rather than hidden. The independent audit of all of
 this is `INDEPENDENT_STRATEGY_AUDIT.md`.
 
+**Independent audit: ACCEPT, no remaining conditions, at `3bdb186`** (round 1
+ACCEPT WITH CONDITIONS on `b6e71a4` — eight conditions, all closed; round 2
+ACCEPT; round 3 verified the last two documentation items). Auditor model:
+GLM 5.3 Flash (`glm-5.3-flash`, `free_unlimited`), no credits purchased.
+
 **Nothing was promoted, no risk limit changed, no strategy was wired into a
 service.** The forward-test plan for the two candidates is
 `PAPER_TRADING_QUALIFICATION_PLAN.md`.
