@@ -18,10 +18,10 @@ cd "$ROOT"
 OUT="${GATED_LOG:-research/external_tech/evidence/audit/v16_6_full_suite_gated.log}"
 
 # Resolve a project interpreter BEFORE starting anything disposable, so a bad
-# PYTHON cannot leave schemas and forwarders running (round-5 audit F2).: PYTHON=... wins, then the checkout's own
-# venv/.venv, then the two host venvs used by this deployment, then python3.
-# A candidate is accepted only if it can import the test dependencies, so a
-# bare system python cannot produce a 86-error collection run.
+# PYTHON cannot leave schemas and forwarders running (round-5 audit F2).
+# PYTHON=... wins, then the checkout's own venv/.venv, then the host venvs,
+# then python3. A candidate is accepted only if it can import the test
+# dependencies, so a bare system python cannot produce a collection error.
 usable_python() {
     [ -x "$1" ] && timeout 20 "$1" -c 'import pandas, sqlalchemy' \
         >/dev/null 2>&1

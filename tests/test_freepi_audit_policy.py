@@ -115,3 +115,47 @@ class TestStableSession:
         assert 'randomUUID()' in provider
         # The random uuid may only appear when creating the file once.
         assert provider.count('randomUUID()') == 1
+
+
+class TestMetaPrivacy:
+    """The run meta must never carry the agent transcript (R6-2)."""
+
+    def test_failed_attempt_meta_has_no_transcript(self, tmp_path, monkeypatch):
+        import types
+
+        report = tmp_path / 'wt' / 'R.md'
+        (tmp_path / 'wt').mkdir()
+        prompt = tmp_path / 'prompt.md'
+        prompt.write_text('audit')
+        outdir = tmp_path / 'out'
+        fake_cli = tmp_path / 'cli.js'
+        fake_cli.write_text('// fake')
+
+        monkeypatch.setattr(fa, 'PI_CLI', fake_cli)
+        monkeypatch.setattr(fa, 'NODE', sys.executable)
+        monkeypatch.setattr(fa, 'fetch_catalog', lambda: {'models': [
+            {'id': 'glm-5.3-flash', 'access': 'free_unlimited',
+             'display_name': 'GLM 5.3 Flash'}]})
+        monkeypatch.setattr(fa, '_chat', lambda *a, **k: {
+            'ok': False, 'code': 'hourly_ceiling',
+            'message': 'spare capacity busy', 'retry_after': 5})
+
+        def fake_run(cmd, cwd, timeout, env, log):
+            log.write('agent transcript with repository content')
+            return types.SimpleNamespace(returncode=1, stdout='', stderr=''), 1.0
+
+        monkeypatch.setattr(fa, '_run', fake_run)
+        rc = fa.main(['--worktree', str(tmp_path / 'wt'),
+                      '--prompt-file', str(prompt),
+                      '--report', 'R.md', '--outdir', str(outdir),
+                      '--round', 't', '--max-attempts', '1', '--sleep', '0'])
+        assert rc == 4
+        meta = json.loads((outdir / 't.meta.json').read_text())
+        attempt = meta['attempts'][0]
+        assert 'stdout_tail' not in attempt
+        assert attempt['server_message'] == 'spare capacity busy'
+        assert attempt['error_code'] == 'hourly_ceiling'
+        assert attempt['model'] == 'glm-5.3-flash'
+        assert attempt['access'] == 'free_unlimited'
+        assert meta['catalog']['free_unlimited'][0]['id'] == 'glm-5.3-flash'
+        assert 'model_used' not in meta
