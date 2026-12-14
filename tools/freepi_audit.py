@@ -332,6 +332,15 @@ def main(argv=None):
                 [-900:])
         code, message, retry = _envelope(tail[tail.find('{'):]) \
             if '{' in tail else (None, '', None)
+        if not produced:
+            # The subprocess log does not carry response headers. A tiny probe
+            # gets the server's own Retry-After (round-5 audit E-1) before we
+            # decide to wait or switch model.
+            probe = _chat(model)
+            if not probe.get('ok'):
+                code = probe.get('code') or code
+                message = probe.get('message') or message
+                retry = probe.get('retry_after') or retry
         meta['attempts'].append({
             'attempt': attempt_no, 'model': model, 'access': candidate['access'],
             'session_id': sid, 'rc': rc, 'elapsed_s': elapsed,
@@ -340,7 +349,9 @@ def main(argv=None):
             if report_path.exists() else 0,
             'log': str(log_path), 'produced_report': produced,
             'error_code': code,
-            'stdout_tail': tail})
+            # Only the server's own message; never the agent transcript, which
+            # can contain repository content (round-5 audit privacy note).
+            'server_message': (message or '')[:240]})
         if rc == 0 and produced:
             ok = True
             meta['model_used'] = model

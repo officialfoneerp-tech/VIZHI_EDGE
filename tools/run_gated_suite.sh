@@ -17,15 +17,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 OUT="${GATED_LOG:-research/external_tech/evidence/audit/v16_6_full_suite_gated.log}"
 
-eval "$(bash tools/test_env_mariadb.sh start >/dev/null)"
-eval "$(bash tools/test_env_mariadb.sh urls)"
-
-# Resolve a project interpreter: PYTHON=... wins, then the checkout's own
+# Resolve a project interpreter BEFORE starting anything disposable, so a bad
+# PYTHON cannot leave schemas and forwarders running (round-5 audit F2).: PYTHON=... wins, then the checkout's own
 # venv/.venv, then the two host venvs used by this deployment, then python3.
 # A candidate is accepted only if it can import the test dependencies, so a
 # bare system python cannot produce a 86-error collection run.
 usable_python() {
-    [ -x "$1" ] && "$1" -c 'import pandas, sqlalchemy' >/dev/null 2>&1
+    [ -x "$1" ] && timeout 20 "$1" -c 'import pandas, sqlalchemy' \
+        >/dev/null 2>&1
 }
 PYTHON_BIN="${PYTHON:-}"
 if [ -z "$PYTHON_BIN" ]; then
@@ -40,6 +39,11 @@ if ! usable_python "$PYTHON_BIN"; then
     echo "STOP: $PYTHON_BIN cannot import pandas/sqlalchemy; set PYTHON=..." >&2
     exit 2
 fi
+
+eval "$(bash tools/test_env_mariadb.sh start >/dev/null)"
+eval "$(bash tools/test_env_mariadb.sh urls)"
+# The disposable environment never outlives this script, including on failure.
+trap 'bash tools/test_env_mariadb.sh stop >/dev/null 2>&1 || true' EXIT
 
 mkdir -p "$(dirname "$OUT")"
 {

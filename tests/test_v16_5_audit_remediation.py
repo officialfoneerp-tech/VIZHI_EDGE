@@ -18,6 +18,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -245,13 +246,18 @@ class TestBootVerifyFindings:
         assert any('heartbeat' in fail for fail in out['fails'])
 
     def test_coverage_age_uses_the_funding_model(self, tmp_path):
+        # db_state() compares checked_ms against the REAL clock, not the test's
+        # fixed NOW. Using NOW here made the test self-destruct 26 h later: the
+        # row was "3 h old" only on 2026-12-13, and by 2026-12-14 11:00Z the
+        # 3 h row was older than the 26 h model age, so this test failed and
+        # the committed gated log stopped reproducing (round-5 audit F1).
         db = tmp_path / 'boot.db'
         con = sqlite3.connect(db)
         con.execute('CREATE TABLE bot_state (key TEXT PRIMARY KEY, value TEXT)')
         con.execute('CREATE TABLE funding_coverage (checked_ms INTEGER)')
         con.execute("INSERT INTO bot_state VALUES ('last_heartbeat', ?)",
                     (NOW.isoformat(),))
-        now_ms = int(NOW.timestamp() * 1000)
+        now_ms = int(time.time() * 1000)
         con.execute('INSERT INTO funding_coverage VALUES (?)',
                     (now_ms - 3 * 3600 * 1000,))
         con.commit()
