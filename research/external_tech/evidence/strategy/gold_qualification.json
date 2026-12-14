@@ -1,0 +1,668 @@
+{
+  "tool": "tools/gold_qualification.py",
+  "generated_utc": "2026-12-14T16:45:44.237828+00:00",
+  "facts": {
+    "gate:XAU/USDT:USDT": {
+      "venue": "gate",
+      "symbol": "XAU/USDT:USDT",
+      "exists": true,
+      "type": "swap",
+      "active": true,
+      "spot": false,
+      "swap": true,
+      "contract_size": 0.0001,
+      "limits": {
+        "min": 1.0,
+        "max": 30000000.0
+      },
+      "tick": 0.01,
+      "maker": 0.0002,
+      "taker": 0.0005
+    },
+    "gate:CL/USDT:USDT": {
+      "venue": "gate",
+      "symbol": "CL/USDT:USDT",
+      "exists": true,
+      "type": "swap",
+      "active": true,
+      "spot": false,
+      "swap": true,
+      "contract_size": 0.01,
+      "limits": {
+        "min": 1.0,
+        "max": 1000000.0
+      },
+      "tick": 0.01,
+      "maker": 0.0002,
+      "taker": 0.0005
+    },
+    "binance:XAU/USDT:USDT": {
+      "venue": "binance",
+      "symbol": "XAU/USDT:USDT",
+      "exists": true,
+      "type": "swap",
+      "active": true,
+      "spot": false,
+      "swap": true,
+      "contract_size": 1.0,
+      "limits": {
+        "min": 0.001,
+        "max": 10000.0
+      },
+      "tick": 0.01,
+      "maker": 0.0002,
+      "taker": 0.0005
+    },
+    "binance:CL/USDT:USDT": {
+      "venue": "binance",
+      "symbol": "CL/USDT:USDT",
+      "exists": true,
+      "type": "swap",
+      "active": true,
+      "spot": false,
+      "swap": true,
+      "contract_size": 1.0,
+      "limits": {
+        "min": 0.01,
+        "max": 500000.0
+      },
+      "tick": 0.01,
+      "maker": 0.0002,
+      "taker": 0.0005
+    },
+    "binance:PAXG/USDT": {
+      "venue": "binance-spot",
+      "symbol": "PAXG/USDT",
+      "exists": true,
+      "type": "spot",
+      "active": true,
+      "spot": true,
+      "swap": false,
+      "contract_size": null,
+      "limits": {
+        "min": 0.0001,
+        "max": 9000.0
+      },
+      "tick": 0.01,
+      "maker": 0.001,
+      "taker": 0.001,
+      "shortable": false
+    }
+  },
+  "instruments": {
+    "binance:CL/USDT:USDT": {
+      "facts": {
+        "venue": "binance",
+        "symbol": "CL/USDT:USDT",
+        "exists": true,
+        "type": "swap",
+        "active": true,
+        "spot": false,
+        "swap": true,
+        "contract_size": 1.0,
+        "limits": {
+          "min": 0.01,
+          "max": 500000.0
+        },
+        "tick": 0.01,
+        "maker": 0.0002,
+        "taker": 0.0005
+      },
+      "raw": {
+        "n": 24,
+        "win": 45.8,
+        "exp": 0.2472,
+        "tot": 5.93,
+        "pf": 1.436,
+        "maxdd_r": -3.14
+      },
+      "executable": {
+        "n": 24,
+        "win": 41.7,
+        "exp": 0.2665,
+        "tot": 6.39,
+        "pf": 1.472,
+        "maxdd_r": -3.21
+      },
+      "funding_adjusted": {
+        "n": 24,
+        "win": 41.7,
+        "exp": 0.2665,
+        "tot": 6.39,
+        "pf": 1.472,
+        "maxdd_r": -3.21
+      },
+      "funding_unknown_trades": 0,
+      "funding_events_available": 1550,
+      "funding_floor_utc": null,
+      "doubled_cost": {
+        "n": 24,
+        "win": 41.7,
+        "exp": 0.2198,
+        "tot": 5.27,
+        "pf": 1.372,
+        "maxdd_r": -3.35
+      },
+      "monthly": {
+        "2026-05": {
+          "n": 1,
+          "r": -0.98
+        },
+        "2026-06": {
+          "n": 5,
+          "r": 0.67
+        },
+        "2026-07": {
+          "n": 3,
+          "r": 2.97
+        },
+        "2026-08": {
+          "n": 3,
+          "r": -0.08
+        },
+        "2026-09": {
+          "n": 4,
+          "r": 2.7
+        },
+        "2026-10": {
+          "n": 3,
+          "r": -0.1
+        },
+        "2026-11": {
+          "n": 3,
+          "r": -0.45
+        },
+        "2026-12": {
+          "n": 2,
+          "r": 1.67
+        }
+      },
+      "excluded_non_executable": 0
+    },
+    "binance:PAXG/USDT": {
+      "facts": {
+        "venue": "binance-spot",
+        "symbol": "PAXG/USDT",
+        "exists": true,
+        "type": "spot",
+        "active": true,
+        "spot": true,
+        "swap": false,
+        "contract_size": null,
+        "limits": {
+          "min": 0.0001,
+          "max": 9000.0
+        },
+        "tick": 0.01,
+        "maker": 0.001,
+        "taker": 0.001,
+        "shortable": false
+      },
+      "raw": {
+        "n": 81,
+        "win": 49.4,
+        "exp": 0.4444,
+        "tot": 36.0,
+        "pf": 1.855,
+        "maxdd_r": -5.66
+      },
+      "executable": {
+        "n": 47,
+        "win": 57.4,
+        "exp": 0.6688,
+        "tot": 31.43,
+        "pf": 2.494,
+        "maxdd_r": -2.23
+      },
+      "funding_adjusted": {
+        "n": 47,
+        "win": 57.4,
+        "exp": 0.6688,
+        "tot": 31.43,
+        "pf": 2.494,
+        "maxdd_r": -2.23
+      },
+      "funding_unknown_trades": 0,
+      "funding_events_available": 2399,
+      "funding_floor_utc": null,
+      "doubled_cost": {
+        "n": 47,
+        "win": 57.4,
+        "exp": 0.6221,
+        "tot": 29.24,
+        "pf": 2.33,
+        "maxdd_r": -2.47
+      },
+      "monthly": {
+        "2021-04": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2021-05": {
+          "n": 2,
+          "r": 0.91
+        },
+        "2021-08": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2021-10": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2022-02": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2022-03": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2022-04": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2022-11": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2023-01": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2023-03": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2023-05": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2023-10": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2023-12": {
+          "n": 2,
+          "r": 0.91
+        },
+        "2024-03": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2024-04": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2024-05": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2024-08": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2024-09": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2025-01": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2025-02": {
+          "n": 2,
+          "r": -2.09
+        },
+        "2025-03": {
+          "n": 2,
+          "r": 3.9
+        },
+        "2025-04": {
+          "n": 2,
+          "r": 0.91
+        },
+        "2025-05": {
+          "n": 2,
+          "r": 0.91
+        },
+        "2025-06": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2025-07": {
+          "n": 1,
+          "r": -1.05
+        },
+        "2025-08": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2025-09": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2025-10": {
+          "n": 3,
+          "r": -0.14
+        },
+        "2025-11": {
+          "n": 1,
+          "r": 1.88
+        },
+        "2025-12": {
+          "n": 1,
+          "r": 1.81
+        },
+        "2026-01": {
+          "n": 2,
+          "r": 3.91
+        },
+        "2026-02": {
+          "n": 3,
+          "r": -0.19
+        },
+        "2026-03": {
+          "n": 1,
+          "r": -1.06
+        },
+        "2026-08": {
+          "n": 2,
+          "r": 0.86
+        },
+        "2026-09": {
+          "n": 1,
+          "r": -1.08
+        }
+      },
+      "excluded_non_executable": 34
+    },
+    "binance:XAU/USDT:USDT": {
+      "facts": {
+        "venue": "binance",
+        "symbol": "XAU/USDT:USDT",
+        "exists": true,
+        "type": "swap",
+        "active": true,
+        "spot": false,
+        "swap": true,
+        "contract_size": 1.0,
+        "limits": {
+          "min": 0.001,
+          "max": 10000.0
+        },
+        "tick": 0.01,
+        "maker": 0.0002,
+        "taker": 0.0005
+      },
+      "raw": {
+        "n": 27,
+        "win": 44.4,
+        "exp": 0.3139,
+        "tot": 8.48,
+        "pf": 1.566,
+        "maxdd_r": -3.28
+      },
+      "executable": {
+        "n": 27,
+        "win": 44.4,
+        "exp": 0.3193,
+        "tot": 8.62,
+        "pf": 1.592,
+        "maxdd_r": -3.49
+      },
+      "funding_adjusted": {
+        "n": 27,
+        "win": 44.4,
+        "exp": 0.3193,
+        "tot": 8.62,
+        "pf": 1.592,
+        "maxdd_r": -3.49
+      },
+      "funding_unknown_trades": 0,
+      "funding_events_available": 2210,
+      "funding_floor_utc": null,
+      "doubled_cost": {
+        "n": 27,
+        "win": 44.4,
+        "exp": 0.2726,
+        "tot": 7.36,
+        "pf": 1.483,
+        "maxdd_r": -3.77
+      },
+      "monthly": {
+        "2026-01": {
+          "n": 3,
+          "r": 2.16
+        },
+        "2026-02": {
+          "n": 3,
+          "r": -0.33
+        },
+        "2026-03": {
+          "n": 4,
+          "r": 1.88
+        },
+        "2026-04": {
+          "n": 2,
+          "r": -1.94
+        },
+        "2026-05": {
+          "n": 1,
+          "r": 2.12
+        },
+        "2026-06": {
+          "n": 3,
+          "r": 2.98
+        },
+        "2026-07": {
+          "n": 1,
+          "r": -0.94
+        },
+        "2026-08": {
+          "n": 2,
+          "r": 0.87
+        },
+        "2026-09": {
+          "n": 2,
+          "r": 1.21
+        },
+        "2026-10": {
+          "n": 1,
+          "r": -0.95
+        },
+        "2026-11": {
+          "n": 3,
+          "r": 2.92
+        },
+        "2026-12": {
+          "n": 2,
+          "r": -1.36
+        }
+      },
+      "excluded_non_executable": 0
+    },
+    "gate:CL/USDT:USDT": {
+      "facts": {
+        "venue": "gate",
+        "symbol": "CL/USDT:USDT",
+        "exists": true,
+        "type": "swap",
+        "active": true,
+        "spot": false,
+        "swap": true,
+        "contract_size": 0.01,
+        "limits": {
+          "min": 1.0,
+          "max": 1000000.0
+        },
+        "tick": 0.01,
+        "maker": 0.0002,
+        "taker": 0.0005
+      },
+      "raw": {
+        "n": 23,
+        "win": 47.8,
+        "exp": 0.3034,
+        "tot": 6.98,
+        "pf": 1.556,
+        "maxdd_r": -3.14
+      },
+      "executable": {
+        "n": 23,
+        "win": 47.8,
+        "exp": 0.3372,
+        "tot": 7.75,
+        "pf": 1.627,
+        "maxdd_r": -3.12
+      },
+      "funding_adjusted": {
+        "n": 23,
+        "win": 47.8,
+        "exp": 0.3372,
+        "tot": 7.75,
+        "pf": 1.627,
+        "maxdd_r": -3.12
+      },
+      "funding_unknown_trades": 4,
+      "funding_events_available": 537,
+      "funding_floor_utc": "2026-06-18T16:46:02.390000+00:00",
+      "doubled_cost": {
+        "n": 23,
+        "win": 43.5,
+        "exp": 0.2905,
+        "tot": 6.68,
+        "pf": 1.515,
+        "maxdd_r": -3.26
+      },
+      "monthly": {
+        "2026-06": {
+          "n": 5,
+          "r": 0.8
+        },
+        "2026-07": {
+          "n": 3,
+          "r": 3.01
+        },
+        "2026-08": {
+          "n": 3,
+          "r": -0.04
+        },
+        "2026-09": {
+          "n": 4,
+          "r": 2.63
+        },
+        "2026-10": {
+          "n": 3,
+          "r": -0.1
+        },
+        "2026-11": {
+          "n": 3,
+          "r": -0.35
+        },
+        "2026-12": {
+          "n": 2,
+          "r": 1.81
+        }
+      },
+      "excluded_non_executable": 0
+    },
+    "gate:XAU/USDT:USDT": {
+      "facts": {
+        "venue": "gate",
+        "symbol": "XAU/USDT:USDT",
+        "exists": true,
+        "type": "swap",
+        "active": true,
+        "spot": false,
+        "swap": true,
+        "contract_size": 0.0001,
+        "limits": {
+          "min": 1.0,
+          "max": 30000000.0
+        },
+        "tick": 0.01,
+        "maker": 0.0002,
+        "taker": 0.0005
+      },
+      "raw": {
+        "n": 20,
+        "win": 50.0,
+        "exp": 0.4898,
+        "tot": 9.8,
+        "pf": 2.005,
+        "maxdd_r": -2.23
+      },
+      "executable": {
+        "n": 20,
+        "win": 50.0,
+        "exp": 0.5265,
+        "tot": 10.53,
+        "pf": 2.115,
+        "maxdd_r": -2.12
+      },
+      "funding_adjusted": {
+        "n": 20,
+        "win": 50.0,
+        "exp": 0.5265,
+        "tot": 10.53,
+        "pf": 2.115,
+        "maxdd_r": -2.12
+      },
+      "funding_unknown_trades": 8,
+      "funding_events_available": 1074,
+      "funding_floor_utc": "2026-06-18T16:46:20.198000+00:00",
+      "doubled_cost": {
+        "n": 20,
+        "win": 50.0,
+        "exp": 0.4798,
+        "tot": 9.6,
+        "pf": 1.968,
+        "maxdd_r": -2.26
+      },
+      "monthly": {
+        "2026-02": {
+          "n": 1,
+          "r": 1.95
+        },
+        "2026-03": {
+          "n": 4,
+          "r": 1.82
+        },
+        "2026-04": {
+          "n": 2,
+          "r": 0.91
+        },
+        "2026-06": {
+          "n": 3,
+          "r": 2.94
+        },
+        "2026-07": {
+          "n": 1,
+          "r": -0.88
+        },
+        "2026-08": {
+          "n": 2,
+          "r": 0.92
+        },
+        "2026-09": {
+          "n": 2,
+          "r": 1.2
+        },
+        "2026-10": {
+          "n": 1,
+          "r": -0.91
+        },
+        "2026-11": {
+          "n": 3,
+          "r": 2.91
+        },
+        "2026-12": {
+          "n": 1,
+          "r": -0.33
+        }
+      },
+      "excluded_non_executable": 0
+    }
+  }
+}

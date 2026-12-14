@@ -56,7 +56,35 @@ from strategy_replay import (DEFAULT_PAIRS, TIMEFRAMES, htf_frame,  # noqa: E402
 
 CACHE = Path('/tmp/ve-qual')
 BAR_MS = TIMEFRAMES['1h'] * 1000
-WINDOWS = {'30d': 720, '90d': 2160, '365d': 8760}
+WINDOWS = {'30d': 720, '90d': 2160, '180d': 4320, '365d': 8760,
+           '730d': 17520}
+FUNDING_MS = 8 * 3600 * 1000
+
+
+def funding_coverage(rows, since_ms, until_ms):
+    """How much of the holding window the funding series actually covers.
+
+    A cache written for a 30-day run must never be reused for a 365-day run:
+    that silently under-charges funding for every trade before the cache
+    starts.  Coverage is the overlap of the first/last event with the window,
+    and the caller refuses a window whose coverage is below 98 %.
+    """
+    if not rows:
+        return {'ok': False, 'events': 0, 'expected':
+                max(1, (int(until_ms) - int(since_ms)) // FUNDING_MS),
+                'coverage': 0.0, 'first_utc': None, 'last_utc': None}
+    stamps = sorted(int(ts) for ts, _rate in rows)
+    first, last = stamps[0], stamps[-1]
+    lo = max(int(since_ms), first)
+    hi = min(int(until_ms), last)
+    span = max(0, hi - lo)
+    total = max(1, int(until_ms) - int(since_ms))
+    return {'ok': span / total >= 0.98,
+            'events': len(stamps),
+            'expected': max(1, (int(until_ms) - int(since_ms)) // FUNDING_MS),
+            'coverage': round(span / total, 4),
+            'first_utc': pd.to_datetime(first, unit='ms', utc=True).isoformat(),
+            'last_utc': pd.to_datetime(last, unit='ms', utc=True).isoformat()}
 
 
 def _exchange(venue):
@@ -99,63 +127,83 @@ def load_candles(venue, pair, bars, refresh=False):
     return df
 
 
+def _fetch_funding_binance(pair, since_ms, until_ms):
+    """Full pagination; Binance publishes settled funding far beyond ccxt's
+    default page, so the cursor advances on the last timestamp."""
+    ex = ccxt.binanceusdm({'enableRateLimit': True, 'timeout': 30000})
+    ex.load_markets()
+    rows = {}
+    cursor = int(since_ms)
+    pages = 0
+    while cursor < until_ms and pages < 40:
+        pages += 1
+        batch = ex.fetch_funding_rate_history(pair, since=cursor, limit=1000)
+        if not batch:
+            break
+        for r in batch:
+            ts = int(r['timestamp'])
+            if r.get('fundingRate') is not None:
+                rows[ts] = float(r['fundingRate'])
+        nxt = int(batch[-1]['timestamp']) + 1
+        if nxt <= cursor:
+            break
+        cursor = nxt
+        time.sleep(ex.rateLimit / 1000.0)
+    return pd.DataFrame(sorted(rows.items()), columns=['ts', 'rate'])
+
+
 def _funding_binance(pair, since_ms, until_ms, refresh=False):
     path = CACHE / 'funding' / f"binance_{pair.replace('/', '_').replace(':', '-')}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and not refresh:
-        f = pd.read_csv(path)
-    else:
-        ex = ccxt.binanceusdm({'enableRateLimit': True, 'timeout': 30000})
-        ex.load_markets()
-        rows = {}
-        cursor = int(since_ms)
-        while cursor < until_ms:
-            batch = ex.fetch_funding_rate_history(pair, since=cursor, limit=1000)
-            if not batch:
-                break
-            for r in batch:
-                ts = int(r['timestamp'])
-                if r.get('fundingRate') is not None:
-                    rows[ts] = float(r['fundingRate'])
-            nxt = int(batch[-1]['timestamp']) + 1
-            if nxt <= cursor:
-                break
-            cursor = nxt
-            time.sleep(ex.rateLimit / 1000.0)
-        f = pd.DataFrame(sorted(rows.items()), columns=['ts', 'rate'])
-        f.to_csv(path, index=False)
+        cached = pd.read_csv(path)
+        have = [(int(r.ts), float(r.rate)) for r in cached.itertuples()
+                if int(since_ms) <= int(r.ts) <= int(until_ms)]
+        # A cache written for a shorter window is refetched, never reused:
+        # reusing it silently under-charged funding in the first V16.8 run.
+        if funding_coverage(have, since_ms, until_ms)['ok']:
+            return have
+    f = _fetch_funding_binance(pair, since_ms, until_ms)
+    f.to_csv(path, index=False)
     return [(int(r.ts), float(r.rate)) for r in f.itertuples()
             if since_ms <= int(r.ts) <= until_ms]
 
 
 def _funding_gate(pair, since_ms, until_ms, refresh=False):
-    """Gate rejects since older than 180 days; report what is covered."""
+    """Gate rejects a `since` older than 180 days; coverage is reported, never
+    papered over. A 365-day window is therefore explicitly partial on Gate."""
     path = CACHE / 'funding' / f"gate_{pair.replace('/', '_').replace(':', '-')}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
-    ex = getattr(ccxt, 'gateio', None) or ccxt.gate
-    floor_ms = ex.milliseconds() - 179 * 86400000
+    Ex = getattr(ccxt, 'gateio', None) or ccxt.gate
+    floor_ms = Ex().milliseconds() - 179 * 86400000
+    have = None
     if path.exists() and not refresh:
-        f = pd.read_csv(path)
-    else:
-        exo = _exchange('gate')
-        exo.load_markets()
-        rows = {}
-        cursor = max(int(since_ms), floor_ms)
-        while cursor < until_ms:
-            batch = exo.fetch_funding_rate_history(pair, since=cursor, limit=1000)
-            if not batch:
-                break
-            for r in batch:
-                ts = int(r['timestamp'])
-                if r.get('fundingRate') is not None:
-                    rows[ts] = float(r['fundingRate'])
-            nxt = int(batch[-1]['timestamp']) + 1
-            if nxt <= cursor:
-                break
-            cursor = nxt
-            time.sleep(exo.rateLimit / 1000.0)
-        f = pd.DataFrame(sorted(rows.items()), columns=['ts', 'rate'])
-        f.to_csv(path, index=False)
+        cached = pd.read_csv(path)
+        have = [(int(r.ts), float(r.rate)) for r in cached.itertuples()
+                if int(since_ms) <= int(r.ts) <= int(until_ms)]
+        if funding_coverage(have, since_ms, until_ms)['ok']:
+            return have
+    exo = _exchange('gate')
+    exo.load_markets()
+    rows = {}
+    cursor = max(int(since_ms), floor_ms)
+    pages = 0
+    while cursor < until_ms and pages < 20:
+        pages += 1
+        batch = exo.fetch_funding_rate_history(pair, since=cursor, limit=1000)
+        if not batch:
+            break
+        for r in batch:
+            ts = int(r['timestamp'])
+            if r.get('fundingRate') is not None:
+                rows[ts] = float(r['fundingRate'])
+        nxt = int(batch[-1]['timestamp']) + 1
+        if nxt <= cursor:
+            break
+        cursor = nxt
+        time.sleep(exo.rateLimit / 1000.0)
+    f = pd.DataFrame(sorted(rows.items()), columns=['ts', 'rate'])
+    f.to_csv(path, index=False)
     return [(int(r.ts), float(r.rate)) for r in f.itertuples()
             if since_ms <= int(r.ts) <= until_ms]
 
@@ -217,14 +265,22 @@ def main(argv=None):
         try:
             fund = fetch_funding(pair, start_ms, end_ms, refresh=args.refresh)
             funding_map[pair] = fund
+            cov = funding_coverage(fund, start_ms, end_ms)
             entry['funding_events'] = len(fund)
-            entry['funding_first_utc'] = (
-                pd.to_datetime(fund[0][0], unit='ms', utc=True).isoformat()
-                if fund else None)
+            entry['funding_expected'] = cov['expected']
+            entry['funding_coverage'] = cov['coverage']
+            entry['funding_covered'] = cov['ok']
+            entry['funding_first_utc'] = cov['first_utc']
+            entry['funding_last_utc'] = cov['last_utc']
+            if not cov['ok'] and args.venue == 'binance':
+                out['funding_errors'].append(
+                    f'{pair}: funding covers {cov["coverage"]:.1%} of the window')
         except Exception as exc:                       # noqa: BLE001
             out['funding_errors'].append(f'{pair}: {type(exc).__name__}: {str(exc)[:100]}')
             funding_map[pair] = []
             entry['funding_events'] = 0
+            entry['funding_coverage'] = 0.0
+            entry['funding_covered'] = False
         out['data'][pair] = entry
         print(f'{pair:20} bars={len(raw)} funding={entry["funding_events"]}',
               flush=True)
@@ -272,10 +328,14 @@ def main(argv=None):
         }
         print(f'=== {name}: {pm}', flush=True)
 
-    out['validation_ok'] = (not out['funding_errors'] and
-                            all(v.get('missing_bars', 1) <= 0
-                                for v in out['data'].values()
-                                if 'missing_bars' in v))
+    out['validation_ok'] = (
+        not out['funding_errors']
+        and all(v.get('missing_bars', 1) <= 0
+                for v in out['data'].values() if 'missing_bars' in v)
+        # Complete funding is part of the contract, not a bonus: a window
+        # whose funding starts late is not a valid qualification window.
+        and all(v.get('funding_covered') is True
+                for v in out['data'].values() if 'funding_coverage' in v))
     path = Path(args.json)
     path.parent.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(path, 'w'), default=str, indent=2)

@@ -644,3 +644,33 @@ stable session id and the privacy of the run meta.
 committed), round 8 **ACCEPT, no remaining condition** at `df46607`. Rounds 5-8
 ran on **GLM 5.3 Flash** (`glm-5.3-flash`, `free_unlimited`) with the daily
 credit balance at zero, through the corrected catalog-driven integration.
+
+### V17 — strategy research and qualification (2026-12-14)
+
+Engineering baseline preserved and deployed to staging: `cbf4dee` deployed at
+2026-12-14T16:22Z after rehearsal, preflight, backup and automatic-rollback
+arming; runtime acceptance green (`research/external_tech/evidence/deployment_v167.json`,
+`staging_verify_v167.json`); two open gold positions, 67 funding rows, C2's five
+open positions and the collector were preserved; production and live trading
+remain off.
+
+Research (separate worktree `research/strategy-v5`, branch of `cbf4dee`):
+
+| Step | Result |
+|---|---|
+| Staging deployment | VERIFIED — cbf4dee, services active, C2 untouched |
+| Baseline regeneration | 30/90/180/365 d regenerated after fixing a funding-coverage defect (V17-M01); 730 d pending/completed where noted |
+| Market-intelligence features (11 families) | only C2 funding carry survived BH-FDR; the rest rejected; a look-ahead in the first feature resampler was fixed before results were read (V17-F01) |
+| Supply & Demand diagnosis | 70 % stop-out rate vs 38.4 % break-even; no feature rescues it; **REJECTED and retired** |
+| Adaptive variants | strict pair trend: no effect (already enforced); BTC structure: +0.829 R vs +0.737, not material; funding tailwind: implementation bug found (wrong pair label) and re-run |
+| C2 variants | baseline reproduced the frozen simulator 850/850; **funding tailwind +0.334 R/PF 1.61** (365 d) vs +0.126; short-only refinement +0.415 R; trailing exit rejected |
+| Golden Oil | PAXG spot shorts (34) excluded as non-executable; venue funding charged; all instruments positive but n=20–27 → INSUFFICIENT_EVIDENCE |
+| Portfolio | Adaptive vs C2 daily R correlation 0.066; low overlap |
+| Monthly | tables in `MONTHLY_PERFORMANCE_REPORT.md`; Adaptive concentration disclosed |
+
+Deliverables: `STRATEGY_MASTER_FINAL_REPORT.md`, `STRATEGY_COMPARISON_REPORT.md`,
+`STRATEGY_EXPERIMENT_LEDGER.md`, `MONTHLY_PERFORMANCE_REPORT.md`,
+`PAPER_TRADING_QUALIFICATION_PLAN.md`, `INDEPENDENT_STRATEGY_AUDIT.md`,
+`STRATEGY_AUDIT_REPAIR_HISTORY.md`.
+
+No strategy promoted; no `config.yaml`, risk limit or running service changed.

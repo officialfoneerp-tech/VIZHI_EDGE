@@ -206,3 +206,39 @@ trading stays off; no strategy or risk parameter changed.
 **Owner decisions:** deployment of V16.6 (with the interpreter-rendered units
 and the dependency upgrade), storage cleanup approval, and any future
 risk/live-enablement change.
+
+---
+
+## V17 — strategy research and qualification (2026-12-14)
+
+The engineering baseline is preserved and, for the first time, **deployed to
+staging as the accepted V16.7 commit** (`cbf4dee`), with rehearsal, verified
+backup, preflight and automatic rollback armed. Runtime acceptance is green;
+the two open gold positions, 67 funding rows, C2's five open positions and the
+collector were untouched; production and real-money trading remain off.
+
+The cycle's research produced one genuinely new result and clarified the rest:
+
+* **C2 + funding tailwind** (take C2 trades only when settled funding pays the
+  position): 365 d +0.334 R vs +0.126 R baseline, PF 1.61, bootstrap
+  P(E≤0) 1.8 %, holdout +0.715 R, all four folds and all eight pairs positive.
+  A short-only refinement reaches +0.415 R with P(E≤0) 0.9 %; it is disclosed
+  as post-hoc.
+* **Adaptive Pro** remains positive (+0.737 R, PF 2.17) but **76 % of the year
+  is one month**; the BTC-structure filter adds only +0.09 R. Candidate, not
+  qualified.
+* **Supply & Demand V1/V2/Unified** are **REJECTED and retired**: 70 %
+  stop-outs against a 38.4 % break-even rate, negative in every window, half,
+  regime and feature cut.
+* **Golden Oil** is positive after removing 34 non-executable PAXG spot shorts
+  and charging venue funding, but 20–27 trades per instrument-year is
+  `INSUFFICIENT_EVIDENCE`.
+
+Two methodology defects were found and fixed mid-cycle (funding-cache coverage;
+a look-ahead in the feature resampler), and one variant bug (Adaptive funding
+filter n=0) is recorded rather than hidden. The independent audit of all of
+this is `INDEPENDENT_STRATEGY_AUDIT.md`.
+
+**Nothing was promoted, no risk limit changed, no strategy was wired into a
+service.** The forward-test plan for the two candidates is
+`PAPER_TRADING_QUALIFICATION_PLAN.md`.

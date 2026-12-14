@@ -1,0 +1,1072 @@
+{
+  "stamp": "20261214T162100Z",
+  "started_utc": "2026-12-14T16:21:00.202536+00:00",
+  "target_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+  "running_commit": "937f4b971440927fa1868052bd280884e4b3da7a",
+  "backup": "/home/ubuntu/edge-staging/backups/20261214T162100Z",
+  "steps": {
+    "rehearsal": {
+      "generated_utc": "2026-12-14T16:21:00.346253+00:00",
+      "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
+      "release_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+      "running_commit": "937f4b971440927fa1868052bd280884e4b3da7a",
+      "steps": {
+        "preflight": {
+          "generated_utc": "2026-12-14T16:21:00.352202+00:00",
+          "db": "/home/ubuntu/edge-staging/backups/20261214T162100Z/rehearsal/live-copy.db",
+          "workdir": "/home/ubuntu/edge-staging/backups/20261214T162100Z/rehearsal/pre",
+          "release_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+          "running_commit": "937f4b971440927fa1868052bd280884e4b3da7a",
+          "rollback_target": "937f4b971440927fa1868052bd280884e4b3da7a",
+          "checks": {
+            "writers": {
+              "count": 0,
+              "processes": [],
+              "ok": true
+            },
+            "checkpoint": {
+              "journal_mode": "wal",
+              "checkpoint_busy": null,
+              "wal_present": true,
+              "skipped": "read-only preflight"
+            },
+            "backup": {
+              "path": "/home/ubuntu/edge-staging/backups/20261214T162100Z/rehearsal/pre/backup/staging.db",
+              "sha256": "fc69a68fae201aef3ebb64b581718bc5404e02144675c22bf44441446c00bca2",
+              "bytes": 380928
+            },
+            "backup_verify": {
+              "integrity_check": "ok",
+              "quick_check": "ok",
+              "foreign_key_violations": 0
+            },
+            "live_counts": {
+              "users": 5,
+              "trades": 8,
+              "paper_funding": 67,
+              "user_settings": 5,
+              "bot_state": 50
+            },
+            "backup_counts": {
+              "users": 5,
+              "trades": 8,
+              "paper_funding": 67,
+              "user_settings": 5,
+              "bot_state": 50
+            },
+            "counts_match": {
+              "ok": true,
+              "live": {
+                "users": 5,
+                "trades": 8,
+                "paper_funding": 67,
+                "user_settings": 5,
+                "bot_state": 50
+              },
+              "backup": {
+                "users": 5,
+                "trades": 8,
+                "paper_funding": 67,
+                "user_settings": 5,
+                "bot_state": 50
+              }
+            },
+            "migration": {
+              "copy": "/home/ubuntu/edge-staging/backups/20261214T162100Z/rehearsal/pre/migrate/migrated.db",
+              "columns_added": [
+                "exchange_event_id",
+                "venue",
+                "venue_account"
+              ],
+              "funding_coverage_columns_added": [
+                "booked_total",
+                "interval_ms",
+                "listing_ms",
+                "next_boundary_ms",
+                "schedule_source",
+                "verified_zero",
+                "window_since_ms",
+                "window_until_ms"
+              ],
+              "migration_complete": true,
+              "trades_present": true
+            },
+            "restore": {
+              "restored_counts": {
+                "users": 5,
+                "trades": 8,
+                "paper_funding": 67,
+                "user_settings": 5,
+                "bot_state": 50
+              },
+              "verification": {
+                "integrity_check": "ok",
+                "quick_check": "ok",
+                "foreign_key_violations": 0
+              },
+              "ok": true
+            },
+            "funding_coverage": {
+              "active_pairs": [
+                "AVAX/USDT",
+                "BAS/USDT",
+                "TUT/USDT",
+                "WIF/USDT",
+                "XAU/USDT",
+                "ZK/USDT",
+                "\u5e01\u5b89\u4eba\u751f/USDT"
+              ],
+              "resolved": [
+                {
+                  "pair": "AVAX/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 8.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                },
+                {
+                  "pair": "BAS/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 4.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                },
+                {
+                  "pair": "TUT/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 4.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                },
+                {
+                  "pair": "WIF/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 4.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                },
+                {
+                  "pair": "XAU/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 4.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                },
+                {
+                  "pair": "ZK/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 4.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                },
+                {
+                  "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+                  "venue": "binance-usdm",
+                  "interval_h": 4.0,
+                  "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "discovered_by": "venue discovery",
+                  "evidence_age_s": 0.0,
+                  "evidence_status": "fresh"
+                }
+              ],
+              "unresolved": [],
+              "spot": [],
+              "ok": true
+            },
+            "rollback_target": {
+              "path": "/home/ubuntu/edge-staging/backups/20261214T162100Z/rehearsal/pre/backup/running-commit.txt",
+              "commit": "937f4b971440927fa1868052bd280884e4b3da7a"
+            }
+          },
+          "ok": true
+        },
+        "quiesce_copy": [],
+        "compile": {
+          "ok": true,
+          "output": ""
+        },
+        "import": {
+          "ok": true,
+          "output": "imports-ok"
+        },
+        "rollback_read": {
+          "copy": "/tmp/vizhi-rb-_xxdtmql/migrated.db",
+          "columns_added": [
+            "exchange_event_id",
+            "venue",
+            "venue_account"
+          ],
+          "funding_coverage_columns_added": [
+            "booked_total",
+            "interval_ms",
+            "listing_ms",
+            "next_boundary_ms",
+            "schedule_source",
+            "verified_zero",
+            "window_since_ms",
+            "window_until_ms"
+          ],
+          "migration_complete": true,
+          "trades_present": true,
+          "old_code_read": true,
+          "old_code_output": "old-code-read-ok 8 67"
+        },
+        "restore": {
+          "restored_counts": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 67,
+            "user_settings": 5,
+            "bot_state": 50
+          },
+          "verification": {
+            "integrity_check": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0
+          },
+          "ok": true
+        },
+        "db_recovery": {
+          "ok": true,
+          "damaged_fingerprint": {
+            "trades_rows": 8,
+            "paper_funding_rows": null,
+            "funding_coverage_rows": 8,
+            "user_settings_rows": 5,
+            "users_rows": 5,
+            "paper_realised_pnl": 4.389099153029,
+            "paper_fees": 0.262188782183,
+            "paper_funding_total": null,
+            "paper_funding_rows_distinct": null,
+            "funding_coverage_unresolved": 0
+          },
+          "recovered_fingerprint": {
+            "trades_rows": 8,
+            "paper_funding_rows": 67,
+            "funding_coverage_rows": 8,
+            "user_settings_rows": 5,
+            "users_rows": 5,
+            "paper_realised_pnl": 4.389099153029,
+            "paper_fees": 0.262188782183,
+            "paper_funding_total": 0.096187958486,
+            "paper_funding_rows_distinct": 67.0,
+            "funding_coverage_unresolved": 0
+          },
+          "backup_fingerprint": {
+            "trades_rows": 8,
+            "paper_funding_rows": 67,
+            "funding_coverage_rows": 8,
+            "user_settings_rows": 5,
+            "users_rows": 5,
+            "paper_realised_pnl": 4.389099153029,
+            "paper_fees": 0.262188782183,
+            "paper_funding_total": 0.096187958486,
+            "paper_funding_rows_distinct": 67.0,
+            "funding_coverage_unresolved": 0
+          },
+          "verification": {
+            "integrity_check": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0
+          }
+        },
+        "rollback_drill": {
+          "ok": true,
+          "steps": {
+            "rollback_with_dirty_cache": {
+              "ok": true,
+              "head": "937f4b971440927fa1868052bd280884e4b3da7a",
+              "preserved": [],
+              "error": null
+            },
+            "foreign_change_is_refused": {
+              "ok": true,
+              "refused": true,
+              "preserved": true,
+              "foreign": [
+                "README.md"
+              ]
+            }
+          }
+        }
+      },
+      "ok": true,
+      "duration_s": 13.9
+    },
+    "paper_only": {
+      "accounts": 5,
+      "live_mode_accounts": [],
+      "stored_api_keys": [],
+      "ok": true
+    },
+    "pre_services": {
+      "vizhi-staging-engine": true,
+      "vizhi-staging-web": true,
+      "vizhi-c2-paper": true
+    },
+    "stop": {
+      "states": {
+        "vizhi-staging-engine": false,
+        "vizhi-staging-web": false
+      },
+      "writers": []
+    },
+    "checkpoint": {
+      "journal_mode": "wal",
+      "checkpoint_busy": 0,
+      "wal_present": true,
+      "skipped": null
+    },
+    "backup": {
+      "path": "/home/ubuntu/edge-staging/backups/20261214T162100Z/staging.db",
+      "sha256": "bfe8809cb02a543c50431eb1f2fe66d13a5c3ebd5578afad13e18b991a6cf344",
+      "bytes": 380928
+    },
+    "backup_verify": {
+      "integrity_check": "ok",
+      "quick_check": "ok",
+      "foreign_key_violations": 0
+    },
+    "counts": {
+      "users": 5,
+      "trades": 8,
+      "paper_funding": 67,
+      "user_settings": 5,
+      "bot_state": 50
+    },
+    "preflight": {
+      "generated_utc": "2026-12-14T16:21:30.722910+00:00",
+      "db": "/home/ubuntu/edge-staging/backups/20261214T162100Z/staging.db",
+      "workdir": "/home/ubuntu/edge-staging/backups/20261214T162100Z/preflight",
+      "release_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+      "running_commit": "937f4b971440927fa1868052bd280884e4b3da7a",
+      "rollback_target": "937f4b971440927fa1868052bd280884e4b3da7a",
+      "checks": {
+        "writers": {
+          "count": 0,
+          "processes": [],
+          "ok": true
+        },
+        "checkpoint": {
+          "journal_mode": "wal",
+          "checkpoint_busy": null,
+          "wal_present": true,
+          "skipped": "read-only preflight"
+        },
+        "backup": {
+          "path": "/home/ubuntu/edge-staging/backups/20261214T162100Z/preflight/backup/staging.db",
+          "sha256": "bfe8809cb02a543c50431eb1f2fe66d13a5c3ebd5578afad13e18b991a6cf344",
+          "bytes": 380928
+        },
+        "backup_verify": {
+          "integrity_check": "ok",
+          "quick_check": "ok",
+          "foreign_key_violations": 0
+        },
+        "live_counts": {
+          "users": 5,
+          "trades": 8,
+          "paper_funding": 67,
+          "user_settings": 5,
+          "bot_state": 50
+        },
+        "backup_counts": {
+          "users": 5,
+          "trades": 8,
+          "paper_funding": 67,
+          "user_settings": 5,
+          "bot_state": 50
+        },
+        "counts_match": {
+          "ok": true,
+          "live": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 67,
+            "user_settings": 5,
+            "bot_state": 50
+          },
+          "backup": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 67,
+            "user_settings": 5,
+            "bot_state": 50
+          }
+        },
+        "migration": {
+          "copy": "/home/ubuntu/edge-staging/backups/20261214T162100Z/preflight/migrate/migrated.db",
+          "columns_added": [
+            "exchange_event_id",
+            "venue",
+            "venue_account"
+          ],
+          "funding_coverage_columns_added": [
+            "booked_total",
+            "interval_ms",
+            "listing_ms",
+            "next_boundary_ms",
+            "schedule_source",
+            "verified_zero",
+            "window_since_ms",
+            "window_until_ms"
+          ],
+          "migration_complete": true,
+          "trades_present": true,
+          "old_code_read": true,
+          "old_code_output": "old-code-read-ok 8 67"
+        },
+        "restore": {
+          "restored_counts": {
+            "users": 5,
+            "trades": 8,
+            "paper_funding": 67,
+            "user_settings": 5,
+            "bot_state": 50
+          },
+          "verification": {
+            "integrity_check": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0
+          },
+          "ok": true
+        },
+        "funding_coverage": {
+          "active_pairs": [
+            "AVAX/USDT",
+            "BAS/USDT",
+            "TUT/USDT",
+            "WIF/USDT",
+            "XAU/USDT",
+            "ZK/USDT",
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "resolved": [
+            {
+              "pair": "AVAX/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 8.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 13.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "BAS/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 12.8,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "TUT/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 12.5,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "WIF/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 12.3,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "XAU/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 12.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "ZK/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 11.8,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 11.5,
+              "evidence_status": "fresh"
+            }
+          ],
+          "unresolved": [],
+          "spot": [],
+          "ok": true
+        },
+        "rollback_target": {
+          "path": "/home/ubuntu/edge-staging/backups/20261214T162100Z/preflight/backup/running-commit.txt",
+          "commit": "937f4b971440927fa1868052bd280884e4b3da7a"
+        }
+      },
+      "ok": true
+    },
+    "checkout": {
+      "ok": true,
+      "head": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+      "preserved_runtime": [],
+      "foreign_dirty": [],
+      "stderr": "Previous HEAD position was 937f4b9 fix(v16.3): synchronize funding settlement completion with financial verification\nHEAD is now at cbf4dee audit(v16.7): round-8 ACCEPT, final audit chain and model register\n"
+    },
+    "start": {
+      "vizhi-staging-engine": true,
+      "vizhi-staging-web": true
+    },
+    "runtime_verify": {
+      "generated_utc": "2026-12-14T16:21:31.776190+00:00",
+      "db": "/home/ubuntu/edge-staging/data/staging.db",
+      "checks": {
+        "services": {
+          "vizhi-staging-engine": true,
+          "vizhi-staging-web": true,
+          "vizhi-c2-paper": true
+        },
+        "writers": [],
+        "paper_only": {
+          "accounts": 5,
+          "live_mode_accounts": [],
+          "stored_api_keys": [],
+          "ok": true
+        },
+        "heartbeat": {
+          "age_s": 18.7,
+          "ok": true
+        },
+        "market_scan": {
+          "present": true,
+          "checks": 107500,
+          "unsupported": 0,
+          "skipped_requests": 0,
+          "ok": true
+        },
+        "customer_heartbeat": {
+          "documents": [
+            {
+              "user_id": 1,
+              "age_s": 18.7,
+              "evaluated": 500,
+              "downloaded": 500,
+              "strategy": "adaptive"
+            },
+            {
+              "user_id": 2,
+              "age_s": 18.7,
+              "evaluated": 1,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            },
+            {
+              "user_id": 3,
+              "age_s": 18.7,
+              "evaluated": 1,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            }
+          ],
+          "missing": [],
+          "ok": true
+        },
+        "strategy_evaluations": {
+          "ok": true,
+          "documents": [
+            {
+              "user_id": 1,
+              "age_s": 18.7,
+              "evaluated": 500,
+              "downloaded": 500,
+              "strategy": "adaptive"
+            },
+            {
+              "user_id": 2,
+              "age_s": 18.7,
+              "evaluated": 1,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            },
+            {
+              "user_id": 3,
+              "age_s": 18.7,
+              "evaluated": 1,
+              "downloaded": 500,
+              "strategy": "gold_oil"
+            }
+          ]
+        },
+        "funding_coverage": {
+          "active_pairs": [
+            "AVAX/USDT",
+            "BAS/USDT",
+            "TUT/USDT",
+            "WIF/USDT",
+            "XAU/USDT",
+            "ZK/USDT",
+            "\u5e01\u5b89\u4eba\u751f/USDT"
+          ],
+          "resolved": [
+            {
+              "pair": "AVAX/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 8.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 15.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "BAS/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 14.8,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "TUT/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 14.5,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "WIF/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 14.3,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "XAU/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 14.0,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "ZK/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 13.8,
+              "evidence_status": "fresh"
+            },
+            {
+              "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+              "venue": "binance-usdm",
+              "interval_h": 4.0,
+              "source": "https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+              "discovered_by": "venue discovery",
+              "evidence_age_s": 13.5,
+              "evidence_status": "fresh"
+            }
+          ],
+          "unresolved": [],
+          "spot": [],
+          "ok": true
+        },
+        "funding_migration": {
+          "tables_missing": [],
+          "columns_missing": [],
+          "ok": true
+        },
+        "funding_ledger": {
+          "books": {
+            "1/adaptive": {
+              "rows": 21,
+              "coverage": "complete",
+              "signed_total": 0.09093097181321722,
+              "missing": 0,
+              "unexpected": 0,
+              "integrity_ok": true,
+              "ok": true
+            },
+            "2/gold_oil": {
+              "rows": 23,
+              "coverage": "complete",
+              "signed_total": 0.0026284933364940357,
+              "missing": 0,
+              "unexpected": 0,
+              "integrity_ok": true,
+              "ok": true
+            },
+            "3/gold_oil": {
+              "rows": 23,
+              "coverage": "complete",
+              "signed_total": 0.0026284933364940357,
+              "missing": 0,
+              "unexpected": 0,
+              "integrity_ok": true,
+              "ok": true
+            }
+          },
+          "ok": true
+        },
+        "funding_financial": {
+          "books": {
+            "1/adaptive": {
+              "rows": 21,
+              "signed_total": 0.09093097181321722,
+              "equity_delta_from_funding": 0.09093097181321763,
+              "coverage": "complete",
+              "mark_quality": {
+                "quality": "exact",
+                "exact_rows": 21,
+                "estimated_rows": 0
+              },
+              "mark_ledger": null,
+              "coverage_state": "present",
+              "coverage_rows": 6,
+              "perp_pairs": [
+                "AVAX/USDT",
+                "BAS/USDT",
+                "TUT/USDT",
+                "WIF/USDT",
+                "ZK/USDT",
+                "\u5e01\u5b89\u4eba\u751f/USDT"
+              ],
+              "coverage_missing": [],
+              "coverage_error": null,
+              "missing": 0,
+              "unexpected": 0,
+              "unresolved": 0,
+              "integrity_ok": true,
+              "reconciled": true,
+              "pending": [],
+              "pending_count": 0,
+              "pending_initial": 0,
+              "pending_unresolved": false,
+              "oldest_pending_age_s": null,
+              "settled_after_s": 0.0,
+              "settle_attempts": [
+                {
+                  "at": "2026-12-14T16:21:32.536180+00:00",
+                  "pending": 0,
+                  "missing": 0,
+                  "reconciled": true,
+                  "ok": true
+                }
+              ],
+              "settlement_deadline_s": 120.0,
+              "last_settlement_ms": 1796875200000,
+              "next_boundary_ms": 1797278400000,
+              "ok": true
+            },
+            "2/gold_oil": {
+              "rows": 23,
+              "signed_total": 0.0026284933364940357,
+              "equity_delta_from_funding": 0.0026284933364940357,
+              "coverage": "complete",
+              "mark_quality": {
+                "quality": "exact",
+                "exact_rows": 23,
+                "estimated_rows": 0
+              },
+              "mark_ledger": null,
+              "coverage_state": "present",
+              "coverage_rows": 1,
+              "perp_pairs": [
+                "XAU/USDT"
+              ],
+              "coverage_missing": [],
+              "coverage_error": null,
+              "missing": 0,
+              "unexpected": 0,
+              "unresolved": 0,
+              "integrity_ok": true,
+              "reconciled": true,
+              "pending": [],
+              "pending_count": 0,
+              "pending_initial": 0,
+              "pending_unresolved": false,
+              "oldest_pending_age_s": null,
+              "settled_after_s": 0.0,
+              "settle_attempts": [
+                {
+                  "at": "2026-12-14T16:21:32.599272+00:00",
+                  "pending": 0,
+                  "missing": 0,
+                  "reconciled": true,
+                  "ok": true
+                }
+              ],
+              "settlement_deadline_s": 120.0,
+              "last_settlement_ms": 1797264000001,
+              "next_boundary_ms": 1797278400000,
+              "ok": true
+            },
+            "3/gold_oil": {
+              "rows": 23,
+              "signed_total": 0.0026284933364940357,
+              "equity_delta_from_funding": 0.0026284933364940357,
+              "coverage": "complete",
+              "mark_quality": {
+                "quality": "exact",
+                "exact_rows": 23,
+                "estimated_rows": 0
+              },
+              "mark_ledger": null,
+              "coverage_state": "present",
+              "coverage_rows": 1,
+              "perp_pairs": [
+                "XAU/USDT"
+              ],
+              "coverage_missing": [],
+              "coverage_error": null,
+              "missing": 0,
+              "unexpected": 0,
+              "unresolved": 0,
+              "integrity_ok": true,
+              "reconciled": true,
+              "pending": [],
+              "pending_count": 0,
+              "pending_initial": 0,
+              "pending_unresolved": false,
+              "oldest_pending_age_s": null,
+              "settled_after_s": 0.0,
+              "settle_attempts": [
+                {
+                  "at": "2026-12-14T16:21:32.639671+00:00",
+                  "pending": 0,
+                  "missing": 0,
+                  "reconciled": true,
+                  "ok": true
+                }
+              ],
+              "settlement_deadline_s": 120.0,
+              "last_settlement_ms": 1797264000001,
+              "next_boundary_ms": 1797278400000,
+              "ok": true
+            }
+          },
+          "ok": true
+        },
+        "funding_evidence": {
+          "books": {
+            "1/adaptive": {
+              "pairs": [
+                {
+                  "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 13.5
+                },
+                {
+                  "pair": "AVAX/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 8.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 15.0
+                },
+                {
+                  "pair": "WIF/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 14.3
+                },
+                {
+                  "pair": "BAS/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 14.8
+                },
+                {
+                  "pair": "TUT/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 14.5
+                },
+                {
+                  "pair": "ZK/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 13.8
+                }
+              ],
+              "required": true,
+              "ok": true
+            },
+            "2/gold_oil": {
+              "pairs": [
+                {
+                  "pair": "XAU/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 14.0
+                }
+              ],
+              "required": true,
+              "ok": true
+            },
+            "3/gold_oil": {
+              "pairs": [
+                {
+                  "pair": "XAU/USDT",
+                  "venue": "binance-usdm",
+                  "instrument": "swap",
+                  "interval_h": 4.0,
+                  "source": "dynamic: https://fapi.binance.com/fapi/v1/fundingRate fundingTime history",
+                  "evidence_status": "fresh",
+                  "evidence_age_s": 14.0
+                }
+              ],
+              "required": true,
+              "ok": true
+            }
+          },
+          "ok": true
+        },
+        "funding_observability": {
+          "books": {
+            "1/adaptive": {
+              "rows": 6,
+              "statuses": [
+                "complete",
+                "no_settlement"
+              ],
+              "unresolved": 0,
+              "verified_zero": 1,
+              "verified_zero_pairs": [
+                "AVAX/USDT"
+              ],
+              "ledger_total": 0.09093097181321722,
+              "ledger_rows": 21
+            },
+            "2/gold_oil": {
+              "rows": 1,
+              "statuses": [
+                "complete"
+              ],
+              "unresolved": 0,
+              "verified_zero": 0,
+              "verified_zero_pairs": [],
+              "ledger_total": 0.0026284933364940357,
+              "ledger_rows": 23
+            },
+            "3/gold_oil": {
+              "rows": 1,
+              "statuses": [
+                "complete"
+              ],
+              "unresolved": 0,
+              "verified_zero": 0,
+              "verified_zero_pairs": [],
+              "ledger_total": 0.0026284933364940357,
+              "ledger_rows": 23
+            }
+          },
+          "gaps": [],
+          "ok": true,
+          "error": null
+        },
+        "fees": {
+          "closed_trades": 6,
+          "open_trades": 2,
+          "missing": 0,
+          "ok": true
+        },
+        "position_recovery": {
+          "open": 2,
+          "ok": true
+        },
+        "account_isolation": {
+          "ok": true,
+          "users_with_open": [
+            2,
+            3
+          ]
+        },
+        "dashboard": {
+          "ok": true,
+          "status": "running",
+          "paper_mode": true,
+          "runtime_state": "WAITING_MARKET_FILTER",
+          "heartbeat_present": true,
+          "all_paper_in_db": true,
+          "matches_db": true
+        },
+        "errors_since_start": {
+          "window": "2026-12-14 16:21:00",
+          "provided": true,
+          "path": "/home/ubuntu/edge-staging/logs/bot.log",
+          "readable": true,
+          "complete": true,
+          "first_ts": "2026-12-06 09:18:20",
+          "last_ts": "2026-12-14 16:21:34",
+          "lines": 55813,
+          "head_gap_s": 0,
+          "last_age_s": 1,
+          "errors": 0,
+          "tracebacks": 0,
+          "bad_symbol": 0,
+          "ok": true
+        }
+      },
+      "critical": [],
+      "ok": true,
+      "checks_asserted": true
+    },
+    "post": {
+      "c2_active": true,
+      "running_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6"
+    }
+  },
+  "alerts": [],
+  "reporting_baseline_ok": true,
+  "ok": true,
+  "finished_utc": "2026-12-14T16:21:35.260098+00:00"
+}
