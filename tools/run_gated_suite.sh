@@ -20,15 +20,26 @@ OUT="${GATED_LOG:-research/external_tech/evidence/audit/v16_6_full_suite_gated.l
 eval "$(bash tools/test_env_mariadb.sh start >/dev/null)"
 eval "$(bash tools/test_env_mariadb.sh urls)"
 
-# Resolve the interpreter that exists in this checkout (venv or .venv), the
-# same rule the deploy gate uses; PYTHON=... overrides.
+# Resolve a project interpreter: PYTHON=... wins, then the checkout's own
+# venv/.venv, then the two host venvs used by this deployment, then python3.
+# A candidate is accepted only if it can import the test dependencies, so a
+# bare system python cannot produce a 86-error collection run.
+usable_python() {
+    [ -x "$1" ] && "$1" -c 'import pandas, sqlalchemy' >/dev/null 2>&1
+}
 PYTHON_BIN="${PYTHON:-}"
 if [ -z "$PYTHON_BIN" ]; then
-    for cand in .venv/bin/python venv/bin/python; do
-        [ -x "$cand" ] && PYTHON_BIN="$cand" && break
+    for cand in .venv/bin/python venv/bin/python \
+                /home/ubuntu/edge-v14/.venv/bin/python \
+                /home/ubuntu/edge/.venv/bin/python; do
+        if usable_python "$cand"; then PYTHON_BIN="$cand"; break; fi
     done
 fi
 PYTHON_BIN="${PYTHON_BIN:-$(command -v python3)}"
+if ! usable_python "$PYTHON_BIN"; then
+    echo "STOP: $PYTHON_BIN cannot import pandas/sqlalchemy; set PYTHON=..." >&2
+    exit 2
+fi
 
 mkdir -p "$(dirname "$OUT")"
 {
