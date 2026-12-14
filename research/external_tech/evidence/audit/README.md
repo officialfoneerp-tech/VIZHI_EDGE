@@ -16,6 +16,10 @@
 | `v16_6_endurance_recovery.json` | Integrated endurance/recovery E1–E5, all PASS |
 | `load_test_v16_6.json` | 20 accounts × 12 pairs load probe: 0 scan errors, 0 write errors, p95 340 ms |
 | `round4/` | Round-4 invocation, transcript and metadata (ACCEPT) |
+
+`INDEPENDENT_MASTER_AUDIT.md` is the consolidated register: round 1 (document
+head), round 2, round 3 and round 4 in one file. Each round is also preserved
+verbatim in its own evidence directory.
 | `v16_5_missing_cache_proof.log` | The seven tests that failed in the fresh worktree, passing with the cache present (and failing without it at `8dfdbbb`) |
 | `../strategy/` | Strategy replay, C2, gold/oil and live-book evidence (see `STRATEGY_PERFORMANCE_FINAL_REPORT.md`) |
 
