@@ -590,3 +590,50 @@ the 2026-12-15T00:00Z refill. The Free Pi daily allowance is exhausted again
 
 **Not done:** V16.6 is not deployed; the deployed checkout remains `937f4b9`
 with orjson 3.11.9 until a deployment upgrades it; live trading remains off.
+
+### V16.7 — auditor integration corrected, round-5 findings closed (2026-12-14)
+
+Free Pi changed its offer: the server catalog (`GET /client-version`) now labels
+three models **`free_unlimited`** (limited-time, no credits consumed):
+`glm-5.3-flash`, `deepseek-v4.1-flash`, `particle`. The old integration
+hard-coded `deepseek/deepseek-v4-flash` — not a catalog id — and minted a new
+session id per process, so four audit attempts filled the account's four
+concurrent-session slots and the fifth failed with `concurrent_session` even
+though the models were free.
+
+| Correction | Detail |
+|---|---|
+| Catalog-driven selection | `tools/freepi_provider.mjs` fetches `/client-version` and registers **only** `free_unlimited` models, preferred order GLM 5.3 Flash → DeepSeek V4.1 Flash → Particle-1; it throws instead of falling back to a credit or premium model |
+| Zero credits is not a block | free-unlimited models keep working on spare capacity; the runner honours `Retry-After` and `hourly_ceiling`/`queue_wait`/`concurrent*`, then tries the next free-unlimited model |
+| One stable session | `~/.free-pi/agent/vizhi-audit-session` (0600) shared by provider and runner; no `/session/reset`, no purchases |
+| Evidence | every run records the catalog, `model_used` and each attempt in `<round>.meta.json`; the model is now cited in the reports |
+| Privacy | the audit meta no longer stores the agent transcript tail (repository content); only the server's message and the log path |
+
+Verified before use (`tools/freepi_audit.py --verify`, 2026-12-14T12:31Z):
+all three free-unlimited models answered a 16-token request with the account's
+daily credit balance at **zero**. Round 5 then ran on **GLM 5.3 Flash**
+(`glm-5.3-flash`, `free_unlimited`) and returned **ACCEPT** with one remaining
+condition (F1), plus two non-blocking notes (F2, F3).
+
+Round-5 findings, all closed at `6ff7fd8`:
+
+- **F1** — `test_coverage_age_uses_the_funding_model` seeded rows from a fixed
+  date while `db_state` compares against the real clock, so it became red at
+  2026-12-14T11:00Z and the committed 1829 log stopped reproducing. The rows are
+  now relative to real now; the test passes at any date.
+- **F2** — the gated harness resolves and bounds the interpreter probe before
+  starting disposable MariaDB, and stops the schemas/forwarders on exit.
+- **F3** — the audit runner probes the model for the server's `Retry-After`
+  when a pi attempt produces nothing, and the meta stores only the server
+  message.
+
+**Gated regression after the fixes** (every gate on):
+
+```
+tested_sha: 6ff7fd8f8bf4c2191a1108bfa024afbf84590093
+=> 1842 passed, 0 skipped, 0 failed, 31 subtests (6:29)
+```
+
+The new `tests/test_freepi_audit_policy.py` (13 tests) pins the model policy:
+free-unlimited filtering, preferred order, no paid fallback, retry bounds and
+the stable session id.
