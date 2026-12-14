@@ -1,0 +1,23 @@
+{
+  "round": "round3e1",
+  "model": "deepseek/deepseek-v4-flash",
+  "worktree": "/home/ubuntu/edge-audit-v165c",
+  "started_utc": "2026-12-14T00:05:00.831055+00:00",
+  "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+  "provider": "/home/ubuntu/edge-v16-5/tools/freepi_provider.mjs",
+  "attempts": [
+    {
+      "attempt": 1,
+      "session_id": "audit-round3e1-3542cf58",
+      "rc": 0,
+      "elapsed_s": 947.4,
+      "report": "/home/ubuntu/edge-audit-v165c/INDEPENDENT_MASTER_AUDIT.md",
+      "report_bytes": 73816,
+      "log": "/home/ubuntu/edge-v16-5/research/external_tech/evidence/audit/round3/round3e1.attempt1.log",
+      "produced_report": true,
+      "stdout_tail": "carried-forward \"doubled-cost REJECTED\" row conflicts with this cycle's positive recompute.\n- **R3-5 (LOW)** \u2014 gold per-trade rows not committed.\n\n### Verdict\n**ACCEPT** \u2014 no look-ahead, cost, funding or selection defect; every recomputed number matches the committed JSON; the six conditions are structurally closed. ACCEPT is **conditional** on the R3-1 green-suite log being committed (the one N6 piece that is not verifiable from this worktree).\n\n**Could not verify:** the in-tree green full-suite run (log gitignored/absent), the live C2 paper service's source (only its state dir), per-trade funding gross/net in the JSON, real systemd timer runtime, and gold raw trades.\n\n--- stderr ---\nWarning: No project session found with id 'audit-round3e1-3542cf58'; creating a new session with that id.\n"
+    }
+  ],
+  "ok": true,
+  "finished_utc": "2026-12-14T00:20:48.206098+00:00"
+}
