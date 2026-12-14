@@ -27,11 +27,13 @@ mkdir -p "$(dirname "$OUT")"
   echo "branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo detached)"
   echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "python: $(python3 -c 'import sys;print(sys.version.split()[0])')  ($(command -v /home/ubuntu/edge-v14/.venv/bin/python >/dev/null 2>&1 && echo venv || echo system))"
-  echo "gates: STAGING_DATABASE_URL=$STAGING_DATABASE_URL"
-  echo "gates: AUDIT_DEFECT_DB_URL=${AUDIT_DEFECT_DB_URL%%@*}@..."
-  echo "gates: AUDIT_NATIVE_DB_URL=${AUDIT_NATIVE_DB_URL%%@*}@..."
-  echo "gates: node=$(node --version 2>/dev/null || echo absent) playwright=$( [ -e node_modules/playwright ] && echo present || echo absent) tailwindcss=$( [ -e node_modules/tailwindcss ] && echo present || echo absent)"
-  echo "gates: committed no-lookahead fixture=$(ls tests/fixtures/btc_1h_3100.csv.gz 2>/dev/null && echo present || echo absent)"
+  # Never print credentials: keep scheme, host, port and database only.
+  redact() { echo "$1" | sed -E 's#(://)[^@/]*@#\1<redacted>@#'; }
+  echo "gates: STAGING_DATABASE_URL=$(redact "$STAGING_DATABASE_URL")"
+  echo "gates: AUDIT_DEFECT_DB_URL=$(redact "$AUDIT_DEFECT_DB_URL")"
+  echo "gates: AUDIT_NATIVE_DB_URL=$(redact "$AUDIT_NATIVE_DB_URL")"
+  echo "gates: node=$(node --version 2>/dev/null || echo absent) playwright=$([ -e node_modules/playwright ] && echo present || echo absent) tailwindcss=$([ -e node_modules/tailwindcss ] && echo present || echo absent)"
+  echo "gates: committed no-lookahead fixture=$([ -e tests/fixtures/btc_1h_3100.csv.gz ] && echo present || echo absent)"
   echo "command: PYTHONPATH=.:tests $(command -v /home/ubuntu/edge-v14/.venv/bin/python 2>/dev/null || echo python) -m pytest tests -q -rs $*"
   echo
 } > "$OUT"
