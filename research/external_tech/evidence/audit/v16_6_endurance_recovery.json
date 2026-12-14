@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "tool": "tools/v16_6_endurance_recovery.py",
+  "generated_utc": "2026-12-14T03:49:14.370152+00:00",
+  "live_db_untouched": true,
+  "checks": {
+    "E1_collector_real_runs": {
+      "runs": [
+        {
+          "rc": 0,
+          "elapsed_s": 6.3
+        },
+        {
+          "rc": 0,
+          "elapsed_s": 6.7
+        }
+      ],
+      "log_lines": 2,
+      "ok_lines": 2,
+      "log_tail": [
+        "2026-12-14T03:49:20.635203+00:00 rc=0 financials=partial",
+        "2026-12-14T03:49:27.348465+00:00 rc=0 financials=partial"
+      ],
+      "no_fabrication": true,
+      "ok": true,
+      "seconds": 13.0
+    },
+    "E2_supervisor_recovery": {
+      "failing_child_rc": 1,
+      "last_exit_after_failure": 1,
+      "restarts_after_restart": 6,
+      "startup_gap_s": 1.1,
+      "startup_missed_intervals": 0,
+      "healthy_stop_rc": 241,
+      "child_orphan": false,
+      "ok": true,
+      "sigterm_exit_semantics": "healthy_rc 241 = child terminated by SIGTERM (-15); expected on stop",
+      "seconds": 4.1
+    },
+    "E3_db_recovery": {
+      "corrupt_ok": false,
+      "corrupt_fails": [
+        "database unreadable: DatabaseError: file is not a database"
+      ],
+      "locked_ok": false,
+      "locked_seconds": 10.02,
+      "unreadable_ok": false,
+      "unreadable_fails": [
+        "database unreadable: OperationalError: unable to open database file"
+      ],
+      "restored_ok": true,
+      "restored_fails": [],
+      "ok": true,
+      "seconds": 10.1
+    },
+    "E4_funding_retry": {
+      "attempts": 2,
+      "elapsed_s": 0.55,
+      "settled": 2,
+      "deferred": 1,
+      "retried": 1,
+      "queue_empty": true,
+      "configured_retry_s": 60.0,
+      "test_retry_s": 0.5,
+      "ok": true,
+      "seconds": 0.6
+    },
+    "E5_endurance": {
+      "accounts": 8,
+      "rounds": 3,
+      "cycles": 24,
+      "wall_s": 1.6,
+      "cycles_per_s": 15.0,
+      "p50_ms": 64.5,
+      "p95_ms": 81.4,
+      "max_ms": 92.0,
+      "rss_start_mb": 152.8,
+      "rss_end_mb": 153.2,
+      "rss_growth_mb": 0.4,
+      "errors": [],
+      "error_count": 0,
+      "db_probe": 1,
+      "ok": true,
+      "seconds": 4.3
+    }
+  },
+  "ok": true
+}

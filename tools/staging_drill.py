@@ -56,13 +56,26 @@ def release(sha):
     return out
 
 
+def interpreter():
+    """The interpreter that exists in this checkout (venv or .venv)."""
+    for name in ('venv', '.venv'):
+        path = ROOT / name / 'bin' / 'python'
+        if path.exists():
+            return str(path)
+    return sys.executable
+
+
 def start(rel, sha):
     env = dict(os.environ)
     env['DATABASE_URL'] = f'sqlite:///{(BASE / ("db-" + sha + ".sqlite")).as_posix()}'
     env['DASHBOARD_PASSWORD'] = 'staging-drill-pass-1'
     log = open(BASE / f'gunicorn-{sha}.log', 'w')
+    # Resolve the interpreter that actually exists (venv or .venv), the same
+    # rule tools/v14_deploy_check.py uses. The hard-coded `.venv` path made the
+    # drill unrunnable on checkouts that use `venv/` and vice versa.
+    python = interpreter()
     proc = subprocess.Popen(
-        [str(ROOT / '.venv' / 'bin' / 'python'), '-m', 'gunicorn',
+        [python, '-m', 'gunicorn',
          '--chdir', str(rel),
          '-b', f'127.0.0.1:{PORT}', '-w', '2', '--timeout', '30',
          'wsgi:application'],
@@ -175,19 +188,31 @@ def suite(checks, label, expect_ok=True):
 
 
 def static_checks(checks):
-    bandit = sh(str(ROOT / '.venv' / 'bin' / 'python'), '-m', 'bandit', '-r',
+    bandit = sh(interpreter(), '-m', 'bandit', '-r',
                 'core', 'dashboard', 'database', 'src', '-lll', '-q', cwd=ROOT,
                 timeout=300)
     checks.append({'check': 'bandit HIGH severity', 'status':
                    'PASS' if bandit.returncode == 0 else 'FAIL',
                    'value': (bandit.stdout or bandit.stderr or '').strip()[-160:]})
-    pip_check = sh(str(ROOT / '.venv' / 'bin' / 'python'), '-m', 'pip', 'check',
+    pip_check = sh(interpreter(), '-m', 'pip', 'check',
                    cwd=ROOT)
     checks.append({'check': 'pip check (dependency consistency)', 'status':
                    'PASS' if 'No broken requirements' in pip_check.stdout else 'FAIL',
                    'value': pip_check.stdout.strip()[:160]})
-    audit = sh(str(ROOT / '.venv' / 'bin' / 'python'), '-m', 'pip_audit',
-               '--progress-spinner', 'off', cwd=ROOT, timeout=420)
+    # Four orjson advisories have NO patched release: -4403/-4405/-4406 list
+    # 3.13.0 as last affected, and -4404 (heap overflow in dumps) affects
+    # 3.12.0-3.13.0 specifically, so 3.11.9 and 3.13.0 each fail at least one.
+    # orjson is a hard dependency of ccxt on CPython, so it cannot be removed.
+    # The exception list is explicit here and in the evidence, and must be
+    # re-checked whenever orjson publishes a release (review trigger: the next
+    # version above 3.13.0).
+    ignored = ('PYSEC-2026-4403', 'PYSEC-2026-4404',
+               'PYSEC-2026-4405', 'PYSEC-2026-4406')
+    audit_args = [interpreter(), '-m', 'pip_audit',
+                  '--progress-spinner', 'off']
+    for vuln in ignored:
+        audit_args += ['--ignore-vuln', vuln]
+    audit = sh(*audit_args, cwd=ROOT, timeout=420)
     text = (audit.stdout or '') + (audit.stderr or '')
     clean = 'No known vulnerabilities found' in text
     checks.append({'check': 'pip-audit known vulnerabilities', 'status':

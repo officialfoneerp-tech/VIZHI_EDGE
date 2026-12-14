@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-06T08:57:54Z",
-  "head": "98e41a58cb2fa8f2fd50966dd0cce34517bbc41f",
-  "previous": "eb7744fe5bd69580d9a36f942805ce153f983787",
+  "generated": "2026-12-14T03:50:31Z",
+  "head": "302b32e24de7fc31ef2e07e2972d63afa3243c5d",
+  "previous": "62aab103e336a6fbae906374dd7f4c400d214cc1",
   "counts": {
     "PASS": 20
   },
@@ -9,82 +9,82 @@
     {
       "check": "releases exported",
       "status": "PASS",
-      "value": "current=98e41a5 previous=eb7744f"
+      "value": "current=302b32e previous=62aab10"
     },
     {
-      "check": "current(98e41a5) /health 200 with DB probe",
+      "check": "current(302b32e) /health 200 with DB probe",
       "status": "PASS",
       "value": "code=200 status=ok version=3.4"
     },
     {
-      "check": "current(98e41a5) CSP nonce, no script-src unsafe-inline",
+      "check": "current(302b32e) CSP nonce, no script-src unsafe-inline",
       "status": "PASS",
-      "value": "nonce=True script_src=script-src 'self' 'nonce-VDu2FGx6ahQ6favUe5UIM16D' https://cdnjs.cloud"
+      "value": "nonce=True script_src=script-src 'self' 'nonce-17YLF8V41xWm4ydJ5yaw2sAW' https://cdnjs.cloud"
     },
     {
-      "check": "current(98e41a5) clickjacking/sniffing headers",
+      "check": "current(302b32e) clickjacking/sniffing headers",
       "status": "PASS",
       "value": "frame=DENY nosniff=nosniff"
     },
     {
-      "check": "current(98e41a5) unauthenticated /admin refused",
+      "check": "current(302b32e) unauthenticated /admin refused",
       "status": "PASS",
       "value": "code=200 final=http://127.0.0.1:48100/login?next=/admin login_form=True leaked=False body=9650B"
     },
     {
-      "check": "current(98e41a5) /login serves",
+      "check": "current(302b32e) /login serves",
       "status": "PASS",
       "value": "code=200"
     },
     {
-      "check": "current(98e41a5) monitoring probe stability",
+      "check": "current(302b32e) monitoring probe stability",
       "status": "PASS",
       "value": "ok=5/5 max_latency=2ms"
     },
     {
-      "check": "current(98e41a5) runtime status endpoint answers",
+      "check": "current(302b32e) runtime status endpoint answers",
       "status": "PASS",
       "value": "code=401 bytes=26"
     },
     {
-      "check": "rollback(eb7744f) /health 200 with DB probe",
+      "check": "rollback(62aab10) /health 200 with DB probe",
       "status": "PASS",
       "value": "code=200 status=ok version=3.4"
     },
     {
-      "check": "rollback(eb7744f) CSP nonce, no script-src unsafe-inline",
+      "check": "rollback(62aab10) CSP nonce, no script-src unsafe-inline",
       "status": "PASS",
-      "value": "nonce=True script_src=script-src 'self' 'nonce-ZCn3w_NwPy3xM7anXKa5Pr9T' https://cdnjs.cloud"
+      "value": "nonce=True script_src=script-src 'self' 'nonce-WF32jgzMoxzmGogeLzPPO4O_' https://cdnjs.cloud"
     },
     {
-      "check": "rollback(eb7744f) clickjacking/sniffing headers",
+      "check": "rollback(62aab10) clickjacking/sniffing headers",
       "status": "PASS",
       "value": "frame=DENY nosniff=nosniff"
     },
     {
-      "check": "rollback(eb7744f) unauthenticated /admin refused",
+      "check": "rollback(62aab10) unauthenticated /admin refused",
       "status": "PASS",
       "value": "code=200 final=http://127.0.0.1:48100/login?next=/admin login_form=True leaked=False body=9650B"
     },
     {
-      "check": "rollback(eb7744f) /login serves",
+      "check": "rollback(62aab10) /login serves",
       "status": "PASS",
       "value": "code=200"
     },
     {
-      "check": "rollback(eb7744f) monitoring probe stability",
+      "check": "rollback(62aab10) monitoring probe stability",
       "status": "PASS",
       "value": "ok=5/5 max_latency=2ms"
     },
     {
-      "check": "rollback(eb7744f) runtime status endpoint answers",
+      "check": "rollback(62aab10) runtime status endpoint answers",
       "status": "PASS",
       "value": "code=401 bytes=26"
     },
     {
       "check": "rollback serves from the previous release",
       "status": "PASS",
-      "value": "/home/ubuntu/edge\n/home/ubuntu/edge\n/tmp/ve/staging/releases/eb7744fe5bd69580d9a36f942805ce153f983787\n/tmp/ve/staging/releases/eb7744fe5bd69580d9a36f942805ce153"
+      "value": "/home/ubuntu/edge\n/home/ubuntu/edge\n/tmp/ve/staging/releases/62aab103e336a6fbae906374dd7f4c400d214cc1\n/tmp/ve/staging/releases/62aab103e336a6fbae906374dd7f4c400"
     },
     {
       "check": "roll-forward restored current release",
@@ -104,7 +104,7 @@
     {
       "check": "pip-audit known vulnerabilities",
       "status": "PASS",
-      "value": "No known vulnerabilities found"
+      "value": "No known vulnerabilities found, 4 ignored"
     }
   ]
 }

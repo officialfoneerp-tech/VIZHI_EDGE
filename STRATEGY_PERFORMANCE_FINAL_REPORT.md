@@ -91,7 +91,7 @@ Replays ran on Binance USD-M 1 h candles and Binance settled funding. Every pair
 ## 4. Replay results
 
 Headline, before the tables: the three Supply & Demand variants lose money in
-all three windows and in both halves of the out-of-sample split. Adaptive Pro
+all three windows, in sample and out of sample. Adaptive Pro
 is positive in the 90- and 365-day windows and survives the holdout. The 30-day
 window is far too short (2–23 trades per strategy) to say anything, which is
 why its verdict column is empty.
@@ -252,6 +252,16 @@ Thresholds per instrument at TP 6 % / SL 3 % (the shipped config), 4 h bars, 0.0
 
 All-time (since each instrument's listing): PAXG n=81 +36.0R (2021 +3.6, 2022 +0.5, 2023 +0.5, 2024 +9.6, 2025 +6.1, 2026 +15.7); XAU Gate n=20 +9.8R; CL Gate n=23 +7.0R; Binance XAU n=27 +8.5R; Binance CL n=24 +5.9R.
 
+`gold_oil_lab_tp6.json` reports `validation_ok: false`. That is **by design**:
+the lab only sets it true when a frozen `--validation-manifest` contract is
+supplied, and none was; it means "not a contract-validation run", not "the
+numbers failed a check". The JSON now states this itself. A doubled-cost run
+(fee 0.14 %/side) is recorded per instrument and is **positive for all five**
+(exp +0.20 to +0.44 R, PF 1.34–1.87), so this cycle does not reproduce the
+earlier cycle's doubled-cost rejection; the paper-only verdict rests on sample
+size, not on cost fragility. Every per-trade row is committed in
+`gold_oil_trades_tp6.json` (175 trades).
+
 Every instrument is positive over the last year, but 20–27 trades each. PAXG
 over five years is the only long sample (+36.0 R) and it was flat in 2021–2023
 before the 2024–2026 run. That is not a qualified edge: the sample cannot
@@ -276,7 +286,7 @@ re-litigated here):
 | Momentum M1/M2/M3, H4 range reversion, H5 vol expansion | no policy cleared the funded PF gate on 8 pairs × 5,000 bars | REJECTED |
 | Adaptive binance 8×12,000 raw | ~+0.205 R/PF below the qualification threshold, fold 1 negative, venue-unstable | PAPER_ONLY |
 | C2 development book | PF 1.099 after removing two exit-leaking trades | PAPER_ONLY |
-| Gold/oil doubled-cost gate | failed at 2× costs | REJECTED for sizing |
+| Gold/oil doubled-cost gate | the earlier cycle's TP 10 measurement failed at 2× costs; **this cycle's TP 6 run is positive at 2× costs** (exp +0.20…+0.44 R, PF 1.34–1.87). The earlier row is kept as that cycle's measurement, not as this one's | REJECTED for sizing, on sample size (n=20–27), not on cost |
 
 **Candidate ranking for the next forward test** (no risk increase implied):
 

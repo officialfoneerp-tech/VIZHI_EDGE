@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-13T19:01:47.123839+00:00",
+  "generated": "2026-12-14T03:33:22.265629+00:00",
   "sl_pct": 0.03,
   "tp_pct": 0.06,
   "fee_per_side": 0.0007,
@@ -512,6 +512,9 @@
     }
   ],
   "_trades": [],
-  "validation": {},
+  "validation": {
+    "note": "no --validation-manifest supplied; validation_ok is false by design and is NOT a failed check",
+    "manifest_required_for_accepted": true
+  },
   "validation_ok": false
 }

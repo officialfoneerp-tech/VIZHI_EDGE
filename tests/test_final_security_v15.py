@@ -50,6 +50,9 @@ def test_funding_worker_is_bound_to_the_engine_database():
              if 'config=None, db=None' not in c]      # the definition itself
     assert len(calls) >= 2, calls
     assert all('db=db' in call for call in calls), calls
+    # V16.5 round-3 audit R3-3: the call must also carry the config, otherwise
+    # `paper.funding_budget_s` can never reach the worker (the original H1).
+    assert all('config=config' in call for call in calls), calls
     assert 'FundingWorker(DBHandler(), service=None' not in src
 
 

@@ -30,18 +30,25 @@ N = 900
 CUTOFF = 2400
 
 
+# Committed, immutable real-market fixture (see tests/fixtures/README.md). The
+# old path below is still honoured so an operator with a richer local cache can
+# run the same proof on more history.
+FIXTURE = ROOT / 'tests' / 'fixtures' / 'btc_1h_3100.csv.gz'
 CACHE = pathlib.Path('/tmp/ve-extended/binance/BTC_USDT-USDT.csv.gz')
 
 
 def _real_bars(n=3000):
-    """Real cached 1h bars when available; synthetic only as a fallback.
+    """Real 1h bars from a committed fixture; local cache or synthetic next.
 
-    Real data matters here: a synthetic series that never forms a zone would
-    make the test pass by producing no setups at all.
+    The fixture is committed precisely so this proof cannot skip for want of
+    data (V16.5: three tests were skipped in every prior run). Its window was
+    chosen to contain setups for S&D V2 and Adaptive inside the decision
+    region, so the poisoned-future comparison is not vacuous.
     """
-    if CACHE.exists():
-        df = pd.read_csv(CACHE).tail(n + 100).reset_index(drop=True)
-        return df.iloc[:n].reset_index(drop=True) if len(df) >= n else df
+    for path in (FIXTURE, CACHE):
+        if path.exists():
+            df = pd.read_csv(path).tail(n + 100).reset_index(drop=True)
+            return df.iloc[:n].reset_index(drop=True) if len(df) >= n else df
     return _series(n)
 
 

@@ -374,6 +374,15 @@ def main():
         expected = {f'{venue}:{symbol}' for venue, symbol, *_ in jobs if ':' in symbol}
         evidence['validation_ok'] = (expected == evidence['validation'].keys()
                                      and all(item['accepted'] for item in evidence['validation'].values()))
+    else:
+        # validation_ok is false by DESIGN without a frozen manifest: it means
+        # "not a contract validation run", not "the numbers failed a check".
+        # Say so inside the JSON so a reader cannot mistake one for the other
+        # (V16.5 round-3 audit R3-4).
+        evidence['validation'] = {
+            'note': 'no --validation-manifest supplied; validation_ok is false '
+                    'by design and is NOT a failed check',
+            'manifest_required_for_accepted': True}
     if args.json:
         os.makedirs(os.path.dirname(args.json) or '.', exist_ok=True)
         __import__('json').dump(evidence, open(args.json, 'w'), indent=2)
