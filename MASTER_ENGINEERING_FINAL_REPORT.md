@@ -97,8 +97,18 @@ condition**. Rounds 5 and 6 ran on **GLM 5.3 Flash** (`glm-5.3-flash`,
 integration: catalog-driven selection, one stable session, no paid fallback.
 
 **Final gated regression** at `b01bbfd` (after the R6-2/R6-3 follow-ups):
-**1843 passed, 0 skipped, 0 failed, 31 subtests**; round 7 is the short
-verification of that last delta.
+**1843 passed, 0 skipped, 0 failed, 31 subtests**, and the log is committed with
+that SHA in its header. **Round 7 rejected on evidence hygiene** (the log was
+not yet committed and the round-6 section was missing from the register — no
+code finding); both were fixed, and **round 8 returned ACCEPT with no remaining
+condition** at `df46607`.
+
+The independent audit chain is therefore complete: rounds 1–2 REJECT (fixed),
+round 3 ACCEPT-with-follow-ups (closed), round 4 ACCEPT, round 5 ACCEPT-with-
+condition F1 (fixed), round 6 ACCEPT, round 7 REJECT-on-evidence (fixed), round
+8 ACCEPT. Models: `deepseek/deepseek-v4-flash` (legacy id) in rounds 1–4, then
+**GLM 5.3 Flash** (`glm-5.3-flash`, `free_unlimited`) in rounds 5–8 through the
+corrected integration.
 
 ## 1. Executive summary
 

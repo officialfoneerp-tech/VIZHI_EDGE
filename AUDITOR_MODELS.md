@@ -74,3 +74,21 @@ Every audit run writes `<round>.meta.json` next to its logs with:
 
 The final GitHub report cites the auditor's model and the tested commit from
 that file.
+
+## Audit rounds actually run
+
+| Round | Date | Model | Access | Attempts | Result |
+|---|---|---|---|---|---|
+| 1 | 2026-12-13 | `deepseek/deepseek-v4-flash` (legacy id) | — | 1 | REJECT |
+| 2 | 2026-12-13 | `deepseek/deepseek-v4-flash` (legacy id) | — | 1 | REJECT |
+| 3 | 2026-12-14 | `deepseek/deepseek-v4-flash` (legacy id) | — | 1 | ACCEPT + 6 follow-ups |
+| 4 | 2026-12-14 | `deepseek/deepseek-v4-flash` (legacy id) | — | 1 | ACCEPT |
+| 5 | 2026-12-14 | `glm-5.3-flash` | `free_unlimited` | 1 | ACCEPT + F1 condition |
+| 6 | 2026-12-14 | `glm-5.3-flash` | `free_unlimited` | 1 | ACCEPT |
+| 7 | 2026-12-14 | `glm-5.3-flash` | `free_unlimited` | 1 | REJECT (evidence hygiene only) |
+| 8 | 2026-12-14 | `glm-5.3-flash` | `free_unlimited` | 1 | **ACCEPT, no condition** |
+
+Each round's `<round>.meta.json` records the catalog snapshot, the model, its
+access class, the attempt count and the log path. The legacy id used in rounds
+1–4 is not in the current catalog; those rounds ran before the integration was
+corrected and are preserved as history.

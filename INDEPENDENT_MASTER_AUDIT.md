@@ -2193,3 +2193,174 @@ register — scope reconstructed from the `R6-2`/`R6-3` labels in `b01bbfd`).
 nothing was promoted; the only repo file written is this section; the
 disposable MariaDB environment was left stopped; `git status --short` is
 clean.*
+
+---
+
+# ROUND 8 — evidence register and log certification
+
+**Auditor:** the same independent auditor that filed rounds 1–7 (REJECT,
+REJECT, ACCEPT-with-follow-ups, ACCEPT, ACCEPT-with-one-condition, ACCEPT,
+REJECT-on-evidence).
+**Worktree:** `/home/ubuntu/edge-audit-v170` (detached at `df46607`).
+**Constraint observed:** no source edited, no service deployed or restarted;
+the only repo file written is this section (`/tmp` scratch only); the
+disposable MariaDB environment was started and stopped by me via
+`tools/test_env_mariadb.sh` and left stopped; `git status --short` is clean
+afterwards.
+
+## 1. Condition — regenerated gated log: **PASS**
+
+`research/external_tech/evidence/audit/v16_6_full_suite_gated.log`:
+
+- **Tracked, not merely present:** `git ls-files` lists it; it is committed in
+  `df46607` (`git log --oneline -1 -- <file>` → `df46607 docs(audit): register
+  rounds 6-7 and certify the gated log at b01bbfd`).
+- **Header:** `tested_sha: b01bbfd02f1223a9acc127396bfeef1e16929ce3` — the
+  exact SHA round 7's condition named. `date_utc: 2026-12-14T13:25:53Z`, run
+  duration `652.81s`, i.e. executed after `b01bbfd` (committed 13:21:13Z) and
+  before the docs commit `df46607` (13:57:46Z) — the chain is coherent.
+- **Tail:** `1843 passed, 192 warnings, 31 subtests passed in 652.81s
+  (0:10:52)` and `RC=0`. Exact counts: **1843 passed, 0 failed, 0 skipped,
+  31 subtests** — round 7's required gate to the digit (1842 + the new
+  R6-2 policy test).
+- **Gates in the header:** all three DB URLs `mysql+pymysql://<redacted>@…`
+  (staging 3306, defect 43367, native 43368), `node=v24.24.0`,
+  `playwright=present`, `tailwindcss=present`, `committed no-lookahead
+  fixture=present`.
+- **Redaction/skip integrity:** 0 matches for `SKIPPED`, 0 matches for
+  `skipped`, 0 matches for `password|api_key|token|secret`; the only
+  credential-shaped text is the three `<redacted>` gate URLs.
+- **Diff vs the stale 1842 log** (`git diff b01bbfd..HEAD -- <file>`): exactly
+  the header swap (`6ff7fd8…`→`b01bbfd…`, timestamp), one extra test-progress
+  dot at 95–100 %, and the count/duration line. Nothing else — a clean
+  regeneration, not a rewrite.
+
+## 2. Register — round 6 and round 7 committed: **PASS**
+
+- `INDEPENDENT_MASTER_AUDIT.md` now contains both `# ROUND 6 — F1-F3 closure
+  and final evidence audit` (line 1781) and `# ROUND 7 — R6-2/R6-3 closure`
+  (line 1990), closing round 7's second condition (the round-6 section had
+  never been registered).
+- **Verbatim preservation:** `research/external_tech/evidence/audit/round6/
+  INDEPENDENT_MASTER_AUDIT_round6.md` and `.../round7/
+  INDEPENDENT_MASTER_AUDIT_round7.md` are snapshots of this file. I extracted
+  the `# ROUND 6` and `# ROUND 7` sections from the master and from each copy
+  and diffed them: **byte-identical** (the only delta is the trailing
+  `---` inter-section separator that belongs between sections, not inside
+  them). Round 6's ACCEPT verdict text and round 7's REJECT verdict text
+  (with the exact remaining condition) are both preserved unaltered.
+
+## 3. Code identity — log certifies exactly this tree: **PASS**
+
+`git diff --stat b01bbfd..HEAD` (documentation and evidence only, 13 files):
+
+```
+ AUDIT_REPAIR_HISTORY.md                            |   45 +
+ FINAL_OWNER_HANDOFF.md                             |   14 +-
+ INDEPENDENT_MASTER_AUDIT.md                        |  418 +++++
+ MASTER_ENGINEERING_FINAL_REPORT.md                 |   15 +-
+ WORK_PROGRESS.md                                   |   7 +-
+ research/external_tech/evidence/audit/README.md    |   8 +
+ .../audit/round6/INDEPENDENT_MASTER_AUDIT_round6.md| 1984 +
+ .../audit/round6/round6.meta.json                  |   55 +
+ .../audit/round6/sessions/…audit-round6-cd7697.jsonl| 103 +
+ .../audit/round7/INDEPENDENT_MASTER_AUDIT_round7.md| 1984 +
+ .../audit/round7/round7.meta.json                  |   55 +
+ .../audit/round7/sessions/…audit-round7-5e643b.jsonl|  88 +
+ .../audit/v16_6_full_suite_gated.log               |   10 +-
+ 13 files changed, 4768 insertions(+), 18 deletions(-)
+```
+
+`git diff b01bbfd..HEAD -- '*.py' '*.mjs' '*.sh' 'deploy/*'` → **empty (0
+bytes)**. The code the log certifies (`b01bbfd`) is byte-identical to the
+code at this HEAD; no frozen strategy, config, risk or qualification file is
+touched by the delta.
+
+## 4. Cache disclosure — README names both caches: **PASS**
+
+`research/external_tech/evidence/audit/README.md` (added in `df46607`, lines
+40–46) names both untracked runtime caches — `data/funding_schedules.json`
+(funding-cadence evidence for the coverage tests) and
+`data/instrument_metadata.json` (instrument metadata) — states a fresh
+worktree must copy or regenerate them, names the seven documented
+coverage/finance tests that fail without them, and points at
+`v16_5_missing_cache_proof.log` as the demonstration of exactly that
+difference. That log is present and listed in the README's evidence table
+("the seven tests that failed in the fresh worktree, passing with the cache
+present"). Round 7's non-blocking follow-up (F4 second half) is closed.
+
+## 5. Focused set re-run: **168 passed, 0 skipped, 0 failed**
+
+Environment: disposable MariaDB gates started via
+`bash tools/test_env_mariadb.sh start` (forwarders 43367/43368 listening,
+three throwaway schemas created, password kept in `/tmp/ve-test-db.pass`,
+0600), URLs exported, `VIZHI_FUNDING_OFFLINE=1`, then:
+
+```
+PYTHONPATH=.:tests python -m pytest \
+  tests/test_freepi_audit_policy.py tests/test_v16_5_audit_remediation.py \
+  tests/test_v16_4_system_reliability.py tests/test_v16_3_settlement_sync.py \
+  tests/test_v16_2_missing_evidence.py tests/test_v16_1_audit_remediation.py \
+  tests/test_collector_v14.py tests/test_engine_no_lookahead.py \
+  tests/test_final_security_v15.py -q -rs
+=>  168 passed, 8 warnings in 169.43s (0:02:49)
+```
+
+Identical to round 7's focused-set result (168/0/0, which included the new
+R6-2 policy test). Afterwards: `test_env_mariadb.sh stop` reported "schemas
+dropped and forwarders stopped"; `ss -lnt` shows no 43367/43368 listener and
+`SHOW DATABASES` confirms all three disposable schemas absent (only
+pre-existing unrelated schemas remain). Password file still 0600, in `/tmp`.
+
+## 6. Strategy evidence — unchanged since `b20177b`: **PASS**
+
+`git diff --stat b20177b..HEAD -- research/external_tech/evidence/strategy/`
+shows exactly the three files already documented in round 6 (D-3):
+`gold_oil_lab_tp6.json` (+7, regeneration timestamp and the validation-note
+object), `gold_oil_trades_tp6.json` (first-committed trade file),
+`summary.json` (41 lines). I diffed this delta against the same delta at
+`b01bbfd`: **byte-identical** — no strategy JSON or verdict has changed since
+round 7's certification, and the delta itself is the round-5-verified
+metadata/regeneration set, not a strategy change.
+
+## New findings
+
+None blocking. Two INFO notes, both already-disclosed classes:
+
+- **R8-1 (INFO):** the regenerated log's wall time is 652.81 s vs 389.21 s
+  for the 1842 run — a ~1.7× slowdown on the same host with +1 test. Machine
+  load, not a code change (the only code delta at `b01bbfd` is one test file
+  plus a comment, and the focused set is green). Recorded so the duration
+  change is not mistaken for a regression.
+- **R8-2 (INFO):** the `round7/` evidence snapshot correctly does **not**
+  contain the round-6 section (it froze the master as round 7 found it,
+  before the register was repaired); the round-6 text is preserved in
+  `round6/` and now in the master itself. Chain is coherent, no action.
+
+## Verdict
+
+**ACCEPT.** Round 7's exact remaining condition and both follow-ups are
+closed with direct proof:
+
+> The committed gated log is regenerated at `tested_sha b01bbfd…` showing
+> exactly `1843 passed, 0 skipped, 0 failed, 31 subtests`, `RC=0`, gates and
+> redaction intact, no `SKIPPED` lines, and it is git-tracked; the register
+> carries both round 6 and round 7 verbatim and preserves them under
+> `evidence/audit/round6|round7/`; the certified code is byte-identical to
+> this HEAD; the README names both runtime caches; the focused set is
+> 168/0/0; strategy evidence is unchanged since `b20177b`.
+
+No remaining condition. The evidence chain b01bbfd (fix) → gated log at
+b01bbfd → df46607 (docs/register/evidence) is coherent and complete.
+
+**What I could not verify:** the full 1843 green suite was not re-executed by
+me at this HEAD (this worktree lacks the untracked runtime caches and
+`node_modules`, and creating them would have written into the audited tree);
+the log's internal consistency (count, gates, redaction, SHA, timing chain)
+and the 168/0/0 focused set are my direct evidence. The `v16_5_missing_cache_proof.log`
+content is taken as previously verified in rounds 2–6 rather than re-executed.
+
+*End of round 8. No source was edited, no service was deployed or restarted,
+nothing was promoted; the only repo file written is this section; the
+disposable MariaDB environment was started and stopped by me and left
+stopped; `git status --short` is clean.*

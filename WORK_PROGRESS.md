@@ -635,6 +635,12 @@ tested_sha: b01bbfd02f1223a9acc127396bfeef1e16929ce3
 => 1843 passed, 0 skipped, 0 failed, 31 subtests
 ```
 
-The new `tests/test_freepi_audit_policy.py` (13 tests) pins the model policy:
-free-unlimited filtering, preferred order, no paid fallback, retry bounds and
-the stable session id.
+The new `tests/test_freepi_audit_policy.py` (14 tests) pins the model policy:
+free-unlimited filtering, preferred order, no paid fallback, retry bounds, the
+stable session id and the privacy of the run meta.
+
+**Audit chain closed:** round 5 ACCEPT-with-condition (F1), round 6 ACCEPT
+(F1-F3 verified), round 7 REJECT on evidence hygiene only (log/register not yet
+committed), round 8 **ACCEPT, no remaining condition** at `df46607`. Rounds 5-8
+ran on **GLM 5.3 Flash** (`glm-5.3-flash`, `free_unlimited`) with the daily
+credit balance at zero, through the corrected catalog-driven integration.

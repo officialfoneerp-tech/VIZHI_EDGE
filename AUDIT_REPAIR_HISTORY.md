@@ -218,7 +218,27 @@ failed attempt and asserts the meta shape (and fails if `stdout_tail` returns),
 and the comment is corrected. The gated log was regenerated at that commit:
 **1843 passed, 0 skipped, 0 failed, 31 subtests**.
 
-## Round 7 — R6-2/R6-3 closure
+## Round 7 — R6-2/R6-3 closure: REJECT on evidence hygiene (2026-12-14)
 
-Short verification round at `b01bbfd`. Its verdict is appended to
-`INDEPENDENT_MASTER_AUDIT.md` (ROUND 7) and summarised below when it returns.
+Base audited: `b01bbfd`. Model: GLM 5.3 Flash (`free_unlimited`), one attempt.
+It confirmed R6-2 and R6-3 fixed but **rejected** because the evidence register
+lagged the code: the regenerated `1843` gated log had not been committed (the
+tracked log still certified `6ff7fd8`/1842) and the round-6 section had never
+been added to `INDEPENDENT_MASTER_AUDIT.md`. No code finding.
+
+Disposition at `df46607`: the log at `tested_sha b01bbfd` is committed
+(`1843 passed, 0 skipped, 0 failed, 31 subtests, RC=0`, redacted, no skips);
+rounds 6 and 7 are registered verbatim and preserved under their evidence
+directories; the audit README names the two untracked runtime caches a fresh
+checkout needs.
+
+## Round 8 — evidence register and log certification: ACCEPT (2026-12-14)
+
+Base audited: `df46607`. Model: GLM 5.3 Flash (`free_unlimited`), one attempt.
+Verdict: **ACCEPT, no remaining condition.** It verified the tracked log at
+`b01bbfd`, the register chain, that `git diff b01bbfd..HEAD` changes no code,
+the cache disclosure, 168 focused tests passing with zero skips, and that the
+strategy evidence is unchanged since `b20177b`.
+
+The evidence chain is now: `b01bbfd` (fixes) → gated log certified at
+`b01bbfd` → `df46607` (register/evidence).

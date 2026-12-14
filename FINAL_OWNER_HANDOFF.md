@@ -193,9 +193,11 @@ post-round-4 delta with one condition (a time-bomb test), and round 6 confirmed
 the fix with **no remaining condition**. The auditors ran on **GLM 5.3 Flash**
 (`glm-5.3-flash`, Free Unlimited) after the Free Pi integration was corrected to
 select only server-classified `free_unlimited` models — the account's daily
-credit balance was **zero**, which does not block these models. Round 7
-verifies the final two non-blocking follow-ups; the gated suite at `b01bbfd`
-is **1843 passed, 0 skipped, 0 failed, 31 subtests**.
+credit balance was **zero**, which does not block these models. Round 7 rejected only on evidence hygiene (log not yet committed, register
+missing round 6 — no code finding); after fixing that, **round 8 returned
+ACCEPT with no remaining condition**. The gated suite at `b01bbfd` is
+**1843 passed, 0 skipped, 0 failed, 31 subtests**, and its log is committed
+with that SHA in the header. The audit chain is closed.
 
 **Still true:** V16.6 is not deployed; the deployed checkout is `937f4b9` and
 its venv still has the older orjson until a deployment upgrades it; live
