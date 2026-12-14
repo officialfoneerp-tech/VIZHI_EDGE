@@ -188,12 +188,14 @@ error and no quietly exempted losing strategy. All six follow-ups are closed
   release**, documented as an explicit exception with a review trigger and
   `orjson>=3.13,<4` pinned.
 
-**Independent round 4: ACCEPT** on `be0b2fc`, with one non-blocking item (the
-auditor's isolated worktree lacked `node_modules`, so 3 UI tests skipped there;
-they run and pass in the committed gated log). Three post-round-4 hardening
-changes are tested at `7acb5e0` but not yet audited — round 5 is scheduled for
-the 2026-12-15T00:00Z Free Pi refill, because the daily allowance is exhausted
-again (no credits purchased).
+**Rounds 4–6: ACCEPT.** Round 4 accepted `be0b2fc`; round 5 accepted the
+post-round-4 delta with one condition (a time-bomb test), and round 6 confirmed
+the fix with **no remaining condition**. The auditors ran on **GLM 5.3 Flash**
+(`glm-5.3-flash`, Free Unlimited) after the Free Pi integration was corrected to
+select only server-classified `free_unlimited` models — the account's daily
+credit balance was **zero**, which does not block these models. Round 7
+verifies the final two non-blocking follow-ups; the gated suite at `b01bbfd`
+is **1843 passed, 0 skipped, 0 failed, 31 subtests**.
 
 **Still true:** V16.6 is not deployed; the deployed checkout is `937f4b9` and
 its venv still has the older orjson until a deployment upgrades it; live

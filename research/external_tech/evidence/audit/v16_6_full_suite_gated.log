@@ -1,7 +1,7 @@
 == VIZHI EDGE gated regression ==
-tested_sha: 6ff7fd8f8bf4c2191a1108bfa024afbf84590093
+tested_sha: b01bbfd02f1223a9acc127396bfeef1e16929ce3
 branch: fix/v16.5-audit-remediation
-date_utc: 2026-12-14T12:53:15Z
+date_utc: 2026-12-14T13:25:53Z
 python: 3.12.3  (/home/ubuntu/edge-v14/.venv/bin/python)
 gates: STAGING_DATABASE_URL=mysql+pymysql://<redacted>@127.0.0.1:3306/vizhi_edge_staging
 gates: AUDIT_DEFECT_DB_URL=mysql+pymysql://<redacted>@127.0.0.1:43367/vizhi_defect_test
@@ -34,9 +34,9 @@ command: PYTHONPATH=.:tests /home/ubuntu/edge-v14/.venv/bin/python -m pytest tes
 ........................................................................ [ 84%]
 ........................................................................ [ 88%]
 ........................................................................ [ 92%]
-........................................................................ [ 96%]
+........................................................................ [ 95%]
 ........................................................................ [ 99%]
-.                                                                        [100%]
+..                                                                       [100%]
 =============================== warnings summary ===============================
 tests/test_engine_loop_safety.py: 8 warnings
 tests/test_exchange_venue_isolation.py: 9 warnings
@@ -69,5 +69,5 @@ tests/test_v16_3_settlement_sync.py::TestVenueIndependence::test_venue_is_never_
     con.execute(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1842 passed, 192 warnings, 31 subtests passed in 389.21s (0:06:29)
+1843 passed, 192 warnings, 31 subtests passed in 652.81s (0:10:52)
 RC=0

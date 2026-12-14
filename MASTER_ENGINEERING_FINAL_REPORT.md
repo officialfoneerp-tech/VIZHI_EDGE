@@ -88,10 +88,17 @@ not hand-written, the strategy numbers byte-identical to round 3, and re-ran
 with zero skips. Its only non-blocking item was that its own worktree had no
 `node_modules`, so the 3 UI tests skipped there.
 
-Three post-round-4 hardening changes (interpreter resolution in the harness, an
-E1 checkpoint assertion, gold year rows taken from the 365-day slice) are
-tested at `7acb5e0` and are **not yet independently audited**; round 5 is
-scheduled for the next refill. This document does not claim otherwise.
+**Round 5: ACCEPT with one condition** (F1, a time-bomb test that broke the
+reproducibility of the committed suite log), plus two non-blocking notes (F2
+harness cleanup, F3 audit-meta privacy). F1–F3 are fixed at `6ff7fd8` and the
+log regenerated; **round 6 verified them and returned ACCEPT with no remaining
+condition**. Rounds 5 and 6 ran on **GLM 5.3 Flash** (`glm-5.3-flash`,
+`free_unlimited`, zero credit balance) through the corrected Free Pi
+integration: catalog-driven selection, one stable session, no paid fallback.
+
+**Final gated regression** at `b01bbfd` (after the R6-2/R6-3 follow-ups):
+**1843 passed, 0 skipped, 0 failed, 31 subtests**; round 7 is the short
+verification of that last delta.
 
 ## 1. Executive summary
 

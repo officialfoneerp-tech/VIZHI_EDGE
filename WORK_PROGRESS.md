@@ -627,11 +627,12 @@ Round-5 findings, all closed at `6ff7fd8`:
   when a pi attempt produces nothing, and the meta stores only the server
   message.
 
-**Gated regression after the fixes** (every gate on):
+**Gated regression after the fixes** (every gate on), including the two
+non-blocking round-6 notes:
 
 ```
-tested_sha: 6ff7fd8f8bf4c2191a1108bfa024afbf84590093
-=> 1842 passed, 0 skipped, 0 failed, 31 subtests (6:29)
+tested_sha: b01bbfd02f1223a9acc127396bfeef1e16929ce3
+=> 1843 passed, 0 skipped, 0 failed, 31 subtests
 ```
 
 The new `tests/test_freepi_audit_policy.py` (13 tests) pins the model policy:

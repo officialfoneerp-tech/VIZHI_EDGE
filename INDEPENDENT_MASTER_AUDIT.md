@@ -1775,3 +1775,421 @@ re-run successfully but only at the small scale the tool's flags allow.
 nothing was promoted; the only repo file written is this section; the MariaDB
 test environment was started and stopped by me and left stopped;
 `git status --short` is clean.*
+
+---
+
+# ROUND 6 — F1-F3 closure and final evidence audit
+
+**Auditor:** the same independent auditor that filed rounds 1–5
+(REJECT, REJECT, ACCEPT-with-follow-ups, ACCEPT, ACCEPT-with-one-condition).
+**Worktree:** `/home/ubuntu/edge-audit-v168` (detached at `70249fe`).
+**Scope:** closure of round 5's one condition (F1) and two non-blocking notes
+(F2, F3), all fixed at `6ff7fd8`, plus the final evidence audit.
+**Constraint observed:** no source edited, no service deployed or restarted;
+the only repo file written is this section (`/tmp` scratch and probe logs
+elsewhere); MariaDB test env started and stopped by me, left stopped;
+`git status --short` clean before and after.
+
+**Delta check first.** `git diff --stat 6ff7fd8..HEAD` → exactly
+`WORK_PROGRESS.md` (+47) and `v16_6_full_suite_gated.log` (23 lines) —
+documentation/evidence only, as briefed. The F1–F3 code delta
+(`git show --stat 6ff7fd8`) touches exactly
+`tests/test_v16_5_audit_remediation.py` (+8/−1), `tools/freepi_audit.py`
+(+13/−1), `tools/run_gated_suite.sh` (+14/−5) — nothing else, and
+`ac29a2b..HEAD` touches no `core/`, `config.yaml`, risk or strategy file.
+
+## A. F1 — the time-bomb test: **FIXED**
+
+1. **Ran now (2026-12-14T13:00Z, already past the old 2026-12-14T11:00Z bomb
+   deadline where round 5's rerun failed):**
+   `PYTHONPATH=.:tests /home/ubuntu/edge-v14/.venv/bin/python -m pytest
+   tests/test_v16_5_audit_remediation.py::TestBootVerifyFindings::
+   test_coverage_age_uses_the_funding_model -q -rs` → **1 passed in 2.80s**.
+2. **Not date-dependent — clock-shifted runs.** No `libfaketime` on this host,
+   so I used a pytest plugin (`/tmp/r6f1/r6shift.py`) that globally replaces
+   `time.time` (the same module object the fixture and `tools.boot_verify`
+   both call), then ran the real test unmodified:
+   shift −7 776 000 s (→ 2026-09-15T13:01Z): **1 passed**; shift +7 776 000 s
+   (→ 2027-03-14T13:01Z): **1 passed**; shift +1 h (→ 2026-12-14T14:01Z):
+   **1 passed**; shift 0: **1 passed**. The fix seeds rows from the clock that
+   `db_state` measures with, so row age is 3 h/27 h at every wall-clock time.
+   The assertions also keep their discrimination against the real clock
+   (direct probe): row at `now − 3 h` → `stale_coverage_rows = 0` (fresh);
+   row at `now − 27 h` → `stale_coverage_rows = 1` (stale) — the test still
+   proves the 26 h funding-model rule in both directions, not vacuously.
+3. **The old fixture would still fail today.** `/tmp/r6f1/old_fixture.py`
+   restores the `NOW`-based rows (`NOW = 2026-12-13T12:00Z`, row at
+   `NOW − 3 h`) verbatim and calls the real `bv.db_state`:
+   `stale_coverage_rows=1` → the old `assert ... == 0` **fails today**, i.e.
+   the bomb is real and the fix, not the calendar, closed it.
+
+## B. F2 — harness hygiene: **FIXED**
+
+- **Bad interpreter exits 2 before MariaDB.** Baseline: `ss -lnt` shows
+  nothing on 43367/43368 and `SHOW DATABASES` lists none of the three schemas.
+  `GATED_LOG=/tmp/r6_bad.log PYTHON=/usr/bin/python3 bash
+  tools/run_gated_suite.sh` → `STOP: /usr/bin/python3 cannot import
+  pandas/sqlalchemy; set PYTHON=...`, **SCRIPT_RC=2**, no log file created,
+  and after the run: still no 43367/43368 listener, still no
+  `vizhi_edge_staging`/`vizhi_defect_test`/`vizhi_native_test` schema. The
+  probe now runs before `test_env_mariadb.sh start` and is bounded
+  (`timeout 20`), closing both halves of F2.
+- **Trap on success (RC=0).** `GATED_LOG=/tmp/r6_collect.log bash
+  tools/run_gated_suite.sh --collect-only -q`: mid-run both forwarders
+  listening (`127.0.0.1:43367`, `127.0.0.1:43368`); exit **RC=0**; after exit
+  both ports down and all three schemas dropped by the EXIT trap.
+- **Trap on failure (RC=1).** A full gated run in this worktree ended
+  RC=1 (see D-2 discussion); after exit the ports were down and the schemas
+  dropped. The disposable environment never outlives the script on either
+  path.
+
+## C. F3 — audit meta privacy and retry hint: **FIXED**
+
+1. **Meta on a failed attempt carries `server_message` only.** The attempt
+   record is now `{attempt, model, access, session_id, rc, elapsed_s, report,
+   report_bytes, log, produced_report, error_code, server_message}` with
+   `server_message = (message or '')[:240]` — the server's own error message.
+   `grep stdout_tail tools/` → 0 matches; the agent transcript tail is no
+   longer read into the meta anywhere, and no token field exists. (The
+   committed round-5 meta still has the old `stdout_tail`; I checked its
+   content — 900 chars of the round-5 report text only, no token pattern, no
+   `mysql://` — historical evidence, and the channel that produced it is now
+   closed.)
+2. **Header-level `Retry-After`.** On a failed attempt (`not produced`) the
+   runner now calls `_chat(model)`; `_chat` returns
+   `exc.headers.get('Retry-After')` (HTTPError) or
+   `resp_headers.get('Retry-After')` (success) — the HTTP **header**, exactly
+   as round 5 required — and the probe's code/message/retry override the
+   body-parsed values before `_sleep_for` (bounded floor 5 s / cap 300 s) and
+   the model switch. Minor caveat (INFO): if the probe itself *succeeds*, the
+   code/message stay whatever the body parse yielded (possibly `None`) and the
+   runner switches model without a wait — bounded and policy-preserving, only
+   the hint is lost.
+3. **No credential or `.env` content can reach a model prompt here.**
+   `_token()` reads only the Free Pi credentials file and its value is used
+   exclusively in `authorization` headers (never printed or logged); the
+   runner's env manipulation touches only `HOME` and `FREEPI_*` vars; nothing
+   in `tools/freepi_audit.py` or `tools/freepi_provider.mjs` reads `.env`,
+   database rows, or builds any prompt other than the auditor's own prompt
+   file. Note (LOW, new): **no test pins the new meta format** —
+   `server_message` appears in no test; the 13 policy tests are unchanged.
+
+## D. Final evidence
+
+1. **Committed gated log** (`research/external_tech/evidence/audit/
+   v16_6_full_suite_gated.log`): header `tested_sha:
+   6ff7fd8f8bf4c2191a1108bfa024afbf84590093`, branch, `date_utc
+   2026-12-14T12:53:15Z` (6 s after the 6ff7fd8 commit; run took 389 s,
+   consistent with the docs commit that carries it), python 3.12.3 venv, all
+   three gate URLs `://<redacted>@` (the only credential-like pattern in the
+   file; `v16test`/password: 0 matches), node/playwright/tailwindcss/fixture
+   gates present. Tail: **`1842 passed, 192 warnings, 31 subtests passed in
+   389.21s (0:06:29)`, `RC=0`**; `SKIPPED` lines: 0; "failed": 0 matches.
+   The 1829→1842 delta vs round 5's log is the +13 policy tests fixed earlier
+   plus the F1 test now passing.
+2. **Focused set re-run** (MariaDB gates via `tools/test_env_mariadb.sh
+   start` + `urls`, stopped afterwards; ports/schemas verified down):
+   `tests/test_v16_5_audit_remediation.py tests/test_v16_4_system_reliability.py
+   tests/test_v16_3_settlement_sync.py tests/test_v16_2_missing_evidence.py
+   tests/test_v16_1_audit_remediation.py tests/test_collector_v14.py
+   tests/test_final_security_v15.py tests/test_engine_no_lookahead.py
+   tests/test_freepi_audit_policy.py -q -rs`
+   → **167 passed, 0 skipped, 0 failed, 8 warnings in 230.87s**
+   (154 in the 8 core files incl. no-lookahead, + 13 policy tests; includes
+   the F1 test passing).
+3. **Strategy JSONs:** `git diff --name-only ac29a2b..HEAD --
+   research/external_tech/evidence/strategy/` → empty (no strategy evidence
+   changed since round 5); vs `b20177b` the diff is exactly the three files
+   round 5 already verified value-identical apart from the documented gold
+   metadata/regeneration (`gold_oil_lab_tp6.json` +7 validation note,
+   `gold_oil_trades_tp6.json` first-committed trade file, `summary.json` 41
+   lines). Verdicts unchanged.
+
+## E. Auditor integration — round 5 really ran on it
+
+`research/external_tech/evidence/audit/round5/round5.meta.json`:
+`model_used: "glm-5.3-flash"`, `ok: true`, **exactly one attempt**
+(`rc=0`, `produced_report=true`, `access: "free_unlimited"`, elapsed ~13 min
+overall 12:31:28Z→12:44:52Z), `candidates: ["glm-5.3-flash",
+"deepseek-v4.1-flash", "particle"]`, full catalog snapshot with the
+`free_unlimited` list, stable `session_id`, `worktree:
+/home/ubuntu/edge-audit-v167` (round 5's stated worktree, detached at
+`ac29a2b`). The archived `round5/INDEPENDENT_MASTER_AUDIT_round5.md` contains
+the current master audit as of `8accea9`; its ROUND 5 section is
+**byte-identical** to the section in this file. **Consistent:** the recorded
+model is the model that produced the round-5 audit text; the audit result
+(ACCEPT-with-one-condition, F1) is what `6ff7fd8` then closed; the evidence
+chain ac29a2b → 6ff7fd8 (fix + regenerated log) → 70249fe (docs) is coherent.
+
+## New findings (none blocking)
+
+- **R6-1 (INFO, known class, disclosed since round 2/3):** my full-suite run
+  in this **fresh detached worktree** gave `7 failed, 1832 passed, 3 skipped,
+  RC=1` — not a regression. All 7 failures
+  (`test_chatgpt_audit_v14.py:259/:634`, `test_chatgpt_audit_v142.py:368/:391`,
+  `test_deploy_preflight.py:159`, `test_funding_ledger.py:131`,
+  `test_shipped_evidence_has_venue_provenance`) are the documented N6 class:
+  the suite runs offline (`VIZHI_FUNDING_OFFLINE=1`, `tests/conftest.py`) and
+  BTC resolution then needs the **untracked, gitignored** runtime cache
+  `data/funding_schedules.json` (`.gitignore:60`), which exists only in the
+  live deployment here. Proof: pointing the legacy store at the deployment's
+  capture via a test plugin (`/tmp/r6f1/r6funding.py`, no repo writes) → the
+  same four files give **94 passed, 0 failed**. The 3 skips are the missing
+  `node_modules` (no `npm ci` in this worktree; round 5 had to run it too).
+  The audit README documents both dependencies; the committed log is genuine
+  but reproduces only in a checkout that has them — unchanged, accepted
+  disclosure, not a new defect.
+- **R6-2 (LOW):** the F3 meta-privacy change (`server_message`, no
+  `stdout_tail`) is not pinned by any test (see C-3).
+- **R6-3 (TRIVIAL):** `tools/run_gated_suite.sh:21` comment has a botched
+  merge artifact — "(round-5 audit F2).: PYTHON=... wins, then the checkout's
+  own" — cosmetic only.
+
+## Verdict
+
+**ACCEPT.** Round 5's condition and both notes are closed with direct proof:
+
+> F1 **FIXED** — the test passes now (after the old deadline), under ±90-day
+> clock shifts, keeps both the fresh-3 h and stale-27 h assertions, and the
+> restored old fixture demonstrably still fails today; the committed log at
+> `tested_sha 6ff7fd8` (`1842 passed, 0 skipped, 31 subtests, RC=0`) is the
+> regenerated reproduction round 5 demanded.
+> F2 **FIXED** — exit 2 before any disposable infrastructure; bounded probe;
+> EXIT trap verified on RC=0 and RC=1.
+> F3 **FIXED** — `server_message`-only meta, header-level `Retry-After` via
+> probe, no credential/`.env` path to any prompt.
+
+No remaining condition. Non-blocking for the engineer: R6-2 (pin the meta
+format with a test) and R6-3 (comment typo); the standing N6 reproduction
+disclosure is unchanged.
+
+**What I could not verify:** (1) I did not reproduce the full green `1842`
+myself — doing so in this worktree would require writing the gitignored
+runtime caches and `node_modules` into the tree, which my constraint forbids;
+instead I verified the committed log's header/redaction/skip integrity and
+proved the 7-failure delta of a cache-less checkout is exactly the documented
+environment class (94/94 pass with the cache present via a plugin). The
+success-path trap was verified on a real RC=0 harness exit (`--collect-only`),
+not on a full green suite. (2) The F3 probe's behaviour against the **live**
+Free Pi server (real `Retry-After` headers on a failed attempt) is verified
+by code reading only; I ran no live audit attempt and used no credentials.
+(3) The round-5 meta's `provider` path points at
+`/home/ubuntu/edge-v16-5/tools/freepi_provider.mjs` (the runner's constant),
+not into the v167 worktree — I could not confirm that file's exact content at
+run time, only that the run succeeded and the meta format matches the
+pre-F3 code. (4) `tools/staging_drill.py` remains spot-checked only (same
+disclosure as rounds 4–5).
+
+*End of round 6. No source was edited, no service was deployed or restarted,
+nothing was promoted; the only repo file written is this section; the MariaDB
+test environment was started and stopped by me and left stopped;
+`git status --short` is clean.*
+
+---
+
+# ROUND 7 — R6-2/R6-3 closure
+
+**Auditor:** the same independent auditor that filed rounds 1–6
+(REJECT, REJECT, ACCEPT-with-follow-ups, ACCEPT, ACCEPT-with-condition, ACCEPT).
+**Worktree:** `/home/ubuntu/edge-audit-v169` (detached at `b01bbfd`).
+**Constraint observed:** no source edited, no service deployed or restarted;
+the only repo file written is this section. The disposable MariaDB environment
+was exercised only through `tools/run_gated_suite.sh`'s own lifecycle
+(resolved interpreter → start → EXIT trap) plus one confirming
+`test_env_mariadb.sh stop`; schemas dropped and forwarders 43367/43368 down
+afterwards. `git status --short` is clean.
+
+**Register disclosure first:** the round-6 section was never committed to this
+file — it ends at round 5 (ACCEPT-with-condition F1, notes F2/F3, closed at
+`6ff7fd8`). The round-6 scope is nonetheless unambiguous: the fix commit
+`b01bbfd` cites `R6-2`/`R6-3` explicitly and the new test docstring names
+"(R6-2)". I verified against that scope. The register must be brought up to
+date (see condition).
+
+## Part A — delta scope (`6ff7fd8..HEAD`): PASS
+
+```
+ WORK_PROGRESS.md                                | 47 +++++++++++++++
+ research/.../audit/v16_6_full_suite_gated.log   | 23 +++++-----
+ tests/test_freepi_audit_policy.py               | 44 +++++++++++++++
+ tools/run_gated_suite.sh                        |  8 ++++----
+ 4 files changed, 107 insertions(+), 15 deletions(-)
+```
+
+Exactly the two fixes plus documentation/evidence, nothing outside it. The
+`run_gated_suite.sh` change is **comment-only** (the removed lines carry the
+merge artifact `...F2).: PYTHON=... wins, then the checkout's own`); no
+executable line differs. `WORK_PROGRESS.md` + the log belong to the docs
+commit `70249fe`; the two code-side fixes are only the test and the comment.
+No frozen strategy, config, risk or qualification file is touched.
+
+## Part B — R6-2 (meta-privacy contract pinned): VERIFIED, with teeth
+
+`tests/test_freepi_audit_policy.py::TestMetaPrivacy::
+test_failed_attempt_meta_has_no_transcript` (file lines 120–161):
+
+1. **Drives the real `main()` through a failed attempt — YES.** It
+   monkeypatches only the boundaries (`PI_CLI`, `NODE`, `fetch_catalog`,
+   `_chat`, `_run`) and calls `fa.main([... --max-attempts 1 --sleep 0])`
+   with a fake CLI run that writes `agent transcript with repository content`
+   to the attempt log and returns rc=1; it asserts `rc == 4` (the real
+   all-attempts-failed exit) and then reads the real `t.meta.json` that
+   `main()` wrote.
+2. **Asserts the privacy contract:** `'stdout_tail' not in attempt`,
+   `attempt['server_message'] == 'spare capacity busy'` (only the server's own
+   message, truncated field), `error_code == 'hourly_ceiling'`, plus the
+   attribution fields (`model`, `access`, `catalog.free_unlimited[0].id`,
+   `'model_used' not in meta` on failure).
+3. **Mutation proof (I built a /tmp copy, not the audited tree):**
+   `/tmp/r7mut` = copy of `tests/test_freepi_audit_policy.py` +
+   `tools/freepi_audit.py` + `tools/freepi_provider.mjs`, with the meta
+   append re-adding `'stdout_tail': tail[-900:]` (parses, runs). Result:
+   **`TestMetaPrivacy::test_failed_attempt_meta_has_no_transcript` FAILED**
+   (1 failed, 13 passed) — the failure is exactly the re-added key. The
+   un-mutated control in the audited tree: **14 passed**. The test fails if
+   `stdout_tail` comes back; it is not vacuous.
+
+Policy file count: **14 passed, 0 skipped** (`-q -rs`, 0.10 s) — round 5 saw
+13; the +1 is this test.
+
+## Part C — R6-3 (harness comment typo): VERIFIED, F2 intact
+
+`tools/run_gated_suite.sh` header comment is now coherent: "Resolve a project
+interpreter BEFORE starting anything disposable, so a bad PYTHON cannot leave
+schemas and forwarders running (round-5 audit F2). PYTHON=... wins, then the
+checkout's own venv/.venv, then the host venvs, then python3..." — the
+`...F2).: PYTHON=...` merge artifact is gone. Order of operations unchanged
+and correct: `usable_python()` (now `timeout 20`-bounded — also closes round
+5's unbounded-probe note) probes candidates and `exit 2`s with the STOP
+message **before** `tools/test_env_mariadb.sh start`; the `trap ... stop`
+on EXIT stops the disposable env on every path including failure. The
+interpreter-before-MariaDB ordering (F2) is intact; I confirmed the trap
+empirically in Part E (forwarders down after my gated run, then a confirming
+`stop` reported "schemas dropped and forwarders stopped").
+
+## Part D — final-evidence integrity: **FAIL** (the reason for the verdict)
+
+The committed `research/external_tech/evidence/audit/v16_6_full_suite_gated.log`
+is **not** the run the brief requires:
+
+```
+tested_sha: 6ff7fd8f8bf4c2191a1108bfa024afbf84590093      <- expected b01bbfd...
+1842 passed, 192 warnings, 31 subtests passed in 389.21s  <- expected 1843
+RC=0
+```
+
+It is the pre-fix run recorded in `70249fe` (genuine, self-describing, all
+three DB gates redacted `://<redacted>@`, node/playwright/tailwind/fixture
+gates present, 0 "skipped"/0 "failed"/0 `SKIPPED` matches, no credential
+pattern outside `<redacted>`) — but it predates `b01bbfd`. The fix commit
+added the 14th policy test and **did not regenerate the gated log**, so at
+HEAD the register's headline evidence is stale by exactly the +1 test. This
+is the same evidence-staleness class round 5 made a condition (F1 →
+"regenerate the committed gated log at that fixed HEAD"); it was honoured for
+`6ff7fd8` and then broken by the next commit.
+
+**My own gated rerun at `b01bbfd`** (`GATED_LOG=/tmp/r7_gated_b01bbfd.log`,
+never overwriting the committed log; 594.81 s):
+
+```
+gates: STAGING/AUDIT_DEFECT/AUDIT_NATIVE all redacted; node=v24.24.0
+       playwright=absent tailwindcss=absent; fixture=present
+=>  7 failed, 1833 passed, 3 skipped, 192 warnings, 31 subtests (RC=1)
+```
+
+Failure/skip triage — **no code regression**:
+- 7 failed, all the **documented fresh-worktree runtime-cache class** (round
+  2's N6): this worktree lacks the untracked `data/funding_schedules.json` /
+  `data/instrument_metadata.json`, so the funding-ledger evidence tests fail
+  (`test_shipped_evidence_has_venue_provenance`: `store.resolve(...) is None`
+  because the shipped-evidence file is absent; reconcile/monitor/coverage
+  tests fail on "no authoritative settlement evidence"). The cache exists
+  (3288 bytes, identical) in the older checkouts the committed logs were run
+  from.
+- 3 skipped: `node_modules` (playwright + tailwindcss) was never installed in
+  this fresh worktree (round 5 installed it in `edge-audit-v167`).
+- Collected total 1833+7+3 = **1843**, exactly the expected count at
+  `b01bbfd` (1842 + the new policy test). So the suite is consistent with
+  `1843 passed, 0 skipped` **once the documented cache and node gates are
+  present** — but I did not achieve that exact reproduction here, because
+  adding the untracked cache / running `npm ci` would mean writing files into
+  the audited tree, which this round's constraint forbids. I report the
+  1843/0/0/31 gate as **NOT VERIFIED by me** and make it the condition.
+
+## Part E — focused set and gates
+
+```
+9 files (round-5 core 8 incl. test_engine_no_lookahead.py
+         + test_freepi_audit_policy.py), -q -rs
+  =>  168 passed, 0 skipped, 0 failed   (235.64 s)
+tests/test_freepi_audit_policy.py -q -rs  =>  14 passed, 0 skipped
+full gated suite (see Part D)  =>  1833 passed, 7 failed (cache-class),
+                                   3 skipped (node-class), 31 subtests
+```
+
+MariaDB gates were exercised only via the harness's own lifecycle; the
+environment is stopped (verified after the run).
+
+## Part F — strategy claims
+
+`git diff 6ff7fd8..HEAD -- research/external_tech/evidence/strategy/` is
+**empty** — every JSON and verdict is byte-identical to what rounds 3–5
+recomputed (PAXG 365d n=23 / exp 0.683936 / tot 15.730524 / pf 2.627238; no
+new strategy claim, no number touched).
+
+## New findings
+
+**F4 (MEDIUM, evidence-integrity — the blocking one):** a fix commit that
+adds a test to the gated suite without regenerating the committed gated log
+leaves HEAD's headline evidence stale (`1842@6ff7fd8` at a HEAD of `b01bbfd`
+whose suite is 1843). Round 5's F1 condition established the rule: the
+committed log must state the tested SHA it certifies. Second, minor: the
+audited worktree itself lacks the untracked runtime cache and node gates, so
+the engineer's own "reproduce at HEAD" from a fresh checkout would fail until
+those documented environment prerequisites are met — worth a line in the
+audit README's "running it yourself" section naming the cache files.
+
+**Not defects:** the R6-2 test has teeth (Part B mutation); the R6-3 comment
+change is comment-only and F2's ordering/trap/timeout are intact (Part C);
+the 7 failures + 3 skips in my rerun are fully attributable to documented
+environment prerequisites, not to `b01bbfd` (the only code change there is a
+test and a comment, and the focused set including both touched files is
+168/0/0).
+
+## Bottom line
+
+R6-2 is closed with a behavioural test that drives the real `main()` and
+provably fails if `stdout_tail` returns; R6-3 is closed and F2's
+interpreter-before-MariaDB ordering (plus the EXIT trap and the bounded
+probe) is intact; the delta is exactly the two fixes plus docs; strategy
+evidence untouched. The only failure is the one the brief anticipated:
+**the committed gated log still certifies `6ff7fd8`/1842, not
+`b01bbfd`/1843.**
+
+**Verdict: REJECT** — with one exact remaining condition:
+
+> **Remaining condition:** regenerate and commit
+> `research/external_tech/evidence/audit/v16_6_full_suite_gated.log` from a
+> run at `tested_sha` ≥ `b01bbfd` showing exactly
+> `1843 passed, 0 skipped, 0 failed, 31 subtests`, `RC=0`, with the gates in
+> the header, credentials redacted and no `SKIPPED` lines — executed in an
+> environment with the documented untracked runtime cache
+> (`data/funding_schedules.json`, `data/instrument_metadata.json`) and node
+> gates present, i.e. the same prerequisites under which the committed
+> 1842 log was produced. Additionally, bring this register up to date by
+> committing the round-6 section (it was never added). Until then the
+> committed evidence certifies a SHA one commit behind HEAD and the audit
+> cannot accept.
+
+Non-blocking: name the two runtime-cache files in the audit README's
+reproduction section (F4 second half).
+
+**What I could not verify:** the exact `1843/0/0/31` reproduction at
+`b01bbfd` (Part D — cache/node gates absent here, and adding them would have
+written into the audited tree); the round-6 report text itself (not in the
+register — scope reconstructed from the `R6-2`/`R6-3` labels in `b01bbfd`).
+
+*End of round 7. No source was edited, no service was deployed or restarted,
+nothing was promoted; the only repo file written is this section; the
+disposable MariaDB environment was left stopped; `git status --short` is
+clean.*

@@ -37,6 +37,14 @@ the tested SHA and every gate. Credentials are redacted; the generated MariaDB
 password lives in `/tmp/ve-test-db.pass` (0600) and is never written to the
 repository.
 
+Two **untracked runtime caches** are required for a full green run and are
+never committed (they hold live venue state): `data/funding_schedules.json`
+(funding-cadence evidence used by the coverage tests) and
+`data/instrument_metadata.json` (instrument metadata). A fresh worktree must
+copy them from the deployment or regenerate them through the normal market-data
+path, otherwise the seven documented coverage/finance tests fail — the
+`v16_5_missing_cache_proof.log` pair shows exactly that difference.
+
 ## Why two full-suite logs (round-2 audit N6)
 
 The first full-suite run was executed in a **fresh git worktree**. Seven tests

@@ -177,3 +177,48 @@ skipped, 0 failed, 31 subtests**; 400-cycle soak 0 errors, RSS +0.4 MB. Round 5
 is scheduled for the next Free Pi refill (2026-12-15T00:00Z) to audit this
 delta; until it reports, the independent verdict of record is round 4's ACCEPT
 on the prior commit, and that distinction is preserved.
+
+---
+
+## Round 5 — auditor-integration correction and delta audit (2026-12-14)
+
+Base audited: `70249fe` (tested code `6ff7fd8`). Model: **GLM 5.3 Flash**
+(`glm-5.3-flash`, `free_unlimited`), one attempt, via the corrected Free Pi
+integration. Verdict: **ACCEPT with one remaining condition**.
+
+It verified the three post-round-4 hardening changes, the auditor-integration
+rewrite (fail-closed catalog selection, preferred order, stable session,
+no paid fallback), and closed its own round-4 UI item (**27 passed, 0 skips**).
+It then found a genuine evidence-reproducibility defect:
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F1 (condition) | `test_coverage_age_uses_the_funding_model` seeded rows from a fixed `NOW` while `db_state` compares against the real clock, so it turned red at 2026-12-14T11:00Z and the committed `1829` log stopped reproducing | **FIXED** at `6ff7fd8` — rows are relative to real now; passes at any wall-clock time; log regenerated |
+| F2 | the gated harness started disposable MariaDB before the interpreter probe and left it running on exit 2 | **FIXED** — probe first and bounded, EXIT trap stops schemas/forwarders |
+| F3 / E-2 | audit meta stored the agent transcript tail; the main loop did not use header-level `Retry-After` | **FIXED** — meta stores only `server_message`; a probe supplies the header hint |
+
+## Round 6 — F1–F3 closure (2026-12-14)
+
+Base audited: `70249fe` (code `6ff7fd8`). Model: **GLM 5.3 Flash**
+(`glm-5.3-flash`, `free_unlimited`), one attempt. Verdict: **ACCEPT, no
+remaining condition**.
+
+* F1 proven fixed under ±90-day clock shifts, and the restored old fixture
+  demonstrably fails today; the committed log at `tested_sha 6ff7fd8` is
+  `1842 passed, 0 skipped, 31 subtests, RC=0`.
+* F2 proven: exit 2 before any disposable infrastructure; the EXIT trap was
+  verified on both success and failure paths.
+* F3 proven: `server_message`-only meta, header `Retry-After` via probe, no
+  credential or `.env` path into a prompt.
+* Non-blocking notes: **R6-2** the meta-privacy change was not pinned by a
+  test; **R6-3** a botched comment in the harness header.
+
+Both are addressed at `b01bbfd`: a behavioural test drives `main()` through a
+failed attempt and asserts the meta shape (and fails if `stdout_tail` returns),
+and the comment is corrected. The gated log was regenerated at that commit:
+**1843 passed, 0 skipped, 0 failed, 31 subtests**.
+
+## Round 7 — R6-2/R6-3 closure
+
+Short verification round at `b01bbfd`. Its verdict is appended to
+`INDEPENDENT_MASTER_AUDIT.md` (ROUND 7) and summarised below when it returns.
