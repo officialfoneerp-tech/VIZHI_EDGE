@@ -242,15 +242,16 @@ lab's disclosed limitation).
 
 Thresholds per instrument at TP 6 % / SL 3 % (the shipped config), 4 h bars, 0.07 %/side, no funding charge on the spot proxies (disclosed in the lab). The 365-day slice is too small for a verdict under the pre-registered rule (n ≥ 30), so every instrument is **INSUFFICIENT**, not qualified.
 
-| Instrument | 365 d n | Win % | Exp R | Total R | PF | Year-by-year |
+| Instrument | 365 d n | Win % | Exp R | Total R | PF | Within the 365-day slice |
 |---|---:|---:|---:|---:|---:|---|
 | binance:CL/USDT:USDT | 24 | 45.8 | +0.247 | +5.93 | 1.44 | 2026 +5.9R |
-| binance:PAXG/USDT | 23 | 56.5 | +0.684 | +15.73 | 2.63 | 2021 +5.6R, 2022 +0.5R, 2023 +0.5R, 2024 +6.6R, 2025 +9.1R, 2026 +13.8R |
+| binance:PAXG/USDT | 23 | 56.5 | +0.684 | +15.73 | 2.63 | 2025 +2.0R (1), 2026 +13.8R (22) |
 | binance:XAU/USDT:USDT | 27 | 44.4 | +0.314 | +8.48 | 1.57 | 2026 +8.5R |
 | gate:CL/USDT:USDT | 23 | 47.8 | +0.303 | +6.98 | 1.56 | 2026 +7.0R |
 | gate:XAU/USDT:USDT | 20 | 50.0 | +0.490 | +9.80 | 2.01 | 2026 +9.8R |
 
-All-time (since each instrument's listing): PAXG n=81 +36.0R (2021 +3.6, 2022 +0.5, 2023 +0.5, 2024 +9.6, 2025 +6.1, 2026 +15.7); XAU Gate n=20 +9.8R; CL Gate n=23 +7.0R; Binance XAU n=27 +8.5R; Binance CL n=24 +5.9R.
+All-time (since each instrument's listing, which is where the 2021–2024
+figures belong): PAXG n=81 +36.0R (2021 +5.6, 2022 +0.5, 2023 +0.5, 2024 +6.6, 2025 +9.1, 2026 +13.8); XAU Gate n=20 +9.8R; CL Gate n=23 +7.0R; Binance XAU n=27 +8.5R; Binance CL n=24 +5.9R.
 
 `gold_oil_lab_tp6.json` reports `validation_ok: false`. That is **by design**:
 the lab only sets it true when a frozen `--validation-manifest` contract is

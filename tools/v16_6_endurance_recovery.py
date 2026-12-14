@@ -93,11 +93,23 @@ def e1_collector_real_runs(tmp, outdir):
     lines = [ln for ln in log.read_text().splitlines() if ln.strip()] \
         if log.exists() else []
     ok_lines = [ln for ln in lines if 'rc=0' in ln]
+    from tools.collector_checkpoint import checkpoint
+    check = checkpoint(log, 5, max_age_s=600)
     result = {'runs': runs, 'log_lines': len(lines), 'ok_lines': len(ok_lines),
+              'checkpoint_runs': check.get('runs'),
+              'checkpoint_failed_runs': check.get('failed_runs'),
+              'checkpoint_gap_s': check.get('gap_s'),
+              'checkpoint_missed': check.get('missed_intervals'),
               'log_tail': [ln[:220] for ln in lines[-2:]],
-              'no_fabrication': len(lines) == len(ok_lines)}
+              'no_fabrication': len(lines) == len(ok_lines) == 2}
+    # The checkpoint must count exactly the two runs that happened, with no
+    # invented runs and no failed run (the log is the only source).
     result['ok'] = (len(ok_lines) == 2 and all(r['rc'] == 0 for r in runs)
-                    and result['no_fabrication'])
+                    and result['no_fabrication']
+                    and check.get('readable') is True
+                    and check.get('runs') == 2
+                    and check.get('failed_runs') == 0
+                    and check.get('last_ok_run') is not None)
     return result
 
 

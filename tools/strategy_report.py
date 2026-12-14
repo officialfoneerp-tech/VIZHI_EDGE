@@ -304,14 +304,23 @@ def main(argv=None):
                 item[wname] = _pool(subset)
             item['monte_carlo'] = _mc([t['r'] for t in trades],
                                       runs=args.runs)
-            item['by_year'] = {}
-            for t in trades:
-                when = _dt(t.get('entry_dt'))
-                if when:
-                    item['by_year'].setdefault(str(when.year), []).append(
-                        float(t['r']))
-            item['by_year'] = {y: {'n': len(v), 'tot': round(sum(v), 2)}
-                               for y, v in sorted(item['by_year'].items())}
+            def _by_year(rows):
+                acc = {}
+                for t in rows:
+                    when = _dt(t.get('entry_dt'))
+                    if when:
+                        acc.setdefault(str(when.year), []).append(float(t['r']))
+                return {y: {'n': len(v), 'tot': round(sum(v), 2)}
+                        for y, v in sorted(acc.items())}
+            # The table column is a 365-day slice, so its yearly breakdown must
+            # come from that slice; the all-time composition is reported
+            # separately (a 2021 row in a 365-day table was misleading).
+            edge365 = (end_365 - timedelta(days=365)) if end_365 else None
+            subset365 = [t for t in trades if edge365 and
+                         (_dt(t.get('entry_dt')) or datetime.min.replace(
+                             tzinfo=timezone.utc)) >= edge365]
+            item['by_year'] = _by_year(subset365)
+            item['all_time_by_year'] = _by_year(trades)
             item['verdict'] = _verdict(item.get('365d'), None,
                                        item['monte_carlo'])
             data['gold_oil'][symbol] = item

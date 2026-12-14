@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "tool": "tools/v16_6_endurance_recovery.py",
-  "generated_utc": "2026-12-14T03:49:14.370152+00:00",
+  "generated_utc": "2026-12-14T04:32:52.946221+00:00",
   "live_db_untouched": true,
   "checks": {
     "E1_collector_real_runs": {
@@ -12,18 +12,22 @@
         },
         {
           "rc": 0,
-          "elapsed_s": 6.7
+          "elapsed_s": 6.1
         }
       ],
       "log_lines": 2,
       "ok_lines": 2,
+      "checkpoint_runs": 2,
+      "checkpoint_failed_runs": 0,
+      "checkpoint_gap_s": 0.0,
+      "checkpoint_missed": 0,
       "log_tail": [
-        "2026-12-14T03:49:20.635203+00:00 rc=0 financials=partial",
-        "2026-12-14T03:49:27.348465+00:00 rc=0 financials=partial"
+        "2026-12-14T04:32:59.215956+00:00 rc=0 financials=partial",
+        "2026-12-14T04:33:05.310137+00:00 rc=0 financials=partial"
       ],
       "no_fabrication": true,
       "ok": true,
-      "seconds": 13.0
+      "seconds": 12.4
     },
     "E2_supervisor_recovery": {
       "failing_child_rc": 1,
@@ -43,7 +47,7 @@
         "database unreadable: DatabaseError: file is not a database"
       ],
       "locked_ok": false,
-      "locked_seconds": 10.02,
+      "locked_seconds": 10.04,
       "unreadable_ok": false,
       "unreadable_fails": [
         "database unreadable: OperationalError: unable to open database file"
@@ -66,22 +70,22 @@
       "seconds": 0.6
     },
     "E5_endurance": {
-      "accounts": 8,
-      "rounds": 3,
-      "cycles": 24,
-      "wall_s": 1.6,
-      "cycles_per_s": 15.0,
-      "p50_ms": 64.5,
-      "p95_ms": 81.4,
-      "max_ms": 92.0,
-      "rss_start_mb": 152.8,
-      "rss_end_mb": 153.2,
+      "accounts": 40,
+      "rounds": 10,
+      "cycles": 400,
+      "wall_s": 31.1,
+      "cycles_per_s": 12.86,
+      "p50_ms": 66.3,
+      "p95_ms": 130.5,
+      "max_ms": 209.6,
+      "rss_start_mb": 152.6,
+      "rss_end_mb": 153.0,
       "rss_growth_mb": 0.4,
       "errors": [],
       "error_count": 0,
       "db_probe": 1,
       "ok": true,
-      "seconds": 4.3
+      "seconds": 36.9
     }
   },
   "ok": true
