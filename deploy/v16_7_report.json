@@ -1,0 +1,36 @@
+{
+  "_prepared_only": false,
+  "_notes": [
+    "Corrected active monitoring baseline for the deployed V16.7 release (cbf4dee8f5bff83804903d78f7953929930eb3d6).",
+    "The historical V16.3 baseline and all V16.3/V16.2 reports are preserved untouched; this config uses the new v16-7 evidence window.",
+    "The window is anchored to the baseline window_start; each timer run reports the most recent completed 24-hour window and derives a unique window_id.",
+    "The baseline is captured by an approved deployment with tools/release_baseline.py; until then every run fails closed.",
+    "repo/output_root point at a dedicated report worktree, so committing evidence never dirties the release checkout.",
+    "branch is a dedicated evidence branch; no code branch is written by the timer.",
+    "release_checkout is the staging checkout whose HEAD must equal the baseline commit; the report branch worktree is `repo`.",
+    "Collector continuity requires a readable log, at least four 6-hour runs in the 24-hour window, no failed run and no gap above 1.5 intervals; C2 state is required and must not go backwards.",
+    "INSTALLED for the corrected V16.7 monitoring window on 2026-12-15; window anchored at the first V16.7 sample 2026-12-15T17:57:25Z."
+  ],
+  "release_id": "v16.7",
+  "window_id": "auto",
+  "window_hours": 24,
+  "interval_s": 900,
+  "title": "VIZHI EDGE V16.7 - 24-HOUR RELEASE ACCEPTANCE",
+  "evidence_root": "/home/ubuntu/edge-staging/evidence/v16-7/stability",
+  "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
+  "c2_state": "/home/ubuntu/c2-paper/state.json",
+  "collector_log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+  "baseline": "/home/ubuntu/edge-staging/evidence/v16-7/baseline.json",
+  "output_root": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases",
+  "repo": "/home/ubuntu/edge-report-v16-1",
+  "branch": "ops/release-evidence",
+  "push_retries": 3,
+  "release_checkout": "/home/ubuntu/edge",
+  "verify_checkout_commit": true,
+  "collector": {
+    "required": true,
+    "interval_s": 21600
+  },
+  "require_c2": true,
+  "_installed": true
+}
