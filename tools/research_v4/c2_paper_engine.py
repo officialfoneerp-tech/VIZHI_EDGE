@@ -54,6 +54,76 @@ FUNDING_MS = 8 * 3600_000
 LTF_MS = 60_000
 RULE = 'C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)'
 
+# V18: optional funding filters. 'original' keeps the C2 book exactly as it was
+# (no extra read, no extra code path in the decision). The two filtered books
+# use the settled funding rate that is already public at the decision time and
+# are separate services with their own state directory.
+VARIANT = (os.environ.get('C2_PAPER_VARIANT', 'original') or 'original').strip().lower()
+FILTER_THRESHOLD = float(os.environ.get('C2_FUNDING_THRESHOLD', '0.00005'))
+FUNDING_LOOKBACK_MS = 14 * 24 * 3600 * 1000
+VARIANTS = ('original', 'funding_tailwind', 'funding_short_only')
+if VARIANT not in VARIANTS:
+    raise SystemExit(f'unknown C2_PAPER_VARIANT {VARIANT!r}; expected one of {VARIANTS}')
+
+
+def rule_text(variant=None, threshold=None):
+    v = VARIANT if variant is None else variant
+    t = FILTER_THRESHOLD if threshold is None else threshold
+    if v == 'funding_tailwind':
+        return (f'{RULE} + funding tailwind filter (last settled rate at or before '
+                f'the entry bar; carry = -side*rate >= +{t:.5f})')
+    if v == 'funding_short_only':
+        return (f'{RULE} + short-only funding tailwind filter (SHORT side and '
+                f'carry = -side*rate >= +{t:.5f} from the last settled rate at or '
+                f'before the entry bar)')
+    return RULE
+
+
+def _last_settled_funding(pair, entry_ms, fetch=None):
+    """(rate, error): the last settled funding rate at or before entry_ms.
+
+    Mirrors the research parity convention (`_funding_before`, ts <= entry_ms).
+    Only settled public history is read; nothing from after the decision is
+    used. On any read failure the caller rejects the signal (fail closed).
+    """
+    reader = fetch or fetch_funding
+    since = int(entry_ms) - FUNDING_LOOKBACK_MS
+    rows, error = reader(pair, since)
+    if error:
+        return None, error
+    if not rows:
+        return None, 'no funding history'
+    settled = [(int(ts), float(rate)) for ts, rate in rows
+               if int(ts) <= int(entry_ms)]
+    if not settled:
+        return None, 'no settlement before entry'
+    settled.sort()
+    return settled[-1][1], None
+
+
+def variant_gate(pair, side_s, entry_ms, variant=None, threshold=None,
+                 fetch=None):
+    """(allowed, reason, detail) for the configured funding filter.
+
+    With the default variant this returns (True, None, None) without any read,
+    so the original C2 book is byte-for-byte the same process it was.
+    """
+    v = VARIANT if variant is None else variant
+    t = FILTER_THRESHOLD if threshold is None else threshold
+    if v == 'original':
+        return True, None, None
+    rate, error = _last_settled_funding(pair, entry_ms, fetch=fetch)
+    if error is not None:
+        return False, f'funding unavailable: {error}', {'rate': None}
+    side = 1 if str(side_s).upper() == 'LONG' or side_s == 1 else -1
+    carry = -side * float(rate)
+    detail = {'rate': float(rate), 'carry': carry, 'threshold': float(t)}
+    if v == 'funding_short_only' and side != -1:
+        return False, 'short_only: long side not taken', detail
+    if carry < float(t):
+        return False, f'funding headwind (carry {carry:+.6f} < {t:+.5f})', detail
+    return True, None, detail
+
 
 def now():
     return datetime.now(timezone.utc)
@@ -65,13 +135,18 @@ def _iso(t=None):
 
 def _load_state():
     if not os.path.exists(STATE_PATH):
-        return {
+        fresh = {
             'version': 1, 'created': _iso(), 'start_equity': START_EQUITY,
             'cash': START_EQUITY, 'equity': START_EQUITY, 'peak': START_EQUITY,
             'max_dd_pct': 0.0, 'positions': [], 'closed': [],
             'processed': [], 'last_bar': {}, 'equity_history': [],
-            'cycles': 0, 'errors': [], 'rule': RULE,
+            'cycles': 0, 'errors': [], 'rule': rule_text(),
         }
+        if VARIANT != 'original':
+            fresh['variant'] = VARIANT
+            fresh['filter'] = {'threshold': FILTER_THRESHOLD,
+                               'convention': 'last settled rate at or before entry; carry = -side*rate'}
+        return fresh
     with open(STATE_PATH) as fh:
         s = json.load(fh)
     for k, v in (('positions', []), ('closed', []), ('processed', []),
@@ -97,7 +172,7 @@ def _save_state(state):
 def _health(state, status='ok', error=None, cycle_start=None):
     h = {
         'status': status, 'updated': _iso(), 'pid': os.getpid(),
-        'rule': RULE, 'equity': round(float(state.get('equity', START_EQUITY)), 4),
+        'rule': rule_text(), 'equity': round(float(state.get('equity', START_EQUITY)), 4),
         'cash': round(float(state.get('cash', START_EQUITY)), 4),
         'open_positions': len(state.get('positions', [])),
         'closed_trades': len(state.get('closed', [])),
@@ -575,6 +650,15 @@ def cycle():
         if not sig:
             continue
         next_open = int(d.ts.iloc[i]) + TF_MS
+        allowed, reason, detail = variant_gate(pair, sig[0], next_open)
+        if not allowed:
+            _event('filtered', {
+                'pair': pair, 'signal_bar': str(d.dt.iloc[i]),
+                'variant': VARIANT, 'side': sig[0], 'reason': reason,
+                'rate': (detail or {}).get('rate'),
+                'carry': (detail or {}).get('carry'),
+                'threshold': (detail or {}).get('threshold')})
+            continue
         if (now_ms - next_open) > ENTRY_GRACE_SECONDS * 1000:
             _event('missed', {'pair': pair, 'signal_bar': str(d.dt.iloc[i]),
                               'reason': 'entry window missed'})

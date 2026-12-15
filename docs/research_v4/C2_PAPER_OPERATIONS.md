@@ -101,3 +101,41 @@ systemctl status vizhi-c2-paper.service
 cat /home/ubuntu/c2-paper/health.json
 /home/ubuntu/edge/.venv/bin/python -m tools.research_v4.c2_paper_engine --metrics
 ```
+
+## V18 funding-filter variants (2026-12-15)
+
+Two **additional isolated books** run the same frozen rule and the same risk
+assumptions (start equity 1000, 0.5 %/trade, max 5 positions, 30-bar cap, 3R
+target) with a settled-funding gate before entry. The original `vizhi-c2-paper`
+book is unchanged: with `C2_PAPER_VARIANT` unset the gate returns allowed
+without reading funding.
+
+| Book | State dir | Unit | Env | Filter |
+|---|---|---|---|---|
+| C2 original | `/home/ubuntu/c2-paper` | `vizhi-c2-paper.service` | — | none |
+| C2 Funding Tailwind | `/home/ubuntu/c2-ft-paper` | `vizhi-c2-ft-paper.service` | `C2_PAPER_VARIANT=funding_tailwind` | last settled rate at or before the entry bar; carry = −side × rate ≥ +0.00005 |
+| C2 Short-only Funding Tailwind | `/home/ubuntu/c2-short-paper` | `vizhi-c2-short-paper.service` | `C2_PAPER_VARIANT=funding_short_only` | SHORT side only, same carry rule |
+
+Rules:
+
+- the rate is the last **settled** public funding event with timestamp ≤ the
+  entry bar open (the research parity convention); nothing after the decision
+  is read;
+- fail closed: if funding cannot be read or has no settlement before entry the
+  signal is not taken and a `filtered` event is appended to `events.jsonl`
+  with the reason, rate and carry;
+- a filtered signal is consumed like any other processed bar; no position and
+  no slot are used, so the book can take a later signal the unfiltered book
+  would have missed while in a position (this is how the historical replay
+  with the filter behaves, verified trade-for-trade by
+  `tools/research_v4/c2_variant_parity.py`);
+- threshold override: `C2_FUNDING_THRESHOLD` (default `0.00005`); an unknown
+  variant name refuses to start;
+- each book has its own directory, lock and state file; systemd units use
+  `ProtectSystem=full`, `ProtectHome=read-only`, `PrivateTmp=true`,
+  `NoNewPrivileges=true` and `ReadWritePaths` limited to that directory.
+
+Verification (2026-12-15): `c2_variant_parity.py` replayed the frozen loop with
+the engine's own gate and matched the committed V17 trade lists exactly —
+original 850/850, funding_tailwind 321/321, funding_short_only 290/290 — plus
+accounting, risk-constant and live-indicator-frame checks.
