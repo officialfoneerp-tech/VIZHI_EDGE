@@ -1,6 +1,6 @@
 {
   "round": "research_r1",
-  "started_utc": "2026-12-15T10:51:58.769825+00:00",
+  "started_utc": "2026-12-15T14:52:51.807276+00:00",
   "worktree": "/home/ubuntu/edge-v18-audit",
   "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
   "provider": "/home/ubuntu/edge-v18/tools/freepi_provider.mjs",
@@ -38,17 +38,18 @@
       "attempt": 1,
       "model": "glm-5.3-flash",
       "access": "free_unlimited",
-      "session_id": "audit-research_r1-c0108c",
-      "rc": 1,
-      "elapsed_s": 94.5,
+      "session_id": "audit-research_r1-8fceb0",
+      "rc": 0,
+      "elapsed_s": 31.7,
       "report": "/home/ubuntu/edge-v18-audit/V18_RESEARCH_AUDIT.md",
-      "report_bytes": 599,
+      "report_bytes": 13303,
       "log": "/home/ubuntu/edge-v18/research/external_tech/evidence/v18/research_audit_r1/research_r1.glm-5.3-flash.attempt1.log",
       "produced_report": true,
-      "error_code": "hourly_ceiling",
-      "server_message": "Our spare capacity is busy right now. Try again in a little while, or use /buy-credits to keep going at full speed."
+      "error_code": null,
+      "server_message": ""
     }
   ],
-  "ok": false,
-  "finished_utc": "2026-12-15T10:53:33.312477+00:00"
+  "model_used": "glm-5.3-flash",
+  "ok": true,
+  "finished_utc": "2026-12-15T14:53:23.476011+00:00"
 }

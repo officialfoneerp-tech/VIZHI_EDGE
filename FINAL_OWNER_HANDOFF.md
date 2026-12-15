@@ -298,3 +298,14 @@ Deliverables: `V18_STRATEGY_MASTER_REPORT.md`,
 `STRATEGY_EXPERIMENT_LEDGER.md`, `INDEPENDENT_STRATEGY_AUDIT.md`,
 `WORK_PROGRESS.md` and this handoff. No promotion, no live trading, no risk
 change.
+
+### V18 audit and acceptance
+
+**Independent audit:** Free Pi GLM 5.3 Flash (`free_unlimited`, `tools/freepi_audit.py` round `research_r1`) returned **ACCEPT (with conditions)** on `e44b02c`. The report is appended as the V18 round in `INDEPENDENT_STRATEGY_AUDIT.md`; evidence is in `research/external_tech/evidence/v18/research_audit_r1/`.
+
+**Method disclosed:** repeated tool-assisted Free Pi attempts were cut mid-run by the provider's `hourly_ceiling` (Free Pi spare capacity currently grants only ~1–2 completions per hour), so the accepted round is a one-completion evidence-dossier review: the auditor executed no commands in that pass and marked execution checks UNVERIFIED. The orchestrator reproduced them during the cycle on the audited engine commit and checked scope at handoff (parity 850/321/290, 91 paper tests, empty `core/config.yaml` diff, staging `cbf4dee`, line-level check of all millisecond→timestamp conversions, all seven services active, 0 closed forward trades in the new books). The audit did **not** qualify or promote any strategy.
+
+**Conditions carried to the next gate:** (a) retain a standalone pre-start sandbox artifact for the next forward cycle; (b) line-level funding-fix confirmation (performed in the orchestrator closure notes); (c) foreground the VOL bootstrap `dd_p95 ≈ 59 %` risk flag (stated in master §6 and the ledger); (d) no candidate is qualified until the 100-closed-trade forward floor is met.
+
+**Earlier defects caught and fixed during the cycle:** the mechanism-family tools' millisecond/nanosecond timestamp bug that silently charged zero funding (fixed, all studies and portfolio rerun; verdicts unchanged); the Adaptive monthly-lock simulator's entry-time booking look-ahead (fixed to book R on exit; lock now NOT SUPPORTED); the 730-day fold computation that dropped the max-entry trade (fixed to include all trades); and the unfunded Golden Oil portfolio stream (replaced with `gold_executable_funded.json`, verified per instrument against `gold_qualification.json`).
+

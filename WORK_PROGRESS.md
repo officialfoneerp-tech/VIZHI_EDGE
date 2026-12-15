@@ -708,7 +708,7 @@ remains `cbf4dee`.
 | New mechanisms (4 h, 20 pairs, 730 d) | momentum breakout REJECTED (+0.012 R, holdout −0.061); trend retest REJECTED (−0.025 R, holdout +0.091); **volatility expansion +0.200 R/PF 1.37, 20/20 pairs & 4/4 folds positive, holdout +0.048, doubled-cost +0.158 (3× +0.117), Gate 180 d cross-check +0.134/PF 1.24 → candidate (weakening)**; RSI2 mean reversion REJECTED (−0.073 R); funding divergence INSUFFICIENT (n=18, −0.044 R). Funding timestamp bug fixed and all rerun (see ledger V18-CORR) |
 | OI–price divergence (Gate 180 d pilot) | pre-registered flow-reversal REJECTED (−0.054 R, PF 0.91); OI-build control +0.160 R but flat recent 90 d (+0.017) → unconfirmed lead, INSUFFICIENT; funding bug fixed |
 | Portfolio (365 d MTM, 0.5 %, 5 slots) | Adaptive+C2-short +62.8 % DD 6.6 %; Adaptive+C2-tailwind +60.2 % DD 7.8 %; Vol Expansion (fixed exits) +22.4 % DD 11.7 % alone, correlations 0.11–0.29, adding it lowers return/raises DD; Gold (funding-adjusted executable stream) +18.7 % DD 4.4 % |
-| Audits | implementation audit round 1: ACCEPT (GLM 5.3 Flash); research audit rounds recorded in INDEPENDENT_STRATEGY_AUDIT.md |
+| Audits | implementation audit round 1: ACCEPT (GLM 5.3 Flash, free_unlimited); V18 research audit round 1: **ACCEPT WITH CONDITIONS** (GLM 5.3 Flash, one-completion evidence-dossier review after Free Pi hourly-ceiling interruptions of tool-assisted attempts; conditions: pre-start standalone artifact next cycle, line-level funding-fix confirmation, VOL dd_p95 risk flag, 100-trade floor). Orchestrator closure notes append parity/tests/scope/line checks in INDEPENDENT_STRATEGY_AUDIT.md |
 
 Deliverables: `V18_STRATEGY_MASTER_REPORT.md`,
 `FORWARD_PAPER_TRADING_STATUS.md`, `STRATEGY_COMPARISON_REPORT.md`,
