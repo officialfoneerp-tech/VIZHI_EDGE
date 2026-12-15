@@ -1,0 +1,37 @@
+[
+  {
+    "model": "particle",
+    "started_utc": "2026-12-15T15:33:08.668874+00:00",
+    "finished_utc": "2026-12-15T15:33:38.148409+00:00",
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "429: {\"message\":\"Our spare capacity is busy right now. Try again in a little while, or use /buy-credits to keep going at full speed.\",\"code\":\"hourly_ceiling\",\"type\":\"free_pi_error\"}\n",
+    "delta": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "spent_usd_today": 0.0,
+      "remaining_usd_today": 0,
+      "request_count_today": 0,
+      "prompt_tokens_today": 0,
+      "completion_tokens_today": 0
+    },
+    "before": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639714067,
+      "request_count_today": 312,
+      "prompt_tokens_today": 16728424,
+      "completion_tokens_today": 83664
+    },
+    "after": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639714067,
+      "request_count_today": 312,
+      "prompt_tokens_today": 16728424,
+      "completion_tokens_today": 83664
+    }
+  }
+]

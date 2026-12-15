@@ -6,24 +6,36 @@ Free Pi model policy (locked in this tool)
 The model list is fetched from the server (`GET /client-version`), which labels
 every model with an access class:
 
-* ``free_unlimited`` — the limited-time Free Unlimited models; they keep
-  working on spare capacity after the daily credit balance reaches zero and do
-  **not** consume credits;
+* ``free_unlimited`` — the limited-time Free Unlimited access class;
 * ``free`` — spends the daily allowance;
 * ``premium_only`` — needs purchased credits.
 
-This runner registers and selects **only** ``free_unlimited`` models, in the
-auditor's preferred order:
+**Strict allowlist:** this runner may register/select only the three
+server-verified ``free_unlimited`` models named below, and only when the live
+catalog labels that id ``access == "free_unlimited"`` and not unavailable:
 
 1. ``glm-5.3-flash`` (GLM 5.3 Flash)
 2. ``deepseek-v4.1-flash`` (DeepSeek V4.1 Flash)
 3. ``particle`` (Particle-1)
 
-A zero credit balance is **not** a reason to refuse a verified unlimited model.
-If a model is overloaded or at capacity, the next currently available
-free-unlimited model is tried. Server limit instructions are respected
-(``Retry-After``, or the ``hourly_ceiling``/``queue_wait``/``concurrent*``
-messages), and the run never purchases credits or selects a paid model.
+Every other model id — including any additional ``free_unlimited`` model the
+server may list in future, every ``free`` daily-credit model, every
+``premium_only`` model and legacy aliases — is ignored/rejected. There is no
+automatic paid fallback. Unknown ``--models`` requests are refused before any
+request is sent.
+
+A zero credit balance is **not** a reason to refuse a verified allowed model:
+they keep working on spare capacity after the daily allowance is spent. The
+2026-12-15 credit probe recorded no change in `credit_usd`,
+`remaining_credits_today`, `remaining_usd_today` or premium credit fields for
+one request per allowed model; the server still meters token usage in
+`spent_usd_today` (see `FREEPI_MODEL_USAGE_AUDIT.md`). Server limit
+instructions are respected: an account-level/time-based block
+(`hourly_ceiling`, `queue_wait`, `concurrent*`, `global_cap`, `rolling_cap`,
+`daily_cap`) stops the run immediately with the server's `Retry-After` saved
+in the meta file, without sleeping in a retry loop or hammering other models.
+Per-model capacity codes may move once to the next allowlisted model. The run
+never purchases credits or selects a paid model.
 
 One stable session id (``~/.free-pi/agent/vizhi-audit-session``) is reused by
 every attempt: Free Pi counts concurrent sessions per id, and minting a new uuid
@@ -66,7 +78,9 @@ def _session_file():
         'FREEPI_SESSION_FILE',
         Path.home() / '.free-pi' / 'agent' / 'vizhi-audit-session'))
 
+# Ordered strict allowlist. No other id may be registered or called.
 PREFERRED = ('glm-5.3-flash', 'deepseek-v4.1-flash', 'particle')
+ALLOWED_MODELS = frozenset(PREFERRED)
 
 # Codes that mean "this model is busy, try another free-unlimited model".
 MODEL_SWITCH_CODES = {
@@ -126,22 +140,31 @@ def fetch_catalog():
 
 
 def free_unlimited_models(doc):
+    """Return only allowlisted ids the live catalog marks free_unlimited.
+
+    Additional free_unlimited, free (credit-spending), premium_only and legacy
+    ids are deliberately dropped: the allowlist is strict, not a filter class.
+    """
     rows = []
     for m in (doc or {}).get('models') or []:
-        if (m.get('access') == 'free_unlimited' and not m.get('unavailable')
-                and m.get('id')):
-            rows.append({'id': m['id'],
+        mid = m.get('id')
+        if (mid in ALLOWED_MODELS and m.get('access') == 'free_unlimited'
+                and not m.get('unavailable')):
+            rows.append({'id': mid,
                          'display': m.get('display_name') or m.get('name')
-                         or m['id'],
+                         or mid,
                          'access': m.get('access'),
                          'usage_x': m.get('usage_x')})
     rank = {mid: i for i, mid in enumerate(PREFERRED)}
-    rows.sort(key=lambda r: (rank.get(r['id'], 99), r['id']))
+    rows.sort(key=lambda r: rank[r['id']])
     return rows
 
 
 def _chat(model, text='Reply with exactly: PI_VERIFY_OK', max_tokens=16,
           timeout=90):
+    if model not in ALLOWED_MODELS:
+        raise ValueError(
+            f'refusing non-allowlisted model {model!r}; allowed={list(PREFERRED)}')
     body = json.dumps({'model': model,
                        'messages': [{'role': 'user', 'content': text}],
                        'max_tokens': max_tokens,
@@ -201,12 +224,17 @@ def _sleep_for(result, default=60.0, cap=300.0):
 
 
 def discover_and_verify(verbose=True):
-    """Catalog + a tiny request per free-unlimited model, preferred order."""
+    """Catalog + one tiny request per allowlisted model, preferred order.
+
+    If the server returns an account-level wait code, stop immediately and
+    record retry_after: do not probe more models or retry in a hot loop.
+    """
     doc = fetch_catalog()
     models = free_unlimited_models(doc)
     report = {'catalog_error': (doc or {}).get('error'),
               'catalog_fetched_utc': datetime.now(timezone.utc).isoformat(),
-              'free_unlimited': models, 'probes': []}
+              'free_unlimited': models, 'probes': [],
+              'blocked': None}
     for m in models:
         probe = _chat(m['id'])
         report['probes'].append({'model': m['id'], **probe})
@@ -215,6 +243,14 @@ def discover_and_verify(verbose=True):
             print(f"probe {m['id']:24} {state} "
                   f"{probe.get('seconds')}s {probe.get('message', '')[:80]}",
                   flush=True)
+        if not probe.get('ok') and probe.get('code') in WAIT_CODES:
+            report['blocked'] = {
+                'model': m['id'], 'code': probe.get('code'),
+                'message': probe.get('message'),
+                'retry_after': probe.get('retry_after'),
+                'retried': False,
+            }
+            break
     return report
 
 
@@ -267,18 +303,21 @@ def main(argv=None):
     catalog = fetch_catalog()
     available = free_unlimited_models(catalog)
     wanted = [m.strip() for m in args.models.split(',') if m.strip()]
-    candidates = [m for mid in wanted for m in available if m['id'] == mid]
-    for m in available:                      # any other free-unlimited model
-        if m not in candidates:
-            candidates.append(m)
+    disallowed = [mid for mid in wanted if mid not in ALLOWED_MODELS]
+    candidates = ([] if disallowed else
+                  [m for mid in wanted for m in available if m['id'] == mid])
 
     meta = {'round': args.round,
             'started_utc': datetime.now(timezone.utc).isoformat(),
             'worktree': str(worktree), 'pi_cli': str(PI_CLI),
             'provider': str(PROVIDER),
             'session_id': stable_session_id(),
+            'policy': {'strict_allowlist': True,
+                       'allowed_models': list(PREFERRED)},
             'catalog': {'error': (catalog or {}).get('error'),
                         'free_unlimited': available},
+            'requested_models': wanted,
+            'disallowed_models': disallowed,
             'candidates': [m['id'] for m in candidates],
             'attempts': []}
     if not PI_CLI.is_file() or not Path(NODE).exists():
@@ -286,9 +325,13 @@ def main(argv=None):
         (outdir / f'{args.round}.meta.json').write_text(
             json.dumps(meta, indent=2) + '\n')
         return 3
+    if disallowed:
+        meta['error'] = (f'refusing non-allowlisted model(s): {disallowed}; '
+                         f'allowed free_unlimited ids are {list(PREFERRED)}')
+    elif not candidates:
+        meta['error'] = ('no allowlisted free_unlimited model available in the '
+                         'server catalog; refusing credit/premium/unknown models')
     if not candidates:
-        meta['error'] = ('no free_unlimited model in the server catalog; '
-                         'refusing to select a credit or premium model')
         (outdir / f'{args.round}.meta.json').write_text(
             json.dumps(meta, indent=2) + '\n')
         print(meta['error'], file=sys.stderr)
@@ -356,19 +399,24 @@ def main(argv=None):
             ok = True
             meta['model_used'] = model
             break
-        # Server-directed fallback: wait if the limit is time-based, and move
-        # to the next free-unlimited model either way.
-        if code in WAIT_CODES and attempt_no < args.max_attempts:
-            wait = _sleep_for({'retry_after': retry}, default=args.sleep)
-            print(f"{model}: {code}; waiting {wait:.0f}s before the next "
-                  f"free-unlimited model", flush=True)
-            time.sleep(wait)
-        elif code in PAID_CODES:
+        # Account-level/time-based server block: record the server's wait
+        # instruction and stop. Do not sleep in a retry loop, and do not
+        # hammer other models while the account is blocked.
+        if code in WAIT_CODES:
+            meta['blocked'] = {'model': model, 'code': code,
+                               'retry_after': retry, 'retried': False}
+            print(f'{model}: {code}; stopping without retry '
+                  f'(retry_after={retry})', flush=True)
+            break
+        if code in PAID_CODES:
             meta['refused_paid_model'] = True
             break
-        else:
+        if code in MODEL_SWITCH_CODES:
             print(f'{model}: rc={rc} code={code}; trying the next '
-                  f'free-unlimited model', flush=True)
+                  f'allowlisted free-unlimited model', flush=True)
+        else:
+            print(f'{model}: rc={rc} code={code}; stopping', flush=True)
+            break
     meta['ok'] = ok
     meta['finished_utc'] = datetime.now(timezone.utc).isoformat()
     (outdir / f'{args.round}.meta.json').write_text(

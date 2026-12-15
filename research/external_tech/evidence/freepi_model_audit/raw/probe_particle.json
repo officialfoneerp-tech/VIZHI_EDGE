@@ -1,0 +1,62 @@
+{
+  "before": {
+    "credit_usd": 0,
+    "credit_credits": 0,
+    "remaining_credits_today": 0,
+    "remaining_usd_today": 0,
+    "spent_usd_today": 0.639644542,
+    "allowance_credits": 4000,
+    "bonus_credits": 0,
+    "bonus_wallet_credits": 0,
+    "premium_credits": 0,
+    "premium_bought_credits": 0,
+    "premium_gifted_credits": 0,
+    "request_count_today": 309,
+    "prompt_tokens_today": 16728307,
+    "completion_tokens_today": 83616,
+    "cap_usd_today": 0.4,
+    "tier": "new",
+    "lane": "fallback",
+    "refill_at": "2026-12-16T00:00:00.000Z",
+    "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+    "handle": "InDevBase"
+  },
+  "response": {
+    "ok": true,
+    "status": 200,
+    "seconds": 3.6,
+    "content": "",
+    "retry_after": null
+  },
+  "after": {
+    "credit_usd": 0,
+    "credit_credits": 0,
+    "remaining_credits_today": 0,
+    "remaining_usd_today": 0,
+    "spent_usd_today": 0.639667717,
+    "allowance_credits": 4000,
+    "bonus_credits": 0,
+    "bonus_wallet_credits": 0,
+    "premium_credits": 0,
+    "premium_bought_credits": 0,
+    "premium_gifted_credits": 0,
+    "request_count_today": 310,
+    "prompt_tokens_today": 16728346,
+    "completion_tokens_today": 83632,
+    "cap_usd_today": 0.4,
+    "tier": "new",
+    "lane": "fallback",
+    "refill_at": "2026-12-16T00:00:00.000Z",
+    "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+    "handle": "InDevBase"
+  },
+  "delta": {
+    "credit_usd": 0,
+    "remaining_credits_today": 0,
+    "spent_usd_today": 2.3175000000041912e-05,
+    "remaining_usd_today": 0,
+    "request_count_today": 1,
+    "prompt_tokens_today": 39,
+    "completion_tokens_today": 16
+  }
+}

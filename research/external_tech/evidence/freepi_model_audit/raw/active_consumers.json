@@ -1,0 +1,69 @@
+{
+  "captured_utc": "2026-12-15T15:40:17.460318+00:00",
+  "free_pi_processes": [
+    " 814400  814150  2-05:18:29  0.0 18132 pts/6    npm exec free-pi-cli@latest",
+    " 814450  814400  2-05:18:27  0.0  1488 pts/6    sh -c 'free-pi-cli'",
+    " 814452  814450  2-05:18:27  0.0 23532 pts/6    free-pi",
+    "1365000    2888  1-20:52:07  0.0  2840 pts/4    bash -c cd /tmp/glmprobe && FREEPI_NO_AUTO_UPDATE=1 npx free-pi-cli > run.log 2>&1",
+    "1365001 1365000  1-20:52:07  0.0 48720 pts/4    npm exec free-pi-cli",
+    "1365017 1365001  1-20:52:07  0.0  1492 pts/4    sh -c 'free-pi-cli'",
+    "1365018 1365017  1-20:52:07  0.0 57420 pts/4    free-pi",
+    "2622229  933292  1-03:10:54  0.0 51628 pts/3    npm exec free-pi-cli@latest --device-login",
+    "2622329 2622229  1-03:10:52  0.0  1492 pts/3    sh -c 'free-pi-cli' --device-login",
+    "2622330 2622329  1-03:10:52 11.9 497008 pts/3   free-pi"
+  ],
+  "free_pi_tcp_connections": [],
+  "latest_free_pi_user_sessions": [
+    {
+      "mtime_utc": "2026-12-14T20:59:11.032984+00:00",
+      "path": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK-4.2--/2026-12-14T20-55-42-351Z_01a27656-fe09-725c-87c5-770963121fa9.jsonl"
+    },
+    {
+      "mtime_utc": "2026-12-14T21:22:13.614557+00:00",
+      "path": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK-4.2--/2026-12-14T21-19-14-570Z_01a2766c-8a85-7539-991c-3ab820097481.jsonl"
+    },
+    {
+      "mtime_utc": "2026-12-14T21:50:05.778581+00:00",
+      "path": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK-4.2--/2026-12-14T21-43-52-435Z_01a27683-176d-7648-adcd-3e562658535b.jsonl"
+    },
+    {
+      "mtime_utc": "2026-12-14T21:55:11.586030+00:00",
+      "path": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK--/2026-12-12T08-10-48-280Z_01a2694d-fc58-736a-914e-52c4846052b6.jsonl"
+    },
+    {
+      "mtime_utc": "2026-12-14T22:11:54.200362+00:00",
+      "path": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK-4.2--/2026-12-14T22-11-21-549Z_01a2769c-414c-759b-994b-efde682774c8.jsonl"
+    }
+  ],
+  "fone_continuous_runner": {
+    "state": {
+      "cycle": 363,
+      "batch": "Final owner plan \u00a742: existing-work re-verification, auth/email/MFA/trusted devices, double-entry accounting, AI margin, loyalty, expiry, retention, backup, corrections, refunds, onboarding, skills, security register; then Batch 3\u20136 remainder",
+      "branch": "hardening/prod-trust-v1",
+      "startedAt": 1797134290711,
+      "lastCommit": "4db68cf9f830b42f1f7c1c4bad92250be955c3d6",
+      "updatedAt": "2026-12-15T15:33:56.398Z",
+      "pendingUncommitted": [],
+      "event": "cycle",
+      "lastCode": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "lastMeaningful": true,
+      "pushStatus": "verified"
+    },
+    "log_tail": [
+      "{\"at\":\"2026-12-15T15:23:20.557Z\",\"event\":\"completion_check\",\"phase\":\"cycle\",\"cycle\":362,\"complete\":false,\"externalOnly\":false,\"reason\":\"ledger state is IN PROGRESS\"}",
+      "{\"at\":\"2026-12-15T15:33:55.213Z\",\"event\":\"cycle\",\"cycle\":363,\"code\":0,\"ms\":633586,\"timedOut\":false,\"progressed\":true,\"meaningful\":true,\"budgetMs\":5400000,\"stdoutBytes\":124737,\"stderrBytes\":0,\"tail\":\"7Aap1NSJGxxcQ\\\",\\\"type\\\":\\\"step-finish\\\",\\\"reason\\\":\\\"stop\\\",\\\"snapshot\\\":\\\"245a411daa2574039e01981f89675df2192f75a8\\\",\\\"cost\\\":0,\\\"tokens\\\":{\\\"input\\\":971,\\\"output\\\":509,\\\"reasoning\\\":3,\\\"cache\\\":{\\\"read\\\":789376,\\\"write\\\":0}}}}\"}",
+      "{\"at\":\"2026-12-15T15:33:56.392Z\",\"event\":\"push_check\",\"cycle\":363,\"status\":\"verified\",\"head\":\"4db68cf9f830b42f1f7c1c4bad92250be955c3d6\",\"branch\":\"hardening/prod-trust-v1\"}",
+      "{\"at\":\"2026-12-15T15:33:56.393Z\",\"event\":\"push_verified\",\"cycle\":363,\"head\":\"4db68cf9f830b42f1f7c1c4bad92250be955c3d6\",\"branch\":\"hardening/prod-trust-v1\"}",
+      "{\"at\":\"2026-12-15T15:33:57.523Z\",\"event\":\"completion_check\",\"phase\":\"cycle\",\"cycle\":363,\"complete\":false,\"externalOnly\":false,\"reason\":\"ledger state is IN PROGRESS\"}"
+    ],
+    "opencode_global_config": "/home/ubuntu/.config/opencode/opencode.json",
+    "provider_in_use": "cheapllm (baseURL https://cheapllm.shop/v1, model deepseek-v4.1-flash-1017, hardcoded bearer key redacted)",
+    "note": "unrelated project background runner; not interrupted; not Free Pi"
+  },
+  "sk42_harness_review": {
+    "script": "/home/ubuntu/SK-4.2/harness/glm_pty.py",
+    "runner": "/home/ubuntu/SK-4.2/harness/audit_runner.py",
+    "running_now": false,
+    "finding": "interactive free-pi TUI driven via PTY; selects /model by text filter (GLM), not strict allowlist; last audit state finished 2026-12-14T22:38:52Z; no files modified 2026-12-15"
+  }
+}
