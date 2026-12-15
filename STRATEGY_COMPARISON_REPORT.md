@@ -13,14 +13,14 @@ the new mechanisms and the portfolio view.
 |---|---:|---:|---:|---:|---:|---:|---|
 | C2 Short-only Funding Tailwind | 278 (730 d) | 43.9 | **+0.348** | 1.63 | −13.9 R | 8/11 active 2026 | **PROMISING_RESEARCH_CANDIDATE** — forward book running |
 | C2 Funding Tailwind | 309 (730 d) | 42.1 | **+0.284** | 1.49 | −16.5 R | 8/13 (last 13 mo) | **PROMISING_RESEARCH_CANDIDATE** — forward book running |
-| Adaptive Pro | 97 (365 d) | 43.3 | **+0.737** | 2.17 | −14.7 R | 6/11 | **PROMISING_RESEARCH_CANDIDATE** — June = 75.8 % of R |
+| Adaptive Pro | 204 (730 d) | 29.4 | **+0.094** | 1.12 | −61.8 R | 6/22 | **INSUFFICIENT_EVIDENCE** over 730 d (365 d +0.737, June = 75.8 % of it) |
 | Volatility Expansion 4H | 1203 (730 d) | 42.2 | **+0.203** | 1.37 | −33.7 R | 7/13 | **PROMISING_RESEARCH_CANDIDATE** (holdout +0.052; decaying) |
 | Golden Oil (executable) | 141 (all) | 50.4 | +0.459 pooled | 1.88 | n/a small | 24/36 | **INSUFFICIENT_EVIDENCE** |
 | OI-build control (post-hoc) | 268 (180 d pilot) | 38.4 | +0.164 | 1.28 | — | mixed | **INSUFFICIENT_EVIDENCE** (lead only) |
 | C2 baseline | 391 (365 d) | 38.6 | +0.126 | 1.21 | −45.4 R | 9/13 | paper-only (baseline) |
-| Supply & Demand V1 | 290 (365 d) | 29.7 | **−0.257** | 0.68 | −95.6 R | — | **REJECTED** |
-| Supply & Demand V2 | 116 (365 d) | 37.9 | **−0.298** | 0.57 | −34.5 R | — | **REJECTED** |
-| Supply & Demand Unified | 119 (365 d) | 41.2 | **−0.195** | 0.70 | −23.9 R | — | **REJECTED** |
+| Supply & Demand V1 | 604 (730 d) | 32.5 | **−0.179** | 0.76 | −112.9 R | 6/25 | **REJECTED** (365 d −0.257) |
+| Supply & Demand V2 | 241 (730 d) | 40.2 | **−0.202** | 0.69 | −49.3 R | 7/25 | **REJECTED** (365 d −0.298) |
+| Supply & Demand Unified | 238 (730 d) | 42.0 | **−0.139** | 0.78 | −32.7 R | 8/25 | **REJECTED** (365 d −0.195) |
 | Momentum Breakout 4H | 1926 (730 d) | 32.3 | +0.019 | 1.03 | −157 R | 7/13 | **REJECTED** (holdout −0.053) |
 | Trend Retest 4H | 1714 (730 d) | 31.5 | −0.019 | 0.97 | −163 R | 7/13 | **REJECTED** |
 | RSI2 Mean Reversion 4H | 777 (730 d) | — | −0.074 | 0.70 | — | — | **REJECTED** |
@@ -33,7 +33,7 @@ the new mechanisms and the portfolio view.
 |---|---:|---:|---:|---:|---:|---:|
 | C2 Funding Tailwind (365 d) | 1.61 | +0.715 | 1.8 % | — | 8/8 | 4/4 long-run; 3/4 in-window |
 | C2 Short-only (365 d) | 1.81 | +0.706 | 0.9 % | — | 8/8 | 4/4 long-run; 3/4 in-window |
-| Adaptive Pro | 2.17 | +0.388 | 3.0 % | — | n/a | 3/3 this cycle |
+| Adaptive Pro (730 d) | 1.12 | n/a (365 d +0.388) | 39.8 % | — | n/a | 1/4 |
 | Volatility Expansion 4H | 1.37 | +0.052 | 0.4 % | +0.120 (PF 1.20) | 20/20 | 4/4 |
 | Golden Oil | 1.44–2.49 | — | n/a | positive all 5 | 5/5 | mixed |
 
@@ -77,8 +77,10 @@ selection.
 * **Two forward paper books started** (C2 funding tailwind, C2 short-only) with
   verified parity to the historical replay and independent audit acceptance —
   the first time a V17 research candidate is being observed prospectively.
-* **730-day baseline completed**: the S&D rejection and Adaptive/candidate
-  picture hold over two years.
+* **730-day baseline completed**: S&D is confirmed REJECTED in every fold;
+  Adaptive over two years is +0.094 R (PF 1.12, P(E≤0) 39.8 %, 1/4 folds
+  positive) → downgraded to **INSUFFICIENT_EVIDENCE**; the 365-day edge was one
+  crash month.
 * **Adaptive concentration** measured and a pre-registered monthly profit lock
   (+10 R) found to cut June's share from 57 % to 52 % at equal OOS R (not
   enabled).

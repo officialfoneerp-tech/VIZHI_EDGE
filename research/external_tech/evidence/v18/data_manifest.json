@@ -1,0 +1,1167 @@
+{
+ "generated_utc": "2026-12-15T04:31:49.272267+00:00",
+ "purpose": "V18 input data manifest (sha256 of cached public market data used by the analyses)",
+ "groups": {
+  "binance_1h_qual": [
+   {
+    "file": "/tmp/ve-qual/binance/ADA_USDT-USDT_1h_17520.csv",
+    "bytes": 920294,
+    "sha256": "b4a6d1285dc5dc95a1b86bcf3ca1dc775f112566a5c7ea98df2aff79a952d6d3"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ADA_USDT-USDT_1h_2160.csv",
+    "bytes": 113626,
+    "sha256": "141981e90d565d97e18f2a76be5998b09c9681b03e2cb3ce53bef93b164fec17"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ADA_USDT-USDT_1h_4320.csv",
+    "bytes": 227132,
+    "sha256": "3dd6ad177670904d6bfb1a3812ae8d1bf4e51ad36a9d3f955a7d291c15b64375"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ADA_USDT-USDT_1h_720.csv",
+    "bytes": 37935,
+    "sha256": "2a4efb63a334ea82000d6e5fa92f3673fd479ccc4659b3c0b3beb99907aff269"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ADA_USDT-USDT_1h_8760.csv",
+    "bytes": 460395,
+    "sha256": "c2c254e6a7b13ae8855a113f0eec97dcc96392f707b6210d939bd09bbdaa241c"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/APT_USDT-USDT_1h_17520.csv",
+    "bytes": 895085,
+    "sha256": "d3c6d5920523c425496d9e30b227fd1d0b14a0c25b7506181a03ba972b882af9"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/APT_USDT-USDT_1h_2160.csv",
+    "bytes": 111320,
+    "sha256": "3f49923163774d983a02761c6b5dafece8cecec4f82781d9fb2174c099a398a2"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/APT_USDT-USDT_1h_4320.csv",
+    "bytes": 221824,
+    "sha256": "ec199d0b266224c1ffd38235d1c2296f02372c168b38e8da651a73f2e127ad21"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/APT_USDT-USDT_1h_720.csv",
+    "bytes": 37172,
+    "sha256": "c58f7619cf85b2f23a83d8bc8793c42a59664307b30c259c083f43489e3c65ae"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/APT_USDT-USDT_1h_8760.csv",
+    "bytes": 449245,
+    "sha256": "a25bef73bf925b8b3c4f9d78f3ec692f527d3c8810fb85baa773e80c435963c0"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ARB_USDT-USDT_1h_17520.csv",
+    "bytes": 931370,
+    "sha256": "768e3de4b47a2298e3fa98404ef7e4c537385b56a1cfde250bfaeb6402fe6dd4"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ARB_USDT-USDT_1h_2160.csv",
+    "bytes": 121761,
+    "sha256": "7b540e17fae9000c97b434a1cb673aa0e5393f8790c4691537219ececf9d404b"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ARB_USDT-USDT_1h_4320.csv",
+    "bytes": 242977,
+    "sha256": "65545874c83fef8a497ac94ca76cd05682a981ecee166445755898bb3ad10812"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ARB_USDT-USDT_1h_720.csv",
+    "bytes": 40563,
+    "sha256": "29b06b9b89310d352f4a9c5d21afffcff55dc487a2560a761322ffa5ce217ad8"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ARB_USDT-USDT_1h_8760.csv",
+    "bytes": 475268,
+    "sha256": "2c41cf3e5ac70a394e7a106959c5e1c01e08a39629b50474e2e9aa292c2d8d46"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ATOM_USDT-USDT_1h_17520.csv",
+    "bytes": 833037,
+    "sha256": "1f41a94eea8a0c13ea481baf9cba6a0a9eeb294d2132dc26c673699e2002ec71"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ATOM_USDT-USDT_1h_2160.csv",
+    "bytes": 102789,
+    "sha256": "1e56f1ef78177627aa40e3829dc97208080fe9899ff1be24ac21f047d0e8ad25"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ATOM_USDT-USDT_1h_4320.csv",
+    "bytes": 205389,
+    "sha256": "975dcfed80f73bb932b399b5ba941212b0f0f7b0dcd9296dd598b51cd3633cf0"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ATOM_USDT-USDT_1h_720.csv",
+    "bytes": 34252,
+    "sha256": "c22f1f54e20bf8d6287800d63bd4e9a1cfeb08f33d898945ebc691e383d9f017"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ATOM_USDT-USDT_1h_8760.csv",
+    "bytes": 416568,
+    "sha256": "b7de1c953662bdbfe46a9119dc124647693d2ab83d5a297a422f2d81b4812956"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/AVAX_USDT-USDT_1h_17520.csv",
+    "bytes": 860292,
+    "sha256": "2eca0cfd26df9aaac9c5df4bda67479264c53075cd4a4cd08b4aa7c9b87fc4b5"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/AVAX_USDT-USDT_1h_2160.csv",
+    "bytes": 103340,
+    "sha256": "f790aea61623fde1308de2f754185568d29608d0087f09186ba0c70a6e930937"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/AVAX_USDT-USDT_1h_4320.csv",
+    "bytes": 204141,
+    "sha256": "d07b4aa9b014d877d68337fd47da1f7934144b03051f2acf615570c6332306e1"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/AVAX_USDT-USDT_1h_720.csv",
+    "bytes": 33644,
+    "sha256": "faaacd934168f497a15a59b334b20cf2ec77d223bc2849949964cd277cc45511"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/AVAX_USDT-USDT_1h_8760.csv",
+    "bytes": 416906,
+    "sha256": "85afe5f2529ec575b6563f5c6b99284c769afc3988c7a02665c9b42ed6eaa08c"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BCH_USDT-USDT_1h_17520.csv",
+    "bytes": 892035,
+    "sha256": "120af0f94c8fa5c2cf241baa6993d6200a984305ae81166d2b9d849626656fff"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BCH_USDT-USDT_1h_2160.csv",
+    "bytes": 110069,
+    "sha256": "b88ff724470add36c2cae2ce91b36daebf6ff493d8f1d34731027a064c92fc87"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BCH_USDT-USDT_1h_4320.csv",
+    "bytes": 219965,
+    "sha256": "4ad4267e908eacc4fccfc8540d3c1db6bcf58ccd68b21bd704c8b07a6eee279c"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BCH_USDT-USDT_1h_720.csv",
+    "bytes": 36717,
+    "sha256": "d993e382ac30422b930c4bff63997eabc4689839164f3221ff52b2d35499a8ac"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BCH_USDT-USDT_1h_8760.csv",
+    "bytes": 445507,
+    "sha256": "737b7a3fbc3d79f4c75ec8f3adaad80c976c85d42efeb72c0508ec4515390996"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BNB_USDT-USDT_1h_17520.csv",
+    "bytes": 883814,
+    "sha256": "fe3a295fb9717ecb97749851d20204f5d2a2c934c9e7b7da1bac0fae23e950a1"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BNB_USDT-USDT_1h_2160.csv",
+    "bytes": 108412,
+    "sha256": "8baea95be8b3428d6038f7e67ebd1e63dccb351913bf942efaa791270c2339cb"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BNB_USDT-USDT_1h_4320.csv",
+    "bytes": 216586,
+    "sha256": "e5f9b00a454294fc2aad25b8e63494f22bffc778283a065393a677b96122b9e2"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BNB_USDT-USDT_1h_720.csv",
+    "bytes": 36235,
+    "sha256": "e7116491f466aa9b808f6474bb0a2d3b6c4ec0eae5fc9829bdfc2756b774d36c"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BNB_USDT-USDT_1h_8760.csv",
+    "bytes": 439474,
+    "sha256": "b9226867514725ff941e0ad738c3678088420d8afad7964883c1a6f081752e7c"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BTC_USDT-USDT_1h_17520.csv",
+    "bytes": 984971,
+    "sha256": "a8bb6a4a8b1112f0a49bc3287fa7b1fe06567d9c089f5eca994b3eb3332876a0"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BTC_USDT-USDT_1h_2160.csv",
+    "bytes": 119037,
+    "sha256": "6967a5fa9ba748f4a5173ff816055b226cf10add8ce121e9f00f2e12741c975a"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BTC_USDT-USDT_1h_4320.csv",
+    "bytes": 237853,
+    "sha256": "f109c4b69d4e237ac76f13ef650b009a1541727ee56ccf5694e08498b9d6b2de"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BTC_USDT-USDT_1h_720.csv",
+    "bytes": 39860,
+    "sha256": "14656ad28276330bc2bf245f82c3cae420617b4f7c7b27e971fade9f4c67d294"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/BTC_USDT-USDT_1h_8760.csv",
+    "bytes": 482288,
+    "sha256": "efe89443a22485f6a4e7e10a67da661c41fac31154038096af48d5c95e1ed67d"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOGE_USDT-USDT_1h_17520.csv",
+    "bytes": 1004537,
+    "sha256": "24f953a3e6cf85136038f8698b410f5a87093dcf244033bfbc9005e7fcfc3d7a"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOGE_USDT-USDT_1h_2160.csv",
+    "bytes": 123801,
+    "sha256": "770bf7dcd7455cbc46cc4d1aa7f48937c8db9a097895c834ad9b20071c4136af"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOGE_USDT-USDT_1h_4320.csv",
+    "bytes": 247345,
+    "sha256": "5ecc33f552833609e4f4b9ea174a3342e318dc79889f764503562c3caba60916"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOGE_USDT-USDT_1h_720.csv",
+    "bytes": 41318,
+    "sha256": "1825199b05d37e45b9af0f82c455920ed79a848b7fbdbd89b9de91d16e16d1ba"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOGE_USDT-USDT_1h_8760.csv",
+    "bytes": 501994,
+    "sha256": "6c958dbdb5755b3d0b50bb5c2dae47d7b6e45c9846b499d96dd5d380f4eefeee"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOT_USDT-USDT_1h_17520.csv",
+    "bytes": 843306,
+    "sha256": "fc9dcdbf1b79a4149142c427a969eb4ce6b728dddf90cf2b4140ba827c3bacf1"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOT_USDT-USDT_1h_2160.csv",
+    "bytes": 111137,
+    "sha256": "e3bf4ad56b50abdb6f6524ee1d1682ff8f95da8d0a7836ac8f4da5784d32edf2"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOT_USDT-USDT_1h_4320.csv",
+    "bytes": 218917,
+    "sha256": "815b435093f69f7a11c49bc3ead73d388bc0b037b771d0f4cd07168e8ae0c0da"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOT_USDT-USDT_1h_720.csv",
+    "bytes": 37083,
+    "sha256": "6f65d5a406b30728fdfc81ee75c4ab86ad77d384b6eb8ed83cb18d57d1559ebd"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/DOT_USDT-USDT_1h_8760.csv",
+    "bytes": 429614,
+    "sha256": "eace64f79959dc9a6002983fbf3caf450acd2b026d7587570be3cba3bf43cdc2"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ETH_USDT-USDT_1h_17520.csv",
+    "bytes": 977741,
+    "sha256": "8f9a229a2904f1bef4ae4a06dede4fab44e6b56d528db8fbd6477029f4fdd878"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ETH_USDT-USDT_1h_2160.csv",
+    "bytes": 120589,
+    "sha256": "e5b659067be16af29b6fa2e7e19416ad3782ca32785ea9ef0f948480fb66b076"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ETH_USDT-USDT_1h_4320.csv",
+    "bytes": 241110,
+    "sha256": "7797a7d7b51b73808c59cf68ab982388ff1a346b05f0289dc0da73fe0ddf4651"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ETH_USDT-USDT_1h_720.csv",
+    "bytes": 40340,
+    "sha256": "0fb92b5d9e925fea3c411faca4ae2afdf49ff9fcabd6c3f9083193e7d68100ca"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/ETH_USDT-USDT_1h_8760.csv",
+    "bytes": 488855,
+    "sha256": "d3535e500b741431e111d439585f37448fb5ee9155863ce3b00186dff22c6715"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/INJ_USDT-USDT_1h_17520.csv",
+    "bytes": 839054,
+    "sha256": "9973628f646db07e3b1607498f1c7dba38640dfe65b1756e22649afbde1ca2ba"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/INJ_USDT-USDT_1h_2160.csv",
+    "bytes": 100732,
+    "sha256": "d7826c8de2d6f2775a801c65ebdd4e84b0d9b1ee58f5b0b0608ba7af76c2a0bc"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/INJ_USDT-USDT_1h_4320.csv",
+    "bytes": 201093,
+    "sha256": "9b3fb0c99f425a82a4ec2eff5cff31e96a8dd0ebde88a308d27c420914d650fb"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/INJ_USDT-USDT_1h_720.csv",
+    "bytes": 33610,
+    "sha256": "44cc750b103466059405c07d97c3a56a8f60d87e189f17d9ec8a8d2d6fc9bb1b"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/INJ_USDT-USDT_1h_8760.csv",
+    "bytes": 407776,
+    "sha256": "eabb2397170a10e6a2f52da58cacae675dd0bd69b8c1e7f401bb28e96f5726f1"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LINK_USDT-USDT_1h_17520.csv",
+    "bytes": 883533,
+    "sha256": "fdb92e4e3debf28e0ae4858f9a3327a67472ac07ff00ee89746417afe6e754ad"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LINK_USDT-USDT_1h_2160.csv",
+    "bytes": 108421,
+    "sha256": "16d538e6c518b6aa1fe6db837a3ffbc7e68596b25ef214f465c64ec81240bf5a"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LINK_USDT-USDT_1h_4320.csv",
+    "bytes": 213599,
+    "sha256": "fe3abc3385bb9ac2532c228e17c6499e95371c64b80e89532608a01460e51496"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LINK_USDT-USDT_1h_720.csv",
+    "bytes": 34285,
+    "sha256": "ecef3a4647504e137c176bcda1f8b99998c4b633caa0425737f098d60d4ed7e7"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LINK_USDT-USDT_1h_8760.csv",
+    "bytes": 430334,
+    "sha256": "5d380579fc67b32db4a5c8f61c1014e6023dbf218186e0bf9c29854ed2a14c96"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LTC_USDT-USDT_1h_17520.csv",
+    "bytes": 854390,
+    "sha256": "c1126d6f3a9b99a5e81fc6c62adc6831eba5354fe17ebb52e73bd7f84ba0a916"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LTC_USDT-USDT_1h_2160.csv",
+    "bytes": 102941,
+    "sha256": "b9461620f4640b473a891b9a0060329bcb259be7217b5b7bfca86d51c7f3086f"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LTC_USDT-USDT_1h_4320.csv",
+    "bytes": 205746,
+    "sha256": "fc0abd0a3fdae599cd1ddc4c5ca625fb3308c3a360cbbf5e9b6b874ba3b869af"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LTC_USDT-USDT_1h_720.csv",
+    "bytes": 34353,
+    "sha256": "a34932fc40d368d99e2fbd9f9962c9794ac58a4d581fead582449608841f73da"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/LTC_USDT-USDT_1h_8760.csv",
+    "bytes": 417283,
+    "sha256": "fb12b4163dfc9316dbd9b96d5a3b9246640db08075697e1960a4e0e9f00c60e8"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/NEAR_USDT-USDT_1h_17520.csv",
+    "bytes": 831681,
+    "sha256": "8b233f4f29a68f82394bd52dfcd6da1c4dd29361738c07d10c121b36630ddc08"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/NEAR_USDT-USDT_1h_2160.csv",
+    "bytes": 103144,
+    "sha256": "231088ff62538358b8ccd2b90c155d71c823251bbfdb9c852e43d14e01de4b80"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/NEAR_USDT-USDT_1h_4320.csv",
+    "bytes": 205615,
+    "sha256": "adbce95292441788449362d4223a0c484d8ebc8b924b7eb61153807e19867892"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/NEAR_USDT-USDT_1h_720.csv",
+    "bytes": 34373,
+    "sha256": "af82d10cebff73910c4e0b7b0a3428e53b17bf37d54dd2a411edf08065c8c57d"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/NEAR_USDT-USDT_1h_8760.csv",
+    "bytes": 416785,
+    "sha256": "82279cfb50417020ac9ff523e95a8655afd693d0ada8559741ebf3c66d4f42c8"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/OP_USDT-USDT_1h_17520.csv",
+    "bytes": 919491,
+    "sha256": "33893fd23f503ce2eb366dab2b962d20f0aa559dc374c80080840caaebc72782"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/OP_USDT-USDT_1h_2160.csv",
+    "bytes": 121077,
+    "sha256": "9dd34cbedecec072a6da21d69f0ba9b8dce2169a57cda205e2e1f806cbf139bd"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/OP_USDT-USDT_1h_4320.csv",
+    "bytes": 235851,
+    "sha256": "ecb7c71fa5f013b27cee6a3b76dc1afc517f68b887a766a257fa04d617c123d2"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/OP_USDT-USDT_1h_720.csv",
+    "bytes": 40339,
+    "sha256": "05477d17f779f24fbb02a7e0d8830f06b86bb6d16d07fe5bcd776049ecc9fdae"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/OP_USDT-USDT_1h_8760.csv",
+    "bytes": 466319,
+    "sha256": "633c9efc3a1d6c7cf19dead2264213bbd6d91ca24eda1a31d15de1b1bdc10440"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SOL_USDT-USDT_1h_17520.csv",
+    "bytes": 880018,
+    "sha256": "f5e21fe1200927e95c47f2bf3ff17355cd63f6a80233493d3608c85fda7b936b"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SOL_USDT-USDT_1h_2160.csv",
+    "bytes": 107258,
+    "sha256": "b7e912a52bfbc9b376810a09756c909138ef9d866ed369ea7f79998f2190bda0"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SOL_USDT-USDT_1h_4320.csv",
+    "bytes": 211875,
+    "sha256": "22468053602436403a3a5fcf2032aa8215fac1f9991e430dca36bdca1e674ada"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SOL_USDT-USDT_1h_720.csv",
+    "bytes": 34500,
+    "sha256": "f4cbbf036a84ebd28ce1eab22a05f35d9c373eaeb4f9e11a9024c09958b9adef"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SOL_USDT-USDT_1h_8760.csv",
+    "bytes": 429104,
+    "sha256": "755eede653ebdddf1a498e7067ae620dfc25ac2a3312dc99f4c0d59a1b4bf9c1"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SUI_USDT-USDT_1h_17520.csv",
+    "bytes": 908011,
+    "sha256": "8a3162df31cf15159b2f434cbe78812deca79a8f294777b6de982a2ab7519ae3"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SUI_USDT-USDT_1h_2160.csv",
+    "bytes": 112273,
+    "sha256": "bc2761c6c15c721feec82e813f65577004d82534534df2b4da9ac707bc1d6413"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SUI_USDT-USDT_1h_4320.csv",
+    "bytes": 224240,
+    "sha256": "d30298d80fe0645b0ce6cece91692f65503ec1c4aa9a2a0de73c0f1844abe1e2"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SUI_USDT-USDT_1h_720.csv",
+    "bytes": 37324,
+    "sha256": "5f01c21890b9b906ceec5b49fce9ce85917217556167fb116ebe9f749cbce8c5"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/SUI_USDT-USDT_1h_8760.csv",
+    "bytes": 454343,
+    "sha256": "38c529ca0a810879c278071e07db35b703e02079568e67c64f10bd54a90eb06b"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/TRX_USDT-USDT_1h_17520.csv",
+    "bytes": 980713,
+    "sha256": "e46cb7127da401cbd5b30bb0eb8e93be6f1c5117db28b3df0fa4abdc32c98106"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/TRX_USDT-USDT_1h_2160.csv",
+    "bytes": 120248,
+    "sha256": "fbfa21bab776379034c9d27a464eabbec93e60f6559a21f67ba0b822e2951950"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/TRX_USDT-USDT_1h_4320.csv",
+    "bytes": 240366,
+    "sha256": "70c20eed77797fae013957e66d4ffe30ec8c915043b4ea9205ba43de6139c57a"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/TRX_USDT-USDT_1h_720.csv",
+    "bytes": 40136,
+    "sha256": "318d4a46e257577c5f9daa011502fa3edc1411c0a1f4c7b7ea19170c65d0eaeb"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/TRX_USDT-USDT_1h_8760.csv",
+    "bytes": 487708,
+    "sha256": "e41d2673414ef5c784bafa3bf4a3c20f641a8d341dc41549dc75a0008ebd23bc"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/XRP_USDT-USDT_1h_17520.csv",
+    "bytes": 918068,
+    "sha256": "6df5e7df2bde6e1cb76a29c38e9495b08d7cbfb69f1a7154f36540705793bcf4"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/XRP_USDT-USDT_1h_2160.csv",
+    "bytes": 113454,
+    "sha256": "81e6b82018dd635495c0cf08084f8acd036b6e87ba5ffc1e04c43b52037b3969"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/XRP_USDT-USDT_1h_4320.csv",
+    "bytes": 226489,
+    "sha256": "715bf82f4e73cce1226ec65c017eb935dbd5f8f3beeb0525a460ead15b3ed293"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/XRP_USDT-USDT_1h_720.csv",
+    "bytes": 37903,
+    "sha256": "e346ba6fcb5ba99f4bee7122daca103d7e1fc3f2fa69aeaecc73f7da90fd759a"
+   },
+   {
+    "file": "/tmp/ve-qual/binance/XRP_USDT-USDT_1h_8760.csv",
+    "bytes": 458800,
+    "sha256": "beb214b5c1a844973a7b3f20bef5b7eb86319bfaa2c1cba6dc3669d1b522db4d"
+   }
+  ],
+  "binance_funding": [
+   {
+    "file": "/tmp/ve-qual/funding/binance_ADA_USDT-USDT.csv",
+    "bytes": 50857,
+    "sha256": "e87cc2bb33e9d0037c1ce8c93e49bf4bde51427df18d4f9c9be290c824fb2448"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_APT_USDT-USDT.csv",
+    "bytes": 26447,
+    "sha256": "58ca1ba4e5ae2d894a41f88376951e9824073662ca7937580de9ba189d3e8edf"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_ARB_USDT-USDT.csv",
+    "bytes": 25836,
+    "sha256": "59a8369e1b27a387cab048349677355462f7daf79b8f6653346cadbcccc058d3"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_ATOM_USDT-USDT.csv",
+    "bytes": 26830,
+    "sha256": "5fe73fe42b002cd7198197aad2f97e4616bfcf45c22cbe1d969b0b7d2a931573"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_AVAX_USDT-USDT.csv",
+    "bytes": 51573,
+    "sha256": "9b0b7342b3aba3921a299e7cce85980661a5717d1659192c5c3852e60511f788"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_BCH_USDT-USDT.csv",
+    "bytes": 26459,
+    "sha256": "936bb6fe7b1d06152ceb53acb08726508169ae3d2a039db68e0bb9a20147a62f"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_BNB_USDT-USDT.csv",
+    "bytes": 44925,
+    "sha256": "5fe42123c176cbd3300a872645641224fa6996c7e78d28b75645efc4985ae6bc"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_BTC_USDT-USDT.csv",
+    "bytes": 51561,
+    "sha256": "82b5d95fa6816ff84658a42cbcf9304c94d992188d7790e8a6ee7cb2978b61e9"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_DOGE_USDT-USDT.csv",
+    "bytes": 51263,
+    "sha256": "49a020cf5d8cbb4d7c430b52a362f559b1c7f571e859c756c3dd5a692adbea1a"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_DOT_USDT-USDT.csv",
+    "bytes": 25974,
+    "sha256": "2582f7bb63a0b1a30f2dd0776584c7639fa4d40e00fc104ede532ad3b26ed7b6"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_ETH_USDT-USDT.csv",
+    "bytes": 51696,
+    "sha256": "2f4b583f0fc185a2b1b6d7eed60eecac77576c83e8f15fa8ff4d1fb021226151"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_INJ_USDT-USDT.csv",
+    "bytes": 26478,
+    "sha256": "2023094776071c7f7c3ce2cc72f93689bf9dfdbca6bafa8fb1cdd290bee08c81"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_LINK_USDT-USDT.csv",
+    "bytes": 50445,
+    "sha256": "62c185184ee005ce937dd357c05a65d0ed5d0917f1c08cf4821c15fcfdf00eea"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_LTC_USDT-USDT.csv",
+    "bytes": 50971,
+    "sha256": "d5dc2f8b065c3b054af1622c8096c635dad5549a953308d28ae39f048dc3257d"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_NEAR_USDT-USDT.csv",
+    "bytes": 25244,
+    "sha256": "6a5f7d93a0bfaf852efc19f6cf79ed97f38973ca9e94751f4a1d049adf31c769"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_OP_USDT-USDT.csv",
+    "bytes": 25785,
+    "sha256": "e60bd46087f74961120bd2de3e9f2ca2e78089b52e7166e72e637b308a8a8fd5"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_SOL_USDT-USDT.csv",
+    "bytes": 52138,
+    "sha256": "1bdd4480902f4654d6bf4c347f2cb95d45317d8521d3f2e2ce2658736346484e"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_SUI_USDT-USDT.csv",
+    "bytes": 25871,
+    "sha256": "fd16cb2e90b0519547e042ff5af4a98cec021a85a3585bab0de9de3cc9893bfb"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_TRX_USDT-USDT.csv",
+    "bytes": 26653,
+    "sha256": "c3442f369a0f58add9d670fd236c9ad8b871092181bda4afe6ff47ede2e615cd"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/binance_XRP_USDT-USDT.csv",
+    "bytes": 51613,
+    "sha256": "1cca683710c11e58105326fe25996a99f0f6d347fc3de6b845824a1d9f29f563"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_ADA_USDT-USDT.csv",
+    "bytes": 11811,
+    "sha256": "ef0e005db505c1b71494885b866639b6820ac240f6eefe693948ac1b1f444bfb"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_BNB_USDT-USDT.csv",
+    "bytes": 11732,
+    "sha256": "5326ccb456073b1fc5811a5dc5ffb07ca8aeffca395daba91f9251a3ddab950d"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_BTC_USDT-USDT.csv",
+    "bytes": 11723,
+    "sha256": "30495d557e8ca9e11b7d81c352b3a7d5b13576ba33985ffe539a64f779041a86"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_DOGE_USDT-USDT.csv",
+    "bytes": 11744,
+    "sha256": "5ec40485715019e77ac92f4c874fe86f491eceb45aa3aca914ade15482d60ed9"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_ETH_USDT-USDT.csv",
+    "bytes": 11727,
+    "sha256": "2ebe56f4efe872dd42d18a63e3f541dd878cf61ec4dd2e54050f35ff7989a34d"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_LTC_USDT-USDT.csv",
+    "bytes": 11776,
+    "sha256": "b4a0849d2966a8f3a296113f110d16822c2a410f30cbfa07b473b1de6263cc2e"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_SOL_USDT-USDT.csv",
+    "bytes": 11853,
+    "sha256": "bbe685f8862d19bb3ca33e60abbc094540ac9e31089dedfe44ba98e6bee57494"
+   },
+   {
+    "file": "/tmp/ve-qual/funding/gate_XRP_USDT-USDT.csv",
+    "bytes": 11777,
+    "sha256": "472b76a2b6100090fcdd5f4b60bf5ed2fbb6d7117a791f79637ea3f766e3ee21"
+   }
+  ],
+  "gate_1h_replay": [
+   {
+    "file": "/tmp/ve-replay/ADA_USDT-USDT_1h_2160.csv",
+    "bytes": 109262,
+    "sha256": "f564e95d4434cb4f4fb8569a054604f0eddaa0ea61f039cd3c2a9f7e4854a200"
+   },
+   {
+    "file": "/tmp/ve-replay/ADA_USDT-USDT_1h_3000.csv",
+    "bytes": 151748,
+    "sha256": "1313d74f77d33d28d2a784849d48c3adc1b126add0a3d8fba76bf1a997545a8e"
+   },
+   {
+    "file": "/tmp/ve-replay/ADA_USDT-USDT_1h_720.csv",
+    "bytes": 36440,
+    "sha256": "6d362acd10c4a11b3ef532ee64b5a439bfa9a1c790ecb463bf36354d7b0b18ce"
+   },
+   {
+    "file": "/tmp/ve-replay/ADA_USDT-USDT_1h_8760.csv",
+    "bytes": 444045,
+    "sha256": "cf9bbc6fd02ae9a2b5326f9ea386822462e8df834ff941179998b69446bc6ccb"
+   },
+   {
+    "file": "/tmp/ve-replay/APT_USDT-USDT_1h_2160.csv",
+    "bytes": 110852,
+    "sha256": "689774ac61cc8100f1dc38273f47b227498448e036e55d35b602114b00ab0b9a"
+   },
+   {
+    "file": "/tmp/ve-replay/APT_USDT-USDT_1h_720.csv",
+    "bytes": 37142,
+    "sha256": "c7f7f625989386d88f6440eb04d6607c9be03d3def58438aa49ac5085c9febcb"
+   },
+   {
+    "file": "/tmp/ve-replay/APT_USDT-USDT_1h_8760.csv",
+    "bytes": 436888,
+    "sha256": "4ad02c92b450144d7aa123d22e75e72c230c8aec4ade8cbbc8e8d4d1ee21242a"
+   },
+   {
+    "file": "/tmp/ve-replay/ARB_USDT-USDT_1h_2160.csv",
+    "bytes": 119015,
+    "sha256": "ffb6117bff6175a9b0b390b2822dcd8be7393d4b7c96584fd05c7bd65d779796"
+   },
+   {
+    "file": "/tmp/ve-replay/ARB_USDT-USDT_1h_720.csv",
+    "bytes": 39613,
+    "sha256": "02e88cb508d7e084b1785ecfbd6b2ec08fd9fc8342d4010b6facbba8d60d09d1"
+   },
+   {
+    "file": "/tmp/ve-replay/ARB_USDT-USDT_1h_8760.csv",
+    "bytes": 474920,
+    "sha256": "84acbe6e920efcd5a1d21e5018b0c51443a066b1ffe0fe0a837b9578d7e5cd15"
+   },
+   {
+    "file": "/tmp/ve-replay/ATOM_USDT-USDT_1h_2160.csv",
+    "bytes": 97378,
+    "sha256": "979f9c874becdafaed044dfcd32efc6ef9d401d5c715fdea71055eebd81d5ebf"
+   },
+   {
+    "file": "/tmp/ve-replay/ATOM_USDT-USDT_1h_720.csv",
+    "bytes": 32401,
+    "sha256": "bbf6f059127ce01b6274f3f05ffa7c2816d60c7b96703c453bb9d6737277df2c"
+   },
+   {
+    "file": "/tmp/ve-replay/ATOM_USDT-USDT_1h_8760.csv",
+    "bytes": 394794,
+    "sha256": "6860769375ae84632bb0cb8e6c7fa2362ba68be7aede9cf59eda276aa0853574"
+   },
+   {
+    "file": "/tmp/ve-replay/AVAX_USDT-USDT_1h_2160.csv",
+    "bytes": 101068,
+    "sha256": "97908c734076224b4a06cfc6257758d4ea56a7176238c864122a2033f045a577"
+   },
+   {
+    "file": "/tmp/ve-replay/AVAX_USDT-USDT_1h_3000.csv",
+    "bytes": 139350,
+    "sha256": "118d274a4d888b4a6a12f15b51e6deaa86b669d0e513ef0e1ed1ab54c1719909"
+   },
+   {
+    "file": "/tmp/ve-replay/AVAX_USDT-USDT_1h_720.csv",
+    "bytes": 32982,
+    "sha256": "292305637c0893fc3e7376109ae88093fc9bb804a58d3f96a431db92e89d2a6f"
+   },
+   {
+    "file": "/tmp/ve-replay/AVAX_USDT-USDT_1h_8760.csv",
+    "bytes": 399277,
+    "sha256": "e8a1670f72acb733796d1bd67354fbbde8be10bfc58c9b3ae9c179164ff4cddd"
+   },
+   {
+    "file": "/tmp/ve-replay/BCH_USDT-USDT_1h_2160.csv",
+    "bytes": 108021,
+    "sha256": "ae3e2541421cabb68bb4c8e36238a6be6ce03158f05496133d342dd8c0dc521c"
+   },
+   {
+    "file": "/tmp/ve-replay/BCH_USDT-USDT_1h_3000.csv",
+    "bytes": 149862,
+    "sha256": "af2012cfacf4210c03a4507575a1919a5798e5510f21b7964d5ddc3c6e892316"
+   },
+   {
+    "file": "/tmp/ve-replay/BCH_USDT-USDT_1h_720.csv",
+    "bytes": 36184,
+    "sha256": "c701a73910198b96621f7c5e687b1f7b15d6b39f290d6b832ac5aebb95ee745b"
+   },
+   {
+    "file": "/tmp/ve-replay/BCH_USDT-USDT_1h_8760.csv",
+    "bytes": 436534,
+    "sha256": "8617167b497eb16101e7a7101bf54d99ea6db3de7ba7599f9005f8a64ae4efcc"
+   },
+   {
+    "file": "/tmp/ve-replay/BNB_USDT-USDT_1h_2160.csv",
+    "bytes": 107393,
+    "sha256": "02b51632ba04c987cf20a1d68658cb04fb5f56ef91a2df05be7bea493d419ff6"
+   },
+   {
+    "file": "/tmp/ve-replay/BNB_USDT-USDT_1h_3000.csv",
+    "bytes": 149089,
+    "sha256": "c36c59fdbdf62863a0e16e1ab4c1f2919a553f12cf15e9c38614b7c4983be640"
+   },
+   {
+    "file": "/tmp/ve-replay/BNB_USDT-USDT_1h_720.csv",
+    "bytes": 35767,
+    "sha256": "8044cfcfb78c0deca59b0d3bda6652aa676077e5adaa9de789bdeac53c16c453"
+   },
+   {
+    "file": "/tmp/ve-replay/BNB_USDT-USDT_1h_8760.csv",
+    "bytes": 434149,
+    "sha256": "6f75c0db59b1e380a0632c6506c804a15aa549ca1e23c955bd246a6bb37d3fcf"
+   },
+   {
+    "file": "/tmp/ve-replay/BTC_USDT-USDT_1h_2160.csv",
+    "bytes": 122818,
+    "sha256": "22ef5f12146e327a7825d0ed6f6001483bcf314a6ee15b8ad11021d1b01606b5"
+   },
+   {
+    "file": "/tmp/ve-replay/BTC_USDT-USDT_1h_3000.csv",
+    "bytes": 170388,
+    "sha256": "4fbdb2b1ff3faf10502ffab5c4f968b5b98ad4d1587978c66634ec0730b83747"
+   },
+   {
+    "file": "/tmp/ve-replay/BTC_USDT-USDT_1h_720.csv",
+    "bytes": 41070,
+    "sha256": "6956b65804c8f4f82a173d762d567c75a79b21b8e4259d1a1a3c9f043052aaf9"
+   },
+   {
+    "file": "/tmp/ve-replay/BTC_USDT-USDT_1h_8760.csv",
+    "bytes": 497857,
+    "sha256": "da8ca3494cde1d1a3f639d84c2f8faa652204cc39a83fc41730d34bb4b3eaee9"
+   },
+   {
+    "file": "/tmp/ve-replay/DOGE_USDT-USDT_1h_2160.csv",
+    "bytes": 120351,
+    "sha256": "add0d3cf5458f5f0dff962bd2873443884e72e3c2a1ae114eed7ee048a2ac369"
+   },
+   {
+    "file": "/tmp/ve-replay/DOGE_USDT-USDT_1h_3000.csv",
+    "bytes": 166892,
+    "sha256": "9ede7849b40c0253940f27a7b3d4ad3dc8591a424d98ef261d2df8c29f8d4a3d"
+   },
+   {
+    "file": "/tmp/ve-replay/DOGE_USDT-USDT_1h_720.csv",
+    "bytes": 40383,
+    "sha256": "9e32e5f694484e978518a377196e1e12214f733956ed6bbafd8b50f17d395e29"
+   },
+   {
+    "file": "/tmp/ve-replay/DOGE_USDT-USDT_1h_8760.csv",
+    "bytes": 487209,
+    "sha256": "995a8709058897137b2a59b1ab56ffa33877cbc0ee36531e3a4ea2b01cc555a3"
+   },
+   {
+    "file": "/tmp/ve-replay/DOT_USDT-USDT_1h_2160.csv",
+    "bytes": 100051,
+    "sha256": "36a6fa04fb821febe2881df0b9a35a58c7129f3e93829156af61166b77f96a5f"
+   },
+   {
+    "file": "/tmp/ve-replay/DOT_USDT-USDT_1h_3000.csv",
+    "bytes": 139049,
+    "sha256": "3f67bbec959233ba2ddf2f1ef24da90ed3156d6ac5a078a47360c4caaf056d21"
+   },
+   {
+    "file": "/tmp/ve-replay/DOT_USDT-USDT_1h_720.csv",
+    "bytes": 33217,
+    "sha256": "b709d972e478f7a4597e549d2e99ca90ee8eb6936ba30096eba7c18ec516153d"
+   },
+   {
+    "file": "/tmp/ve-replay/DOT_USDT-USDT_1h_8760.csv",
+    "bytes": 403845,
+    "sha256": "72441b54c42484243e1f43f5ba63c8221a69fd75fdbdc0a5770f21bd514ae923"
+   },
+   {
+    "file": "/tmp/ve-replay/ETH_USDT-USDT_1h_2160.csv",
+    "bytes": 120150,
+    "sha256": "145d3eaad6d416ae290c1f54436e01639b3f2ba724bf17fb5b13848cc6a01928"
+   },
+   {
+    "file": "/tmp/ve-replay/ETH_USDT-USDT_1h_3000.csv",
+    "bytes": 166727,
+    "sha256": "b606f45d03576a8e06bf6480b10a8ce48c4e9ad41157d565bce375a934d640ef"
+   },
+   {
+    "file": "/tmp/ve-replay/ETH_USDT-USDT_1h_720.csv",
+    "bytes": 40169,
+    "sha256": "5e4eeac767fe497d6fb2097394cef7f325d88af594db0c55d131639de819c62c"
+   },
+   {
+    "file": "/tmp/ve-replay/ETH_USDT-USDT_1h_8760.csv",
+    "bytes": 486603,
+    "sha256": "4bbd1a412d9c511f6b0f22cd8bbae12524bdd69ba7c6c142a61806c28efec386"
+   },
+   {
+    "file": "/tmp/ve-replay/INJ_USDT-USDT_1h_2160.csv",
+    "bytes": 100410,
+    "sha256": "fba82abce6077fb19ff76596eefb7d5e9dad7a0a107c0f31151c166a5f9b348a"
+   },
+   {
+    "file": "/tmp/ve-replay/INJ_USDT-USDT_1h_720.csv",
+    "bytes": 33580,
+    "sha256": "85c5a9e6b8f1c2fabd65fba0f057a72d928550b9a7f156cd0a74c777c0aaa2bb"
+   },
+   {
+    "file": "/tmp/ve-replay/INJ_USDT-USDT_1h_8760.csv",
+    "bytes": 403462,
+    "sha256": "9eba0b48c009a98a49b16e7554d5156f723e831bae5a5dd2763993a50b87eef9"
+   },
+   {
+    "file": "/tmp/ve-replay/LINK_USDT-USDT_1h_2160.csv",
+    "bytes": 103844,
+    "sha256": "ffecaa00c2ad93bc84ae8c8997ff22d9e972862eb8101e058105195e1267556f"
+   },
+   {
+    "file": "/tmp/ve-replay/LINK_USDT-USDT_1h_3000.csv",
+    "bytes": 144509,
+    "sha256": "7e18854a774496ad5067eb5f36b67ff7c3f4558db1754c5b8ad7bf558b4d9c6c"
+   },
+   {
+    "file": "/tmp/ve-replay/LINK_USDT-USDT_1h_720.csv",
+    "bytes": 32857,
+    "sha256": "3b69bf86663bcb528394eaa5e5773e276ba38be5ef8da16f6cd4bd2bd3baa3ed"
+   },
+   {
+    "file": "/tmp/ve-replay/LINK_USDT-USDT_1h_8760.csv",
+    "bytes": 412933,
+    "sha256": "1faec45d7d7d5bce47d2925eb580fe0da44fcc445874aa039baced88f4ab7fb9"
+   },
+   {
+    "file": "/tmp/ve-replay/LTC_USDT-USDT_1h_2160.csv",
+    "bytes": 99970,
+    "sha256": "8099a0214c193602ea2d35381dc3e2ce44680a067cee744a135d94881aab7f87"
+   },
+   {
+    "file": "/tmp/ve-replay/LTC_USDT-USDT_1h_3000.csv",
+    "bytes": 138370,
+    "sha256": "5c3e8d1c21002a44aeedcff16c5591b78a8784ccf3addba19ea8705a301c38e8"
+   },
+   {
+    "file": "/tmp/ve-replay/LTC_USDT-USDT_1h_720.csv",
+    "bytes": 33708,
+    "sha256": "89458e46498ac845fc4acec2e28616a4f8993787bdaefd76b93ff0efab088e29"
+   },
+   {
+    "file": "/tmp/ve-replay/LTC_USDT-USDT_1h_8760.csv",
+    "bytes": 402576,
+    "sha256": "05bb9010ea2c8a2801713d5ee49fb872beaf4bfaca8609ebbe4a8525f99aee06"
+   },
+   {
+    "file": "/tmp/ve-replay/NEAR_USDT-USDT_1h_2160.csv",
+    "bytes": 108848,
+    "sha256": "984909a0cb269c08124a16932dae2143cc3f037544375665a502d33c77d71c0f"
+   },
+   {
+    "file": "/tmp/ve-replay/NEAR_USDT-USDT_1h_720.csv",
+    "bytes": 36338,
+    "sha256": "2a6568fd42e245e1683977542d3f172f5a54b0d92f425cb7b4f62eca84091a29"
+   },
+   {
+    "file": "/tmp/ve-replay/NEAR_USDT-USDT_1h_8760.csv",
+    "bytes": 429406,
+    "sha256": "11c67b6f5c242b7b9e38c4da9cf28ec124f00f6a1eb41645a5e463cafc011f32"
+   },
+   {
+    "file": "/tmp/ve-replay/OP_USDT-USDT_1h_2160.csv",
+    "bytes": 117950,
+    "sha256": "3b4615545c64d79d4889bc6268554684ccecafd53fb26ec81eed94c691273d20"
+   },
+   {
+    "file": "/tmp/ve-replay/OP_USDT-USDT_1h_720.csv",
+    "bytes": 39661,
+    "sha256": "936fe3c88b7102b1f586e35201d1fe40d1eda329780e514284839ad1b5d5b607"
+   },
+   {
+    "file": "/tmp/ve-replay/OP_USDT-USDT_1h_8760.csv",
+    "bytes": 466799,
+    "sha256": "ebb0006039efba96fb12336c592fadc34da13bd820051a5eae07d15cc76a680e"
+   },
+   {
+    "file": "/tmp/ve-replay/SOL_USDT-USDT_1h_2160.csv",
+    "bytes": 104185,
+    "sha256": "eed67d341bf4d0bed4aee1aeb8041a0b030bfb721b53892b1d84bb81ea15d1b4"
+   },
+   {
+    "file": "/tmp/ve-replay/SOL_USDT-USDT_1h_3000.csv",
+    "bytes": 144698,
+    "sha256": "4d3e49f0b8bacda65cd0cfa94145e67792b46ddb403544d0942060b8fd6041e4"
+   },
+   {
+    "file": "/tmp/ve-replay/SOL_USDT-USDT_1h_720.csv",
+    "bytes": 33264,
+    "sha256": "d1a37b2e19aaadc870cd0b249448e0f72d0e7509176a55dd127b13a5552c0a6a"
+   },
+   {
+    "file": "/tmp/ve-replay/SOL_USDT-USDT_1h_8760.csv",
+    "bytes": 417373,
+    "sha256": "3ade76dbc5e7a0df4d486b206722ef3af987e9e899c83ec3328c5eb1e37976e2"
+   },
+   {
+    "file": "/tmp/ve-replay/SUI_USDT-USDT_1h_2160.csv",
+    "bytes": 109961,
+    "sha256": "9d1c20d1df6f43e77c9fb70cd2e4a1c586f372180ddd27bafd058e86b5ac4b57"
+   },
+   {
+    "file": "/tmp/ve-replay/SUI_USDT-USDT_1h_720.csv",
+    "bytes": 36762,
+    "sha256": "212f2750130bf0b5f40e7050acb6f22a676449f4bd1cbe24c6d2e1dc8291328e"
+   },
+   {
+    "file": "/tmp/ve-replay/SUI_USDT-USDT_1h_8760.csv",
+    "bytes": 445894,
+    "sha256": "76719ead2fa35345e8cf122738d3efadc71ab88394b7e43d6cfa59d5f72f2e3b"
+   },
+   {
+    "file": "/tmp/ve-replay/TRX_USDT-USDT_1h_2160.csv",
+    "bytes": 113761,
+    "sha256": "66ec035a3f49faf59363c5f156398cdbf691a431c3f7d9a82def7834c24895db"
+   },
+   {
+    "file": "/tmp/ve-replay/TRX_USDT-USDT_1h_720.csv",
+    "bytes": 38035,
+    "sha256": "7beaa400677eaa31d655dd76e74c5bba790cb194ce2184ea6b7e441caddfc6ec"
+   },
+   {
+    "file": "/tmp/ve-replay/TRX_USDT-USDT_1h_8760.csv",
+    "bytes": 458190,
+    "sha256": "e78fe4c06b667ad0ed5420187d04894def02fb6ce28ffca6b2fea9482720f2a5"
+   },
+   {
+    "file": "/tmp/ve-replay/XRP_USDT-USDT_1h_2160.csv",
+    "bytes": 109269,
+    "sha256": "1cb3935309f6727f14d8e2b2d8f304213fac36e7e66288b3f618e846bfb2486d"
+   },
+   {
+    "file": "/tmp/ve-replay/XRP_USDT-USDT_1h_3000.csv",
+    "bytes": 151657,
+    "sha256": "d81fc57b3b5dd09009005db77eb43672c1e7b5bef16487863d50c73c27d0477a"
+   },
+   {
+    "file": "/tmp/ve-replay/XRP_USDT-USDT_1h_720.csv",
+    "bytes": 36473,
+    "sha256": "0b88d8e5f9f6b9986e8f9f63de7538545b598ff265dde4f6efc5c66520c69390"
+   },
+   {
+    "file": "/tmp/ve-replay/XRP_USDT-USDT_1h_8760.csv",
+    "bytes": 443094,
+    "sha256": "f389d4f3b360f9cfd0260849abeeb36766661e9ca2a2981e2bd32b3868921c1e"
+   }
+  ],
+  "gate_oi_4h": [
+   {
+    "file": "/tmp/ve-qual/gate_oi/ADA_USDT-USDT_4h.csv",
+    "bytes": 28715,
+    "sha256": "4bb711f86bcb69d3618705c210e820b9827624fa06782261f826a411b725420f"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/BNB_USDT-USDT_4h.csv",
+    "bytes": 30836,
+    "sha256": "96336bc94c5ce029b63a0c46097abffb8d22a57d384f977bd89025f56791628f"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/BTC_USDT-USDT_4h.csv",
+    "bytes": 33486,
+    "sha256": "7418ec8de0b91d6a72945746ebd96d330bce45006e38b718445c65cf2bd440fd"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/DOGE_USDT-USDT_4h.csv",
+    "bytes": 30824,
+    "sha256": "118a8cbf6cfeefa74a19a85260aa1d40c46b39d6e2241c6788af9b970616fc86"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/ETH_USDT-USDT_4h.csv",
+    "bytes": 31887,
+    "sha256": "9b6d1660cc1ba612112d07b05541e5ae400172fd642f3ccdf37a10de55e8aa3e"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/LTC_USDT-USDT_4h.csv",
+    "bytes": 28837,
+    "sha256": "71a303647fbbfac17cc6dc8b10f6309d566254afd0980b743cbaeec9c38aa9a1"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/SOL_USDT-USDT_4h.csv",
+    "bytes": 28787,
+    "sha256": "ef227d499092e2d2e3c43ffe005559d2faa6da4424125dc881b886c85d7ede62"
+   },
+   {
+    "file": "/tmp/ve-qual/gate_oi/XRP_USDT-USDT_4h.csv",
+    "bytes": 29745,
+    "sha256": "f175664d19aad9da2b4e1ae237fda5ff3b30af0ac1d21a9851dd92f8821af3a3"
+   }
+  ],
+  "v4_binance_1h": [
+   {
+    "file": "/tmp/ve-v4/binance/ADA_USDT-USDT_1h.csv.gz",
+    "bytes": 330283,
+    "sha256": "8f356675a65c06a2451070737a5cfe7bd6519a6cdd6aae0cbe62f607f5963a3a"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/BNB_USDT-USDT_1h.csv.gz",
+    "bytes": 365716,
+    "sha256": "fb586313ac875b898c99495c2e1fabc7376b74c001cde4635fe6804c70535437"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/BTC_USDT-USDT_1h.csv.gz",
+    "bytes": 413700,
+    "sha256": "c7f712d0de4b78630edbd2ba9d3523bd676293a59281098d559f685dfa2d2242"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/DOGE_USDT-USDT_1h.csv.gz",
+    "bytes": 369185,
+    "sha256": "6454b04a035ee1bb9a54df82ebe9b6577d1f888541f709bf057dbe23735f7d49"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/ETH_USDT-USDT_1h.csv.gz",
+    "bytes": 419166,
+    "sha256": "ba8526fc6c5a02a957c5ed81baad9cfc85691ff7bcfb3ee55f2ed45798655409"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/LTC_USDT-USDT_1h.csv.gz",
+    "bytes": 345117,
+    "sha256": "cf70a467ded422ef7c888851e6515092b44719eb1eee4e865bf9734d20bd3a7c"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/SOL_USDT-USDT_1h.csv.gz",
+    "bytes": 355704,
+    "sha256": "fd76f25c899151318541a6b276a34ef81443c4bbd06fa563e3cc3b019e7b0d77"
+   },
+   {
+    "file": "/tmp/ve-v4/binance/XRP_USDT-USDT_1h.csv.gz",
+    "bytes": 367719,
+    "sha256": "c3929da86bb5af221d514c48c616c6cf19ddf7461b0bcca08781705cdb14399a"
+   }
+  ],
+  "v4_funding": [
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_ADA_USDT-USDT.csv",
+    "bytes": 57926,
+    "sha256": "0b15ccf4e0f284a0768e7c35efbdb77fa220b0b1d8cffaeb7fc211b99d076cd0"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_BNB_USDT-USDT.csv",
+    "bytes": 51440,
+    "sha256": "59bea4329bd574364afd207470d7e79f482d56b501d817ae4b56c619172e79df"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_BTC_USDT-USDT.csv",
+    "bytes": 58683,
+    "sha256": "280d3984aedc36e2583849b71c5350790be51622d71dd02ff1d8ebba5c94dfde"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_DOGE_USDT-USDT.csv",
+    "bytes": 58329,
+    "sha256": "53193b2c8c680c1836d409db7e883efc6c242ff3799a8763257bfb1868d0f753"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_ETH_USDT-USDT.csv",
+    "bytes": 58844,
+    "sha256": "692cd798339edfdafa67599fbeb5d75a7e6bcd55d8ad71fb9b3e757393c4e191"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_LTC_USDT-USDT.csv",
+    "bytes": 58042,
+    "sha256": "481319ae80821b5dbe4cd6810922e8fdbcbad7cb0527c8bcd8a793ace932b4e9"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_SOL_USDT-USDT.csv",
+    "bytes": 59298,
+    "sha256": "4c6148140f957ce8a48555deb6aa4076d49a21975bd6901419334e2a3591363f"
+   },
+   {
+    "file": "/tmp/ve-v4/funding/funding_binance_XRP_USDT-USDT.csv",
+    "bytes": 58613,
+    "sha256": "822631fd760b01ee46af346e0d26bdbfa4ce5cec6531a3e33c2a7a6a2ba1801d"
+   }
+  ],
+  "gold_4h": [
+   {
+    "file": "/tmp/CL_gate_4h.csv",
+    "bytes": 101082,
+    "sha256": "e0e01535f6adccfe84ec6bba3c3f91578aba8ff01d2e8298c99f0a7599cbfcf2"
+   },
+   {
+    "file": "/tmp/XAU_gate_4h.csv",
+    "bytes": 164641,
+    "sha256": "b9bf14736ca71a7fd8b21dce786011b759b535fec144dce7b3f5927c7d5bb093"
+   }
+  ],
+  "gold_4h_bin": [
+   {
+    "file": "/tmp/CL_bin_4h.csv",
+    "bytes": 114531,
+    "sha256": "ad6dc1bcc30c68f4778a3bb527d217c4cac9c7c7eb12854bdcf72113f71af45c"
+   },
+   {
+    "file": "/tmp/PAXG_bin_4h.csv",
+    "bytes": 1020218,
+    "sha256": "6edbebeed2fe2eb0812e6a1899eea5fe5e47202d4636f704add26d59cbe048e3"
+   },
+   {
+    "file": "/tmp/XAU_bin_4h.csv",
+    "bytes": 178210,
+    "sha256": "59e4a3e57b7b85fc4c3d6875f08a064bffafc18b2b3e96aafbccd4b04ff377a0"
+   }
+  ]
+ }
+}

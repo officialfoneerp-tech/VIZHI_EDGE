@@ -702,7 +702,7 @@ remains `cbf4dee`.
 
 | Study | Result |
 |---|---|
-| 730-day crypto baselines | completed on 10 pairs, 4 strategies, complete funding (2,190 settlements/pair) |
+| 730-day crypto baselines | completed on 10 pairs, 4 strategies, complete funding (2,190 settlements/pair): S&D −0.179/−0.202/−0.139 R (REJECTED confirmed); Adaptive +0.094 R, PF 1.12, P(E≤0) 39.8 %, folds −0.533/−0.460/+0.256/+1.085 → **downgraded to INSUFFICIENT_EVIDENCE** |
 | Adaptive concentration | June 2026 = 75.8 % of 365 d R (3 gap shorts = 70.5 % of June); live-like portfolio constraints cut June to 57 %; pre-registered monthly profit lock +10 R cuts it to 51.8 % and DD 8.65→7.60 R with OOS 26.54 vs 25.65 — supported as an option, not enabled |
 | C2 negative quarter | family-wide whipsaw (baseline Q3 −0.169, tailwind −0.401, short −0.341); short-only beats baseline in 7/7 regime cuts (bear/bull/range × high/mid/low vol × side) |
 | New mechanisms (4 h, 20 pairs, 730 d) | momentum breakout REJECTED; trend retest REJECTED; **volatility expansion +0.203 R/PF 1.37, all pairs & folds positive, holdout +0.052, doubled-cost +0.120, Gate 180 d cross-check +0.136/PF 1.24 → candidate (weakening)**; RSI2 mean reversion REJECTED; funding divergence INSUFFICIENT (n=18) |

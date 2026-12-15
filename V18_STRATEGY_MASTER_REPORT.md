@@ -8,12 +8,14 @@
 **Date:** 2026-12-15
 **Verdict in one line:** two C2 funding-filter books are now
 **running in isolation** after independent implementation acceptance and
-runtime safety verification; Adaptive's June-2026 concentration is quantified
-and a modest pre-registered profit lock is the only rule that reduces it
-without losing out-of-sample R; a genuinely new mechanism
-(**Volatility Expansion 4H**) survives costs, every pair and every fold but is
-weakening; **Open-Interest divergence** produced one rejected hypothesis and
-one unconfirmed lead; Supply & Demand stays retired.
+runtime safety verification; the completed 730-day baseline **downgrades
+Adaptive Pro to INSUFFICIENT_EVIDENCE** (two-year expectancy +0.094 R is
+indistinguishable from zero, three of four folds negative — the 365-day
+strength is one crash month) while a modest pre-registered monthly profit lock
+reduces that month's share without losing out-of-sample R; a genuinely new
+mechanism (**Volatility Expansion 4H**) survives costs, every pair and every
+fold but is weakening; **Open-Interest divergence** produced one rejected
+hypothesis and one unconfirmed lead; Supply & Demand stays retired.
 
 ---
 
@@ -94,14 +96,29 @@ fabricated and the clock was not accelerated**. Status snapshot lives in
 
 ---
 
-## 3. 730-day baseline completion
+## 3. 730-day baseline completion — and the Adaptive downgrade
 
 The pending V17 730-day window was completed on the fixed-funding harness:
-10 pairs, 1 h Binance candles, 2,190 settlements per pair (complete), four
-strategies. Results are in `research/external_tech/evidence/strategy/win730.json`
-and summarised in §8. It confirms the V17 direction over two years: Supply &
-Demand negative, Adaptive positive but concentration-dependent, and C2 flat
-(C2's own 730 d window was already complete).
+10 pairs, 1 h Binance candles, 2,190 settled funding events per pair, complete
+coverage, `validation_ok=true`. BTC spent the 730 days in all three regimes
+(4 h bars: bull 1,158, range 1,682, bear 1,534).
+
+| Strategy | n | Win % | Exp R | PF | Max DD | Bootstrap P(E≤0) | Span folds (exp R) | Positive months |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| Supply & Demand V1 | 604 | 32.5 | −0.179 | 0.76 | −112.9 R | 99.7 % | −0.132 / −0.104 / −0.257 / −0.241 | 6/25 |
+| Supply & Demand V2 | 241 | 40.2 | −0.202 | 0.69 | −49.3 R | 98.9 % | −0.461 / +0.161 / −0.356 / −0.209 | 7/25 |
+| Supply & Demand Unified | 238 | 42.0 | −0.139 | 0.78 | −32.7 R | 93.9 % | −0.225 / −0.096 / +0.010 / −0.280 | 8/25 |
+| **Adaptive Pro** | 204 | 29.4 | **+0.094** | **1.12** | −61.8 R | **39.8 %** | **−0.533 / −0.460 / +0.256 / +1.085** | **6/22** |
+
+**This changes Adaptive's classification.** The V17 365-day figure (+0.737 R,
+PF 2.17) was the last of the four folds; over the full two years the same
+frozen strategy earns +0.094 R per trade (PF 1.12) with bootstrap
+P(E≤0) = 39.8 % and three of four folds negative, and only 6 of 22 months
+positive. It fails the pre-registered gates (PF < 1.15, P(E≤0) > 0.10, fewer
+than 60 % of folds positive). Adaptive is therefore **INSUFFICIENT_EVIDENCE**
+over a two-year window; its existing staging paper book is preserved unchanged
+and no new rule or book is proposed. Supply & Demand is confirmed REJECTED in
+every fold and window.
 
 ---
 
@@ -112,6 +129,12 @@ Demand negative, Adaptive positive but concentration-dependent, and C2 flat
 SHORT trades (68.8 % win) across 9 pairs; three gap-through-target shorts
 entered 2026-06-04 04:00 (ETH +15.75 R, LINK +11.47 R, XRP +10.99 R) are
 **70.5 % of June**. The structure is a crash-capture month, not a normal month.
+
+**Two-year context.** The completed 730-day baseline (§3) shows the June-2026
+windfall is what makes the 365-day window positive: over two years the same
+strategy earns +0.094 R per trade, three of four folds are negative and
+P(E≤0) is 39.8 %. The analysis below therefore treats the June dependence as a
+symptom of period-dependence, not a fixable defect.
 
 **What survives portfolio rules.** The V17 replay ran each pair independently;
 the live book has slots and a same-side cap. With `portfolio_sim` MTM (1 h
@@ -156,8 +179,9 @@ rejected (n=13, holdout negative).
 **What the Jun–Sep 2026 quarter was.** It was negative for the whole family,
 not for the filter alone: baseline −0.169 R (81 trades), funding tailwind
 −0.401 R (24 trades), short-only −0.341 R (21 trades). The quarter is a
-whipsaw: 17 of 24 tailwind trades stopped out within days; BTC was mostly
-"bear" by EMA structure but price kept pausing and reversing.
+whipsaw: of the 24 tailwind trades, **16 stopped out, 8 timed out at a small
+loss or gain and none reached target**; BTC was mostly "bear" by EMA structure
+but price kept pausing and reversing.
 
 **Regime robustness** (full history 2024-10 → 2026-12, causal BTC/regime
 features from closed 4 h bars before entry):
@@ -260,11 +284,11 @@ drawdown when added at full 0.5 % risk.
 |---|---|---|
 | C2 Funding Tailwind | +0.284 R 730 d, +0.334 R 365 d, PF 1.61, holdout +0.715, 3/4 in-window quarters, 7/8 regime cuts | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
 | C2 Short-only Funding Tailwind | +0.348 R 730 d, +0.415 R 365 d, PF 1.81, P(E≤0) 0.9 %, 7/7 cuts better than baseline; post-hoc refinement disclosed | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
-| Adaptive Pro | +0.737 R 365 d, PF 2.17; June = 75.8 % of the year; live-like share 57 %; +10 R profit lock 52 % with same OOS | **PROMISING_RESEARCH_CANDIDATE** — existing paper book preserved; no rule change |
+| Adaptive Pro | 365 d +0.737 R, PF 2.17 — but **730 d +0.094 R, PF 1.12, P(E≤0) 39.8 %, 1/4 folds positive**; June = 75.8 % of the 365-day R | **INSUFFICIENT_EVIDENCE** (downgraded by the 730-day window) — existing paper book preserved unchanged; +10 R profit lock recorded as an option only |
 | Volatility Expansion 4H | +0.203 R 730 d, PF 1.37, every pair/fold positive, doubled cost +0.120, holdout only +0.052 | **PROMISING_RESEARCH_CANDIDATE** (decaying; no forward book yet) |
 | Golden Oil | executable +0.27–0.67 R per instrument (n=20–47), funded, doubled-cost positive; Gate XAU sensitive to median-charged trades | **INSUFFICIENT_EVIDENCE** (paper only) |
 | OI-build control (post-hoc) | +0.164 R 180 d pilot, recent 90 d flat, 5/8 pairs | **INSUFFICIENT_EVIDENCE** (unconfirmed lead) |
-| Supply & Demand V1 / V2 / Unified | negative in every window incl. 730 d (see win730) | **REJECTED** (retired) |
+| Supply & Demand V1 / V2 / Unified | 730 d: −0.179 / −0.202 / −0.139 R, PF 0.76 / 0.69 / 0.78, P(E≤0) 99.7 / 98.9 / 93.9 % | **REJECTED** (retired) |
 | Momentum breakout 4H / Trend retest 4H / RSI2 mean reversion / Funding divergence 4H / OI flow reversal | holdout ≤ 0 or negative full-window / too rare | **REJECTED** (or INSUFFICIENT for the rare one) |
 
 No strategy is `QUALIFIED_FOR_PAPER_TEST` in the sense of "cleared by forward

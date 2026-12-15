@@ -1,0 +1,104 @@
+{
+  "validation_ok": true,
+  "pairs": 10,
+  "requested_pairs": 10,
+  "funding_events_min": 2190,
+  "windows": {},
+  "strategies": {
+    "supply_demand_v1": {
+      "730d": {
+        "n": 604,
+        "win": 32.5,
+        "exp": -0.1787,
+        "pf": 0.765,
+        "tot": -107.94,
+        "maxdd_r": -112.94
+      },
+      "365d": {
+        "n": 306,
+        "win": 31.4,
+        "exp": -0.2191,
+        "pf": 0.719,
+        "tot": -67.03,
+        "maxdd_r": -95.5
+      },
+      "positive_months": 6,
+      "months": 25,
+      "note": "monthly bucketed by exit month"
+    },
+    "supply_demand_v2": {
+      "730d": {
+        "n": 241,
+        "win": 40.2,
+        "exp": -0.2019,
+        "pf": 0.694,
+        "tot": -48.65,
+        "maxdd_r": -49.31
+      },
+      "365d": {
+        "n": 126,
+        "win": 39.7,
+        "exp": -0.2254,
+        "pf": 0.665,
+        "tot": -28.4,
+        "maxdd_r": -35.43
+      },
+      "positive_months": 7,
+      "months": 25,
+      "note": "monthly bucketed by exit month"
+    },
+    "supply_demand_unified": {
+      "730d": {
+        "n": 238,
+        "win": 42.0,
+        "exp": -0.1385,
+        "pf": 0.784,
+        "tot": -32.95,
+        "maxdd_r": -32.71
+      },
+      "365d": {
+        "n": 130,
+        "win": 43.1,
+        "exp": -0.1288,
+        "pf": 0.796,
+        "tot": -16.75,
+        "maxdd_r": -23.88
+      },
+      "positive_months": 8,
+      "months": 25,
+      "note": "monthly bucketed by exit month"
+    },
+    "adaptive_pro": {
+      "730d": {
+        "n": 204,
+        "win": 29.4,
+        "exp": 0.0938,
+        "pf": 1.122,
+        "tot": 19.14,
+        "maxdd_r": -61.79
+      },
+      "365d": {
+        "n": 97,
+        "win": 43.3,
+        "exp": 0.7373,
+        "pf": 2.17,
+        "tot": 71.52,
+        "maxdd_r": -14.71
+      },
+      "positive_months": 6,
+      "months": 22,
+      "note": "monthly bucketed by exit month"
+    }
+  },
+  "regime_coverage_btc_4h": {
+    "warmup": 6,
+    "bull": 1158,
+    "range": 1682,
+    "bear": 1534
+  },
+  "window": {
+    "start": "2024-12-14 20:00:00+00:00",
+    "end": "2026-12-14 16:00:00+00:00",
+    "bars_4h": 4380
+  }
+}

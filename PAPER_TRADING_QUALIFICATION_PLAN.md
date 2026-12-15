@@ -71,3 +71,26 @@ deployment of `cbf4dee` was the only service event of this cycle.
 2. Whether to continue the Adaptive paper book as-is (no change needed).
 3. Whether any strategy may ever be promoted to live — out of scope here, and
    none is proposed.
+
+---
+
+## V18 update (2026-12-15)
+
+* **Running now:** `vizhi-c2-ft-paper` (C2 Funding Tailwind) and
+  `vizhi-c2-short-paper` (C2 Short-only Funding Tailwind), started
+  2026-12-15T03:47Z, each 1,000 start equity, 0.5 %/trade, 5 slots, isolated
+  directory and systemd unit. The original `vizhi-c2-paper` book is preserved.
+  Their first trade is forward evidence; nothing is backfilled.
+* **Candidate without a book:** Volatility Expansion 4H (see V18 master report
+  §6). Before a book is created it needs its own implementation (a new engine
+  or a paper runner), exact parity with its replay, and an independent
+  implementation audit — the same gate the C2 variants passed.
+* **No rule changes:** the +10 R monthly profit lock for Adaptive is recorded
+  as an owner option only; Adaptive's live book is unchanged. The completed
+  730-day baseline downgrades Adaptive to INSUFFICIENT_EVIDENCE (two-year
+  expectancy +0.094 R, P(E≤0) 39.8 %); its book stays as an observation, not a
+  qualification path unless a new window justifies it. Golden Oil stays
+  paper-only; Supply & Demand stays retired.
+* Forward evidence is collected naturally by the services; the qualification
+  floors (100 closed crypto trades; 40 per gold instrument) and the sequential
+  degradation test are unchanged.
