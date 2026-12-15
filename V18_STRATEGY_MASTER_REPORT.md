@@ -311,8 +311,10 @@ published rate).
 No strategy is `QUALIFIED_FOR_PAPER_TEST` in the sense of "cleared by forward
 evidence": the two C2 candidates are **in** paper test, the 100-closed-trade
 floor is untouched, and no promotion is proposed. The 80 % monthly win-rate
-aspiration is not reached by any candidate (best: C2 short-only 73 % of active
-months; portfolio-level 9/13 = 69 % positive months) and was not forced.
+aspiration is not reached under either reading — monthly consistency (best:
+C2 short-only 73 % of active months; portfolio-level 9/13 = 69 % positive
+months) or overall trade win rate (best surviving candidate C2 short-only
+48.2 % in 365 d) — and it was not forced.
 
 ---
 

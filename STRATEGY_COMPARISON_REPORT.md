@@ -59,9 +59,12 @@ full risk raises drawdown and lowers monthly consistency. The two-book crypto
 portfolio (Adaptive + C2 short) earns ~2× either book at 6.6 % DD — slightly
 above either alone (5.4 %, 5.6 %) but far below C2 baseline (12.3 %).
 
-## 4. Monthly trade-win-rate aspiration (80 %)
+## 4. The 80 % monthly win-rate aspiration
 
-| Strategy / book | Monthly-trade share positive |
+Interpreted as **monthly consistency** — the share of active months with
+positive net R:
+
+| Strategy / book | Positive months |
 |---|---:|
 | Adaptive (365 d) | 6/11 months (55 %); June 2026 69 % trade wins |
 | C2 funding tailwind (last 13 months) | 8/13 positive months |
@@ -69,10 +72,12 @@ above either alone (5.4 %, 5.6 %) but far below C2 baseline (12.3 %).
 | Volatility Expansion | 7/13 positive months |
 | Two-book portfolio (Adaptive + C2 short) | 9/13 positive months (69 %) |
 
-No strategy reaches 80 % and none was tuned toward it. The honest summary is
-that the 80 % target is not supported by any unforced result; forcing it
-requires either far fewer trades (below the sample floor) or synthetic
-selection.
+Under the trade-level reading the best surviving 365-day candidate is C2
+short-only at 48.2 % winning trades (overall); a small-sample month can exceed
+80 % by chance (June 2026 Adaptive 68.8 %), but no candidate sustains it.
+No strategy reaches 80 % under either reading and none was tuned toward it.
+Forcing it would require far fewer trades (below the sample floor) or
+synthetic selection.
 
 ## 5. What changed since V17
 
