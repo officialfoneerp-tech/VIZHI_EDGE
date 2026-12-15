@@ -3,37 +3,37 @@
  "source": "/home/ubuntu/edge-v18/research/external_tech/evidence/v18/mechanisms_4h.json",
  "VOL_EXPANSION_4H": {
   "n": 1203,
-  "exp": 0.1995,
-  "PF": 1.365,
+  "exp": 0.1974,
+  "PF": 1.36,
   "MC": {
    "n_trades": 1203,
-   "block": 21.2452,
+   "block": 21.2605,
    "scheme": "stationary",
    "runs": 2000,
    "risk_frac": 0.01,
-   "expectancy": 0.1995,
-   "p05": 0.0691,
-   "p50": 0.2001,
-   "p95": 0.3396,
-   "dd_p50": 0.4012,
-   "dd_p95": 0.5892,
+   "expectancy": 0.1974,
+   "p05": 0.0673,
+   "p50": 0.1976,
+   "p95": 0.3377,
+   "dd_p50": 0.4033,
+   "dd_p95": 0.5915,
    "prob_dd_ge_limit": 1.0,
-   "prob_exp_le_0": 0.0045,
+   "prob_exp_le_0": 0.005,
    "prob_ruin": 0.0,
-   "prob_terminal_below_start": 0.0065
+   "prob_terminal_below_start": 0.007
   },
   "folds": [
    {
     "fold": 1,
     "n": 315,
-    "exp": 0.3328,
-    "pf": 1.606
+    "exp": 0.3312,
+    "pf": 1.602
    },
    {
     "fold": 2,
     "n": 321,
-    "exp": 0.0792,
-    "pf": 1.148
+    "exp": 0.0729,
+    "pf": 1.135
    },
    {
     "fold": 3,
@@ -55,7 +55,7 @@
    },
    "APT/USDT:USDT": {
     "count": 67,
-    "mean": 0.09
+    "mean": 0.08
    },
    "ARB/USDT:USDT": {
     "count": 73,
@@ -63,7 +63,7 @@
    },
    "ATOM/USDT:USDT": {
     "count": 56,
-    "mean": 0.043
+    "mean": 0.033
    },
    "AVAX/USDT:USDT": {
     "count": 61,
@@ -71,7 +71,7 @@
    },
    "BCH/USDT:USDT": {
     "count": 54,
-    "mean": 0.054
+    "mean": 0.05
    },
    "BNB/USDT:USDT": {
     "count": 54,
@@ -87,7 +87,7 @@
    },
    "DOT/USDT:USDT": {
     "count": 62,
-    "mean": 0.477
+    "mean": 0.473
    },
    "ETH/USDT:USDT": {
     "count": 69,
@@ -95,7 +95,7 @@
    },
    "INJ/USDT:USDT": {
     "count": 63,
-    "mean": 0.138
+    "mean": 0.136
    },
    "LINK/USDT:USDT": {
     "count": 54,
@@ -107,7 +107,7 @@
    },
    "NEAR/USDT:USDT": {
     "count": 57,
-    "mean": 0.384
+    "mean": 0.382
    },
    "OP/USDT:USDT": {
     "count": 68,
@@ -123,7 +123,7 @@
    },
    "TRX/USDT:USDT": {
     "count": 51,
-    "mean": 0.1
+    "mean": 0.087
    },
    "XRP/USDT:USDT": {
     "count": 58,
@@ -133,17 +133,17 @@
   "sides": {
    "LONG": {
     "count": 324,
-    "mean": 0.147
+    "mean": 0.145
    },
    "SHORT": {
     "count": 879,
-    "mean": 0.219
+    "mean": 0.217
    }
   },
-  "doubled_cost_exp": 0.1583,
-  "doubled_cost_PF": 1.277,
-  "tripled_cost_exp": 0.1172,
-  "tripled_cost_PF": 1.197,
+  "doubled_cost_exp": 0.1562,
+  "doubled_cost_PF": 1.273,
+  "tripled_cost_exp": 0.1151,
+  "tripled_cost_PF": 1.193,
   "monthly_share": 7,
   "months": 13,
   "holdout": {
@@ -156,11 +156,11 @@
   },
   "development": {
    "n": 900,
-   "win": 44.1,
-   "exp": 0.2506,
-   "pf": 1.471,
-   "tot": 225.5,
-   "maxdd_r": -33.86
+   "win": 44.0,
+   "exp": 0.2477,
+   "pf": 1.465,
+   "tot": 222.94,
+   "maxdd_r": -34.14
   },
   "windows": {
    "30d": {
@@ -168,14 +168,14 @@
     "win": 21.2,
     "exp": -0.3826,
     "pf": 0.491,
-    "tot": -19.89,
+    "tot": -19.9,
     "maxdd_r": -30.12
    },
    "90d": {
     "n": 173,
     "win": 38.2,
     "exp": 0.0577,
-    "pf": 1.097,
+    "pf": 1.096,
     "tot": 9.98,
     "maxdd_r": -31.89
    },
@@ -188,20 +188,20 @@
     "maxdd_r": -31.89
    },
    "365d": {
-    "n": 593,
-    "win": 43.0,
-    "exp": 0.1757,
-    "pf": 1.321,
-    "tot": 104.19,
+    "n": 592,
+    "win": 42.9,
+    "exp": 0.1755,
+    "pf": 1.32,
+    "tot": 103.88,
     "maxdd_r": -31.89
    },
    "730d": {
     "n": 1203,
-    "win": 42.5,
-    "exp": 0.1995,
-    "pf": 1.365,
-    "tot": 239.98,
-    "maxdd_r": -33.86
+    "win": 42.4,
+    "exp": 0.1974,
+    "pf": 1.36,
+    "tot": 237.42,
+    "maxdd_r": -34.14
    }
   }
  }

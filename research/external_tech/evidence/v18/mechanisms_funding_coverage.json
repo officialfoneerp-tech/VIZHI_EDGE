@@ -1,0 +1,146 @@
+{
+  "fetched_utc": "2026-12-15T17:59:54.366413+00:00",
+  "window_start_ms": 1734134400000,
+  "pairs": {
+    "ADA/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "APT/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "ARB/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "ATOM/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "AVAX/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "BCH/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "BNB/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "BTC/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "DOGE/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "DOT/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "ETH/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "INJ/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "LINK/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "LTC/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "NEAR/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "OP/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "SOL/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    },
+    "SUI/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "TRX/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 1095,
+      "pages_fetched": 4
+    },
+    "XRP/USDT:USDT": {
+      "events": 2196,
+      "first": "2024-12-14T00:00:00+00:00",
+      "last": "2026-12-15T16:00:00.002000+00:00",
+      "old_events": 2190,
+      "pages_fetched": 4
+    }
+  }
+}

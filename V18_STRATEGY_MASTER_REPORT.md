@@ -235,37 +235,39 @@ open. Development = 2024-12-15 → 2026-06-14; **reserved holdout** =
 
 | Mechanism | n | Exp R | PF | Dev exp | Holdout exp (n) | Status |
 |---|---:|---:|---:|---:|---:|---|
-| MOM_BREAKOUT_4H (Donchian-20 + EMA50/200) | 1926 | +0.012 | 1.02 | +0.040 | −0.061 (528) | **REJECTED** |
-| TREND_RETEST_4H (breakout + retest held) | 1714 | −0.025 | 0.97 | −0.067 | +0.091 (453) | **REJECTED** |
-| **VOL_EXPANSION_4H** (ATR percentile crossing 70 + EMA200) | 1203 | **+0.200** | **1.37** | +0.251 | **+0.048 (303)** | **PROMISING_RESEARCH_CANDIDATE** (weakening) |
-| MEANREV_RSI2_RANGE_4H (RSI2 extreme + ADX<20) | 777 | −0.073 | 0.70 | −0.062 | −0.104 (221) | **REJECTED** |
-| FUNDING_DIVERGENCE_4H (3-day funding z ≥ 1.5 vs EMA50) | 18 | −0.044 | 0.93 | +0.056 | −0.546 (3) | **INSUFFICIENT** (too rare) |
+| MOM_BREAKOUT_4H (Donchian-20 + EMA50/200) | 1926 | +0.010 | 1.01 | +0.037 | −0.062 (528) | **REJECTED** |
+| TREND_RETEST_4H (breakout + retest held) | 1714 | −0.027 | 0.96 | −0.069 | +0.091 (453) | **REJECTED** |
+| **VOL_EXPANSION_4H** (ATR percentile crossing 70 + EMA200) | 1203 | **+0.197** | **1.36** | +0.248 | **+0.048 (303)** | **PROMISING_RESEARCH_CANDIDATE** (weakening) |
+| MEANREV_RSI2_RANGE_4H (RSI2 extreme + ADX<20) | 777 | −0.073 | 0.70 | −0.061 | −0.104 (221) | **REJECTED** |
+| FUNDING_DIVERGENCE_4H (3-day funding z ≥ 1.5 vs EMA50) | 31 | +0.060 | 1.10 | +0.124 | −0.546 (3) | **INSUFFICIENT** (holdout negative, too few) |
 
-**VOL_EXPANSION_4H detail.** Win 42.5 %; windows: 30 d −0.383, 90 d +0.058,
-180 d +0.044, 365 d +0.176, 730 d +0.200; four span folds all positive
-(+0.333 / +0.079 / +0.358 / +0.048); **all 20 pairs positive** (+0.043 …
-+0.514); LONG +0.147 (324) and SHORT +0.219 (879); stationary bootstrap
-P(E≤0) = **0.45 %**; doubled-fee stress (2× total cost) +0.158 R / PF 1.28
-(3× cost still +0.117 R / PF 1.20); 7 of 13 months positive.
+**VOL_EXPANSION_4H detail (complete-funding rerun).** Win 42.4 %; windows:
+30 d −0.383, 90 d +0.058, 180 d +0.044, 365 d +0.176, 730 d +0.197; four span folds
+all positive (+0.331 / +0.073 / +0.358 / +0.048); **all 20 pairs positive**
+(+0.033 … +0.514); LONG +0.145 (324) and SHORT +0.217 (879); stationary
+bootstrap P(E≤0) = **0.5 %**; doubled-fee stress (2× total cost) +0.156 R /
+PF 1.27 (3× cost still +0.115 R / PF 1.19); 7 of 13 months positive.
 **Independent-venue cross-check** on Gate perps (180 d funding window, 8
 pairs): n=126, +0.134 R, PF 1.24, 7 of 8 pairs positive. The caveat is decay:
 holdout expectancy is a fifth of development and the 30-day window is
 negative; the DD p95 at 1 % risk is 59 % (would need ≤ 0.25–0.5 % risk). It is
 a candidate for the next forward-research slot, not for a live change.
 
-**Funding correction applied to all mechanism-family studies.** The first V18
-run of `v18_mechanisms.py`, `v18_vol_expansion_gate.py` and
+**Funding corrections applied to all mechanism-family studies.** (1) The
+first V18 run of `v18_mechanisms.py`, `v18_vol_expansion_gate.py` and
 `v18_oi_divergence.py` converted epoch milliseconds with a bare
-`pd.Timestamp(int)`, which interprets them as nanoseconds (~1970). Trade R
-itself was unaffected, but the funding window was empty, so **zero funding was
-charged** — contradicting the documented method. The bug was found during
-audit follow-up, fixed (`unit='ms'`), the data end was frozen to a fixed cutoff
-for reproducible 730-day windows, and all affected studies and the portfolio
-were rerun. Funding changes expectancy by a few thousandths of an R; all
-verdicts are unchanged. A doubled-cost stress now uses exactly 2× fees and a
-3× stress is reported too; the previous robustness artifact (which subtracted
-2× base fee on top of the base fee) was replaced by
-`tools/v18_mechanisms_robustness.py`.
+`pd.Timestamp(int)`, which interprets them as nanoseconds (~1970), so **zero
+funding was charged**. Fixed (`unit='ms'`), data end frozen for reproducible
+730-day windows. (2) Continuation review found that 10 of the 20 Binance
+funding caches contained only the last 365 days, so 324 early trades in
+`mechanisms_4h.json` had no funding history and were silently treated as zero
+funding on those pairs. The full 730-day public funding history was fetched for
+all 20 pairs (2,196 events/pair, coverage from 2024-12-14 to 2026-12-15),
+`v18_mechanisms.py` now **fails closed** on incomplete funding coverage, and
+all mechanism studies, robustness, overlay and portfolio evidence were rerun.
+Verdicts are unchanged; exact numbers in this report are the corrected ones.
+A doubled-cost stress uses exactly 2× fees and a 3× stress is reported too;
+`tools/v18_mechanisms_robustness.py` reproduces the robustness table.
 
 **OI–price divergence pilot (Gate, 180 d, 8 pairs).** Gate publishes only
 ~180 days of open-interest history (Binance 30 days), so this is a pilot. The
@@ -323,11 +325,12 @@ published rate).
 | C2 Funding Tailwind | 730 d +0.284 R (PF 1.49), 365 d +0.334 R (PF 1.61), holdout +0.715 (n=55), 3/4 in-window quarters, 4/4 full-history quarters, 7/8 regime cuts | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
 | C2 Short-only Funding Tailwind | 730 d +0.348 R (PF 1.63), 365 d +0.415 R (PF 1.81, P(E≤0) 0.9 %), 730 d P(E≤0) 0.3 %, 7/7 cuts better than baseline; post-hoc refinement disclosed | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
 | Adaptive Pro | 365 d +0.737 R, PF 2.17 — but **730 d +0.094 R, PF 1.12, P(E≤0) 39.8 %, 1/4 folds positive**; June = 75.8 % of the 365-day R | **INSUFFICIENT_EVIDENCE** (downgraded by the 730-day window) — existing paper book preserved unchanged; monthly profit lock tested and **not supported** |
-| Volatility Expansion 4H | +0.200 R 730 d, PF 1.37, every pair/fold positive, doubled cost +0.158 (3× +0.117), holdout only +0.048 | **PROMISING_RESEARCH_CANDIDATE** (decaying; no forward book yet) |
+| Volatility Expansion 4H | +0.197 R 730 d, PF 1.36, every pair/fold positive, doubled cost +0.156 (3× +0.115), holdout only +0.048 | **PROMISING_RESEARCH_CANDIDATE** (decaying; no forward book yet) |
 | Golden Oil | executable +0.27–0.67 R per instrument (n=20–47), funded (median-rate fallback on 13 older Gate trades), doubled-cost +0.22 to +0.62 R (all 5 positive); Gate XAU sensitive to median-charged trades | **INSUFFICIENT_EVIDENCE** (paper only) |
 | OI-build control (post-hoc) | +0.160 R 180 d pilot, recent 90 d flat, 6/8 pairs | **INSUFFICIENT_EVIDENCE** (unconfirmed lead) |
 | Supply & Demand V1 / V2 / Unified | 730 d: −0.179 / −0.202 / −0.139 R, PF 0.76 / 0.69 / 0.78, P(E≤0) 99.7 / 98.9 / 93.9 % | **REJECTED** (retired) |
-| Momentum breakout 4H / Trend retest 4H / RSI2 mean reversion / Funding divergence 4H / OI flow reversal | holdout ≤ 0 or negative full-window / too rare | **REJECTED** (or INSUFFICIENT for the rare one) |
+| Momentum breakout 4H / Trend retest 4H / RSI2 mean reversion / Funding divergence 4H / OI flow reversal | holdout ≤ 0 or negative full-window / too few | **REJECTED** (or INSUFFICIENT for the rare one) |
+| **Vol Expansion + funding tailwind (V18-CONT-1)** | 328 trades, +0.479 R, PF 2.07, dev +0.496, holdout +0.412 (67), 20/20 pairs, 4/4 folds, doubled cost +0.440, MC P(E≤0) 0.0 %, DD95 19.3 % | **PROMISING_RESEARCH_CANDIDATE** (post-hoc overlay; no forward book) |
 
 No strategy is `QUALIFIED_FOR_PAPER_TEST` in the sense of "cleared by forward
 evidence": the two C2 candidates are **in** paper test, the 100-closed-trade

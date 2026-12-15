@@ -14,17 +14,18 @@ the new mechanisms and the portfolio view.
 | C2 Short-only Funding Tailwind | 278 (730 d) | 43.9 | **+0.348** | 1.63 | −13.9 R | 8/11 active 2026 | **PROMISING_RESEARCH_CANDIDATE** — forward book running |
 | C2 Funding Tailwind | 309 (730 d) | 42.1 | **+0.284** | 1.49 | −16.5 R | 8/13 (last 13 mo) | **PROMISING_RESEARCH_CANDIDATE** — forward book running |
 | Adaptive Pro | 204 (730 d) | 29.4 | **+0.094** | 1.12 | −61.8 R | 6/22 | **INSUFFICIENT_EVIDENCE** over 730 d (365 d +0.737, June = 75.8 % of it) |
-| Volatility Expansion 4H | 1203 (730 d) | 42.5 | **+0.200** | 1.37 | −33.9 R | 7/13 | **PROMISING_RESEARCH_CANDIDATE** (holdout +0.048; decaying) |
+| Volatility Expansion 4H | 1203 (730 d) | 42.4 | **+0.197** | 1.36 | −34.1 R | 7/13 | **PROMISING_RESEARCH_CANDIDATE** (holdout +0.048; decaying) |
 | Golden Oil (executable, funded) | 141 (all) | 49.6 | +0.459 pooled | 1.91 | n/a small | 31/42 | **INSUFFICIENT_EVIDENCE** |
 | OI-build control (post-hoc) | 268 (180 d pilot) | 38.1 | +0.160 | 1.27 | — | mixed | **INSUFFICIENT_EVIDENCE** (lead only) |
 | C2 baseline | 391 (365 d) | 38.6 | +0.126 | 1.21 | −45.4 R | 9/13 | paper-only (baseline) |
 | Supply & Demand V1 | 604 (730 d) | 32.5 | **−0.179** | 0.76 | −112.9 R | 6/25 | **REJECTED** (365 d −0.257) |
 | Supply & Demand V2 | 241 (730 d) | 40.2 | **−0.202** | 0.69 | −49.3 R | 7/25 | **REJECTED** (365 d −0.298) |
 | Supply & Demand Unified | 238 (730 d) | 42.0 | **−0.139** | 0.78 | −32.7 R | 8/25 | **REJECTED** (365 d −0.195) |
-| Momentum Breakout 4H | 1926 (730 d) | 32.3 | +0.012 | 1.02 | −165 R | 7/13 | **REJECTED** (holdout −0.061) |
-| Trend Retest 4H | 1714 (730 d) | 31.3 | −0.025 | 0.97 | −169 R | 7/13 | **REJECTED** |
-| RSI2 Mean Reversion 4H | 777 (730 d) | 58.3 | −0.073 | 0.70 | −59.4 R | 7/13 | **REJECTED** |
-| Funding Divergence 4H | 18 (730 d) | 38.9 | −0.044 | 0.93 | −7.3 R | 3/7 | **INSUFFICIENT** (too rare) |
+| Momentum Breakout 4H | 1926 (730 d) | 32.3 | +0.010 | 1.01 | −165 R | 7/13 | **REJECTED** (holdout −0.062) |
+| Trend Retest 4H | 1714 (730 d) | 31.3 | −0.027 | 0.96 | −173 R | 7/13 | **REJECTED** |
+| RSI2 Mean Reversion 4H | 777 (730 d) | 58.2 | −0.073 | 0.70 | −59.3 R | 7/13 | **REJECTED** |
+| Funding Divergence 4H | 31 (730 d) | 38.7 | +0.060 | 1.10 | −7.3 R | 3/7 | **INSUFFICIENT** (holdout −0.546, n=3) |
+| **Vol Expansion + funding tailwind (V18-CONT-1)** | 328 (730 d) | 52.7 | **+0.479** | 2.07 | −16.8 R | 4/4 folds | **PROMISING_RESEARCH_CANDIDATE** (post-hoc overlay; no forward book) |
 | OI Flow Reversal (pilot) | 272 (180 d) | 32.7 | −0.054 | 0.91 | — | — | **REJECTED** |
 
 ## 2. Risk-adjusted and robustness
@@ -34,7 +35,8 @@ the new mechanisms and the portfolio view.
 | C2 Funding Tailwind (365 d) | 1.61 | +0.715 | 1.8 % | — | 8/8 | 4/4 full-history; 3/4 in-window |
 | C2 Short-only (365 d) | 1.81 | +0.706 | 0.9 % | — | 8/8 | 4/4 full-history; 3/4 in-window |
 | Adaptive Pro (730 d) | 1.12 | n/a (365 d +0.388) | 39.8 % | — | n/a | 1/4 |
-| Volatility Expansion 4H | 1.37 | +0.048 | 0.45 % | +0.158 (PF 1.28; 3× +0.117) | 20/20 | 4/4 |
+| Volatility Expansion 4H | 1.36 | +0.048 | 0.5 % | +0.156 (PF 1.27; 3× +0.115) | 20/20 | 4/4 |
+| Vol Expansion + funding tailwind (V18-CONT-1) | 2.07 | +0.412 | 0.0 % | +0.440 (PF 1.95) | 20/20 | 4/4 |
 | Golden Oil (funded) | 1.47–2.49 | — | n/a | +0.22 to +0.62 (5/5) | 5/5 | n/a (small n) |
 
 ## 3. Portfolio view (365 d MTM, 0.5 % risk, 5 slots)
@@ -100,7 +102,7 @@ synthetic selection.
   baseline in 7/7 regime cuts for short-only.
 * **Volatility Expansion 4H** is the only new mechanism that survives every
   cut (all pairs, all folds, doubled costs, second venue) — but it is decaying
-  (+0.200 R, PF 1.37, holdout +0.048) and not qualified. The mechanism-family
+  (+0.197 R, PF 1.36, holdout +0.048) and not qualified. The mechanism-family
   tools initially skipped funding because of a timestamp-unit bug; fixed and
   rerun, all verdicts unchanged.
 * **OI divergence** is limited to a 180-day Gate pilot; the pre-registered

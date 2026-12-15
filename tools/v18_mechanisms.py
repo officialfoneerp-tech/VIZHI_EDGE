@@ -328,10 +328,39 @@ def main(argv=None):
             continue
         data[p] = d
         funding[p] = f
+    # Funding validity is a gate, not a silent zero: every pair's cache must
+    # start at/before the first closed bar and end at/after the last bar close,
+    # with >=98 % of expected 8 h settlements. A partial cache fails closed.
+    funding_validation = {}
+    bad_funding = []
+    for p, d in sorted(data.items()):
+        rows = funding[p]['rows'] if isinstance(funding[p], dict) else funding[p]
+        if not rows:
+            funding_validation[p] = {'ok': False, 'error': 'no funding rows'}
+            bad_funding.append(p)
+            continue
+        first_ms, last_ms = int(rows[0][0]), int(rows[-1][0])
+        bar_first = int(d['ts'].iloc[0])
+        bar_last_end = int(d['ts'].iloc[-1]) + TF_MS
+        expected = max(1, (bar_last_end - bar_first) // FUNDING_MS)
+        coverage = len(rows) / expected
+        ok = first_ms <= bar_first and last_ms >= bar_last_end and coverage >= 0.98
+        funding_validation[p] = {
+            'rows': len(rows), 'expected': expected,
+            'coverage': round(coverage, 4),
+            'first': str(pd.Timestamp(first_ms, unit='ms', tz='UTC')),
+            'last': str(pd.Timestamp(last_ms, unit='ms', tz='UTC')),
+            'ok': bool(ok)}
+        if not ok:
+            bad_funding.append(p)
+    if bad_funding:
+        raise SystemExit('funding coverage incomplete for: ' + ', '.join(bad_funding)
+                         + '; refusing to treat missing funding as zero')
     out = {'tool': 'tools/v18_mechanisms.py',
            'generated_utc': datetime.now(timezone.utc).isoformat(),
            'pairs': sorted(data), 'holdout_start': str(HOLD_START),
-           'fee_per_side': FEE, 'mechanisms': {}}
+           'fee_per_side': FEE, 'funding_validation': funding_validation,
+           'mechanisms': {}}
     now = pd.Timestamp(datetime.now(timezone.utc))
     for name in [m.strip() for m in args.mechanisms.split(',') if m.strip()]:
         kind, fn = MECHANISMS[name]

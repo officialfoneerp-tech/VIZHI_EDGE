@@ -1,6 +1,6 @@
 {
   "tool": "tools/v18_portfolio.py",
-  "generated_utc": "2026-12-15T11:01:10.806191+00:00",
+  "generated_utc": "2026-12-15T18:03:23.682853+00:00",
   "window_start": "2025-12-15 00:00:00+00:00",
   "risk_pct": 0.5,
   "max_open": 5,
@@ -834,7 +834,7 @@
         "vol_expansion"
       ],
       "trades": 404,
-      "final_equity": 1505.74,
+      "final_equity": 1505.73,
       "return_pct": 50.57,
       "max_dd_pct": 12.51,
       "mtm": true,
@@ -933,8 +933,8 @@
         "vol_expansion"
       ],
       "trades": 372,
-      "final_equity": 1342.06,
-      "return_pct": 34.21,
+      "final_equity": 1342.05,
+      "return_pct": 34.2,
       "max_dd_pct": 12.09,
       "mtm": true,
       "rejected": {
@@ -1135,7 +1135,7 @@
         "gold"
       ],
       "trades": 403,
-      "final_equity": 1335.71,
+      "final_equity": 1335.7,
       "return_pct": 33.57,
       "max_dd_pct": 12.97,
       "mtm": true,

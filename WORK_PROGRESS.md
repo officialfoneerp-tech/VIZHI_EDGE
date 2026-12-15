@@ -705,7 +705,8 @@ remains `cbf4dee`.
 | 730-day crypto baselines | completed on 10 pairs, 4 strategies, complete funding (2,190 settlements/pair): S&D −0.179/−0.202/−0.139 R (REJECTED confirmed; 10/12 folds negative); Adaptive +0.094 R, PF 1.12, P(E≤0) 39.8 %, folds −0.533/−0.460/+0.256/+1.047 (all trades included; committed reproducible tool) → **downgraded to INSUFFICIENT_EVIDENCE** |
 | Adaptive concentration | June 2026 = 75.8 % of 365 d R (3 gap shorts = 70.5 % of June); live-like portfolio constraints cut June to 57 %; pre-registered monthly profit lock **NOT SUPPORTED** once realised R is booked on exit (no-lock share 57.3 %; +5 R 51.6 % but OOS −2.77 R; +10 R 56.5 %; +15 R 58.5 %). An initial run had a look-ahead defect (credited R at entry); fixed and rerun — no lock enabled |
 | C2 negative quarter | family-wide whipsaw (baseline Q3 −0.169, tailwind −0.401, short −0.341); short-only beats baseline in 7/7 regime cuts (bear/bull/range × high/mid/low vol × side) |
-| New mechanisms (4 h, 20 pairs, 730 d) | momentum breakout REJECTED (+0.012 R, holdout −0.061); trend retest REJECTED (−0.025 R, holdout +0.091); **volatility expansion +0.200 R/PF 1.37, 20/20 pairs & 4/4 folds positive, holdout +0.048, doubled-cost +0.158 (3× +0.117), Gate 180 d cross-check +0.134/PF 1.24 → candidate (weakening)**; RSI2 mean reversion REJECTED (−0.073 R); funding divergence INSUFFICIENT (n=18, −0.044 R). Funding timestamp bug fixed and all rerun (see ledger V18-CORR) |
+| New mechanisms (4 h, 20 pairs, 730 d) | momentum breakout REJECTED (+0.010 R, holdout −0.062); trend retest REJECTED (−0.027 R, holdout +0.091); **volatility expansion +0.197 R/PF 1.36, 20/20 pairs & 4/4 folds positive, holdout +0.048, doubled-cost +0.156 (3× +0.115), Gate 180 d cross-check +0.134/PF 1.24 → candidate (weakening)**; RSI2 mean reversion REJECTED (−0.073 R); funding divergence INSUFFICIENT (n=31, +0.060 R full but holdout −0.546 n=3). Funding timestamp bug fixed, then full-730d funding coverage correction (V18-CORR2) and all rerun |
+| V18-CONT-1 | **Volatility Expansion 4H + settled funding tailwind filter** (carry ≥ +5 bp at entry; pre-registered, no sweep): n=328, +0.479 R, PF 2.07, dev +0.496, holdout +0.412 (67), 20/20 pairs, 4/4 folds, doubled cost +0.440, MC P(E≤0)=0.0 %, DD95 19.3 % → **PROMISING_RESEARCH_CANDIDATE** (post-hoc overlay, no forward book) |
 | OI–price divergence (Gate 180 d pilot) | pre-registered flow-reversal REJECTED (−0.054 R, PF 0.91); OI-build control +0.160 R but flat recent 90 d (+0.017) → unconfirmed lead, INSUFFICIENT; funding bug fixed |
 | Portfolio (365 d MTM, 0.5 %, 5 slots) | Adaptive+C2-short +62.8 % DD 6.6 %; Adaptive+C2-tailwind +60.2 % DD 7.8 %; Vol Expansion (fixed exits) +22.4 % DD 11.7 % alone, correlations 0.11–0.29, adding it lowers return/raises DD; Gold (funding-adjusted executable stream) +18.7 % DD 4.4 % |
 | Audits | implementation audit round 1: ACCEPT (GLM 5.3 Flash, free_unlimited); V18 research audit round 1: **ACCEPT WITH CONDITIONS** (GLM 5.3 Flash, one-completion evidence-dossier review after Free Pi hourly-ceiling interruptions of tool-assisted attempts; conditions: pre-start standalone artifact next cycle, line-level funding-fix confirmation, VOL dd_p95 risk flag, 100-trade floor). Orchestrator closure notes append parity/tests/scope/line checks in INDEPENDENT_STRATEGY_AUDIT.md |
@@ -717,3 +718,36 @@ Deliverables: `V18_STRATEGY_MASTER_REPORT.md`,
 
 No strategy promoted, no risk limit or `config.yaml` changed, no paid credits,
 no production deployment or real-money trading.
+
+### V18 continuation — policy integration, monitoring baseline correction, research continuation (2026-12-15)
+
+Base `research/strategy-v6` (`aa2af12`), deployed staging `cbf4dee`.
+
+- **Free Pi policy fix integrated:** cherry-picked `14beed6` as `02a1864`.
+  Strict three-model `free_unlimited` allowlist, no paid/premium/extra
+  free_unlimited fallback, account-level blocks stop with `retry_after` and no
+  retry loop, `freepi_credit_check.py`; `17` policy tests pass. Evidence and
+  report from the policy audit are at
+  `research/external_tech/evidence/freepi_model_audit/` and
+  `FREEPI_MODEL_USAGE_AUDIT.md`.
+- **V18-CORR2 complete-funding correction:** 10/20 Binance funding caches were
+  only 365 d and silently omitted funding on 324 early trades. Fetched full
+  730-day public funding (2,196 events/pair, 20/20 pairs), added a fail-closed
+  coverage gate to `tools/v18_mechanisms.py`, reran mechanisms, robustness,
+  portfolio and overlay; all verdicts unchanged and prior numbers withdrawn.
+- **V18-CONT-1 new candidate:** VOL_EXPANSION_4H + settled funding tailwind
+  (carry >= 5 bp, pre-registered, fixed threshold) → n=328, +0.479 R, PF 2.07,
+  dev +0.496, holdout +0.412 (67), 20/20 pairs, 4/4 folds, doubled cost +0.440,
+  MC P(E≤0)=0.0%, DD95 19.3%. **PROMISING_RESEARCH_CANDIDATE** (post-hoc
+  overlay, no forward book, no live change).
+- **V16.7 monitoring baseline corrected:** new baseline/evidence/window
+  `v16-7` for deployed `cbf4dee`; report config/service/timer switched to
+  `v16_7_report.json`, monitor and self-check drop-ins added additively;
+  historical V16.2/V16.3 files unchanged (30-file byte witness). Details in
+  `V16_7_MONITORING_BASELINE_CORRECTION.md`; ops evidence commit `a59599f`.
+- **Paper books monitored:** all seven services active; C2 original cycles
+  2655/equity 1045.6977/4 open/6 closed; FT 171 cycles and short-only 170
+  cycles both 0 open/0 closed at 1000; staging Adaptive 6 closed +4.3891 and
+  two gold positions preserved. No risk/config/strategy change.
+- **Pending:** post-reset (2026-12-16T00:00Z) credit verification and pending
+  V18 independent execution audit.

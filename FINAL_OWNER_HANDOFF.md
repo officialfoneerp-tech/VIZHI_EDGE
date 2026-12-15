@@ -278,8 +278,8 @@ Research findings you should know:
   hit the whole C2 family (baseline also negative). The funding filter beats
   the baseline in every regime cut for the short-only book (7/7).
 * A new mechanism, **Volatility Expansion 4H**, survives costs, all 20 pairs,
-  all folds and a second venue (+0.200 R, PF 1.37 over 730 days; holdout only
-  +0.048; doubled cost +0.158, 3× cost +0.117) — a candidate with **no**
+  all folds and a second venue (+0.197 R, PF 1.36 over 730 days; holdout only
+  +0.048; doubled cost +0.156, 3× cost +0.115) — a candidate with **no**
   forward book yet; it needs its own implementation audit before one is
   created.
 * **Open-interest divergence** is limited to a 180-day Gate pilot: the
@@ -289,7 +289,17 @@ Research findings you should know:
   charged zero funding because of a millisecond/nanosecond timestamp bug
   (`pd.Timestamp(int_ms)` → 1970). Fixed and rerun: verdicts unchanged, but
   the portfolio Volatility Expansion rows changed (adds return/drawdown rather
-  than diversifying). All numbers in this handoff are post-fix.
+  than diversifying). A later continuation audit also found 10/20 Binance
+  funding caches were only 365 days and silently charged zero funding on 324
+  early trades; full 730-day caches were fetched, a fail-closed coverage gate
+  added, and all mechanism/robustness/portfolio/overlay results rerun. All
+  numbers in this handoff are post-correction.
+* **New continuation candidate (V18-CONT-1):** adding the settled funding
+  tailwind filter (carry ≥ +5 bp at entry, pre-registered, fixed threshold) to
+  Volatility Expansion 4H gives n=328, +0.479 R, PF 2.07, dev +0.496, holdout
+  +0.412 (67 trades), 20/20 pairs, 4/4 folds, doubled cost +0.440 and MC
+  P(E≤0)=0.0 % / DD95 19.3 %. It is a **PROMISING_RESEARCH_CANDIDATE** but a
+  post-hoc overlay after seeing V18 results; no forward book and no live change.
 * Momentum breakout, trend retest, RSI2 mean reversion and funding divergence
   were rejected or had too few trades; Supply & Demand stays retired.
 
@@ -308,4 +318,25 @@ change.
 **Conditions carried to the next gate:** (a) retain a standalone pre-start sandbox artifact for the next forward cycle; (b) line-level funding-fix confirmation (performed in the orchestrator closure notes); (c) foreground the VOL bootstrap `dd_p95 ≈ 59 %` risk flag (stated in master §6 and the ledger); (d) no candidate is qualified until the 100-closed-trade forward floor is met.
 
 **Earlier defects caught and fixed during the cycle:** the mechanism-family tools' millisecond/nanosecond timestamp bug that silently charged zero funding (fixed, all studies and portfolio rerun; verdicts unchanged); the Adaptive monthly-lock simulator's entry-time booking look-ahead (fixed to book R on exit; lock now NOT SUPPORTED); the 730-day fold computation that dropped the max-entry trade (fixed to include all trades); and the unfunded Golden Oil portfolio stream (replaced with `gold_executable_funded.json`, verified per instrument against `gold_qualification.json`).
+
+### V18 continuation — policy integration, baseline correction, new candidate (2026-12-15)
+
+- **Free Pi policy:** `14beed6` integrated as `02a1864` on
+  `research/strategy-v6`; only the three allowlisted server-verified
+  `free_unlimited` models can be selected; no auto paid fallback; account-level
+  capacity blocks stop with `retry_after` and no retry loop. `17` policy tests
+  pass.
+- **Research:** complete 730-day funding coverage correction (V18-CORR2; 10/20
+  caches had 365d only; fail-closed coverage gate added; all verdicts
+  unchanged). New pre-registered overlay **V18-CONT-1** (Volatility Expansion
+  4H + funding tailwind, carry >= 5 bp): n=328, +0.479 R, PF 2.07, dev +0.496,
+  holdout +0.412 (67), 20/20 pairs, 4/4 folds, doubled cost +0.440, MC
+  P(E≤0)=0.0%, DD95 19.3% → **PROMISING_RESEARCH_CANDIDATE** (post-hoc overlay;
+  no forward book, no live change).
+- **V16.7 monitoring baseline:** corrected without touching historical reports;
+  new `v16-7` window/baseline (`cbf4dee`) and `v16_7_report.json` config;
+  historical 30-file witness unchanged. Details:
+  `V16_7_MONITORING_BASELINE_CORRECTION.md`.
+- **Pending:** credit verification after 2026-12-16T00:00Z refill and pending
+  V18 independent execution audit when capacity permits.
 
