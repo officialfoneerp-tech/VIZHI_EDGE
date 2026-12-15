@@ -1,92 +1,91 @@
-# STRATEGY COMPARISON REPORT — V17
+# STRATEGY COMPARISON REPORT — V18
 
-Side-by-side comparison of every strategy on the same basis: R per trade after
-0.07 %/side fees and settled funding, next-open entry, the shipped rules
-unchanged. Source: `tools/report_numbers.py` over the committed evidence JSONs.
-Numbers are point estimates; the bootstrap column is the honest uncertainty.
+All figures are R per trade after costs (0.07 %/side + settled funding) unless
+stated; portfolio rows are mark-to-market at 0.5 % risk per trade, 5 slots.
+Sources: `research/external_tech/evidence/strategy/*.json` (baselines),
+`research/external_tech/evidence/v18/*.json` (V18 studies). V17 verified these
+baselines; this report adds the 730-day window, the two forward paper books,
+the new mechanisms and the portfolio view.
 
-## 1. Headline comparison (365 days unless stated)
+## 1. Headline comparison
 
-| Strategy | n | Win % | Exp R | PF | Max DD (R) | Bootstrap P(E≤0) | Holdout Exp R | Verdict |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Adaptive Pro | 97 | 43.3 | **+0.737** | 2.17 | −14.7 | 3.0 % | +0.388 | PROMISING_RESEARCH_CANDIDATE |
-| Adaptive + BTC-structure filter | 88 | — | +0.829 | 2.38 | — | — | +0.411 | rejected as not material |
-| C2 + funding tailwind | 160 | 45.0 | **+0.334** | 1.61 | −13.5 | 1.8 % | +0.715 | PROMISING_RESEARCH_CANDIDATE |
-| C2 short-only funding | 141 | — | +0.415 | 1.81 | — | 0.9 % | +0.706 | refinement, disclosed post-hoc |
-| C2 baseline | 391 | 38.6 | +0.126 | 1.21 | −45.4 | 15.0 % | +0.582 | paper-only |
-| C2 baseline 730 d | 766 | 36.6 | +0.061 | 1.10 | −45.4 | 21.4 % | — | flat long run |
-| Golden Oil (executable, all history) | 141 | 50.4 | **+0.459** (funding-adjusted; Gate XAU falls to +0.172 on its 11 fully observed trades) | 1.88 | −3.6 worst month | n/a (n small) | — | INSUFFICIENT_EVIDENCE |
-| S&D V1 | 290 | 29.7 | **−0.257** | 0.68 | −95.6 | 99.5 % | −0.358 | REJECTED |
-| S&D V2 | 116 | 37.9 | **−0.298** | 0.57 | −34.5 | 98.9 % | −0.264 | REJECTED |
-| S&D Unified | 119 | 41.2 | **−0.196** | 0.70 | −23.9 | 92.8 % | −0.490 | REJECTED |
+| Strategy | n (window) | Win % | Exp R | PF | Max DD | Monthly + | Class |
+|---|---:|---:|---:|---:|---:|---:|---|
+| C2 Short-only Funding Tailwind | 278 (730 d) | 43.9 | **+0.348** | 1.63 | −13.9 R | 8/11 active 2026 | **PROMISING_RESEARCH_CANDIDATE** — forward book running |
+| C2 Funding Tailwind | 309 (730 d) | 42.1 | **+0.284** | 1.49 | −16.5 R | 8/13 (last 13 mo) | **PROMISING_RESEARCH_CANDIDATE** — forward book running |
+| Adaptive Pro | 97 (365 d) | 43.3 | **+0.737** | 2.17 | −14.7 R | 6/11 | **PROMISING_RESEARCH_CANDIDATE** — June = 75.8 % of R |
+| Volatility Expansion 4H | 1203 (730 d) | 42.2 | **+0.203** | 1.37 | −33.7 R | 7/13 | **PROMISING_RESEARCH_CANDIDATE** (holdout +0.052; decaying) |
+| Golden Oil (executable) | 141 (all) | 50.4 | +0.459 pooled | 1.88 | n/a small | 24/36 | **INSUFFICIENT_EVIDENCE** |
+| OI-build control (post-hoc) | 268 (180 d pilot) | 38.4 | +0.164 | 1.28 | — | mixed | **INSUFFICIENT_EVIDENCE** (lead only) |
+| C2 baseline | 391 (365 d) | 38.6 | +0.126 | 1.21 | −45.4 R | 9/13 | paper-only (baseline) |
+| Supply & Demand V1 | 290 (365 d) | 29.7 | **−0.257** | 0.68 | −95.6 R | — | **REJECTED** |
+| Supply & Demand V2 | 116 (365 d) | 37.9 | **−0.298** | 0.57 | −34.5 R | — | **REJECTED** |
+| Supply & Demand Unified | 119 (365 d) | 41.2 | **−0.195** | 0.70 | −23.9 R | — | **REJECTED** |
+| Momentum Breakout 4H | 1926 (730 d) | 32.3 | +0.019 | 1.03 | −157 R | 7/13 | **REJECTED** (holdout −0.053) |
+| Trend Retest 4H | 1714 (730 d) | 31.5 | −0.019 | 0.97 | −163 R | 7/13 | **REJECTED** |
+| RSI2 Mean Reversion 4H | 777 (730 d) | — | −0.074 | 0.70 | — | — | **REJECTED** |
+| Funding Divergence 4H | 18 (730 d) | — | −0.062 | 0.90 | — | — | **INSUFFICIENT** (too rare) |
+| OI Flow Reversal (pilot) | 272 (180 d) | 33.1 | −0.055 | 0.91 | — | — | **REJECTED** |
 
-Golden Oil is the pooled executable set (PAXG long-only, XAU/CL perps,
-funding-adjusted); per-instrument numbers are in the master report §5.4
-(20–47 trades each).
+## 2. Risk-adjusted and robustness
 
-## 2. Window-by-window (crypto)
+| Strategy | Exp R / PF | Holdout exp | Bootstrap P(E≤0) | Doubled cost exp | Pairs positive | Folds positive |
+|---|---:|---:|---:|---:|---:|---:|
+| C2 Funding Tailwind (365 d) | 1.61 | +0.715 | 1.8 % | — | 8/8 | 4/4 long-run; 3/4 in-window |
+| C2 Short-only (365 d) | 1.81 | +0.706 | 0.9 % | — | 8/8 | 4/4 long-run; 3/4 in-window |
+| Adaptive Pro | 2.17 | +0.388 | 3.0 % | — | n/a | 3/3 this cycle |
+| Volatility Expansion 4H | 1.37 | +0.052 | 0.4 % | +0.120 (PF 1.20) | 20/20 | 4/4 |
+| Golden Oil | 1.44–2.49 | — | n/a | positive all 5 | 5/5 | mixed |
 
-| Strategy | 30 d | 90 d | 180 d | 365 d |
+## 3. Portfolio view (365 d MTM, 0.5 % risk, 5 slots)
+
+| Combination | Return | Max DD | Positive months | Worst month |
 |---|---:|---:|---:|---:|
-| Adaptive Pro | +2.690 (n=2) | +0.326 | +0.542 | +0.737 |
-| S&D V1 | −0.070 | −0.147 | −0.150 | −0.257 |
-| S&D V2 | −0.556 | −0.352 | −0.348 | −0.298 |
-| S&D Unified | −1.111 | −0.549 | −0.386 | −0.196 |
-| C2 baseline | +0.210 | +0.582 | +0.239 | +0.126 |
-| C2 funding tailwind | +0.546 | +0.715 | +0.356 | +0.334 |
+| Adaptive alone | +31.8 % | 5.4 % | 6/11 | −3.2 % |
+| C2 funding tailwind alone | +22.6 % | 6.3 % | 8/13 | −3.5 % |
+| C2 short-only alone | +25.2 % | 5.6 % | 8/12 | −3.0 % |
+| Volatility Expansion alone | +59.7 % | 13.6 % | 7/13 | −10.4 % |
+| Golden Oil alone | +17.8 % | 4.4 % | 9/13 | −1.2 % |
+| Adaptive + C2 funding tailwind | +60.2 % | 7.8 % | 9/13 | −3.4 % |
+| **Adaptive + C2 short-only** | **+62.8 %** | **6.6 %** | 9/13 | −2.9 % |
+| Adaptive + C2 funding + Gold | +57.1 % | 7.6 % | 9/13 | −3.8 % |
+| Adaptive + C2 funding + Vol Expansion | +125.7 % | 14.6 % | 7/13 | −8.7 % |
+| All five | +76.3 % | 13.8 % | 8/13 | −9.6 % |
 
-## 3. Risk-adjusted view
+Daily R correlation: Adaptive–C2 funding 0.089, Adaptive–C2 short 0.101,
+C2 funding–C2 short 0.942, Volatility Expansion ≈ 0.00 against every book,
+Gold ≤ 0.08. Volatility Expansion is the strongest diversifier; adding it at
+full risk raises drawdown and lowers monthly consistency.
 
-| Strategy | Exp R | DD p95 at 1 % risk | P(DD ≥ 15 %) | Return / DD (bootstrap) |
-|---|---:|---:|---:|---:|
-| Adaptive Pro | +0.737 | 22.8 % | 31.8 % | 0.737 / 14.7 realised = 0.050 |
-| C2 funding tailwind | +0.334 | 22.7 % | 34.5 % | 0.334 / 13.5 = 0.025 |
-| C2 short-only | +0.415 | 19.3 % | 18.9 % | 0.415 / 13.0 = 0.032 |
-| C2 baseline | +0.126 | 49.2 % | 97.0 % | 0.126 / 45.4 = 0.003 |
+## 4. Monthly trade-win-rate aspiration (80 %)
 
-The funding filter roughly halves C2's drawdown probability at the same risk
-budget; Adaptive earns more per trade but with a heavier tail, a single-month
-dependency and a negative in-window quarter for the C2 candidate.
+| Strategy / book | Monthly-trade share positive |
+|---|---:|
+| Adaptive (365 d) | 6/11 months (55 %); June 2026 69 % trade wins |
+| C2 funding tailwind (last 13 months) | 8/13 positive months |
+| C2 short-only | 8/11 active 2026 months (73 %) |
+| Volatility Expansion | 7/13 positive months |
+| Two-book portfolio (Adaptive + C2 short) | 9/13 positive months (69 %) |
 
-## 4. Consistency
+No strategy reaches 80 % and none was tuned toward it. The honest summary is
+that the 80 % target is not supported by any unforced result; forcing it
+requires either far fewer trades (below the sample floor) or synthetic
+selection.
 
-| Strategy | Positive months (last 13) | Positive months (full history) | Worst month |
-|---|---:|---:|---:|
-| Adaptive Pro | 6 / 11 | 6 / 11 | −6.6 R |
-| C2 funding tailwind | 8 / 13 | 14 / 27 | −8.6 R |
-| C2 short-only | 8 / 11 active (73 %) | 14 / 27 | −7.6 R |
-| C2 baseline | 9 / 13 | 15 / 27 | −32.0 R |
-| Golden Oil | 9 / 12 | 24 / 36 (trade months) | −3.6 R |
+## 5. What changed since V17
 
-## 5. What separates the candidates from the rejected
-
-* **Mechanism, not parameters.** The C2 improvement comes from a different
-  selection variable (settled funding), not from moving a stop or a target.
-  Supply & Demand failures are structural: 70 % stop-outs against a 38.4 %
-  break-even win rate.
-* **Robustness cuts mostly agree.** C2 funding is positive in all 4
-  full-history folds, all 8 pairs, and 3 of 4 in-window quarters (Jun–Sep 2026
-  is −0.426 R, disclosed); Adaptive is positive in all windows but
-  76 % of the year is one month; Supply & Demand is negative in every window,
-  half and regime.
-* **Sample sizes differ by an order of magnitude.** 290 S&D trades, 160–391 C2
-  trades, 97 Adaptive trades, 20–47 gold trades per instrument. The rejections
-  are well-sampled; the gold positive is not.
-
-## 6. What was tested and did not help
-
-| Idea | Result |
-|---|---|
-| Pair 4h EMA50/200 structure as an Adaptive filter | no effect (already enforced) |
-| BTC 4h structure as an Adaptive filter | +0.09 R, 9 trades; not material |
-| ATR / volume / distance-from-EMA / hour / BTC correlation filters | no bucket survived FDR |
-| ATR trailing exit for C2 | +0.039 R vs +0.126 baseline — worse |
-| Supply & Demand stricter structure | −0.242 R, still negative |
-
-## 7. Bottom line
-
-There is one genuinely new, reproducible improvement in this cycle: **C2's
-funding-tailwind selection**. There is one existing candidate whose numbers
-survive scrutiny but whose monthly concentration does not: **Adaptive Pro**.
-There is one family that should stop being researched as-is: **Supply &
-Demand**. And one positive result that is too small to qualify: **Golden Oil**.
+* **Two forward paper books started** (C2 funding tailwind, C2 short-only) with
+  verified parity to the historical replay and independent audit acceptance —
+  the first time a V17 research candidate is being observed prospectively.
+* **730-day baseline completed**: the S&D rejection and Adaptive/candidate
+  picture hold over two years.
+* **Adaptive concentration** measured and a pre-registered monthly profit lock
+  (+10 R) found to cut June's share from 57 % to 52 % at equal OOS R (not
+  enabled).
+* **C2 negative quarter** explained as a family-wide whipsaw; the filter beats
+  baseline in 7/7 regime cuts for short-only.
+* **Volatility Expansion 4H** is the only new mechanism that survives every
+  cut (all pairs, all folds, doubled costs, second venue) — but it is decaying
+  and not qualified.
+* **OI divergence** is limited to a 180-day Gate pilot; the pre-registered
+  hypothesis failed and the index-build control is an unconfirmed lead.

@@ -60,6 +60,15 @@ def load(pair):
     if not path.exists():
         return None
     d = pd.read_csv(path)
+    return prepare(d)
+
+
+def prepare(d):
+    """Resample 1h OHLCV to closed 4h bars and add the shared indicators."""
+    d = d.rename(columns={c: c.lower() for c in d.columns})
+    if 'close' not in d.columns and 'c' in d.columns:
+        d = d.rename(columns={'o': 'open', 'h': 'high', 'l': 'low',
+                              'c': 'close', 'v': 'volume'})
     d['dt'] = pd.to_datetime(d['ts'], unit='ms', utc=True)
     d = d.set_index('dt').resample('4h').agg({
         'ts': 'first', 'open': 'first', 'high': 'max', 'low': 'min',

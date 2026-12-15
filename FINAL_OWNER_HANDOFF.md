@@ -247,3 +247,43 @@ GLM 5.3 Flash (`glm-5.3-flash`, `free_unlimited`), no credits purchased.
 **Nothing was promoted, no risk limit changed, no strategy was wired into a
 service.** The forward-test plan for the two candidates is
 `PAPER_TRADING_QUALIFICATION_PLAN.md`.
+
+---
+
+## V18 — forward qualification and new mechanisms (2026-12-15)
+
+The two V17 C2 candidates are now **in forward paper trading**: `vizhi-c2-ft-paper`
+(C2 + funding tailwind) and `vizhi-c2-short-paper` (C2 short-only funding
+tailwind), both started 2026-12-15T03:47Z, identical start equity (1,000) and
+risk (0.5 %/trade, 5 slots) to the original C2 book, each isolated in its own
+directory and systemd unit. Before start the implementation passed exact parity
+with the historical replay (850/850, 321/321, 290/290 trades), 91 tests, an
+independent Free Pi implementation audit (**ACCEPT**), and a runtime safety
+checklist. The original C2 book, the staging Adaptive and gold books, the
+collector and the staging deployment (`cbf4dee`) were not touched.
+
+Research findings you should know:
+
+* **Adaptive Pro** remains a candidate but 76 % of its 365-day R came from
+  June 2026; live-like slot/same-side rules already cut that to 57 %. A
+  pre-registered monthly profit lock at +10 R lowers June's share to 51.8 %
+  and drawdown from 8.65 to 7.60 R without losing out-of-sample R — a modest
+  option, not enabled.
+* **C2 Funding Tailwind's negative quarter** (Jun–Sep 2026) was a whipsaw that
+  hit the whole C2 family (baseline also negative). The funding filter beats
+  the baseline in every regime cut for the short-only book (7/7).
+* A new mechanism, **Volatility Expansion 4H**, survives costs, all 20 pairs,
+  all folds and a second venue (+0.203 R, PF 1.37 over 730 days; holdout only
+  +0.052) — a candidate with **no** forward book yet; it needs its own
+  implementation audit before one is created.
+* **Open-interest divergence** is limited to a 180-day Gate pilot: the
+  pre-registered hypothesis was rejected; the OI-build control is an
+  unconfirmed lead.
+* Momentum breakout, trend retest, RSI2 mean reversion and funding divergence
+  were rejected or had too few trades; Supply & Demand stays retired.
+
+Deliverables: `V18_STRATEGY_MASTER_REPORT.md`,
+`FORWARD_PAPER_TRADING_STATUS.md`, `STRATEGY_COMPARISON_REPORT.md`,
+`STRATEGY_EXPERIMENT_LEDGER.md`, `INDEPENDENT_STRATEGY_AUDIT.md`,
+`WORK_PROGRESS.md` and this handoff. No promotion, no live trading, no risk
+change.

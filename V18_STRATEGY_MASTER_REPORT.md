@@ -1,0 +1,327 @@
+# VIZHI EDGE — V18 STRATEGY MASTER REPORT
+
+**Cycle:** V18 autonomous strategy research and forward qualification
+**Base:** `c8aad40e717d1a90cc4333b8ed532924a139f437` (independently accepted V17, branch `research/strategy-v5`)
+**Research worktree / branch:** `research/strategy-v6` (VIZHI EDGE)
+**Paper-engine code repository:** `edge-research-v4` branch `research/strategy-v4` at `00b36f0` (pushed with this cycle)
+**Staging deployment:** unchanged `cbf4dee` (V16.7), verified and monitored; production and real-money trading disabled
+**Date:** 2026-12-15
+**Verdict in one line:** two C2 funding-filter books are now
+**running in isolation** after independent implementation acceptance and
+runtime safety verification; Adaptive's June-2026 concentration is quantified
+and a modest pre-registered profit lock is the only rule that reduces it
+without losing out-of-sample R; a genuinely new mechanism
+(**Volatility Expansion 4H**) survives costs, every pair and every fold but is
+weakening; **Open-Interest divergence** produced one rejected hypothesis and
+one unconfirmed lead; Supply & Demand stays retired.
+
+---
+
+## 1. What was delivered this cycle
+
+| Task | Outcome |
+|---|---|
+| 1. Isolated paper books for C2 Funding Tailwind and C2 Short-only Funding Tailwind | **RUNNING** (`vizhi-c2-ft-paper.service`, `vizhi-c2-short-paper.service`), own state dirs, start equity 1000, 0.5 %/trade, 5 slots — identical to the original C2 book; original C2 and Adaptive Pro untouched |
+| 2. Independent verification of the new engines against the historical replay | **exact trade-for-trade parity** (original 850/850, tailwind 321/321, short-only 290/290), accounting/constants/indicator checks; independent Free Pi implementation audit **ACCEPT** |
+| 3. Pending 730-day crypto simulations | **completed** (10 pairs × 4 strategies; see §3) |
+| 4. Adaptive Pro one-month dependence | quantified; portfolio-constraint and monthly-profit-lock study (§4) |
+| 5. C2 Funding Tailwind negative quarter | diagnosed; regime robustness across bull/bear/range and low/mid/high volatility (§5) |
+| 6. New genuinely distinct mechanisms | five tested: momentum breakout (rejected), trend retest (rejected), volatility expansion (**candidate**), RSI2 mean reversion (rejected), funding divergence (insufficient) + OI-pricedivergence pilot (hypothesis rejected, control lead unconfirmed) (§6) |
+| 7. Portfolio-level evaluation | overlap, MTM equity, correlation, drawdown across five books at 0.5 % risk (§7) |
+| 8. Candidate comparison | §8 and `STRATEGY_COMPARISON_REPORT.md` |
+| Audits | implementation audit ACCEPT before books started; research audit rounds in `INDEPENDENT_STRATEGY_AUDIT.md` |
+
+Nothing was promoted to a live/production service; no risk limit, `config.yaml`
+or frozen strategy changed; no paid AI credits; no real-money orders.
+
+---
+
+## 2. Forward paper books (created, verified, running)
+
+### 2.1 Implementation (edge-research-v4 `00b36f0`)
+
+The C2 paper engine gained an **optional** funding gate selected by
+`C2_PAPER_VARIANT`; the default (`original`) performs no extra read and follows
+the identical code path (tested with a fetch that raises if called). The
+filtered books:
+
+- take the **last settled public funding rate with timestamp ≤ the entry bar
+  open**; `carry = −side × rate`; take the trade only when `carry ≥ +0.00005`;
+- `funding_short_only` rejects LONG unconditionally;
+- **fail closed**: unreadable funding, empty history or no settlement before
+  entry rejects the signal and writes a `filtered` event with reason/rate/carry;
+- a filtered signal consumes the bar and no slot (matching the replay: the
+  filtered books can take a later signal the unfiltered book would have missed
+  while in a position).
+
+### 2.2 Independent verification
+
+`tools/research_v4/c2_variant_parity.py` re-ran the frozen research loop with
+the **engine's own** `variant_gate()` and compared trade-for-trade with the
+committed V17 trade lists:
+
+| Stream | Expected | Engine gate | Missing | Extra |
+|---|---:|---:|---:|---:|
+| original | 850 | 850 | 0 | 0 |
+| funding_tailwind | 321 | 321 | 0 | 0 |
+| funding_short_only | 290 | 290 | 0 | 0 |
+
+Plus accounting parity (engine R = gross − cost + funding, diff ≤ 2.2e-16),
+risk-constant equality (0.5 %, 5 slots, 30 bars, 3R, 1000 start), and a live
+vs research indicator-frame check (311 common BTC bars, relative deltas 0.0,
+same signal state). 91 paper tests pass (29 new).
+
+### 2.3 Independent audit and runtime safety
+
+Free Pi (GLM 5.3 Flash, `free_unlimited`) audited the implementation at
+`00b36f0` and returned **ACCEPT**, with one pre-start checklist. The checklist
+was executed before any service was started:
+
+- `--once` in throwaway directories for both variants: exit 0, `variant` and
+  `rule` recorded, `state.json` mode 600, lock released, `health.status=ok`,
+  equity 1000, no writes outside the temp dir, original C2 state unchanged;
+- units installed (`ProtectSystem=full`, `ProtectHome=read-only`, `PrivateTmp`,
+  `NoNewPrivileges`, `ReadWritePaths` only the book's directory), separate
+  `C2_PAPER_DIR`s;
+- both services enabled and started at **2026-12-15T03:47Z**; one restart test
+  on the tailwind book preserved `processed`/`last_bar` and advanced cycles with
+  no duplicate events; original `vizhi-c2-paper` and all staging services
+  remained active.
+
+Forward evidence is collected naturally by the running books; **no trade was
+fabricated and the clock was not accelerated**. Status snapshot lives in
+`FORWARD_PAPER_TRADING_STATUS.md`.
+
+---
+
+## 3. 730-day baseline completion
+
+The pending V17 730-day window was completed on the fixed-funding harness:
+10 pairs, 1 h Binance candles, 2,190 settlements per pair (complete), four
+strategies. Results are in `research/external_tech/evidence/strategy/win730.json`
+and summarised in §8. It confirms the V17 direction over two years: Supply &
+Demand negative, Adaptive positive but concentration-dependent, and C2 flat
+(C2's own 730 d window was already complete).
+
+---
+
+## 4. Adaptive Pro — the one-month dependence
+
+**Diagnosis.** 365 d: +71.52 R over 97 trades; **June 2026 alone is +54.20 R
+(75.8 %)**; 6 of 11 active months positive; monthly HHI 0.657. June is 16
+SHORT trades (68.8 % win) across 9 pairs; three gap-through-target shorts
+entered 2026-06-04 04:00 (ETH +15.75 R, LINK +11.47 R, XRP +10.99 R) are
+**70.5 % of June**. The structure is a crash-capture month, not a normal month.
+
+**What survives portfolio rules.** The V17 replay ran each pair independently;
+the live book has slots and a same-side cap. With `portfolio_sim` MTM (1 h
+marks), 0.5 % risk:
+
+| Case | Trades | Return | Max DD | June return | June share of R (slot sim) |
+|---|---:|---:|---:|---:|---:|
+| unconstrained 0.5 % | 93 | +37.3 % | 6.6 % | +25.3 % | — |
+| **live-like** 0.5 %, 3 slots, same-side 2 | 66 | +29.2 % | 4.4 % | +15.7 % | **57.3 %** |
+| same-side 1 | 40 | +12.8 % | 4.5 % | +9.4 % | — |
+| live-like at 2 % risk | 66 | +148.7 % | 16.8 % | +61.8 % | — |
+
+The live constraints already cut June's share from 76 % to 57 % of R and the
+drawdown from 6.6 % to 4.4 %; they do not remove the dependence.
+
+**Pre-registered improvement: monthly profit lock.** Once month-to-date
+realised R reaches +T, new risk is halved for the rest of the month (reset each
+month). Same trades/entries/exits — a risk-layer rule:
+
+| Variant | Total R | June R | June share | Max DD (R) | OOS (last 30 %) R |
+|---|---:|---:|---:|---:|---:|
+| no lock | 53.92 | 30.92 | 57.3 % | −8.65 | 25.65 |
+| lock +5 R | 37.96 | 19.54 | 51.5 % | −7.60 | 22.03 |
+| **lock +10 R** | **52.90** | 27.42 | **51.8 %** | **−7.60** | **26.54** |
+| lock +15 R | 50.96 | 27.42 | 53.8 % | −8.65 | 25.65 |
+
+The pre-registered gate (OOS total not lower than baseline, June share falls,
+year stays positive) is met only by **+10 R**: total R −0.5 R, June share
+−5.5 pp, drawdown −1.05 R, OOS +0.9 R. It is a modest risk-layer improvement,
+**not a fix** — June remains >50 % of the year. Recommendation: no change to
+the strategy; the +10 R lock is recorded as an owner option for the live book,
+not enabled.
+
+The earlier Adaptive variants remain rejected: pair/BTC trend-structure filters
+add +0.09–0.15 R in-sample but only +0.02–0.04 R out of sample; funding-tailwind
+rejected (n=13, holdout negative).
+
+---
+
+## 5. C2 Funding Tailwind — the negative quarter and regime robustness
+
+**What the Jun–Sep 2026 quarter was.** It was negative for the whole family,
+not for the filter alone: baseline −0.169 R (81 trades), funding tailwind
+−0.401 R (24 trades), short-only −0.341 R (21 trades). The quarter is a
+whipsaw: 17 of 24 tailwind trades stopped out within days; BTC was mostly
+"bear" by EMA structure but price kept pausing and reversing.
+
+**Regime robustness** (full history 2024-10 → 2026-12, causal BTC/regime
+features from closed 4 h bars before entry):
+
+| Cut | Baseline exp (n) | Funding tailwind exp (n) | Short-only exp (n) |
+|---|---:|---:|---:|
+| BTC bear | +0.005 (315) | +0.272 (162) | +0.280 (161) |
+| BTC bull | +0.015 (288) | +0.300 (39) | +0.917 (18) |
+| BTC range | +0.194 (247) | +0.244 (120) | +0.292 (111) |
+| BTC vol high | +0.160 (314) | +0.421 (111) | +0.452 (105) |
+| BTC vol low | −0.067 (240) | +0.121 (85) | +0.145 (70) |
+| BTC vol mid | +0.067 (296) | +0.223 (125) | +0.316 (115) |
+| LONG side | −0.023 (365) | **−0.290 (31)** | not taken |
+| SHORT side | +0.129 (485) | +0.324 (290) | +0.324 (290) |
+
+**Verdict of the pre-registered robustness rule** (variant better than baseline
+in every cut with n ≥ 8): funding_tailwind 7/8 (only the LONG side fails);
+**short-only 7/7 — better than baseline in every trend, volatility and side
+cut**. The edge is not regime-specific; the negative quarter is a common
+whipsaw period. The post-hoc short-only refinement is the cleaner book and is
+the one whose forward evidence matters most.
+
+The 365 d window also has a positive last 90 d (+0.715 R) and 730 d +0.284 R;
+the caveats (negative Q3, post-hoc short-only, threshold chosen on the same
+history) remain in the ledger.
+
+---
+
+## 6. New mechanism research
+
+Pre-registered before running; 4 h resampled Binance perps, 20 pairs,
+730 days, 0.07 %/side + settled funding, next-open entry, stop-first, gaps at
+open. Development = 2024-12-15 → 2026-06-14; **reserved holdout** =
+2026-06-14 → 2026-12-15 (not used for any threshold).
+
+| Mechanism | n | Exp R | PF | Dev exp | Holdout exp (n) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| MOM_BREAKOUT_4H (Donchian-20 + EMA50/200) | 1926 | +0.019 | 1.03 | +0.046 | −0.053 (528) | **REJECTED** |
+| TREND_RETEST_4H (breakout + retest held) | 1714 | −0.019 | 0.97 | −0.061 | +0.099 (453) | **REJECTED** |
+| **VOL_EXPANSION_4H** (ATR percentile crossing 70 + EMA200) | 1203 | **+0.203** | **1.37** | +0.253 | **+0.052 (303)** | **PROMISING_RESEARCH_CANDIDATE** (weakening) |
+| MEANREV_RSI2_RANGE_4H (RSI2 extreme + ADX<20) | 777 | −0.074 | 0.70 | −0.062 | −0.103 (221) | **REJECTED** |
+| FUNDING_DIVERGENCE_4H (3-day funding z ≥ 1.5 vs EMA50) | 18 | −0.062 | 0.90 | +0.035 | n=3 | **INSUFFICIENT** (too rare) |
+
+**VOL_EXPANSION_4H detail.** Win 42.2 %; windows: 30 d −0.378, 90 d +0.060,
+180 d +0.049, 365 d +0.181, 730 d +0.203; four span folds all positive
+(+0.334 / +0.079 / +0.366 / +0.056); **all 20 pairs positive** (+0.047 …
++0.515); LONG +0.154 (324) and SHORT +0.221 (879); stationary bootstrap
+P(E≤0) = **0.4 %**; doubled-fee stress +0.120 R / PF 1.20; 7 of 13 months
+positive. **Independent-venue cross-check** on Gate perps (180 d funding
+window, 8 pairs): n=126, +0.136 R, PF 1.24, 7 of 8 pairs positive. The caveat
+is decay: holdout expectancy is a fifth of development and the 30-day window
+is negative; the DD p95 at 1 % risk is 58 % (would need ≤ 0.25–0.5 % risk).
+It is a candidate for the next forward-research slot, not for a live change.
+
+**OI–price divergence pilot (Gate, 180 d, 8 pairs).** Gate publishes only
+~180 days of open-interest history (Binance 30 days), so this is a pilot. The
+pre-registered flow-reversal hypothesis (price move ≥ 3 % with OI *falling*
+≥ 1 % → trade with the move) is **REJECTED**: n=272, −0.055 R, PF 0.91. The
+diagnostic control (same price move with OI *rising*) was positive —
+n=268, +0.164 R, PF 1.28 — but the recent 90 days are flat (+0.018 R), only
+5 of 8 pairs are positive and it was not a pre-registered hypothesis; it is
+recorded as an **unconfirmed lead** requiring a fresh rule and longer OI
+history, not as a candidate.
+
+---
+
+## 7. Portfolio-level performance (365 days, MTM, 0.5 % risk, 5 slots)
+
+`tools/v18_portfolio.py` runs the capital-constrained simulator with 4 h
+mark-to-market equity on every book; each trade's R contains its own costs
+and funding. Window 2025-12-15 → 2026-12-15.
+
+| Book / combination | Trades | Return | Max DD | Positive months | Worst month |
+|---|---:|---:|---:|---:|---:|
+| Adaptive alone | 80 | +31.8 % | 5.4 % | 6/11 | −3.2 % |
+| C2 baseline alone | 249 | +29.5 % | 12.3 % | 9/13 | −9.6 % |
+| C2 funding tailwind alone | 128 | +22.6 % | 6.3 % | 8/13 | −3.5 % |
+| C2 short-only alone | 110 | +25.2 % | 5.6 % | 8/12 | −3.0 % |
+| Volatility Expansion alone | 514 | +59.7 % | 13.6 % | 7/13 | −10.4 % |
+| Golden Oil (executable) alone | 91 | +17.8 % | 4.4 % | 9/13 | −1.2 % |
+| **Adaptive + C2 funding tailwind** | 184 | **+60.2 %** | **7.8 %** | 9/13 | −3.4 % |
+| **Adaptive + C2 short-only** | 167 | **+62.8 %** | **6.6 %** | 9/13 | −2.9 % |
+| Adaptive + C2 funding + Gold | 232 | +57.1 % | 7.6 % | 9/13 | −3.8 % |
+| Adaptive + C2 funding + Vol Expansion | 590 | +125.7 % | 14.6 % | 7/13 | −8.7 % |
+| All five books | 574 | +76.3 % | 13.8 % | 8/13 | −9.6 % |
+
+Daily realised-R correlation (225 active days): Adaptive–C2-FT 0.089,
+Adaptive–C2-short 0.101, C2-FT–C2-short 0.942 (same family), **Volatility
+Expansion vs everything ≈ 0.00**, Gold vs everything ≤ 0.08. The funding
+filter roughly halves C2's drawdown at the same risk; the two-book crypto
+portfolio (Adaptive + C2 short-only) earns ~2× either book at a lower drawdown
+than either alone; Volatility Expansion is the best diversifier but raises
+drawdown when added at full 0.5 % risk.
+
+---
+
+## 8. Classification
+
+| Strategy | 730 d / 365 d evidence | Class |
+|---|---|---|
+| C2 Funding Tailwind | +0.284 R 730 d, +0.334 R 365 d, PF 1.61, holdout +0.715, 3/4 in-window quarters, 7/8 regime cuts | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
+| C2 Short-only Funding Tailwind | +0.348 R 730 d, +0.415 R 365 d, PF 1.81, P(E≤0) 0.9 %, 7/7 cuts better than baseline; post-hoc refinement disclosed | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
+| Adaptive Pro | +0.737 R 365 d, PF 2.17; June = 75.8 % of the year; live-like share 57 %; +10 R profit lock 52 % with same OOS | **PROMISING_RESEARCH_CANDIDATE** — existing paper book preserved; no rule change |
+| Volatility Expansion 4H | +0.203 R 730 d, PF 1.37, every pair/fold positive, doubled cost +0.120, holdout only +0.052 | **PROMISING_RESEARCH_CANDIDATE** (decaying; no forward book yet) |
+| Golden Oil | executable +0.27–0.67 R per instrument (n=20–47), funded, doubled-cost positive; Gate XAU sensitive to median-charged trades | **INSUFFICIENT_EVIDENCE** (paper only) |
+| OI-build control (post-hoc) | +0.164 R 180 d pilot, recent 90 d flat, 5/8 pairs | **INSUFFICIENT_EVIDENCE** (unconfirmed lead) |
+| Supply & Demand V1 / V2 / Unified | negative in every window incl. 730 d (see win730) | **REJECTED** (retired) |
+| Momentum breakout 4H / Trend retest 4H / RSI2 mean reversion / Funding divergence 4H / OI flow reversal | holdout ≤ 0 or negative full-window / too rare | **REJECTED** (or INSUFFICIENT for the rare one) |
+
+No strategy is `QUALIFIED_FOR_PAPER_TEST` in the sense of "cleared by forward
+evidence": the two C2 candidates are **in** paper test, the 100-closed-trade
+floor is untouched, and no promotion is proposed. The 80 % monthly win-rate
+aspiration is not reached by any candidate (best: C2 short-only 73 % of active
+months; portfolio-level 9/13 = 69 % positive months) and was not forced.
+
+---
+
+## 9. Limitations
+
+1. The C2 filter threshold and the short-only refinement were chosen on the
+   same history that evaluates them; forward paper is the independent test now
+   running. The threshold gradient and 7/7 cut robustness are mitigations, not
+   proof.
+2. The new-mechanism development/holdout split reserves Jun–Dec 2026 for these
+   rules, but that period has already been observed in aggregate for other
+   strategies; it is fresh for these rules only.
+3. Gate OI history is limited to ~180 days and Binance OI to 30 days, so the
+   OI study cannot be long-window replicated.
+4. Golden Oil samples remain 20–47 executable trades per instrument; Gate's
+   180-day funding floor leaves 9 (XAU) and 4 (CL) older trades on the median
+   fallback.
+5. Portfolio results use 4 h mark-to-market; funding on open positions is
+   accrued at settlement (booked in R) not daily.
+6. Forward books have just started: zero closed trades at the time of writing.
+   No forward evidence exists to qualify them.
+
+---
+
+## 10. Reproducibility
+
+```
+# engine parity (edge-research-v4 @ 00b36f0)
+/home/ubuntu/edge/.venv/bin/python tools/research_v4/c2_variant_parity.py \
+  --evidence /home/ubuntu/edge-research-v5/research/external_tech/evidence/strategy \
+  --json /tmp/parity.json --signal-parity
+# tests
+cd /home/ubuntu/edge-research-v4 && PYTHONPATH=tests \
+  /home/ubuntu/edge/.venv/bin/python -m pytest tests/test_c2_paper_engine.py \
+  tests/test_c2_variant_engine.py tests/test_paper_upgrades.py tests/test_paper_funding.py \
+  tests/test_paper_risk.py tests/test_paper_execution_rules.py -q
+# research analyses (edge-v18)
+.venv/bin/python tools/v18_adaptive_concentration.py --json .../adaptive_concentration.json
+.venv/bin/python tools/v18_adaptive_lock.py --json .../adaptive_lock.json
+.venv/bin/python tools/v18_c2_regime.py --json .../c2_regime.json
+.venv/bin/python tools/v18_mechanisms.py --pairs 20 --json .../mechanisms_4h.json
+.venv/bin/python tools/v18_vol_expansion_gate.py
+.venv/bin/python tools/v18_oi_divergence.py --pairs 8 --json .../oi_divergence_pilot.json
+.venv/bin/python tools/v18_portfolio.py --json .../portfolio.json
+.venv/bin/python tools/v18_forward_status.py --json ... --md ...
+.venv/bin/python tools/strategy_qualification.py --venue binance --bars 17520 \
+  --pairs 10 --json .../win730.json
+```
+
+Evidence: `research/external_tech/evidence/v18/` and
+`research/external_tech/evidence/strategy/`. Audit register:
+`INDEPENDENT_STRATEGY_AUDIT.md`; experiment register:
+`STRATEGY_EXPERIMENT_LEDGER.md`.

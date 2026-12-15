@@ -137,3 +137,27 @@ causality proof as strategies.
 | Correction | PAXG: 34 of 81 trades were non-executable shorts and are excluded; per-trade funding is charged where the venue publishes the holding window (Binance full history; Gate clamped to 180 days, 4–8 older trades flagged funding-unknown) |
 | Result (executable, funding-adjusted, median fallback for pre-floor trades) | XAU Gate +0.529 R (n=20; excluding the 9 unknown-funding trades n=11, +0.172 R), XAU Binance +0.319 R (n=27), CL Gate +0.337 R (n=23; excluding 4: n=19, +0.471 R), CL Binance +0.267 R (n=24), PAXG long-only +0.669 R (n=47); doubled cost still positive everywhere |
 | Decision | **INSUFFICIENT_EVIDENCE** (n < 30 per instrument-year); paper-only |
+
+---
+
+# V18 — forward qualification and new mechanisms (2026-12-15)
+
+Base `c8aad40` (V17 ACCEPT), research branch `research/strategy-v6`. New paper
+books run from `edge-research-v4` `00b36f0` (branch `research/strategy-v4`).
+Costs and execution as V17 (0.07 %/side + settled funding, next-open replay;
+live paper book enters at the mark within 15 min).
+
+| ID | Hypothesis / change | Pre-registration | Result | Decision |
+|---|---|---|---|---|
+| V18-BOOKS | Start two isolated forward books for the V17 C2 candidates (funding tailwind; short-only) | Identical rule/risk to C2 (start 1000, 0.5 %, 5 slots); parity with replay; independent implementation audit before start | Engine gate inside the frozen loop reproduces the V17 lists exactly: original 850/850, tailwind 321/321, short-only 290/290; accounting/constants/indicator checks pass; Free Pi implementation audit **ACCEPT**; runtime safety verified; services started 2026-12-15T03:47Z | **RUNNING** — forward evidence accrues naturally, no fabricated trades |
+| V18-ADP-CONC | Adaptive's 365 d edge is concentrated in June 2026 | Descriptive, committed trade stream | June = +54.2 of +71.5 R (75.8 %); 16 SHORT trades, 3 gap-through-target shorts = 70.5 % of June; unconstrained replay overstates crash capture | Descriptive; live-like portfolio rules cut June to 57 % of R |
+| V18-ADP-LOCK | Monthly profit lock (risk ×0.5 after month-to-date R ≥ T, reset monthly) reduces concentration without losing OOS R | T ∈ {5, 10, 15} R fixed before run; gate: OOS total ≥ baseline, June share falls, year positive | no lock 53.92 R / June 57.3 % / DD −8.65 / OOS 25.65; T=5: 37.96 / 51.5 % / −7.60 / 22.03 (fails OOS); **T=10: 52.90 / 51.8 % / −7.60 / 26.54 (passes)**; T=15: 50.96 / 53.8 % / −8.65 / 25.65 | **SUPPORTED as a modest risk-layer option**, not enabled; June still >50 % |
+| V18-C2-REGIME | C2 funding filter's edge is robust across market regimes; Q3 2026 negative is a family-wide whipsaw | All cuts with n ≥ 8 must beat baseline | baseline Q3 −0.169 (81); tailwind Q3 −0.401 (24); short Q3 −0.341 (21); tailwind better in 7/8 cuts (LONG side loses); short-only better in **7/7** (bear/bull/range, high/mid/low vol, SHORT) | **SUPPORTED**; negative quarter disclosed as common whipsaw |
+| V18-MECH-1 | Momentum breakout 4H (Donchian-20 + EMA50/200, 1.5 ATR stop, 3R, 30 bars) | Rule/exit fixed; 20 pairs 730 d; holdout Jun–Dec 2026 reserved | n=1926 +0.019 R PF 1.03; dev +0.046; holdout −0.053 | **REJECTED** |
+| V18-MECH-2 | Trend continuation 4H (breakout + retest held above EMA50) | same | n=1714 −0.019 R PF 0.97; dev −0.061; holdout +0.099 | **REJECTED** (inconsistent) |
+| V18-MECH-3 | Volatility expansion 4H (ATR/close crosses 70th pct + EMA200 + bar direction) | same | n=1203 **+0.203 R PF 1.37**; dev +0.253; holdout +0.052 (303); 20/20 pairs positive; 4/4 folds; doubled cost +0.120/PF 1.20; MC P(E≤0)=0.4 %; Gate cross-check 180 d n=126 +0.136 PF 1.24 | **PROMISING_RESEARCH_CANDIDATE (weakening)** — no forward book yet |
+| V18-MECH-4 | Mean reversion 4H (RSI2 extreme, ADX<20, EMA200 side) | same | n=777 −0.074 R PF 0.70; holdout −0.103 | **REJECTED** |
+| V18-MECH-5 | Funding divergence 4H (3-day funding z ≥1.5 vs EMA50, contrarian) | same | n=18 −0.062 R | **INSUFFICIENT** (signal too rare) |
+| V18-OI | OI–price divergence, Gate 180 d pilot (max history): flow reversal when OI falls; build control when OI rises | One rule pre-registered; control diagnostic only | FLOW_REVERSAL n=272 −0.055 PF 0.91 → REJECTED; OI_BUILD_CONTROL n=268 +0.164 PF 1.28 but last 90 d +0.018 and 5/8 pairs | **REJECTED / INSUFFICIENT lead** (post-hoc control, short history) |
+| V18-PORT | Portfolio-level MTM: overlap, correlation, drawdown at 0.5 % risk, 5 slots | Committed 365 d streams, 4 h marks | Adaptive+C2-short +62.8 % DD 6.6 % (vs 31.8/25.2 alone); Adaptive+C2-tailwind +60.2 % DD 7.8 %; Vol Expansion ≈0 correlation, +59.7 % alone, raises combined DD to 14.6 %; Gold +17.8 % DD 4.4 % | Two-book crypto portfolio is the best risk-adjusted combination |
+| V18-730 | Complete the 730-day crypto baseline | Same harness, complete funding | 10 pairs × 4 strategies (see `win730.json`) | Baseline; no new candidate |

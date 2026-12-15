@@ -683,3 +683,37 @@ ACCEPT with no remaining conditions at `3bdb186`. The register is
 `INDEPENDENT_STRATEGY_AUDIT.md` and the repair trail
 `STRATEGY_AUDIT_REPAIR_HISTORY.md`. Final staging deployment remains `cbf4dee`
 verified, paper-only; the 730-day crypto window is pending and disclosed.
+
+### V18 — forward qualification and new mechanisms (2026-12-15)
+
+Base `c8aad40` (V17). Branch `research/strategy-v6`; paper-engine code in
+`edge-research-v4` branch `research/strategy-v4` at `00b36f0`.
+
+**Forward paper books (running).** C2 Funding Tailwind and C2 Short-only
+Funding Tailwind started at 2026-12-15T03:47Z as separate systemd services
+with isolated directories, after (a) exact trade-for-trade parity with the V17
+replay (850/850, 321/321, 290/290), (b) 91 paper tests, (c) independent Free Pi
+implementation audit **ACCEPT**, and (d) the auditor's pre-start runtime-safety
+checklist (sandbox `--once`, 600 state, lock, no writes outside temp, original
+C2 unchanged). Original C2, staging Adaptive and gold books untouched; staging
+remains `cbf4dee`.
+
+**Research completed.**
+
+| Study | Result |
+|---|---|
+| 730-day crypto baselines | completed on 10 pairs, 4 strategies, complete funding (2,190 settlements/pair) |
+| Adaptive concentration | June 2026 = 75.8 % of 365 d R (3 gap shorts = 70.5 % of June); live-like portfolio constraints cut June to 57 %; pre-registered monthly profit lock +10 R cuts it to 51.8 % and DD 8.65→7.60 R with OOS 26.54 vs 25.65 — supported as an option, not enabled |
+| C2 negative quarter | family-wide whipsaw (baseline Q3 −0.169, tailwind −0.401, short −0.341); short-only beats baseline in 7/7 regime cuts (bear/bull/range × high/mid/low vol × side) |
+| New mechanisms (4 h, 20 pairs, 730 d) | momentum breakout REJECTED; trend retest REJECTED; **volatility expansion +0.203 R/PF 1.37, all pairs & folds positive, holdout +0.052, doubled-cost +0.120, Gate 180 d cross-check +0.136/PF 1.24 → candidate (weakening)**; RSI2 mean reversion REJECTED; funding divergence INSUFFICIENT (n=18) |
+| OI–price divergence (Gate 180 d pilot) | pre-registered flow-reversal REJECTED (−0.055 R); OI-build control +0.164 R but flat recent 90 d → unconfirmed lead, INSUFFICIENT |
+| Portfolio (365 d MTM, 0.5 %, 5 slots) | Adaptive+C2-short +62.8 % DD 6.6 %; Adaptive+C2-tailwind +60.2 % DD 7.8 %; Vol Expansion ~0 correlation but raises DD; Gold +17.8 % DD 4.4 % |
+| Audits | implementation audit round 1: ACCEPT (GLM 5.3 Flash); research audit rounds recorded in INDEPENDENT_STRATEGY_AUDIT.md |
+
+Deliverables: `V18_STRATEGY_MASTER_REPORT.md`,
+`FORWARD_PAPER_TRADING_STATUS.md`, `STRATEGY_COMPARISON_REPORT.md`,
+`STRATEGY_EXPERIMENT_LEDGER.md`, `INDEPENDENT_STRATEGY_AUDIT.md`,
+`WORK_PROGRESS.md`, `FINAL_OWNER_HANDOFF.md`.
+
+No strategy promoted, no risk limit or `config.yaml` changed, no paid credits,
+no production deployment or real-money trading.
