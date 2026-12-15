@@ -30,7 +30,7 @@ hypothesis and one unconfirmed lead; Supply & Demand stays retired.
 | 4. Adaptive Pro one-month dependence | quantified; portfolio-constraint and monthly-profit-lock study (§4) |
 | 5. C2 Funding Tailwind negative quarter | diagnosed; regime robustness across bull/bear/range and low/mid/high volatility (§5) |
 | 6. New genuinely distinct mechanisms | five tested: momentum breakout (rejected), trend retest (rejected), volatility expansion (**candidate**), RSI2 mean reversion (rejected), funding divergence (insufficient) + OI-pricedivergence pilot (hypothesis rejected, control lead unconfirmed) (§6) |
-| 7. Portfolio-level evaluation | overlap, MTM equity, correlation, drawdown across five books at 0.5 % risk (§7) |
+| 7. Portfolio-level evaluation | overlap, MTM equity, correlation, drawdown across six books at 0.5 % risk (§7) |
 | 8. Candidate comparison | §8 and `STRATEGY_COMPARISON_REPORT.md` |
 | Audits | implementation audit ACCEPT before books started; research audit rounds in `INDEPENDENT_STRATEGY_AUDIT.md` |
 
@@ -91,6 +91,14 @@ was executed before any service was started:
   no duplicate events; original `vizhi-c2-paper` and all staging services
   remained active.
 
+**Pre-start timeline (UTC, from artifact mtimes / systemd / state files):**
+parity JSON 03:40:13 → implementation audit finished 03:46:11 (ACCEPT) →
+sandbox `--once` state directory written 03:46:55 (mode 700, state 600) →
+book state files created 03:47:42/43 → service starts 03:47:38 and (after the
+restart test) 03:48:11 → runtime-safety snapshot file written 03:48:40 to
+capture post-start health/cycles as well. The sandbox and audit checks precede
+the first service start; the snapshot itself is a post-start record.
+
 Forward evidence is collected naturally by the running books; **no trade was
 fabricated and the clock was not accelerated**. Status snapshot lives in
 `FORWARD_PAPER_TRADING_STATUS.md`.
@@ -125,9 +133,10 @@ every fold and window.
 
 ## 4. Adaptive Pro — the one-month dependence
 
-**Diagnosis.** 365 d: +71.52 R over 97 trades; **June 2026 alone is +54.20 R
-(75.8 %)**; 6 of 11 active months positive; monthly HHI 0.657. June is 16
-SHORT trades (68.8 % win) across 9 pairs; three gap-through-target shorts
+**Diagnosis.** 365 d: +71.52 R over 97 trades (monthly buckets by exit
+month); **June 2026 alone is +54.20 R (75.8 %)**; 6 of 11 active months
+positive; monthly HHI 0.657. June is 16 SHORT trades (68.8 % win) across 9
+pairs; three gap-through-target shorts
 entered 2026-06-04 04:00 (ETH +15.75 R, LINK +11.47 R, XRP +10.99 R) are
 **70.5 % of June**. The structure is a crash-capture month, not a normal month.
 
@@ -246,7 +255,7 @@ pre-registered flow-reversal hypothesis (price move ≥ 3 % with OI *falling*
 ≥ 1 % → trade with the move) is **REJECTED**: n=272, −0.055 R, PF 0.91. The
 diagnostic control (same price move with OI *rising*) was positive —
 n=268, +0.164 R, PF 1.28 — but the recent 90 days are flat (+0.018 R), only
-5 of 8 pairs are positive and it was not a pre-registered hypothesis; it is
+6 of 8 pairs are positive and it was not a pre-registered hypothesis; it is
 recorded as an **unconfirmed lead** requiring a fresh rule and longer OI
 history, not as a candidate.
 
@@ -295,7 +304,7 @@ published rate).
 | Adaptive Pro | 365 d +0.737 R, PF 2.17 — but **730 d +0.094 R, PF 1.12, P(E≤0) 39.8 %, 1/4 folds positive**; June = 75.8 % of the 365-day R | **INSUFFICIENT_EVIDENCE** (downgraded by the 730-day window) — existing paper book preserved unchanged; monthly profit lock tested and **not supported** |
 | Volatility Expansion 4H | +0.203 R 730 d, PF 1.37, every pair/fold positive, doubled cost +0.120, holdout only +0.052 | **PROMISING_RESEARCH_CANDIDATE** (decaying; no forward book yet) |
 | Golden Oil | executable +0.27–0.67 R per instrument (n=20–47), funded (median-rate fallback on 13 older Gate trades), doubled-cost +0.22 to +0.62 R (all 5 positive); Gate XAU sensitive to median-charged trades | **INSUFFICIENT_EVIDENCE** (paper only) |
-| OI-build control (post-hoc) | +0.164 R 180 d pilot, recent 90 d flat, 5/8 pairs | **INSUFFICIENT_EVIDENCE** (unconfirmed lead) |
+| OI-build control (post-hoc) | +0.164 R 180 d pilot, recent 90 d flat, 6/8 pairs | **INSUFFICIENT_EVIDENCE** (unconfirmed lead) |
 | Supply & Demand V1 / V2 / Unified | 730 d: −0.179 / −0.202 / −0.139 R, PF 0.76 / 0.69 / 0.78, P(E≤0) 99.7 / 98.9 / 93.9 % | **REJECTED** (retired) |
 | Momentum breakout 4H / Trend retest 4H / RSI2 mean reversion / Funding divergence 4H / OI flow reversal | holdout ≤ 0 or negative full-window / too rare | **REJECTED** (or INSUFFICIENT for the rare one) |
 
@@ -334,6 +343,7 @@ months; portfolio-level 9/13 = 69 % positive months) and was not forced.
 
 ```
 # engine parity (edge-research-v4 @ 00b36f0)
+cd /home/ubuntu/edge-research-v4
 /home/ubuntu/edge/.venv/bin/python tools/research_v4/c2_variant_parity.py \
   --evidence /home/ubuntu/edge-research-v5/research/external_tech/evidence/strategy \
   --json /tmp/parity.json --signal-parity
@@ -342,19 +352,22 @@ cd /home/ubuntu/edge-research-v4 && PYTHONPATH=tests \
   /home/ubuntu/edge/.venv/bin/python -m pytest tests/test_c2_paper_engine.py \
   tests/test_c2_variant_engine.py tests/test_paper_upgrades.py tests/test_paper_funding.py \
   tests/test_paper_risk.py tests/test_paper_execution_rules.py -q
-# research analyses (edge-v18)
-.venv/bin/python tools/v18_adaptive_concentration.py --json .../adaptive_concentration.json
-.venv/bin/python tools/v18_adaptive_lock.py --json .../adaptive_lock.json
-.venv/bin/python tools/v18_c2_regime.py --json .../c2_regime.json
-.venv/bin/python tools/v18_mechanisms.py --pairs 20 --json .../mechanisms_4h.json
-.venv/bin/python tools/v18_vol_expansion_gate.py
-.venv/bin/python tools/v18_oi_divergence.py --pairs 8 --json .../oi_divergence_pilot.json
-.venv/bin/python tools/v18_gold_funded_trades.py
-.venv/bin/python tools/v18_portfolio.py --json .../portfolio.json
-.venv/bin/python tools/v18_win730_summary.py
-.venv/bin/python tools/v18_forward_status.py --json ... --md ...
-.venv/bin/python tools/strategy_qualification.py --venue binance --bars 17520 \
-  --pairs 10 --json .../win730.json
+# research analyses (edge-v18; use the research interpreter)
+PY=/home/ubuntu/edge-v14/.venv/bin/python
+cd /home/ubuntu/edge-v18
+$PY tools/v18_adaptive_concentration.py --json research/external_tech/evidence/v18/adaptive_concentration.json
+$PY tools/v18_adaptive_lock.py --json research/external_tech/evidence/v18/adaptive_lock.json
+$PY tools/v18_c2_regime.py --json research/external_tech/evidence/v18/c2_regime.json
+$PY tools/v18_mechanisms.py --pairs 20 --json research/external_tech/evidence/v18/mechanisms_4h.json
+$PY tools/v18_vol_expansion_gate.py
+$PY tools/v18_oi_divergence.py --pairs 8 --json research/external_tech/evidence/v18/oi_divergence_pilot.json
+$PY tools/v18_gold_funded_trades.py
+$PY tools/v18_portfolio.py --json research/external_tech/evidence/v18/portfolio.json
+$PY tools/v18_win730_summary.py
+$PY tools/v18_forward_status.py --json research/external_tech/evidence/v18/forward_status.json \
+  --md research/external_tech/evidence/v18/forward_status.md
+$PY tools/strategy_qualification.py --venue binance --bars 17520 \
+  --pairs 10 --json research/external_tech/evidence/strategy/win730.json
 ```
 
 Evidence: `research/external_tech/evidence/v18/` and
