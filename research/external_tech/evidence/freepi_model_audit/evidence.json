@@ -1,0 +1,433 @@
+{
+  "tool": "audit capture (calls implemented in tools/freepi_credit_check.py)",
+  "generated_utc": "2026-12-15T15:40:17.462768+00:00",
+  "account": {
+    "handle": "InDevBase",
+    "tier": "new",
+    "baseline_before_probes": {
+      "credit_usd": 0,
+      "credit_credits": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639644542,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "bonus_wallet_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "request_count_today": 309,
+      "prompt_tokens_today": 16728307,
+      "completion_tokens_today": 83616,
+      "cap_usd_today": 0.4,
+      "tier": "new",
+      "lane": "fallback",
+      "refill_at": "2026-12-16T00:00:00.000Z",
+      "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+      "handle": "InDevBase"
+    },
+    "after_probes": {
+      "credit_usd": 0,
+      "credit_credits": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639714067,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "bonus_wallet_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "request_count_today": 312,
+      "prompt_tokens_today": 16728424,
+      "completion_tokens_today": 83664,
+      "cap_usd_today": 0.4,
+      "tier": "new",
+      "lane": "fallback",
+      "refill_at": "2026-12-16T00:00:00.000Z",
+      "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+      "handle": "InDevBase"
+    },
+    "me_after_probes": {
+      "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+      "handle": "InDevBase",
+      "tier": "new",
+      "refill_at": "2026-12-16T00:00:00.000Z",
+      "lane": "fallback",
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "cap_usd_today": 0.4
+    },
+    "note": "baseline remaining_credits_today=0 and spent_usd_today already 0.639644542 > cap_usd_today 0.4 before probes; credit_usd/premium fields all zero"
+  },
+  "policy": {
+    "strict_allowlist": true,
+    "allowed_models": [
+      "glm-5.3-flash",
+      "deepseek-v4.1-flash",
+      "particle"
+    ],
+    "order": "GLM 5.3 Flash -> DeepSeek V4.1 Flash -> Particle-1",
+    "disallowed": "all other free_unlimited ids, free (daily allowance), premium_only and legacy aliases are ignored/rejected; no automatic paid fallback"
+  },
+  "catalog": {
+    "allowed_allowlisted_free_unlimited": [
+      {
+        "id": "particle",
+        "display": "Particle-1",
+        "access": "free_unlimited"
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "display": "DeepSeek V4.1 Flash",
+        "access": "free_unlimited"
+      },
+      {
+        "id": "glm-5.3-flash",
+        "display": "GLM 5.3 Flash",
+        "access": "free_unlimited"
+      }
+    ],
+    "count_by_access": {
+      "free_unlimited": 3,
+      "premium_only": 24,
+      "free": 6
+    },
+    "catalog_raw": "raw/catalog.json"
+  },
+  "probes": [
+    {
+      "model": "particle",
+      "display": "Particle-1",
+      "interface": "POST /v1/chat/completions (OpenAI-compatible)",
+      "started_utc": "2026-12-15T15:32:10.817372+00:00",
+      "finished_utc": "2026-12-15T15:32:15.656332+00:00",
+      "response": {
+        "ok": true,
+        "status": 200,
+        "seconds": 3.6,
+        "content": "",
+        "retry_after": null
+      },
+      "before": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 0.639644542,
+        "allowance_credits": 4000,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 309,
+        "prompt_tokens_today": 16728307,
+        "completion_tokens_today": 83616,
+        "cap_usd_today": 0.4,
+        "tier": "new",
+        "lane": "fallback",
+        "refill_at": "2026-12-16T00:00:00.000Z",
+        "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+        "handle": "InDevBase"
+      },
+      "after": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 0.639667717,
+        "allowance_credits": 4000,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 310,
+        "prompt_tokens_today": 16728346,
+        "completion_tokens_today": 83632,
+        "cap_usd_today": 0.4,
+        "tier": "new",
+        "lane": "fallback",
+        "refill_at": "2026-12-16T00:00:00.000Z",
+        "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+        "handle": "InDevBase"
+      },
+      "delta": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 2.3175000000041912e-05,
+        "allowance_credits": 0,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 1,
+        "prompt_tokens_today": 39,
+        "completion_tokens_today": 16
+      },
+      "credit_fields_unchanged": true,
+      "meter_spent_usd_delta": 2.3175000000041912e-05,
+      "note": "credit balance fields unchanged; server token/spend meters incremented; lane fallback, baseline remaining_credits_today=0"
+    },
+    {
+      "model": "glm-5.3-flash",
+      "display": "GLM 5.3 Flash",
+      "interface": "POST /v1/chat/completions (OpenAI-compatible)",
+      "started_utc": "2026-12-15T15:32:38.429147+00:00",
+      "finished_utc": "2026-12-15T15:32:43.423341+00:00",
+      "response": {
+        "ok": true,
+        "status": 200,
+        "code": null,
+        "retry_after": null,
+        "seconds": 5.0,
+        "message": null,
+        "content": ""
+      },
+      "before": {
+        "credit_usd": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 0.639667717,
+        "request_count_today": 310,
+        "prompt_tokens_today": 16728346,
+        "completion_tokens_today": 83632
+      },
+      "after": {
+        "credit_usd": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 0.639690892,
+        "request_count_today": 311,
+        "prompt_tokens_today": 16728385,
+        "completion_tokens_today": 83648
+      },
+      "delta": {
+        "credit_usd": 0,
+        "credit_credits": null,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 2.317499999993089e-05,
+        "allowance_credits": null,
+        "bonus_credits": null,
+        "bonus_wallet_credits": null,
+        "premium_credits": null,
+        "premium_bought_credits": null,
+        "premium_gifted_credits": null,
+        "request_count_today": 1,
+        "prompt_tokens_today": 39,
+        "completion_tokens_today": 16
+      },
+      "credit_fields_unchanged": true,
+      "meter_spent_usd_delta": 2.317499999993089e-05,
+      "note": "credit balance fields unchanged; server token/spend meters incremented; lane fallback, baseline remaining_credits_today=0"
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "display": "DeepSeek V4.1 Flash",
+      "interface": "POST /v1/chat/completions (OpenAI-compatible)",
+      "started_utc": "2026-12-15T15:32:47.967506+00:00",
+      "finished_utc": "2026-12-15T15:32:51.940136+00:00",
+      "response": {
+        "ok": true,
+        "status": 200,
+        "code": null,
+        "retry_after": null,
+        "seconds": 4.0,
+        "message": null,
+        "content": ""
+      },
+      "before": {
+        "credit_usd": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 0.639690892,
+        "request_count_today": 311,
+        "prompt_tokens_today": 16728385,
+        "completion_tokens_today": 83648
+      },
+      "after": {
+        "credit_usd": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 0.639714067,
+        "request_count_today": 312,
+        "prompt_tokens_today": 16728424,
+        "completion_tokens_today": 83664
+      },
+      "delta": {
+        "credit_usd": 0,
+        "credit_credits": null,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0,
+        "spent_usd_today": 2.3175000000041912e-05,
+        "allowance_credits": null,
+        "bonus_credits": null,
+        "bonus_wallet_credits": null,
+        "premium_credits": null,
+        "premium_bought_credits": null,
+        "premium_gifted_credits": null,
+        "request_count_today": 1,
+        "prompt_tokens_today": 39,
+        "completion_tokens_today": 16
+      },
+      "credit_fields_unchanged": true,
+      "meter_spent_usd_delta": 2.3175000000041912e-05,
+      "note": "credit balance fields unchanged; server token/spend meters incremented; lane fallback, baseline remaining_credits_today=0"
+    }
+  ],
+  "credit_consumption_conclusion": {
+    "credit_usd_delta_sum": 0,
+    "remaining_credits_today_delta_sum": 0,
+    "remaining_usd_today_delta_sum": 0,
+    "premium_fields_unchanged": true,
+    "meter_spent_usd_today_delta_per_request": [
+      2.3175000000041912e-05,
+      2.317499999993089e-05,
+      2.3175000000041912e-05
+    ],
+    "request_count_delta_per_probe": [
+      1,
+      1,
+      1
+    ],
+    "conclusion": "All three allowed models returned HTTP 200. No credit balance field changed (credit_usd 0, remaining_credits_today 0, remaining_usd_today 0, premium fields 0). The server metered token usage in spent_usd_today (+$0.000023175 per 39 prompt/16 completion tokens) and incremented request_count_today by 1; this is usage metering, not a deduction from credit balance. Baseline had 0 credits remaining, so a positive-balance deduction test is not possible until the next refill; that limitation is disclosed."
+  },
+  "cli_provider_attempt": {
+    "interface": "pi CLI + tools/freepi_provider.mjs (free-pi provider)",
+    "result": [
+      {
+        "model": "particle",
+        "started_utc": "2026-12-15T15:33:08.668874+00:00",
+        "finished_utc": "2026-12-15T15:33:38.148409+00:00",
+        "rc": 1,
+        "stdout_tail": "",
+        "stderr_tail": "429: {\"message\":\"Our spare capacity is busy right now. Try again in a little while, or use /buy-credits to keep going at full speed.\",\"code\":\"hourly_ceiling\",\"type\":\"free_pi_error\"}\n",
+        "delta": {
+          "credit_usd": 0,
+          "remaining_credits_today": 0,
+          "spent_usd_today": 0.0,
+          "remaining_usd_today": 0,
+          "request_count_today": 0,
+          "prompt_tokens_today": 0,
+          "completion_tokens_today": 0
+        },
+        "before": {
+          "credit_usd": 0,
+          "remaining_credits_today": 0,
+          "remaining_usd_today": 0,
+          "spent_usd_today": 0.639714067,
+          "request_count_today": 312,
+          "prompt_tokens_today": 16728424,
+          "completion_tokens_today": 83664
+        },
+        "after": {
+          "credit_usd": 0,
+          "remaining_credits_today": 0,
+          "remaining_usd_today": 0,
+          "spent_usd_today": 0.639714067,
+          "request_count_today": 312,
+          "prompt_tokens_today": 16728424,
+          "completion_tokens_today": 83664
+        }
+      }
+    ],
+    "note": "single attempt for particle returned HTTP 429 hourly_ceiling; not retried, per server instruction. Direct HTTP supported interface succeeded for all three models."
+  },
+  "idle_check": {
+    "start": {
+      "credit_usd": 0,
+      "credit_credits": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639714067,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "bonus_wallet_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "request_count_today": 312,
+      "prompt_tokens_today": 16728424,
+      "completion_tokens_today": 83664,
+      "cap_usd_today": 0.4,
+      "tier": "new",
+      "lane": "fallback",
+      "refill_at": "2026-12-16T00:00:00.000Z",
+      "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+      "handle": "InDevBase"
+    },
+    "after_45s_idle": {
+      "credit_usd": 0,
+      "credit_credits": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639714067,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "bonus_wallet_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "request_count_today": 312,
+      "prompt_tokens_today": 16728424,
+      "completion_tokens_today": 83664,
+      "cap_usd_today": 0.4,
+      "tier": "new",
+      "lane": "fallback",
+      "refill_at": "2026-12-16T00:00:00.000Z",
+      "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+      "handle": "InDevBase"
+    },
+    "delta": {
+      "credit_usd": 0,
+      "credit_credits": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.0,
+      "allowance_credits": 0,
+      "bonus_credits": 0,
+      "bonus_wallet_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "request_count_today": 0,
+      "prompt_tokens_today": 0,
+      "completion_tokens_today": 0
+    },
+    "conclusion": "zero requests/tokens/spent during 45s quiet window; no active Free Pi consumer at that time"
+  },
+  "ollama_fallback": {
+    "available": false,
+    "binary": null,
+    "service": "inactive/absent",
+    "models": [],
+    "gpu": false,
+    "cpu_count": 2,
+    "mem_total_gib": 11,
+    "note": "no ollama binary or local model files found; not installed/pulled; Free Pi HTTP verification succeeded for all three allowed models so fallback not needed"
+  },
+  "active_consumer_audit": "raw/active_consumers.json",
+  "raw_files": [
+    "raw/probe_particle.json",
+    "raw/probe_glm_deepseek.json",
+    "raw/cli_provider_attempt.json",
+    "raw/idle_check.json",
+    "raw/catalog.json",
+    "raw/account_after.json",
+    "raw/active_consumers.json"
+  ],
+  "no_purchases": true,
+  "no_paid_models": true,
+  "no_quota_bypass": true
+}

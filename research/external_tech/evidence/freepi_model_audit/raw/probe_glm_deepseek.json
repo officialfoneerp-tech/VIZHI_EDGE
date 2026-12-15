@@ -1,0 +1,84 @@
+[
+  {
+    "model": "glm-5.3-flash",
+    "started_utc": "2026-12-15T15:32:38.429147+00:00",
+    "finished_utc": "2026-12-15T15:32:43.423341+00:00",
+    "chat": {
+      "ok": true,
+      "status": 200,
+      "code": null,
+      "retry_after": null,
+      "seconds": 5.0,
+      "message": null,
+      "content": ""
+    },
+    "before": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639667717,
+      "request_count_today": 310,
+      "prompt_tokens_today": 16728346,
+      "completion_tokens_today": 83632
+    },
+    "after": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639690892,
+      "request_count_today": 311,
+      "prompt_tokens_today": 16728385,
+      "completion_tokens_today": 83648
+    },
+    "delta": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "spent_usd_today": 2.317499999993089e-05,
+      "remaining_usd_today": 0,
+      "request_count_today": 1,
+      "prompt_tokens_today": 39,
+      "completion_tokens_today": 16
+    }
+  },
+  {
+    "model": "deepseek-v4.1-flash",
+    "started_utc": "2026-12-15T15:32:47.967506+00:00",
+    "finished_utc": "2026-12-15T15:32:51.940136+00:00",
+    "chat": {
+      "ok": true,
+      "status": 200,
+      "code": null,
+      "retry_after": null,
+      "seconds": 4.0,
+      "message": null,
+      "content": ""
+    },
+    "before": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639690892,
+      "request_count_today": 311,
+      "prompt_tokens_today": 16728385,
+      "completion_tokens_today": 83648
+    },
+    "after": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "remaining_usd_today": 0,
+      "spent_usd_today": 0.639714067,
+      "request_count_today": 312,
+      "prompt_tokens_today": 16728424,
+      "completion_tokens_today": 83664
+    },
+    "delta": {
+      "credit_usd": 0,
+      "remaining_credits_today": 0,
+      "spent_usd_today": 2.3175000000041912e-05,
+      "remaining_usd_today": 0,
+      "request_count_today": 1,
+      "prompt_tokens_today": 39,
+      "completion_tokens_today": 16
+    }
+  }
+]
