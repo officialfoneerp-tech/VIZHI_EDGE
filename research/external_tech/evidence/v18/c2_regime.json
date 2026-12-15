@@ -1,0 +1,2603 @@
+{
+  "tool": "tools/v18_c2_regime.py",
+  "generated_utc": "2026-12-15T03:49:36.197306+00:00",
+  "q3_window": [
+    "2026-06-14 00:00:00+00:00",
+    "2026-09-12 00:00:00+00:00"
+  ],
+  "variants": {
+    "baseline": {
+      "all": {
+        "n": 850,
+        "exp": 0.0634,
+        "win": 36.5,
+        "pf": 1.101,
+        "tot": 53.85,
+        "maxdd_r": -45.4
+      },
+      "q3_2026": {
+        "n": 81,
+        "exp": -0.1687,
+        "win": 29.6,
+        "pf": 0.748,
+        "tot": -13.67,
+        "maxdd_r": -18.04
+      },
+      "outside_q3": {
+        "n": 769,
+        "exp": 0.0878,
+        "win": 37.2,
+        "pf": 1.142,
+        "tot": 67.52,
+        "maxdd_r": -45.4
+      },
+      "last365": {
+        "n": 391,
+        "exp": 0.1255,
+        "win": 38.6,
+        "pf": 1.211,
+        "tot": 49.08,
+        "maxdd_r": -45.4
+      },
+      "by_btc_trend": {
+        "bear": {
+          "n": 315,
+          "exp": 0.0054,
+          "win": 34.0,
+          "pf": 1.008,
+          "tot": 1.7,
+          "maxdd_r": -36.06
+        },
+        "bull": {
+          "n": 288,
+          "exp": 0.0151,
+          "win": 34.4,
+          "pf": 1.024,
+          "tot": 4.35,
+          "maxdd_r": -38.35
+        },
+        "range": {
+          "n": 247,
+          "exp": 0.1935,
+          "win": 42.1,
+          "pf": 1.342,
+          "tot": 47.8,
+          "maxdd_r": -15.93
+        }
+      },
+      "by_btc_vol": {
+        "high": {
+          "n": 314,
+          "exp": 0.1596,
+          "win": 43.3,
+          "pf": 1.301,
+          "tot": 50.13,
+          "maxdd_r": -41.82
+        },
+        "low": {
+          "n": 240,
+          "exp": -0.0671,
+          "win": 31.2,
+          "pf": 0.905,
+          "tot": -16.1,
+          "maxdd_r": -27.95
+        },
+        "mid": {
+          "n": 296,
+          "exp": 0.067,
+          "win": 33.4,
+          "pf": 1.101,
+          "tot": 19.82,
+          "maxdd_r": -37.65
+        }
+      },
+      "by_side": {
+        "LONG": {
+          "n": 365,
+          "exp": -0.0233,
+          "win": 33.7,
+          "pf": 0.964,
+          "tot": -8.49,
+          "maxdd_r": -38.24
+        },
+        "SHORT": {
+          "n": 485,
+          "exp": 0.1285,
+          "win": 38.6,
+          "pf": 1.213,
+          "tot": 62.34,
+          "maxdd_r": -40.85
+        }
+      },
+      "by_pair": {
+        "ADA/USDT:USDT": {
+          "n": 99,
+          "exp": 0.0795,
+          "win": 36.4,
+          "pf": 1.125,
+          "tot": 7.87,
+          "maxdd_r": -14.81
+        },
+        "BNB/USDT:USDT": {
+          "n": 102,
+          "exp": 0.0368,
+          "win": 37.3,
+          "pf": 1.059,
+          "tot": 3.76,
+          "maxdd_r": -11.58
+        },
+        "BTC/USDT:USDT": {
+          "n": 104,
+          "exp": 0.0446,
+          "win": 33.7,
+          "pf": 1.069,
+          "tot": 4.64,
+          "maxdd_r": -8.06
+        },
+        "DOGE/USDT:USDT": {
+          "n": 110,
+          "exp": 0.2126,
+          "win": 40.9,
+          "pf": 1.372,
+          "tot": 23.39,
+          "maxdd_r": -10.8
+        },
+        "ETH/USDT:USDT": {
+          "n": 106,
+          "exp": 0.1076,
+          "win": 40.6,
+          "pf": 1.18,
+          "tot": 11.4,
+          "maxdd_r": -13.2
+        },
+        "LTC/USDT:USDT": {
+          "n": 109,
+          "exp": -0.0752,
+          "win": 31.2,
+          "pf": 0.891,
+          "tot": -8.2,
+          "maxdd_r": -21.78
+        },
+        "SOL/USDT:USDT": {
+          "n": 119,
+          "exp": 0.0123,
+          "win": 35.3,
+          "pf": 1.019,
+          "tot": 1.47,
+          "maxdd_r": -17.54
+        },
+        "XRP/USDT:USDT": {
+          "n": 101,
+          "exp": 0.0942,
+          "win": 36.6,
+          "pf": 1.159,
+          "tot": 9.51,
+          "maxdd_r": -9.73
+        }
+      },
+      "q3_by_pair": {
+        "ADA/USDT:USDT": {
+          "n": 9,
+          "exp": 0.0674,
+          "win": 33.3,
+          "pf": 1.114,
+          "tot": 0.61,
+          "maxdd_r": -3.09
+        },
+        "BNB/USDT:USDT": {
+          "n": 11,
+          "exp": -0.2716,
+          "win": 27.3,
+          "pf": 0.61,
+          "tot": -2.99,
+          "maxdd_r": -4.52
+        },
+        "BTC/USDT:USDT": {
+          "n": 10,
+          "exp": -0.0628,
+          "win": 30.0,
+          "pf": 0.907,
+          "tot": -0.63,
+          "maxdd_r": -5.67
+        },
+        "DOGE/USDT:USDT": {
+          "n": 12,
+          "exp": -0.0117,
+          "win": 33.3,
+          "pf": 0.981,
+          "tot": -0.14,
+          "maxdd_r": -5.26
+        },
+        "ETH/USDT:USDT": {
+          "n": 9,
+          "exp": -0.018,
+          "win": 33.3,
+          "pf": 0.971,
+          "tot": -0.16,
+          "maxdd_r": -2.5
+        },
+        "LTC/USDT:USDT": {
+          "n": 11,
+          "exp": -1.0542,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -11.6,
+          "maxdd_r": -10.56
+        },
+        "SOL/USDT:USDT": {
+          "n": 12,
+          "exp": -0.0096,
+          "win": 33.3,
+          "pf": 0.985,
+          "tot": -0.12,
+          "maxdd_r": -4.62
+        },
+        "XRP/USDT:USDT": {
+          "n": 7,
+          "exp": 0.194,
+          "win": 57.1,
+          "pf": 1.564,
+          "tot": 1.36,
+          "maxdd_r": -2.1
+        }
+      },
+      "q3_by_side": {
+        "LONG": {
+          "n": 48,
+          "exp": -0.09,
+          "win": 31.2,
+          "pf": 0.864,
+          "tot": -4.32,
+          "maxdd_r": -10.18
+        },
+        "SHORT": {
+          "n": 33,
+          "exp": -0.2832,
+          "win": 27.3,
+          "pf": 0.584,
+          "tot": -9.35,
+          "maxdd_r": -12.58
+        }
+      },
+      "q3_by_btc_trend": {
+        "bear": {
+          "n": 23,
+          "exp": -0.1703,
+          "win": 30.4,
+          "pf": 0.756,
+          "tot": -3.92,
+          "maxdd_r": -7.45
+        },
+        "bull": {
+          "n": 32,
+          "exp": -0.3409,
+          "win": 25.0,
+          "pf": 0.526,
+          "tot": -10.91,
+          "maxdd_r": -16.61
+        },
+        "range": {
+          "n": 26,
+          "exp": 0.0446,
+          "win": 34.6,
+          "pf": 1.076,
+          "tot": 1.16,
+          "maxdd_r": -8.56
+        }
+      },
+      "q3_by_btc_vol": {
+        "high": {
+          "n": 24,
+          "exp": -0.1107,
+          "win": 37.5,
+          "pf": 0.787,
+          "tot": -2.66,
+          "maxdd_r": -7.95
+        },
+        "low": {
+          "n": 34,
+          "exp": -0.2037,
+          "win": 23.5,
+          "pf": 0.735,
+          "tot": -6.93,
+          "maxdd_r": -13.32
+        },
+        "mid": {
+          "n": 23,
+          "exp": -0.1775,
+          "win": 30.4,
+          "pf": 0.739,
+          "tot": -4.08,
+          "maxdd_r": -6.87
+        }
+      },
+      "by_adx": {
+        "adx<25": {
+          "n": 232,
+          "exp": 0.102,
+          "win": 35.8,
+          "pf": 1.162,
+          "tot": 23.67,
+          "maxdd_r": -26.83
+        },
+        "adx>=25": {
+          "n": 618,
+          "exp": 0.0488,
+          "win": 36.7,
+          "pf": 1.078,
+          "tot": 30.18,
+          "maxdd_r": -36.64
+        }
+      },
+      "365_by_btc_trend": {
+        "bear": {
+          "n": 179,
+          "exp": 0.1325,
+          "win": 39.1,
+          "pf": 1.22,
+          "tot": 23.71,
+          "maxdd_r": -31.19
+        },
+        "bull": {
+          "n": 109,
+          "exp": 0.0199,
+          "win": 33.9,
+          "pf": 1.031,
+          "tot": 2.16,
+          "maxdd_r": -22.89
+        },
+        "range": {
+          "n": 103,
+          "exp": 0.2253,
+          "win": 42.7,
+          "pf": 1.426,
+          "tot": 23.2,
+          "maxdd_r": -15.93
+        }
+      },
+      "365_by_btc_vol": {
+        "high": {
+          "n": 123,
+          "exp": 0.5015,
+          "win": 54.5,
+          "pf": 2.328,
+          "tot": 61.68,
+          "maxdd_r": -9.12
+        },
+        "low": {
+          "n": 111,
+          "exp": 0.0236,
+          "win": 32.4,
+          "pf": 1.034,
+          "tot": 2.62,
+          "maxdd_r": -16.75
+        },
+        "mid": {
+          "n": 157,
+          "exp": -0.0969,
+          "win": 30.6,
+          "pf": 0.861,
+          "tot": -15.21,
+          "maxdd_r": -35.92
+        }
+      },
+      "q3_trades": [
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-09 04:00:00+00:00",
+          "r": -1.152,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 21.6,
+          "carry": -4.4e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-17 04:00:00+00:00",
+          "r": -1.126,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 26.9,
+          "carry": 3.8e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-10 08:00:00+00:00",
+          "r": -1.099,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 30.7,
+          "carry": -0.0001
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-16 12:00:00+00:00",
+          "r": -1.096,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 30.6,
+          "carry": 3.6e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-13 12:00:00+00:00",
+          "r": -1.092,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 27.9,
+          "carry": -0.0
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-24 00:00:00+00:00",
+          "r": -1.083,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 22.4,
+          "carry": -7.6e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-23 04:00:00+00:00",
+          "r": -1.08,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 27.4,
+          "carry": 3e-06
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-17 04:00:00+00:00",
+          "r": -1.075,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 35.8,
+          "carry": -0.00012
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-31 16:00:00+00:00",
+          "r": -1.071,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "mid",
+          "adx": 20.2,
+          "carry": -0.0
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-26 04:00:00+00:00",
+          "r": -1.065,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 25.1,
+          "carry": 2e-06
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-04 16:00:00+00:00",
+          "r": -1.065,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 26.6,
+          "carry": -6.5e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-27 12:00:00+00:00",
+          "r": -1.062,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 21.4,
+          "carry": -0.0001
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-21 20:00:00+00:00",
+          "r": -1.057,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 43.1,
+          "carry": -9.6e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-11 16:00:00+00:00",
+          "r": -1.056,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 30.5,
+          "carry": -0.0
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-07 08:00:00+00:00",
+          "r": -1.056,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "mid",
+          "adx": 33.4,
+          "carry": -8.4e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-20 08:00:00+00:00",
+          "r": -1.055,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 23.4,
+          "carry": 1.8e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-07 12:00:00+00:00",
+          "r": -1.055,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 24.9,
+          "carry": 8.4e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-12 00:00:00+00:00",
+          "r": -1.054,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 27.9,
+          "carry": -6e-06
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-23 08:00:00+00:00",
+          "r": -1.052,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 29.8,
+          "carry": 3.3e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-25 16:00:00+00:00",
+          "r": -1.052,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 28.4,
+          "carry": 4.7e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-22 08:00:00+00:00",
+          "r": -1.051,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 25.4,
+          "carry": 3.2e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-24 08:00:00+00:00",
+          "r": -1.051,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 23.3,
+          "carry": -1.8e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-05 04:00:00+00:00",
+          "r": -1.048,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 47.5,
+          "carry": -1.4e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-11 04:00:00+00:00",
+          "r": -1.048,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 25.4,
+          "carry": -2.8e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-16 20:00:00+00:00",
+          "r": -1.047,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 37.7,
+          "carry": -3.5e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-09 04:00:00+00:00",
+          "r": -1.047,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 35.4,
+          "carry": -4.2e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-02 08:00:00+00:00",
+          "r": -1.047,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 41.7,
+          "carry": 2e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-26 04:00:00+00:00",
+          "r": -1.045,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 35.7,
+          "carry": -0.0001
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-07 16:00:00+00:00",
+          "r": -1.042,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 32.4,
+          "carry": -0.0001
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 16:00:00+00:00",
+          "r": -1.041,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 47.8,
+          "carry": 0.0
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-14 16:00:00+00:00",
+          "r": -1.041,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 26.4,
+          "carry": -9.3e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 00:00:00+00:00",
+          "r": -1.04,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 20.3,
+          "carry": 0.0001
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-02 04:00:00+00:00",
+          "r": -1.04,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 30.4,
+          "carry": 4.5e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-02 20:00:00+00:00",
+          "r": -1.039,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 33.3,
+          "carry": 0.000105
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-08 20:00:00+00:00",
+          "r": -1.037,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 46.7,
+          "carry": -8.5e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-28 00:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 31.9,
+          "carry": 6e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-24 20:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 45.9,
+          "carry": -0.0001
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-27 00:00:00+00:00",
+          "r": -1.035,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 26.1,
+          "carry": -0.0001
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 08:00:00+00:00",
+          "r": -1.034,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 37.8,
+          "carry": -8e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-03 16:00:00+00:00",
+          "r": -1.03,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 21.6,
+          "carry": 5.9e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-24 20:00:00+00:00",
+          "r": -1.029,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 44.3,
+          "carry": -0.0001
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 16:00:00+00:00",
+          "r": -1.028,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 44.2,
+          "carry": 6.2e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-25 08:00:00+00:00",
+          "r": -1.027,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 28.1,
+          "carry": -4e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-02 12:00:00+00:00",
+          "r": -1.025,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 38.1,
+          "carry": 2.4e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-24 04:00:00+00:00",
+          "r": -1.024,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 49.3,
+          "carry": -0.0001
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-25 20:00:00+00:00",
+          "r": -1.022,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 70.8,
+          "carry": -8e-06
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-27 16:00:00+00:00",
+          "r": -1.022,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 42.0,
+          "carry": -6e-06
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-15 00:00:00+00:00",
+          "r": -1.022,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 23.8,
+          "carry": 5e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-27 00:00:00+00:00",
+          "r": -1.021,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 25.1,
+          "carry": -1e-06
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-28 20:00:00+00:00",
+          "r": -1.018,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 39.1,
+          "carry": 8.2e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-26 00:00:00+00:00",
+          "r": -0.398,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 47.6,
+          "carry": -3.1e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-11 20:00:00+00:00",
+          "r": -0.387,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 20.6,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-27 04:00:00+00:00",
+          "r": -0.309,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 41.7,
+          "carry": -0.000112
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-25 12:00:00+00:00",
+          "r": -0.248,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 65.1,
+          "carry": -7.4e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-26 12:00:00+00:00",
+          "r": -0.187,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 50.5,
+          "carry": -5.9e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-14 16:00:00+00:00",
+          "r": -0.17,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 28.6,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-10 04:00:00+00:00",
+          "r": -0.018,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 20.9,
+          "carry": 3.1e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-05 00:00:00+00:00",
+          "r": 0.026,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 25.7,
+          "carry": -0.0001
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-26 20:00:00+00:00",
+          "r": 0.094,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 50.4,
+          "carry": -0.0001
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-27 08:00:00+00:00",
+          "r": 0.232,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 38.4,
+          "carry": 4.3e-05
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-04 16:00:00+00:00",
+          "r": 0.318,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 24.3,
+          "carry": -0.0001
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-04 16:00:00+00:00",
+          "r": 0.518,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 23.9,
+          "carry": -6e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-03 12:00:00+00:00",
+          "r": 0.669,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 22.8,
+          "carry": -4.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 0.972,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 21.8,
+          "carry": 9.3e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 0.991,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 20.8,
+          "carry": 3e-05
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 1.096,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 21.4,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-27 08:00:00+00:00",
+          "r": 1.247,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 48.4,
+          "carry": 4.3e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-01 12:00:00+00:00",
+          "r": 1.357,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 24.2,
+          "carry": -5.5e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 08:00:00+00:00",
+          "r": 1.464,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 34.7,
+          "carry": 0.0
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-06 16:00:00+00:00",
+          "r": 1.848,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 22.1,
+          "carry": -0.0
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-17 04:00:00+00:00",
+          "r": 1.949,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 22.0,
+          "carry": 0.0001
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-17 12:00:00+00:00",
+          "r": 1.983,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 30.3,
+          "carry": -4.8e-05
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-08 16:00:00+00:00",
+          "r": 2.257,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 23.9,
+          "carry": 9.3e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-17 04:00:00+00:00",
+          "r": 2.919,
+          "reason": "Take Profit",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 26.4,
+          "carry": 4.7e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-20 08:00:00+00:00",
+          "r": 2.925,
+          "reason": "Take Profit",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 22.3,
+          "carry": -4.9e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-21 00:00:00+00:00",
+          "r": 2.939,
+          "reason": "Take Profit",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 24.1,
+          "carry": -6.4e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-03 04:00:00+00:00",
+          "r": 2.947,
+          "reason": "Take Profit",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 24.3,
+          "carry": -7.3e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-14 00:00:00+00:00",
+          "r": 2.962,
+          "reason": "Take Profit",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 20.6,
+          "carry": -1e-06
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-09-04 20:00:00+00:00",
+          "r": 2.97,
+          "reason": "Take Profit",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 24.2,
+          "carry": -5.4e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-05 16:00:00+00:00",
+          "r": 2.972,
+          "reason": "Take Profit",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 42.4,
+          "carry": -0.0001
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-26 00:00:00+00:00",
+          "r": 2.974,
+          "reason": "Take Profit",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 45.7,
+          "carry": -5.4e-05
+        }
+      ]
+    },
+    "funding_tailwind": {
+      "all": {
+        "n": 321,
+        "exp": 0.2647,
+        "win": 41.1,
+        "pf": 1.456,
+        "tot": 84.96,
+        "maxdd_r": -16.48
+      },
+      "q3_2026": {
+        "n": 24,
+        "exp": -0.4005,
+        "win": 25.0,
+        "pf": 0.44,
+        "tot": -9.61,
+        "maxdd_r": -11.56
+      },
+      "outside_q3": {
+        "n": 297,
+        "exp": 0.3184,
+        "win": 42.4,
+        "pf": 1.559,
+        "tot": 94.57,
+        "maxdd_r": -16.48
+      },
+      "last365": {
+        "n": 160,
+        "exp": 0.3338,
+        "win": 45.0,
+        "pf": 1.61,
+        "tot": 53.41,
+        "maxdd_r": -13.54
+      },
+      "by_btc_trend": {
+        "bear": {
+          "n": 162,
+          "exp": 0.2717,
+          "win": 38.9,
+          "pf": 1.444,
+          "tot": 44.02,
+          "maxdd_r": -14.51
+        },
+        "bull": {
+          "n": 39,
+          "exp": 0.2995,
+          "win": 38.5,
+          "pf": 1.484,
+          "tot": 11.68,
+          "maxdd_r": -8.47
+        },
+        "range": {
+          "n": 120,
+          "exp": 0.2438,
+          "win": 45.0,
+          "pf": 1.464,
+          "tot": 29.26,
+          "maxdd_r": -9.62
+        }
+      },
+      "by_btc_vol": {
+        "high": {
+          "n": 111,
+          "exp": 0.4214,
+          "win": 49.5,
+          "pf": 1.888,
+          "tot": 46.77,
+          "maxdd_r": -10.27
+        },
+        "low": {
+          "n": 85,
+          "exp": 0.1212,
+          "win": 35.3,
+          "pf": 1.191,
+          "tot": 10.3,
+          "maxdd_r": -11.82
+        },
+        "mid": {
+          "n": 125,
+          "exp": 0.2231,
+          "win": 37.6,
+          "pf": 1.349,
+          "tot": 27.89,
+          "maxdd_r": -15.66
+        }
+      },
+      "by_side": {
+        "LONG": {
+          "n": 31,
+          "exp": -0.2901,
+          "win": 25.8,
+          "pf": 0.612,
+          "tot": -8.99,
+          "maxdd_r": -12.73
+        },
+        "SHORT": {
+          "n": 290,
+          "exp": 0.324,
+          "win": 42.8,
+          "pf": 1.576,
+          "tot": 93.95,
+          "maxdd_r": -13.94
+        }
+      },
+      "by_pair": {
+        "ADA/USDT:USDT": {
+          "n": 49,
+          "exp": 0.335,
+          "win": 40.8,
+          "pf": 1.595,
+          "tot": 16.42,
+          "maxdd_r": -6.48
+        },
+        "BNB/USDT:USDT": {
+          "n": 12,
+          "exp": 0.4555,
+          "win": 50.0,
+          "pf": 1.874,
+          "tot": 5.47,
+          "maxdd_r": -3.05
+        },
+        "BTC/USDT:USDT": {
+          "n": 35,
+          "exp": 0.2775,
+          "win": 40.0,
+          "pf": 1.466,
+          "tot": 9.71,
+          "maxdd_r": -4.21
+        },
+        "DOGE/USDT:USDT": {
+          "n": 58,
+          "exp": 0.1997,
+          "win": 41.4,
+          "pf": 1.337,
+          "tot": 11.58,
+          "maxdd_r": -6.55
+        },
+        "ETH/USDT:USDT": {
+          "n": 41,
+          "exp": 0.3423,
+          "win": 46.3,
+          "pf": 1.639,
+          "tot": 14.03,
+          "maxdd_r": -4.2
+        },
+        "LTC/USDT:USDT": {
+          "n": 37,
+          "exp": 0.2181,
+          "win": 35.1,
+          "pf": 1.35,
+          "tot": 8.07,
+          "maxdd_r": -5.14
+        },
+        "SOL/USDT:USDT": {
+          "n": 47,
+          "exp": 0.3772,
+          "win": 44.7,
+          "pf": 1.701,
+          "tot": 17.73,
+          "maxdd_r": -5.44
+        },
+        "XRP/USDT:USDT": {
+          "n": 42,
+          "exp": 0.0464,
+          "win": 35.7,
+          "pf": 1.072,
+          "tot": 1.95,
+          "maxdd_r": -5.38
+        }
+      },
+      "q3_by_pair": {
+        "ADA/USDT:USDT": {
+          "n": 3,
+          "exp": -0.7461,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.24,
+          "maxdd_r": -1.21
+        },
+        "BNB/USDT:USDT": {
+          "n": 2,
+          "exp": 0.0506,
+          "win": 50.0,
+          "pf": 1.098,
+          "tot": 0.1,
+          "maxdd_r": -1.03
+        },
+        "BTC/USDT:USDT": {
+          "n": 2,
+          "exp": -1.0363,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.07,
+          "maxdd_r": -1.05
+        },
+        "DOGE/USDT:USDT": {
+          "n": 5,
+          "exp": -0.038,
+          "win": 40.0,
+          "pf": 0.939,
+          "tot": -0.19,
+          "maxdd_r": -2.14
+        },
+        "ETH/USDT:USDT": {
+          "n": 1,
+          "exp": -1.0359,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -1.04,
+          "maxdd_r": 0.0
+        },
+        "LTC/USDT:USDT": {
+          "n": 2,
+          "exp": -1.0362,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.07,
+          "maxdd_r": -1.04
+        },
+        "SOL/USDT:USDT": {
+          "n": 5,
+          "exp": -0.6671,
+          "win": 20.0,
+          "pf": 0.042,
+          "tot": -3.34,
+          "maxdd_r": -2.31
+        },
+        "XRP/USDT:USDT": {
+          "n": 4,
+          "exp": 0.3079,
+          "win": 50.0,
+          "pf": 1.581,
+          "tot": 1.23,
+          "maxdd_r": -1.08
+        }
+      },
+      "q3_by_side": {
+        "LONG": {
+          "n": 3,
+          "exp": -0.8195,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.46,
+          "maxdd_r": -1.4
+        },
+        "SHORT": {
+          "n": 21,
+          "exp": -0.3406,
+          "win": 28.6,
+          "pf": 0.514,
+          "tot": -7.15,
+          "maxdd_r": -9.36
+        }
+      },
+      "q3_by_btc_trend": {
+        "bear": {
+          "n": 11,
+          "exp": -0.8358,
+          "win": 9.1,
+          "pf": 0.11,
+          "tot": -9.19,
+          "maxdd_r": -8.17
+        },
+        "bull": {
+          "n": 3,
+          "exp": 0.0617,
+          "win": 33.3,
+          "pf": 1.089,
+          "tot": 0.19,
+          "maxdd_r": -1.02
+        },
+        "range": {
+          "n": 10,
+          "exp": -0.0603,
+          "win": 40.0,
+          "pf": 0.873,
+          "tot": -0.6,
+          "maxdd_r": -2.55
+        }
+      },
+      "q3_by_btc_vol": {
+        "high": {
+          "n": 5,
+          "exp": -0.5943,
+          "win": 20.0,
+          "pf": 0.276,
+          "tot": -2.97,
+          "maxdd_r": -2.06
+        },
+        "low": {
+          "n": 9,
+          "exp": -0.5121,
+          "win": 11.1,
+          "pf": 0.329,
+          "tot": -4.61,
+          "maxdd_r": -4.44
+        },
+        "mid": {
+          "n": 10,
+          "exp": -0.2031,
+          "win": 40.0,
+          "pf": 0.672,
+          "tot": -2.03,
+          "maxdd_r": -6.19
+        }
+      },
+      "by_adx": {
+        "adx<25": {
+          "n": 101,
+          "exp": 0.1185,
+          "win": 35.6,
+          "pf": 1.184,
+          "tot": 11.97,
+          "maxdd_r": -16.45
+        },
+        "adx>=25": {
+          "n": 220,
+          "exp": 0.3318,
+          "win": 43.6,
+          "pf": 1.601,
+          "tot": 72.99,
+          "maxdd_r": -13.34
+        }
+      },
+      "365_by_btc_trend": {
+        "bear": {
+          "n": 92,
+          "exp": 0.3472,
+          "win": 43.5,
+          "pf": 1.607,
+          "tot": 31.94,
+          "maxdd_r": -13.09
+        },
+        "bull": {
+          "n": 21,
+          "exp": 0.4955,
+          "win": 42.9,
+          "pf": 1.834,
+          "tot": 10.4,
+          "maxdd_r": -8.47
+        },
+        "range": {
+          "n": 47,
+          "exp": 0.2354,
+          "win": 48.9,
+          "pf": 1.492,
+          "tot": 11.06,
+          "maxdd_r": -9.62
+        }
+      },
+      "365_by_btc_vol": {
+        "high": {
+          "n": 52,
+          "exp": 0.978,
+          "win": 63.5,
+          "pf": 3.92,
+          "tot": 50.86,
+          "maxdd_r": -4.95
+        },
+        "low": {
+          "n": 41,
+          "exp": 0.2143,
+          "win": 41.5,
+          "pf": 1.374,
+          "tot": 8.79,
+          "maxdd_r": -6.85
+        },
+        "mid": {
+          "n": 67,
+          "exp": -0.093,
+          "win": 32.8,
+          "pf": 0.866,
+          "tot": -6.23,
+          "maxdd_r": -15.66
+        }
+      },
+      "q3_trades": [
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-17 16:00:00+00:00",
+          "r": -1.082,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 34.4,
+          "carry": 9.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-07 12:00:00+00:00",
+          "r": -1.055,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 24.9,
+          "carry": 8.4e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-07-23 08:00:00+00:00",
+          "r": -1.054,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 26.2,
+          "carry": 0.000106
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-02 08:00:00+00:00",
+          "r": -1.049,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 29.6,
+          "carry": 8.9e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 00:00:00+00:00",
+          "r": -1.04,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 20.3,
+          "carry": 0.0001
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 16:00:00+00:00",
+          "r": -1.039,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 24.4,
+          "carry": 5.3e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-28 00:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 31.9,
+          "carry": 6e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 20:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 38.7,
+          "carry": 7.6e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 04:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 31.3,
+          "carry": 6.2e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-02 04:00:00+00:00",
+          "r": -1.033,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 41.9,
+          "carry": 5.3e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-15 08:00:00+00:00",
+          "r": -1.029,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 22.8,
+          "carry": 0.0001
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 16:00:00+00:00",
+          "r": -1.028,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 44.2,
+          "carry": 6.2e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 16:00:00+00:00",
+          "r": -1.027,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 46.9,
+          "carry": 6.8e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-29 20:00:00+00:00",
+          "r": -1.024,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 37.5,
+          "carry": 8.7e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 12:00:00+00:00",
+          "r": -1.023,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 27.2,
+          "carry": 8.4e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-28 20:00:00+00:00",
+          "r": -1.018,
+          "reason": "Stop Loss",
+          "btc_trend": "bull",
+          "btc_vol": "high",
+          "adx": 39.1,
+          "carry": 8.2e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "LONG",
+          "entry_dt": "2026-08-11 20:00:00+00:00",
+          "r": -0.387,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 20.6,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-14 16:00:00+00:00",
+          "r": -0.17,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 28.6,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-30 12:00:00+00:00",
+          "r": 0.146,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 20.1,
+          "carry": 8.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 0.972,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 21.8,
+          "carry": 9.3e-05
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 1.096,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 21.4,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-27 00:00:00+00:00",
+          "r": 1.134,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 36.3,
+          "carry": 6e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-17 04:00:00+00:00",
+          "r": 1.949,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 22.0,
+          "carry": 0.0001
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-08 16:00:00+00:00",
+          "r": 2.257,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 23.9,
+          "carry": 9.3e-05
+        }
+      ]
+    },
+    "funding_short_only": {
+      "all": {
+        "n": 290,
+        "exp": 0.324,
+        "win": 42.8,
+        "pf": 1.576,
+        "tot": 93.95,
+        "maxdd_r": -13.94
+      },
+      "q3_2026": {
+        "n": 21,
+        "exp": -0.3406,
+        "win": 28.6,
+        "pf": 0.514,
+        "tot": -7.15,
+        "maxdd_r": -9.36
+      },
+      "outside_q3": {
+        "n": 269,
+        "exp": 0.3759,
+        "win": 43.9,
+        "pf": 1.681,
+        "tot": 101.11,
+        "maxdd_r": -13.94
+      },
+      "last365": {
+        "n": 141,
+        "exp": 0.4152,
+        "win": 48.2,
+        "pf": 1.806,
+        "tot": 58.55,
+        "maxdd_r": -11.33
+      },
+      "by_btc_trend": {
+        "bear": {
+          "n": 161,
+          "exp": 0.2798,
+          "win": 39.1,
+          "pf": 1.459,
+          "tot": 45.05,
+          "maxdd_r": -14.51
+        },
+        "bull": {
+          "n": 18,
+          "exp": 0.9165,
+          "win": 50.0,
+          "pf": 2.924,
+          "tot": 16.5,
+          "maxdd_r": -4.12
+        },
+        "range": {
+          "n": 111,
+          "exp": 0.2919,
+          "win": 46.8,
+          "pf": 1.574,
+          "tot": 32.4,
+          "maxdd_r": -8.25
+        }
+      },
+      "by_btc_vol": {
+        "high": {
+          "n": 105,
+          "exp": 0.4519,
+          "win": 50.5,
+          "pf": 1.976,
+          "tot": 47.45,
+          "maxdd_r": -8.24
+        },
+        "low": {
+          "n": 70,
+          "exp": 0.1452,
+          "win": 35.7,
+          "pf": 1.231,
+          "tot": 10.16,
+          "maxdd_r": -11.82
+        },
+        "mid": {
+          "n": 115,
+          "exp": 0.316,
+          "win": 40.0,
+          "pf": 1.516,
+          "tot": 36.34,
+          "maxdd_r": -10.33
+        }
+      },
+      "by_side": {
+        "SHORT": {
+          "n": 290,
+          "exp": 0.324,
+          "win": 42.8,
+          "pf": 1.576,
+          "tot": 93.95,
+          "maxdd_r": -13.94
+        }
+      },
+      "by_pair": {
+        "ADA/USDT:USDT": {
+          "n": 47,
+          "exp": 0.3925,
+          "win": 42.6,
+          "pf": 1.721,
+          "tot": 18.45,
+          "maxdd_r": -6.48
+        },
+        "BNB/USDT:USDT": {
+          "n": 9,
+          "exp": 0.7905,
+          "win": 55.6,
+          "pf": 2.699,
+          "tot": 7.11,
+          "maxdd_r": -3.05
+        },
+        "BTC/USDT:USDT": {
+          "n": 31,
+          "exp": 0.2564,
+          "win": 38.7,
+          "pf": 1.424,
+          "tot": 7.95,
+          "maxdd_r": -4.21
+        },
+        "DOGE/USDT:USDT": {
+          "n": 53,
+          "exp": 0.3159,
+          "win": 45.3,
+          "pf": 1.574,
+          "tot": 16.74,
+          "maxdd_r": -4.14
+        },
+        "ETH/USDT:USDT": {
+          "n": 37,
+          "exp": 0.3416,
+          "win": 45.9,
+          "pf": 1.636,
+          "tot": 12.64,
+          "maxdd_r": -4.2
+        },
+        "LTC/USDT:USDT": {
+          "n": 37,
+          "exp": 0.2181,
+          "win": 35.1,
+          "pf": 1.35,
+          "tot": 8.07,
+          "maxdd_r": -5.14
+        },
+        "SOL/USDT:USDT": {
+          "n": 34,
+          "exp": 0.6187,
+          "win": 52.9,
+          "pf": 2.352,
+          "tot": 21.04,
+          "maxdd_r": -4.27
+        },
+        "XRP/USDT:USDT": {
+          "n": 42,
+          "exp": 0.0464,
+          "win": 35.7,
+          "pf": 1.072,
+          "tot": 1.95,
+          "maxdd_r": -5.38
+        }
+      },
+      "q3_by_pair": {
+        "ADA/USDT:USDT": {
+          "n": 3,
+          "exp": -0.7461,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.24,
+          "maxdd_r": -1.21
+        },
+        "BNB/USDT:USDT": {
+          "n": 2,
+          "exp": 0.0506,
+          "win": 50.0,
+          "pf": 1.098,
+          "tot": 0.1,
+          "maxdd_r": -1.03
+        },
+        "BTC/USDT:USDT": {
+          "n": 2,
+          "exp": -1.0363,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.07,
+          "maxdd_r": -1.05
+        },
+        "DOGE/USDT:USDT": {
+          "n": 5,
+          "exp": -0.038,
+          "win": 40.0,
+          "pf": 0.939,
+          "tot": -0.19,
+          "maxdd_r": -2.14
+        },
+        "ETH/USDT:USDT": {
+          "n": 1,
+          "exp": -1.0359,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -1.04,
+          "maxdd_r": 0.0
+        },
+        "LTC/USDT:USDT": {
+          "n": 2,
+          "exp": -1.0362,
+          "win": 0.0,
+          "pf": 0.0,
+          "tot": -2.07,
+          "maxdd_r": -1.04
+        },
+        "SOL/USDT:USDT": {
+          "n": 2,
+          "exp": -0.4384,
+          "win": 50.0,
+          "pf": 0.143,
+          "tot": -0.88,
+          "maxdd_r": 0.0
+        },
+        "XRP/USDT:USDT": {
+          "n": 4,
+          "exp": 0.3079,
+          "win": 50.0,
+          "pf": 1.581,
+          "tot": 1.23,
+          "maxdd_r": -1.08
+        }
+      },
+      "q3_by_side": {
+        "SHORT": {
+          "n": 21,
+          "exp": -0.3406,
+          "win": 28.6,
+          "pf": 0.514,
+          "tot": -7.15,
+          "maxdd_r": -9.36
+        }
+      },
+      "q3_by_btc_trend": {
+        "bear": {
+          "n": 11,
+          "exp": -0.8358,
+          "win": 9.1,
+          "pf": 0.11,
+          "tot": -9.19,
+          "maxdd_r": -8.17
+        },
+        "bull": {
+          "n": 1,
+          "exp": 2.2571,
+          "win": 100.0,
+          "pf": null,
+          "tot": 2.26,
+          "maxdd_r": 0.0
+        },
+        "range": {
+          "n": 9,
+          "exp": -0.0241,
+          "win": 44.4,
+          "pf": 0.951,
+          "tot": -0.22,
+          "maxdd_r": -2.24
+        }
+      },
+      "q3_by_btc_vol": {
+        "high": {
+          "n": 4,
+          "exp": -0.4884,
+          "win": 25.0,
+          "pf": 0.367,
+          "tot": -1.95,
+          "maxdd_r": -2.06
+        },
+        "low": {
+          "n": 7,
+          "exp": -0.4526,
+          "win": 14.3,
+          "pf": 0.416,
+          "tot": -3.17,
+          "maxdd_r": -3.14
+        },
+        "mid": {
+          "n": 10,
+          "exp": -0.2031,
+          "win": 40.0,
+          "pf": 0.672,
+          "tot": -2.03,
+          "maxdd_r": -6.19
+        }
+      },
+      "by_adx": {
+        "adx<25": {
+          "n": 92,
+          "exp": 0.1919,
+          "win": 37.0,
+          "pf": 1.303,
+          "tot": 17.65,
+          "maxdd_r": -13.85
+        },
+        "adx>=25": {
+          "n": 198,
+          "exp": 0.3853,
+          "win": 45.5,
+          "pf": 1.728,
+          "tot": 76.3,
+          "maxdd_r": -11.88
+        }
+      },
+      "365_by_btc_trend": {
+        "bear": {
+          "n": 92,
+          "exp": 0.3472,
+          "win": 43.5,
+          "pf": 1.607,
+          "tot": 31.94,
+          "maxdd_r": -13.09
+        },
+        "bull": {
+          "n": 6,
+          "exp": 2.0077,
+          "win": 83.3,
+          "pf": 12.619,
+          "tot": 12.05,
+          "maxdd_r": 0.0
+        },
+        "range": {
+          "n": 43,
+          "exp": 0.3386,
+          "win": 53.5,
+          "pf": 1.767,
+          "tot": 14.56,
+          "maxdd_r": -8.25
+        }
+      },
+      "365_by_btc_vol": {
+        "high": {
+          "n": 50,
+          "exp": 0.9783,
+          "win": 64.0,
+          "pf": 3.983,
+          "tot": 48.91,
+          "maxdd_r": -4.95
+        },
+        "low": {
+          "n": 32,
+          "exp": 0.2963,
+          "win": 46.9,
+          "pf": 1.562,
+          "tot": 9.48,
+          "maxdd_r": -5.41
+        },
+        "mid": {
+          "n": 59,
+          "exp": 0.0026,
+          "win": 35.6,
+          "pf": 1.004,
+          "tot": 0.15,
+          "maxdd_r": -10.33
+        }
+      },
+      "q3_trades": [
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-17 16:00:00+00:00",
+          "r": -1.082,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 34.4,
+          "carry": 9.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-07 12:00:00+00:00",
+          "r": -1.055,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 24.9,
+          "carry": 8.4e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-02 08:00:00+00:00",
+          "r": -1.049,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 29.6,
+          "carry": 8.9e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 00:00:00+00:00",
+          "r": -1.04,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 20.3,
+          "carry": 0.0001
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 16:00:00+00:00",
+          "r": -1.039,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 24.4,
+          "carry": 5.3e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-28 00:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 31.9,
+          "carry": 6e-05
+        },
+        {
+          "pair": "LTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 20:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 38.7,
+          "carry": 7.6e-05
+        },
+        {
+          "pair": "ETH/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 04:00:00+00:00",
+          "r": -1.036,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 31.3,
+          "carry": 6.2e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-02 04:00:00+00:00",
+          "r": -1.033,
+          "reason": "Stop Loss",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 41.9,
+          "carry": 5.3e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-15 08:00:00+00:00",
+          "r": -1.029,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "low",
+          "adx": 22.8,
+          "carry": 0.0001
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 16:00:00+00:00",
+          "r": -1.028,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 44.2,
+          "carry": 6.2e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-01 16:00:00+00:00",
+          "r": -1.027,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 46.9,
+          "carry": 6.8e-05
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-29 20:00:00+00:00",
+          "r": -1.024,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "mid",
+          "adx": 37.5,
+          "carry": 8.7e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-26 12:00:00+00:00",
+          "r": -1.023,
+          "reason": "Stop Loss",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 27.2,
+          "carry": 8.4e-05
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-14 16:00:00+00:00",
+          "r": -0.17,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "low",
+          "adx": 28.6,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-30 12:00:00+00:00",
+          "r": 0.146,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 20.1,
+          "carry": 8.5e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 0.972,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 21.8,
+          "carry": 9.3e-05
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-07-29 08:00:00+00:00",
+          "r": 1.096,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 21.4,
+          "carry": 5.5e-05
+        },
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-27 00:00:00+00:00",
+          "r": 1.134,
+          "reason": "Time",
+          "btc_trend": "bear",
+          "btc_vol": "high",
+          "adx": 36.3,
+          "carry": 6e-05
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-06-17 04:00:00+00:00",
+          "r": 1.949,
+          "reason": "Time",
+          "btc_trend": "range",
+          "btc_vol": "mid",
+          "adx": 22.0,
+          "carry": 0.0001
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2026-08-08 16:00:00+00:00",
+          "r": 2.257,
+          "reason": "Time",
+          "btc_trend": "bull",
+          "btc_vol": "low",
+          "adx": 23.9,
+          "carry": 9.3e-05
+        }
+      ]
+    }
+  },
+  "robustness_verdict": {
+    "funding_tailwind": {
+      "cuts": {
+        "by_btc_trend:bear": {
+          "variant_exp": 0.2717,
+          "baseline_exp": 0.0054,
+          "better": true
+        },
+        "by_btc_trend:bull": {
+          "variant_exp": 0.2995,
+          "baseline_exp": 0.0151,
+          "better": true
+        },
+        "by_btc_trend:range": {
+          "variant_exp": 0.2438,
+          "baseline_exp": 0.1935,
+          "better": true
+        },
+        "by_btc_vol:high": {
+          "variant_exp": 0.4214,
+          "baseline_exp": 0.1596,
+          "better": true
+        },
+        "by_btc_vol:low": {
+          "variant_exp": 0.1212,
+          "baseline_exp": -0.0671,
+          "better": true
+        },
+        "by_btc_vol:mid": {
+          "variant_exp": 0.2231,
+          "baseline_exp": 0.067,
+          "better": true
+        },
+        "by_side:LONG": {
+          "variant_exp": -0.2901,
+          "baseline_exp": -0.0233,
+          "better": false
+        },
+        "by_side:SHORT": {
+          "variant_exp": 0.324,
+          "baseline_exp": 0.1285,
+          "better": true
+        }
+      },
+      "all_better": false,
+      "n_cuts": 8
+    },
+    "funding_short_only": {
+      "cuts": {
+        "by_btc_trend:bear": {
+          "variant_exp": 0.2798,
+          "baseline_exp": 0.0054,
+          "better": true
+        },
+        "by_btc_trend:bull": {
+          "variant_exp": 0.9165,
+          "baseline_exp": 0.0151,
+          "better": true
+        },
+        "by_btc_trend:range": {
+          "variant_exp": 0.2919,
+          "baseline_exp": 0.1935,
+          "better": true
+        },
+        "by_btc_vol:high": {
+          "variant_exp": 0.4519,
+          "baseline_exp": 0.1596,
+          "better": true
+        },
+        "by_btc_vol:low": {
+          "variant_exp": 0.1452,
+          "baseline_exp": -0.0671,
+          "better": true
+        },
+        "by_btc_vol:mid": {
+          "variant_exp": 0.316,
+          "baseline_exp": 0.067,
+          "better": true
+        },
+        "by_side:SHORT": {
+          "variant_exp": 0.324,
+          "baseline_exp": 0.1285,
+          "better": true
+        }
+      },
+      "all_better": true,
+      "n_cuts": 7
+    }
+  }
+}

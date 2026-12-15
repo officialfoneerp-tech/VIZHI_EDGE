@@ -1,0 +1,156 @@
+{
+  "generated_utc": "2026-12-15T03:48:40.043454+00:00",
+  "implementation_commit": "00b36f0",
+  "implementation_audit": "research/external_tech/evidence/v18/c2_impl_audit/impl_r1.meta.json (ACCEPT, GLM 5.3 Flash, free_unlimited)",
+  "parity": {
+    "tool": "tools/research_v4/c2_variant_parity.py",
+    "generated_utc": "2026-12-15T03:40:13.779189+00:00",
+    "evidence": "/home/ubuntu/edge-research-v5/research/external_tech/evidence/strategy",
+    "pairs": [
+      "ADA/USDT:USDT",
+      "BNB/USDT:USDT",
+      "BTC/USDT:USDT",
+      "DOGE/USDT:USDT",
+      "ETH/USDT:USDT",
+      "LTC/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT"
+    ],
+    "checks": {
+      "loop_original": {
+        "expected_n": 850,
+        "engine_gate_n": 850,
+        "missing": 0,
+        "extra": 0,
+        "ok": true
+      },
+      "loop_funding_tailwind": {
+        "expected_n": 321,
+        "engine_gate_n": 321,
+        "missing": 0,
+        "extra": 0,
+        "ok": true
+      },
+      "loop_funding_short_only": {
+        "expected_n": 290,
+        "engine_gate_n": 290,
+        "missing": 0,
+        "extra": 0,
+        "ok": true
+      },
+      "accounting": {
+        "samples": [
+          {
+            "pair": "LTC/USDT:USDT",
+            "side": "LONG",
+            "engine_r": -1.057792947,
+            "research_r": -1.057792947,
+            "diff": 2.220446049250313e-16
+          },
+          {
+            "pair": "ETH/USDT:USDT",
+            "side": "SHORT",
+            "engine_r": -1.042855316,
+            "research_r": -1.042855316,
+            "diff": 0.0
+          }
+        ],
+        "ok": true
+      },
+      "constants": {
+        "risk_pct": [
+          0.5,
+          0.5
+        ],
+        "max_bars": [
+          30,
+          30
+        ],
+        "start_equity": 1000.0,
+        "max_open": 5,
+        "ok": true
+      },
+      "signal_frame": {
+        "pair": "BTC/USDT:USDT",
+        "common_bars": 311,
+        "compared_bar_ts": 1797163200000,
+        "rel_deltas": {
+          "c": 0.0,
+          "ema20": 0.0,
+          "rsi": 0.0,
+          "adx": 0.0,
+          "atr": 0.0,
+          "vol_ratio": 0.0
+        },
+        "live_signal": null,
+        "research_signal": null,
+        "ok": true
+      }
+    },
+    "ok": true
+  },
+  "books": {
+    "c2_original": {
+      "dir": "/home/ubuntu/c2-paper",
+      "unit": "vizhi-c2-paper",
+      "variant": "original",
+      "active": true,
+      "enabled": true,
+      "start_equity": 1000.0,
+      "equity": 1039.3411,
+      "cycles": 2486,
+      "closed": 6,
+      "open": 4,
+      "funding_unresolved": 0,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+      "state_mode": "600"
+    },
+    "c2_funding_tailwind": {
+      "dir": "/home/ubuntu/c2-ft-paper",
+      "unit": "vizhi-c2-ft-paper",
+      "variant": "funding_tailwind",
+      "active": true,
+      "enabled": true,
+      "start_equity": 1000.0,
+      "equity": 1000.0,
+      "cycles": 2,
+      "closed": 0,
+      "open": 0,
+      "funding_unresolved": 0,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)",
+      "state_mode": "600"
+    },
+    "c2_short_only": {
+      "dir": "/home/ubuntu/c2-short-paper",
+      "unit": "vizhi-c2-short-paper",
+      "variant": "funding_short_only",
+      "active": true,
+      "enabled": true,
+      "start_equity": 1000.0,
+      "equity": 1000.0,
+      "cycles": 1,
+      "closed": 0,
+      "open": 0,
+      "funding_unresolved": 0,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)",
+      "state_mode": "600"
+    }
+  },
+  "checks": {
+    "three_c2_books_isolated": true,
+    "original_unchanged_by_new_books": true,
+    "new_books_started_at_1000": true,
+    "restart_safety": {
+      "tested": "vizhi-c2-ft-paper.service restarted once after cycle 1",
+      "cycles_after": 2,
+      "processed_and_last_bar_preserved": true,
+      "no_duplicate_events": true
+    },
+    "staging_services": {
+      "vizhi-staging-engine": "active",
+      "vizhi-staging-web": "active",
+      "vizhi-stability-monitor": "active",
+      "vizhi-collector": "active"
+    }
+  }
+}

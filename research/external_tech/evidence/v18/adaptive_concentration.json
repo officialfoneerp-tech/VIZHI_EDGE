@@ -1,0 +1,161 @@
+{
+  "tool": "tools/v18_adaptive_concentration.py",
+  "source": "/home/ubuntu/edge-v18/research/external_tech/evidence/strategy/adaptive_variants_365.json",
+  "concentration": {
+    "n_trades": 97,
+    "total_r": 71.52,
+    "trades_per_month": 8.8,
+    "positive_months": 6,
+    "months": 11,
+    "june_r": 54.2,
+    "june_share": 0.758,
+    "top_month_share": 0.758,
+    "monthly_hhi": 0.657,
+    "june_trades": 16,
+    "june_win_pct": 68.8,
+    "june_top_trade_r": 15.75,
+    "june_top3_share": 0.705,
+    "june_sides": {
+      "SHORT": 16
+    },
+    "june_reasons": {
+      "Take Profit": 11,
+      "Stop Loss": 5
+    },
+    "monthly_r": {
+      "2026-01": {
+        "n": 11,
+        "r": -6.57
+      },
+      "2026-02": {
+        "n": 13,
+        "r": 13.28
+      },
+      "2026-03": {
+        "n": 2,
+        "r": 0.09
+      },
+      "2026-04": {
+        "n": 5,
+        "r": -4.36
+      },
+      "2026-05": {
+        "n": 2,
+        "r": -2.29
+      },
+      "2026-06": {
+        "n": 16,
+        "r": 54.2
+      },
+      "2026-07": {
+        "n": 1,
+        "r": -1.09
+      },
+      "2026-08": {
+        "n": 9,
+        "r": 11.65
+      },
+      "2026-09": {
+        "n": 8,
+        "r": 4.77
+      },
+      "2026-10": {
+        "n": 6,
+        "r": -2.19
+      },
+      "2026-11": {
+        "n": 24,
+        "r": 4.03
+      }
+    }
+  },
+  "portfolio": {
+    "unconstrained_0.5": {
+      "params": {
+        "risk_pct": 0.5,
+        "max_open": 5,
+        "same_side": 5,
+        "max_total_stop_risk_pct": 100.0
+      },
+      "trades": 93,
+      "final_equity": 1373.07,
+      "return_pct": 37.31,
+      "max_dd_pct": 6.61,
+      "june_return_pct": 25.276,
+      "mtm": true,
+      "validation_ok": true
+    },
+    "live_like_0.5_3slots_side2": {
+      "params": {
+        "risk_pct": 0.5,
+        "max_open": 3,
+        "same_side": 2,
+        "max_total_stop_risk_pct": 10.0
+      },
+      "trades": 66,
+      "final_equity": 1292.08,
+      "return_pct": 29.21,
+      "max_dd_pct": 4.44,
+      "june_return_pct": 15.673,
+      "mtm": true,
+      "validation_ok": true
+    },
+    "live_like_0.5_3slots_side1": {
+      "params": {
+        "risk_pct": 0.5,
+        "max_open": 3,
+        "same_side": 1,
+        "max_total_stop_risk_pct": 10.0
+      },
+      "trades": 40,
+      "final_equity": 1127.9,
+      "return_pct": 12.79,
+      "max_dd_pct": 4.48,
+      "june_return_pct": 9.401,
+      "mtm": true,
+      "validation_ok": true
+    },
+    "live_like_0.5_5slots_side2": {
+      "params": {
+        "risk_pct": 0.5,
+        "max_open": 5,
+        "same_side": 2,
+        "max_total_stop_risk_pct": 10.0
+      },
+      "trades": 66,
+      "final_equity": 1292.08,
+      "return_pct": 29.21,
+      "max_dd_pct": 4.44,
+      "june_return_pct": 15.673,
+      "mtm": true,
+      "validation_ok": true
+    },
+    "live_like_2.0_3slots_side2": {
+      "params": {
+        "risk_pct": 2.0,
+        "max_open": 3,
+        "same_side": 2,
+        "max_total_stop_risk_pct": 10.0
+      },
+      "trades": 66,
+      "final_equity": 2487.21,
+      "return_pct": 148.72,
+      "max_dd_pct": 16.75,
+      "june_return_pct": 61.784,
+      "mtm": true,
+      "validation_ok": true
+    }
+  },
+  "candles_loaded": [
+    "ADA/USDT:USDT",
+    "AVAX/USDT:USDT",
+    "BNB/USDT:USDT",
+    "BTC/USDT:USDT",
+    "DOGE/USDT:USDT",
+    "ETH/USDT:USDT",
+    "LINK/USDT:USDT",
+    "LTC/USDT:USDT",
+    "SOL/USDT:USDT",
+    "XRP/USDT:USDT"
+  ]
+}

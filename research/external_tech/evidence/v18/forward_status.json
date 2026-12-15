@@ -1,0 +1,135 @@
+{
+  "generated_utc": "2026-12-15T03:59:29.164361+00:00",
+  "c2_books": {
+    "c2_original": {
+      "dir": "/home/ubuntu/c2-paper",
+      "unit": "vizhi-c2-paper",
+      "variant": "original",
+      "active": true,
+      "enabled": true,
+      "created": "2026-12-06T13:21:11+00:00",
+      "start_equity": 1000.0,
+      "equity": 1039.3411,
+      "cash": 1016.330350994426,
+      "return_pct": 3.934,
+      "max_drawdown_pct": 2.23965399014691,
+      "cycles": 2488,
+      "open_positions": 4,
+      "open": [
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry": 446.01
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.04773
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.7813
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry": 58.15
+        }
+      ],
+      "closed_trades": 6,
+      "complete_trades": 6,
+      "funding_unresolved": 0,
+      "win_rate_pct": 83.3,
+      "net_pnl": 16.28,
+      "profit_factor": 4.201,
+      "filtered_signals": 0,
+      "filtered_reasons": [],
+      "health_status": "ok",
+      "last_update": "2026-12-15T03:58:16+00:00",
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)"
+    },
+    "c2_funding_tailwind": {
+      "dir": "/home/ubuntu/c2-ft-paper",
+      "unit": "vizhi-c2-ft-paper",
+      "variant": "funding_tailwind",
+      "active": true,
+      "enabled": true,
+      "created": "2026-12-15T03:47:42+00:00",
+      "start_equity": 1000.0,
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "cycles": 4,
+      "open_positions": 0,
+      "open": [],
+      "closed_trades": 0,
+      "complete_trades": 0,
+      "funding_unresolved": 0,
+      "win_rate_pct": null,
+      "net_pnl": 0.0,
+      "profit_factor": null,
+      "filtered_signals": 0,
+      "filtered_reasons": [],
+      "health_status": "ok",
+      "last_update": "2026-12-15T03:58:22+00:00",
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)"
+    },
+    "c2_short_only": {
+      "dir": "/home/ubuntu/c2-short-paper",
+      "unit": "vizhi-c2-short-paper",
+      "variant": "funding_short_only",
+      "active": true,
+      "enabled": true,
+      "created": "2026-12-15T03:47:43+00:00",
+      "start_equity": 1000.0,
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "cycles": 3,
+      "open_positions": 0,
+      "open": [],
+      "closed_trades": 0,
+      "complete_trades": 0,
+      "funding_unresolved": 0,
+      "win_rate_pct": null,
+      "net_pnl": 0.0,
+      "profit_factor": null,
+      "filtered_signals": 0,
+      "filtered_reasons": [],
+      "health_status": "ok",
+      "last_update": "2026-12-15T03:57:52+00:00",
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)"
+    }
+  },
+  "staging_paper_books": {
+    "open": {
+      "2/gold_oil": {
+        "open": 1,
+        "first_entry": "2026-12-10 20:00:07.144498"
+      },
+      "3/gold_oil": {
+        "open": 1,
+        "first_entry": "2026-12-10 20:00:07.438224"
+      }
+    },
+    "closed": {
+      "1/adaptive": {
+        "closed": 6,
+        "realised_pnl": 4.3891
+      }
+    },
+    "heartbeat": "2026-12-15T03:59:27.290742+00:00"
+  },
+  "services": {
+    "vizhi-staging-engine": "active",
+    "vizhi-staging-web": "active",
+    "vizhi-c2-paper": "active",
+    "vizhi-c2-ft-paper": "active",
+    "vizhi-c2-short-paper": "active",
+    "vizhi-stability-monitor": "active",
+    "vizhi-collector": "active"
+  }
+}
