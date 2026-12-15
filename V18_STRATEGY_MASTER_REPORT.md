@@ -11,10 +11,11 @@
 runtime safety verification; the completed 730-day baseline **downgrades
 Adaptive Pro to INSUFFICIENT_EVIDENCE** (two-year expectancy +0.094 R is
 indistinguishable from zero, three of four folds negative — the 365-day
-strength is one crash month) while a modest pre-registered monthly profit lock
-reduces that month's share without losing out-of-sample R; a genuinely new
-mechanism (**Volatility Expansion 4H**) survives costs, every pair and every
-fold but is weakening; **Open-Interest divergence** produced one rejected
+strength is one crash month), and the pre-registered monthly profit lock does
+**not** reduce that month's concentration once profit is booked on exit (an
+earlier apparent gain was a look-ahead bug, caught and corrected in this
+cycle); a genuinely new mechanism (**Volatility Expansion 4H**) survives costs,
+every pair and every fold but is weakening; **Open-Interest divergence** produced one rejected
 hypothesis and one unconfirmed lead; Supply & Demand stays retired.
 
 ---
@@ -150,23 +151,26 @@ marks), 0.5 % risk:
 The live constraints already cut June's share from 76 % to 57 % of R and the
 drawdown from 6.6 % to 4.4 %; they do not remove the dependence.
 
-**Pre-registered improvement: monthly profit lock.** Once month-to-date
+**Pre-registered test: monthly profit lock.** Once month-to-date
 realised R reaches +T, new risk is halved for the rest of the month (reset each
 month). Same trades/entries/exits — a risk-layer rule:
 
 | Variant | Total R | June R | June share | Max DD (R) | OOS (last 30 %) R |
 |---|---:|---:|---:|---:|---:|
 | no lock | 53.92 | 30.92 | 57.3 % | −8.65 | 25.65 |
-| lock +5 R | 37.96 | 19.54 | 51.5 % | −7.60 | 22.03 |
-| **lock +10 R** | **52.90** | 27.42 | **51.8 %** | **−7.60** | **26.54** |
-| lock +15 R | 50.96 | 27.42 | 53.8 % | −8.65 | 25.65 |
+| lock +5 R | 37.87 | 19.54 | 51.6 % | −7.60 | 22.88 |
+| lock +10 R | 58.63 | 33.15 | 56.5 % | −7.60 | 26.54 |
+| lock +15 R | 56.69 | 33.15 | 58.5 % | −8.65 | 25.65 |
 
-The pre-registered gate (OOS total not lower than baseline, June share falls,
-year stays positive) is met only by **+10 R**: total R −0.5 R, June share
-−5.5 pp, drawdown −1.05 R, OOS +0.9 R. It is a modest risk-layer improvement,
-**not a fix** — June remains >50 % of the year. Recommendation: no change to
-the strategy; the +10 R lock is recorded as an owner option for the live book,
-not enabled.
+**Result: NOT SUPPORTED.** No threshold meets the pre-registered gate (OOS
+total not lower than baseline, June share falls materially, year positive).
+`+5 R` cuts June's share to 51.6 % but loses 16.05 R of the year and 2.77 R
+out of sample; `+10 R` preserves OOS (+0.89 R) and lowers drawdown to −7.60 R,
+but June's share falls only from 57.3 % to 56.5 % (−0.8 pp, not material);
+`+15 R` makes the share worse (58.5 %). An implementation check caught that the
+first version credited a trade's eventual R at entry instead of at exit
+(look-ahead); booking realised R only on exit removed the apparent gain.
+Recommendation: no rule change; no lock enabled.
 
 The earlier Adaptive variants remain rejected: pair/BTC trend-structure filters
 add +0.09–0.15 R in-sample but only +0.02–0.04 R out of sample; funding-tailwind
@@ -261,20 +265,24 @@ and funding. Window 2025-12-15 → 2026-12-15.
 | C2 funding tailwind alone | 128 | +22.6 % | 6.3 % | 8/13 | −3.5 % |
 | C2 short-only alone | 110 | +25.2 % | 5.6 % | 8/12 | −3.0 % |
 | Volatility Expansion alone | 514 | +59.7 % | 13.6 % | 7/13 | −10.4 % |
-| Golden Oil (executable) alone | 91 | +17.8 % | 4.4 % | 9/13 | −1.2 % |
+| Golden Oil (executable, funded) alone | 91 | +18.7 % | 4.4 % | 8/13 | −1.1 % |
 | **Adaptive + C2 funding tailwind** | 184 | **+60.2 %** | **7.8 %** | 9/13 | −3.4 % |
 | **Adaptive + C2 short-only** | 167 | **+62.8 %** | **6.6 %** | 9/13 | −2.9 % |
-| Adaptive + C2 funding + Gold | 232 | +57.1 % | 7.6 % | 9/13 | −3.8 % |
+| Adaptive + C2 funding + Gold | 232 | +58.3 % | 7.5 % | 9/13 | −3.7 % |
 | Adaptive + C2 funding + Vol Expansion | 590 | +125.7 % | 14.6 % | 7/13 | −8.7 % |
-| All five books | 574 | +76.3 % | 13.8 % | 8/13 | −9.6 % |
+| All five books | 574 | +77.4 % | 13.9 % | 8/13 | −9.6 % |
 
 Daily realised-R correlation (225 active days): Adaptive–C2-FT 0.089,
 Adaptive–C2-short 0.101, C2-FT–C2-short 0.942 (same family), **Volatility
-Expansion vs everything ≈ 0.00**, Gold vs everything ≤ 0.08. The funding
+Expansion vs everything ≈ 0.00**, Gold vs everything ≤ 0.09. The funding
 filter roughly halves C2's drawdown at the same risk; the two-book crypto
-portfolio (Adaptive + C2 short-only) earns ~2× either book at a lower drawdown
-than either alone; Volatility Expansion is the best diversifier but raises
-drawdown when added at full 0.5 % risk.
+portfolio (Adaptive + C2 short-only) earns ~2× either book (62.8 % vs 31.8 %
+and 25.2 %) at a drawdown of 6.6 %, slightly above either book alone (5.4 %,
+5.6 %) but well below C2 baseline (12.3 %) or Volatility Expansion (13.6 %);
+Volatility Expansion is the best diversifier but raises drawdown when added at
+full 0.5 % risk. Gold in this table is the funding-adjusted executable stream
+(`gold_executable_funded.json`; Gate XAU older trades charged the median
+published rate).
 
 ---
 
@@ -282,11 +290,11 @@ drawdown when added at full 0.5 % risk.
 
 | Strategy | 730 d / 365 d evidence | Class |
 |---|---|---|
-| C2 Funding Tailwind | +0.284 R 730 d, +0.334 R 365 d, PF 1.61, holdout +0.715, 3/4 in-window quarters, 7/8 regime cuts | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
-| C2 Short-only Funding Tailwind | +0.348 R 730 d, +0.415 R 365 d, PF 1.81, P(E≤0) 0.9 %, 7/7 cuts better than baseline; post-hoc refinement disclosed | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
-| Adaptive Pro | 365 d +0.737 R, PF 2.17 — but **730 d +0.094 R, PF 1.12, P(E≤0) 39.8 %, 1/4 folds positive**; June = 75.8 % of the 365-day R | **INSUFFICIENT_EVIDENCE** (downgraded by the 730-day window) — existing paper book preserved unchanged; +10 R profit lock recorded as an option only |
+| C2 Funding Tailwind | 730 d +0.284 R (PF 1.49), 365 d +0.334 R (PF 1.61), holdout +0.715 (n=55), 3/4 in-window quarters, 4/4 full-history quarters, 7/8 regime cuts | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
+| C2 Short-only Funding Tailwind | 730 d +0.348 R (PF 1.63), 365 d +0.415 R (PF 1.81, P(E≤0) 0.9 %), 730 d P(E≤0) 0.3 %, 7/7 cuts better than baseline; post-hoc refinement disclosed | **PROMISING_RESEARCH_CANDIDATE** — forward paper book running since 2026-12-15T03:47Z |
+| Adaptive Pro | 365 d +0.737 R, PF 2.17 — but **730 d +0.094 R, PF 1.12, P(E≤0) 39.8 %, 1/4 folds positive**; June = 75.8 % of the 365-day R | **INSUFFICIENT_EVIDENCE** (downgraded by the 730-day window) — existing paper book preserved unchanged; monthly profit lock tested and **not supported** |
 | Volatility Expansion 4H | +0.203 R 730 d, PF 1.37, every pair/fold positive, doubled cost +0.120, holdout only +0.052 | **PROMISING_RESEARCH_CANDIDATE** (decaying; no forward book yet) |
-| Golden Oil | executable +0.27–0.67 R per instrument (n=20–47), funded, doubled-cost positive; Gate XAU sensitive to median-charged trades | **INSUFFICIENT_EVIDENCE** (paper only) |
+| Golden Oil | executable +0.27–0.67 R per instrument (n=20–47), funded (median-rate fallback on 13 older Gate trades), doubled-cost +0.22 to +0.62 R (all 5 positive); Gate XAU sensitive to median-charged trades | **INSUFFICIENT_EVIDENCE** (paper only) |
 | OI-build control (post-hoc) | +0.164 R 180 d pilot, recent 90 d flat, 5/8 pairs | **INSUFFICIENT_EVIDENCE** (unconfirmed lead) |
 | Supply & Demand V1 / V2 / Unified | 730 d: −0.179 / −0.202 / −0.139 R, PF 0.76 / 0.69 / 0.78, P(E≤0) 99.7 / 98.9 / 93.9 % | **REJECTED** (retired) |
 | Momentum breakout 4H / Trend retest 4H / RSI2 mean reversion / Funding divergence 4H / OI flow reversal | holdout ≤ 0 or negative full-window / too rare | **REJECTED** (or INSUFFICIENT for the rare one) |
@@ -311,8 +319,10 @@ months; portfolio-level 9/13 = 69 % positive months) and was not forced.
 3. Gate OI history is limited to ~180 days and Binance OI to 30 days, so the
    OI study cannot be long-window replicated.
 4. Golden Oil samples remain 20–47 executable trades per instrument; Gate's
-   180-day funding floor leaves 9 (XAU) and 4 (CL) older trades on the median
-   fallback.
+   179-day funding-history floor leaves 9 (XAU) and 4 (CL) older trades on the
+   median-rate fallback (13 of 141). The portfolio uses the funding-adjusted
+   executable stream (`gold_executable_funded.json`), verified per instrument
+   against `gold_qualification.json`.
 5. Portfolio results use 4 h mark-to-market; funding on open positions is
    accrued at settlement (booked in R) not daily.
 6. Forward books have just started: zero closed trades at the time of writing.
@@ -339,7 +349,9 @@ cd /home/ubuntu/edge-research-v4 && PYTHONPATH=tests \
 .venv/bin/python tools/v18_mechanisms.py --pairs 20 --json .../mechanisms_4h.json
 .venv/bin/python tools/v18_vol_expansion_gate.py
 .venv/bin/python tools/v18_oi_divergence.py --pairs 8 --json .../oi_divergence_pilot.json
+.venv/bin/python tools/v18_gold_funded_trades.py
 .venv/bin/python tools/v18_portfolio.py --json .../portfolio.json
+.venv/bin/python tools/v18_win730_summary.py
 .venv/bin/python tools/v18_forward_status.py --json ... --md ...
 .venv/bin/python tools/strategy_qualification.py --venue binance --bars 17520 \
   --pairs 10 --json .../win730.json

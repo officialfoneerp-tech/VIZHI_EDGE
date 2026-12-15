@@ -125,11 +125,12 @@ def main(argv=None):
     short = json.loads((S / 'c2_short_only.json').read_text())['variants']
     adp = json.loads((S / 'adaptive_variants_365.json').read_text())['variants']['baseline']['trades']
     mech = json.loads((V / 'mechanisms_4h.json').read_text())['mechanisms']['VOL_EXPANSION_4H']['trades']
-    gold = json.loads((S / 'gold_oil_trades_tp6.json').read_text())['trades']
-    gold_exec = [t for t in gold
-                 if not (str(t['pair']).endswith('PAXG/USDT')
-                         and (t.get('side') == -1
-                              or str(t.get('side')).upper() == 'SHORT'))]
+    gold_file = S / 'gold_executable_funded.json'
+    if gold_file.exists():
+        gold_exec = json.loads(gold_file.read_text())['trades']
+    else:
+        raise SystemExit('run tools/v18_gold_funded_trades.py first: '
+                         'Golden Oil must carry settled funding')
     streams = {
         'adaptive': in_window(adp),
         'c2_base': in_window(cv['baseline']['trades']),

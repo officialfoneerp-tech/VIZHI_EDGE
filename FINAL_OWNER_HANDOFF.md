@@ -269,9 +269,11 @@ Research findings you should know:
   years the frozen strategy earns +0.094 R (PF 1.12, bootstrap P(E≤0) 39.8 %,
   three of four folds negative, 6 of 22 months positive), and June 2026 alone
   is 76 % of the 365-day R. Its staging paper book is preserved unchanged; no
-  rule or new book is proposed. A pre-registered monthly profit lock at +10 R
-  lowers June's share from 57 % to 52 % and R-drawdown from 8.65 to 7.60 at
-  equal out-of-sample R — recorded as an option only, not enabled.
+  rule or new book is proposed. A pre-registered monthly profit lock was
+  tested and is **not supported**: once a trade's R is booked on exit (an
+  earlier run credited it at entry, a look-ahead bug caught and fixed), +10 R
+  moves June's share only 57.3 % → 56.5 % and +5 R cuts it to 51.6 % only by
+  losing 2.77 R out of sample. No lock enabled.
 * **C2 Funding Tailwind's negative quarter** (Jun–Sep 2026) was a whipsaw that
   hit the whole C2 family (baseline also negative). The funding filter beats
   the baseline in every regime cut for the short-only book (7/7).

@@ -132,8 +132,7 @@ def replay(d, oi_ts, oi_vals, funding, pair, mode):
         k = bisect.bisect_right(oi_ts, ms) - 1
         return oi_vals[k] if k >= 0 else None
     def oi_at_lag(ms, bars=6):
-        k = bisect.bisect_right(oi_ts, ms - bars * TF_MS) - 10
-        # nearest published OI close to 24h earlier
+        # last published OI at or before 24 h earlier
         k = bisect.bisect_right(oi_ts, ms - bars * TF_MS) - 1
         return oi_vals[k] if k >= 0 else None
     i = 215

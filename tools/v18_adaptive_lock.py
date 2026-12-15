@@ -9,8 +9,10 @@ stream are identical.
 
 Pre-registered thresholds T ∈ {+5, +10, +15} R (the median positive month is
 about +5 R; June is +54 R). Evaluated with the live-like portfolio constraints
-(max 3 open, same-side cap 2, one position per pair, chronological entry/exit,
-compounding equity) on the committed 365-day Adaptive trade stream.
+(max 3 open, same-side cap 2, one position per pair, chronological entry/exit)
+in R units on the committed 365-day Adaptive trade stream. Realised R is booked
+only when a trade's exit event is processed; an entry reads the realised total
+available at its own timestamp (no look-ahead).
 
 Gates for "supported": total R is not lower than the no-lock baseline's
 out-of-sample (last 30 % by entry time) total and June's share of the year
@@ -40,8 +42,17 @@ def load():
     return rows
 
 
-def simulate(rows, max_open=3, side_cap=2, lock_threshold=None, risk_pct=0.5):
-    """Chronological slot simulation; returns per-trade records and stats."""
+def simulate(rows, max_open=3, side_cap=2, lock_threshold=None):
+    """Chronological slot simulation; returns per-trade records and stats.
+
+    Causality: a trade's R is added to the *realised* month-to-date total only
+    when its exit event is processed (attributed to the exit calendar month);
+    an entry's risk multiplier is read from the realised total available at
+    that entry timestamp. The triggering trade is never itself halved.
+    Events follow the original chronological convention (entries before
+    exits at the same timestamp); a same-timestamp round trip therefore opens
+    and closes in that order without accruing look-ahead P&L.
+    """
     events = []
     for i, t in enumerate(rows):
         events.append((pd.Timestamp(t['entry_dt']), 0, i, 'entry'))
@@ -49,15 +60,18 @@ def simulate(rows, max_open=3, side_cap=2, lock_threshold=None, risk_pct=0.5):
     events.sort()
     open_pos = {}
     accepted = []
-    month_r = {}
-    month_mult = {}
+    month_r = {}      # realised R by exit calendar month
+    month_mult = {}   # risk multiplier by entry calendar month
 
     def month_of(ts):
         return ts.strftime('%Y-%m')
 
     for ts, kind, i, _ in events:
         if kind == 1:
-            open_pos.pop(i, None)
+            rec = open_pos.pop(i, None)
+            if rec is not None:
+                month_r[rec['exit_month']] = (
+                    month_r.get(rec['exit_month'], 0.0) + rec['r'])
             continue
         t = rows[i]
         if len(open_pos) >= max_open:
@@ -68,24 +82,18 @@ def simulate(rows, max_open=3, side_cap=2, lock_threshold=None, risk_pct=0.5):
         if any(p['pair'] == t['pair'] for p in open_pos.values()):
             continue
         m = month_of(ts)
-        mult = month_mult.get(m)
-        if mult is None:
-            # first entry of a month: reset the multiplier
-            mult = 1.0
-            if lock_threshold is not None and month_r.get(m, 0.0) >= lock_threshold:
-                mult = 0.5
-            month_mult[m] = mult
-        elif lock_threshold is not None and mult == 1.0 and month_r.get(m, 0.0) >= lock_threshold:
+        mult = month_mult.get(m, 1.0)
+        if (lock_threshold is not None and mult == 1.0
+                and month_r.get(m, 0.0) >= lock_threshold):
             mult = 0.5
-            month_mult[m] = mult
-        # realised R contribution scaled by the risk multiplier
-        open_pos[i] = {'pair': t['pair'], 'side': t['side'],
-                       'entry_ts': ts, 'mult': mult}
-        accepted.append({'i': i, 'pair': t['pair'], 'side': t['side'],
-                         'entry_dt': t['entry_dt'], 'exit_dt': t['exit_dt'],
-                         'r_raw': t['r'], 'r': t['r'] * mult, 'mult': mult,
-                         'month': m, 'reason': t.get('reason')})
-        month_r[m] = month_r.get(m, 0.0) + t['r'] * mult
+        month_mult[m] = mult
+        rec = {'i': i, 'pair': t['pair'], 'side': t['side'],
+               'entry_dt': t['entry_dt'], 'exit_dt': t['exit_dt'],
+               'r_raw': t['r'], 'r': t['r'] * mult, 'mult': mult,
+               'month': m, 'exit_month': month_of(pd.Timestamp(t['exit_dt'])),
+               'reason': t.get('reason')}
+        open_pos[i] = rec
+        accepted.append(rec)
     df = pd.DataFrame(accepted)
     if not len(df):
         return {'n': 0}
@@ -125,7 +133,8 @@ def main(argv=None):
            'generated_utc': datetime.now(timezone.utc).isoformat(),
            'source': str(E / 'adaptive_variants_365.json'),
            'pre_registered': 'monthly profit lock: risk x0.5 after month-to-date '
-                             'realised R >= T, reset each month; T in 5/10/15',
+                             'realised R >= T (R booked on exit only), reset each '
+                             'month; T in 5/10/15',
            'baseline_unconstrained_r': round(float(sum(t['r'] for t in rows)), 2),
            'cases': {}}
     for name, kw in (

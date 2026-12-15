@@ -24,7 +24,7 @@ service.
 | Book | Candidate | Status entering the forward test | What would qualify it |
 |---|---|---|---|
 | C2-FT | C2 trend pullback + funding-tailwind filter | `PROMISING_RESEARCH_CANDIDATE` (365 d +0.334 R, PF 1.61, holdout +0.715 R, P(E≤0) 1.8 %, full-history folds positive, 3 of 4 in-window quarters positive) | ≥ 100 closed forward trades, expectancy > +0.10 R after costs, PF ≥ 1.3, bootstrap P(E≤0) ≤ 0.10, no month worse than −10 R at the book's risk |
-| ADP | Adaptive Pro (unchanged) | `PROMISING_RESEARCH_CANDIDATE` (365 d +0.737 R, PF 2.17; 76 % of the year is one month; an earlier-cycle walk-forward had a negative fold 1 — this cycle's full-history folds are all positive) | ≥ 100 closed forward trades with positive expectancy and PF ≥ 1.3; the current book has 6 |
+| ADP | Adaptive Pro (unchanged) | `INSUFFICIENT_EVIDENCE` after the completed 730-day baseline (730 d +0.094 R, PF 1.12, P(E≤0) 39.8 %, 1/4 folds positive; 365 d +0.737 R was one crash month) | Preserved as an observation book; a new qualification path requires a new window that justifies it (≥ 100 closed forward trades with positive expectancy and PF ≥ 1.3; current book has 6) |
 | GOLD | Golden Oil (XAU/CL perps, TP 6 %) | `INSUFFICIENT_EVIDENCE` (n=20–27 per instrument-year, all positive after funding and doubled costs) | ≥ 40 closed trades per instrument with funding charged, PF ≥ 1.3, and a positive quarter-through-quarter record |
 | SD | Supply & Demand V1/V2/Unified | `REJECTED` (negative in every window and both halves, no feature filter rescues it) | Nothing in this cycle; a future attempt must change the *mechanism*, not add another filter |
 
@@ -85,12 +85,13 @@ deployment of `cbf4dee` was the only service event of this cycle.
   §6). Before a book is created it needs its own implementation (a new engine
   or a paper runner), exact parity with its replay, and an independent
   implementation audit — the same gate the C2 variants passed.
-* **No rule changes:** the +10 R monthly profit lock for Adaptive is recorded
-  as an owner option only; Adaptive's live book is unchanged. The completed
-  730-day baseline downgrades Adaptive to INSUFFICIENT_EVIDENCE (two-year
-  expectancy +0.094 R, P(E≤0) 39.8 %); its book stays as an observation, not a
-  qualification path unless a new window justifies it. Golden Oil stays
-  paper-only; Supply & Demand stays retired.
+* **No rule changes:** the pre-registered monthly profit lock for Adaptive is
+  **not supported** (realised-R-on-exit version: no threshold meets the gate)
+  and Adaptive's book is unchanged. The completed 730-day baseline downgrades
+  Adaptive to INSUFFICIENT_EVIDENCE (two-year expectancy +0.094 R, P(E≤0)
+  39.8 %); its book stays as an observation, not a qualification path unless a
+  new window justifies it. Golden Oil stays paper-only; Supply & Demand stays
+  retired.
 * Forward evidence is collected naturally by the services; the qualification
   floors (100 closed crypto trades; 40 per gold instrument) and the sequential
   degradation test are unchanged.
