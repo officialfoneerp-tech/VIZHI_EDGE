@@ -1,146 +1,208 @@
 {
-  "VOL_EXPANSION_4H": {
+ "tool": "tools/v18_mechanisms_robustness.py",
+ "source": "/home/ubuntu/edge-v18/research/external_tech/evidence/v18/mechanisms_4h.json",
+ "VOL_EXPANSION_4H": {
+  "n": 1203,
+  "exp": 0.1995,
+  "PF": 1.365,
+  "MC": {
+   "n_trades": 1203,
+   "block": 21.2452,
+   "scheme": "stationary",
+   "runs": 2000,
+   "risk_frac": 0.01,
+   "expectancy": 0.1995,
+   "p05": 0.0691,
+   "p50": 0.2001,
+   "p95": 0.3396,
+   "dd_p50": 0.4012,
+   "dd_p95": 0.5892,
+   "prob_dd_ge_limit": 1.0,
+   "prob_exp_le_0": 0.0045,
+   "prob_ruin": 0.0,
+   "prob_terminal_below_start": 0.0065
+  },
+  "folds": [
+   {
+    "fold": 1,
+    "n": 315,
+    "exp": 0.3328,
+    "pf": 1.606
+   },
+   {
+    "fold": 2,
+    "n": 321,
+    "exp": 0.0792,
+    "pf": 1.148
+   },
+   {
+    "fold": 3,
+    "n": 266,
+    "exp": 0.3584,
+    "pf": 1.71
+   },
+   {
+    "fold": 4,
+    "n": 301,
+    "exp": 0.0478,
+    "pf": 1.081
+   }
+  ],
+  "pairs": {
+   "ADA/USDT:USDT": {
+    "count": 71,
+    "mean": 0.3
+   },
+   "APT/USDT:USDT": {
+    "count": 67,
+    "mean": 0.09
+   },
+   "ARB/USDT:USDT": {
+    "count": 73,
+    "mean": 0.31
+   },
+   "ATOM/USDT:USDT": {
+    "count": 56,
+    "mean": 0.043
+   },
+   "AVAX/USDT:USDT": {
+    "count": 61,
+    "mean": 0.044
+   },
+   "BCH/USDT:USDT": {
+    "count": 54,
+    "mean": 0.054
+   },
+   "BNB/USDT:USDT": {
+    "count": 54,
+    "mean": 0.052
+   },
+   "BTC/USDT:USDT": {
+    "count": 63,
+    "mean": 0.307
+   },
+   "DOGE/USDT:USDT": {
+    "count": 60,
+    "mean": 0.152
+   },
+   "DOT/USDT:USDT": {
+    "count": 62,
+    "mean": 0.477
+   },
+   "ETH/USDT:USDT": {
+    "count": 69,
+    "mean": 0.514
+   },
+   "INJ/USDT:USDT": {
+    "count": 63,
+    "mean": 0.138
+   },
+   "LINK/USDT:USDT": {
+    "count": 54,
+    "mean": 0.307
+   },
+   "LTC/USDT:USDT": {
+    "count": 49,
+    "mean": 0.118
+   },
+   "NEAR/USDT:USDT": {
+    "count": 57,
+    "mean": 0.384
+   },
+   "OP/USDT:USDT": {
+    "count": 68,
+    "mean": 0.068
+   },
+   "SOL/USDT:USDT": {
+    "count": 59,
+    "mean": 0.14
+   },
+   "SUI/USDT:USDT": {
+    "count": 54,
+    "mean": 0.05
+   },
+   "TRX/USDT:USDT": {
+    "count": 51,
+    "mean": 0.1
+   },
+   "XRP/USDT:USDT": {
+    "count": 58,
+    "mean": 0.208
+   }
+  },
+  "sides": {
+   "LONG": {
+    "count": 324,
+    "mean": 0.147
+   },
+   "SHORT": {
+    "count": 879,
+    "mean": 0.219
+   }
+  },
+  "doubled_cost_exp": 0.1583,
+  "doubled_cost_PF": 1.277,
+  "tripled_cost_exp": 0.1172,
+  "tripled_cost_PF": 1.197,
+  "monthly_share": 7,
+  "months": 13,
+  "holdout": {
+   "n": 303,
+   "win": 37.6,
+   "exp": 0.0478,
+   "pf": 1.081,
+   "tot": 14.48,
+   "maxdd_r": -31.89
+  },
+  "development": {
+   "n": 900,
+   "win": 44.1,
+   "exp": 0.2506,
+   "pf": 1.471,
+   "tot": 225.5,
+   "maxdd_r": -33.86
+  },
+  "windows": {
+   "30d": {
+    "n": 52,
+    "win": 21.2,
+    "exp": -0.3826,
+    "pf": 0.491,
+    "tot": -19.89,
+    "maxdd_r": -30.12
+   },
+   "90d": {
+    "n": 173,
+    "win": 38.2,
+    "exp": 0.0577,
+    "pf": 1.097,
+    "tot": 9.98,
+    "maxdd_r": -31.89
+   },
+   "180d": {
+    "n": 302,
+    "win": 37.4,
+    "exp": 0.0442,
+    "pf": 1.074,
+    "tot": 13.36,
+    "maxdd_r": -31.89
+   },
+   "365d": {
+    "n": 593,
+    "win": 43.0,
+    "exp": 0.1757,
+    "pf": 1.321,
+    "tot": 104.19,
+    "maxdd_r": -31.89
+   },
+   "730d": {
     "n": 1203,
-    "exp": 0.2026,
-    "PF": 1.371,
-    "MC": {
-      "n_trades": 1203,
-      "block": 21.2851,
-      "scheme": "stationary",
-      "runs": 2000,
-      "risk_frac": 0.01,
-      "expectancy": 0.2026,
-      "p05": 0.072,
-      "p50": 0.2026,
-      "p95": 0.3442,
-      "dd_p50": 0.3989,
-      "dd_p95": 0.5852,
-      "prob_dd_ge_limit": 1.0,
-      "prob_exp_le_0": 0.004,
-      "prob_ruin": 0.0,
-      "prob_terminal_below_start": 0.0065
-    },
-    "folds": [
-      {
-        "fold": 1,
-        "n": 315,
-        "exp": 0.334,
-        "pf": 1.61
-      },
-      {
-        "fold": 2,
-        "n": 321,
-        "exp": 0.079,
-        "pf": 1.15
-      },
-      {
-        "fold": 3,
-        "n": 266,
-        "exp": 0.366,
-        "pf": 1.73
-      },
-      {
-        "fold": 4,
-        "n": 300,
-        "exp": 0.056,
-        "pf": 1.09
-      }
-    ],
-    "pairs": {
-      "ADA/USDT:USDT": {
-        "count": 71,
-        "mean": 0.302
-      },
-      "APT/USDT:USDT": {
-        "count": 67,
-        "mean": 0.092
-      },
-      "ARB/USDT:USDT": {
-        "count": 73,
-        "mean": 0.311
-      },
-      "ATOM/USDT:USDT": {
-        "count": 56,
-        "mean": 0.047
-      },
-      "AVAX/USDT:USDT": {
-        "count": 61,
-        "mean": 0.049
-      },
-      "BCH/USDT:USDT": {
-        "count": 54,
-        "mean": 0.056
-      },
-      "BNB/USDT:USDT": {
-        "count": 54,
-        "mean": 0.057
-      },
-      "BTC/USDT:USDT": {
-        "count": 63,
-        "mean": 0.303
-      },
-      "DOGE/USDT:USDT": {
-        "count": 60,
-        "mean": 0.151
-      },
-      "DOT/USDT:USDT": {
-        "count": 62,
-        "mean": 0.483
-      },
-      "ETH/USDT:USDT": {
-        "count": 69,
-        "mean": 0.515
-      },
-      "INJ/USDT:USDT": {
-        "count": 63,
-        "mean": 0.141
-      },
-      "LINK/USDT:USDT": {
-        "count": 54,
-        "mean": 0.307
-      },
-      "LTC/USDT:USDT": {
-        "count": 49,
-        "mean": 0.121
-      },
-      "NEAR/USDT:USDT": {
-        "count": 57,
-        "mean": 0.382
-      },
-      "OP/USDT:USDT": {
-        "count": 68,
-        "mean": 0.071
-      },
-      "SOL/USDT:USDT": {
-        "count": 59,
-        "mean": 0.145
-      },
-      "SUI/USDT:USDT": {
-        "count": 54,
-        "mean": 0.048
-      },
-      "TRX/USDT:USDT": {
-        "count": 51,
-        "mean": 0.13
-      },
-      "XRP/USDT:USDT": {
-        "count": 58,
-        "mean": 0.211
-      }
-    },
-    "sides": {
-      "LONG": {
-        "count": 324,
-        "mean": 0.154
-      },
-      "SHORT": {
-        "count": 879,
-        "mean": 0.221
-      }
-    },
-    "doubled_cost_exp": 0.1203,
-    "doubled_cost_PF": 1.203,
-    "monthly_share": 7,
-    "months": 13
+    "win": 42.5,
+    "exp": 0.1995,
+    "pf": 1.365,
+    "tot": 239.98,
+    "maxdd_r": -33.86
+   }
   }
+ }
 }

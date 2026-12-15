@@ -15,6 +15,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path('/home/ubuntu/edge-v18')
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'tools'))
+from mc_robustness import optimal_block_length, simulate  # noqa: E402
 S = ROOT / 'research/external_tech/evidence/strategy'
 
 
@@ -71,6 +74,22 @@ def main():
         df['exit'] = pd.to_datetime(df['dt'], utc=True)
         df['month'] = df['exit'].dt.strftime('%Y-%m')
         g = df.groupby('month')['r'].agg(['sum', 'count'])
+        dfa = df.sort_values('entry').reset_index(drop=True)
+        r = dfa['r'].to_numpy(float)
+        mc = simulate(r, runs=2000, block=optimal_block_length(r)['stationary'],
+                      scheme='stationary', risk_frac=0.01, dd_limit=0.15)
+        span = dfa['entry'].max() - dfa['entry'].min()
+        edges = [dfa['entry'].min() + span * i / 4 for i in range(4)]
+        folds = []
+        for k in range(4):
+            if k < 3:
+                seg = dfa[(dfa['entry'] >= edges[k])
+                          & (dfa['entry'] < edges[k + 1])]
+            else:
+                seg = dfa[dfa['entry'] >= edges[k]]
+            st = stats(seg.to_dict('records'))
+            folds.append({'fold': k + 1, 'n': st['n'], 'exp': st['exp'],
+                          'pf': st['pf']})
         out['strategies'][name] = {
             '730d': stats(tr),
             '365d': stats(df[df['entry'] >= now - pd.Timedelta(days=365)]
@@ -78,11 +97,19 @@ def main():
             'positive_months': int((g['sum'] > 0).sum()),
             'months': int(len(g)),
             'note': 'monthly bucketed by exit month',
+            'folds': folds,
+            'monte_carlo': {'runs': mc.runs, 'scheme': mc.scheme,
+                            'risk_frac': mc.risk_frac,
+                            'block': round(float(mc.block), 4),
+                            'prob_exp_le_0': mc.prob_exp_le_0,
+                            'dd_p95': round(float(mc.dd_p95), 4)},
         }
         s = out['strategies'][name]
         print(f"{name:22} 730d n={s['730d']['n']:4d} exp={s['730d']['exp']:+.3f} "
               f"PF={s['730d']['pf']} | 365d n={s['365d']['n']:4d} "
-              f"exp={s['365d']['exp']:+.3f} | months+={s['positive_months']}/{s['months']}")
+              f"exp={s['365d']['exp']:+.3f} | months+={s['positive_months']}/{s['months']} "
+              f"folds={[f['exp'] for f in s['folds']]} "
+              f"P(E<=0)={s['monte_carlo']['prob_exp_le_0']}")
     print('regime coverage', out['regime_coverage_btc_4h'])
     (ROOT / 'research/external_tech/evidence/v18/win730_summary.json').write_text(
         json.dumps(out, indent=2) + '\n')

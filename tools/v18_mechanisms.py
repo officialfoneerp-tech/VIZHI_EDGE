@@ -53,6 +53,10 @@ HOLD_START = pd.Timestamp('2026-06-14', tz='UTC')
 FEE = 0.0007
 TF_MS = 4 * 3600 * 1000
 FUNDING_MS = 8 * 3600 * 1000
+# Fixed data cut (exclusive) so the 730-day window is reproducible from the
+# cached 1h files: excludes the final bucket that was still forming/partial
+# when the cache was downloaded.
+DATA_END_MS = int(pd.Timestamp('2026-12-15 00:00', tz='UTC').timestamp() * 1000)
 
 
 def load(pair):
@@ -74,12 +78,9 @@ def prepare(d):
         'ts': 'first', 'open': 'first', 'high': 'max', 'low': 'min',
         'close': 'last', 'volume': 'sum'}).dropna().reset_index(
         names='bucket')
-    # drop the forming bucket: keep only buckets whose 4h window is complete
-    last_ts = int(d['ts'].iloc[-1])
-    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
-    if last_ts + TF_MS > now_ms:
-        d = d.iloc[:-1]
-    d = d.reset_index(drop=True)
+    # fixed, reproducible data end: drop the final bucket if it starts at or
+    # after the cut (it was still forming when the cache was fetched)
+    d = d[d['ts'].astype('int64') < DATA_END_MS].reset_index(drop=True)
     c = d['close'].astype(float)
     h, l = d['high'].astype(float), d['low'].astype(float)
     d['ema20'] = c.ewm(span=20, adjust=False).mean()
@@ -275,8 +276,11 @@ def replay(d, funding, pair, kind, fn):
             exit_i = n - 1
             exit_px, why = float(d['close'].iloc[exit_i]), 'End of Data'
         entry_ms = int(d['ts'].iloc[i]) + TF_MS
-        exit_dt = pd.Timestamp(d['ts'].iloc[exit_i]) + pd.Timedelta(hours=4)
-        exit_ms = int(exit_dt.timestamp() * 1000)
+        # d['ts'] is epoch milliseconds; convert explicitly (a bare
+        # pd.Timestamp(int) would interpret it as nanoseconds -> 1970)
+        exit_dt = (pd.Timestamp(int(d['ts'].iloc[exit_i]), unit='ms', tz='UTC')
+                   + pd.Timedelta(hours=4))
+        exit_ms = int(d['ts'].iloc[exit_i]) + TF_MS
         gross = side * (exit_px - entry) / risk0
         fee = (entry + exit_px) * FEE / risk0
         fr = _funding_cost_r(side, entry, risk0, entry_ms, exit_ms, funding)

@@ -24,7 +24,41 @@
       },
       "positive_months": 6,
       "months": 25,
-      "note": "monthly bucketed by exit month"
+      "note": "monthly bucketed by exit month",
+      "folds": [
+        {
+          "fold": 1,
+          "n": 168,
+          "exp": -0.1323,
+          "pf": 0.817
+        },
+        {
+          "fold": 2,
+          "n": 142,
+          "exp": -0.104,
+          "pf": 0.86
+        },
+        {
+          "fold": 3,
+          "n": 133,
+          "exp": -0.2569,
+          "pf": 0.673
+        },
+        {
+          "fold": 4,
+          "n": 161,
+          "exp": -0.2284,
+          "pf": 0.712
+        }
+      ],
+      "monte_carlo": {
+        "runs": 2000,
+        "scheme": "stationary",
+        "risk_frac": 0.01,
+        "block": 4.3785,
+        "prob_exp_le_0": 0.997,
+        "dd_p95": 0.848
+      }
     },
     "supply_demand_v2": {
       "730d": {
@@ -45,7 +79,41 @@
       },
       "positive_months": 7,
       "months": 25,
-      "note": "monthly bucketed by exit month"
+      "note": "monthly bucketed by exit month",
+      "folds": [
+        {
+          "fold": 1,
+          "n": 55,
+          "exp": -0.4615,
+          "pf": 0.364
+        },
+        {
+          "fold": 2,
+          "n": 70,
+          "exp": 0.161,
+          "pf": 1.289
+        },
+        {
+          "fold": 3,
+          "n": 64,
+          "exp": -0.3562,
+          "pf": 0.472
+        },
+        {
+          "fold": 4,
+          "n": 52,
+          "exp": -0.2257,
+          "pf": 0.684
+        }
+      ],
+      "monte_carlo": {
+        "runs": 2000,
+        "scheme": "stationary",
+        "risk_frac": 0.01,
+        "block": 1.0,
+        "prob_exp_le_0": 0.9895,
+        "dd_p95": 0.5871
+      }
     },
     "supply_demand_unified": {
       "730d": {
@@ -66,7 +134,41 @@
       },
       "positive_months": 8,
       "months": 25,
-      "note": "monthly bucketed by exit month"
+      "note": "monthly bucketed by exit month",
+      "folds": [
+        {
+          "fold": 1,
+          "n": 48,
+          "exp": -0.2246,
+          "pf": 0.653
+        },
+        {
+          "fold": 2,
+          "n": 67,
+          "exp": -0.0958,
+          "pf": 0.848
+        },
+        {
+          "fold": 3,
+          "n": 67,
+          "exp": 0.0102,
+          "pf": 1.018
+        },
+        {
+          "fold": 4,
+          "n": 56,
+          "exp": -0.2936,
+          "pf": 0.606
+        }
+      ],
+      "monte_carlo": {
+        "runs": 2000,
+        "scheme": "stationary",
+        "risk_frac": 0.01,
+        "block": 1.0,
+        "prob_exp_le_0": 0.939,
+        "dd_p95": 0.5188
+      }
     },
     "adaptive_pro": {
       "730d": {
@@ -87,7 +189,41 @@
       },
       "positive_months": 6,
       "months": 22,
-      "note": "monthly bucketed by exit month"
+      "note": "monthly bucketed by exit month",
+      "folds": [
+        {
+          "fold": 1,
+          "n": 43,
+          "exp": -0.5331,
+          "pf": 0.404
+        },
+        {
+          "fold": 2,
+          "n": 64,
+          "exp": -0.4603,
+          "pf": 0.483
+        },
+        {
+          "fold": 3,
+          "n": 38,
+          "exp": 0.2561,
+          "pf": 1.399
+        },
+        {
+          "fold": 4,
+          "n": 59,
+          "exp": 1.0472,
+          "pf": 2.68
+        }
+      ],
+      "monte_carlo": {
+        "runs": 2000,
+        "scheme": "stationary",
+        "risk_frac": 0.01,
+        "block": 9.6369,
+        "prob_exp_le_0": 0.398,
+        "dd_p95": 0.56
+      }
     }
   },
   "regime_coverage_btc_4h": {

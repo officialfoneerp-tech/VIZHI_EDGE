@@ -278,12 +278,18 @@ Research findings you should know:
   hit the whole C2 family (baseline also negative). The funding filter beats
   the baseline in every regime cut for the short-only book (7/7).
 * A new mechanism, **Volatility Expansion 4H**, survives costs, all 20 pairs,
-  all folds and a second venue (+0.203 R, PF 1.37 over 730 days; holdout only
-  +0.052) — a candidate with **no** forward book yet; it needs its own
-  implementation audit before one is created.
+  all folds and a second venue (+0.200 R, PF 1.37 over 730 days; holdout only
+  +0.048; doubled cost +0.158, 3× cost +0.117) — a candidate with **no**
+  forward book yet; it needs its own implementation audit before one is
+  created.
 * **Open-interest divergence** is limited to a 180-day Gate pilot: the
-  pre-registered hypothesis was rejected; the OI-build control is an
-  unconfirmed lead.
+  pre-registered hypothesis was rejected (−0.054 R); the OI-build control
+  (+0.160 R, recent 90 d +0.017) is an unconfirmed lead.
+* **Correction found during audit follow-up:** the mechanism-family tools
+  charged zero funding because of a millisecond/nanosecond timestamp bug
+  (`pd.Timestamp(int_ms)` → 1970). Fixed and rerun: verdicts unchanged, but
+  the portfolio Volatility Expansion rows changed (adds return/drawdown rather
+  than diversifying). All numbers in this handoff are post-fix.
 * Momentum breakout, trend retest, RSI2 mean reversion and funding divergence
   were rejected or had too few trades; Supply & Demand stays retired.
 

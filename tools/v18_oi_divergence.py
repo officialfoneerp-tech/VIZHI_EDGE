@@ -187,7 +187,9 @@ def replay(d, oi_ts, oi_vals, funding, pair, mode):
         if exit_px is None:
             exit_i, exit_px, why = n - 1, float(d['close'].iloc[-1]), 'End'
         entry_ms = ts_i + TF_MS
-        exit_ms = int(pd.Timestamp(int(d['ts'].iloc[exit_i])).timestamp() * 1000) + TF_MS
+        # d['ts'] is epoch milliseconds; add the bar duration directly
+        # (pd.Timestamp(int) would interpret the value as nanoseconds)
+        exit_ms = int(d['ts'].iloc[exit_i]) + TF_MS
         gross = side * (exit_px - entry) / risk0
         fee = (entry + exit_px) * FEE / risk0
         total = sum(r for t, r in funding if entry_ms < t <= exit_ms)
