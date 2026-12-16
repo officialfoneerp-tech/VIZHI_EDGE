@@ -145,12 +145,17 @@
           var action = b.getAttribute('data-action') || 'confirm';
           b.disabled = true;
           var body = { kind: kind, id: parseInt(id, 10), action: action };
+          var url = '/api/admin/accounts/decide';
+          if (kind === 'verify') {
+            url = '/api/admin/accounts/verify_email';
+            body = { id: parseInt(id, 10) };
+          }
           if (kind === 'live' && action === 'reject') {
             var note = window.prompt('Reason (shown to the admin log):', '');
             if (note === null) { b.disabled = false; return; }
             body.note = note;
           }
-          VE.api.post('/api/admin/accounts/decide', body).then(function (r) {
+          VE.api.post(url, body).then(function (r) {
             if (r.ok && r.data && r.data.success) {
               VE.toast('Done', 'success');
               setTimeout(function () { window.location.reload(); }, 600);

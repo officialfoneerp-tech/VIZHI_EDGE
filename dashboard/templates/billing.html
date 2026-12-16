@@ -302,19 +302,15 @@
         reqBtn.addEventListener('click', function () {
           function send(exchange) {
             reqBtn.disabled = true;
-            VE.api.post('/api/account/request_live', {}).then(function (r) {
+            var body = exchange ? { exchange: exchange } : {};
+            VE.api.post('/api/account/request_live', body).then(function (r) {
               reqBtn.disabled = false;
               if (r.ok && r.data && r.data.success) {
                 lmsg.textContent = 'Request sent — an admin will review it.';
                 lmsg.className = 'text-ui-sm text-profit';
                 setTimeout(function () { window.location.reload(); }, 1400);
               } else {
-                var err = (r.data && r.data.error) || r.error || 'Could not send the request.';
-                if (exchange && /exchange/i.test(err)) {
-                  VE.api.post('/api/account/select_exchange', { exchange: exchange }).then(function () { send(null); });
-                  return;
-                }
-                lmsg.textContent = err;
+                lmsg.textContent = (r.data && r.data.error) || r.error || 'Could not send the request.';
                 lmsg.className = 'text-ui-sm text-loss';
               }
             });
