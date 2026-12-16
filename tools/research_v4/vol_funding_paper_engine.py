@@ -406,6 +406,9 @@ def _reconcile_closed_funding(state, fetch=None):
         t['funding'] = round(total, 8)
         t['net_pnl'] = round(float(t['net_pnl']) + delta, 8)
         t['r'] = round(float(t['net_pnl']) / max(1e-9, float(t['risk_dollars'])), 8)
+        # Keep the funding attribution consistent with the signed cash field
+        # (+ funding_r = cost, matching _close's -funding/risk_dollars).
+        t['funding_r'] = round(-total / max(1e-9, float(t['risk_dollars'])), 8)
         t['funding_complete'] = True
         t['funding_reconciled_at'] = _iso()
         state['cash'] = float(state['cash']) + delta
@@ -462,9 +465,17 @@ def _process_entry_ltf(pos, state, now_ms):
     if pos.get('entry_bar_done'):
         return None
     entry_ms = int(pos['entry_bar_ms'])
+    entry_end = entry_ms + TF_MS
     last = int(pos.get('ltf_last_ms', int(pos['entry_fill_ms']) - LTF_MS))
-    until = min(int(now_ms), entry_ms + TF_MS)
+    until = min(int(now_ms), entry_end)
     if last + LTF_MS > until:
+        return None
+    # The last closed 1m bar of the entry candle has already been consumed:
+    # there is no newer closed bar before entry_end, so mark the entry bar
+    # done instead of issuing an empty fetch that reports an error forever.
+    if until >= entry_end and last + LTF_MS >= entry_end:
+        pos['entry_bar_done'] = True
+        pos['last_bar_ms'] = entry_ms
         return None
     bars, error = fetch_entry_ltf(pos['pair'], last + LTF_MS, until)
     if error:
@@ -843,7 +854,9 @@ def metrics():
             float(state.get('cash', START_EQUITY)) - START_EQUITY
             - sum(float(t.get('gross_pnl', t.get('net_pnl', 0.0)))
                   - float(t.get('cost', 0.0)) + float(t.get('funding', 0.0))
-                  for t in closed), 6),
+                  for t in closed)
+            - sum(float(p.get('funding', 0.0))
+                  for p in state.get('positions', [])), 6),
         'cycles': state.get('cycles'), 'errors': state.get('errors', [])[-10:],
     }
 

@@ -465,17 +465,81 @@ class TestCycleAndExecution:
             'pair': 'BTC/USDT:USDT', 'side': 'LONG', 'entry': 100.0,
             'entry_ms': 0, 'exit_ms': 2 * eng.FUNDING_MS, 'qty': 1.0,
             'risk_dollars': 5.0, 'funding': 0.0, 'net_pnl': 10.0,
-            'r': 2.0, 'funding_complete': False,
+            'r': 2.0, 'gross_r': 2.2, 'fee_r': 0.2, 'funding_r': 0.0,
+            'funding_complete': False,
         }]
         fetch = lambda *a, **k: ([(eng.FUNDING_MS, 0.001),
                                   (2 * eng.FUNDING_MS, 0.002)], None)
         assert eng._reconcile_closed_funding(s, fetch=fetch) == 0
         assert s['closed'][0]['funding_complete'] is True
         assert s['closed'][0]['funding'] == pytest.approx(-0.3)
+        assert s['closed'][0]['funding_r'] == pytest.approx(0.06)
         assert s['closed'][0]['net_pnl'] == pytest.approx(9.7)
+        assert s['closed'][0]['r'] == pytest.approx(
+            s['closed'][0]['gross_r'] - s['closed'][0]['fee_r']
+            - s['closed'][0]['funding_r'], abs=1e-8)
         assert s['cash'] == pytest.approx(1000.0 - 0.3)
         assert eng._reconcile_closed_funding(s, fetch=fetch) == 0
         assert s['cash'] == pytest.approx(1000.0 - 0.3)
+
+
+    def test_entry_bar_completion_after_last_1m_bar_no_repeated_error(
+            self, tmp_path, monkeypatch):
+        """A position surviving its entry bar must mark entry_bar_done once
+        the final 1m bar is consumed, not log an empty-fetch error each cycle."""
+        _isolate(tmp_path, monkeypatch)
+        entry_ms = 10 * eng.TF_MS
+        entry_end = entry_ms + eng.TF_MS
+        bars = pd.DataFrame([{'ts': entry_ms + k * eng.LTF_MS,
+                              'o': 100.0, 'h': 100.5, 'l': 99.5,
+                              'c': 100.0, 'v': 1.0} for k in range(240)])
+
+        def fake_ltf(pair, since, until):
+            rows = bars[(bars['ts'] >= since) &
+                        (bars['ts'] + eng.LTF_MS <= until)]
+            if not len(rows):
+                return None, 'no closed entry lower-timeframe bars'
+            return rows.reset_index(drop=True), None
+
+        monkeypatch.setattr(eng, 'fetch_entry_ltf', fake_ltf)
+        monkeypatch.setattr(eng, '_apply_funding',
+                            lambda *a, **k: (True, None))
+        s = eng._load_state()
+        pos = {
+            'id': 'E', 'pair': 'BTC/USDT:USDT', 'side': 'LONG',
+            'entry': 100.0, 'stop': 90.0, 'target': 130.0,
+            'risk0': 10.0, 'qty': 0.5, 'notional': 50.0,
+            'risk_dollars': 5.0, 'entry_ms': entry_ms,
+            'entry_bar_ms': entry_ms, 'entry_bar_done': False,
+            'entry_at_open': False, 'entry_fill_ms': entry_ms,
+            'ltf_last_ms': entry_ms - eng.LTF_MS,
+            'bars_held': 0, 'funding': 0.0, 'funding_missing': False,
+        }
+        s['positions'] = [pos]
+        errors = []
+        # 5-minute cycles across the entry candle and 5 minutes past its end
+        now_ms = entry_ms + 300_000
+        while now_ms <= entry_end + 300_000:
+            err = eng._process_entry_ltf(pos, s, now_ms)
+            if err:
+                errors.append((now_ms, err))
+            now_ms += 300_000
+        assert errors == [], errors
+        assert pos['entry_bar_done'] is True
+        assert pos['ltf_last_ms'] == entry_end - eng.LTF_MS
+        assert s['positions'] == [pos]
+
+    def test_metrics_ledger_reconciles_open_position_funding(
+            self, tmp_path, monkeypatch):
+        _isolate(tmp_path, monkeypatch)
+        s = eng._empty_state()
+        s['cash'] = 1000.4
+        s['equity'] = 1000.0
+        s['positions'] = [{'id': 'O', 'pair': 'BTC/USDT:USDT',
+                           'side': 'SHORT', 'funding': 0.4}]
+        eng._save_state(s)
+        m = eng.metrics()
+        assert m['ledger_reconciled'] == pytest.approx(0.0, abs=1e-9), m
 
 
 class TestReplay:

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Historical trade-for-trade parity for the V19 VOL_EXPANSION_FUNDING engine.
 
-Replays the 20-pair V18-CONT-1 engine with the paper engine's own signal,
-funding gate, entry/exit, funding and cost functions against the committed
-`vol_funding_overlay.json` trade list (n=328). Also checks funding coverage
-for every pair and holding window, gate rate equality, timing invariants and
-the 30-day/730-day data window boundaries.
+Replays the 20-pair V19-CORR1 gate-first engine with the paper engine's own
+signal, funding gate, entry/exit, funding and cost functions against the
+committed `vol_funding_gate_first.json` trade list (n=357). The V18-CONT-1
+overlay (n=328) was a post-hoc filter of the unfiltered trade stream and is
+NOT the parity target (causal gate-first replay yields 357 trades). Also
+checks funding coverage for every pair and holding window, gate rate
+equality, timing invariants and the data window boundaries.
 
     /home/ubuntu/edge/.venv/bin/python tools/research_v4/vol_funding_parity.py \
-      --evidence /home/ubuntu/edge-v19/research/external_tech/evidence/v18/vol_funding_overlay.json \
+      --evidence /home/ubuntu/edge-v19/research/external_tech/evidence/v19/vol_funding_gate_first.json \
       --json /tmp/opencode/vol_funding_parity.json
 """
 from __future__ import annotations

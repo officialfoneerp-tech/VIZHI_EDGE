@@ -49,6 +49,62 @@ Existing C2, staging Adaptive/gold and collector services are untouched.
 - Pre-start sandbox `--once` artifact must be recorded before starting the
   actual service; independent implementation audit ACCEPT is required first.
 
+## Independent implementation audit and pre-start conditions (2026-12-16)
+
+Independent execution audit `impl_r2` (`deepseek-v4.1-flash`,
+`free_unlimited`, worktree `/home/ubuntu/edge-v19-impl-audit` @
+`6c62202edc7f47414bb9700ec9538bafdde63a57`; evidence under
+`research/external_tech/evidence/v19/vol_funding_impl_audit/`) verdict:
+**ACCEPT**, conditional on pre-start actions. It independently reproduced
+357/357 trade parity (max error 5e-9), 20/20 funding coverage, zero live
+order/key/database/AI paths, 0.0 future-data indicator delta and causal
+gate decisions. Findings and closure:
+
+- **M1 (fixed before start):** `_process_entry_ltf` now marks
+  `entry_bar_done` when the final 1m entry-candle bar has been consumed
+  (`until >= entry_end and last + LTF_MS >= entry_end`) instead of issuing an
+  empty fetch that logged `no closed entry lower-timeframe bars` every cycle
+  for the life of a surviving position. Regression test added.
+- **M2 (fixed before start):** `metrics()['ledger_reconciled']` now includes
+  open positions' accrued funding alongside closed trades. Regression test
+  added.
+- **M4 (fixed before start):** `_reconcile_closed_funding` now recomputes
+  `funding_r = -funding / risk_dollars` with `net_pnl`/`r`, preserving
+  `r == gross_r - fee_r - funding_r`. Regression test added.
+- **H2 (required before start):** `/home/ubuntu/vol-fund-paper` must exist
+  mode 700 owned by `ubuntu` before systemd applies `ReadWritePaths`;
+  pre-start artifact records `ls -ld`.
+- **H1 (disclosed):** the 357-trade research stream is a per-pair replay with
+  no portfolio cap and reached **11–12 concurrent positions**; **68/357
+  (19%)** entries occurred while at least five others were open, and a greedy
+  5-position cap blocks **41/357 (11.5%)**. The live paper book enforces
+  `MAX_OPEN=5`; it is judged on per-trade R expectancy/PF, not trade count
+  or equity versus the uncapped 357-trade replay. The capped portfolio study
+  (`tools/v19_portfolio.py`, 0.5% risk, max 5 shared slots, 365d) is the
+  comparable portfolio evidence: 119 trades, +16.63% return, 4.86% max DD
+  standalone (and adding it to Adaptive+C2 did not lower drawdown).
+- **M3 (shared research convention; do not change unilaterally):** funding
+  lookup/charge uses the raw exchange settlement timestamp (millisecond
+  offsets retained); only `_funding_gaps` canonicalizes to the 8h grid. The
+  independent audit measured 99 settlements 1–30 ms after `entry_ms`, of
+  which **53/357** gate decisions would flip under strict canonicalization,
+  and **88** settlements canonicalizing onto `exit_ms` that are counted
+  present but not charged; Σ|ΔR| = 0.284 R over 357 trades (net +0.135 R if
+  charged). The current convention matches the frozen research and parity
+  target, with a conservative bias; changing it requires a new
+  pre-registration.
+- **L4 (fixed):** parity tool docstring/command now point at the V19-CORR1
+  gate-first evidence (`vol_funding_gate_first.json`, n=357), not the old
+  V18 post-hoc overlay (n=328).
+
+Parity command (cached public data):
+
+```bash
+/home/ubuntu/edge/.venv/bin/python tools/research_v4/vol_funding_parity.py \
+  --evidence /home/ubuntu/edge-v19/research/external_tech/evidence/v19/vol_funding_gate_first.json \
+  --json /tmp/opencode/vol_funding_parity.json
+```
+
 ## Operations
 
 ```bash
@@ -65,3 +121,15 @@ Start unit only after audit ACCEPT and evidence recorded:
 `sudo cp deploy/vizhi-vol-fund-paper.service /etc/systemd/system/` +
 `daemon-reload` + enable/start; verify `/home/ubuntu/vol-fund-paper/health.json`
 and that pre-existing services' PIDs were unchanged.
+
+## Pre-start artifact (after audit conditions)
+
+1. Create the isolated state dir: `install -d -m 700 -o ubuntu -g ubuntu /home/ubuntu/vol-fund-paper`
+   (record `ls -ld` and stat mode).
+2. Sandbox one-cycle run (never point at the live state dir):
+   `VOL_PAPER_DIR=/tmp/vol-fund-sandbox /home/ubuntu/edge/.venv/bin/python -m tools.research_v4.vol_funding_paper_engine --once`
+   and record state/health/events, mode 600 state, lock, and that only the
+   four expected files are written under the sandbox dir.
+3. Re-run the test suite and parity command; record exact counts and hashes.
+4. Only then install/start `vizhi-vol-fund-paper.service` and verify existing
+   paper/engine service PIDs were unchanged.
