@@ -12,7 +12,7 @@ Frozen rule (V18-CONT-1, no parameter sweep):
     in its own direction and beyond EMA200: LONG if close>open & close>EMA200,
     SHORT if close<open & close<EMA200;
   * keep only signals with a settled funding tailwind: last settled rate with
-    ts <= entry-bar open; carry = -side * rate >= +0.00005 (5 bp); fail closed
+    ts <= entry-bar open; carry = -side * rate >= +0.00005 (0.5 bp); fail closed
     if funding history is unavailable;
   * stop 1.5 * ATR(14), target 3R, maximum 20 holding bars, one position per
     pair, max 5 open, 0.5 % equity risk per trade, 10x leverage / 30 % max

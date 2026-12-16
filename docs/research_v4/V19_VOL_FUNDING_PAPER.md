@@ -14,7 +14,7 @@ Existing C2, staging Adaptive/gold and collector services are untouched.
   0.70 (`prev < 0.70 <= current`); bar closes in its own direction and beyond
   EMA200 (LONG if close>open & close>EMA200, SHORT if close<open & close<EMA200).
 - Funding gate before entry: last settled public rate with `ts <= next 4h bar
-  open`; `carry = -side * rate >= +0.00005`; fail closed if funding is
+  open`; `carry = -side * rate >= +0.00005` (0.5 bp; V18 reports labelled the same number "5 bp"); fail closed if funding is
   unavailable or no settlement exists at/before entry.
 - Entry: next 4h open in historical replay; in live forward the current public
   ticker mark within 15 minutes of the next bar open (mid-bar entry, entry bar
