@@ -1,0 +1,91 @@
+{
+  "tool": "manual pre-start runtime safety artifact (V19 implementation audit conditions)",
+  "generated_utc": "2026-12-16T06:09:37.644310+00:00",
+  "implementation_final_commit": "13fe839bffc17b835ce5c9118c752b9f5d5ec644",
+  "audit": {
+    "round": "impl_r2",
+    "model": "deepseek-v4.1-flash",
+    "access": "free_unlimited",
+    "verdict": "ACCEPT conditional",
+    "report": "research/external_tech/evidence/v19/vol_funding_impl_audit/V19_VOL_FUNDING_IMPLEMENTATION_AUDIT.md",
+    "meta": "research/external_tech/evidence/v19/vol_funding_impl_audit/impl_r2.meta.json"
+  },
+  "prestart_conditions": {
+    "H2_state_dir": {
+      "path": "/home/ubuntu/vol-fund-paper",
+      "exists": true,
+      "mode": "0o700",
+      "owner": "ubuntu:ubuntu",
+      "contents": []
+    },
+    "M1_entry_bar_completion": "fixed + test (36 vol tests pass)",
+    "M2_ledger_reconciled_open_funding": "fixed + test",
+    "M4_reconcile_funding_r": "fixed + test",
+    "H1_concurrency_and_M3_raw_ms_L4_docs": "documented in docs/research_v4/V19_VOL_FUNDING_PAPER.md",
+    "sandbox_once_recorded": true
+  },
+  "sandbox": {
+    "dir": "/tmp/vol-fund-sandbox",
+    "files": {
+      "engine.lock": {
+        "bytes": 0,
+        "mode": "0o600",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "health.json": {
+        "bytes": 569,
+        "mode": "0o600",
+        "sha256": "9266d971ae21e94666d2b372b42a049eec89c78c82e9d6ca2597dff00f4ef302"
+      },
+      "state.json": {
+        "bytes": 2856,
+        "mode": "0o600",
+        "sha256": "cd7f51fe41bf26837fe8c4c2bf4321060ab87a7876d45e0e547491315743ec23"
+      }
+    },
+    "health": {
+      "status": "ok",
+      "updated": "2026-12-16T06:07:18+00:00",
+      "pid": 3721890,
+      "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+      "variant": "vol_funding",
+      "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)",
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "open_positions": 0,
+      "closed_trades": 0,
+      "funding_unresolved": 0,
+      "max_drawdown_pct": 0.0,
+      "cycles": 1,
+      "last_cycle_seconds": 18.71,
+      "error": null
+    },
+    "state_summary": {
+      "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+      "variant": "vol_funding",
+      "start_equity": 1000.0,
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "cycles": 1,
+      "errors": []
+    },
+    "processed_bars": 20,
+    "open_positions": 0,
+    "closed_trades": 0,
+    "events_written": false,
+    "writes_outside_sandbox": false
+  },
+  "tests_after_fix": {
+    "command": "/home/ubuntu/edge/.venv/bin/python -m pytest tests/test_vol_funding_engine.py tests/test_c2_paper_engine.py tests/test_c2_variant_engine.py tests/test_paper_upgrades.py tests/test_paper_funding.py tests/test_paper_risk.py tests/test_paper_execution_rules.py -q",
+    "passed": 127,
+    "log": "research/external_tech/evidence/v19/vol_funding_impl_audit/tests_after_fix.log"
+  },
+  "parity_after_fix": {
+    "file": "research/external_tech/evidence/v19/vol_funding_impl_audit/parity_after_fix.json",
+    "expected_n": 357,
+    "matched": 357,
+    "ok": true
+  },
+  "services_started": false,
+  "note": "Service vizhi-vol-fund-paper is not installed/started by this artifact; it is started only after independent closure accepts this commit."
+}

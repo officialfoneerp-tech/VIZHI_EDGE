@@ -1,0 +1,752 @@
+{
+  "tool": "tools/v19_c2_diagnosis.py",
+  "generated_utc": "2026-12-16T04:34:04.189938+00:00",
+  "books": {
+    "c2_original": {
+      "cycles": 2782,
+      "created": "2026-12-06T13:21:11+00:00",
+      "processed_pair_bars": 221,
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-13 04:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-12 08:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-12 00:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-15 16:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-11 20:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-16 00:00:00+00:00"
+      },
+      "equity": 1042.3407,
+      "cash": 1016.4381649323219,
+      "open_realised_closed": 16.2816,
+      "open_unrealised_pnl": 25.9025,
+      "open_positions": [
+        {
+          "pair": "BNB/USDT:USDT",
+          "side": "SHORT",
+          "entry": 446.01,
+          "qty": 0.3474761108111658
+        },
+        {
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.04773,
+          "qty": 2805.648944710718
+        },
+        {
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.7813,
+          "qty": 213.36946720627517
+        },
+        {
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry": 58.15,
+          "qty": 2.6743867224070774
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.1218,
+          "qty": 1322.1778394440598
+        }
+      ],
+      "accepted_signals": 11,
+      "rejected_signals": 65,
+      "filtered_events": [],
+      "missed_events": [
+        {
+          "at": "2026-12-07T04:03:13+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-07 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T04:03:16+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-07 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T04:03:20+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-07 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T08:03:31+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-07 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T08:03:33+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-07 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T08:03:37+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-07 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T12:03:56+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-07 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T12:04:00+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-07 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T12:04:05+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-07 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T16:04:21+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-07 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T16:04:24+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-07 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T16:04:28+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-07 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T20:04:45+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-07 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-07T20:04:48+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-07 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T00:00:12+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-07 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T00:00:15+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-07 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T00:00:20+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-07 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T04:00:33+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-08 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T04:00:36+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-08 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T04:00:41+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-08 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T08:00:15+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-08 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T08:00:19+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-08 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T08:00:24+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-08 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T12:00:38+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-08 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T12:00:43+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-08 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T12:00:49+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-08 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T16:01:10+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-08 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T16:01:15+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-08 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T20:01:27+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-08 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T20:01:31+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-08 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-08T20:01:38+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-08 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T00:01:51+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-08 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T00:01:55+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-08 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T04:02:16+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-09 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T04:02:19+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-09 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T08:02:39+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-09 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T08:02:42+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-09 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T08:02:47+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-09 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T12:03:02+00:00",
+          "kind": "missed",
+          "pair": "BTC/USDT:USDT",
+          "signal_bar": "2026-12-09 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T12:03:06+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-09 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T12:03:11+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-09 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T20:03:50+00:00",
+          "kind": "missed",
+          "pair": "ETH/USDT:USDT",
+          "signal_bar": "2026-12-09 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T20:03:53+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-09 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-09T20:03:59+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-09 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T00:04:16+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-09 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T00:04:20+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-09 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T04:04:37+00:00",
+          "kind": "missed",
+          "pair": "ETH/USDT:USDT",
+          "signal_bar": "2026-12-10 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T04:04:39+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-10 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T04:04:45+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-10 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T08:02:56+00:00",
+          "kind": "missed",
+          "pair": "ETH/USDT:USDT",
+          "signal_bar": "2026-12-10 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T08:02:59+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-10 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T08:03:04+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-10 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T12:03:14+00:00",
+          "kind": "missed",
+          "pair": "ETH/USDT:USDT",
+          "signal_bar": "2026-12-10 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T12:03:16+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-10 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T12:03:20+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-10 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T16:03:35+00:00",
+          "kind": "missed",
+          "pair": "ETH/USDT:USDT",
+          "signal_bar": "2026-12-10 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T16:03:37+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-10 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T16:03:41+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-10 12:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T20:03:59+00:00",
+          "kind": "missed",
+          "pair": "XRP/USDT:USDT",
+          "signal_bar": "2026-12-10 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-10T20:04:02+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-10 16:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-11T00:04:27+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-10 20:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-11T04:04:51+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-11 00:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-11T08:00:12+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-11 04:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-11T12:00:35+00:00",
+          "kind": "missed",
+          "pair": "LTC/USDT:USDT",
+          "signal_bar": "2026-12-11 08:00:00+00:00",
+          "reason": "max_open"
+        },
+        {
+          "at": "2026-12-13T08:01:41+00:00",
+          "kind": "missed",
+          "pair": "ADA/USDT:USDT",
+          "signal_bar": "2026-12-13 04:00:00+00:00",
+          "reason": "max_open"
+        }
+      ],
+      "event_kinds": {
+        "open": 11,
+        "missed": 65,
+        "close": 6
+      },
+      "closed_trades": 6,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+      "variant": null,
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-16T04:30:49+00:00",
+        "pid": 2649958,
+        "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+        "equity": 1042.3407,
+        "cash": 1016.4382,
+        "open_positions": 5,
+        "closed_trades": 6,
+        "funding_unresolved": 0,
+        "max_drawdown_pct": 2.2397,
+        "cycles": 2782,
+        "last_cycle_seconds": 13.1,
+        "error": null
+      }
+    },
+    "c2_funding_tailwind": {
+      "cycles": 298,
+      "created": "2026-12-15T03:47:42+00:00",
+      "processed_pair_bars": 64,
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-16 00:00:00+00:00"
+      },
+      "equity": 1000.1234,
+      "cash": 1000.0,
+      "open_realised_closed": 0.0,
+      "open_unrealised_pnl": 0.1234,
+      "open_positions": [
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.122,
+          "qty": 1233.7871097688542
+        }
+      ],
+      "accepted_signals": 1,
+      "rejected_signals": 1,
+      "filtered_events": [
+        {
+          "at": "2026-12-15T20:04:55+00:00",
+          "kind": "filtered",
+          "pair": "ADA/USDT:USDT",
+          "signal_bar": "2026-12-15 16:00:00+00:00",
+          "variant": "funding_tailwind",
+          "side": "SHORT",
+          "reason": "funding headwind (carry +0.000039 < +0.00005)",
+          "rate": 3.869e-05,
+          "carry": 3.869e-05,
+          "threshold": 5e-05
+        }
+      ],
+      "missed_events": [],
+      "event_kinds": {
+        "filtered": 1,
+        "open": 1
+      },
+      "closed_trades": 0,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)",
+      "variant": "funding_tailwind",
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-16T04:30:51+00:00",
+        "pid": 202613,
+        "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)",
+        "equity": 1000.1234,
+        "cash": 1000.0,
+        "open_positions": 1,
+        "closed_trades": 0,
+        "funding_unresolved": 0,
+        "max_drawdown_pct": 0.0,
+        "cycles": 298,
+        "last_cycle_seconds": 10.29,
+        "error": null
+      }
+    },
+    "c2_short_only": {
+      "cycles": 297,
+      "created": "2026-12-15T03:47:43+00:00",
+      "processed_pair_bars": 64,
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-16 00:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-16 00:00:00+00:00"
+      },
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "open_realised_closed": 0.0,
+      "open_unrealised_pnl": 0.0,
+      "open_positions": [
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.1219,
+          "qty": 1233.7871097688585
+        }
+      ],
+      "accepted_signals": 1,
+      "rejected_signals": 1,
+      "filtered_events": [
+        {
+          "at": "2026-12-15T20:04:25+00:00",
+          "kind": "filtered",
+          "pair": "ADA/USDT:USDT",
+          "signal_bar": "2026-12-15 16:00:00+00:00",
+          "variant": "funding_short_only",
+          "side": "SHORT",
+          "reason": "funding headwind (carry +0.000039 < +0.00005)",
+          "rate": 3.869e-05,
+          "carry": 3.869e-05,
+          "threshold": 5e-05
+        }
+      ],
+      "missed_events": [],
+      "event_kinds": {
+        "filtered": 1,
+        "open": 1
+      },
+      "closed_trades": 0,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)",
+      "variant": "funding_short_only",
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-16T04:30:13+00:00",
+        "pid": 201204,
+        "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)",
+        "equity": 1000.0,
+        "cash": 1000.0,
+        "open_positions": 1,
+        "closed_trades": 0,
+        "funding_unresolved": 0,
+        "max_drawdown_pct": 0.0,
+        "cycles": 297,
+        "last_cycle_seconds": 7.27,
+        "error": null
+      }
+    }
+  },
+  "historical_365d_raw_signal_rates": {
+    "window": [
+      "2025-12-15 00:00:00+00:00",
+      "2026-12-15 00:00:00+00:00"
+    ],
+    "pairs": [
+      "ADA/USDT:USDT",
+      "BNB/USDT:USDT",
+      "BTC/USDT:USDT",
+      "DOGE/USDT:USDT",
+      "ETH/USDT:USDT",
+      "LTC/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT"
+    ],
+    "pair_bars": 17520,
+    "counts": {
+      "raw": 2261,
+      "funding_tailwind": 482,
+      "funding_short_only": 440
+    },
+    "pass_rate_funding_tailwind": 0.2132,
+    "pass_rate_funding_short_only": 0.1946,
+    "raw_signals_per_pair_bar": 0.12905,
+    "expected_raw_signals_in_64_pair_bars": 8.259,
+    "per_pair": {
+      "BTC/USDT:USDT": {
+        "raw": 257,
+        "funding_tailwind": 58,
+        "funding_short_only": 50
+      },
+      "ETH/USDT:USDT": {
+        "raw": 287,
+        "funding_tailwind": 66,
+        "funding_short_only": 56
+      },
+      "SOL/USDT:USDT": {
+        "raw": 298,
+        "funding_tailwind": 62,
+        "funding_short_only": 42
+      },
+      "XRP/USDT:USDT": {
+        "raw": 291,
+        "funding_tailwind": 52,
+        "funding_short_only": 52
+      },
+      "DOGE/USDT:USDT": {
+        "raw": 276,
+        "funding_tailwind": 83,
+        "funding_short_only": 79
+      },
+      "ADA/USDT:USDT": {
+        "raw": 297,
+        "funding_tailwind": 79,
+        "funding_short_only": 79
+      },
+      "BNB/USDT:USDT": {
+        "raw": 263,
+        "funding_tailwind": 24,
+        "funding_short_only": 24
+      },
+      "LTC/USDT:USDT": {
+        "raw": 292,
+        "funding_tailwind": 58,
+        "funding_short_only": 58
+      }
+    }
+  },
+  "first_rejection_gaps": [
+    {
+      "pair": "ADA/USDT:USDT",
+      "signal_bar": "2026-12-15 16:00:00+00:00",
+      "side": "SHORT",
+      "rate": 3.869e-05,
+      "carry": 3.869e-05,
+      "threshold": 5e-05,
+      "carry_shortfall_bp": 0.113
+    }
+  ],
+  "conclusion": "No filter/engine defect: the new variant books were young (about one day) and had only 64 processed pair-bars with 2 raw C2 SHORT signals, both ADA. The first (16:00Z Dec 15) had carry +3.869bp, numeric carry +3.869e-05 (0.3869 bp) vs the frozen +0.00005 (0.5 bp), short by 1.131e-05 (0.1131 bp), and was correctly filtered; the second (00:00Z Dec 16) passed and entered at the 04:00Z cycle in both books. Historical 365d pass rate is 21.3% for tailwind and 19.5% for short-only over 2261 raw signals, so zero accepted trades over the first ~24h is not evidence of a bug. Do not loosen the frozen filter."
+}

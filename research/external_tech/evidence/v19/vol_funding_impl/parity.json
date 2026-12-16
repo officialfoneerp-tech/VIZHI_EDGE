@@ -1,0 +1,225 @@
+{
+  "tool": "tools/research_v4/vol_funding_parity.py",
+  "generated_utc": "2026-12-16T04:10:25.127363+00:00",
+  "evidence": "/home/ubuntu/edge-v19/research/external_tech/evidence/v19/vol_funding_gate_first.json",
+  "expected_n": 357,
+  "matches": {},
+  "funding_validation": {
+    "ADA/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "APT/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "ARB/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "ATOM/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "AVAX/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "BCH/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "BNB/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "BTC/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "DOGE/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "DOT/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "ETH/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "INJ/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "LINK/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "LTC/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "NEAR/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "OP/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "SOL/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "SUI/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "TRX/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2189,
+      "coverage": 1.0032,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    },
+    "XRP/USDT:USDT": {
+      "rows": 2196,
+      "expected": 2190,
+      "coverage": 1.0027,
+      "first": "2024-12-14 00:00:00+00:00",
+      "last": "2026-12-15 16:00:00.002000+00:00",
+      "ok": true
+    }
+  },
+  "max_errors": {
+    "r": 5e-09,
+    "funding_r": 5e-09,
+    "fee_r": 4.936e-09,
+    "entry_price": 0.0,
+    "exit_price": 4.293e-09
+  },
+  "mismatches": [],
+  "missing_keys": 0,
+  "extra_keys": 0,
+  "examples_missing": [],
+  "examples_extra": [],
+  "matched": 357,
+  "checks": {
+    "all_keys_match": true,
+    "trade_fields_match": true,
+    "funding_coverage_20_pairs": true,
+    "funding_gaps_in_holds": 0,
+    "gate_rate_mismatches": 0,
+    "timing_invariants_bad": 0,
+    "cost_formula_bad": 0,
+    "all_funding_complete": true,
+    "side_counts": {
+      "SHORT": 329,
+      "LONG": 28
+    },
+    "reason_counts": {
+      "Take Profit": 71,
+      "Stop Loss": 153,
+      "Time": 133
+    },
+    "pair_counts": {
+      "ADA/USDT:USDT": 23,
+      "APT/USDT:USDT": 17,
+      "ARB/USDT:USDT": 21,
+      "ATOM/USDT:USDT": 16,
+      "AVAX/USDT:USDT": 14,
+      "BCH/USDT:USDT": 10,
+      "BNB/USDT:USDT": 4,
+      "BTC/USDT:USDT": 23,
+      "DOGE/USDT:USDT": 20,
+      "DOT/USDT:USDT": 16,
+      "ETH/USDT:USDT": 19,
+      "INJ/USDT:USDT": 28,
+      "LINK/USDT:USDT": 23,
+      "LTC/USDT:USDT": 10,
+      "NEAR/USDT:USDT": 23,
+      "OP/USDT:USDT": 26,
+      "SOL/USDT:USDT": 13,
+      "SUI/USDT:USDT": 21,
+      "TRX/USDT:USDT": 13,
+      "XRP/USDT:USDT": 17
+    }
+  },
+  "tolerance_r": 5e-06,
+  "ok": true
+}

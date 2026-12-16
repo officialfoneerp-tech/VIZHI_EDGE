@@ -1,0 +1,31 @@
+{
+  "captured_utc": "2026-12-16T06:18:30.118124+00:00",
+  "me": {
+    "remaining_credits_today": 769,
+    "remaining_usd_today": 0.076925,
+    "spent_usd_today": null,
+    "credit_usd": 0,
+    "request_count_today": null,
+    "prompt_tokens_today": null,
+    "completion_tokens_today": null,
+    "refill_at": "2026-12-17T00:00:00.000Z",
+    "lane": "standard",
+    "allowance_credits": 4000,
+    "premium_credits": 0,
+    "bonus_credits": 0
+  },
+  "stats": {
+    "remaining_credits_today": 769,
+    "remaining_usd_today": 0.076925,
+    "spent_usd_today": 0.323075426,
+    "credit_usd": 0,
+    "request_count_today": 184,
+    "prompt_tokens_today": 9717266,
+    "completion_tokens_today": 135227,
+    "refill_at": "2026-12-17T00:00:00.000Z",
+    "lane": "standard",
+    "allowance_credits": 4000,
+    "premium_credits": 0,
+    "bonus_credits": 0
+  }
+}

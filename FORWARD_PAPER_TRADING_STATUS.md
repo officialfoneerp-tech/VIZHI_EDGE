@@ -58,3 +58,26 @@ qualified. Golden Oil stays paper-only (INSUFFICIENT_EVIDENCE); Supply & Demand
 stays retired (REJECTED); Volatility Expansion 4H is a candidate with **no**
 forward book — creating one requires its own independent implementation audit
 first.
+
+---
+
+## V19 update — 2026-12-16 (supersedes the V18 snapshot above)
+
+The V18 snapshot above is historical. Current V19 status is in
+`research/external_tech/evidence/v19/forward_status.md` / `.json` and
+`V19_CONSOLIDATED_REPORT.md`. Summary at 06:25Z:
+- `c2_original`: 2804 cycles, equity $1042.3407, realised +$16.2816, open
+  unrealised +$25.9025, 5 open / 6 closed, PF 4.201, accepted 11 / rejected 65.
+- `c2_funding_tailwind`: 320 cycles, equity $1000.1234, 1 open (ADA short) /
+  0 closed, accepted 1 / rejected 1.
+- `c2_short_only`: 320 cycles, equity $1000.0000, 1 open (ADA short) /
+  0 closed, accepted 1 / rejected 1.
+- **`vol_funding_tailwind` (new isolated research book):** `vizhi-vol-fund-paper`
+  active, 2 cycles, equity $1000.0000, 0 open / 0 closed, accepted 0 /
+  rejected 0; requires its own forward observation (100-trade floor).
+- Staging paper books: Adaptive 6 closed +$4.3891 (6 accepted / 6 rejected),
+  two Gold XAU shorts open (1 accepted each), heartbeat fresh; DB does not
+  store a live mark so staging unrealised is reported null (not fabricated).
+- All seven pre-existing services active/PIDs unchanged; V16.7 report window
+  verification pending first 24h report at 18:07Z.
+

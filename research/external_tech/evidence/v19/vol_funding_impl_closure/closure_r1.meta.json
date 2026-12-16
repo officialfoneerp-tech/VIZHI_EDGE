@@ -1,0 +1,65 @@
+{
+  "round": "closure_r1",
+  "started_utc": "2026-12-16T06:09:59.262034+00:00",
+  "worktree": "/home/ubuntu/edge-v19-vol-closure",
+  "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+  "provider": "/home/ubuntu/edge-v19/tools/freepi_provider.mjs",
+  "session_id": "98d3da57-f86e-486a-a579-37ed92a1300e",
+  "policy": {
+    "strict_allowlist": true,
+    "allowed_models": [
+      "glm-5.3-flash",
+      "deepseek-v4.1-flash",
+      "particle"
+    ]
+  },
+  "catalog": {
+    "error": null,
+    "free_unlimited": [
+      {
+        "id": "glm-5.3-flash",
+        "display": "GLM 5.3 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "display": "DeepSeek V4.1 Flash 1214",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "particle",
+        "display": "Particle-1",
+        "access": "free_unlimited",
+        "usage_x": null
+      }
+    ]
+  },
+  "requested_models": [
+    "deepseek-v4.1-flash"
+  ],
+  "disallowed_models": [],
+  "candidates": [
+    "deepseek-v4.1-flash"
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "model": "deepseek-v4.1-flash",
+      "access": "free_unlimited",
+      "session_id": "audit-closure_r1-48a7c6",
+      "rc": 0,
+      "elapsed_s": 459.6,
+      "report": "/home/ubuntu/edge-v19-vol-closure/V19_VOL_FUNDING_CLOSURE.md",
+      "report_bytes": 8173,
+      "log": "/home/ubuntu/edge-v19/research/external_tech/evidence/v19/vol_funding_impl_closure/closure_r1.deepseek-v4.1-flash.attempt1.log",
+      "produced_report": true,
+      "error_code": null,
+      "server_message": ""
+    }
+  ],
+  "model_used": "deepseek-v4.1-flash",
+  "ok": true,
+  "finished_utc": "2026-12-16T06:17:38.859082+00:00"
+}

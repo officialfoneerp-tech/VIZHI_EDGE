@@ -1,0 +1,1885 @@
+{
+  "tool": "tools/v19_playwright_qa.py",
+  "started_utc": "2026-12-16T06:13:18.982299+00:00",
+  "finished_utc": "2026-12-16T06:29:27.713321+00:00",
+  "base_url": "http://127.0.0.1:8619",
+  "cli": "playwright-cli 0.1.26 (official Microsoft @playwright/cli, browser chromium)",
+  "pages": [
+    {
+      "label": "public-login",
+      "route": "/login",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/login",
+      "title": "Sign in \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-login.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\n\nSign in to continue\n\nSign in\n\nWelcome back.\n\nEmail\naccount ID\nalternate_email\nPassword\nForgot password?\nlock\nvisibility\nSign in\narrow_forward\nNew here? Create an account\nchevron_right\nlock_reset\nForgotten your password? Reset it with your linked Telegram, or email qa-admin@vizhi.test from your account address.\nTerms\nPrivacy\nRisk Disclosure"
+    },
+    {
+      "label": "public-forgot-password",
+      "route": "/forgot-password",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/forgot-password",
+      "title": "Reset password \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-forgot-password.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Reset your password\n\nWe'll send a reset link to the Telegram chat linked to your account. It works once and expires in 15 minutes.\n\nAccount email\nSend reset link\nNo Telegram linked to your account? Email qa-admin@vizhi.test from your account address and support will help you back in.\n\nBack to sign in"
+    },
+    {
+      "label": "public-terms",
+      "route": "/terms",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/terms",
+      "title": "Terms of Service \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-terms.png",
+      "bad_placeholders": [],
+      "text_excerpt": "\u2190 VIZHI EDGE\nTerms of Service\nPrivacy Policy\nRisk Disclosure\nTerms of Service\n\nVersion 2026-11-18 \u00b7 VIZHI EDGE\n\nThese terms apply to your use of VIZHI EDGE (\u201cthe service\u201d), operated by KEETECH, Amman Kovil Road, Kurumanveli-12, Kaluwanchikudy, Batticaloa, Sri Lanka (\u201cwe\u201d, \u201cus\u201d). By creating an account you agree to them. If you do not agree, do not use the service.\n\n1. What the service does\n\nThe service is software that runs automated trading strategies. In paper mode it simulates trades without placing any order. In live mode it uses API keys that you provide to place, manage and cancel orders"
+    },
+    {
+      "label": "public-privacy",
+      "route": "/privacy",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/privacy",
+      "title": "Privacy Policy \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-privacy.png",
+      "bad_placeholders": [],
+      "text_excerpt": "\u2190 VIZHI EDGE\nTerms of Service\nPrivacy Policy\nRisk Disclosure\nPrivacy Policy\n\nVersion 2026-11-18 \u00b7 VIZHI EDGE\n\nThis policy explains what personal data VIZHI EDGE processes, why, and who else receives it. The data controller is KEETECH, Amman Kovil Road, Kurumanveli-12, Kaluwanchikudy, Batticaloa, Sri Lanka (\u201cwe\u201d).\n\n1. What we store\nAccount: your email address, the name you give, and your password stored only as a one-way hash.\nExchange keys: the Binance or Gate.io API key and secret you connect, stored encrypted. They are decrypted only to talk to that exchange for your account.\nTrading data: y"
+    },
+    {
+      "label": "public-risk",
+      "route": "/risk",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/risk",
+      "title": "Risk Disclosure \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-risk.png",
+      "bad_placeholders": [],
+      "text_excerpt": "\u2190 VIZHI EDGE\nTerms of Service\nPrivacy Policy\nRisk Disclosure\nRisk Disclosure\n\nVersion 2026-11-18 \u00b7 VIZHI EDGE\n\nTrading crypto-asset futures is high risk. You can lose some or all of the money in your futures account, quickly. Only trade with money you can afford to lose.\n\nLeverage and liquidation\n\nFutures use leverage: a small price move against a position produces a much larger loss on the margin behind it. Positions are opened with isolated margin, so each position can lose the margin allocated to it, and a fast move can liquidate it before any stop is reached.\n\nAutomated trading\nThe bot tra"
+    },
+    {
+      "label": "public-register",
+      "route": "/register",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/register",
+      "title": "Create account \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-register.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\n\nStart your trading journey\n\nCreate account\n\nStarts with a 14-day free trial. No card required.\n\nName\nperson\nEmail\naccount ID\nalternate_email\nPassword\nlock\nvisibility\nI agree to the Terms of Service and the Privacy Policy.\nI have read the Risk Disclosure and understand that trading futures can lose money, including all the funds in my futures account.\nCreate account\narrow_forward\nAlready have an account? Sign in\nchevron_right\n\nTrading futures carries risk of loss. You connect your own exchange account and remain in control of your funds at all times.\n\nTerms\nPrivacy\nRisk Disclosure"
+    },
+    {
+      "label": "public-welcome",
+      "route": "/welcome",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/welcome",
+      "title": "Welcome \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 87,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-welcome.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA New\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nDashboard\nPAPER\nREADY\nSTOPPED\nSCAN 19S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-new-1797401715@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nSTOPPED\nSCAN 19S\nMode\nPaper\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:15:18 "
+    },
+    {
+      "label": "public-reset-invalid",
+      "route": "/reset-password",
+      "role_session": "qa_public",
+      "url": "http://127.0.0.1:8619/reset-password?token=bogus-token",
+      "title": "Set a new password \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 1,
+      "console_warnings": 0,
+      "console_detail": [
+        "[ERROR] Failed to load resource: the server responded with a status of 400 (BAD REQUEST) @ http://127.0.0.1:8619/reset-password?token=bogus-token:1"
+      ],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 94,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/reset-password?token=bogus-token",
+          "status": 400
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-public-reset-invalid.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Set a new password\nThis reset link has expired or has already been used.\n\nRequest a new link\n\nRemembered it? Sign in"
+    },
+    {
+      "label": "carol-verify-email",
+      "route": "/verify-email",
+      "role_session": "qa_carol",
+      "url": "http://127.0.0.1:8619/verify-email",
+      "title": "Confirm your email \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-carol-verify-email.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Confirm your email\n\nYour 14-day trial starts as soon as you confirm your email address. We sent a confirmation link to qa-carol@vizhi.test. It works once and expires in 24 hours.\n\nConfirmation emails are not being delivered right now. Email qa-admin@vizhi.test from this address and support will confirm your account.\nSend the link again\n\nSign out"
+    },
+    {
+      "label": "carol-verify-email-resend",
+      "route": "/verify-email",
+      "role_session": "qa_carol",
+      "url": "http://127.0.0.1:8619/resend_verification",
+      "title": "Confirm your email \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-carol-verify-email-resend.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Confirm your email\n\nYour 14-day trial starts as soon as you confirm your email address. We sent a confirmation link to qa-carol@vizhi.test. It works once and expires in 24 hours.\n\nConfirmation emails are not being delivered right now. Email qa-admin@vizhi.test from this address and support will confirm your account.\nSend the link again\n\nSign out"
+    },
+    {
+      "label": "alice-dashboard",
+      "route": "/",
+      "role_session": "qa_alice",
+      "url": "http://127.0.0.1:8619/",
+      "title": "Dashboard \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 44,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 45,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 46,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_paper",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-alice-dashboard.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nDashboard\nPAPER\nREADY\nRUNNING\nSCAN 22S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 22S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:16:58 (22s ag"
+    },
+    {
+      "label": "reference-chart-expand",
+      "route": "/",
+      "result": {
+        "children": 1,
+        "text": "",
+        "scriptLoaded": "object"
+      }
+    },
+    {
+      "label": "alice-reports",
+      "route": "/reports",
+      "role_session": "qa_alice",
+      "url": "http://127.0.0.1:8619/reports",
+      "title": "Reports \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 222,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 223,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 224,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 225,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        },
+        {
+          "n": 227,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-alice-reports.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nReports\nPAPER\nREADY\nRUNNING\nSCAN 19S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 19S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:18:38 (19s ago)"
+    },
+    {
+      "label": "alice-settings",
+      "route": "/settings",
+      "role_session": "qa_alice",
+      "url": "http://127.0.0.1:8619/settings",
+      "title": "Settings \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 251,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 252,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/telegram",
+          "status": 200
+        },
+        {
+          "n": 257,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 259,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-alice-settings.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSettings\nPAPER\nREADY\nRUNNING\nSCAN 26S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 26S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:19:18 (26s ago"
+    },
+    {
+      "label": "settings-telegram-state",
+      "route": "/settings",
+      "tg": {
+        "msg": "Telegram alerts are not available on this server right now.",
+        "hidden": false,
+        "btn": "none"
+      }
+    },
+    {
+      "label": "alice-mybot",
+      "route": "/mybot",
+      "role_session": "qa_alice",
+      "url": "http://127.0.0.1:8619/mybot",
+      "title": "My Bot \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 311,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 312,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/runtime_status",
+          "status": 200
+        },
+        {
+          "n": 313,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 314,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ohlc/BTC%2FUSDT?tf=15m",
+          "status": 200
+        },
+        {
+          "n": 315,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-alice-mybot.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nBot & Safety\nPAPER\nREADY\nRUNNING\nSCAN 7S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 7S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:20:58 (7s ag"
+    },
+    {
+      "label": "mybot-chart-selects",
+      "meta": [
+        {
+          "id": "chartPair",
+          "value": "BTC/USDT",
+          "opts": [
+            "BTC/USDT",
+            "SOL/USDT"
+          ]
+        },
+        {
+          "id": "chartTf",
+          "value": "15m",
+          "opts": [
+            "15m",
+            "1h",
+            "5m",
+            "30m",
+            "4h"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "alice-billing",
+      "route": "/billing",
+      "role_session": "qa_alice",
+      "url": "http://127.0.0.1:8619/billing",
+      "title": "Billing \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 355,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-alice-billing.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSubscription\nPAPER\nREADY\nRUNNING\nSCAN 11S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 11S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:21:58 (11s"
+    },
+    {
+      "label": "billing-bad-ref",
+      "payMsg": "",
+      "validation": {
+        "valid": false,
+        "vmsg": "Please lengthen this text to 6 characters or more (you are currently using 3 characters)."
+      }
+    },
+    {
+      "label": "billing-after-submit",
+      "route": "/billing",
+      "text": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSubscription\nPAPER\nREADY\nRUNNING\nSCAN 10S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 10S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:22:18 (10s ago)\nOpen Bot & Safety\nSUBSCRIPTION\nBilling\nCURRENT PLAN\nMonthly\nACTIVE\nValid until\nJan 29, 2027 \u00b7 06:13 UTC\nRemaining\n43 days\nPAY $20 FOR 30 DAYS\nBINANCE PAY PAY\nCopy\n\nQA-PAY-ID-7788\n\nRecipient: QA SYNTHETIC STORE\n\nUSDT \u00b7 BNB CHAIN\nCopy\n\n0xQATestBnbAddressOnly1234567890\n\nUSDT \u00b7 PLASMA\nCopy\n\n0xQATestPlasmaAddressOnly1234567890\n\nwarning\nSend exactly $20 in USDT, then submit the transaction ID below. An admin confirms it before the plan starts. A transfer to the wrong address cannot be reversed.\nMETHOD \nBinance Pay Pay\nUSDT\nTRANSACTION ID \nSubmit payment for confirmation\nLIVE TRADING (REAL MONEY)\nNOT ENABLED\n\nReal-money trading needs an admin approval. Pick your exchange below and send the request.\n\nRequest Live approval\nHAVE A CODE?\nRedeem\nSUBSCRIPTION HISTORY\nMonthly\nDec 16, 2026 \u2192 Dec 16, 2026\n$20.00\nPENDING\nMonthly\nDec 16, 2026 \u2192 Jan 29, 2027\nFree\nACTIVE\nFree trial\nDec 16, 2026 \u2192 Dec 30, 2026\nFree\nCANCELLED\nFree trial\nDec 16, 2026 \u2192 Jan 15, 2027\nFree\nCANCELLED"
+    },
+    {
+      "label": "alice-billing-submitted",
+      "route": "/billing",
+      "role_session": "qa_alice",
+      "url": "http://127.0.0.1:8619/billing",
+      "title": "Billing \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 355,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 361,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 362,
+          "method": "POST",
+          "url": "http://127.0.0.1:8619/api/account/submit_payment",
+          "status": 200
+        },
+        {
+          "n": 363,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 374,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-alice-billing-submitted.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Alice\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSubscription\nPAPER\nREADY\nRUNNING\nSCAN 13S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-alice@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nRUNNING\nSCAN 13S\nMode\nPaper\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:22:18 (13s"
+    },
+    {
+      "label": "billing-promo-invalid",
+      "route": "/billing",
+      "msg": "That code does not exist."
+    },
+    {
+      "label": "dave-dashboard",
+      "route": "/",
+      "role_session": "qa_dave",
+      "url": "http://127.0.0.1:8619/",
+      "title": "Dashboard \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 50,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 52,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 54,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 55,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 56,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/full_report",
+          "status": 200
+        },
+        {
+          "n": 57,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-dave-dashboard.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Dave\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nDashboard\nDRY RUN\nREADY\nBLOCKED\nSCAN 8S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-dave@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 8S\nMode\nDry run\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:22:58 (8s a"
+    },
+    {
+      "label": "dave-reports",
+      "route": "/reports",
+      "role_session": "qa_dave",
+      "url": "http://127.0.0.1:8619/reports",
+      "title": "Reports \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 50,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 52,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 54,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 55,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 56,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/full_report",
+          "status": 200
+        },
+        {
+          "n": 57,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        },
+        {
+          "n": 58,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 59,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/full_report",
+          "status": 200
+        },
+        {
+          "n": 60,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 61,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        },
+        {
+          "n": 62,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 63,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 71,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 72,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 73,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 74,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-dave-reports.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Dave\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nReports\nDRY RUN\nREADY\nBLOCKED\nSCAN 6S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-dave@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 6S\nMode\nDry run\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:23:18 (6s ago"
+    },
+    {
+      "label": "dave-reports-modal",
+      "route": "/reports",
+      "role_session": "qa_dave",
+      "url": "http://127.0.0.1:8619/reports",
+      "title": "Reports \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 50,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 52,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 54,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 55,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 56,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/full_report",
+          "status": 200
+        },
+        {
+          "n": 57,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        },
+        {
+          "n": 58,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 59,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/full_report",
+          "status": 200
+        },
+        {
+          "n": 60,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 61,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        },
+        {
+          "n": 62,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 63,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 71,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 72,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 73,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 74,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        },
+        {
+          "n": 80,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 81,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/full_report",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-dave-reports-modal.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Dave\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nReports\nDRY RUN\nREADY\nBLOCKED\nSCAN 16S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-dave@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 16S\nMode\nDry run\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:23:18 (16s "
+    },
+    {
+      "label": "dave-billing",
+      "route": "/billing",
+      "role_session": "qa_dave",
+      "url": "http://127.0.0.1:8619/billing",
+      "title": "Billing \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 89,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-dave-billing.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Dave\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSubscription\nDRY RUN\nREADY\nBLOCKED\nSCAN 8S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-dave@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 8S\nMode\nDry run\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:23:39 (8"
+    },
+    {
+      "label": "dave-live-request",
+      "msg": "",
+      "body_tail": "A\nCopy\n\n0xQATestPlasmaAddressOnly1234567890\n\nwarning\nSend exactly $20 in USDT, then submit the transaction ID below. An admin confirms it before the plan starts. A transfer to the wrong address cannot be reversed.\nMETHOD \nBinance Pay Pay\nUSDT\nTRANSACTION ID \nSubmit payment for confirmation\nLIVE TRADING (REAL MONEY)\nWAITING FOR APPROVAL\n\nAn admin reviews Live requests. You will see the decision here.\n\nHAVE A CODE?\nRedeem\nSUBSCRIPTION HISTORY\nMonthly\nDec 16, 2026 \u2192 Jan 29, 2027\nFree\nACTIVE\nFree trial\nDec 16, 2026 \u2192 Dec 30, 2026\nFree\nCANCELLED\nFree trial\nDec 16, 2026 \u2192 Jan 15, 2027\nFree\nCANCELLED"
+    },
+    {
+      "label": "dave-billing-live-requested",
+      "route": "/billing",
+      "role_session": "qa_dave",
+      "url": "http://127.0.0.1:8619/billing",
+      "title": "Billing \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 96,
+          "method": "POST",
+          "url": "http://127.0.0.1:8619/api/account/request_live",
+          "status": 200
+        },
+        {
+          "n": 103,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-dave-billing-live-requested.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nQ\nQA Dave\nUSER\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSubscription\nDRY RUN\nREADY\nBLOCKED\nSCAN 23S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-dave@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 23S\nMode\nDry run\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:23:39 "
+    },
+    {
+      "label": "bob-dashboard",
+      "route": "/",
+      "role_session": "qa_mobile",
+      "url": "http://127.0.0.1:8619/",
+      "title": "Dashboard \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 44,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 45,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 46,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_paper",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-bob-dashboard.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Dashboard\nPAPER\nSTOPPED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-bob@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nSTOPPED\nSCAN 9S\nMode\nPaper\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:24:19 (9s ago)\nOpen Bot & Safety\nACCOUNT\nPAPER\nas of 06:24:25\nEQUITY\n$1,014.00\nRealised $1,004.00\nTODAY P&L\n+$6.00\nRealized \u00b7 paper\nOPEN P&L\n+$10.00\nTotal realized +$4.00\nEX"
+    },
+    {
+      "label": "bob-settings",
+      "route": "/settings",
+      "role_session": "qa_mobile",
+      "url": "http://127.0.0.1:8619/settings",
+      "title": "Settings \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 44,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 45,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 46,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_paper",
+          "status": 200
+        },
+        {
+          "n": 52,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 59,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 60,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/telegram",
+          "status": 200
+        },
+        {
+          "n": 61,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-bob-settings.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Settings\nPAPER\nSTOPPED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-bob@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nSTOPPED\nSCAN 23S\nMode\nPaper\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:24:19 (23s ago)\nOpen Bot & Safety\nACCOUNT CONTROLS\nSettings\nYOUR RISK LIMITS\nPer account\n\nThese apply to your account only. You can change them any time.\n\nRisk per trade (%)"
+    },
+    {
+      "label": "bob-mybot",
+      "route": "/mybot",
+      "role_session": "qa_mobile",
+      "url": "http://127.0.0.1:8619/mybot",
+      "title": "My Bot \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 44,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 45,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 46,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/resting_orders",
+          "status": 200
+        },
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/margin_status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ticker",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_paper",
+          "status": 200
+        },
+        {
+          "n": 52,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 59,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 60,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/telegram",
+          "status": 200
+        },
+        {
+          "n": 61,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 78,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 79,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/runtime_status",
+          "status": 200
+        },
+        {
+          "n": 80,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/trades",
+          "status": 200
+        },
+        {
+          "n": 81,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/ohlc/ETH%2FUSDT?tf=15m",
+          "status": 200
+        },
+        {
+          "n": 82,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-bob-mybot.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Bot & Safety\nPAPER\nSTOPPED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-bob@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nSTOPPED\nSCAN 13S\nMode\nPaper\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:24:39 (13s ago)\nOpen Bot & Safety\nBOT SETUP\nMy Bot\nSTOPPED\n\nbot is not enabled \u00b7 Market: filter active \u00b7 Scanned 3 pairs for adaptive\n\nNOT ENTERING\n1\nChoose your strateg"
+    },
+    {
+      "label": "bob-reports",
+      "route": "/reports",
+      "role_session": "qa_mobile",
+      "url": "http://127.0.0.1:8619/reports",
+      "title": "Reports \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 92,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 93,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 94,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/daily_report",
+          "status": 200
+        },
+        {
+          "n": 95,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/pair_breakdown",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-bob-reports.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Reports\nPAPER\nSTOPPED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-bob@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nSTOPPED\nSCAN 23S\nMode\nPaper\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:24:39 (23s ago)\nOpen Bot & Safety\nPERFORMANCE\nReports\nLifetime report\n\nReports cover live (real-money) trades only. Your paper results are on the dashboard.\n\nCUMULATIVE P&L\nm"
+    },
+    {
+      "label": "bob-billing",
+      "route": "/billing",
+      "role_session": "qa_mobile",
+      "url": "http://127.0.0.1:8619/billing",
+      "title": "Billing \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 107,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-bob-billing.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Subscription\nPAPER\nSTOPPED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nqa-bob@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nPAPER\nREADY\nSTOPPED\nSCAN 11S\nMode\nPaper\nHealth\nREADY\nYour bot\nStopped\nPlatform\nActive\nLast scan\n06:24:59 (11s ago)\nOpen Bot & Safety\nSUBSCRIPTION\nBilling\nCURRENT PLAN\nMonthly\nACTIVE\nValid until\nJan 29, 2027 \u00b7 06:13 UTC\nRemaining\n43 days\nPAY $20 FOR 30 DAYS\nBINANCE PAY"
+    },
+    {
+      "label": "admin-monitor",
+      "route": "/monitor",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/monitor",
+      "title": "System Monitor \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 45,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 46,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/bot_health",
+          "status": 200
+        },
+        {
+          "n": 47,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/safety_status",
+          "status": 200
+        },
+        {
+          "n": 48,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 49,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals?all=1",
+          "status": 200
+        },
+        {
+          "n": 50,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/admin/api/users",
+          "status": 200
+        },
+        {
+          "n": 51,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/error_log",
+          "status": 200
+        },
+        {
+          "n": 52,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/paper_positions",
+          "status": 200
+        },
+        {
+          "n": 53,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/closed_paper",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-monitor.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nO\nOwner\nADMIN\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSystem Monitor\nDRY RUN\nREADY\nBLOCKED\nSCAN 9S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\n"
+    },
+    {
+      "label": "admin-admin",
+      "route": "/admin",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin",
+      "title": "Admin \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 66,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-admin.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nO\nOwner\nADMIN\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nUsers & Billing\nDRY RUN\nREADY\nBLOCKED\nSCAN 6S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg"
+    },
+    {
+      "label": "admin-accounts",
+      "route": "/admin/accounts",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/accounts",
+      "title": "Accounts & Payments \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 75,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-accounts.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nAccounts & Payments\nDRY RUN\nREADY\nBLOCKED\nSCAN 22S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 22S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:25:59 (22s ago)\nOpen Bot & Safety\nADMIN\nAccounts & Payments\nPENDING PAYM"
+    },
+    {
+      "label": "admin-accounts-after-confirm",
+      "route": "/admin/accounts",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/accounts",
+      "title": "Accounts & Payments \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 75,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 81,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 82,
+          "method": "POST",
+          "url": "http://127.0.0.1:8619/api/admin/accounts/decide",
+          "status": 200
+        },
+        {
+          "n": 89,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-accounts-after-confirm.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nAccounts & Payments\nDRY RUN\nREADY\nBLOCKED\nSCAN 17S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 17S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:26:19 (17s ago)\nOpen Bot & Safety\nADMIN\nAccounts & Payments\nPENDING PAYM"
+    },
+    {
+      "label": "admin-accounts-after-live",
+      "route": "/admin/accounts",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/accounts",
+      "title": "Accounts & Payments \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 75,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 81,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 82,
+          "method": "POST",
+          "url": "http://127.0.0.1:8619/api/admin/accounts/decide",
+          "status": 200
+        },
+        {
+          "n": 89,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 95,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 96,
+          "method": "POST",
+          "url": "http://127.0.0.1:8619/api/admin/accounts/decide",
+          "status": 200
+        },
+        {
+          "n": 103,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-accounts-after-live.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nAccounts & Payments\nDRY RUN\nREADY\nBLOCKED\nSCAN 11S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 11S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:26:39 (11s ago)\nOpen Bot & Safety\nADMIN\nAccounts & Payments\nPENDING PAYM"
+    },
+    {
+      "label": "admin-accounts-after-verify",
+      "route": "/admin/accounts",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/accounts",
+      "title": "Accounts & Payments \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 110,
+          "method": "POST",
+          "url": "http://127.0.0.1:8619/api/admin/accounts/verify_email",
+          "status": 200
+        },
+        {
+          "n": 117,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-accounts-after-verify.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nAccounts & Payments\nDRY RUN\nREADY\nBLOCKED\nSCAN 9S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 9S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:26:59 (9s ago)\nOpen Bot & Safety\nADMIN\nAccounts & Payments\nPENDING PAYMENT"
+    },
+    {
+      "label": "admin-terminal",
+      "route": "/admin/terminal",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/terminal",
+      "title": "Terminal \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 130,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-terminal.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nO\nOwner\nADMIN\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nUsers & Billing\nDRY RUN\nREADY\nBLOCKED\nSCAN 21S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_re"
+    },
+    {
+      "label": "admin-lab",
+      "route": "/lab",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/lab",
+      "title": "Strategy Lab \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 143,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/lab",
+          "status": 200
+        },
+        {
+          "n": 144,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-lab.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nO\nOwner\nADMIN\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nStrategy Lab\nDRY RUN\nREADY\nBLOCKED\nSCAN 14S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nA"
+    },
+    {
+      "label": "admin-settings",
+      "route": "/settings",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/settings",
+      "title": "Settings \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 1280,
+      "inner_width": 1280,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 157,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 158,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/telegram",
+          "status": 200
+        },
+        {
+          "n": 159,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/desktop-admin-settings.png",
+      "bad_placeholders": [],
+      "text_excerpt": "VIZHI EDGE\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nO\nOwner\nADMIN\nlogout\nTerms \u00b7 Privacy \u00b7 Risk\nVIZHI EDGE v3.4\nSettings\nDRY RUN\nREADY\nBLOCKED\nSCAN 9S\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccoun"
+    },
+    {
+      "label": "admin-monitor",
+      "route": "/monitor",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/monitor",
+      "title": "System Monitor \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 177,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 178,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/bot_health",
+          "status": 200
+        },
+        {
+          "n": 179,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/safety_status",
+          "status": 200
+        },
+        {
+          "n": 180,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 181,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/signals?all=1",
+          "status": 200
+        },
+        {
+          "n": 182,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/admin/api/users",
+          "status": 200
+        },
+        {
+          "n": 183,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/error_log",
+          "status": 200
+        },
+        {
+          "n": 184,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/paper_positions",
+          "status": 200
+        },
+        {
+          "n": 185,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/closed_paper",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-admin-monitor.png",
+      "bad_placeholders": [],
+      "text_excerpt": "System Monitor\nDRY RUN\nBLOCKED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nqa-admin@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 8S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:28:19 (8s ago)\nOpen Bot & Safety\nOPE"
+    },
+    {
+      "label": "admin-admin",
+      "route": "/admin",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin",
+      "title": "Admin \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 191,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 198,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-admin-admin.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Users & Billing\nDRY RUN\nBLOCKED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nqa-admin@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 19S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:28:19 (19s ago)\nOpen Bot & Safety\n"
+    },
+    {
+      "label": "admin-accounts",
+      "route": "/admin/accounts",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/accounts",
+      "title": "Accounts & Payments \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 211,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-admin-accounts.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Accounts & Payments\nDRY RUN\nBLOCKED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 10S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:28:39 (10s ago)\nOpen Bot & Safety\nADMIN\nAccounts & Payments\nPENDING PAYMENTS\n\nNo payments waiting for confirmation.\n\nLIVE APPROVAL REQUESTS\n\nNo Live requests waiting.\n\nALL ACCOUNTS\nqa-new-1797401715@vizhi.t"
+    },
+    {
+      "label": "admin-terminal",
+      "route": "/admin/terminal",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/admin/terminal",
+      "title": "Terminal \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 224,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-admin-terminal.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Users & Billing\nDRY RUN\nBLOCKED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nqa-admin@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 22S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:28:39 (22s ago)\nOpen Bot & Safety\n"
+    },
+    {
+      "label": "admin-lab",
+      "route": "/lab",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/lab",
+      "title": "Strategy Lab \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 230,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        },
+        {
+          "n": 237,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/lab",
+          "status": 200
+        },
+        {
+          "n": 238,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-admin-lab.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Strategy Lab\nDRY RUN\nBLOCKED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nqa-admin@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 13S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:28:59 (13s ago)\nOpen Bot & Safety\nRES"
+    },
+    {
+      "label": "admin-settings",
+      "route": "/settings",
+      "role_session": "qa_admin",
+      "url": "http://127.0.0.1:8619/settings",
+      "title": "Settings \u2014 VIZHI EDGE",
+      "overflow": false,
+      "scroll_width": 390,
+      "inner_width": 390,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "console_detail": [],
+      "bad_responses": [],
+      "api_requests": [
+        {
+          "n": 251,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/my_bot",
+          "status": 200
+        },
+        {
+          "n": 252,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/telegram",
+          "status": 200
+        },
+        {
+          "n": 253,
+          "method": "GET",
+          "url": "http://127.0.0.1:8619/api/status",
+          "status": 200
+        }
+      ],
+      "screenshot": "research/external_tech/evidence/v19/playwright_qa/screenshots/mobile-admin-settings.png",
+      "bad_placeholders": [],
+      "text_excerpt": "Settings\nDRY RUN\nBLOCKED\nspace_dashboard\nHome\nsmart_toy\nBot\nmonitoring\nReports\nmenu\nMore\nMenu\nclose\nTRADE\nspace_dashboard\nDashboard\nANALYZE\nmonitoring\nReports\nBOT\nsmart_toy\nBot & Safety\nACCOUNT\ntune\nSettings\ncredit_card\nSubscription\nADMIN\nmonitor_heart\nSystem Monitor\nadmin_panel_settings\nUsers & Billing\nhow_to_reg\nAccounts & Payments\nscience\nStrategy Lab\nqa-admin@vizhi.test\nVIZHI EDGE v3.4\nlogout\nSign out\nTerms\nPrivacy\nRisk Disclosure\nBot status\nclose\nDRY RUN\nREADY\nBLOCKED\nSCAN 23S\nMode\nDry run\nHealth\nREADY\nYour bot\nEnabled\nPlatform\nActive\nLast scan\n06:28:59 (23s ago)\nOpen Bot & Safety\nACCOUNT"
+    }
+  ],
+  "problems": [],
+  "counts": {
+    "pages_recorded": 48,
+    "problems": 0,
+    "defects": 0
+  }
+}

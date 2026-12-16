@@ -1,0 +1,129 @@
+{
+  "tool": "V19 vol paper service pre/post-start runtime safety evidence",
+  "generated_utc": "2026-12-16T06:25:43.668603+00:00",
+  "implementation_commit": "13fe839bffc17b835ce5c9118c752b9f5d5ec644",
+  "implementation_audit": "ACCEPT conditional (deepseek-v4.1-flash impl_r2); closure ACCEPT (deepseek-v4.1-flash closure_r1)",
+  "service": {
+    "active": "active",
+    "pid": "3747083",
+    "invocation": "dd34012e1cc5424f90f5a3fe70811b95",
+    "active_enter": "Wed 2026-12-16 06:18:41 UTC",
+    "unit_path": "/etc/systemd/system/vizhi-vol-fund-paper.service",
+    "unit_sha256": "9d1a5569c741771b2e59c6baa0adb5d2a00b11f04b2184cb8aabdf87d72d7cac",
+    "state_dir": "/home/ubuntu/vol-fund-paper",
+    "state_dir_mode": "0o700",
+    "files": {
+      "engine.lock": {
+        "bytes": 0,
+        "mode": "0o600"
+      },
+      "health.json": {
+        "bytes": 568,
+        "mode": "0o600"
+      },
+      "state.json": {
+        "bytes": 2933,
+        "mode": "0o600"
+      }
+    },
+    "health": {
+      "status": "ok",
+      "updated": "2026-12-16T06:23:58+00:00",
+      "pid": 3747083,
+      "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+      "variant": "vol_funding",
+      "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)",
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "open_positions": 0,
+      "closed_trades": 0,
+      "funding_unresolved": 0,
+      "max_drawdown_pct": 0.0,
+      "cycles": 2,
+      "last_cycle_seconds": 13.6,
+      "error": null
+    },
+    "state": {
+      "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+      "variant": "vol_funding",
+      "start_equity": 1000.0,
+      "equity": 1000.0,
+      "cash": 1000.0,
+      "cycles": 2,
+      "errors": []
+    },
+    "processed_bars": 20,
+    "open_positions": 0,
+    "closed_trades": 0
+  },
+  "existing_services_unchanged": true,
+  "existing_service_changes": [],
+  "existing_services": {
+    "vizhi-staging-engine": {
+      "active": "active",
+      "pid": "2915787",
+      "invocation": "a4f4b743ca0c43aea58c4edf3d23b8d6",
+      "active_enter": "Mon 2026-12-14 16:21:31 UTC"
+    },
+    "vizhi-staging-web": {
+      "active": "active",
+      "pid": "2915792",
+      "invocation": "bb4de1125f554c8a8bcd9731371a55f0",
+      "active_enter": "Mon 2026-12-14 16:21:31 UTC"
+    },
+    "vizhi-c2-paper": {
+      "active": "active",
+      "pid": "2649958",
+      "invocation": "71152c895fb0423a8ebdb51f17cdbbd0",
+      "active_enter": "Mon 2026-12-14 12:46:31 UTC"
+    },
+    "vizhi-c2-ft-paper": {
+      "active": "active",
+      "pid": "202613",
+      "invocation": "071ea0740c254f17b88abe815c3f517c",
+      "active_enter": "Tue 2026-12-15 03:48:11 UTC"
+    },
+    "vizhi-c2-short-paper": {
+      "active": "active",
+      "pid": "201204",
+      "invocation": "6d1261e04b2747ffbff1c6e6af659a21",
+      "active_enter": "Tue 2026-12-15 03:47:38 UTC"
+    },
+    "vizhi-stability-monitor": {
+      "active": "active",
+      "pid": "2055294",
+      "invocation": "14fc790364114098b546de499f615a37",
+      "active_enter": "Tue 2026-12-15 17:57:17 UTC"
+    },
+    "vizhi-collector": {
+      "active": "active",
+      "pid": "1172088",
+      "invocation": "251a79e00e534b59975022c1e2765cb0",
+      "active_enter": "Sun 2026-12-13 15:43:18 UTC"
+    }
+  },
+  "existing_books_progress": {
+    "c2-paper": {
+      "cycles_before": 2803,
+      "cycles_after": 2804,
+      "equity_after": 1042.3407,
+      "open_after": 5,
+      "closed_after": 6
+    },
+    "c2-ft-paper": {
+      "cycles_before": 319,
+      "cycles_after": 320,
+      "equity_after": 1000.1234,
+      "open_after": 1,
+      "closed_after": 0
+    },
+    "c2-short-paper": {
+      "cycles_before": 318,
+      "cycles_after": 320,
+      "equity_after": 1000.0,
+      "open_after": 1,
+      "closed_after": 0
+    }
+  },
+  "note": "Existing services were not restarted; their PID/invocation/ActiveEnterTimestamp are unchanged. Vol paper book started only after independent audit impl_r2 ACCEPT-conditional + fixes 13fe839 + independent closure_r1 ACCEPT and pre-start sandbox/state-dir conditions."
+}

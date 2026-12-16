@@ -1,0 +1,70 @@
+{
+  "before": {
+    "services": {
+      "vizhi-staging-engine": {
+        "active": "active",
+        "pid": "2915787",
+        "invocation": "a4f4b743ca0c43aea58c4edf3d23b8d6",
+        "active_enter": "Mon 2026-12-14 16:21:31 UTC"
+      },
+      "vizhi-staging-web": {
+        "active": "active",
+        "pid": "2915792",
+        "invocation": "bb4de1125f554c8a8bcd9731371a55f0",
+        "active_enter": "Mon 2026-12-14 16:21:31 UTC"
+      },
+      "vizhi-c2-paper": {
+        "active": "active",
+        "pid": "2649958",
+        "invocation": "71152c895fb0423a8ebdb51f17cdbbd0",
+        "active_enter": "Mon 2026-12-14 12:46:31 UTC"
+      },
+      "vizhi-c2-ft-paper": {
+        "active": "active",
+        "pid": "202613",
+        "invocation": "071ea0740c254f17b88abe815c3f517c",
+        "active_enter": "Tue 2026-12-15 03:48:11 UTC"
+      },
+      "vizhi-c2-short-paper": {
+        "active": "active",
+        "pid": "201204",
+        "invocation": "6d1261e04b2747ffbff1c6e6af659a21",
+        "active_enter": "Tue 2026-12-15 03:47:38 UTC"
+      },
+      "vizhi-stability-monitor": {
+        "active": "active",
+        "pid": "2055294",
+        "invocation": "14fc790364114098b546de499f615a37",
+        "active_enter": "Tue 2026-12-15 17:57:17 UTC"
+      },
+      "vizhi-collector": {
+        "active": "active",
+        "pid": "1172088",
+        "invocation": "251a79e00e534b59975022c1e2765cb0",
+        "active_enter": "Sun 2026-12-13 15:43:18 UTC"
+      }
+    },
+    "ctime": "2026-12-16T06:18:40.025251+00:00",
+    "vol_dir_existed": true,
+    "vol_dir_mode": "0o700",
+    "vol_dir_owner": "ubuntu:ubuntu",
+    "vol_dir_contents": [],
+    "existing_books": {
+      "c2-paper": {
+        "cycles": 2803,
+        "equity": 1042.3407,
+        "state_sha": "65a5f5327848f4028da58333a296eebc521e0e67e5652cbc371dec197cc6d2cc"
+      },
+      "c2-ft-paper": {
+        "cycles": 319,
+        "equity": 1000.1234,
+        "state_sha": "e0a12a15d4a5b025abbc9a8469196368c06fa3c1dd038732a8071c09c573e09f"
+      },
+      "c2-short-paper": {
+        "cycles": 318,
+        "equity": 1000.0,
+        "state_sha": "61d28c59f7af8dcb24ac70e7564257c0e6680c5d5baf34c11489a704dfeb1b16"
+      }
+    }
+  }
+}

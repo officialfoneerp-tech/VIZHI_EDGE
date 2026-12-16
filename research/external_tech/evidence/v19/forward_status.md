@@ -1,0 +1,12 @@
+### V19 paper books (snapshot 2026-12-16 06:25Z)
+
+| Book | Unit | Status | Cycles | Equity | Return % | Realised | Unrealised | Open | Closed | PF | Accepted | Rejected |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c2_original | vizhi-c2-paper | running | 2804 | 1042.3407 | 4.2341 | +16.2816 | +25.9025 | 5 | 6 | 4.201 | 11 | 65 |
+| c2_funding_tailwind | vizhi-c2-ft-paper | running | 320 | 1000.1234 | 0.0123 | +0.0000 | +0.1234 | 1 | 0 | — | 1 | 1 |
+| c2_short_only | vizhi-c2-short-paper | running | 320 | 1000.0 | 0.0 | +0.0000 | +0.0000 | 1 | 0 | — | 1 | 1 |
+| vol_funding_tailwind | vizhi-vol-fund-paper | running | 2 | 1000.0 | 0.0 | +0.0000 | +0.0000 | 0 | 0 | — | 0 | 0 |
+
+Staging paper books (DB read-only): {"open": [{"id": 7, "user_id": 2, "strategy": "gold_oil", "pair": "XAU/USDT", "side": "SHORT", "amount": 0.00900105402342613, "entry_price": 3703.27, "stop_loss": 3814.3681, "take_profit": 3481.0737999999997, "status": "OPEN", "entry_time": "2026-12-10 20:00:07.144498", "exchange": "binance", "is_paper": 1}, {"id": 8, "user_id": 3, "strategy": "gold_oil", "pair": "XAU/USDT", "side": "SHORT", "amount": 0.00900105402342613, "entry_price": 3703.27, "stop_loss": 3814.3681, "take_profit": 3481.0737999999997, "status": "OPEN", "entry_time": "2026-12-10 20:00:07.438224", "exchange": "binance", "is_paper": 1}], "closed": [{"user_id": 1, "strategy": "adaptive", "n": 6, "pnl": 4.3891, "wins": 3, "fees": 0.2622}], "signal_counts": [{"user_id": 1, "strategy": "adaptive", "signal_status": "ACCEPTED", "n": 6}, {"user_id": 1, "strategy": "adaptive", "signal_status": "REJECTED", "n": 6}, {"user_id": 2, "strategy": "gold_oil", "signal_status": "ACCEPTED", "n": 1}, {"user_id": 3, "strategy": "gold_oil", "signal_status": "ACCEPTED", "n": 1}], "rejected_reasons": [{"user_id": 1, "strategy": "adaptive", "rejection_reason": "SAME_SIDE_CAP (2)", "n": 6}], "realised_pnl_total": 4.3891, "unrealised_pnl": null, "unrealised_reason": "staging DB stores no live mark; no mark feed is used by this read-only monitor", "heartbeat": "2026-12-16T06:25:02.839538+00:00", "pairs_meta": {"t": "2026-12-16T06:25:02.848865+00:00", "mode": "auto", "eligible": 500, "scanned": 547}}
+
+Services: {"vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-c2-paper": "active", "vizhi-c2-ft-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-vol-fund-paper": "active", "vizhi-stability-monitor": "active", "vizhi-collector": "active", "vizhi-v16-1-report.timer": "active"}

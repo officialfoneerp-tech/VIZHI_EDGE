@@ -1,0 +1,64 @@
+{
+  "round": "impl_r1",
+  "started_utc": "2026-12-16T04:12:49.706380+00:00",
+  "worktree": "/home/ubuntu/edge-v19-impl-audit",
+  "pi_cli": "/usr/lib/node_modules/free-pi-cli/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js",
+  "provider": "/home/ubuntu/edge-v19/tools/freepi_provider.mjs",
+  "session_id": "98d3da57-f86e-486a-a579-37ed92a1300e",
+  "policy": {
+    "strict_allowlist": true,
+    "allowed_models": [
+      "glm-5.3-flash",
+      "deepseek-v4.1-flash",
+      "particle"
+    ]
+  },
+  "catalog": {
+    "error": null,
+    "free_unlimited": [
+      {
+        "id": "glm-5.3-flash",
+        "display": "GLM 5.3 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "display": "DeepSeek V4.1 Flash 1214",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "particle",
+        "display": "Particle-1",
+        "access": "free_unlimited",
+        "usage_x": null
+      }
+    ]
+  },
+  "requested_models": [
+    "glm-5.3-flash"
+  ],
+  "disallowed_models": [],
+  "candidates": [
+    "glm-5.3-flash"
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "model": "glm-5.3-flash",
+      "access": "free_unlimited",
+      "session_id": "audit-impl_r1-4f158e",
+      "rc": 1,
+      "elapsed_s": 579.7,
+      "report": "/home/ubuntu/edge-v19-impl-audit/V19_VOL_FUNDING_IMPLEMENTATION_AUDIT.md",
+      "report_bytes": 618,
+      "log": "/home/ubuntu/edge-v19/research/external_tech/evidence/v19/vol_funding_impl_audit/impl_r1.glm-5.3-flash.attempt1.log",
+      "produced_report": true,
+      "error_code": "upstream_error",
+      "server_message": "The free model is overloaded right now. Try again in a minute, or get credits with /buy-credits to use the premium fallback."
+    }
+  ],
+  "ok": false,
+  "finished_utc": "2026-12-16T04:22:29.388569+00:00"
+}
