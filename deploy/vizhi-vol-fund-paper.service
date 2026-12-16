@@ -1,0 +1,31 @@
+# /etc/systemd/system/vizhi-vol-fund-paper.service
+# V19: isolated Volatility Expansion 4H + Funding Tailwind paper book (research only).
+# Public Binance USD-M candles/funding only; no keys, no database, no orders.
+# Start only after independent implementation audit ACCEPT.
+[Unit]
+Description=VIZHI Volatility Expansion + Funding Tailwind isolated paper execution (research only)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/edge-vol-funding
+Environment=VOL_PAPER_DIR=/home/ubuntu/vol-fund-paper
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/ubuntu/edge/.venv/bin/python -m tools.research_v4.vol_funding_paper_engine --loop --interval 300
+Restart=always
+RestartSec=15
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/vol-fund-paper
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
