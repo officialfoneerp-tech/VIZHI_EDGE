@@ -200,3 +200,30 @@ Evidence files:
 
 **Hard constraints kept:** no purchases; no paid API/model calls; no quota
 bypass; no `/session/reset`; unrelated running projects were not interrupted.
+
+
+## 8. Post-reset verification — 2026-12-16T00:00Z (positive allowance)
+
+The earlier pre-reset probe had `remaining_credits_today=0`; after the daily
+refill the allowlisted models were verified again with a positive balance:
+
+- Baseline immediately after reset (`raw/post_reset_baseline.json`):
+  `remaining_credits_today=4000`, `allowance_credits=4000`,
+  `remaining_usd_today=0.4`, `spent_usd_today=0`, `credit_usd=0`, all
+  bonus/premium fields 0, `request_count_today=0`, `lane=standard`.
+- One minimal request per allowed model (`post_reset_credit_check.json`,
+  run through `tools/freepi_credit_check.py`): GLM 5.3 Flash HTTP 200 (1.6 s,
+  `PI_VERIFY_OK`), DeepSeek V4.1 Flash HTTP 200 (1.1 s), Particle-1 HTTP 200
+  (1.8 s). Before/after `/me` + `/me/stats` deltas for **every model**:
+  `credit_usd` 0, `remaining_credits_today` 0, `remaining_usd_today` 0.0,
+  `spent_usd_today` 0, `allowance_credits` 0, bonus/premium fields 0;
+  `request_count_today` +1 per probe (total 3), tokens 149 prompt / 44
+  completion.
+- Post-probe snapshot: `remaining_credits_today=4000`, `remaining_usd_today=0.4`,
+  `spent_usd_today=0`, `credit_usd=0`, `request_count_today=3`.
+
+**Conclusion:** with a freshly refilled positive allowance, all three
+allowlisted `free_unlimited` models answered HTTP 200 and consumed **zero
+credits** (no change in the daily allowance, purchased-credit wallet, metered
+spend or premium/bonus fields).
+

@@ -135,14 +135,39 @@ All seven services active; positions/strategies/risk unchanged.
 (Exact values are in `research/external_tech/evidence/v18/forward_status.json`
 after the final snapshot.)
 
-## 6. Pending until daily reset / capacity
+## 6. Free Pi credit verification after the 2026-12-16T00:00Z reset
 
-- **Free Pi credit verification after daily reset (2026-12-16T00:00Z):** to be
-  run after the refill, measuring `/me` + `/me/stats` before/after one tiny
-  request per allowlisted model; result to be appended.
-- **Pending V18 independent execution audit:** tool-assisted audit prompt and
-  worktree prepared; will be attempted once capacity/refill permits under the
-  strict allowlist/no-retry-loop policy; result to be appended.
+Verified with a positive refreshed allowance (`raw/post_reset_baseline.json`,
+`post_reset_credit_check.json`, `evidence.json` §post_reset_verification):
+
+- Baseline after reset: `remaining_credits_today=4000`, `allowance_credits=4000`,
+  `remaining_usd_today=0.4`, `spent_usd_today=0`, `credit_usd=0`, premium/bonus
+  0, `request_count_today=0`, `lane=standard`.
+- One minimal request per allowlisted model via
+  `tools/freepi_credit_check.py`: GLM 5.3 Flash 200 (1.6 s, `PI_VERIFY_OK`),
+  DeepSeek V4.1 Flash 200 (1.1 s), Particle-1 200 (1.8 s).
+- Per-model before/after deltas: all credit fields **0** (`credit_usd`,
+  `remaining_credits_today`, `remaining_usd_today`, `spent_usd_today`,
+  `allowance_credits`, bonus/premium); `request_count_today` +1 each
+  (total 3), tokens +149 prompt / +44 completion. After all probes:
+  `remaining_credits_today=4000`, `remaining_usd_today=0.4`, `spent_usd_today=0`,
+  `credit_usd=0`.
+- **Result: zero credit consumption confirmed after the daily allowance reset**
+  with all three strict-allowlisted models, no blocked request and no retry.
+
+## 7. Pending V18 independent execution audit
+
+Tool-assisted execution audit prompt/worktree prepared; attempt follows under
+the strict allowlist/no-retry-loop policy. Result to be appended.
+
+## 8. Paper-trading books — continued monitoring
+
+`/tmp/opencode/v18_paper_watch.jsonl` samples every 25 min from 18:08Z
+through the reset; all seven services stayed active, all books preserved their
+cycles/positions/risk, original C2 moved from 4 to 5 open positions with
+equity 1038.60 at 23:08Z (normal strategy execution, no interference), both new
+C2 books remain at 0 closed/0 open and equity 1000. Monitoring continues and a
+final snapshot is in `research/external_tech/evidence/v18/forward_status.json`.
 
 No paid credits purchased, no paid API/model used, no production deployment, no
 real-money trading.

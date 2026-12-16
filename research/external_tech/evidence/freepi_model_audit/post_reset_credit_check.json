@@ -1,0 +1,407 @@
+{
+  "tool": "tools/freepi_credit_check.py",
+  "generated_utc": "2026-12-16T00:00:24.584202+00:00",
+  "base_url": "https://api.freepi.ai",
+  "policy": {
+    "strict_allowlist": true,
+    "allowed_models": [
+      "glm-5.3-flash",
+      "deepseek-v4.1-flash",
+      "particle"
+    ],
+    "requested_models": [
+      "glm-5.3-flash",
+      "deepseek-v4.1-flash",
+      "particle"
+    ],
+    "disallowed_models": []
+  },
+  "catalog": {
+    "error": null,
+    "allowed_allowlisted_free_unlimited": [
+      {
+        "id": "glm-5.3-flash",
+        "display": "GLM 5.3 Flash",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "display": "DeepSeek V4.1 Flash 1214",
+        "access": "free_unlimited",
+        "usage_x": null
+      },
+      {
+        "id": "particle",
+        "display": "Particle-1",
+        "access": "free_unlimited",
+        "usage_x": null
+      }
+    ],
+    "count_by_access": {
+      "free": 6,
+      "free_unlimited": 3,
+      "premium_only": 23
+    },
+    "disallowed_examples": {
+      "free": [
+        "gpt-oss-20b",
+        "hy4-flash",
+        "ling-3.0-flash",
+        "ling-3.1-flash",
+        "qwen3.7-flash",
+        "solar-mini-4"
+      ],
+      "premium_only": [
+        "abliterated-large-flash",
+        "abliterated-large-v2",
+        "amazon-ergo-1.0",
+        "deepseek-v4.1-flash-1017-ultrafast",
+        "deepseek-v4.1-flash-abliterated",
+        "deepseek-v4-pro",
+        "gemini-4-carbon",
+        "gemini-4-hydrogen"
+      ]
+    }
+  },
+  "probes": [
+    {
+      "model": "glm-5.3-flash",
+      "display": "GLM 5.3 Flash",
+      "access": "free_unlimited",
+      "interface": "POST /v1/chat/completions",
+      "started_utc": "2026-12-16T00:00:27.217547+00:00",
+      "finished_utc": "2026-12-16T00:00:28.823500+00:00",
+      "response": {
+        "ok": true,
+        "status": 200,
+        "seconds": 1.6,
+        "content": "PI_VERIFY_OK",
+        "retry_after": null
+      },
+      "before": {
+        "me": {
+          "handle": "InDevBase",
+          "tier": "new",
+          "refill_at": "2026-12-17T00:00:00.000Z",
+          "lane": "standard",
+          "credit_usd": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "consent_version": "4"
+        },
+        "stats": {
+          "credit_usd": 0,
+          "credit_credits": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "spent_usd_today": 0,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "bonus_wallet_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "request_count_today": 0,
+          "prompt_tokens_today": 0,
+          "completion_tokens_today": 0
+        },
+        "captured_utc": "2026-12-16T00:00:27.217526+00:00"
+      },
+      "after": {
+        "me": {
+          "handle": "InDevBase",
+          "tier": "new",
+          "refill_at": "2026-12-17T00:00:00.000Z",
+          "lane": "standard",
+          "credit_usd": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "consent_version": "4"
+        },
+        "stats": {
+          "credit_usd": 0,
+          "credit_credits": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "spent_usd_today": 0,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "bonus_wallet_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "request_count_today": 1,
+          "prompt_tokens_today": 19,
+          "completion_tokens_today": 12
+        },
+        "captured_utc": "2026-12-16T00:00:30.715359+00:00"
+      },
+      "delta": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0.0,
+        "spent_usd_today": 0,
+        "allowance_credits": 0,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 1,
+        "prompt_tokens_today": 19,
+        "completion_tokens_today": 12
+      },
+      "credit_fields_unchanged": true
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "display": "DeepSeek V4.1 Flash 1214",
+      "access": "free_unlimited",
+      "interface": "POST /v1/chat/completions",
+      "started_utc": "2026-12-16T00:00:34.434556+00:00",
+      "finished_utc": "2026-12-16T00:00:35.545614+00:00",
+      "response": {
+        "ok": true,
+        "status": 200,
+        "seconds": 1.1,
+        "content": "",
+        "retry_after": null
+      },
+      "before": {
+        "me": {
+          "handle": "InDevBase",
+          "tier": "new",
+          "refill_at": "2026-12-17T00:00:00.000Z",
+          "lane": "standard",
+          "credit_usd": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "consent_version": "4"
+        },
+        "stats": {
+          "credit_usd": 0,
+          "credit_credits": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "spent_usd_today": 0,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "bonus_wallet_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "request_count_today": 1,
+          "prompt_tokens_today": 19,
+          "completion_tokens_today": 12
+        },
+        "captured_utc": "2026-12-16T00:00:34.434536+00:00"
+      },
+      "after": {
+        "me": {
+          "handle": "InDevBase",
+          "tier": "new",
+          "refill_at": "2026-12-17T00:00:00.000Z",
+          "lane": "standard",
+          "credit_usd": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "consent_version": "4"
+        },
+        "stats": {
+          "credit_usd": 0,
+          "credit_credits": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "spent_usd_today": 0,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "bonus_wallet_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "request_count_today": 2,
+          "prompt_tokens_today": 58,
+          "completion_tokens_today": 28
+        },
+        "captured_utc": "2026-12-16T00:00:37.262892+00:00"
+      },
+      "delta": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0.0,
+        "spent_usd_today": 0,
+        "allowance_credits": 0,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 1,
+        "prompt_tokens_today": 39,
+        "completion_tokens_today": 16
+      },
+      "credit_fields_unchanged": true
+    },
+    {
+      "model": "particle",
+      "display": "Particle-1",
+      "access": "free_unlimited",
+      "interface": "POST /v1/chat/completions",
+      "started_utc": "2026-12-16T00:00:40.979944+00:00",
+      "finished_utc": "2026-12-16T00:00:42.765392+00:00",
+      "response": {
+        "ok": true,
+        "status": 200,
+        "seconds": 1.8,
+        "content": "",
+        "retry_after": null
+      },
+      "before": {
+        "me": {
+          "handle": "InDevBase",
+          "tier": "new",
+          "refill_at": "2026-12-17T00:00:00.000Z",
+          "lane": "standard",
+          "credit_usd": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "consent_version": "4"
+        },
+        "stats": {
+          "credit_usd": 0,
+          "credit_credits": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "spent_usd_today": 0,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "bonus_wallet_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "request_count_today": 2,
+          "prompt_tokens_today": 58,
+          "completion_tokens_today": 28
+        },
+        "captured_utc": "2026-12-16T00:00:40.979926+00:00"
+      },
+      "after": {
+        "me": {
+          "handle": "InDevBase",
+          "tier": "new",
+          "refill_at": "2026-12-17T00:00:00.000Z",
+          "lane": "standard",
+          "credit_usd": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "consent_version": "4"
+        },
+        "stats": {
+          "credit_usd": 0,
+          "credit_credits": 0,
+          "remaining_credits_today": 4000,
+          "remaining_usd_today": 0.4,
+          "spent_usd_today": 0,
+          "allowance_credits": 4000,
+          "bonus_credits": 0,
+          "bonus_wallet_credits": 0,
+          "premium_credits": 0,
+          "premium_bought_credits": 0,
+          "premium_gifted_credits": 0,
+          "request_count_today": 3,
+          "prompt_tokens_today": 149,
+          "completion_tokens_today": 44
+        },
+        "captured_utc": "2026-12-16T00:00:44.492898+00:00"
+      },
+      "delta": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 0,
+        "remaining_usd_today": 0.0,
+        "spent_usd_today": 0,
+        "allowance_credits": 0,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 1,
+        "prompt_tokens_today": 91,
+        "completion_tokens_today": 16
+      },
+      "credit_fields_unchanged": true
+    }
+  ],
+  "blocked": null,
+  "no_purchases": true,
+  "no_paid_models": true,
+  "no_quota_bypass": true,
+  "account_now": {
+    "me": {
+      "handle": "InDevBase",
+      "tier": "new",
+      "refill_at": "2026-12-17T00:00:00.000Z",
+      "lane": "standard",
+      "credit_usd": 0,
+      "remaining_credits_today": 4000,
+      "remaining_usd_today": 0.4,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "consent_version": "4"
+    },
+    "stats": {
+      "credit_usd": 0,
+      "credit_credits": 0,
+      "remaining_credits_today": 4000,
+      "remaining_usd_today": 0.4,
+      "spent_usd_today": 0,
+      "allowance_credits": 4000,
+      "bonus_credits": 0,
+      "bonus_wallet_credits": 0,
+      "premium_credits": 0,
+      "premium_bought_credits": 0,
+      "premium_gifted_credits": 0,
+      "request_count_today": 3,
+      "prompt_tokens_today": 149,
+      "completion_tokens_today": 44
+    },
+    "captured_utc": "2026-12-16T00:00:46.262329+00:00"
+  }
+}

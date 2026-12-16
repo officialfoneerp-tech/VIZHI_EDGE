@@ -749,5 +749,11 @@ Base `research/strategy-v6` (`aa2af12`), deployed staging `cbf4dee`.
   2655/equity 1045.6977/4 open/6 closed; FT 171 cycles and short-only 170
   cycles both 0 open/0 closed at 1000; staging Adaptive 6 closed +4.3891 and
   two gold positions preserved. No risk/config/strategy change.
-- **Pending:** post-reset (2026-12-16T00:00Z) credit verification and pending
-  V18 independent execution audit.
+- **Post-reset credit verification:** after 2026-12-16T00:00Z refill
+  (`remaining_credits_today=4000`, `remaining_usd_today=0.4`,
+  `spent_usd_today=0`), one minimal request per allowlisted model returned
+  HTTP 200 and left **every credit field delta 0** (including
+  `spent_usd_today=0`); evidence in
+  `research/external_tech/evidence/freepi_model_audit/post_reset_credit_check.json`.
+  Zero credit consumption confirmed with positive balance.
+- **Pending:** V18 independent execution audit when capacity permits.

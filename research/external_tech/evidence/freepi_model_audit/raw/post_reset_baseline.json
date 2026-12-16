@@ -1,0 +1,42 @@
+{
+  "captured_utc": "2026-12-16T00:00:18.017716+00:00",
+  "me": {
+    "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+    "handle": "InDevBase",
+    "tier": "new",
+    "refill_at": "2026-12-17T00:00:00.000Z",
+    "lane": "standard",
+    "credit_usd": 0,
+    "remaining_credits_today": 4000,
+    "remaining_usd_today": 0.4,
+    "allowance_credits": 4000,
+    "bonus_credits": 0,
+    "bonus_wallet_credits": 0,
+    "premium_credits": 0,
+    "premium_bought_credits": 0,
+    "premium_gifted_credits": 0,
+    "cap_usd_today": 0.4
+  },
+  "stats": {
+    "credit_usd": 0,
+    "credit_credits": 0,
+    "remaining_credits_today": 4000,
+    "remaining_usd_today": 0.4,
+    "spent_usd_today": 0,
+    "allowance_credits": 4000,
+    "bonus_credits": 0,
+    "bonus_wallet_credits": 0,
+    "premium_credits": 0,
+    "premium_bought_credits": 0,
+    "premium_gifted_credits": 0,
+    "request_count_today": 0,
+    "prompt_tokens_today": 0,
+    "completion_tokens_today": 0,
+    "cap_usd_today": 0.4,
+    "tier": "new",
+    "lane": "standard",
+    "refill_at": "2026-12-17T00:00:00.000Z",
+    "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+    "handle": "InDevBase"
+  }
+}
