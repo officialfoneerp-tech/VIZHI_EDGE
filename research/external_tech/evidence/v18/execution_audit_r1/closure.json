@@ -1,0 +1,47 @@
+{
+  "generated_utc": "2026-12-16T00:15:06.055545+00:00",
+  "round": "V18 execution audit round 1 closure (orchestrator notes, not part of auditor report)",
+  "audited_sha": "7e602f4568878e99a3a6a1607712b3920da6e518",
+  "worktree": "/home/ubuntu/edge-v18-exec-audit",
+  "tool_command": "/home/ubuntu/edge-v14/.venv/bin/python tools/freepi_audit.py --worktree /home/ubuntu/edge-v18-exec-audit --prompt-file /tmp/opencode/v18_execution_audit_run.md --report V18_EXECUTION_AUDIT.md --outdir research/external_tech/evidence/v18/execution_audit_r1 --round execution_r1 --max-attempts 3 --timeout 3600 --thinking medium --sleep 30",
+  "model_used": "glm-5.3-flash",
+  "access": "free_unlimited",
+  "attempts": 1,
+  "blocked": null,
+  "rc": 0,
+  "elapsed_s": 583.5,
+  "report_bytes": 24633,
+  "verdict": "ACCEPT",
+  "findings": {
+    "MEDIUM": [
+      "C-2 historical witness lacked per-file SHA-256 list; mitigated by v16_7_historical_witness_sha256.json with 30/30 unchanged before/now"
+    ],
+    "LOW": [
+      "B-2 dated V17 audit preserves pre-correction VOL +0.200 (historical, not current)",
+      "C-1 baseline service-identity gate covers engine/web/c2-paper only, not c2-ft/c2-short; carry to future baseline",
+      "A-3 server spent_usd_today meter differed across reset boundary; recorded truthfully, no in-repo fix",
+      "repo-wide pytest collection needs project venv; target policy tests 17 passed"
+    ]
+  },
+  "post_reset_credit_finding": {
+    "baseline_remaining_credits_today": 4000,
+    "after_audit_remaining_credits_today": 2228,
+    "credits_consumed": 1772,
+    "spent_usd_today_delta": 0.177227697,
+    "requests_delta": 78,
+    "purchased_credit_usd_delta": 0,
+    "premium_bonus_delta": 0,
+    "evidence": "research/external_tech/evidence/freepi_model_audit/raw/post_reset_after_execution_audit.json",
+    "correction_docs": [
+      "FREEPI_MODEL_USAGE_AUDIT.md \u00a78",
+      "V18_CONTINUATION_REPORT.md \u00a76",
+      "WORK_PROGRESS.md",
+      "FINAL_OWNER_HANDOFF.md",
+      "INDEPENDENT_STRATEGY_AUDIT.md V18 execution round"
+    ]
+  },
+  "not_yet_evidenced": [
+    "first green V16.7 24h report after 2026-12-16T17:57Z window end (timer ~18:07Z)"
+  ],
+  "scope_check": "git diff c8aad40..HEAD -- core config.yaml empty; no strategy/risk/config change"
+}

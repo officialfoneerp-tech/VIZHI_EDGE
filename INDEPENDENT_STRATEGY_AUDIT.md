@@ -434,3 +434,48 @@ The auditor's execution-level UNVERIFIED items were reproduced by the orchestrat
 
 Audit evidence: `research/external_tech/evidence/v18/research_audit_r1/` (`research_r1.meta.json`, successful session log, attempt log, `V18_RESEARCH_AUDIT.md`).
 
+---
+
+## V18 continuation — independent execution audit (round 1, 2026-12-16)
+
+**Auditor:** independent Free Pi session (`glm-5.3-flash`, `free_unlimited`,
+tool `tools/freepi_audit.py`), worktree `/home/ubuntu/edge-v18-exec-audit`
+detached at `7e602f4568878e99a3a6a1607712b3920da6e518`, no source changes and no
+live API calls by the auditor itself. **Verdict: ACCEPT** (no CRITICAL/HIGH).
+
+**Method:** independent recomputation rather than trusting summaries: source
+read + offline Node/Python policy checks; own bisect-based causal funding
+lookup and trade-table statistics for V18-CONT-1; synthetic fail-closed funding
+test; live read-only validation of V16.7 baseline/config/systemd/timer/30-file
+SHA-256 witness and paper books; scope/safety checks.
+
+**Results:** all four execution areas PASS: strict Free Pi allowlist/no-paid
+fallback/no-retry-loop policy and pre/post-reset credit evidence;
+complete-funding V18-CORR2 coverage 20/20 pairs (2,196 events/pair) and
+fail-closed gate; V18-CONT-1 numbers reproduced exactly (n=328, +0.479 R,
+PF 2.07, dev +0.496/261, holdout +0.412/67, folds +0.612/+0.280/+0.686/+0.412,
+20/20 pairs, doubled +0.440/PF 1.95, MC P(E≤0)=0.0%, DD95 19.3%, maxDD
+−16.84 R); V16.7 baseline/config/timer/ops commit `a59599f` valid with 30
+historical files unchanged; frozen `core/`/`config.yaml` diff empty, seven
+services active, original + new C2 books consistent, state mode 600, no
+fabricated trades.
+
+**Findings:** MEDIUM C-2 (witness lacked per-file hashes; mitigated with
+`research/external_tech/evidence/v16_7_historical_witness_sha256.json`, 30/30
+unchanged). LOW: dated V17 audit preserves pre-correction VOL number; future
+baselines should include c2-ft/c2-short in the service-identity gate; server
+`spent_usd_today` meter differed across reset boundary (recorded; nothing
+in-repo to fix); repo-wide pytest collection needs project venv.
+
+**Credit consumption correction:** the audit was the first real post-reset
+workload: 78 requests on `glm-5.3-flash` drew the free daily allowance from
+4,000 to 2,228 credits (`spent_usd_today` 0→$0.177227697; purchased
+`credit_usd`/premium/bonus stayed 0). The earlier immediate tiny-probe zero
+delta did not prove zero marginal consumption and was corrected in
+`FREEPI_MODEL_USAGE_AUDIT.md` §8 and `V18_CONTINUATION_REPORT.md` §6.
+
+**Not yet verified:** first green V16.7 24-hour report after
+2026-12-16T17:57Z window end (timer ~18:07Z). Full report:
+`V18_EXECUTION_AUDIT.md`; evidence:
+`research/external_tech/evidence/v18/execution_audit_r1/`.
+

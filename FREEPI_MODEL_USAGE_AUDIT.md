@@ -82,9 +82,12 @@ $0.000023175 per probe and `request_count_today` by 1 per probe; that is
 server usage accounting on the exhausted-allowance `fallback` lane, not a
 credit-balance deduction. **Limitation disclosed:** the account started the
 probe with `remaining_credits_today=0` (daily 4000 credits already exhausted),
-so this proves zero *further* credit consumption and zero purchased-credit
-consumption; it is not a positive-balance test. A fresh-allowance test should
-be run after the 2026-12-16T00:00Z refill if needed.
+so this probes the exhausted-allowance `fallback` lane only; it is not a
+positive-balance test. Later post-reset real-workload evidence (§8) showed
+that tiny immediate probes can show zero delta even though actual usage
+consumes the free daily allowance, so this pre-reset result is not evidence of
+zero marginal credit cost. A fresh-allowance test was run after the
+2026-12-16T00:00Z refill and confirmed real allowance consumption.
 
 ### 4.2 CLI/provider interface
 
@@ -207,23 +210,44 @@ bypass; no `/session/reset`; unrelated running projects were not interrupted.
 The earlier pre-reset probe had `remaining_credits_today=0`; after the daily
 refill the allowlisted models were verified again with a positive balance:
 
-- Baseline immediately after reset (`raw/post_reset_baseline.json`):
-  `remaining_credits_today=4000`, `allowance_credits=4000`,
+- Baseline immediately after reset (`raw/post_reset_baseline.json`, captured
+  00:00:18Z): `remaining_credits_today=4000`, `allowance_credits=4000`,
   `remaining_usd_today=0.4`, `spent_usd_today=0`, `credit_usd=0`, all
   bonus/premium fields 0, `request_count_today=0`, `lane=standard`.
 - One minimal request per allowed model (`post_reset_credit_check.json`,
   run through `tools/freepi_credit_check.py`): GLM 5.3 Flash HTTP 200 (1.6 s,
   `PI_VERIFY_OK`), DeepSeek V4.1 Flash HTTP 200 (1.1 s), Particle-1 HTTP 200
-  (1.8 s). Before/after `/me` + `/me/stats` deltas for **every model**:
-  `credit_usd` 0, `remaining_credits_today` 0, `remaining_usd_today` 0.0,
-  `spent_usd_today` 0, `allowance_credits` 0, bonus/premium fields 0;
+  (1.8 s). Immediate before/after `/me` + `/me/stats` deltas for **every
+  model**: `credit_usd` 0, `remaining_credits_today` 0, `remaining_usd_today`
+  0.0, `spent_usd_today` 0, `allowance_credits` 0, bonus/premium fields 0;
   `request_count_today` +1 per probe (total 3), tokens 149 prompt / 44
   completion.
 - Post-probe snapshot: `remaining_credits_today=4000`, `remaining_usd_today=0.4`,
   `spent_usd_today=0`, `credit_usd=0`, `request_count_today=3`.
 
-**Conclusion:** with a freshly refilled positive allowance, all three
-allowlisted `free_unlimited` models answered HTTP 200 and consumed **zero
-credits** (no change in the daily allowance, purchased-credit wallet, metered
-spend or premium/bonus fields).
+**Important correction — actual credit consumption.** The immediate zero delta
+from those tiny probes did **not** prove zero marginal credit cost. A
+subsequent 10-minute independent execution audit (see
+`V18_EXECUTION_AUDIT.md`) used the allowlisted `glm-5.3-flash`
+(`free_unlimited`) through `tools/freepi_audit.py` for 78 additional requests
+(attempt 1, rc 0, no block). The `/me/stats` snapshot at 00:12Z
+(`raw/post_reset_after_execution_audit.json`) showed:
+
+- `remaining_credits_today` 4000 → **2228** (**−1772 credits**);
+- `remaining_usd_today` 0.4 → **0.222773** (**−$0.177227**);
+- `spent_usd_today` 0 → **$0.177227697**;
+- `request_count_today` 3 → **81** (+78);
+- tokens 149 → 4,487,785 prompt (+4,487,636), 44 → 29,303 completion
+  (+29,259);
+- `credit_usd` stayed **0**, `credit_credits` 0, allowance 4000, and all
+  premium/bonus fields stayed **0**; `blocked: null`.
+
+**Conclusion:** after the reset, `free_unlimited` requests **do consume the
+free daily allowance** (1,772 of 4,000 credits / $0.1772 for the 78-request
+audit; 2,228 credits remained), while consuming **zero purchased-credit
+(`credit_usd`) and premium/bonus credits**. The earlier tiny-probe
+zero-delta result was a measurement limitation of that immediate snapshot and
+is withdrawn as evidence of zero consumption. This matches the pre-reset
+observation that the service keeps serving after the daily allowance reaches
+zero on spare capacity, with no purchased-credit deduction.
 

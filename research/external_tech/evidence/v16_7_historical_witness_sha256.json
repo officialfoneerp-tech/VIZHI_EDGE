@@ -1,0 +1,194 @@
+{
+  "tool": "manual historical witness SHA-256 addendum (addresses execution audit finding C-2)",
+  "generated_utc": "2026-12-16T00:13:37.034437+00:00",
+  "source_witness": "/tmp/opencode/historical_witness_before.json",
+  "source_witness_captured_utc": "2026-12-15T17:57:10.919060+00:00",
+  "scope": "30 historical V16.2/V16.3 evidence and report files under /home/ubuntu/edge-staging/evidence and /home/ubuntu/edge-report-v16-1/research/external_tech/evidence",
+  "file_count": 30,
+  "changed": [],
+  "missing": [],
+  "all_unchanged": true,
+  "files": [
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/REPORT.md",
+      "sha256_before": "e63a04379e05accc06a5d99306dbf260f660bacb07ecd6f2984047c0ff803450",
+      "sha256_now": "e63a04379e05accc06a5d99306dbf260f660bacb07ecd6f2984047c0ff803450",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/raw_monitor.jsonl",
+      "sha256_before": "03d0417aed1f509b6046ddf476a40d8b40dffe6e946dc01aede8c2bada5b8e38",
+      "sha256_now": "03d0417aed1f509b6046ddf476a40d8b40dffe6e946dc01aede8c2bada5b8e38",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.2/20261211T0945Z-24h/summary.json",
+      "sha256_before": "4d02d404b30d856585a6c88cc8fb965d70bad60a600106c972e509abfe3750da",
+      "sha256_now": "4d02d404b30d856585a6c88cc8fb965d70bad60a600106c972e509abfe3750da",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261212T1354Z-24h/REPORT.md",
+      "sha256_before": "cfab9c637d8e5ef706367e6ae1c5fdbb24989f43b9141aa39597d39f3d3217e3",
+      "sha256_now": "cfab9c637d8e5ef706367e6ae1c5fdbb24989f43b9141aa39597d39f3d3217e3",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261212T1354Z-24h/raw_monitor.jsonl",
+      "sha256_before": "88b5098fdd35efcdbb706c5248b9078ddbb7bd60d76df6615a1d58168934d1f7",
+      "sha256_now": "88b5098fdd35efcdbb706c5248b9078ddbb7bd60d76df6615a1d58168934d1f7",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261212T1354Z-24h/summary.json",
+      "sha256_before": "698164e761156679f3571684cee0659d761cd35f56050eb35e60b234aae0f7ca",
+      "sha256_now": "698164e761156679f3571684cee0659d761cd35f56050eb35e60b234aae0f7ca",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261213T1354Z-24h/REPORT.md",
+      "sha256_before": "b0afa8f475d3bd8e5f0e1acc09be4e5a16dfea5acb48ba51c4fe3c0bf7ac8c1c",
+      "sha256_now": "b0afa8f475d3bd8e5f0e1acc09be4e5a16dfea5acb48ba51c4fe3c0bf7ac8c1c",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261213T1354Z-24h/raw_monitor.jsonl",
+      "sha256_before": "ac18a1ca2a02899afba8bea82bd34981efeceffe706d6a6170b5b41acfc2912f",
+      "sha256_now": "ac18a1ca2a02899afba8bea82bd34981efeceffe706d6a6170b5b41acfc2912f",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261213T1354Z-24h/summary.json",
+      "sha256_before": "f95d8245fb6ca6a8c2c9ef1c55181ec6f0293f602168121ec56a0e1cc1a201f0",
+      "sha256_now": "f95d8245fb6ca6a8c2c9ef1c55181ec6f0293f602168121ec56a0e1cc1a201f0",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261214T1354Z-24h/REPORT.md",
+      "sha256_before": "96115dbe4b727b0036d8203248e8d4605bbdf5d37c30f2f1f54df5f5d93588c4",
+      "sha256_now": "96115dbe4b727b0036d8203248e8d4605bbdf5d37c30f2f1f54df5f5d93588c4",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261214T1354Z-24h/raw_monitor.jsonl",
+      "sha256_before": "9abd1173609dce0b2f11328c5e89ed12ef0279c50840bc06621ac6ac68aaacb6",
+      "sha256_now": "9abd1173609dce0b2f11328c5e89ed12ef0279c50840bc06621ac6ac68aaacb6",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.3/20261214T1354Z-24h/summary.json",
+      "sha256_before": "468be81f7d7502b93d203ae699670d03b43d1fe0ed3aba6d4da4534967254f10",
+      "sha256_now": "468be81f7d7502b93d203ae699670d03b43d1fe0ed3aba6d4da4534967254f10",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/baseline-deploy.json",
+      "sha256_before": "b4472d0f01c1daa77595777d83ae1b28575be03078c6336865124811a76e1e32",
+      "sha256_now": "b4472d0f01c1daa77595777d83ae1b28575be03078c6336865124811a76e1e32",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/baseline.json",
+      "sha256_before": "0e20bd27ea40836ec05af90ce15d492526c8cb3bb95d705ee284f4479df66b80",
+      "sha256_now": "0e20bd27ea40836ec05af90ce15d492526c8cb3bb95d705ee284f4479df66b80",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/stability/ALERTS.log",
+      "sha256_before": "375617bf61d450f2282fb861372b7e3280d2247f0c41627ae69aa050212fca82",
+      "sha256_now": "375617bf61d450f2282fb861372b7e3280d2247f0c41627ae69aa050212fca82",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/stability/monitor.jsonl",
+      "sha256_before": "056a799a4b4fe4d290274f6891266774a1b97b7ef4ebfa4eb07ac0f9607bc3c6",
+      "sha256_now": "056a799a4b4fe4d290274f6891266774a1b97b7ef4ebfa4eb07ac0f9607bc3c6",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/stability/monitor_heartbeat.json",
+      "sha256_before": "2d04227c4f169a6fbb8410fef6144d2f059f8d55e8a6d18d7b0b691e7bf359f7",
+      "sha256_now": "2d04227c4f169a6fbb8410fef6144d2f059f8d55e8a6d18d7b0b691e7bf359f7",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/stability/monitor_state.json",
+      "sha256_before": "bc7d1e6552439e5a69b16f381432371310ac66fab3408162419e35ecbbcd3a56",
+      "sha256_now": "bc7d1e6552439e5a69b16f381432371310ac66fab3408162419e35ecbbcd3a56",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/stability/samples/monitor-2026-12-11.jsonl",
+      "sha256_before": "6ebe07d19f21858482e05f6b53c048d0ab97f8c85089ec8d8fa43a1287277e31",
+      "sha256_now": "6ebe07d19f21858482e05f6b53c048d0ab97f8c85089ec8d8fa43a1287277e31",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-2/stability/samples/monitor-2026-12-12.jsonl",
+      "sha256_before": "c61e7c5f9a2ff6434c9257aca3ffeefed055eea7ff6569b55d3f426751e3674c",
+      "sha256_now": "c61e7c5f9a2ff6434c9257aca3ffeefed055eea7ff6569b55d3f426751e3674c",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/baseline-deploy.json",
+      "sha256_before": "e70f09946e6ee310f8c7c12d0a8ef862a110d66092895b63a7ec848dc192ad96",
+      "sha256_now": "e70f09946e6ee310f8c7c12d0a8ef862a110d66092895b63a7ec848dc192ad96",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/baseline.json",
+      "sha256_before": "01461cecb5de01f0ba5a68325c10c55210b0d5539889c9a2126b2e294e64e660",
+      "sha256_now": "01461cecb5de01f0ba5a68325c10c55210b0d5539889c9a2126b2e294e64e660",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/ALERTS.log",
+      "sha256_before": "2d20c948051ed466c121f8ae48165f94d81c77689f8837195efc9c59b33e9b9d",
+      "sha256_now": "2d20c948051ed466c121f8ae48165f94d81c77689f8837195efc9c59b33e9b9d",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/monitor.jsonl",
+      "sha256_before": "ed4e186311b447c7e0d1ee904d7c58a41b2f91a20d27828be68b98fbdb42be8f",
+      "sha256_now": "ed4e186311b447c7e0d1ee904d7c58a41b2f91a20d27828be68b98fbdb42be8f",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/monitor_heartbeat.json",
+      "sha256_before": "b659a852a65f893be38ad741ae15a46cef0b8fd63ceda7969025eb6ec92da7f3",
+      "sha256_now": "b659a852a65f893be38ad741ae15a46cef0b8fd63ceda7969025eb6ec92da7f3",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/monitor_state.json",
+      "sha256_before": "6bea6c2dc37a1b42c5ef38c0ff3a7c540e4c63c7a94788ed938115e317f2873b",
+      "sha256_now": "6bea6c2dc37a1b42c5ef38c0ff3a7c540e4c63c7a94788ed938115e317f2873b",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/samples/monitor-2026-12-12.jsonl",
+      "sha256_before": "64a0c35ff2128bdabd99e840837a067d921e036acb9639c951ec665d8f8e950d",
+      "sha256_now": "64a0c35ff2128bdabd99e840837a067d921e036acb9639c951ec665d8f8e950d",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/samples/monitor-2026-12-13.jsonl",
+      "sha256_before": "d4408fc737fed1910de5ff9ee7db5f51cf1ee336f05dbf885a9a154b629727a8",
+      "sha256_now": "d4408fc737fed1910de5ff9ee7db5f51cf1ee336f05dbf885a9a154b629727a8",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/samples/monitor-2026-12-14.jsonl",
+      "sha256_before": "4fa8675d5fda0d52ba00efb389a061b2d9a6fd4f4c2d1f02339bab434f144202",
+      "sha256_now": "4fa8675d5fda0d52ba00efb389a061b2d9a6fd4f4c2d1f02339bab434f144202",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/edge-staging/evidence/v16-3/stability/samples/monitor-2026-12-15.jsonl",
+      "sha256_before": "aeecb05eac6fe1e00f28593979ec2c8d3bc1999816a03385d8d01a623976d67b",
+      "sha256_now": "aeecb05eac6fe1e00f28593979ec2c8d3bc1999816a03385d8d01a623976d67b",
+      "unchanged": true
+    }
+  ],
+  "note": "Addendum only; historical files were not modified. Original v16_7_monitoring_baseline_correction.json left as audited in execution round 1."
+}

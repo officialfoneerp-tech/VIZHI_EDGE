@@ -812,6 +812,83 @@
       },
       "captured_utc": "2026-12-16T00:00:46.262329+00:00"
     },
-    "conclusion": "After the daily refill, baseline was remaining_credits_today=4000, remaining_usd_today=0.4, spent_usd_today=0, credit_usd=0. All three allowed models returned HTTP 200; after all three probes the credit fields were unchanged (remaining_credits_today=4000, remaining_usd_today=0.4, spent_usd_today=0, credit_usd=0, premium/bonus=0), with request_count_today=3 and 149 prompt/44 completion tokens. Zero credit consumption confirmed with a positive balance."
+    "conclusion": "After the daily refill, baseline was remaining_credits_today=4000, remaining_usd_today=0.4, spent_usd_today=0, credit_usd=0. All three allowed models returned HTTP 200; immediately after the three tiny probes the credit fields were unchanged (remaining_credits_today=4000, remaining_usd_today=0.4, spent_usd_today=0, credit_usd=0, premium/bonus=0), with request_count_today=3 and 149 prompt/44 completion tokens. However, that immediate zero delta did NOT establish zero marginal credit consumption. A subsequent 10-minute independent execution audit on the allowlisted glm-5.3-flash model (78 additional requests, request_count_today 3->81) reduced remaining_credits_today 4000->2228 (-1772), reduced remaining_usd_today 0.4->0.222773, increased spent_usd_today 0->0.177227697, and added 4,487,636 prompt / 29,259 completion tokens. Purchased credit_usd and all premium/bonus fields remained 0. Therefore free_unlimited draws down the free daily allowance while available but consumes no purchased/premium credits; see post_reset_after_execution_audit."
+  },
+  "post_reset_after_execution_audit": {
+    "captured_utc": "2026-12-16T00:12:44.720497+00:00",
+    "snapshot": {
+      "captured_utc": "2026-12-16T00:12:44.720497+00:00",
+      "me": {
+        "user_id": "98e6b219-e611-4108-a381-6021ad415a6d",
+        "handle": "InDevBase",
+        "tier": "new",
+        "refill_at": "2026-12-17T00:00:00.000Z",
+        "lane": "standard",
+        "credit_usd": 0,
+        "remaining_credits_today": 2228,
+        "remaining_usd_today": 0.222773,
+        "allowance_credits": 4000,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "cap_usd_today": 0.4
+      },
+      "stats": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": 2228,
+        "remaining_usd_today": 0.222773,
+        "spent_usd_today": 0.177227697,
+        "allowance_credits": 4000,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 81,
+        "prompt_tokens_today": 4487785,
+        "completion_tokens_today": 29303,
+        "cap_usd_today": 0.4,
+        "tier": "new",
+        "lane": "standard",
+        "refill_at": "2026-12-17T00:00:00.000Z"
+      },
+      "delta_vs_post_reset_baseline": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": -1772,
+        "remaining_usd_today": -0.177227,
+        "spent_usd_today": 0.177227697,
+        "allowance_credits": 0,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 81,
+        "prompt_tokens_today": 4487785,
+        "completion_tokens_today": 29303,
+        "cap_usd_today": 0.0
+      },
+      "delta_vs_after_probes": {
+        "credit_usd": 0,
+        "credit_credits": 0,
+        "remaining_credits_today": -1772,
+        "remaining_usd_today": -0.177227,
+        "spent_usd_today": 0.177227697,
+        "allowance_credits": 0,
+        "bonus_credits": 0,
+        "bonus_wallet_credits": 0,
+        "premium_credits": 0,
+        "premium_bought_credits": 0,
+        "premium_gifted_credits": 0,
+        "request_count_today": 78,
+        "prompt_tokens_today": 4487636,
+        "completion_tokens_today": 29259
+      }
+    },
+    "interpretation": "The immediate tiny probes each returned HTTP 200 with no visible change in the snapshot credit fields, so they did not prove zero marginal credit usage. The subsequent 10-minute tool-assisted independent execution audit made 78 additional requests on the allowlisted glm-5.3-flash model through tools/freepi_audit.py (attempt 1, rc=0, no block) and /me/stats then showed remaining_credits_today 4000->2228 (-1772), remaining_usd_today 0.4->0.222773, spent_usd_today 0->0.177227697, request_count_today 3->81, prompt_tokens_today 149->4,487,785, completion_tokens_today 44->29,303. Therefore free_unlimited models draw down the free daily allowance while it is positive and keep working after it reaches zero on spare capacity without further credit deduction (pre-reset evidence). Purchased credit_usd and premium/bonus fields remained 0 throughout."
   }
 }

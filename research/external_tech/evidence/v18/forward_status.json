@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-15T06:27:45.181621+00:00",
+  "generated_utc": "2026-12-16T00:14:51.131575+00:00",
   "c2_books": {
     "c2_original": {
       "dir": "/home/ubuntu/c2-paper",
@@ -9,12 +9,12 @@
       "enabled": true,
       "created": "2026-12-06T13:21:11+00:00",
       "start_equity": 1000.0,
-      "equity": 1042.7565,
-      "cash": 1016.330350994426,
-      "return_pct": 4.276,
+      "equity": 1051.8681,
+      "cash": 1016.3709261700802,
+      "return_pct": 5.187,
       "max_drawdown_pct": 2.23965399014691,
-      "cycles": 2517,
-      "open_positions": 4,
+      "cycles": 2730,
+      "open_positions": 5,
       "open": [
         {
           "pair": "BNB/USDT:USDT",
@@ -35,6 +35,11 @@
           "pair": "SOL/USDT:USDT",
           "side": "SHORT",
           "entry": 58.15
+        },
+        {
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry": 0.1218
         }
       ],
       "closed_trades": 6,
@@ -46,7 +51,7 @@
       "filtered_signals": 0,
       "filtered_reasons": [],
       "health_status": "ok",
-      "last_update": "2026-12-15T06:23:29+00:00",
+      "last_update": "2026-12-16T00:10:19+00:00",
       "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)"
     },
     "c2_funding_tailwind": {
@@ -61,7 +66,7 @@
       "cash": 1000.0,
       "return_pct": 0.0,
       "max_drawdown_pct": 0.0,
-      "cycles": 33,
+      "cycles": 246,
       "open_positions": 0,
       "open": [],
       "closed_trades": 0,
@@ -70,10 +75,12 @@
       "win_rate_pct": null,
       "net_pnl": 0.0,
       "profit_factor": null,
-      "filtered_signals": 0,
-      "filtered_reasons": [],
+      "filtered_signals": 1,
+      "filtered_reasons": [
+        "funding headwind (carry +0.000039 < +0.00005)"
+      ],
       "health_status": "ok",
-      "last_update": "2026-12-15T06:23:36+00:00",
+      "last_update": "2026-12-16T00:10:20+00:00",
       "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)"
     },
     "c2_short_only": {
@@ -88,7 +95,7 @@
       "cash": 1000.0,
       "return_pct": 0.0,
       "max_drawdown_pct": 0.0,
-      "cycles": 32,
+      "cycles": 246,
       "open_positions": 0,
       "open": [],
       "closed_trades": 0,
@@ -97,10 +104,12 @@
       "win_rate_pct": null,
       "net_pnl": 0.0,
       "profit_factor": null,
-      "filtered_signals": 0,
-      "filtered_reasons": [],
+      "filtered_signals": 1,
+      "filtered_reasons": [
+        "funding headwind (carry +0.000039 < +0.00005)"
+      ],
       "health_status": "ok",
-      "last_update": "2026-12-15T06:23:06+00:00",
+      "last_update": "2026-12-16T00:14:50+00:00",
       "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)"
     }
   },
@@ -121,7 +130,7 @@
         "realised_pnl": 4.3891
       }
     },
-    "heartbeat": "2026-12-15T06:27:07.068278+00:00"
+    "heartbeat": "2026-12-16T00:14:01.823243+00:00"
   },
   "services": {
     "vizhi-staging-engine": "active",

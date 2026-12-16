@@ -750,10 +750,27 @@ Base `research/strategy-v6` (`aa2af12`), deployed staging `cbf4dee`.
   cycles both 0 open/0 closed at 1000; staging Adaptive 6 closed +4.3891 and
   two gold positions preserved. No risk/config/strategy change.
 - **Post-reset credit verification:** after 2026-12-16T00:00Z refill
-  (`remaining_credits_today=4000`, `remaining_usd_today=0.4`,
-  `spent_usd_today=0`), one minimal request per allowlisted model returned
-  HTTP 200 and left **every credit field delta 0** (including
-  `spent_usd_today=0`); evidence in
-  `research/external_tech/evidence/freepi_model_audit/post_reset_credit_check.json`.
-  Zero credit consumption confirmed with positive balance.
-- **Pending:** V18 independent execution audit when capacity permits.
+  (`remaining_credits_today=4000`, `allowance_credits=4000`,
+  `remaining_usd_today=0.4`, `spent_usd_today=0`), one tiny request per
+  allowlisted model returned HTTP 200 with immediate credit-field delta 0
+  (`post_reset_credit_check.json`, request_count 3, 149 prompt/44 completion
+  tokens). **Corrected after real workload:** the subsequent independent audit
+  made 78 additional requests on `glm-5.3-flash` and `/me/stats` at 00:12Z
+  showed `remaining_credits_today` 4000→2228 (−1772),
+  `remaining_usd_today` 0.4→0.222773, `spent_usd_today` 0→0.177227697,
+  request_count_today 3→81, prompt tokens 149→4,487,785, completion tokens
+  44→29,303; purchased `credit_usd`/premium/bonus stayed 0. So
+  `free_unlimited` consumes the **free daily allowance** while positive (and
+  keeps serving after it reaches zero on spare capacity), but consumes zero
+  purchased/premium credits. The earlier "zero credit consumption" wording is
+  withdrawn; raw evidence `raw/post_reset_after_execution_audit.json`.
+- **V18 independent execution audit — completed ACCEPT:** one attempt on
+  `glm-5.3-flash` (`free_unlimited`), rc 0, 583.5 s, 24,633-byte report
+  `V18_EXECUTION_AUDIT.md`, no block/no retry; all four areas PASS with 1
+  MEDIUM + 4 LOW findings. Medium C-2 (no per-file hashes in witness) mitigated
+  with `research/external_tech/evidence/v16_7_historical_witness_sha256.json`
+  (30/30 unchanged). Evidence under
+  `research/external_tech/evidence/v18/execution_audit_r1/`. No source changes
+  from audit; policy tests 17 passed; `core/`/`config.yaml` diff empty.
+- **Still pending:** first green V16.7 daily report window completes
+  2026-12-16T17:57Z (timer ~18:07Z); no strategy qualified/forward book started.

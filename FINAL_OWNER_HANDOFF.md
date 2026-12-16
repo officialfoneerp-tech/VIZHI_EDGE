@@ -337,6 +337,26 @@ change.
   new `v16-7` window/baseline (`cbf4dee`) and `v16_7_report.json` config;
   historical 30-file witness unchanged. Details:
   `V16_7_MONITORING_BASELINE_CORRECTION.md`.
-- **Pending:** credit verification after 2026-12-16T00:00Z refill and pending
-  V18 independent execution audit when capacity permits.
+- **Post-reset credit verification (corrected):** baseline after the
+  2026-12-16T00:00Z refill was 4,000 credits / $0.40 remaining, $0 spent,
+  `credit_usd=0`. Three tiny probes returned HTTP 200 with immediate zero
+  delta, but a subsequent 10-minute independent audit (78 requests on
+  `glm-5.3-flash`) showed `remaining_credits_today` 4000→2228 (**−1772
+  credits**), `remaining_usd_today` 0.4→0.222773,
+  `spent_usd_today`→0.177227697, `request_count_today` 3→81. Conclusion:
+  `free_unlimited` **does consume the free daily allowance** while positive and
+  serves on spare capacity after it reaches zero; purchased `credit_usd` and
+  premium/bonus credits stayed 0. The earlier tiny-probe "zero consumption"
+  claim is withdrawn and corrected in reports/evidence.
+- **V18 independent execution audit completed — ACCEPT:** single attempt on
+  `glm-5.3-flash` (`free_unlimited`), rc 0, 583.5 s, report
+  `V18_EXECUTION_AUDIT.md` + `research/external_tech/evidence/v18/execution_audit_r1/`;
+  all four areas PASS, 1 MEDIUM + 4 LOW findings, no CRITICAL/HIGH. MEDIUM C-2
+  mitigated with per-file 30-file SHA-256 witness
+  `research/external_tech/evidence/v16_7_historical_witness_sha256.json`.
+  Audit made no source changes; policy tests 17 passed; `core/`/`config.yaml`
+  unchanged.
+- **Still pending:** first green V16.7 daily report completes 2026-12-16T17:57Z
+  (timer ~18:07Z); no strategy qualified, no forward book started and no live
+  change.
 

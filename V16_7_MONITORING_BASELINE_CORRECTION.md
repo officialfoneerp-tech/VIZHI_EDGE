@@ -61,3 +61,14 @@ in the evidence JSON.
 
 No deployment, strategy change, risk-limit change, order or service restart of
 the trading stack occurred.
+
+## Addendum after independent execution audit (2026-12-16)
+
+Execution audit round 1 (ACCEPT) noted as MEDIUM C-2 that the correction
+evidence JSON recorded witness counts and two anchor hashes but not per-file
+hashes. Addendum evidence
+`research/external_tech/evidence/v16_7_historical_witness_sha256.json` lists
+the SHA-256 of all 30 historical V16.2/V16.3 files before and now: **30/30
+unchanged, 0 changed, 0 missing**. The original evidence JSON was left as
+audited; no historical file was modified.
+

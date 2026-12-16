@@ -138,36 +138,72 @@ after the final snapshot.)
 ## 6. Free Pi credit verification after the 2026-12-16T00:00Z reset
 
 Verified with a positive refreshed allowance (`raw/post_reset_baseline.json`,
-`post_reset_credit_check.json`, `evidence.json` §post_reset_verification):
+`post_reset_credit_check.json`, `raw/post_reset_after_execution_audit.json`,
+`evidence.json` §post_reset_verification / `post_reset_after_execution_audit`):
 
-- Baseline after reset: `remaining_credits_today=4000`, `allowance_credits=4000`,
-  `remaining_usd_today=0.4`, `spent_usd_today=0`, `credit_usd=0`, premium/bonus
-  0, `request_count_today=0`, `lane=standard`.
+- Baseline after reset (00:00:18Z): `remaining_credits_today=4000`,
+  `allowance_credits=4000`, `remaining_usd_today=0.4`, `spent_usd_today=0`,
+  `credit_usd=0`, premium/bonus 0, `request_count_today=0`, `lane=standard`.
 - One minimal request per allowlisted model via
   `tools/freepi_credit_check.py`: GLM 5.3 Flash 200 (1.6 s, `PI_VERIFY_OK`),
-  DeepSeek V4.1 Flash 200 (1.1 s), Particle-1 200 (1.8 s).
-- Per-model before/after deltas: all credit fields **0** (`credit_usd`,
-  `remaining_credits_today`, `remaining_usd_today`, `spent_usd_today`,
-  `allowance_credits`, bonus/premium); `request_count_today` +1 each
-  (total 3), tokens +149 prompt / +44 completion. After all probes:
-  `remaining_credits_today=4000`, `remaining_usd_today=0.4`, `spent_usd_today=0`,
-  `credit_usd=0`.
-- **Result: zero credit consumption confirmed after the daily allowance reset**
-  with all three strict-allowlisted models, no blocked request and no retry.
+  DeepSeek V4.1 Flash 200 (1.1 s), Particle-1 200 (1.8 s). Immediate
+  before/after deltas for each probe: credit fields **0**, `request_count_today`
+  +1 each (total 3), tokens +149 prompt / +44 completion.
+- **Correction after real workload:** the immediate tiny-probe zero delta did
+  **not** prove zero marginal credit cost. The subsequent independent execution
+  audit made 78 additional requests on `glm-5.3-flash` (`free_unlimited`) and
+  `/me/stats` at 00:12Z showed `remaining_credits_today` 4000 → **2228**
+  (**−1772**), `remaining_usd_today` 0.4 → **0.222773**, `spent_usd_today` 0 →
+  **0.177227697**, `request_count_today` 3 → **81**, prompt tokens
+  149 → 4,487,785, completion tokens 44 → 29,303. Purchased `credit_usd` and
+  all premium/bonus fields stayed **0**, and `blocked` was null.
+- **Result:** after the reset, `free_unlimited` requests consume the **free
+  daily allowance** (1,772/4,000 credits, $0.1772; 2,228 remained) but consume
+  **zero purchased or premium/bonus credits**. The earlier "zero credit
+  consumption" wording is withdrawn and corrected in `FREEPI_MODEL_USAGE_AUDIT.md`
+  §8. No paid purchase, no paid API/model, no quota bypass and no retry loop.
 
-## 7. Pending V18 independent execution audit
+## 7. V18 independent execution audit — completed, ACCEPT
 
-Tool-assisted execution audit prompt/worktree prepared; attempt follows under
-the strict allowlist/no-retry-loop policy. Result to be appended.
+The pending execution audit was run through `tools/freepi_audit.py` immediately
+after the reset on the final V18 continuation commit `7e602f4`, using the first
+allowlisted model `glm-5.3-flash` (`free_unlimited`):
+
+- Single attempt, rc 0, 583.5 s (00:01:25Z → 00:11:09Z), 24,633-byte report,
+  `blocked: null`, no retry/fallback needed; policy strict allowlist active
+  (`glm-5.3-flash`, `deepseek-v4.1-flash`, `particle`).
+- Report: `V18_EXECUTION_AUDIT.md` and
+  `research/external_tech/evidence/v18/execution_audit_r1/V18_EXECUTION_AUDIT.md`
+  (plus meta, attempt log and session JSONL in the same evidence dir).
+- **Verdict: ACCEPT** across all four areas: (A) strict Free Pi policy and
+  credit evidence, (B) V18-CORR2 complete funding + independently recomputed
+  V18-CONT-1 overlay numbers, (C) V16.7 baseline correction and historical
+  preservation, (D) scope/paper-book/safety checks.
+- Findings: 1 MEDIUM + 4 LOW, no CRITICAL/HIGH. MEDIUM C-2: the historical
+  witness JSON listed counts and two anchor hashes but not per-file hashes;
+  mitigated by a new per-file SHA-256 addendum
+  `research/external_tech/evidence/v16_7_historical_witness_sha256.json`
+  (30/30 unchanged against the pre-change witness). LOW: dated V17 audit
+  retains pre-correction VOL number (preserved history); future baselines
+  should include c2-ft/c2-short in service-identity gate (C-1); server
+  `spent_usd_today` meter behaved differently across the reset boundary
+  (recorded truthfully); repo-wide pytest collection needs the project venv.
+- The audit made no source changes and no live API calls of its own; the
+  orchestrator reran/validated policy tests (`17 passed`) and kept
+  `core/`/`config.yaml` untouched (`git diff c8aad40..HEAD -- core config.yaml`
+  empty). First green V16.7 daily report is still future (timer 2026-12-16
+  ~18:07Z) and is not claimed.
 
 ## 8. Paper-trading books — continued monitoring
 
 `/tmp/opencode/v18_paper_watch.jsonl` samples every 25 min from 18:08Z
 through the reset; all seven services stayed active, all books preserved their
-cycles/positions/risk, original C2 moved from 4 to 5 open positions with
-equity 1038.60 at 23:08Z (normal strategy execution, no interference), both new
-C2 books remain at 0 closed/0 open and equity 1000. Monitoring continues and a
-final snapshot is in `research/external_tech/evidence/v18/forward_status.json`.
+cycles/positions/risk, original C2 moved from 4 to 5 open positions (equity
+peaked/marked 1051.87 at 00:11Z, 5 open/6 closed, PF 4.201), both new C2 books
+remain at 0 closed/0 open and equity 1000 (cycles 246/245). The final snapshot
+is in `research/external_tech/evidence/v18/forward_status.json` / `.md`; the
+staging paper books keep the two gold positions and Adaptive 6 closed +4.3891.
+No interference with strategy/risk/service state.
 
 No paid credits purchased, no paid API/model used, no production deployment, no
 real-money trading.
