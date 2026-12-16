@@ -197,6 +197,11 @@ def api_request_live():
     user = current_user(db)
     if not user:
         return jsonify({'error': 'auth_required'}), 401
+    d = request.get_json(silent=True) or {}
+    exchange = str(d.get('exchange') or '').strip()
+    if exchange:
+        if not accounts.select_exchange(db, user['id'], exchange):
+            return jsonify({'success': False, 'error': 'Unknown exchange.'}), 400
     res = accounts.request_live(db, user, ip=client_ip())
     return (jsonify({'success': res['ok'], 'status': res.get('status'),
                      'error': res.get('error')}),

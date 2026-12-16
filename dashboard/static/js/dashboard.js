@@ -862,8 +862,15 @@
       if (!pts.length) { stateOnly(ui.empty((S.pap.curve || []).length ? 'No closed paper trades in this range.' : 'The equity curve appears after the first closed trade.', 'show_chart')); return; }
       labels = pts.map(function (c) { return fmt.stamp(c.t); });
       series = { kind: 'paper', equity: pts.map(function (c) { return c.equity; }), start: Number(S.pap.start_equity) };
-      summary.push('Equity <span class="text-fg">' + fmt.money(isNum(S.pap.equity_live) ? S.pap.equity_live : S.pap.equity) + '</span>');
-      summary.push('Since start <span class="' + VE.tone(S.pap.pnl_pct) + '">' + fmt.pct(S.pap.pnl_pct, 2) + '</span>');
+      var eqShown = isNum(S.pap.equity_mtm) ? S.pap.equity_mtm
+                  : (isNum(S.pap.equity_live) ? S.pap.equity_live : S.pap.equity);
+      var startEq = Number(S.pap.start_equity);
+      // The headline is mark-to-market equity; its "Since start" percentage
+      // must use the same equity, not the realised-only pnl_pct.
+      var sincePct = (isNum(startEq) && startEq > 0 && isNum(eqShown))
+                   ? (eqShown / startEq - 1) * 100 : S.pap.pnl_pct;
+      summary.push('Equity <span class="text-fg">' + fmt.money(eqShown) + '</span>');
+      summary.push('Since start <span class="' + VE.tone(sincePct) + '">' + fmt.pct(sincePct, 2) + '</span>');
       summary.push('Peak ' + fmt.money(S.pap.peak_equity));
       summary.push('Max DD ' + fmt.pct(S.pap.max_drawdown, 1, false));
       // V14 (audit M3): fees and funding are money the book actually paid;
