@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-16T18:09:36.155021+00:00",
+  "release_id": "v16.7",
+  "window_id": "20261215T1757Z-24h",
+  "title": "VIZHI EDGE V16.7 - 24-HOUR RELEASE ACCEPTANCE",
+  "window": {
+    "start": "2026-12-15T17:57:25.319926+00:00",
+    "end": "2026-12-16T17:57:25.319926+00:00",
+    "interval_s": 900,
+    "expected_samples": 97
+  },
+  "baseline": {
+    "accepted": true,
+    "c2": {},
+    "checkout": "/home/ubuntu/edge",
+    "collector": {
+      "pids": [
+        1172088,
+        1172103
+      ],
+      "running": true
+    },
+    "db_counts": {
+      "bot_state": 50,
+      "paper_funding": 79,
+      "trades": 8,
+      "user_settings": 5,
+      "users": 5
+    },
+    "db_integrity": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok"
+    },
+    "deployed_at": "2026-12-15T17:57:30.603959+00:00",
+    "deployed_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+    "financial_fingerprint": {
+      "funding_coverage_rows": 8,
+      "funding_coverage_unresolved": 0,
+      "paper_fees": 0.262188782183,
+      "paper_funding_rows": 79,
+      "paper_funding_rows_distinct": 79.0,
+      "paper_funding_total": 0.098398342317,
+      "paper_realised_pnl": 4.389099153029,
+      "trades_rows": 8,
+      "user_settings_rows": 5,
+      "users_rows": 5
+    },
+    "host_boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+    "release_id": "v16.7",
+    "schema": 1,
+    "services": {
+      "vizhi-c2-paper": {
+        "active": true,
+        "invocation_id": "71152c895fb0423a8ebdb51f17cdbbd0",
+        "pid": 2649958,
+        "start_monotonic": 151909795142
+      },
+      "vizhi-staging-engine": {
+        "active": true,
+        "invocation_id": "a4f4b743ca0c43aea58c4edf3d23b8d6",
+        "pid": 2915787,
+        "start_monotonic": 164809642122
+      },
+      "vizhi-staging-web": {
+        "active": true,
+        "invocation_id": "bb4de1125f554c8a8bcd9731371a55f0",
+        "pid": 2915792,
+        "start_monotonic": 164809768139
+      }
+    },
+    "window_start": "2026-12-15T17:57:25.319926+00:00"
+  },
+  "audit": {
+    "expected": 97,
+    "collected": 97,
+    "matched": 97,
+    "missing": [],
+    "duplicate_slots": {},
+    "duplicate_records": 0,
+    "failed": [],
+    "gaps": [],
+    "in_sample_restarts": [],
+    "numbering_resets": [],
+    "missed_samples_reported": 0,
+    "sources": [
+      "monitor.jsonl"
+    ],
+    "first": "2026-12-15T17:57:25.319926+00:00",
+    "last": "2026-12-16T17:57:18.659569+00:00"
+  },
+  "duration_ok": true,
+  "service_restarts_vs_baseline": [],
+  "current_services": {
+    "vizhi-staging-engine": {
+      "active": true,
+      "pid": 2915787,
+      "invocation_id": "a4f4b743ca0c43aea58c4edf3d23b8d6",
+      "start_monotonic": 164809642122
+    },
+    "vizhi-staging-web": {
+      "active": true,
+      "pid": 2915792,
+      "invocation_id": "bb4de1125f554c8a8bcd9731371a55f0",
+      "start_monotonic": 164809768139
+    },
+    "vizhi-c2-paper": {
+      "active": true,
+      "pid": 2649958,
+      "invocation_id": "71152c895fb0423a8ebdb51f17cdbbd0",
+      "start_monotonic": 151909795142
+    }
+  },
+  "release_checkout": "/home/ubuntu/edge",
+  "checkout_checked": true,
+  "current_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+  "host_reboot": false,
+  "host_boot_ok": true,
+  "identity_problems": [],
+  "collector": {
+    "baseline": [
+      1172088,
+      1172103
+    ],
+    "current": [
+      1172088,
+      1172103
+    ],
+    "pid_unchanged": true,
+    "ok": true,
+    "log": {
+      "path": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+      "readable": true,
+      "lines": 31,
+      "error": null,
+      "runs_in_window": 4,
+      "expected_runs": 4,
+      "max_gap_s": 21601.003525
+    },
+    "runs": [
+      {
+        "at": "2026-12-15T21:43:27.887434+00:00",
+        "rc": 0
+      },
+      {
+        "at": "2026-12-16T03:43:28.890959+00:00",
+        "rc": 0
+      },
+      {
+        "at": "2026-12-16T09:43:29.443743+00:00",
+        "rc": 0
+      },
+      {
+        "at": "2026-12-16T15:43:30.051507+00:00",
+        "rc": 0
+      }
+    ],
+    "bad_runs": []
+  },
+  "verify": {
+    "ok": true,
+    "critical": [],
+    "checks_asserted": true,
+    "problems": []
+  },
+  "mark_quality_problems": [],
+  "c2_error": null,
+  "fingerprint_problems": [],
+  "integrity": {
+    "integrity_check": "ok",
+    "foreign_key_violations": 0
+  },
+  "fingerprint": {
+    "trades_rows": 10,
+    "paper_funding_rows": 91,
+    "funding_coverage_rows": 10,
+    "user_settings_rows": 5,
+    "users_rows": 5,
+    "paper_realised_pnl": 4.389099153029,
+    "paper_fees": 0.262188782183,
+    "paper_funding_total": 0.10089815492,
+    "paper_funding_rows_distinct": 91.0,
+    "funding_coverage_unresolved": 0
+  },
+  "financial_changed_fields": [
+    "funding_coverage_rows",
+    "paper_funding_rows",
+    "paper_funding_rows_distinct",
+    "paper_funding_total",
+    "trades_rows"
+  ],
+  "financial_decreased": [],
+  "window_performance": {
+    "source": "rows timestamped inside the observation window",
+    "window": {
+      "start": "2026-12-15T17:57:25.319926+00:00",
+      "end": "2026-12-16T17:57:25.319926+00:00"
+    },
+    "staging_books": [
+      {
+        "user_id": 1,
+        "strategy": "adaptive",
+        "equity_at_window_open": 104.4800301248,
+        "closed_trades_in_window": 0,
+        "realised_pnl_in_window": 0,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0,
+        "equity_at_window_close": 104.4800301248,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 2
+      },
+      {
+        "user_id": 2,
+        "strategy": "gold_oil",
+        "equity_at_window_open": 100.0037336853,
+        "closed_trades_in_window": 0,
+        "realised_pnl_in_window": 0,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0012499063,
+        "equity_at_window_close": 100.0049835916,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 1
+      },
+      {
+        "user_id": 3,
+        "strategy": "gold_oil",
+        "equity_at_window_open": 100.0037336853,
+        "closed_trades_in_window": 0,
+        "realised_pnl_in_window": 0,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0012499063,
+        "equity_at_window_close": 100.0049835916,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 1
+      }
+    ],
+    "c2": {
+      "equity_at_window_open": 1045.6977,
+      "equity_at_window_close": 1070.6499,
+      "change_in_window": 24.9522,
+      "max_drawdown_in_window_pct": 0.906,
+      "open_positions_at_window_close": 5,
+      "snapshots_in_window": 288
+    }
+  },
+  "post_window": {
+    "as_of": "2026-12-16T18:09:36.155021+00:00",
+    "note": "cumulative snapshot at report time, not the window",
+    "staging_books": [
+      {
+        "user_id": 1,
+        "strategy": "adaptive",
+        "start_equity": 100.0,
+        "closed_trades_cumulative": 6,
+        "realised_pnl_cumulative": 4.389099153,
+        "fees_cumulative": 0.2621887822,
+        "funding_cumulative": 0.0909309718,
+        "equity_cumulative": 104.4800301248
+      },
+      {
+        "user_id": 2,
+        "strategy": "gold_oil",
+        "start_equity": 100.0,
+        "closed_trades_cumulative": 0,
+        "realised_pnl_cumulative": 0.0,
+        "fees_cumulative": 0.0,
+        "funding_cumulative": 0.0049835916,
+        "equity_cumulative": 100.0049835916
+      },
+      {
+        "user_id": 3,
+        "strategy": "gold_oil",
+        "start_equity": 100.0,
+        "closed_trades_cumulative": 0,
+        "realised_pnl_cumulative": 0.0,
+        "fees_cumulative": 0.0,
+        "funding_cumulative": 0.0049835916,
+        "equity_cumulative": 100.0049835916
+      }
+    ],
+    "c2": {
+      "cycles": 2945,
+      "equity": 1070.6499,
+      "start_equity": 1000.0,
+      "cash": 1016.4925540848512,
+      "open_positions": 5,
+      "error": null
+    }
+  },
+  "performance_verdict": "INSUFFICIENT EVIDENCE",
+  "verdict": "FAIL",
+  "fails": [
+    "baseline C2 continuity missing"
+  ],
+  "paths": {
+    "dir": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h",
+    "report": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/REPORT.md",
+    "summary": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/summary.json",
+    "raw": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/raw_monitor.jsonl"
+  },
+  "git": null
+}
