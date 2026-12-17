@@ -1,8 +1,8 @@
 # VIZHI EDGE — V19 Consolidated Strategy & Product Qualification Report
 
-**Date:** 2026-12-16 (UTC) · **Base commit:** `4c2441648d612f596eb524e5407e78c4167e43c7` (V18 continuation, `research/strategy-v6`)
-**V19 research branch:** `research/strategy-v7` (this branch) · **Paper implementation branch:** `research/vol-funding-v1` @ `13fe839bffc17b835ce5c9118c752b9f5d5ec644`, worktree `/home/ubuntu/edge-vol-funding`
-**Playwright QA fix branch:** `fix/v19-playwright-qa` @ `bd5e705` (cherry-picked into this branch as `bf5aa25`) · **Deployed staging:** unchanged `cbf4dee` (`/home/ubuntu/edge`)
+**Date:** 2026-12-16 (UTC), updated 2026-12-17 for monitoring/V16.7 verification · **Base commit:** `4c2441648d612f596eb524e5407e78c4167e43c7` (V18 continuation, `research/strategy-v6`)
+**V19 research branch:** `research/strategy-v7` (this branch; V19 commit `d3c5acf`) · **Paper implementation branch:** `research/vol-funding-v1` @ `13fe839bffc17b835ce5c9118c752b9f5d5ec644`, worktree `/home/ubuntu/edge-vol-funding`
+**Playwright QA fix branch:** `fix/v19-playwright-qa` @ `bd5e705` (cherry-picked into this branch as `bf5aa25`) · **Deployed staging:** unchanged `cbf4dee` (`/home/ubuntu/edge`) · **Report tooling fix:** `ops/release-evidence` @ `3737743` (`/home/ubuntu/edge-report-v16-1`)
 **Scope:** research/new paper book/UI QA only — **no production deployment, no live/real-money order, no strategy/risk/config change to the deployed engine, no paid credits or paid models.**
 
 ## 0. Verdict summary
@@ -13,10 +13,10 @@
 | 2. Advanced research | Causal gate-first 730d: n=357, **+0.4483 R**, PF **1.978**, holdout +0.395, folds 4/4; unseen 2019–2024 validation **PASS** (n=436, +0.1408 R, PF 1.254, 4/5 years positive, beats unfiltered baseline); 3 fixed improvement trials **REJECTED out-of-sample**; portfolio adding it **does not improve** combined return/DD at unchanged risk. C2 variants' no-trade question answered: no bug; first rejected by **0.1131 bp**, second accepted and entered. | §2, `advanced_research.json`, `unseen_validation.json`, `portfolio.json`, `c2_no_trades_diagnosis.json` |
 | 3. Playwright CLI + page QA | Official `@playwright/cli` **0.1.26** (Apache-2.0, Microsoft) verified; Chrome-for-Testing 160.0.8195.19 installed; reusable skill added; **48 page records / 43 page screenshots / 2 extra shots / 1 trace**, 0 horizontal-overflow, 0 non-2xx API, 0 unexpected console errors in final run. **3 confirmed UI defects fixed** in separate worktree with 4 regression tests. | §3, `research/external_tech/evidence/v19/playwright_qa/`, `.agents/skills/playwright-cli-qa/SKILL.md` |
 | 4. Token optimization / Free Pi | Strict allowlist only (`glm-5.3-flash`, `deepseek-v4.1-flash`, `particle`); no paid fallback; actual allowance drawdown tracked: 4,000 → **769 credits** ($0.076925) remaining by 06:18Z; purchased `credit_usd` remains **0**; one GLM `upstream_error` stopped after one attempt (no retry loop). | §4, `vol_funding_impl_audit/credit_*.json`, `vol_funding_impl_closure/credit_*.json`, `FREEPI_MODEL_USAGE_AUDIT.md` |
-| 5. Continuous monitoring | All seven pre-existing services active and PIDs unchanged; new isolated `vizhi-vol-fund-paper` active (PID 3747083, cycles 2, health ok); all paper books tracked separately with accepted/rejected signals, open/closed, realised/unrealised. V16.7 report-window verification at 18:07Z. | §5, `forward_status.json`, `v19_watch.jsonl`, V16.7 report evidence |
-| 6. V16.7 monitoring window | <!-- V16_7_RESULT -->Verified after the first completed 24h window; see §6. | §6, `/home/ubuntu/edge-staging/evidence/v16-7/` |
+| 5. Continuous monitoring | All eight services active at snapshot 2026-12-17T10:20Z after a host unattended-upgrade restart at 06:49Z (state persisted, cycles continued); all paper books tracked separately with accepted/rejected signals, open/closed, realised/unrealised. `c2_original` +$29.2955 realised / +$6.4068 open; new C2 variants 3 open each; **`vol_funding_tailwind` 336 cycles, 2 accepted / 2 rejected, 1 open / 1 closed (−$5.1563 realised, +$2.3278 open)**. | §5, `forward_status.json/.md`, `v16_7_report_status.json`, `v19_watch.jsonl` |
+| 6. V16.7 monitoring window | First completed 24h report `20261215T1757Z-24h` = **FAIL** on one bookkeeping failure (`baseline C2 continuity missing`); the window runtime itself was green (97/97 samples, 0 gaps/restarts, verify ok, integrity ok, C2 +$24.9522, maxDD 0.906%). Root cause: baseline captured via CLI defaulting `c2={}`; fixed fail-closed in `3737743` (+10 regression tests, 44 passed); corrected baseline captured **2026-12-17T10:19:28Z** (C2 cycles 3139); first valid report due **2026-12-18T18:09Z**. | §6, `v16_7_report_status.json`, report `REPORT.md`, `/home/ubuntu/edge-staging/evidence/v16-7/` |
 
-**No strategy is qualified or promoted.** The new book is a research forward observation only (0 closed trades at this snapshot); the 100-closed-trade forward floor is not met.
+**No strategy is qualified or promoted.** The new book is a research forward observation only (1 closed trade at this snapshot, equity $997.17); the 100-closed-trade forward floor is not met. The V16.7 **FAIL** is recorded as FAIL (runtime green, bookkeeping defect fixed for the recaptured window); no deployed code/config/risk changed.
 
 ---
 
@@ -152,42 +152,78 @@ Residual/tooling notes: external TradingView widget is third-party (can log CORS
 
 ## 5. Continuous paper-book monitoring
 
-Final snapshot file: `research/external_tech/evidence/v19/forward_status.json` / `.md`; 30-min watcher `/tmp/opencode/v19_watch.jsonl` (through 18:40Z). Tool: `tools/v19_forward_monitor.py` (read-only; accepted/rejected signals, open positions, closed trades, realised, unrealised/open funding, health/cycles/services).
-- All 7 pre-existing services active, unchanged PIDs; `vizhi-vol-fund-paper` active PID 3747083.
-- `c2_original`: cycles 2804, equity **$1042.3407**, realised **+$16.2816**, open unrealised **+$25.9025**, 5 open / 6 closed, PF 4.201, accepted 11 / rejected 65.
-- `c2_funding_tailwind`: cycles 320, equity **$1000.1234**, realised 0, open unrealised +$0.1234, 1 open (ADA short) / 0 closed, accepted 1 / rejected 1.
-- `c2_short_only`: cycles 320, equity $1000.0000, 1 open (ADA short) / 0 closed, accepted 1 / rejected 1.
-- `vol_funding_tailwind`: cycles 2, equity $1000.0000, 0 open / 0 closed, accepted 0 / rejected 0 (just started; 20 processed bars).
-- Staging paper books (DB read-only): Adaptive 6 closed +$4.3891 (6 accepted / 6 rejected SAME_SIDE_CAP), Gold user2/user3 each 1 open XAU short (1 accepted each), heartbeat fresh; staging unrealised P&L not exposed by DB (no mark feed; reported null, not fabricated).
-- **New C2 books now have accepted trades** (ADA short opened 2026-12-16T04:00Z); no loosening. Existing paper books preserved; no real-money order.
+Final snapshot: `research/external_tech/evidence/v19/forward_status.json` / `.md` (2026-12-17 10:20Z; earlier 30-min watcher `/tmp/opencode/v19_watch.jsonl` through 2026-12-16 18:49Z). Tool: `tools/v19_forward_monitor.py` (read-only; accepted/rejected signals, open positions, closed trades, realised, unrealised/open funding, health/cycles/services).
+
+| Book | Unit | Cycles | Equity | Return % | Realised | Unrealised | Open | Closed | PF | Accepted | Rejected |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c2_original | vizhi-c2-paper | 3140 | 1035.7966 | +3.5797 | +29.2955 | +6.4068 | 5 | 8 | 6.759 | 13 | 69 |
+| c2_funding_tailwind | vizhi-c2-ft-paper | 656 | 995.2469 | −0.4753 | 0 | −4.7789 | 3 | 0 | — | 3 | 8 |
+| c2_short_only | vizhi-c2-short-paper | 655 | 994.9703 | −0.5030 | 0 | −5.0555 | 3 | 0 | — | 3 | 8 |
+| vol_funding_tailwind | vizhi-vol-fund-paper | 336 | 997.1695 | −0.2831 | −5.1563 | +2.3278 | 1 | 1 | 0.0 | 2 | 2 |
+
+- All **eight** services active: 7 pre-existing (`vizhi-staging-engine`, `vizhi-staging-web`, `vizhi-c2-paper`, `vizhi-c2-ft-paper`, `vizhi-c2-short-paper`, `vizhi-stability-monitor`, `vizhi-collector`) + isolated `vizhi-vol-fund-paper`.
+- **Host maintenance restart:** at **2026-12-17T06:49:13–25Z** host `unattended-upgrades` upgraded `libpython3.12t64` and `needrestart` restarted all eight Python services (journal shown in `v16_7_report_status.json`). No host reboot (boot_id unchanged); state files persisted and cycle counters continued (C2 3097→3138+, vol 294→336); monitor raised one `service_restart` alert and resumed; no trades lost. This occurred outside the V16.7 2026-12-15T17:57Z window.
+- **New C2 variants have accepted trades and movement:** 3 accepted / 8 rejected each, 3 open each, unrealised −$4.78 / −$5.06; no filter loosened.
+- **`vol_funding_tailwind` first forward trades:** 2 accepted / 2 rejected (both filtered by funding headwind: ETH carry 4.13e-5, DOGE 8.4e-6 < 5e-5), 1 open / 1 closed. Closed: BTC short entered 2026-12-16T16:04:47Z, stopped 2026-12-17T04:00Z after 3 bars, **−1.031 R = −$5.1563** (funding received +$0.0068); open: LTC short (entry $41.06, stop $42.886, target $35.583), unrealised +$2.3278. Equity $997.1695, book health at 10:20Z `ok` (337 cycles, max DD 0.453%, 0 unresolved funding, error null). Still far below any qualification (100 closed trades) — observation only.
+- Staging paper books (DB read-only): Adaptive **11 closed −$0.9903** (3 wins; 11 accepted / 31 rejected SAME_SIDE_CAP), Gold user2/user3 each 1 open XAU short (1 accepted each), heartbeat 10:19Z fresh; staging unrealised P&L not exposed by DB (no mark feed; reported null, not fabricated).
+- Existing paper books preserved; no real-money order; no config/risk/strategy change to deployed staging.
 
 ---
 
 ## 6. V16.7 monitoring window verification
 
-<!-- V16_7_RESULT -->
-Pending first completed 24h report window. Baseline/window established 2026-12-15T17:57:25Z (`v16-7`, deployed `cbf4dee`); timer next elapse `2026-12-16 18:09:26Z` (daily 18:05UTC + randomized delay). Monitor heartbeat at 06:12Z: ok, 50 samples, no critical, run_id `98df80ddf2604ee0b27160978813834a`. Historical V16.2/V16.3 baseline/report files preserved (30/30 SHA-256 unchanged from execution audit addendum). Verification of the first green V16.7 report will replace this placeholder after 18:07Z.
+### 6.1 First completed 24h window `20261215T1757Z-24h` — **FAIL (bookkeeping; runtime green)**
+
+Report: `/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/REPORT.md` (timer run 2026-12-16T18:09:36Z, pushed on `ops/release-evidence` as `835c677`).
+
+| Check | Result |
+|---|---|
+| Verdict | **FAIL** — single failure `baseline C2 continuity missing` |
+| Samples | expected 97 / collected 97 / matched 97, missing 0, failed 0, duplicate records 0 |
+| Duration | complete (2026-12-15T17:57:25Z → 2026-12-16T17:57:25Z) |
+| Gaps / monitor restarts / numbering resets | 0 / none / none |
+| Service identity vs baseline | unchanged (none); host reboot `False` |
+| Runtime verification | `ok: true`, `critical: []` |
+| Financial integrity | fingerprint consistent; expected growth fields only (`paper_funding_*`, `funding_coverage_rows`, `trades_rows`) |
+| C2 in window | equity 1045.6977 → 1070.6499 (+24.9522), max DD 0.906%, 288 snapshots, 5 open at close |
+| Staging books in window | Adaptive 0 closed, 2 open, DD 0%; Gold users 2/3 0 closed, 1 open each |
+
+**Root cause:** the baseline (`/home/ubuntu/edge-staging/evidence/v16-7/baseline.json`) was captured via the `tools/release_baseline.py` CLI, which defaulted `c2={}`; the report's `require_c2` continuity check correctly refused to PASS. The fail-closed check is not weakened and the FAIL is not re-labelled — the report and baseline are preserved as history.
+
+**Fix (`ops/release-evidence` `3737743`, pushed):**
+- `release_baseline.snapshot_c2()` reads and validates `cycles`/positive `equity`/positions; `capture(c2_state=...)` fails closed (`BaselineError`, no file written) on unreadable/incomplete state; CLI requires `--c2-state`;
+- `staging_deploy` passes `c2_state` through the same validated reader (no silent `{'error': ...}` baseline);
+- 10 new regression tests (`TestBaselineC2Capture`) covering valid snapshot, unreadable state, incomplete/negative/bool states, CLI requirement, deploy-source use; repaired the stale V16.1-config test to read the active `v16_7_report.json`. `tests/test_v16_2_missing_evidence.py`: **44 passed**.
+
+### 6.2 Recaptured window (in progress)
+
+- Host maintenance restart (06:49Z, §5) had changed service PIDs/collector PIDs, so a fresh baseline was required anyway. Captured with the fixed CLI at the monitor sample timestamp **2026-12-17T10:19:28.099497Z**: `baseline-20261217.json`, C2 cycles **3139** / equity 1035.7966 / 5 positions, current service & collector identities, deployed commit `cbf4dee` verified in `/home/ubuntu/edge`.
+- `deploy/v16_7_report.json` baseline repointed to the new file; commit `3737743`. Today's 18:09Z timer run will fail closed (`first observation window has not completed yet`, exit 2, no evidence written); the **first valid 24h report is due 2026-12-18T18:09Z** covering 2026-12-17T10:19:28Z → 2026-12-18T10:19:28Z.
+- Historical V16.2/V16.3 baselines/reports and the failed V16.7 baseline (`baseline.json`) remain untouched. Monitor heartbeat 2026-12-17T10:19Z: ok, 162+ samples, critical `[]`, no missed samples.
 
 ---
 
 ## 7. Remaining limitations / non-claims
-- No strategy qualified; VOL funding book and C2 variants have 0 closed forward trades (100-trade floor far away); forward results are observations, not qualification.
+- No strategy qualified; VOL funding book has 1 closed forward trade (stop) and the C2 variants 0 closed (3 open each) — the 100-closed-trade floor is far away; forward results are observations, not qualification.
 - 730d monthly consistency weak (14/24 positive, 58.3%; holdout 50%); unseen active-month positive share 41%; LONG side negative on 730d; ATOM negative pair; unseen period single 8-pair era with lower edge.
 - V18-CONT-1 (`n=328`) was post-hoc overlay; V19 causal gate-first stream (`n=357`) changes 30 trades/one missing; forward book max 5 vs uncapped 11–12 concurrent; capped portfolio assessed separately.
 - Raw-ms funding convention shared with research; audit disclosed 53/357 gate flips and 88 uncharged exit-boundary settlements under strict 8h canonicalization; changing needs preregistration.
 - Independent audit residuals R1–R3 (M1 test non-discriminating under faithful fetcher; docs "four files" nit events lazy; fetch_entry_ltf exception path delegated to cycle handler); M3/H1 disclosed.
 - Staging DB paper unrealised P&L unavailable without a mark feed; reported null.
 - Professional TradingView third-party widget logs external CORS/permissions policy messages in some environments; core charts (Chart.js equity/reports, LightweightCharts mybot) rendered and were checked.
-- V16.7 baseline is a forward corrected baseline captured 2026-12-15T17:57Z, not a reconstruction of the 2026-12-14 deployment instant; original historical baselines/reports untouched.
-- No production deployment, no live exchange key/OAuth/withdrawals/trading, no real-money order, no paid credits, no risk-limit/config change to deployed staging; all changes are in research/fix branches; one isolated research service added (`vizhi-vol-fund-paper`).
+- **V16.7 window `20261215T1757Z-24h` is FAIL** (`baseline C2 continuity missing` — baseline captured via CLI defaulting `c2={}`); runtime evidence for that window was green and the fail-closed report check was correct. Root cause fixed and tested in report tooling `3737743`; the recaptured window (`baseline-20261217.json`, anchored 2026-12-17T10:19:28Z) cannot produce its first valid 24h report before **2026-12-18T18:09Z**. That report is not yet verified here.
+- The 2026-12-15T17:57Z baseline was a forward corrected baseline, not a reconstruction of the 2026-12-14 deployment instant; original historical baselines/reports untouched. The failed V16.7 baseline is preserved untouched beside the recaptured one.
+- Host `unattended-upgrades` restarted all eight Python services at 2026-12-17T06:49Z (libpython3.12 upgrade via needrestart); state persisted and no trades were lost, but it reset service/collector identities and forced the recaptured baseline.
+- No production deployment, no live exchange key/OAuth/withdrawals/trading, no real-money order, no paid credits, no risk-limit/config change to deployed staging; all changes are in research/fix branches and report tooling; one isolated research service added (`vizhi-vol-fund-paper`).
 
 ## 8. Evidence index
 - `research/external_tech/evidence/v19/V19_PREREGISTRATION.md`
-- `vol_funding_gate_first.json`, `unseen_data_manifest.json`, `unseen_validation.json`, `advanced_research.json`, `portfolio.json`, `c2_no_trades_diagnosis.json`, `forward_status.json/.md` under `research/external_tech/evidence/v19/`
+- `vol_funding_gate_first.json`, `unseen_data_manifest.json`, `unseen_validation.json`, `advanced_research.json`, `portfolio.json`, `c2_no_trades_diagnosis.json`, `forward_status.json/.md`, `v16_7_report_status.json` under `research/external_tech/evidence/v19/`
+- V16.7 report evidence: `/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/` (`REPORT.md`, `summary.json`, push `835c677`); failed baseline `/home/ubuntu/edge-staging/evidence/v16-7/baseline.json`; recaptured baseline `/home/ubuntu/edge-staging/evidence/v16-7/baseline-20261217.json`; report-tooling fix commit `3737743` (`ops/release-evidence`, pushed) with `tests/test_v16_2_missing_evidence.py` 44 passed.
 - `research/external_tech/evidence/v19/vol_funding_impl/parity.json`
 - `research/external_tech/evidence/v19/vol_funding_impl_audit/` (`V19_VOL_FUNDING_IMPLEMENTATION_AUDIT.md`, meta/log/session, `parity_after_fix.json`, `tests_after_fix.log`, `runtime_safety.json`, credit snapshots)
 - `research/external_tech/evidence/v19/vol_funding_impl_closure/` (`V19_VOL_FUNDING_CLOSURE.md`, meta/attempt log/session, `credit_before/after.json`, `runtime_before/start.json`)
 - `research/external_tech/evidence/v19/playwright_qa/` (`qa_evidence.json`, `screenshots/` 45 PNG, `traces/trace-short-alice-login-reports-mybot.tar.gz`)
 - Code: `tools/v19_vol_funding.py`, `v19_unseen_validation.py`, `v19_research_extra.py`, `v19_portfolio.py`, `v19_c2_diagnosis.py`, `v19_fetch_unseen.py`, `v19_forward_monitor.py`, `v19_qa_env.py`, `v19_playwright_qa.py`; implementation in `edge-vol-funding` `research/vol-funding-v1` @ `13fe839`.
-- Tests: `tests/test_v19_playwright_qa_regressions.py` (4), `tests/test_freepi_audit_policy.py` (17), implementation `tests/test_vol_funding_engine.py` (36) + paper suite (127).
-- `STRATEGY_EXPERIMENT_LEDGER.md` V19 rows, `WORK_PROGRESS.md`, `FINAL_OWNER_HANDOFF.md`, `.agents/skills/playwright-cli-qa/SKILL.md`.
+- Tests: `tests/test_v19_playwright_qa_regressions.py` (4), `tests/test_freepi_audit_policy.py` (17), implementation `tests/test_vol_funding_engine.py` (36) + paper suite (127), report tooling `tests/test_v16_2_missing_evidence.py` (44 passed).
+- `STRATEGY_EXPERIMENT_LEDGER.md` V19 rows, `WORK_PROGRESS.md`, `FINAL_OWNER_HANDOFF.md`, `FORWARD_PAPER_TRADING_STATUS.md`, `.agents/skills/playwright-cli-qa/SKILL.md`.

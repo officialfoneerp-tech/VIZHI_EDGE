@@ -1,0 +1,1048 @@
+{
+  "baseline_c2_fix": {
+    "branch": "ops/release-evidence",
+    "changes": [
+      "release_baseline.snapshot_c2() validates cycles/positive equity/positions and capture(c2_state=...) fails closed",
+      "release_baseline CLI requires --c2-state",
+      "staging_deploy passes c2_state through the validated reader",
+      "10 regression tests in tests/test_v16_2_missing_evidence.py::TestBaselineC2Capture + repair test_prepared_timer_config_requires_continuity to active v16_7 config"
+    ],
+    "commit": "3737743843cc3dc2a7d63c4b73564cdae689cc75",
+    "repo": "/home/ubuntu/edge-report-v16-1",
+    "tests": "tests/test_v16_2_missing_evidence.py 44 passed"
+  },
+  "deployed_checkout": "/home/ubuntu/edge",
+  "deployed_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+  "forward_snapshot_20261217T1020Z": {
+    "generated_utc": "2026-12-17T10:20:03.922963+00:00",
+    "json_books": {
+      "c2_funding_tailwind": {
+        "accepted_signals": 3,
+        "active": true,
+        "cash": 1000.0258,
+        "closed_recent": [],
+        "closed_trades": 0,
+        "complete_trades": 0,
+        "created": "2026-12-15T03:47:42+00:00",
+        "cycles": 656,
+        "dir": "/home/ubuntu/c2-ft-paper",
+        "enabled": true,
+        "equity": 995.2469,
+        "event_kinds": {
+          "filtered": 8,
+          "open": 3
+        },
+        "funding_unresolved": 0,
+        "health_error": null,
+        "health_status": "ok",
+        "health_updated": "2026-12-17T10:19:55+00:00",
+        "last_bar": "2026-12-17 04:00:00+00:00",
+        "max_drawdown_pct": 1.0274922524978727,
+        "name": "c2_funding_tailwind",
+        "open": [
+          {
+            "carry_entry": null,
+            "entry": 0.122,
+            "entry_bar": "2026-12-16 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.025818,
+            "notional": 150.5220273918002,
+            "pair": "ADA/USDT:USDT",
+            "qty": 1233.7871097688542,
+            "risk_dollars": 5.0,
+            "side": "SHORT",
+            "stop": 0.12605256300735443,
+            "target": 0.1098423109779367
+          },
+          {
+            "carry_entry": null,
+            "entry": 45117.6,
+            "entry_bar": "2026-12-17 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.0,
+            "notional": 131.13836213293422,
+            "pair": "BTC/USDT:USDT",
+            "qty": 0.0029065899368081244,
+            "risk_dollars": 5.0087655,
+            "side": "SHORT",
+            "stop": 46840.844629925465,
+            "target": 39947.8661102236
+          },
+          {
+            "carry_entry": null,
+            "entry": 1397.83,
+            "entry_bar": "2026-12-17 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.0,
+            "notional": 126.85715832577822,
+            "pair": "ETH/USDT:USDT",
+            "qty": 0.09075292297759972,
+            "risk_dollars": 5.0087655,
+            "side": "SHORT",
+            "stop": 1453.0212306035178,
+            "target": 1232.2563081894464
+          }
+        ],
+        "open_funding_accrued": 0.0258,
+        "open_positions": 3,
+        "open_total_mtm_pnl": -4.7531,
+        "present": true,
+        "profit_factor": null,
+        "realised_pnl": 0,
+        "rejected_signals": 8,
+        "return_pct": -0.4753,
+        "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)",
+        "signals": {
+          "filtered": 8,
+          "last_filtered": [
+            {
+              "at": "2026-12-17T04:03:10+00:00",
+              "carry": 0.0,
+              "kind": "filtered",
+              "pair": "BNB/USDT:USDT",
+              "rate": 0.0,
+              "reason": "funding headwind (carry +0.000000 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 00:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_tailwind"
+            },
+            {
+              "at": "2026-12-17T08:04:33+00:00",
+              "carry": 4.85e-06,
+              "kind": "filtered",
+              "pair": "SOL/USDT:USDT",
+              "rate": 4.85e-06,
+              "reason": "funding headwind (carry +0.000005 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_tailwind"
+            },
+            {
+              "at": "2026-12-17T08:04:34+00:00",
+              "carry": 3.852e-05,
+              "kind": "filtered",
+              "pair": "XRP/USDT:USDT",
+              "rate": 3.852e-05,
+              "reason": "funding headwind (carry +0.000039 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_tailwind"
+            },
+            {
+              "at": "2026-12-17T08:04:36+00:00",
+              "carry": 3.661e-05,
+              "kind": "filtered",
+              "pair": "DOGE/USDT:USDT",
+              "rate": 3.661e-05,
+              "reason": "funding headwind (carry +0.000037 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_tailwind"
+            },
+            {
+              "at": "2026-12-17T08:04:40+00:00",
+              "carry": 0.0,
+              "kind": "filtered",
+              "pair": "BNB/USDT:USDT",
+              "rate": 0.0,
+              "reason": "funding headwind (carry +0.000000 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_tailwind"
+            }
+          ],
+          "last_missed": [],
+          "missed": 0,
+          "reasons": {
+            "funding headwind (carry +0.000000 < +0.00005)": 2,
+            "funding headwind (carry +0.000005 < +0.00005)": 2,
+            "funding headwind (carry +0.000037 < +0.00005)": 2,
+            "funding headwind (carry +0.000039 < +0.00005)": 2
+          }
+        },
+        "start_equity": 1000.0,
+        "state_mode": "0o600",
+        "status": "running",
+        "unit": "vizhi-c2-ft-paper",
+        "unrealised_pnl": -4.7789,
+        "variant": "funding_tailwind",
+        "win_rate_pct": null
+      },
+      "c2_original": {
+        "accepted_signals": 13,
+        "active": true,
+        "cash": 1029.3898,
+        "closed_recent": [
+          {
+            "adx": 47.46,
+            "atr_pct": 0.04391,
+            "bars": 30,
+            "cost": 0.0809,
+            "entry": 0.1291,
+            "entry_ms": 1796572800000,
+            "entry_time": "2026-12-06T16:02:09+00:00",
+            "exit": 0.1244,
+            "exit_ms": 1797004800000,
+            "exit_time": "2026-12-11 16:00:00+00:00",
+            "funding": -0.0889,
+            "funding_complete": true,
+            "funding_error": null,
+            "gross_pnl": 2.7613,
+            "id": "ADA/USDT:USDT:2026-12-06 16:00:00+00:00",
+            "net_pnl": 2.5915,
+            "pair": "ADA/USDT:USDT",
+            "qty": 587.51456165,
+            "r": 0.5183,
+            "reason": "Time",
+            "regime_conf": 1.0,
+            "risk_dollars": 5.0,
+            "rsi": 47.13,
+            "side": "SHORT",
+            "vol_ratio": 0.861
+          },
+          {
+            "adx": 48.49,
+            "atr_pct": 0.03845,
+            "bars": 30,
+            "cost": 0.092,
+            "entry": 462.03,
+            "entry_ms": 1796587200000,
+            "entry_time": "2026-12-06T20:02:35+00:00",
+            "exit": 443.49,
+            "exit_ms": 1797019200000,
+            "exit_time": "2026-12-11 20:00:00+00:00",
+            "funding": 0.0103,
+            "funding_complete": true,
+            "funding_error": null,
+            "gross_pnl": 3.4771,
+            "id": "BNB/USDT:USDT:2026-12-06 20:00:00+00:00",
+            "net_pnl": 3.3954,
+            "pair": "BNB/USDT:USDT",
+            "qty": 0.18754488,
+            "r": 0.6792,
+            "reason": "Time",
+            "regime_conf": 1.0,
+            "risk_dollars": 4.999041500000001,
+            "rsi": 43.92,
+            "side": "SHORT",
+            "vol_ratio": 0.531
+          },
+          {
+            "adx": 29.42,
+            "atr_pct": 0.03222,
+            "bars": 30,
+            "cost": 0.1011,
+            "entry": 49897.0,
+            "entry_ms": 1796846400000,
+            "entry_time": "2026-12-09T20:03:50+00:00",
+            "exit": 46789.5,
+            "exit_ms": 1797278400000,
+            "exit_time": "2026-12-14 20:00:00+00:00",
+            "funding": 0.0173,
+            "funding_complete": true,
+            "funding_error": null,
+            "gross_pnl": 6.3742,
+            "id": "BTC/USDT:USDT:2026-12-09 20:00:00+00:00",
+            "net_pnl": 6.2905,
+            "pair": "BTC/USDT:USDT",
+            "qty": 0.00205124,
+            "r": 1.2715,
+            "reason": "Time",
+            "regime_conf": 0.711,
+            "risk_dollars": 4.9472605,
+            "rsi": 57.93,
+            "side": "SHORT",
+            "vol_ratio": 1.57
+          },
+          {
+            "adx": 31.82,
+            "atr_pct": 0.02187,
+            "bars": 30,
+            "cost": 0.1613,
+            "entry": 446.01,
+            "entry_ms": 1797033600000,
+            "entry_time": "2026-12-12T00:01:37+00:00",
+            "exit": 430.67,
+            "exit_ms": 1797465600000,
+            "exit_time": "2026-12-17 00:00:00+00:00",
+            "funding": 0.0545,
+            "funding_complete": true,
+            "funding_error": null,
+            "gross_pnl": 5.3303,
+            "id": "BNB/USDT:USDT:2026-12-12 00:00:00+00:00",
+            "net_pnl": 5.2235,
+            "pair": "BNB/USDT:USDT",
+            "qty": 0.34747611,
+            "r": 1.0275,
+            "reason": "Time",
+            "regime_conf": 0.777,
+            "risk_dollars": 5.083525,
+            "rsi": 46.57,
+            "side": "SHORT",
+            "vol_ratio": 0.621
+          },
+          {
+            "adx": 28.3,
+            "atr_pct": 0.02529,
+            "bars": 30,
+            "cost": 0.1383,
+            "entry": 0.04773,
+            "entry_ms": 1797048000000,
+            "entry_time": "2026-12-12T04:02:02+00:00",
+            "exit": 0.04493,
+            "exit_ms": 1797480000000,
+            "exit_time": "2026-12-17 04:00:00+00:00",
+            "funding": 0.0728,
+            "funding_complete": true,
+            "funding_error": null,
+            "gross_pnl": 7.8558,
+            "id": "DOGE/USDT:USDT:2026-12-12 04:00:00+00:00",
+            "net_pnl": 7.7904,
+            "pair": "DOGE/USDT:USDT",
+            "qty": 2805.64894471,
+            "r": 1.5334,
+            "reason": "Time",
+            "regime_conf": 0.681,
+            "risk_dollars": 5.080528,
+            "rsi": 47.29,
+            "side": "SHORT",
+            "vol_ratio": 0.643
+          }
+        ],
+        "closed_trades": 8,
+        "complete_trades": 8,
+        "created": "2026-12-06T13:21:11+00:00",
+        "cycles": 3140,
+        "dir": "/home/ubuntu/c2-paper",
+        "enabled": true,
+        "equity": 1035.7966,
+        "event_kinds": {
+          "close": 8,
+          "missed": 69,
+          "open": 13
+        },
+        "funding_unresolved": 0,
+        "health_error": null,
+        "health_status": "ok",
+        "health_updated": "2026-12-17T10:20:00+00:00",
+        "last_bar": "2026-12-17 04:00:00+00:00",
+        "max_drawdown_pct": 3.255340752375683,
+        "name": "c2_original",
+        "open": [
+          {
+            "carry_entry": null,
+            "entry": 0.7813,
+            "entry_bar": "2026-12-12 12:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.017682,
+            "notional": 166.7055647282628,
+            "pair": "XRP/USDT:USDT",
+            "qty": 213.36946720627517,
+            "risk_dollars": 5.071445,
+            "side": "SHORT",
+            "stop": 0.8050683726092692,
+            "target": 0.7099948821721923
+          },
+          {
+            "carry_entry": null,
+            "entry": 58.15,
+            "entry_bar": "2026-12-13 08:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.032909,
+            "notional": 155.51558790797154,
+            "pair": "SOL/USDT:USDT",
+            "qty": 2.6743867224070774,
+            "risk_dollars": 5.0530725,
+            "side": "SHORT",
+            "stop": 60.039432241666226,
+            "target": 52.481703275001315
+          },
+          {
+            "carry_entry": null,
+            "entry": 0.1218,
+            "entry_bar": "2026-12-15 20:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.043726,
+            "notional": 161.04126084428648,
+            "pair": "ADA/USDT:USDT",
+            "qty": 1322.1778394440598,
+            "risk_dollars": 5.2284885,
+            "side": "SHORT",
+            "stop": 0.12575445177193292,
+            "target": 0.10993664468420125
+          },
+          {
+            "carry_entry": null,
+            "entry": 45117.5,
+            "entry_bar": "2026-12-17 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.0,
+            "notional": 138.03767340785996,
+            "pair": "BTC/USDT:USDT",
+            "qty": 0.003059515119584639,
+            "risk_dollars": 5.2722929999999995,
+            "side": "SHORT",
+            "stop": 46840.744629925466,
+            "target": 39947.7661102236
+          },
+          {
+            "carry_entry": null,
+            "entry": 435.07,
+            "entry_bar": "2026-12-17 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.0,
+            "notional": 178.72349002335346,
+            "pair": "BNB/USDT:USDT",
+            "qty": 0.4107924932156974,
+            "risk_dollars": 5.2722929999999995,
+            "side": "SHORT",
+            "stop": 447.9044433919138,
+            "target": 396.5666698242586
+          }
+        ],
+        "open_funding_accrued": 0.0943,
+        "open_positions": 5,
+        "open_total_mtm_pnl": 6.5012,
+        "present": true,
+        "profit_factor": 6.759,
+        "realised_pnl": 29.2955,
+        "rejected_signals": 69,
+        "return_pct": 3.5797,
+        "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+        "signals": {
+          "filtered": 0,
+          "last_filtered": [],
+          "last_missed": [
+            {
+              "at": "2026-12-13T08:01:41+00:00",
+              "kind": "missed",
+              "pair": "ADA/USDT:USDT",
+              "reason": "max_open",
+              "signal_bar": "2026-12-13 04:00:00+00:00"
+            },
+            {
+              "at": "2026-12-17T04:03:02+00:00",
+              "kind": "missed",
+              "pair": "ETH/USDT:USDT",
+              "reason": "max_open",
+              "signal_bar": "2026-12-17 00:00:00+00:00"
+            },
+            {
+              "at": "2026-12-17T04:08:06+00:00",
+              "kind": "missed",
+              "pair": "DOGE/USDT:USDT",
+              "reason": "max_open",
+              "signal_bar": "2026-12-17 00:00:00+00:00"
+            },
+            {
+              "at": "2026-12-17T08:04:31+00:00",
+              "kind": "missed",
+              "pair": "ETH/USDT:USDT",
+              "reason": "max_open",
+              "signal_bar": "2026-12-17 04:00:00+00:00"
+            },
+            {
+              "at": "2026-12-17T08:04:35+00:00",
+              "kind": "missed",
+              "pair": "DOGE/USDT:USDT",
+              "reason": "max_open",
+              "signal_bar": "2026-12-17 04:00:00+00:00"
+            }
+          ],
+          "missed": 69,
+          "reasons": {
+            "max_open": 69
+          }
+        },
+        "start_equity": 1000.0,
+        "state_mode": "0o600",
+        "status": "running",
+        "unit": "vizhi-c2-paper",
+        "unrealised_pnl": 6.4068,
+        "variant": "original",
+        "win_rate_pct": 87.5
+      },
+      "c2_short_only": {
+        "accepted_signals": 3,
+        "active": true,
+        "cash": 1000.0258,
+        "closed_recent": [],
+        "closed_trades": 0,
+        "complete_trades": 0,
+        "created": "2026-12-15T03:47:43+00:00",
+        "cycles": 655,
+        "dir": "/home/ubuntu/c2-short-paper",
+        "enabled": true,
+        "equity": 994.9703,
+        "event_kinds": {
+          "filtered": 8,
+          "open": 3
+        },
+        "funding_unresolved": 0,
+        "health_error": null,
+        "health_status": "ok",
+        "health_updated": "2026-12-17T10:19:54+00:00",
+        "last_bar": "2026-12-17 04:00:00+00:00",
+        "max_drawdown_pct": 1.0428557087982315,
+        "name": "c2_short_only",
+        "open": [
+          {
+            "carry_entry": null,
+            "entry": 0.1219,
+            "entry_bar": "2026-12-16 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.025796,
+            "notional": 150.39864868082384,
+            "pair": "ADA/USDT:USDT",
+            "qty": 1233.7871097688585,
+            "risk_dollars": 5.0,
+            "side": "SHORT",
+            "stop": 0.1259525630073544,
+            "target": 0.10974231097793674
+          },
+          {
+            "carry_entry": null,
+            "entry": 45094.5,
+            "entry_bar": "2026-12-17 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.0,
+            "notional": 131.05507402220545,
+            "pair": "BTC/USDT:USDT",
+            "qty": 0.002906231891299503,
+            "risk_dollars": 5.0081485,
+            "side": "SHORT",
+            "stop": 46817.744629925466,
+            "target": 39924.7661102236
+          },
+          {
+            "carry_entry": null,
+            "entry": 1396.88,
+            "entry_bar": "2026-12-17 04:00:00+00:00",
+            "entry_funding_rate": null,
+            "funding": 0.0,
+            "notional": 126.75532689126331,
+            "pair": "ETH/USDT:USDT",
+            "qty": 0.09074174366535658,
+            "risk_dollars": 5.0081485,
+            "side": "SHORT",
+            "stop": 1452.071230603518,
+            "target": 1231.3063081894466
+          }
+        ],
+        "open_funding_accrued": 0.0258,
+        "open_positions": 3,
+        "open_total_mtm_pnl": -5.0297,
+        "present": true,
+        "profit_factor": null,
+        "realised_pnl": 0,
+        "rejected_signals": 8,
+        "return_pct": -0.503,
+        "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)",
+        "signals": {
+          "filtered": 8,
+          "last_filtered": [
+            {
+              "at": "2026-12-17T04:02:21+00:00",
+              "carry": 0.0,
+              "kind": "filtered",
+              "pair": "BNB/USDT:USDT",
+              "rate": 0.0,
+              "reason": "funding headwind (carry +0.000000 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 00:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_short_only"
+            },
+            {
+              "at": "2026-12-17T08:04:32+00:00",
+              "carry": 4.85e-06,
+              "kind": "filtered",
+              "pair": "SOL/USDT:USDT",
+              "rate": 4.85e-06,
+              "reason": "funding headwind (carry +0.000005 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_short_only"
+            },
+            {
+              "at": "2026-12-17T08:04:33+00:00",
+              "carry": 3.852e-05,
+              "kind": "filtered",
+              "pair": "XRP/USDT:USDT",
+              "rate": 3.852e-05,
+              "reason": "funding headwind (carry +0.000039 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_short_only"
+            },
+            {
+              "at": "2026-12-17T08:04:36+00:00",
+              "carry": 3.661e-05,
+              "kind": "filtered",
+              "pair": "DOGE/USDT:USDT",
+              "rate": 3.661e-05,
+              "reason": "funding headwind (carry +0.000037 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_short_only"
+            },
+            {
+              "at": "2026-12-17T08:04:39+00:00",
+              "carry": 0.0,
+              "kind": "filtered",
+              "pair": "BNB/USDT:USDT",
+              "rate": 0.0,
+              "reason": "funding headwind (carry +0.000000 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-17 04:00:00+00:00",
+              "threshold": 5e-05,
+              "variant": "funding_short_only"
+            }
+          ],
+          "last_missed": [],
+          "missed": 0,
+          "reasons": {
+            "funding headwind (carry +0.000000 < +0.00005)": 2,
+            "funding headwind (carry +0.000005 < +0.00005)": 2,
+            "funding headwind (carry +0.000037 < +0.00005)": 2,
+            "funding headwind (carry +0.000039 < +0.00005)": 2
+          }
+        },
+        "start_equity": 1000.0,
+        "state_mode": "0o600",
+        "status": "running",
+        "unit": "vizhi-c2-short-paper",
+        "unrealised_pnl": -5.0555,
+        "variant": "funding_short_only",
+        "win_rate_pct": null
+      },
+      "vol_funding_tailwind": {
+        "accepted_signals": 2,
+        "active": true,
+        "cash": 994.8417,
+        "closed_recent": [
+          {
+            "atr_pct": 0.02916,
+            "atr_pct_rank": 0.7,
+            "bars": 3,
+            "carry_entry": 6.369e-05,
+            "cost": 0.163242,
+            "entry": 42753.5,
+            "entry_bar_ms": 1797436800000,
+            "entry_ms": 1797436800000,
+            "entry_time": "2026-12-16T16:04:47+00:00",
+            "exit": 44626.93571429,
+            "exit_ms": 1797480000000,
+            "exit_time": "2026-12-17 04:00:00+00:00",
+            "fee": 0.163242,
+            "fee_model": "fixed_0.0007_per_side",
+            "fee_r": 0.03264927,
+            "funding": 0.006796,
+            "funding_complete": true,
+            "funding_error": null,
+            "funding_r": -0.00135921,
+            "funding_rate_entry": 6.369e-05,
+            "gross_pnl": -4.999863,
+            "gross_r": -1.0,
+            "id": "BTC/USDT:USDT:2026-12-16 16:00:00+00:00",
+            "net_pnl": -5.156309,
+            "pair": "BTC/USDT:USDT",
+            "qty": 0.00266882,
+            "r": -1.03129006,
+            "reason": "Stop Loss",
+            "risk_dollars": 4.999863,
+            "side": "SHORT",
+            "signal_bar_ms": 1797422400000
+          }
+        ],
+        "closed_trades": 1,
+        "complete_trades": 1,
+        "created": "2026-12-16T06:18:44+00:00",
+        "cycles": 336,
+        "dir": "/home/ubuntu/vol-fund-paper",
+        "enabled": true,
+        "equity": 997.1695,
+        "event_kinds": {
+          "close": 1,
+          "filtered": 2,
+          "open": 2
+        },
+        "funding_unresolved": 0,
+        "health_error": null,
+        "health_status": "ok",
+        "health_updated": "2026-12-17T10:14:57+00:00",
+        "last_bar": "2026-12-17 04:00:00+00:00",
+        "max_drawdown_pct": 0.4530020586296439,
+        "name": "vol_funding_tailwind",
+        "open": [
+          {
+            "carry_entry": 0.0001,
+            "entry": 41.06,
+            "entry_bar": "2026-12-16 12:00:00+00:00",
+            "entry_funding_rate": 0.0001,
+            "funding": -0.001998,
+            "notional": 112.44913928012531,
+            "pair": "LTC/USDT:USDT",
+            "qty": 2.738654147104854,
+            "risk_dollars": 5.0,
+            "side": "SHORT",
+            "stop": 42.885714285714286,
+            "target": 35.58285714285715
+          }
+        ],
+        "open_funding_accrued": -0.002,
+        "open_positions": 1,
+        "open_total_mtm_pnl": 2.3258,
+        "present": true,
+        "profit_factor": 0.0,
+        "realised_pnl": -5.1563,
+        "rejected_signals": 2,
+        "return_pct": -0.2831,
+        "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)",
+        "signals": {
+          "filtered": 2,
+          "last_filtered": [
+            {
+              "at": "2026-12-16T16:04:48+00:00",
+              "atr_pct_rank": 0.75,
+              "carry": 4.13e-05,
+              "kind": "filtered",
+              "pair": "ETH/USDT:USDT",
+              "rate": 4.13e-05,
+              "reason": "funding headwind (carry +0.000041 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-16 12:00:00+00:00",
+              "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+              "threshold": 5e-05,
+              "variant": "vol_funding"
+            },
+            {
+              "at": "2026-12-16T16:04:51+00:00",
+              "atr_pct_rank": 0.7,
+              "carry": 8.4e-06,
+              "kind": "filtered",
+              "pair": "DOGE/USDT:USDT",
+              "rate": 8.4e-06,
+              "reason": "funding headwind (carry +0.000008 < +0.00005)",
+              "side": "SHORT",
+              "signal_bar": "2026-12-16 12:00:00+00:00",
+              "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+              "threshold": 5e-05,
+              "variant": "vol_funding"
+            }
+          ],
+          "last_missed": [],
+          "missed": 0,
+          "reasons": {
+            "funding headwind (carry +0.000008 < +0.00005)": 1,
+            "funding headwind (carry +0.000041 < +0.00005)": 1
+          }
+        },
+        "start_equity": 1000.0,
+        "state_mode": "0o600",
+        "status": "running",
+        "unit": "vizhi-vol-fund-paper",
+        "unrealised_pnl": 2.3278,
+        "variant": "vol_funding",
+        "win_rate_pct": 0.0
+      }
+    },
+    "services": {
+      "vizhi-c2-ft-paper": "active",
+      "vizhi-c2-paper": "active",
+      "vizhi-c2-short-paper": "active",
+      "vizhi-collector": "active",
+      "vizhi-stability-monitor": "active",
+      "vizhi-staging-engine": "active",
+      "vizhi-staging-web": "active",
+      "vizhi-v16-1-report.timer": "active",
+      "vizhi-vol-fund-paper": "active"
+    },
+    "staging_paper_books": {
+      "closed": [
+        {
+          "fees": 0.5046,
+          "n": 11,
+          "pnl": -0.9903,
+          "strategy": "adaptive",
+          "user_id": 1,
+          "wins": 3
+        }
+      ],
+      "heartbeat": "2026-12-17T10:19:06.034907+00:00",
+      "open": [
+        {
+          "amount": 0.00900105402342613,
+          "entry_price": 3703.27,
+          "entry_time": "2026-12-10 20:00:07.144498",
+          "exchange": "binance",
+          "id": 7,
+          "is_paper": 1,
+          "pair": "XAU/USDT",
+          "side": "SHORT",
+          "status": "OPEN",
+          "stop_loss": 3814.3681,
+          "strategy": "gold_oil",
+          "take_profit": 3481.0737999999997,
+          "user_id": 2
+        },
+        {
+          "amount": 0.00900105402342613,
+          "entry_price": 3703.27,
+          "entry_time": "2026-12-10 20:00:07.438224",
+          "exchange": "binance",
+          "id": 8,
+          "is_paper": 1,
+          "pair": "XAU/USDT",
+          "side": "SHORT",
+          "status": "OPEN",
+          "stop_loss": 3814.3681,
+          "strategy": "gold_oil",
+          "take_profit": 3481.0737999999997,
+          "user_id": 3
+        }
+      ],
+      "pairs_meta": {
+        "eligible": 500,
+        "mode": "auto",
+        "scanned": 547,
+        "t": "2026-12-17T10:19:06.052302+00:00"
+      },
+      "realised_pnl_total": -0.9903,
+      "rejected_reasons": [
+        {
+          "n": 31,
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "strategy": "adaptive",
+          "user_id": 1
+        }
+      ],
+      "signal_counts": [
+        {
+          "n": 11,
+          "signal_status": "ACCEPTED",
+          "strategy": "adaptive",
+          "user_id": 1
+        },
+        {
+          "n": 31,
+          "signal_status": "REJECTED",
+          "strategy": "adaptive",
+          "user_id": 1
+        },
+        {
+          "n": 1,
+          "signal_status": "ACCEPTED",
+          "strategy": "gold_oil",
+          "user_id": 2
+        },
+        {
+          "n": 1,
+          "signal_status": "ACCEPTED",
+          "strategy": "gold_oil",
+          "user_id": 3
+        }
+      ],
+      "unrealised_pnl": null,
+      "unrealised_reason": "staging DB stores no live mark; no mark feed is used by this read-only monitor"
+    },
+    "tool": "tools/v19_forward_monitor.py"
+  },
+  "generated_utc": "2026-12-17T10:20:38.216082+00:00",
+  "host_maintenance_restart_20261217": {
+    "alert": "2026-12-17T06:49:34Z critical=[monitor_restart, service_restart] gap_s=426.6",
+    "boot_id_unchanged": "a416e46c-3473-4dfc-a8ef-85269045750f",
+    "cause": "unattended-upgrades upgraded libpython3.12t64 3.12.3-1ubuntu0.18 -> 3.12.3-1ubuntu0.19 at 06:49:00Z; installed needrestart restarted all eight python3.12 services (journal 06:49:13-06:49:25Z).",
+    "host_reboot": false,
+    "note": "Outside the 2026-12-15T17:57Z window; monitor/collector resumed; no trades lost (state/cycles continued).",
+    "services_restarted": [
+      "vizhi-staging-engine",
+      "vizhi-staging-web",
+      "vizhi-c2-paper",
+      "vizhi-c2-ft-paper",
+      "vizhi-c2-short-paper",
+      "vizhi-vol-fund-paper",
+      "vizhi-stability-monitor",
+      "vizhi-collector"
+    ],
+    "state_persisted_and_cycles_continued": true,
+    "when": "2026-12-17T06:49:13Z-06:49:25Z"
+  },
+  "monitor_after_recapture": {
+    "critical": [],
+    "gap_s": 898.8,
+    "missed_samples": 0,
+    "ok": true,
+    "restart_detected": false,
+    "samples": 163,
+    "ts": "2026-12-17T10:19:28.099497+00:00"
+  },
+  "recaptured_window": {
+    "baseline_path": "/home/ubuntu/edge-staging/evidence/v16-7/baseline-20261217.json",
+    "c2": {
+      "cycles": 3139,
+      "equity": 1035.7966,
+      "positions": 5
+    },
+    "collector": {
+      "pids": [
+        1861415,
+        1861425
+      ],
+      "running": true
+    },
+    "deployed_at": "2026-12-17T10:19:41.791114+00:00",
+    "first_possible_completed_report_utc": "2026-12-18T18:09:00Z",
+    "historical_failed_baseline_preserved": "/home/ubuntu/edge-staging/evidence/v16-7/baseline.json",
+    "services": {
+      "vizhi-c2-paper": {
+        "invocation_id": "4fa62747d70d4eb58050daf96aec2343",
+        "pid": 1861292
+      },
+      "vizhi-staging-engine": {
+        "invocation_id": "0c51ebe1671344c98a8879728980e502",
+        "pid": 1861414
+      },
+      "vizhi-staging-web": {
+        "invocation_id": "bfc936cf1f944cdea24d438cd7fc84b2",
+        "pid": 1861331
+      }
+    },
+    "timer_behavior_today": "2026-12-17T18:09Z run fails closed exit 2 (first window not completed yet); no report/evidence written.",
+    "window_start": "2026-12-17T10:19:28.099497+00:00"
+  },
+  "window_20261215T1757Z_24h": {
+    "audit": {
+      "collected": 97,
+      "duplicate_records": 0,
+      "expected": 97,
+      "failed": [],
+      "first": "2026-12-15T17:57:25.319926+00:00",
+      "gaps": [],
+      "in_sample_restarts": [],
+      "last": "2026-12-16T17:57:18.659569+00:00",
+      "matched": 97,
+      "missing": [],
+      "numbering_resets": []
+    },
+    "c2_snapshot_at_report": {
+      "as_of": "2026-12-16T18:09:36.155021+00:00",
+      "c2": {
+        "cash": 1016.4925540848512,
+        "cycles": 2945,
+        "equity": 1070.6499,
+        "error": null,
+        "open_positions": 5,
+        "start_equity": 1000.0
+      },
+      "note": "cumulative snapshot at report time, not the window",
+      "staging_books": [
+        {
+          "closed_trades_cumulative": 6,
+          "equity_cumulative": 104.4800301248,
+          "fees_cumulative": 0.2621887822,
+          "funding_cumulative": 0.0909309718,
+          "realised_pnl_cumulative": 4.389099153,
+          "start_equity": 100.0,
+          "strategy": "adaptive",
+          "user_id": 1
+        },
+        {
+          "closed_trades_cumulative": 0,
+          "equity_cumulative": 100.0049835916,
+          "fees_cumulative": 0.0,
+          "funding_cumulative": 0.0049835916,
+          "realised_pnl_cumulative": 0.0,
+          "start_equity": 100.0,
+          "strategy": "gold_oil",
+          "user_id": 2
+        },
+        {
+          "closed_trades_cumulative": 0,
+          "equity_cumulative": 100.0049835916,
+          "fees_cumulative": 0.0,
+          "funding_cumulative": 0.0049835916,
+          "realised_pnl_cumulative": 0.0,
+          "start_equity": 100.0,
+          "strategy": "gold_oil",
+          "user_id": 3
+        }
+      ]
+    },
+    "c2_window": {
+      "change_in_window": 24.9522,
+      "equity_at_window_close": 1070.6499,
+      "equity_at_window_open": 1045.6977,
+      "max_drawdown_in_window_pct": 0.906,
+      "open_positions_at_window_close": 5,
+      "snapshots_in_window": 288
+    },
+    "disposition": "FAIL recorded honestly and preserved; not re-labelled.",
+    "duration_ok": true,
+    "evidence_branch_commit": "835c6776e0c5c163a8f3f17932e26b7be4adab60",
+    "fails": [
+      "baseline C2 continuity missing"
+    ],
+    "financial_fingerprint_changed_fields": [
+      "funding_coverage_rows",
+      "paper_funding_rows",
+      "paper_funding_rows_distinct",
+      "paper_funding_total",
+      "trades_rows"
+    ],
+    "financial_fp_problems": [],
+    "paper_books_in_window": [
+      {
+        "closed_trades_in_window": 0,
+        "equity_at_window_close": 104.4800301248,
+        "equity_at_window_open": 104.4800301248,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 2,
+        "realised_pnl_in_window": 0,
+        "strategy": "adaptive",
+        "user_id": 1
+      },
+      {
+        "closed_trades_in_window": 0,
+        "equity_at_window_close": 100.0049835916,
+        "equity_at_window_open": 100.0037336853,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0012499063,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 1,
+        "realised_pnl_in_window": 0,
+        "strategy": "gold_oil",
+        "user_id": 2
+      },
+      {
+        "closed_trades_in_window": 0,
+        "equity_at_window_close": 100.0049835916,
+        "equity_at_window_open": 100.0037336853,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0012499063,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 1,
+        "realised_pnl_in_window": 0,
+        "strategy": "gold_oil",
+        "user_id": 3
+      }
+    ],
+    "report_path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/REPORT.md",
+    "root_cause": "baseline.json captured via tools/release_baseline.py CLI which defaulted c2={}; report fail-closed check refused to PASS. Report check correct; baseline capture was the defect. Runtime window itself had 97/97 samples, 0 gaps/restarts, verify ok, financial integrity ok, C2 equity 1045.6977 -> 1070.6499 (+24.9522, maxDD 0.906%).",
+    "service_restarts_vs_baseline": [],
+    "summary_path": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases/v16.7/20261215T1757Z-24h/summary.json",
+    "verdict": "FAIL",
+    "verify_critical": [],
+    "verify_ok": true
+  }
+}

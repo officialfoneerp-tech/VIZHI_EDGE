@@ -369,3 +369,10 @@ change.
 - **Consolidated report:** `V19_CONSOLIDATED_REPORT.md`; ledger `STRATEGY_EXPERIMENT_LEDGER.md` V19 rows; monitoring snapshot `research/external_tech/evidence/v19/forward_status.json`.
 - **Pending:** verify first green V16.7 24h report after 18:07Z and append to report/progress; no live promotion or risk/config change.
 
+### V19 — V16.7 window verdict and monitoring (2026-12-17)
+
+- **V16.7 `20261215T1757Z-24h` report = FAIL**, single reason `baseline C2 continuity missing`. The runtime window was green (97/97 samples, 0 gaps/restarts, verify ok, integrity ok, C2 1045.6977→1070.6499, maxDD 0.906%); the defect was the baseline capture: the `release_baseline` CLI recorded `c2={}`. Report fail-closed behavior worked as designed; the FAIL is preserved, not re-labelled.
+- **Fixed** in `/home/ubuntu/edge-report-v16-1` `3737743` (pushed `ops/release-evidence`): `--c2-state` required, snapshot validated, unreadable/incomplete C2 fails closed without writing, deploy path uses same reader, 10 regression tests; `test_v16_2_missing_evidence.py` 44 passed. New baseline `baseline-20261217.json` captured 2026-12-17T10:19:28Z and config repointed. **First valid V16.7 24h report due 2026-12-18T18:09Z** (today's 18:09Z run exits 2 incomplete, by design).
+- **Monitoring 2026-12-17T10:20Z:** all 8 services active. `c2_original` 3140 cycles, equity 1035.80 (+29.30 realised, 5 open/8 closed, PF 6.76); `c2_ft` 3 open/0 closed (−4.78 open); `c2_short` 3 open/0 closed (−5.06 open); `vol_funding` 336 cycles, 2 accepted/2 rejected, 1 open/1 closed (BTC short stop −1.031 R/−$5.16), equity 997.17, health ok, max DD 0.45%. Staging Adaptive 11 closed −0.9903, two Gold shorts open. No strategy qualified; no real-money/production/config/risk change.
+- **Host maintenance:** unattended-upgrades (libpython3.12) + needrestart restarted all eight services at 06:49:13–25Z; no reboot, state persisted, cycles continued, no trades lost.
+

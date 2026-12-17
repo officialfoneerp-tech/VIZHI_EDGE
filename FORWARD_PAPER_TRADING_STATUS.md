@@ -81,3 +81,21 @@ The V18 snapshot above is historical. Current V19 status is in
 - All seven pre-existing services active/PIDs unchanged; V16.7 report window
   verification pending first 24h report at 18:07Z.
 
+---
+
+## V19 update — 2026-12-17T10:20Z
+
+Authoritative live snapshot: `research/external_tech/evidence/v19/forward_status.json/.md`.
+
+| Book | Unit | Cycles | Equity | Realised | Unrealised | Open | Closed | Accepted | Rejected |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| c2_original | vizhi-c2-paper | 3140 | 1035.7966 | +29.2955 | +6.4068 | 5 | 8 | 13 | 69 (max_open) |
+| c2_funding_tailwind | vizhi-c2-ft-paper | 656 | 995.2469 | 0 | −4.7789 | 3 | 0 | 3 | 8 (funding headwind) |
+| c2_short_only | vizhi-c2-short-paper | 655 | 994.9703 | 0 | −5.0555 | 3 | 0 | 3 | 8 (funding headwind) |
+| vol_funding_tailwind | vizhi-vol-fund-paper | 336 | 997.1695 | −5.1563 | +2.3278 | 1 | 1 | 2 | 2 (funding headwind) |
+
+- Vol book's first closed trade: BTC short stopped 2026-12-17T04:00Z after 3 bars, −1.031 R (−$5.1563); open LTC short +$2.3278; health ok, max DD 0.453%, funding_unresolved 0.
+- Staging paper: Adaptive 11 closed −$0.9903 (3 wins), users 2/3 one Gold XAU short open each; heartbeat 10:19Z.
+- All eight services active after host `unattended-upgrades`/needrestart restart at 2026-12-17T06:49:13–25Z (no reboot; state/cycles preserved).
+- V16.7 `20261215T1757Z-24h` report FAIL (`baseline C2 continuity missing`; runtime green, baseline CLI defect fixed in `3737743`); recaptured window anchored 2026-12-17T10:19:28Z, first valid report due 2026-12-18T18:09Z.
+
