@@ -388,8 +388,10 @@ class TestAutomaticWindowSelection:
                               anchor + timedelta(hours=10))
 
     def test_prepared_timer_config_requires_continuity(self):
+        # The active V16.7 config is the one the report timer runs; the
+        # historical V16.1/V16.2 config files were renamed in be52c5f.
         config = json.loads(
-            (ROOT / 'deploy' / 'v16_1_report.json').read_text())
+            (ROOT / 'deploy' / 'v16_7_report.json').read_text())
         assert config['collector'] == {'required': True, 'interval_s': 21600}
         assert config['require_c2'] is True
         assert config['release_checkout'] == '/home/ubuntu/edge'
@@ -416,3 +418,67 @@ class TestWindowAndBaselineCompleteness:
         baseline = json.loads(env.baseline_path.read_text())
         baseline['services'].pop('vizhi-c2-paper')
         assert rb.validate(baseline)
+
+
+class TestBaselineC2Capture:
+    """V16.7 20261215T1757Z-24h failed on a baseline with ``c2: {}``.
+
+    The report's fail-closed check was right; the baseline CLI wrote an
+    empty C2 snapshot. The CLI now requires ``--c2-state`` and captures
+    (or refuses) at baseline time, and the deploy path uses the same
+    validated reader.
+    """
+
+    def _capture(self, env, out, **kw):
+        return rb.capture(
+            'v16.2', env.commit, str(env.db),
+            window_start=START.isoformat(), services=services(),
+            collector={'pids': [777], 'running': True},
+            fingerprint=dp.financial_fingerprint(str(env.db)),
+            db_counts=dp.counts(str(env.db)),
+            integrity={'integrity_check': 'ok', 'foreign_key_violations': 0},
+            boot_id='boot-162', now=START, out=str(out), **kw)
+
+    def test_capture_from_c2_state_records_continuity(self, env, tmp_path):
+        c2 = tmp_path / 'c2-state.json'
+        c2.write_text(json.dumps({
+            'cycles': 77, 'equity': 1001.25, 'cash': 1000.0,
+            'positions': [{'pair': 'BTC/USDT'}, {'pair': 'ETH/USDT'}]}))
+        out = tmp_path / 'baseline-c2.json'
+        base = self._capture(env, out, c2_state=str(c2))
+        assert base['c2'] == {'cycles': 77, 'equity': 1001.25,
+                              'positions': 2}
+        assert json.loads(out.read_text())['c2']['cycles'] == 77
+
+    def test_capture_refuses_unreadable_c2_state(self, env, tmp_path):
+        out = tmp_path / 'baseline-missing.json'
+        with pytest.raises(rb.BaselineError):
+            self._capture(env, out, c2_state=str(tmp_path / 'absent.json'))
+        assert not out.exists()
+
+    @pytest.mark.parametrize('payload', [
+        {}, {'cycles': 5}, {'equity': 1000.0},
+        {'cycles': True, 'equity': 1000.0},
+        {'cycles': 5, 'equity': 0}, {'cycles': 5, 'equity': -1}])
+    def test_capture_refuses_incomplete_c2_snapshot(self, env, tmp_path,
+                                                    payload):
+        c2 = tmp_path / 'c2-bad.json'
+        c2.write_text(json.dumps(payload))
+        out = tmp_path / 'baseline-bad.json'
+        with pytest.raises(rb.BaselineError):
+            self._capture(env, out, c2_state=str(c2))
+        assert not out.exists()
+
+    def test_cli_requires_c2_state(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / 'tools' / 'release_baseline.py'),
+             '--release-id', 'v16.2', '--commit', 'a' * 40,
+             '--staging-db', '/nonexistent', '--out', '/tmp/never.json'],
+            capture_output=True, text=True)
+        assert proc.returncode != 0
+        assert '--c2-state' in proc.stderr
+
+    def test_deploy_path_uses_validated_c2_reader(self):
+        src = (ROOT / 'tools' / 'staging_deploy.py').read_text()
+        assert 'c2_state=args.c2_state' in src
+        assert "c2_snapshot = {'error'" not in src

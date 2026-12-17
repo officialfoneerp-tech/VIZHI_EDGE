@@ -330,21 +330,12 @@ def main():
             baseline_out = args.baseline_out or os.path.join(
                 args.checkout, 'research/external_tech/evidence/releases',
                 args.release_id, 'baseline.json')
-            c2_snapshot = {}
-            try:
-                state = json.load(open(args.c2_state, encoding='utf-8'))
-                c2_snapshot = {
-                    'cycles': state.get('cycles'),
-                    'equity': state.get('equity'),
-                    'positions': len(state.get('positions') or [])}
-            except (OSError, ValueError) as exc:
-                c2_snapshot = {'error': f'{type(exc).__name__}: {exc}'}
             try:
                 baseline = rb.capture(
                     args.release_id, args.commit, args.staging_db,
                     window_start=started.isoformat(), checkout=args.checkout,
                     out=baseline_out, force=args.baseline_force,
-                    c2=c2_snapshot)
+                    c2_state=args.c2_state)
                 rep['steps']['baseline'] = {
                     'ok': True, 'path': baseline_out,
                     'deployed_commit': baseline['deployed_commit'],

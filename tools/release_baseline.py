@@ -134,11 +134,44 @@ def validate(baseline):
     return errors
 
 
+def snapshot_c2(c2_state):
+    """Read the C2 paper state into the continuity snapshot.
+
+    Fail closed: a baseline for a C2-monitored release must never be
+    written with an empty/partial C2 snapshot (V16.7 20261215T1757Z-24h
+    failed on exactly that: the CLI baseline recorded ``c2: {}`` and the
+    report could not verify C2 continuity for an otherwise green window).
+    """
+    try:
+        with open(c2_state, encoding='utf-8') as fh:
+            state = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise BaselineError(
+            f'C2 state unreadable ({c2_state}): '
+            f'{type(exc).__name__}: {exc}')
+    if not isinstance(state, dict):
+        raise BaselineError('C2 state is not a JSON object')
+    cycles, equity = state.get('cycles'), state.get('equity')
+    if not isinstance(cycles, (int, float)) or isinstance(cycles, bool):
+        raise BaselineError('C2 state has no cycle counter')
+    if not isinstance(equity, (int, float)) or isinstance(equity, bool) \
+            or equity <= 0:
+        raise BaselineError('C2 state has no positive equity')
+    return {'cycles': cycles, 'equity': equity,
+            'positions': len(state.get('positions') or [])}
+
+
 def capture(release_id, deployed_commit, staging_db, *, window_start=None,
             checkout=None, services=None, collector=None, out=None,
             now=None, force=False, db_counts=None, fingerprint=None,
-            boot_id=None, integrity=None, c2=None):
-    """Build and persist one verified baseline. Refuses unverifiable input."""
+            boot_id=None, integrity=None, c2=None, c2_state=None):
+    """Build and persist one verified baseline. Refuses unverifiable input.
+
+    ``c2_state`` reads and validates the C2 paper state file (fail closed);
+    ``c2`` lets a caller pass an already-snapshotted mapping.
+    """
+    if c2_state is not None:
+        c2 = snapshot_c2(c2_state)
     if not re.fullmatch(r'[0-9a-f]{40}', str(deployed_commit or '')):
         raise BaselineError('deployed_commit must be a full 40-hex SHA')
     if checkout:
@@ -212,13 +245,14 @@ def main(argv=None):
     ap.add_argument('--window-start', default=None)
     ap.add_argument('--checkout', default=None)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--c2-state', required=True)
     ap.add_argument('--force', action='store_true')
     args = ap.parse_args(argv)
     try:
         baseline = capture(args.release_id, args.commit, args.staging_db,
                            window_start=args.window_start,
                            checkout=args.checkout, out=args.out,
-                           force=args.force)
+                           force=args.force, c2_state=args.c2_state)
     except BaselineError as exc:
         print(json.dumps({'ok': False, 'error': str(exc)}))
         return 2

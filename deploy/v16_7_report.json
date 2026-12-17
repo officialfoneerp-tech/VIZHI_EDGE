@@ -9,7 +9,8 @@
     "branch is a dedicated evidence branch; no code branch is written by the timer.",
     "release_checkout is the staging checkout whose HEAD must equal the baseline commit; the report branch worktree is `repo`.",
     "Collector continuity requires a readable log, at least four 6-hour runs in the 24-hour window, no failed run and no gap above 1.5 intervals; C2 state is required and must not go backwards.",
-    "INSTALLED for the corrected V16.7 monitoring window on 2026-12-15; window anchored at the first V16.7 sample 2026-12-15T17:57:25Z."
+    "INSTALLED for the corrected V16.7 monitoring window on 2026-12-15; window anchored at the first V16.7 sample 2026-12-15T17:57:25Z.",
+    "V16.7 window 20261215T1757Z-24h FAILED on baseline C2 continuity missing: the 2026-12-15 baseline was captured through the release_baseline CLI when it defaulted c2={}; the report fail-closed check behaved as designed. The CLI now requires --c2-state and snapshots/validates C2 at capture time; deploy path uses the same reader. Retained the failed baseline/report as history and recaptured a corrected baseline at the next stable 24h anchor (2026-12-17T10:19Z sample, after the host unattended-upgrade libpython3.12 restart at 06:49Z)."
   ],
   "release_id": "v16.7",
   "window_id": "auto",
@@ -20,7 +21,7 @@
   "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
   "c2_state": "/home/ubuntu/c2-paper/state.json",
   "collector_log": "/home/ubuntu/edge-tools/research/external_tech/evidence/reports7d/collector.log",
-  "baseline": "/home/ubuntu/edge-staging/evidence/v16-7/baseline.json",
+  "baseline": "/home/ubuntu/edge-staging/evidence/v16-7/baseline-20261217.json",
   "output_root": "/home/ubuntu/edge-report-v16-1/research/external_tech/evidence/releases",
   "repo": "/home/ubuntu/edge-report-v16-1",
   "branch": "ops/release-evidence",
