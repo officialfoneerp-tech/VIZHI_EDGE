@@ -1,0 +1,559 @@
+{
+  "tool": "tools/v21_portfolio.py",
+  "generated_utc": "2026-12-20T19:39:47.313897+00:00",
+  "preregistration": "research/external_tech/evidence/v21/V21_PREREGISTRATION.md",
+  "parameters": {
+    "start_equity": 1000.0,
+    "risk_pct": 0.5,
+    "max_open": 5,
+    "leverage": 10.0,
+    "max_total_stop_risk_pct": 10.0,
+    "max_margin_per_trade_pct": 30.0,
+    "min_notional": 5.0,
+    "block_same_pair": true,
+    "default_same_side_cap": 3,
+    "max_drawdown_percent": 0.0,
+    "daily_loss_limit_percent": 0.0,
+    "bar_seconds": 14400,
+    "require_complete_data": true,
+    "correlation_limit": 0.8,
+    "correlation_window": 30,
+    "same_side_t4": 1,
+    "panels": {
+      "dev": [
+        "2024-12-15 00:00:00+00:00",
+        "2026-06-14 00:00:00+00:00)"
+      ],
+      "holdout": [
+        "2026-06-14 00:00:00+00:00",
+        "end of 730d cache"
+      ],
+      "unseen": "all 20 pairs, pre-2024-12-14"
+    }
+  },
+  "data": {
+    "730d": {
+      "pairs": 20,
+      "all_funding_ok": true
+    },
+    "unseen": {
+      "pairs": 20,
+      "all_funding_ok": true,
+      "overlap_bars": 0
+    }
+  },
+  "adapter_validation": {
+    "c2_730d_baseline_850": {
+      "recomputed": 850,
+      "committed": 850,
+      "checked": 850,
+      "mismatches": 0,
+      "ok": true
+    },
+    "c2_frame_builder_vs_rf_state": {
+      "pairs": 8,
+      "mismatches": 0,
+      "ok": true
+    },
+    "vol_730d_gate_first_357": {
+      "recomputed": 357,
+      "committed": 357,
+      "checked": 357,
+      "mismatches": 0,
+      "ok": true
+    },
+    "c2_unseen_e1_1833": {
+      "recomputed": 1833,
+      "committed": 1833,
+      "checked": 1833,
+      "mismatches": 0,
+      "ok": true
+    },
+    "c2_unseen_e2_657": {
+      "recomputed": 657,
+      "committed": 657,
+      "checked": 657,
+      "mismatches": 0,
+      "ok": true
+    },
+    "vol_unseen_core_436": {
+      "recomputed": 436,
+      "committed": 436,
+      "checked": 436,
+      "mismatches": 0,
+      "ok": true
+    }
+  },
+  "stream_sizes": {
+    "dev": {
+      "c2_ft": 613,
+      "vol_funding": 284
+    },
+    "holdout": {
+      "c2_ft": 215,
+      "vol_funding": 73
+    },
+    "unseen": {
+      "c2_ft": 1522,
+      "vol_funding": 937
+    }
+  },
+  "trials": {
+    "V21-T3": {
+      "trial_id": "V21-T3",
+      "rule": "combined c2_ft + vol_funding 20-pair book; correlation_limit=0.8, correlation_window=30",
+      "spec": {
+        "overlay": "correlation_limit=0.8, correlation_window=30",
+        "kwargs": {
+          "correlation_limit": 0.8
+        }
+      },
+      "stages": {
+        "dev": {
+          "baseline": {
+            "validation_ok": true,
+            "mtm": true,
+            "closed": 433,
+            "start_equity": 1000.0,
+            "final_equity": 1380.7727,
+            "return_pct": 38.077,
+            "max_drawdown_pct": 17.374,
+            "maxdd_dollars": 206.7214,
+            "return_over_dd": 2.1916,
+            "rejected": {
+              "slot": 2,
+              "margin": 0,
+              "same_side": 445,
+              "same_pair": 17,
+              "invalid": 0,
+              "drawdown": 0,
+              "daily_loss": 0,
+              "correlated": 0
+            },
+            "slots": 5,
+            "side_cap": 3,
+            "dollar_metrics": {
+              "n": 433,
+              "win_pct": 39.954,
+              "net_pnl": 380.7727,
+              "pf": 1.2558,
+              "avg_win": 10.8065,
+              "avg_loss": -5.726,
+              "max_consecutive_losses": 16
+            },
+            "trade_r_stats": {
+              "n": 433,
+              "win_pct": 40.0,
+              "exp_r": 0.1607,
+              "pf_r": 1.272,
+              "total_r": 69.57,
+              "maxdd_r": -36.77,
+              "max_losing_streak": 16,
+              "long_share": 0.259,
+              "short_share": 0.741,
+              "by_side": {
+                "SHORT": 321,
+                "LONG": 112
+              },
+              "by_book": {
+                "vol_funding": 136,
+                "c2_ft": 297
+              }
+            },
+            "exit_reasons": {
+              "unknown": 433
+            },
+            "monthly": {
+              "months": 25,
+              "positive_months": 11,
+              "losing_months": 7,
+              "flat_months": 7,
+              "positive_share": 0.44,
+              "worst_month_pct": -6.19,
+              "best_month_pct": 11.95,
+              "monthly_returns_pct": {
+                "2024-12-31": 0.0,
+                "2025-01-31": -1.98,
+                "2025-02-28": 11.95,
+                "2025-03-31": 2.45,
+                "2025-04-30": 2.13,
+                "2025-05-31": -6.19,
+                "2025-06-30": 7.7,
+                "2025-07-31": -2.95,
+                "2025-08-31": -4.16,
+                "2025-09-30": -3.85,
+                "2025-10-31": -0.15,
+                "2025-11-30": 5.47,
+                "2025-12-31": 7.91,
+                "2026-01-31": 8.67,
+                "2026-02-28": 5.46,
+                "2026-03-31": -4.23,
+                "2026-04-30": 2.23,
+                "2026-05-31": 2.4,
+                "2026-06-30": 1.92,
+                "2026-07-31": 0.0,
+                "2026-08-31": 0.0,
+                "2026-09-30": 0.0,
+                "2026-10-31": 0.0,
+                "2026-11-30": 0.0,
+                "2026-12-31": 0.0
+              }
+            },
+            "data_errors": []
+          },
+          "candidate": {
+            "validation_ok": true,
+            "mtm": true,
+            "closed": 322,
+            "start_equity": 1000.0,
+            "final_equity": 1213.3746,
+            "return_pct": 21.337,
+            "max_drawdown_pct": 16.83,
+            "maxdd_dollars": 187.2375,
+            "return_over_dd": 1.2678,
+            "rejected": {
+              "slot": 1,
+              "margin": 0,
+              "same_side": 116,
+              "same_pair": 26,
+              "invalid": 0,
+              "drawdown": 0,
+              "daily_loss": 0,
+              "correlated": 432
+            },
+            "slots": 5,
+            "side_cap": 3,
+            "dollar_metrics": {
+              "n": 322,
+              "win_pct": 39.752,
+              "net_pnl": 213.3746,
+              "pf": 1.2094,
+              "avg_win": 9.6277,
+              "avg_loss": -5.2524,
+              "max_consecutive_losses": 13
+            },
+            "trade_r_stats": {
+              "n": 322,
+              "win_pct": 39.8,
+              "exp_r": 0.1282,
+              "pf_r": 1.217,
+              "total_r": 41.28,
+              "maxdd_r": -36.61,
+              "max_losing_streak": 13,
+              "long_share": 0.329,
+              "short_share": 0.671,
+              "by_side": {
+                "SHORT": 216,
+                "LONG": 106
+              },
+              "by_book": {
+                "vol_funding": 99,
+                "c2_ft": 223
+              }
+            },
+            "exit_reasons": {
+              "unknown": 322
+            },
+            "monthly": {
+              "months": 25,
+              "positive_months": 10,
+              "losing_months": 8,
+              "flat_months": 7,
+              "positive_share": 0.4,
+              "worst_month_pct": -4.22,
+              "best_month_pct": 9.02,
+              "monthly_returns_pct": {
+                "2024-12-31": 0.0,
+                "2025-01-31": -0.48,
+                "2025-02-28": 9.02,
+                "2025-03-31": -1.19,
+                "2025-04-30": 2.07,
+                "2025-05-31": -4.22,
+                "2025-06-30": 2.76,
+                "2025-07-31": -2.01,
+                "2025-08-31": -4.06,
+                "2025-09-30": -3.61,
+                "2025-10-31": -2.9,
+                "2025-11-30": 2.52,
+                "2025-12-31": 6.48,
+                "2026-01-31": 7.27,
+                "2026-02-28": 3.46,
+                "2026-03-31": -2.06,
+                "2026-04-30": 4.08,
+                "2026-05-31": 0.56,
+                "2026-06-30": 3.1,
+                "2026-07-31": 0.0,
+                "2026-08-31": 0.0,
+                "2026-09-30": 0.0,
+                "2026-10-31": 0.0,
+                "2026-11-30": 0.0,
+                "2026-12-31": 0.0
+              }
+            },
+            "data_errors": []
+          },
+          "gate": {
+            "validation_ok": true,
+            "maxdd_reduction_ge_0_10pp": true,
+            "return_retention": false,
+            "return_over_dd_improves": false
+          },
+          "baseline_rejected": {
+            "slot": 2,
+            "margin": 0,
+            "same_side": 445,
+            "same_pair": 17,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "candidate_rejected": {
+            "slot": 1,
+            "margin": 0,
+            "same_side": 116,
+            "same_pair": 26,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 432
+          }
+        },
+        "holdout": null,
+        "unseen": null
+      },
+      "gates": {
+        "dev_passed": false
+      },
+      "verdict": "REJECTED_AT_DEV"
+    },
+    "V21-T4": {
+      "trial_id": "V21-T4",
+      "rule": "combined c2_ft + vol_funding 20-pair book; same_side=1",
+      "spec": {
+        "overlay": "same_side=1",
+        "kwargs": {
+          "same_side": 1
+        }
+      },
+      "stages": {
+        "dev": {
+          "baseline": {
+            "validation_ok": true,
+            "mtm": true,
+            "closed": 433,
+            "start_equity": 1000.0,
+            "final_equity": 1380.7727,
+            "return_pct": 38.077,
+            "max_drawdown_pct": 17.374,
+            "maxdd_dollars": 206.7214,
+            "return_over_dd": 2.1916,
+            "rejected": {
+              "slot": 2,
+              "margin": 0,
+              "same_side": 445,
+              "same_pair": 17,
+              "invalid": 0,
+              "drawdown": 0,
+              "daily_loss": 0,
+              "correlated": 0
+            },
+            "slots": 5,
+            "side_cap": 3,
+            "dollar_metrics": {
+              "n": 433,
+              "win_pct": 39.954,
+              "net_pnl": 380.7727,
+              "pf": 1.2558,
+              "avg_win": 10.8065,
+              "avg_loss": -5.726,
+              "max_consecutive_losses": 16
+            },
+            "trade_r_stats": {
+              "n": 433,
+              "win_pct": 40.0,
+              "exp_r": 0.1607,
+              "pf_r": 1.272,
+              "total_r": 69.57,
+              "maxdd_r": -36.77,
+              "max_losing_streak": 16,
+              "long_share": 0.259,
+              "short_share": 0.741,
+              "by_side": {
+                "SHORT": 321,
+                "LONG": 112
+              },
+              "by_book": {
+                "vol_funding": 136,
+                "c2_ft": 297
+              }
+            },
+            "exit_reasons": {
+              "unknown": 433
+            },
+            "monthly": {
+              "months": 25,
+              "positive_months": 11,
+              "losing_months": 7,
+              "flat_months": 7,
+              "positive_share": 0.44,
+              "worst_month_pct": -6.19,
+              "best_month_pct": 11.95,
+              "monthly_returns_pct": {
+                "2024-12-31": 0.0,
+                "2025-01-31": -1.98,
+                "2025-02-28": 11.95,
+                "2025-03-31": 2.45,
+                "2025-04-30": 2.13,
+                "2025-05-31": -6.19,
+                "2025-06-30": 7.7,
+                "2025-07-31": -2.95,
+                "2025-08-31": -4.16,
+                "2025-09-30": -3.85,
+                "2025-10-31": -0.15,
+                "2025-11-30": 5.47,
+                "2025-12-31": 7.91,
+                "2026-01-31": 8.67,
+                "2026-02-28": 5.46,
+                "2026-03-31": -4.23,
+                "2026-04-30": 2.23,
+                "2026-05-31": 2.4,
+                "2026-06-30": 1.92,
+                "2026-07-31": 0.0,
+                "2026-08-31": 0.0,
+                "2026-09-30": 0.0,
+                "2026-10-31": 0.0,
+                "2026-11-30": 0.0,
+                "2026-12-31": 0.0
+              }
+            },
+            "data_errors": []
+          },
+          "candidate": {
+            "validation_ok": true,
+            "mtm": true,
+            "closed": 202,
+            "start_equity": 1000.0,
+            "final_equity": 1129.5634,
+            "return_pct": 12.956,
+            "max_drawdown_pct": 12.534,
+            "maxdd_dollars": 131.921,
+            "return_over_dd": 1.0337,
+            "rejected": {
+              "slot": 0,
+              "margin": 0,
+              "same_side": 695,
+              "same_pair": 0,
+              "invalid": 0,
+              "drawdown": 0,
+              "daily_loss": 0,
+              "correlated": 0
+            },
+            "slots": 5,
+            "side_cap": 1,
+            "dollar_metrics": {
+              "n": 202,
+              "win_pct": 39.604,
+              "net_pnl": 129.5634,
+              "pf": 1.2153,
+              "avg_win": 9.1422,
+              "avg_loss": -4.9329,
+              "max_consecutive_losses": 8
+            },
+            "trade_r_stats": {
+              "n": 202,
+              "win_pct": 39.6,
+              "exp_r": 0.1261,
+              "pf_r": 1.214,
+              "total_r": 25.47,
+              "maxdd_r": -26.69,
+              "max_losing_streak": 8,
+              "long_share": 0.337,
+              "short_share": 0.663,
+              "by_side": {
+                "SHORT": 134,
+                "LONG": 68
+              },
+              "by_book": {
+                "vol_funding": 66,
+                "c2_ft": 136
+              }
+            },
+            "exit_reasons": {
+              "unknown": 202
+            },
+            "monthly": {
+              "months": 25,
+              "positive_months": 10,
+              "losing_months": 8,
+              "flat_months": 7,
+              "positive_share": 0.4,
+              "worst_month_pct": -3.75,
+              "best_month_pct": 6.03,
+              "monthly_returns_pct": {
+                "2024-12-31": 0.0,
+                "2025-01-31": -0.74,
+                "2025-02-28": 4.34,
+                "2025-03-31": -0.34,
+                "2025-04-30": -0.73,
+                "2025-05-31": -3.44,
+                "2025-06-30": 3.58,
+                "2025-07-31": -2.01,
+                "2025-08-31": -3.75,
+                "2025-09-30": -2.58,
+                "2025-10-31": -0.33,
+                "2025-11-30": 1.04,
+                "2025-12-31": 2.41,
+                "2026-01-31": 6.03,
+                "2026-02-28": 2.16,
+                "2026-03-31": 2.37,
+                "2026-04-30": 3.01,
+                "2026-05-31": 1.35,
+                "2026-06-30": 0.45,
+                "2026-07-31": 0.0,
+                "2026-08-31": 0.0,
+                "2026-09-30": 0.0,
+                "2026-10-31": 0.0,
+                "2026-11-30": 0.0,
+                "2026-12-31": 0.0
+              }
+            },
+            "data_errors": []
+          },
+          "gate": {
+            "validation_ok": true,
+            "maxdd_reduction_ge_0_10pp": true,
+            "return_retention": false,
+            "return_over_dd_improves": false
+          },
+          "baseline_rejected": {
+            "slot": 2,
+            "margin": 0,
+            "same_side": 445,
+            "same_pair": 17,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 0
+          },
+          "candidate_rejected": {
+            "slot": 0,
+            "margin": 0,
+            "same_side": 695,
+            "same_pair": 0,
+            "invalid": 0,
+            "drawdown": 0,
+            "daily_loss": 0,
+            "correlated": 0
+          }
+        },
+        "holdout": null,
+        "unseen": null
+      },
+      "gates": {
+        "dev_passed": false
+      },
+      "verdict": "REJECTED_AT_DEV"
+    }
+  }
+}

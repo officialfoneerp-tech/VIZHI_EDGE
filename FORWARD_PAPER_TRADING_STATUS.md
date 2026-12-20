@@ -124,3 +124,26 @@ report `V20_CONSOLIDATED_REPORT.md`.
 - **Monitor false-alert fix:** `fix/v20-monitor-heartbeat-zero` @ `217609c` (pushed, **not deployed**); targeted tests 57 passed.
 - **No strategy qualified** — 100-closed-trade forward floor unmet for every crypto book; no production/live/real-money/config/risk change; no paid model/credit.
 
+---
+
+## V21 update — 2026-12-20T19:43Z (supersedes prior snapshots)
+
+Authoritative live snapshot: `research/external_tech/evidence/v19/forward_status.json/.md`
+(refreshed 2026-12-20T19:43:11Z via `tools/v19_forward_monitor.py`); consolidated
+report `V21_CONSOLIDATED_REPORT.md`.
+
+| Book | Unit | Cycles | Equity | Return % | Realised | Unrealised | Open | Closed | PF | Accepted | Rejected |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c2_original | vizhi-c2-paper | 4115 | 996.2974 | −0.3703 | −3.7025 | 0.0000 | 0 | 18 | 0.922 | 18 | 71 (`max_open`) |
+| c2_funding_tailwind | vizhi-c2-ft-paper | 1631 | 959.2511 | −4.0749 | −40.7490 | 0.0000 | 0 | 8 | 0.0 | 8 | 12 (11 funding, 1 max_open) |
+| c2_short_only | vizhi-c2-short-paper | 1630 | 959.2575 | −4.0742 | −40.7426 | 0.0000 | 0 | 8 | 0.0 | 8 | 12 (11 funding, 1 max_open) |
+| vol_funding_tailwind | vizhi-vol-fund-paper | 1312 | 984.5757 | −1.5424 | −15.4243 | −0.0000 | 0 | 3 | 0.0 | 3 | 2 (funding headwind) |
+
+- All eight services active (`vizhi-staging-engine`, `vizhi-staging-web`, `vizhi-c2-paper`, `vizhi-c2-ft-paper`, `vizhi-c2-short-paper`, `vizhi-vol-fund-paper`, `vizhi-stability-monitor`, `vizhi-collector`) and `vizhi-v16-1-report.timer` active. Monitor heartbeat `2026-12-20T19:34:27Z`: ok, 488 samples, 0 critical, 0 missed, no restart; `ALERTS.log` last entry remains the historical `2026-12-19T16:49:26Z` `customer_heartbeat` false alert (known defect fixed on branch, not deployed).
+- All four JSON books health ok, 0 open positions, `funding_unresolved=0`; `c2_original` 50 % wins PF 0.922; FT/short each 8 closed all SHORT stops (0/8 wins); VOL 3 closed all stops (0/3 wins).
+- Staging paper (read-only DB): Adaptive 11 closed −$0.9903 (3 wins, fees $0.5046), 11 accepted / 31 rejected `SAME_SIDE_CAP (2)`; Gold users 2/3 one XAU short open each; heartbeat `2026-12-20T19:43:08Z`; pairs_meta eligible 500 / scanned 547. **Unrealised P&L is null** because staging DB stores no live mark feed (not fabricated).
+- **V21 research:** pre-registered four trials all **REJECTED_AT_DEV** (T1 C2-BREADTH, T2 VOL-FUND-BREADTH, T3 PORTFOLIO-CORR, T4 PORTFOLIO-SAMESIDE); holdout/unseen not evaluated per pre-registration; no rescue tuning; no strategy promoted. Details `V21_CONSOLIDATED_REPORT.md` and `research/external_tech/evidence/v21/`.
+- **V16.7 windows:** `20261217T1019Z-24h` (`8591454`) and `20261218T1019Z-24h` (`bfbe9e1`) PASS; third window `20261219T1019Z-24h` **FAIL** solely from the known one-sample `customer_heartbeat` alert (`ec1983b` on `ops/release-evidence`, history kept).
+- **Monitor fix staging proposal:** `V20_MONITOR_FIX_STAGING_PROPOSAL.md` — owner approval required; **not deployed**, no service restart, no DB write.
+- **No strategy qualified** — 100-closed-trade forward floor unmet for every crypto book; no production/live/real-money/config/risk/strategy/paper-state change; no paid model/credit.
+
