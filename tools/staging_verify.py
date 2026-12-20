@@ -76,6 +76,11 @@ def age_s(iso):
         return None
 
 
+def age_within(age, limit=180):
+    """Freshness test that keeps a 0.0-second age (same-tick write) fresh."""
+    return age is not None and age <= limit
+
+
 def dashboard_check(base, env, db):
     out = {'ok': False}
     email = env.get('ADMIN_EMAIL')
@@ -196,7 +201,7 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
         and all(s.get('paper_mode') for s in settings)}
     m = meta(db)
     hb_age = age_s(m.get('last_heartbeat'))
-    c['heartbeat'] = {'age_s': hb_age, 'ok': hb_age is not None and hb_age <= 180}
+    c['heartbeat'] = {'age_s': hb_age, 'ok': age_within(hb_age)}
     try:
         mv = json.loads(m.get('market_validation') or '{}')
     except ValueError:
@@ -229,7 +234,7 @@ def verify(db, dashboard=None, since=None, require_log_evidence=False,
     c['customer_heartbeat'] = {
         'documents': docs, 'missing': missing,
         'ok': bool(docs) and not missing
-        and all((d['age_s'] or 1e9) <= 180 for d in docs)}
+        and all(age_within(d['age_s']) for d in docs)}
     c['strategy_evaluations'] = {
         # A strategy with no eligible instrument in this cycle legitimately
         # evaluates 0; at least one account must show real work and no account
