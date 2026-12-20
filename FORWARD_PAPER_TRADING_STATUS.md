@@ -99,3 +99,28 @@ Authoritative live snapshot: `research/external_tech/evidence/v19/forward_status
 - All eight services active after host `unattended-upgrades`/needrestart restart at 2026-12-17T06:49:13–25Z (no reboot; state/cycles preserved).
 - V16.7 `20261215T1757Z-24h` report FAIL (`baseline C2 continuity missing`; runtime green, baseline CLI defect fixed in `3737743`); recaptured window anchored 2026-12-17T10:19:28Z, first valid report due 2026-12-18T18:09Z.
 
+---
+
+## V20 update — 2026-12-20T14:34Z (supersedes prior snapshots)
+
+Authoritative live snapshot: `research/external_tech/evidence/v19/forward_status.json/.md`
+(refreshed 2026-12-20T14:34:41Z via `tools/v19_forward_monitor.py`); consolidated
+report `V20_CONSOLIDATED_REPORT.md`.
+
+| Book | Unit | Cycles | Equity | Return % | Realised | Unrealised | Open | Closed | PF | Accepted | Rejected |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c2_original | vizhi-c2-paper | 4053 | 996.2974 | −0.3703 | −3.7025 | 0.0000 | 0 | 18 | 0.922 | 18 | 71 |
+| c2_funding_tailwind | vizhi-c2-ft-paper | 1569 | 959.2511 | −4.0749 | −40.7490 | 0.0000 | 0 | 8 | 0.0 | 8 | 12 |
+| c2_short_only | vizhi-c2-short-paper | 1568 | 959.2575 | −4.0742 | −40.7426 | 0.0000 | 0 | 8 | 0.0 | 8 | 12 |
+| vol_funding_tailwind | vizhi-vol-fund-paper | 1250 | 984.5757 | −1.5424 | −15.4243 | −0.0000 | 0 | 3 | 0.0 | 3 | 2 |
+
+- All eight services active (`vizhi-staging-engine`, `vizhi-staging-web`, `vizhi-c2-paper`, `vizhi-c2-ft-paper`, `vizhi-c2-short-paper`, `vizhi-vol-fund-paper`, `vizhi-stability-monitor`, `vizhi-collector`) and `vizhi-v16-1-report.timer` active (next elapse 2026-12-20 18:09:52Z). Monitor heartbeat 2026-12-20T14:34:27Z: ok, 468 samples, 0 critical, 0 missed, no restart.
+- All four JSON books health ok, 0 open positions, no unresolved funding; `c2_funding_tailwind` and `c2_short_only` have 8 closed all SHORT stops; `vol_funding_tailwind` 3 closed all stops.
+- Staging paper (read-only DB): Adaptive 11 closed −$0.9903 (3 wins, fees $0.5046), 11 accepted / 31 rejected `SAME_SIDE_CAP (2)`; Gold users 2/3 one XAU short open each, cumulative equity $100.0110 (funding +$0.0110 each); heartbeat 2026-12-20T14:34:06Z; pairs_meta eligible 500 / scanned 547. **Unrealised P&L is null** because staging DB stores no live mark feed (not fabricated).
+- **VOL transient glitch:** one degraded cycle 2026-12-19T20:00:10Z (`ATOM/USDT:USDT: invalid OHLCV`), next cycle 20:05:11Z ok; no restart/state/trade loss, `funding_unresolved=0`; error retained in `state.errors`.
+- **C2 drawdown:** mark-to-market peak $1070.6499 (2026-12-16T16:01Z) → trough $996.2974 (2026-12-19T04:03Z), −$74.3525 / −6.945%; 12 closed since peak (8 Stop Loss, 4 Time), all SHORT, realised −$19.9841 / −3.7882 R; balance is unrealised-gain giveback; max closed losing streak 4. Historical 730d baseline maxDD −46.45 R/streak 26; unseen maxDD −39.45 R/streak 29. No defect; no rule/filter/risk change.
+- **V20 unseen C2 validation (pre-2024, 8 pairs):** E1 PASS n=1833 +0.0724 R PF 1.118; E2 PASS n=657 +0.1137 R PF 1.192; E3 PASS n=589 +0.0736 R PF 1.122; E4 FAIL n=567 +0.0651 R PF 1.106 (does not beat baseline). No strategy promoted; E4 rejected.
+- **V16.7 windows:** `20261217T1019Z-24h` (`8591454`) and `20261218T1019Z-24h` (`bfbe9e1`) both **PASS**; third window `20261219T1019Z-24h` due 2026-12-20 18:09:52Z — pending.
+- **Monitor false-alert fix:** `fix/v20-monitor-heartbeat-zero` @ `217609c` (pushed, **not deployed**); targeted tests 57 passed.
+- **No strategy qualified** — 100-closed-trade forward floor unmet for every crypto book; no production/live/real-money/config/risk change; no paid model/credit.
+

@@ -1,0 +1,536 @@
+{
+  "tool": "tools/v20_c2_drawdown.py",
+  "generated_utc": "2026-12-20T14:33:43.702028+00:00",
+  "note": "descriptive investigation only; no rule, filter or risk limit changed",
+  "live_c2": {
+    "state_path": "/home/ubuntu/c2-paper/state.json",
+    "as_of": "2026-12-20T14:32:02+00:00",
+    "cycles": 4053,
+    "equity": 996.2974,
+    "peak_equity": 1070.6499,
+    "peak_ts": "2026-12-16 16:01:51+00:00",
+    "trough_equity": 996.2974,
+    "trough_ts": "2026-12-19 04:03:42+00:00",
+    "drawdown_dollars_peak_to_trough": 74.3525,
+    "drawdown_pct_peak_to_trough": 6.945,
+    "current_drawdown_dollars": 74.3525,
+    "current_drawdown_pct": 6.945,
+    "max_dd_pct_state": 6.944618824887505,
+    "peak_to_trough_days": 2.501,
+    "trough_to_as_of_days": 1.436,
+    "recovered": false,
+    "open_positions": 0,
+    "closed_trades_total": 18,
+    "closed_trades_since_peak": 12,
+    "drawdown_trades_pnl": -19.9841,
+    "drawdown_trades_r": -3.7882,
+    "avg_risk_dollars_in_drawdown": 5.1345,
+    "drawdown_trades": [
+      {
+        "pair": "BNB/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-12T00:01:37+00:00",
+        "exit_time": "2026-12-17 00:00:00+00:00",
+        "r": 1.0275,
+        "net_pnl": 5.2235,
+        "funding": 0.0545,
+        "fee": 0.1613,
+        "reason": "Time",
+        "bars": 30,
+        "adverse_move_pct": -3.44
+      },
+      {
+        "pair": "DOGE/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-12T04:02:02+00:00",
+        "exit_time": "2026-12-17 04:00:00+00:00",
+        "r": 1.5334,
+        "net_pnl": 7.7904,
+        "funding": 0.0728,
+        "fee": 0.1383,
+        "reason": "Time",
+        "bars": 30,
+        "adverse_move_pct": -5.87
+      },
+      {
+        "pair": "XRP/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-12T12:02:49+00:00",
+        "exit_time": "2026-12-17 12:00:00+00:00",
+        "r": 0.5505,
+        "net_pnl": 2.7917,
+        "funding": 0.0257,
+        "fee": 0.1786,
+        "reason": "Time",
+        "bars": 30,
+        "adverse_move_pct": -1.77
+      },
+      {
+        "pair": "ADA/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-15T20:04:54+00:00",
+        "exit_time": "2026-12-17 12:00:00+00:00",
+        "r": -1.0235,
+        "net_pnl": -5.3512,
+        "funding": 0.0598,
+        "fee": 0.1825,
+        "reason": "Stop Loss",
+        "bars": 10,
+        "adverse_move_pct": 3.25
+      },
+      {
+        "pair": "DOGE/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-17T12:04:59+00:00",
+        "exit_time": "2026-12-17 20:00:00+00:00",
+        "r": -1.0301,
+        "net_pnl": -5.3347,
+        "funding": 0.015,
+        "fee": 0.1708,
+        "reason": "Stop Loss",
+        "bars": 2,
+        "adverse_move_pct": 3.44
+      },
+      {
+        "pair": "XRP/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-17T12:09:59+00:00",
+        "exit_time": "2026-12-18 00:00:00+00:00",
+        "r": -1.0312,
+        "net_pnl": -5.2966,
+        "funding": 0.0343,
+        "fee": 0.1948,
+        "reason": "Stop Loss",
+        "bars": 3,
+        "adverse_move_pct": 2.99
+      },
+      {
+        "pair": "BNB/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-17T04:03:08+00:00",
+        "exit_time": "2026-12-18 00:00:00+00:00",
+        "r": -1.0346,
+        "net_pnl": -5.4549,
+        "funding": 0.0257,
+        "fee": 0.2083,
+        "reason": "Stop Loss",
+        "bars": 5,
+        "adverse_move_pct": 2.95
+      },
+      {
+        "pair": "SOL/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-13T08:01:37+00:00",
+        "exit_time": "2026-12-18 08:00:00+00:00",
+        "r": 1.3217,
+        "net_pnl": 6.6789,
+        "funding": 0.0787,
+        "fee": 0.166,
+        "reason": "Time",
+        "bars": 30,
+        "adverse_move_pct": -4.35
+      },
+      {
+        "pair": "DOGE/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-18T00:01:07+00:00",
+        "exit_time": "2026-12-18 20:00:00+00:00",
+        "r": -1.0237,
+        "net_pnl": -5.1858,
+        "funding": 0.026,
+        "fee": 0.1461,
+        "reason": "Stop Loss",
+        "bars": 5,
+        "adverse_move_pct": 3.9
+      },
+      {
+        "pair": "BTC/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-17T04:03:01+00:00",
+        "exit_time": "2026-12-19 04:00:00+00:00",
+        "r": -1.0213,
+        "net_pnl": -5.3847,
+        "funding": 0.0422,
+        "fee": 0.1546,
+        "reason": "Stop Loss",
+        "bars": 12,
+        "adverse_move_pct": 3.82
+      },
+      {
+        "pair": "XRP/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-18T00:06:07+00:00",
+        "exit_time": "2026-12-19 04:00:00+00:00",
+        "r": -1.0256,
+        "net_pnl": -5.216,
+        "funding": 0.0406,
+        "fee": 0.1709,
+        "reason": "Stop Loss",
+        "bars": 7,
+        "adverse_move_pct": 3.36
+      },
+      {
+        "pair": "BNB/USDT:USDT",
+        "side": "SHORT",
+        "entry_time": "2026-12-18T00:06:14+00:00",
+        "exit_time": "2026-12-19 04:00:00+00:00",
+        "r": -1.0313,
+        "net_pnl": -5.2447,
+        "funding": 0.0372,
+        "fee": 0.1962,
+        "reason": "Stop Loss",
+        "bars": 7,
+        "adverse_move_pct": 2.93
+      }
+    ],
+    "drawdown_by_pair": {
+      "BNB/USDT:USDT": {
+        "n": 3,
+        "net_pnl": -5.4761,
+        "r": -1.0384,
+        "funding": 0.1174,
+        "fees": 0.5658,
+        "wins": 1,
+        "losses": 2
+      },
+      "DOGE/USDT:USDT": {
+        "n": 3,
+        "net_pnl": -2.7301,
+        "r": -0.5204,
+        "funding": 0.1138,
+        "fees": 0.4552,
+        "wins": 1,
+        "losses": 2
+      },
+      "XRP/USDT:USDT": {
+        "n": 3,
+        "net_pnl": -7.7209,
+        "r": -1.5063,
+        "funding": 0.1006,
+        "fees": 0.5443,
+        "wins": 1,
+        "losses": 2
+      },
+      "ADA/USDT:USDT": {
+        "n": 1,
+        "net_pnl": -5.3512,
+        "r": -1.0235,
+        "funding": 0.0598,
+        "fees": 0.1825,
+        "wins": 0,
+        "losses": 1
+      },
+      "SOL/USDT:USDT": {
+        "n": 1,
+        "net_pnl": 6.6789,
+        "r": 1.3217,
+        "funding": 0.0787,
+        "fees": 0.166,
+        "wins": 1,
+        "losses": 0
+      },
+      "BTC/USDT:USDT": {
+        "n": 1,
+        "net_pnl": -5.3847,
+        "r": -1.0213,
+        "funding": 0.0422,
+        "fees": 0.1546,
+        "wins": 0,
+        "losses": 1
+      }
+    },
+    "drawdown_reasons": {
+      "Time": 4,
+      "Stop Loss": 8
+    },
+    "drawdown_sides": {
+      "SHORT": 12
+    },
+    "drawdown_stop_loss_count": 8,
+    "drawdown_time_exit_count": 4,
+    "consecutive_stop_loss_entries_at_tail": 8,
+    "mark_to_market_note": "peak_equity is marked with open-position unrealised P&L; the realised P&L of trades closed after the peak is drawdown_trades_pnl, while the balance of the peak-to-trough move is mark-to-market giveback of unrealised gains",
+    "short_adverse_move_pct": {
+      "min": -5.87,
+      "max": 3.9,
+      "mean": 0.94
+    },
+    "streaks_live_all_closed": {
+      "max_losing_streak": 4,
+      "runs_ge_6": 0,
+      "runs_ge_8": 0,
+      "runs_ge_9": 0,
+      "run_lengths": [
+        4,
+        4,
+        1
+      ],
+      "n_losses": 9,
+      "n_wins": 9,
+      "win_rate_pct": 50.0
+    },
+    "streaks_live_since_peak": {
+      "max_losing_streak": 4,
+      "runs_ge_6": 0,
+      "runs_ge_8": 0,
+      "runs_ge_9": 0,
+      "run_lengths": [
+        4,
+        4
+      ],
+      "n_losses": 8,
+      "n_wins": 4,
+      "win_rate_pct": 33.3
+    },
+    "events_tail": [
+      {
+        "at": "2026-12-19T04:03:37+00:00",
+        "kind": "close",
+        "id": "BTC/USDT:USDT:2026-12-17 04:00:00+00:00",
+        "pair": "BTC/USDT:USDT",
+        "side": "SHORT",
+        "entry": 45117.5,
+        "exit": 46840.74462993,
+        "entry_time": "2026-12-17T04:03:01+00:00",
+        "exit_time": "2026-12-19 04:00:00+00:00",
+        "entry_ms": 1797480000000,
+        "exit_ms": 1797652800000,
+        "qty": 0.00305952,
+        "risk_dollars": 5.2722929999999995,
+        "funding_error": null,
+        "reason": "Stop Loss",
+        "gross_pnl": -5.2723,
+        "cost": 0.1546,
+        "funding": 0.0422,
+        "funding_complete": true,
+        "net_pnl": -5.3847,
+        "r": -1.0213,
+        "bars": 12,
+        "regime_conf": 0.738,
+        "adx": 30.39,
+        "rsi": 47.1,
+        "atr_pct": 0.02548,
+        "vol_ratio": 1.095
+      },
+      {
+        "at": "2026-12-19T04:03:39+00:00",
+        "kind": "close",
+        "id": "XRP/USDT:USDT:2026-12-18 00:00:00+00:00",
+        "pair": "XRP/USDT:USDT",
+        "side": "SHORT",
+        "entry": 0.7676,
+        "exit": 0.79342534,
+        "entry_time": "2026-12-18T00:06:07+00:00",
+        "exit_time": "2026-12-19 04:00:00+00:00",
+        "entry_ms": 1797552000000,
+        "exit_ms": 1797652800000,
+        "qty": 196.92592079,
+        "risk_dollars": 5.0856785,
+        "funding_error": null,
+        "reason": "Stop Loss",
+        "gross_pnl": -5.0857,
+        "cost": 0.1709,
+        "funding": 0.0406,
+        "funding_complete": true,
+        "net_pnl": -5.216,
+        "r": -1.0256,
+        "bars": 7,
+        "regime_conf": 0.559,
+        "adx": 23.83,
+        "rsi": 51.56,
+        "atr_pct": 0.02259,
+        "vol_ratio": 1.311
+      },
+      {
+        "at": "2026-12-19T04:03:41+00:00",
+        "kind": "close",
+        "id": "BNB/USDT:USDT:2026-12-18 00:00:00+00:00",
+        "pair": "BNB/USDT:USDT",
+        "side": "SHORT",
+        "entry": 438.31,
+        "exit": 451.14781637,
+        "entry_time": "2026-12-18T00:06:14+00:00",
+        "exit_time": "2026-12-19 04:00:00+00:00",
+        "entry_ms": 1797552000000,
+        "exit_ms": 1797652800000,
+        "qty": 0.39614825,
+        "risk_dollars": 5.0856785,
+        "funding_error": null,
+        "reason": "Stop Loss",
+        "gross_pnl": -5.0857,
+        "cost": 0.1962,
+        "funding": 0.0372,
+        "funding_complete": true,
+        "net_pnl": -5.2447,
+        "r": -1.0313,
+        "bars": 7,
+        "regime_conf": 0.518,
+        "adx": 22.32,
+        "rsi": 48.54,
+        "atr_pct": 0.01964,
+        "vol_ratio": 1.027
+      }
+    ]
+  },
+  "historical": {
+    "source": "/home/ubuntu/edge-v19/research/external_tech/evidence/strategy/c2_variants.json",
+    "baseline_730d": {
+      "label": "c2_baseline_730d",
+      "n": 850,
+      "win_pct": 36.5,
+      "exp_r": 0.0634,
+      "tot_r": 53.85,
+      "maxdd_r": -46.45,
+      "streaks": {
+        "max_losing_streak": 26,
+        "runs_ge_6": 39,
+        "runs_ge_8": 21,
+        "runs_ge_9": 17,
+        "run_lengths": [
+          26,
+          15,
+          12,
+          12,
+          11,
+          11,
+          11,
+          11,
+          10,
+          10
+        ],
+        "n_losses": 540,
+        "n_wins": 310,
+        "win_rate_pct": 36.5
+      },
+      "worst_3d": {
+        "worst_sum_r": -12.31,
+        "end": "2025-11-27 00:00:00+00:00"
+      },
+      "worst_7d": {
+        "worst_sum_r": -15.56,
+        "end": "2026-03-25 16:00:00+00:00"
+      }
+    },
+    "baseline_365d": {
+      "label": "c2_baseline_365d",
+      "n": 391,
+      "win_pct": 38.6,
+      "exp_r": 0.1255,
+      "tot_r": 49.08,
+      "maxdd_r": -46.45,
+      "streaks": {
+        "max_losing_streak": 26,
+        "runs_ge_6": 17,
+        "runs_ge_8": 6,
+        "runs_ge_9": 5,
+        "run_lengths": [
+          26,
+          15,
+          11,
+          10,
+          10,
+          8,
+          7,
+          7,
+          7,
+          7
+        ],
+        "n_losses": 240,
+        "n_wins": 151,
+        "win_rate_pct": 38.6
+      },
+      "worst_3d": {
+        "worst_sum_r": -9.25,
+        "end": "2026-11-26 04:00:00+00:00"
+      },
+      "worst_7d": {
+        "worst_sum_r": -15.56,
+        "end": "2026-03-25 16:00:00+00:00"
+      }
+    },
+    "unseen_baseline": {
+      "label": "c2_unseen_baseline",
+      "n": 1833,
+      "win_pct": 36.7,
+      "exp_r": 0.0724,
+      "tot_r": 132.67,
+      "maxdd_r": -39.45,
+      "streaks": {
+        "max_losing_streak": 29,
+        "runs_ge_6": 72,
+        "runs_ge_8": 42,
+        "runs_ge_9": 32,
+        "run_lengths": [
+          29,
+          27,
+          18,
+          16,
+          14,
+          14,
+          14,
+          13,
+          13,
+          13
+        ],
+        "n_losses": 1160,
+        "n_wins": 673,
+        "win_rate_pct": 36.7
+      },
+      "worst_3d": {
+        "worst_sum_r": -14.17,
+        "end": "2022-11-08 20:00:00+00:00"
+      },
+      "worst_7d": {
+        "worst_sum_r": -16.34,
+        "end": "2022-03-01 04:00:00+00:00"
+      }
+    }
+  },
+  "other_books": {
+    "c2_funding_tailwind": {
+      "equity": 959.2511,
+      "start_equity": 1000.0,
+      "peak": 1005.5791480006526,
+      "max_dd_pct": 4.607101306028652,
+      "closed_trades": 8,
+      "closed_r": -8.2069,
+      "closed_net_pnl": -40.749,
+      "closed_funding": 0.2659,
+      "closed_fees": 1.2928,
+      "all_stop_losses": true,
+      "sides": {
+        "SHORT": 8
+      }
+    },
+    "c2_short_only": {
+      "equity": 959.2575,
+      "start_equity": 1000.0,
+      "peak": 1005.4557470716373,
+      "max_dd_pct": 4.594760957787901,
+      "closed_trades": 8,
+      "closed_r": -8.2068,
+      "closed_net_pnl": -40.7426,
+      "closed_funding": 0.2657,
+      "closed_fees": 1.2923,
+      "all_stop_losses": true,
+      "sides": {
+        "SHORT": 8
+      }
+    },
+    "vol_funding_tailwind": {
+      "equity": 984.5757,
+      "start_equity": 1000.0,
+      "peak": 1001.7073035219669,
+      "max_dd_pct": 1.7102369321989936,
+      "closed_trades": 3,
+      "closed_r": -3.0921,
+      "closed_net_pnl": -15.4243,
+      "closed_funding": 0.0236,
+      "closed_fees": 0.4829,
+      "all_stop_losses": true,
+      "sides": {
+        "SHORT": 3
+      }
+    }
+  }
+}
