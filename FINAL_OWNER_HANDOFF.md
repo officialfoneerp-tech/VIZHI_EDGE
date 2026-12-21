@@ -438,3 +438,6 @@ Owner approved P2-3 investigation only; no strategy correction implemented; no s
 
 - T1 pre-registered at `871954f` (sha256 `138cc1c8…7d4f7`) before any fetch; GLM review PASS no required changes; BTC 4h context-only authorized; fresh unseen T1 manifest `ac2c25a5…babd` (8/8 pairs, 467,313 1h bars, 63,076 funding events, BTC context 15,926 4h bars, zero data-quality errors).
 - Runner parser/copy-back/funding pagination defects fixed and tested; erroneous auto-reject withdrawn and documented; honest failed results auto-reject with no retry/tuning. Next: implementation → independent reproduction → auto-reject/owner gate; T2–T4 queued. No strategy/config/risk/paper-state/service change.
+
+#### V24-T1 result — honest auto-reject (2026-12-21 16:27 UTC)
+- T1 fixed experiment on fresh unseen data (`result.json`, `T1_RESULT.md`, `17528e8`): **REJECT** (C2 arm fails expectancy/PF/drawdown/stability/cost/MTM/multiplicity; VOL arm passes return/risk/stability/halves/cost/MTM/bootstrap but fails pre-registered multiplicity: BH2 adj p=0.3188, DSR=0.0151). No tuning/retry; ledger decision `3ba761e`. Tests 10 passed; parity/causality/truncation pass. T2 pre-registration running next; T3/T4 queued; paper monitoring active; no live/config/risk change.
