@@ -1031,7 +1031,9 @@ def run_cycle(state, once=False):
         return state
     # pick active task or next queued
     active = state.get('active_task')
-    if active and state['experiments'][active]['status'] in ('rejected', 'candidate_pending_owner'):
+    active_stages = ('queued', 'prereg_draft', 'prereg_review', 'prereg_revise',
+                     'preregistered', 'implementation', 'review')
+    if active and state['experiments'][active]['status'] not in active_stages:
         active = None
         state['active_task'] = None
     if not active:
@@ -1231,7 +1233,11 @@ def run_cycle(state, once=False):
                 state['status'] = 'paused_credit_violation'; add_alert(state, 'critical', 'credit/bonus changed during implementation; paused'); cleanup_sandbox(sandbox); return state
             if not res.get('ok'):
                 add_alert(state, 'warning', f'{task} implementation stage incomplete: {res.get("prompt_result")}')
-                cleanup_sandbox(sandbox); checkpoint(state, paper); return state
+                cleanup_sandbox(sandbox)
+                if exp['implementation_attempts'] >= state.get('max_stage_attempts', 2):
+                    exp['status'] = 'stalled'
+                    add_alert(state, 'critical', f'{task} implementation stalled after {exp["implementation_attempts"]} attempts')
+                checkpoint(state, paper); return state
             cb = copy_back_changes(
                 sandbox, worktree, before,
                 allowed_prefixes=[f'tools/v24_{task.lower()}', f'tests/test_v24_{task.lower()}',
@@ -1250,13 +1256,35 @@ def run_cycle(state, once=False):
             vr = validate_result(task, worktree, prereg_sha, exp.get('fresh_manifest_sha256'))
             if not vr.get('ok'):
                 exp['local_validation'] = vr
-                add_alert(state, 'warning', f'{task} result validation not passing: {vr.get("problems")}')
-                # give implementation one more attempt? bounded then reject
-                if exp['implementation_attempts'] >= state.get('max_stage_attempts', 2):
+                # A completed result with an honest REJECT/INSUFFICIENT verdict
+                # is auto-rejected; never retried/tuned after results are seen.
+                rp = Path(worktree) / paths['result']
+                doc = _read_json(rp, {}) if rp.exists() else {}
+                hashes_ok = (doc.get('trial_id') == paths['id'] and
+                             doc.get('pre_registration_sha256') == prereg_sha and
+                             doc.get('fresh_manifest_sha256') == exp.get('fresh_manifest_sha256'))
+                if rp.exists():
+                    # commit whatever evidence exists for audit, then reject
+                    try:
+                        if cb.get('changed'):
+                            _git_commit_push(worktree, cb.get('changed'),
+                                             f"research(v24): {task} fixed experiment evidence (failed gates)",
+                                             branch, state)
+                    except Exception as exc:           # noqa: BLE001
+                        add_alert(state, 'warning', f'{task} failed-result evidence commit failed: {exc}')
+                    verdict = doc.get('verdict') if hashes_ok else 'INVALID'
+                    exp['result'] = verdict if verdict in ('REJECT', 'INSUFFICIENT') else 'REJECTED'
                     exp['status'] = 'rejected'
-                    _record_decision(task, worktree, state, 'REJECTED',
-                                     f'implementation validation failed: {vr.get("problems")}', branch)
-                    add_alert(state, 'warning', f'{task} auto-rejected after failed implementation validation')
+                    reason = (f"pre-registered gates failed honestly (verdict={doc.get('verdict')}, "
+                              f"problems={vr.get('problems')})") if hashes_ok else (
+                              f"invalid result integrity/validation (problems={vr.get('problems')})")
+                    _record_decision(task, worktree, state, 'REJECTED', reason, branch)
+                    add_alert(state, 'warning', f'{task} auto-rejected: {reason}')
+                elif exp['implementation_attempts'] < state.get('max_stage_attempts', 2):
+                    add_alert(state, 'warning', f'{task} implementation produced no result; one bounded retry')
+                else:
+                    exp['status'] = 'stalled'
+                    add_alert(state, 'critical', f'{task} implementation stalled with no result after retries')
                 checkpoint(state, paper); return state
             # commit implementation evidence on experiment branch
             commit = None
@@ -1322,6 +1350,12 @@ def run_cycle(state, once=False):
                 state['monitoring_only'] = True
                 checkpoint(state, paper); return state
             else:
+                try:
+                    _git_commit_push(worktree, [paths['review_final']],
+                                     f"research(v24): independent review record {task}",
+                                     branch, state)
+                except Exception as exc:               # noqa: BLE001
+                    add_alert(state, 'warning', f'{task} review record commit failed: {exc}')
                 exp['status'] = 'rejected'
                 exp['result'] = 'REJECTED'
                 _record_decision(task, worktree, state, 'REJECTED',
