@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T16:54:18.374429+00:00",
+  "updated_utc": "2026-12-21T17:15:21.724216+00:00",
   "status": "running",
-  "cycle": 12,
+  "cycle": 14,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -164,22 +164,23 @@
     "T2": {
       "task": "T2",
       "title": "C2/VOL funding-gate selection rework",
-      "status": "prereg_review",
+      "status": "preregistered",
       "branch": "research/v24-t2",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T2",
       "prereg_attempts": 2,
-      "prereg_review_cycles": 1,
+      "prereg_review_cycles": 2,
       "implementation_attempts": 0,
       "review_attempts": 0,
-      "pre_registration_commit": null,
-      "pre_registration_sha256": null,
+      "pre_registration_commit": "073b1785c01b58254dbc8e6fe2dd07861713867d",
+      "pre_registration_sha256": "7e731420438de279eca5e674f6860cd6ad4498f04667ed4e90f99de0b6e68b65",
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185204+00:00",
-      "updated_utc": "2026-12-21T16:48:24.064136+00:00",
+      "updated_utc": "2026-12-21T17:15:21.630472+00:00",
       "prereg_draft_sha256": "7e731420438de279eca5e674f6860cd6ad4498f04667ed4e90f99de0b6e68b65",
       "decision_commit": null,
-      "withdrawn_auto_reject_commit": "7475fd7"
+      "withdrawn_auto_reject_commit": "7475fd7",
+      "pre_registration_record_commit": "2a5d3aa2df7f1718f2f537279b0e23b01f7b766d"
     },
     "T3": {
       "task": "T3",
@@ -217,7 +218,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T16:59:18.376131+00:00",
+    "checked_utc": "2026-12-21T17:15:21.725558+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -329,12 +330,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T16:55:55.521745+00:00",
+      "ts": "2026-12-21T17:10:54.912156+00:00",
       "ok": true,
-      "samples": 574,
+      "samples": 575,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 897.7
+      "gap_s": 898.2
     }
   },
   "alerts": [
@@ -393,20 +394,33 @@
       "ts": "2026-12-21T16:54:16.412265+00:00",
       "level": "info",
       "message": "T2 prereg review requested revision: ['reviewer verdict=REJECT']"
+    },
+    {
+      "ts": "2026-12-21T17:09:54.621436+00:00",
+      "level": "critical",
+      "message": "credit/bonus changed during prereg review"
+    },
+    {
+      "ts": "2026-12-21T17:20:50.740516+00:00",
+      "level": "info",
+      "message": "T2 pre-registration committed 073b1785c01b58254dbc8e6fe2dd07861713867d"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T17:00:58.701647+00:00",
-  "next_checkpoint_utc": "2026-12-21T17:05:58.701659+00:00",
-  "last_push_commit": "6a6fec97d33a766cd53207c2675344b0ead8b75b",
+  "last_checkpoint_utc": "2026-12-21T17:20:50.741265+00:00",
+  "next_checkpoint_utc": "2026-12-21T17:25:50.741274+00:00",
+  "last_push_commit": "f02a856738e70292cebb53fdfd1cc19c36fec90e",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
-  "paused_reason": "native CLI did not show DeepSeek V4.1 Flash Free Unlimited: \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  Try \"explain this repo\" \u00b7 /help for commands\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ud83d\udd25 DeepSeek V4.1 Flash 1214 \u00b7 free \u00b7 thinking: high  /home/ubuntu/vizhi-autonomous/sandboxes/T1/prereg_draft-c0c03ee6    ",
+  "paused_reason": null,
   "interval_s": 300,
   "stage_timeout_s": 1200,
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-21T15:16:50.815729+00:00",
-  "active_task": "T2"
+  "last_native_check_utc": "2026-12-21T17:15:21.630490+00:00",
+  "active_task": "T2",
+  "last_credit_check_failure": {
+    "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
+  }
 }
