@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:15:25.185240+00:00",
-  "status": "running",
-  "cycle": 0,
+  "updated_utc": "2026-12-21T15:18:12.367140+00:00",
+  "status": "paused_model_unavailable",
+  "cycle": 1,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -102,10 +102,10 @@
     "T1": {
       "task": "T1",
       "title": "C2/VOL causal regime/side guard",
-      "status": "queued",
+      "status": "prereg_draft",
       "branch": "research/v24-t1",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
-      "prereg_attempts": 0,
+      "prereg_attempts": 1,
       "prereg_review_cycles": 0,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -169,7 +169,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T15:16:50.815737+00:00",
+    "checked_utc": "2026-12-21T15:18:12.368127+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -289,18 +289,30 @@
       "gap_s": 895.0
     }
   },
-  "alerts": [],
-  "last_checkpoint_utc": "2026-12-21T15:16:50.894057+00:00",
-  "next_checkpoint_utc": "2026-12-21T15:21:50.894070+00:00",
+  "alerts": [
+    {
+      "ts": "2026-12-21T15:16:50.908510+00:00",
+      "level": "warning",
+      "message": "checkpoint skipped due to unrelated dirty files: ['?? research/external_tech/evidence/v24/', '?? tests/test_v23_autonomous.py', '?? tools/freepi_native.py']"
+    },
+    {
+      "ts": "2026-12-21T15:19:15.571144+00:00",
+      "level": "critical",
+      "message": "Free Unlimited/model unavailable; pausing AI research, paper monitoring continues: native CLI did not show DeepSeek V4.1 Flash Free Unlimited: \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  Try \"explain this repo\" \u00b7 /help for commands\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    }
+  ],
+  "last_checkpoint_utc": "2026-12-21T15:19:15.571805+00:00",
+  "next_checkpoint_utc": "2026-12-21T15:24:15.571815+00:00",
   "last_push_commit": null,
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
-  "paused_reason": null,
+  "paused_reason": "native CLI did not show DeepSeek V4.1 Flash Free Unlimited: \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  Try \"explain this repo\" \u00b7 /help for commands\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ud83d\udd25 DeepSeek V4.1 Flash 1214 \u00b7 free \u00b7 thinking: high  /home/ubuntu/vizhi-autonomous/sandboxes/T1/prereg_draft-c0c03ee6    ",
   "interval_s": 300,
   "stage_timeout_s": 1200,
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-21T15:16:50.815729+00:00"
+  "last_native_check_utc": "2026-12-21T15:16:50.815729+00:00",
+  "active_task": "T1"
 }
