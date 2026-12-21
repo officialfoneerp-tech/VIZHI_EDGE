@@ -1,0 +1,909 @@
+{
+  "ok": true,
+  "errors": [],
+  "manifest_verification": {
+    "manifest_sha256": "09f91087bb7afb2737f61db84af6df458a028d779aa79e4cb53ac24b9b0a0c4e",
+    "manifest_sha256_recomputed": "09f91087bb7afb2737f61db84af6df458a028d779aa79e4cb53ac24b9b0a0c4e",
+    "manifest_sha256_ok": true,
+    "pairs_requested": 8,
+    "pairs_ok": 8,
+    "file_checks": {
+      "AXS/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "6784e6a251137881f4fd795ee01b85aba51929341dbdde0bbb62300fbec4cef5",
+        "rows": 53177,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "AXS/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "7187a6c36d86f12ae720ae2563a24476e9845a330b9b567522ecb6454f10c253",
+        "rows": 13295,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "AXS/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "5ccc03bfbea1ab6a3c206f2cfab39cc81221f32826814ceff39c1699efd7482b",
+        "rows": 7797,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "CHZ/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "59be2736074e471d43ec4e035aba57ccc18261f34d9256d7660cde09bbe8eb30",
+        "rows": 51689,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "CHZ/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "d6b1a16a3fce5053d2ae39675c1fce5f454a82e5cbed67149980c7f84f0d5fdd",
+        "rows": 12923,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "CHZ/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "d951e0857c30db3b87667e8383f225ae755799dcc9d872d605a06210de6cbbb8",
+        "rows": 6462,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ENJ/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "294f2d2afb9610fe32130180c775abe3b9523fb35033d1a408d7cc1384a8541a",
+        "rows": 54425,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ENJ/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "b47e4b95d9bfe2529088f31903e159bbced7c9ce999be9156da58c1a713a82ce",
+        "rows": 13607,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ENJ/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "133ef9011a064985660ee9b2b55d6b2205a0db1e6d807365c38ee84122184fdf",
+        "rows": 7888,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "1INCH/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "b2edc9150c97b339519b6c91297d57b79dd24af0a2748a573c658055f55f24c0",
+        "rows": 52334,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "1INCH/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "c0f9c1003c6d861c2a4c55c7efc7b9a7af8300c0fd3ae28d2731cc665482fca9",
+        "rows": 13084,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "1INCH/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "560b6d244a20db9d7f081c7a4397a9b02a2a53088f938042b64cfead1052c83d",
+        "rows": 6542,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ANKR/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "5ff30fe49ae886328e880071492407d0d33e69703c1734dd916b57b37b1a8846",
+        "rows": 51569,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ANKR/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "c708b078e9ddf6d5f8047f10b614170531516022c49fafd7e0fdb21cb48f884a",
+        "rows": 12893,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ANKR/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "b66f7da60b469aa730d58db8036ee208f03848b2b45b765d97c8733bc40c2775",
+        "rows": 7293,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ICP/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "b8aa0fdb4ea5f90f895489b2b34f8a3354a5c18396b8f183d1c71cc2c703a252",
+        "rows": 36958,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ICP/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "a37ec6a2611fae5ef96befb3219bc9fcd59d6c2cf9163a9f49cb585546cc9cba",
+        "rows": 9240,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "ICP/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "38033cacc8fbb893de51a5900f325b41d304de57d8f22f5764f5000e3e9022a7",
+        "rows": 4620,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "APE/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "2888d680e492cd7711dc996d7799bc6133006a07ad8151a89fe19c5e627f6067",
+        "rows": 41601,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "APE/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "773fada1640d417733fbb6ab1456e8bac03b9990f4b828074102799705ed34b6",
+        "rows": 10401,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "APE/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "f953d362ac7ce0c95c5e79318395d3d14f4a8affb84d5e09bd0990d0d5d5ddca",
+        "rows": 5201,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "WOO/USDT:USDT:1h": {
+        "ok": true,
+        "sha256": "4463a17c8c097915e5b8cf9a813efcff4557ddadce96b688ce162b6f8a7b4c55",
+        "rows": 41085,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "WOO/USDT:USDT:4h": {
+        "ok": true,
+        "sha256": "3030bd7f969e85d1618ddc2823f1ef0195d9348a84bfdd1a6b02f5eff43ff975",
+        "rows": 10272,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "WOO/USDT:USDT:funding": {
+        "ok": true,
+        "sha256": "7c09711a0e20dd3990da6ca66401476335b85b672bb871ad1c3fb09ede1ce8d8",
+        "rows": 5136,
+        "sha256_match": true,
+        "rows_match": true
+      },
+      "context:4h": {
+        "ok": true,
+        "sha256": "0016d474226fbf5ed48484c1f0fd951d18f8229f2105823984ab7ad5ec93fda8",
+        "rows": 15926,
+        "sha256_match": true,
+        "rows_match": true
+      }
+    },
+    "errors": [],
+    "ok": true
+  },
+  "pairs": {
+    "AXS/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 53177,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 13295,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 7797,
+        "errors": [],
+        "first_ms": 1605859200005,
+        "last_ms": 1797292800000,
+        "first_iso": "2020-11-20T08:00:00.005000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 208,
+          "2h": 0,
+          "4h": 1934,
+          "8h": 5654,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "CHZ/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 51689,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 12923,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 6462,
+        "errors": [],
+        "first_ms": 1611216000000,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-01-21T08:00:00+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 0,
+          "2h": 0,
+          "4h": 0,
+          "8h": 6461,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "ENJ/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 54425,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 13607,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 7888,
+        "errors": [],
+        "first_ms": 1601366400000,
+        "last_ms": 1797292800000,
+        "first_iso": "2020-09-29T08:00:00+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 359,
+          "2h": 1,
+          "4h": 1537,
+          "8h": 5989,
+          "other": 1,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "1INCH/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 52334,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 13084,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 6542,
+        "errors": [],
+        "first_ms": 1608912000000,
+        "last_ms": 1797292800000,
+        "first_iso": "2020-12-25T16:00:00+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 0,
+          "2h": 0,
+          "4h": 0,
+          "8h": 6541,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "ANKR/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 51569,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 12893,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 7293,
+        "errors": [],
+        "first_ms": 1611648000000,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-01-26T08:00:00+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 42,
+          "2h": 1,
+          "4h": 1617,
+          "8h": 5632,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "ICP/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 36958,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 9240,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 4620,
+        "errors": [],
+        "first_ms": 1664265600004,
+        "last_ms": 1797292800000,
+        "first_iso": "2022-09-27T08:00:00.004000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 0,
+          "2h": 0,
+          "4h": 0,
+          "8h": 4619,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "APE/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 41601,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 10401,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 5201,
+        "errors": [],
+        "first_ms": 1647532800004,
+        "last_ms": 1797292800000,
+        "first_iso": "2022-03-17T16:00:00.004000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 0,
+          "2h": 0,
+          "4h": 0,
+          "8h": 5200,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    },
+    "WOO/USDT:USDT": {
+      "ok": true,
+      "validation_1h": {
+        "rows": 41085,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "validation_4h": {
+        "rows": 10272,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      },
+      "funding_validation": {
+        "rows": 5136,
+        "errors": [],
+        "first_ms": 1649404800004,
+        "last_ms": 1797292800000,
+        "first_iso": "2022-04-08T08:00:00.004000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "interval_histogram": {
+          "1h": 0,
+          "2h": 0,
+          "4h": 0,
+          "8h": 5135,
+          "other": 0,
+          "bucketing": "nearest hour; 60 s timestamp tolerance, never rescaled"
+        },
+        "ok": true
+      },
+      "cutoff_respected": true,
+      "manifest_record_ok": true
+    }
+  },
+  "context_only": {
+    "BTC/USDT:USDT": {
+      "ok": true,
+      "validation_4h": {
+        "rows": 15926,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "checks": {
+          "rows_match": true,
+          "first_match": true,
+          "last_match": true,
+          "zero_duplicates": true,
+          "zero_misaligned": true,
+          "zero_missing": true,
+          "zero_ohlc": true,
+          "zero_nan": true,
+          "zero_nonpositive": true,
+          "sorted": true
+        },
+        "ok_strict": true
+      }
+    }
+  },
+  "totals": {
+    "rows_1h": 382838,
+    "rows_4h": 95715,
+    "funding_rows": 50939,
+    "pairs_ok": 8,
+    "pairs_requested": 8,
+    "context_ok": 1,
+    "context_requested": 1
+  },
+  "manifest_path": "research/external_tech/evidence/v24/T2/DATA_MANIFEST_T2.json",
+  "data_dir": "/tmp/data/fresh"
+}
