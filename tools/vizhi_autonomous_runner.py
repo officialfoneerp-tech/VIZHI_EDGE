@@ -620,9 +620,12 @@ def _run_native_stage(task, stage, sandbox, runtime_home, model,
 
 
 def _parse_verdict(text, key='VERDICT'):
-    m = re.findall(rf'^\s*{re.escape(key)}:\s*(PASS|REJECT|FAIL)\b', text or '',
-                   re.M)
-    return m[-1] if m else None
+    # accept plain, markdown heading and bold forms: "VERDICT: PASS",
+    # "## VERDICT: PASS", "**VERDICT:** PASS", "**VERDICT: PASS**"
+    pat = (rf'^\s*(?:#{{1,6}}\s*)?(?:\*\*)?{re.escape(key)}(?:\*\*)?\s*:\s*'
+           r'(?:\*\*)?\s*(PASS|REJECT|FAIL)\b')
+    m = re.findall(pat, text or '', re.M | re.I)
+    return m[-1].upper() if m else None
 
 
 def validate_prereg(task, worktree):

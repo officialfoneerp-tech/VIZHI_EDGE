@@ -147,6 +147,10 @@ def test_prereg_and_result_and_review_validation(tmp_path):
     assert rv['ok'] is True and rv['verdict'] == 'PASS'
     rpath.write_text("VERDICT: REJECT\nINDEPENDENT_REPRODUCTION: FAIL\n")
     assert runner.validate_review_file('T1', wt, 'final')['ok'] is False
+    # markdown heading/bold verdict forms must parse
+    rpath.write_text("## VERDICT: PASS\n**INDEPENDENT_REPRODUCTION: PASS**\n")
+    rv_heading = runner.validate_review_file('T1', wt, 'final')
+    assert rv_heading['ok'] is True and rv_heading['verdict'] == 'PASS'
     # pre-registration PASS with required changes must trigger revision, not commit
     pre_review = wt / runner._task_paths('T1')['review']
     pre_review.write_text("VERDICT: PASS\nTwo items below are **required changes that must be completed before** commit.\n")
