@@ -1,0 +1,389 @@
+{
+  "generated_utc": "2026-12-21T08:14:51.965888+00:00",
+  "stream": "c2_baseline",
+  "strategy": "C2 trend_pullback frozen",
+  "variant": "baseline",
+  "data": "unified 20-pair Binance USD-M 1h->4h 2019-09..2026-12",
+  "costs": "7 bps/side + settled funding; next 4h open; 1.5 ATR stop; 3R target; 30-bar cap; stop-first",
+  "parity": {
+    "committed_n": 850,
+    "ours_n": 2607,
+    "matched": 848,
+    "missing_in_ours": 2,
+    "extra_in_ours": 1759,
+    "value_diffs": 10,
+    "max_abs_diff": 4.739929863717407e-06,
+    "examples_missing": [
+      [
+        "ADA/USDT:USDT",
+        "SHORT",
+        "2024-10-11 08:00:00+00:00",
+        "2024-10-11 20:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ETH/USDT:USDT",
+        "SHORT",
+        "2024-10-06 04:00:00+00:00",
+        "2024-10-07 04:00:00+00:00",
+        "Stop Loss"
+      ]
+    ],
+    "examples_extra": [
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-04-20 12:00:00+00:00",
+        "2020-04-23 16:00:00+00:00",
+        "Take Profit"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-05-01 00:00:00+00:00",
+        "2020-05-06 00:00:00+00:00",
+        "Time"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-05-13 08:00:00+00:00",
+        "2020-05-18 08:00:00+00:00",
+        "Time"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-05-19 04:00:00+00:00",
+        "2020-05-21 20:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-05-22 08:00:00+00:00",
+        "2020-05-25 04:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-05-25 20:00:00+00:00",
+        "2020-05-28 20:00:00+00:00",
+        "Take Profit"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-06-02 16:00:00+00:00",
+        "2020-06-07 16:00:00+00:00",
+        "Time"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-06-11 00:00:00+00:00",
+        "2020-06-11 16:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-06-24 12:00:00+00:00",
+        "2020-06-25 04:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-07-05 12:00:00+00:00",
+        "2020-07-07 16:00:00+00:00",
+        "Take Profit"
+      ]
+    ],
+    "examples_diffs": [
+      {
+        "key": [
+          "BTC/USDT:USDT",
+          "LONG",
+          "2024-10-08 04:00:00+00:00",
+          "2024-10-09 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "exit",
+        "diff": 4.739929863717407e-06,
+        "committed": 61401.04146161978,
+        "ours": 61401.04146635971
+      },
+      {
+        "key": [
+          "BTC/USDT:USDT",
+          "LONG",
+          "2024-10-08 04:00:00+00:00",
+          "2024-10-09 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "risk0",
+        "diff": 4.739929863717407e-06,
+        "committed": 1201.2585383802216,
+        "ours": 1201.2585336402917
+      },
+      {
+        "key": [
+          "BTC/USDT:USDT",
+          "LONG",
+          "2024-10-21 12:00:00+00:00",
+          "2024-10-21 16:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "exit",
+        "diff": 1.261651050299406e-08,
+        "committed": 67329.60202431097,
+        "ours": 67329.60202432358
+      },
+      {
+        "key": [
+          "BTC/USDT:USDT",
+          "LONG",
+          "2024-10-21 12:00:00+00:00",
+          "2024-10-21 16:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "risk0",
+        "diff": 1.261651050299406e-08,
+        "committed": 921.197975689036,
+        "ours": 921.1979756764194
+      },
+      {
+        "key": [
+          "BTC/USDT:USDT",
+          "LONG",
+          "2024-10-21 20:00:00+00:00",
+          "2024-10-22 04:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "exit",
+        "diff": 1.0884832590818405e-08,
+        "committed": 66703.31934749262,
+        "ours": 66703.31934750351
+      },
+      {
+        "key": [
+          "BTC/USDT:USDT",
+          "LONG",
+          "2024-10-21 20:00:00+00:00",
+          "2024-10-22 04:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "risk0",
+        "diff": 1.0884832590818405e-08,
+        "committed": 1052.280652507383,
+        "ours": 1052.280652496498
+      },
+      {
+        "key": [
+          "ETH/USDT:USDT",
+          "LONG",
+          "2024-10-17 12:00:00+00:00",
+          "2024-10-22 12:00:00+00:00",
+          "Time"
+        ],
+        "field": "risk0",
+        "diff": 1.0861185728572309e-08,
+        "committed": 60.81777579240679,
+        "ours": 60.817775781545606
+      },
+      {
+        "key": [
+          "ETH/USDT:USDT",
+          "SHORT",
+          "2024-10-07 20:00:00+00:00",
+          "2024-10-12 20:00:00+00:00",
+          "Time"
+        ],
+        "field": "risk0",
+        "diff": 7.99088866187958e-07,
+        "committed": 57.90814744945101,
+        "ours": 57.90814665036214
+      },
+      {
+        "key": [
+          "LTC/USDT:USDT",
+          "LONG",
+          "2024-10-07 12:00:00+00:00",
+          "2024-10-07 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "exit",
+        "diff": 3.8469252672257426e-08,
+        "committed": 65.07969137597154,
+        "ours": 65.07969133750228
+      },
+      {
+        "key": [
+          "LTC/USDT:USDT",
+          "LONG",
+          "2024-10-07 12:00:00+00:00",
+          "2024-10-07 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        "field": "risk0",
+        "diff": 3.8469252672257426e-08,
+        "committed": 1.3803086240284586,
+        "ours": 1.3803086624977112
+      }
+    ],
+    "ok": false
+  },
+  "read_only": true,
+  "n": 5902,
+  "summary": {
+    "n": 5902,
+    "side_counts": {
+      "SHORT": 3170,
+      "LONG": 2732
+    },
+    "by_pair": {
+      "BTC/USDT:USDT": 329,
+      "ETH/USDT:USDT": 357,
+      "BCH/USDT:USDT": 333,
+      "LTC/USDT:USDT": 326,
+      "XRP/USDT:USDT": 330,
+      "LINK/USDT:USDT": 354,
+      "TRX/USDT:USDT": 338,
+      "ADA/USDT:USDT": 316,
+      "BNB/USDT:USDT": 324,
+      "ATOM/USDT:USDT": 349,
+      "DOGE/USDT:USDT": 308,
+      "DOT/USDT:USDT": 317,
+      "SOL/USDT:USDT": 317,
+      "AVAX/USDT:USDT": 326,
+      "NEAR/USDT:USDT": 301,
+      "OP/USDT:USDT": 221,
+      "INJ/USDT:USDT": 204,
+      "APT/USDT:USDT": 192,
+      "ARB/USDT:USDT": 176,
+      "SUI/USDT:USDT": 184
+    },
+    "by_year": {
+      "2019": 7,
+      "2020": 462,
+      "2021": 772,
+      "2022": 814,
+      "2023": 933,
+      "2024": 1003,
+      "2025": 969,
+      "2026": 942
+    },
+    "by_reason": {
+      "Take Profit": 1023,
+      "Time": 1348,
+      "Stop Loss": 3523,
+      "End of Data": 8
+    },
+    "stats_all": {
+      "n": 5902,
+      "wins": 2092,
+      "losses": 3810,
+      "win_pct": 35.45,
+      "expectancy_r": 0.0492,
+      "total_r": 290.5563,
+      "profit_factor": 1.0776,
+      "max_drawdown_r": 132.5854,
+      "std_r": 1.5478,
+      "median_r": -1.0185,
+      "best_r": 3.1317,
+      "worst_r": -1.5625
+    },
+    "stats_long": {
+      "n": 2732,
+      "wins": 938,
+      "losses": 1794,
+      "win_pct": 34.33,
+      "expectancy_r": 0.0408,
+      "total_r": 111.5398,
+      "profit_factor": 1.0624,
+      "max_drawdown_r": 141.6782,
+      "std_r": 1.5769,
+      "median_r": -1.0229,
+      "best_r": 3.1317,
+      "worst_r": -1.3887
+    },
+    "stats_short": {
+      "n": 3170,
+      "wins": 1154,
+      "losses": 2016,
+      "win_pct": 36.4,
+      "expectancy_r": 0.0565,
+      "total_r": 179.0165,
+      "profit_factor": 1.0916,
+      "max_drawdown_r": 111.6581,
+      "std_r": 1.5225,
+      "median_r": -1.0149,
+      "best_r": 3.0393,
+      "worst_r": -1.5625
+    }
+  },
+  "file": "research/external_tech/evidence/p23/trades/trades_c2_baseline.csv.gz",
+  "columns": [
+    "stream",
+    "trade_id",
+    "pair",
+    "side",
+    "side_sign",
+    "entry",
+    "exit",
+    "risk0",
+    "entry_ms",
+    "exit_ms",
+    "entry_time",
+    "exit_time",
+    "r",
+    "r_gross",
+    "cost_r",
+    "funding_r",
+    "reason",
+    "bars_held",
+    "regime_rule",
+    "mode",
+    "book",
+    "mfe_r",
+    "mae_r",
+    "time_to_mfe_bars",
+    "time_to_mae_bars",
+    "mfe_timeframe",
+    "mfe_bars_used",
+    "capture_ratio",
+    "giveback_r",
+    "giveback_share_mfe",
+    "mfe_ge_0p5r",
+    "mfe_ge_1r",
+    "mfe_ge_2r",
+    "mfe_positive_but_loss",
+    "winner_with_mae_le_neg1r",
+    "target_r",
+    "exit_efficiency_tp",
+    "entry_gap_bp",
+    "entry_fill_delay_s",
+    "entry_price_vs_bar_open_bp",
+    "entry_price_vs_bar_open_r",
+    "first_touch",
+    "gap_through_stop",
+    "funding_rate_entry",
+    "carry_entry",
+    "year",
+    "quarter",
+    "ctx_bar_ts",
+    "btc_trend",
+    "btc_vol",
+    "btc_vol_rank",
+    "btc_reversal",
+    "btc_ret_7d",
+    "btc_ret_30d",
+    "pair_trend",
+    "pair_ret_7d",
+    "pair_ret_30d",
+    "pair_hold_return_pct",
+    "btc_hold_return_pct"
+  ]
+}

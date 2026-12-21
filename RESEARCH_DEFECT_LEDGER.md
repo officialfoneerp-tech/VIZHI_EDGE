@@ -108,3 +108,9 @@ books. Evidence: `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`,
 No mainnet C2/VOL engine, data, funding or execution defect was found: exact
 parity 34/34 C2 + 3/3 VOL trades, 1m replay 48 trades 0 errors, Binance 19/19
 complete, funding reconciles max diff 4.7e-05 USD.
+
+## P2-3 investigation correction (2026-12-21)
+
+| ID | Where | Defect | Reproduction / evidence | Status |
+|---|---|---|---|---|
+| P23-CD1 | `tools/v22_market_condition_study.py` (`btc_context`, `pair_hold_return`) | V22 descriptive market-condition study used `btc[btc['ts'] <= entry_ms]`, including the entry-time 4h bar whose close/high/low are future at decision time; `pair_hold_return` also included bars beyond `exit_ms` (`ts <= exit_ms + 4h`). Its high/low-vol labels were non-causal descriptive buckets (also using a cross-trade median of 30d realized vol, not causal trailing ATR ranks). | Inspected source; P23 pre-registered causal analysis (`p23_common._at_closed_bar`: `ts + 4h <= entry_ms`; hold bars `entry_ms <= ts < exit_ms`) found different forward hold counts (BTC rose 29/37 vs prior claim 25/37; pair rose 27/10 vs 23/14). Original artifact preserved at `research/external_tech/evidence/p23/V22_market_condition_study_original_non_causal.*`; accepted V22 script/evidence left unchanged (owner accepted V22 P0/P1 evidence) and explicitly superseded by P23 causal analysis; P23 causal ATR-rank buckets authoritative for P2-3. | **RECORDED / SUPERSEDED 2026-12-21; no strategy/risk/config/paper-state change; fixing V22 tool requires separate approval.** |

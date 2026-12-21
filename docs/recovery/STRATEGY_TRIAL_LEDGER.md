@@ -93,3 +93,22 @@ No strategy is qualified (37 closed mainnet C2/VOL trades vs 100-trade floor).
   template before results exist and add its row here. `tools/v22_trial_register_check.py`
   verifies template sections, canonical/freeze declarations, unique IDs and
   that all binding rejections remain present.
+
+## P23-REGIME investigation (2026-12-21, NOT a strategy trial)
+
+P2-3 owner-approved investigation only; no new strategy, rule, parameter or
+risk change was implemented. Pre-registered at `2665185` (addenda 01–05:
+`f583490`, `851159e`, `8f4489e`, `ccf0c9c`, `797f20d`) before analysis;
+20 Binance USD-M pairs 2019–2026 unified verified panel (1,063,442 1h bars,
+133,082 funding events, 20/20 boundary fetched/validated) plus existing C2,
+VOL, Adaptive, Gold/Oil, legacy S&D, forward mainnet streams. Outcome:
+short bias explained by trend rules + funding gate (C2 gate 88.1% SHORT, VOL
+gate 92.8% SHORT; Adaptive committed balanced); 5/16 pre-registered primary
+causal regime permutation tests BH-significant; giveback/exit quality
+quantified; forward 37 all-SHORT mainnet trades −0.541R; correction plan
+recommendations only, **NOT IMPLEMENTED**. Evidence:
+`research/external_tech/evidence/p23/P23_FINAL_REPORT.md`,
+`P23_CORRECTION_PLAN.md`, `CONFIRMED_WEAKNESSES_VS_UNCERTAINTY.md`,
+`EXTERNAL_RESEARCH_P23.md`; V22 descriptive-study lookahead correction
+recorded in `RESEARCH_DEFECT_LEDGER.md` (P23-CD1). All binding rejections
+remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.

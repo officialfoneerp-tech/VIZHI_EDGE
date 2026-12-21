@@ -1,0 +1,688 @@
+{
+  "generated_utc": "2026-12-21T07:50:05.414482+00:00",
+  "read_only": true,
+  "pre_registration_commit": "2665185",
+  "streams": {
+    "c2": {
+      "c2_baseline": 5902,
+      "c2_funding_tailwind": 2392,
+      "c2_funding_short_only": 2012
+    },
+    "vol": {
+      "vol_funding_tailwind": 1324,
+      "vol_unfiltered": 3352
+    },
+    "adaptive_committed": 318,
+    "legacy_supply_demand": 329,
+    "legacy_supply_demand_v2": 143,
+    "legacy_supply_demand_unified": 144,
+    "gold_oil_actual": 81,
+    "gold_oil_actual_estimated_funding": 13,
+    "gold_oil_paxg": 47,
+    "forward_mainnet": 37
+  },
+  "parity_c2": {
+    "loop_v4_baseline_BTC/USDT:USDT": {
+      "committed_n": 104,
+      "ours_n": 104,
+      "matched": 104,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_BTC/USDT:USDT": {
+      "committed_n": 35,
+      "ours_n": 35,
+      "matched": 35,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_ETH/USDT:USDT": {
+      "committed_n": 106,
+      "ours_n": 106,
+      "matched": 106,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_ETH/USDT:USDT": {
+      "committed_n": 41,
+      "ours_n": 41,
+      "matched": 41,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_SOL/USDT:USDT": {
+      "committed_n": 119,
+      "ours_n": 119,
+      "matched": 119,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_SOL/USDT:USDT": {
+      "committed_n": 47,
+      "ours_n": 47,
+      "matched": 47,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_XRP/USDT:USDT": {
+      "committed_n": 101,
+      "ours_n": 101,
+      "matched": 101,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_XRP/USDT:USDT": {
+      "committed_n": 42,
+      "ours_n": 42,
+      "matched": 42,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_DOGE/USDT:USDT": {
+      "committed_n": 110,
+      "ours_n": 110,
+      "matched": 110,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_DOGE/USDT:USDT": {
+      "committed_n": 58,
+      "ours_n": 58,
+      "matched": 58,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_ADA/USDT:USDT": {
+      "committed_n": 99,
+      "ours_n": 99,
+      "matched": 99,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_ADA/USDT:USDT": {
+      "committed_n": 49,
+      "ours_n": 49,
+      "matched": 49,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_BNB/USDT:USDT": {
+      "committed_n": 102,
+      "ours_n": 102,
+      "matched": 102,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_BNB/USDT:USDT": {
+      "committed_n": 12,
+      "ours_n": 12,
+      "matched": 12,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_baseline_LTC/USDT:USDT": {
+      "committed_n": 109,
+      "ours_n": 109,
+      "matched": 109,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "loop_v4_funding_tailwind_LTC/USDT:USDT": {
+      "committed_n": 37,
+      "ours_n": 37,
+      "matched": 37,
+      "missing_in_ours": 0,
+      "extra_in_ours": 0,
+      "value_diffs": 0,
+      "max_abs_diff": 0.0,
+      "examples_missing": [],
+      "examples_extra": [],
+      "examples_diffs": [],
+      "ok": true
+    },
+    "unified_c2_baseline": {
+      "committed_n": 850,
+      "ours_n": 2607,
+      "matched": 848,
+      "missing_in_ours": 2,
+      "extra_in_ours": 1759,
+      "value_diffs": 10,
+      "max_abs_diff": 4.739929863717407e-06,
+      "examples_missing": [
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2024-10-11 08:00:00+00:00",
+          "2024-10-11 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ETH/USDT:USDT",
+          "SHORT",
+          "2024-10-06 04:00:00+00:00",
+          "2024-10-07 04:00:00+00:00",
+          "Stop Loss"
+        ]
+      ],
+      "examples_extra": [
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-04-20 12:00:00+00:00",
+          "2020-04-23 16:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-05-01 00:00:00+00:00",
+          "2020-05-06 00:00:00+00:00",
+          "Time"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-05-13 08:00:00+00:00",
+          "2020-05-18 08:00:00+00:00",
+          "Time"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-05-19 04:00:00+00:00",
+          "2020-05-21 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-05-22 08:00:00+00:00",
+          "2020-05-25 04:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-05-25 20:00:00+00:00",
+          "2020-05-28 20:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-06-02 16:00:00+00:00",
+          "2020-06-07 16:00:00+00:00",
+          "Time"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-06-11 00:00:00+00:00",
+          "2020-06-11 16:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-06-24 12:00:00+00:00",
+          "2020-06-25 04:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-07-05 12:00:00+00:00",
+          "2020-07-07 16:00:00+00:00",
+          "Take Profit"
+        ]
+      ],
+      "examples_diffs": [
+        {
+          "key": [
+            "BTC/USDT:USDT",
+            "LONG",
+            "2024-10-08 04:00:00+00:00",
+            "2024-10-09 20:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "exit",
+          "diff": 4.739929863717407e-06,
+          "committed": 61401.04146161978,
+          "ours": 61401.04146635971
+        },
+        {
+          "key": [
+            "BTC/USDT:USDT",
+            "LONG",
+            "2024-10-08 04:00:00+00:00",
+            "2024-10-09 20:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "risk0",
+          "diff": 4.739929863717407e-06,
+          "committed": 1201.2585383802216,
+          "ours": 1201.2585336402917
+        },
+        {
+          "key": [
+            "BTC/USDT:USDT",
+            "LONG",
+            "2024-10-21 12:00:00+00:00",
+            "2024-10-21 16:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "exit",
+          "diff": 1.261651050299406e-08,
+          "committed": 67329.60202431097,
+          "ours": 67329.60202432358
+        },
+        {
+          "key": [
+            "BTC/USDT:USDT",
+            "LONG",
+            "2024-10-21 12:00:00+00:00",
+            "2024-10-21 16:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "risk0",
+          "diff": 1.261651050299406e-08,
+          "committed": 921.197975689036,
+          "ours": 921.1979756764194
+        },
+        {
+          "key": [
+            "BTC/USDT:USDT",
+            "LONG",
+            "2024-10-21 20:00:00+00:00",
+            "2024-10-22 04:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "exit",
+          "diff": 1.0884832590818405e-08,
+          "committed": 66703.31934749262,
+          "ours": 66703.31934750351
+        },
+        {
+          "key": [
+            "BTC/USDT:USDT",
+            "LONG",
+            "2024-10-21 20:00:00+00:00",
+            "2024-10-22 04:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "risk0",
+          "diff": 1.0884832590818405e-08,
+          "committed": 1052.280652507383,
+          "ours": 1052.280652496498
+        },
+        {
+          "key": [
+            "ETH/USDT:USDT",
+            "LONG",
+            "2024-10-17 12:00:00+00:00",
+            "2024-10-22 12:00:00+00:00",
+            "Time"
+          ],
+          "field": "risk0",
+          "diff": 1.0861185728572309e-08,
+          "committed": 60.81777579240679,
+          "ours": 60.817775781545606
+        },
+        {
+          "key": [
+            "ETH/USDT:USDT",
+            "SHORT",
+            "2024-10-07 20:00:00+00:00",
+            "2024-10-12 20:00:00+00:00",
+            "Time"
+          ],
+          "field": "risk0",
+          "diff": 7.99088866187958e-07,
+          "committed": 57.90814744945101,
+          "ours": 57.90814665036214
+        },
+        {
+          "key": [
+            "LTC/USDT:USDT",
+            "LONG",
+            "2024-10-07 12:00:00+00:00",
+            "2024-10-07 20:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "exit",
+          "diff": 3.8469252672257426e-08,
+          "committed": 65.07969137597154,
+          "ours": 65.07969133750228
+        },
+        {
+          "key": [
+            "LTC/USDT:USDT",
+            "LONG",
+            "2024-10-07 12:00:00+00:00",
+            "2024-10-07 20:00:00+00:00",
+            "Stop Loss"
+          ],
+          "field": "risk0",
+          "diff": 3.8469252672257426e-08,
+          "committed": 1.3803086240284586,
+          "ours": 1.3803086624977112
+        }
+      ],
+      "ok": false
+    },
+    "unified_c2_funding_tailwind": {
+      "committed_n": 321,
+      "ours_n": 970,
+      "matched": 320,
+      "missing_in_ours": 1,
+      "extra_in_ours": 650,
+      "value_diffs": 1,
+      "max_abs_diff": 6.890104486956261e-07,
+      "examples_missing": [
+        [
+          "ETH/USDT:USDT",
+          "SHORT",
+          "2024-10-06 04:00:00+00:00",
+          "2024-10-07 04:00:00+00:00",
+          "Stop Loss"
+        ]
+      ],
+      "examples_extra": [
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-07-05 12:00:00+00:00",
+          "2020-07-07 16:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2020-07-21 20:00:00+00:00",
+          "2020-07-25 16:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2021-02-17 04:00:00+00:00",
+          "2021-02-20 04:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2021-02-22 16:00:00+00:00",
+          "2021-02-23 12:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "LONG",
+          "2023-07-16 08:00:00+00:00",
+          "2023-07-17 12:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-03-06 16:00:00+00:00",
+          "2020-03-08 20:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-03-17 16:00:00+00:00",
+          "2020-03-19 16:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-03-20 20:00:00+00:00",
+          "2020-03-25 20:00:00+00:00",
+          "Time"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-04-14 04:00:00+00:00",
+          "2020-04-17 00:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-08-24 08:00:00+00:00",
+          "2020-08-25 20:00:00+00:00",
+          "Take Profit"
+        ]
+      ],
+      "examples_diffs": [
+        {
+          "key": [
+            "ETH/USDT:USDT",
+            "SHORT",
+            "2024-10-08 04:00:00+00:00",
+            "2024-10-13 04:00:00+00:00",
+            "Time"
+          ],
+          "field": "risk0",
+          "diff": 6.890104486956261e-07,
+          "committed": 58.242917953863525,
+          "ours": 58.24291726485308
+        }
+      ],
+      "ok": false
+    },
+    "unified_c2_funding_short_only": {
+      "committed_n": 290,
+      "ours_n": 871,
+      "matched": 289,
+      "missing_in_ours": 1,
+      "extra_in_ours": 582,
+      "value_diffs": 1,
+      "max_abs_diff": 6.890104486956261e-07,
+      "examples_missing": [
+        [
+          "ETH/USDT:USDT",
+          "SHORT",
+          "2024-10-06 04:00:00+00:00",
+          "2024-10-07 04:00:00+00:00",
+          "Stop Loss"
+        ]
+      ],
+      "examples_extra": [
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-03-06 16:00:00+00:00",
+          "2020-03-08 20:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-03-17 16:00:00+00:00",
+          "2020-03-19 16:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-03-20 20:00:00+00:00",
+          "2020-03-25 20:00:00+00:00",
+          "Time"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-04-14 04:00:00+00:00",
+          "2020-04-17 00:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-08-24 08:00:00+00:00",
+          "2020-08-25 20:00:00+00:00",
+          "Take Profit"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-08-29 08:00:00+00:00",
+          "2020-08-30 00:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-08-30 08:00:00+00:00",
+          "2020-08-31 20:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-09-08 00:00:00+00:00",
+          "2020-09-13 00:00:00+00:00",
+          "Time"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-09-24 16:00:00+00:00",
+          "2020-09-25 04:00:00+00:00",
+          "Stop Loss"
+        ],
+        [
+          "ADA/USDT:USDT",
+          "SHORT",
+          "2020-10-04 16:00:00+00:00",
+          "2020-10-05 04:00:00+00:00",
+          "Stop Loss"
+        ]
+      ],
+      "examples_diffs": [
+        {
+          "key": [
+            "ETH/USDT:USDT",
+            "SHORT",
+            "2024-10-08 04:00:00+00:00",
+            "2024-10-13 04:00:00+00:00",
+            "Time"
+          ],
+          "field": "risk0",
+          "diff": 6.890104486956261e-07,
+          "committed": 58.242917953863525,
+          "ours": 58.24291726485308
+        }
+      ],
+      "ok": false
+    }
+  },
+  "parity_vol": {
+    "committed_n": 357,
+    "ours_n": 357,
+    "matched": 357,
+    "missing_in_ours": 0,
+    "extra_in_ours": 0,
+    "value_diffs": 0,
+    "max_abs_diff": 0.0,
+    "examples_diffs": [],
+    "ok": true
+  },
+  "staging_ops_only_trades_in_replay": 11
+}

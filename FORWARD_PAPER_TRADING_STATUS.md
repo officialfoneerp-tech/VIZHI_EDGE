@@ -204,3 +204,12 @@ investigation `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`; plan
   portfolio/risk tools, market-condition descriptive study, continuation
   external research R26–R32. No production/live/real-money/config/risk/
   strategy/paper-state change; no paid model/credit.
+
+---
+
+## P2-3 investigation update — 2026-12-21
+
+- **Scope:** owner approved P2-3 investigation only; no strategy/risk/config/paper-state/service change; corrections NOT implemented. Existing four mainnet paper books continue unchanged: read-only snapshot at 2026-12-21T07:58:25Z (`evidence/p23/forward_snapshot_p23.json`) shows all four healthy, 37 closed trades (all SHORT), 0 open positions, equities c2_original 996.2974 / c2_ft 959.2511 / c2_short 959.2575 / vol_funding 984.5757; current V22 monitor status unchanged. Staging Adaptive 11 closed testnet + Gold/Oil 2 open XAU short remain operations-only, excluded from strategy evidence (D-V22-03).
+- **Data/research:** pre-registered at `2665185`; unified verified 20-pair panel 2019-09..2026-12 (1,063,442 bars, 133,082 funding events, 0 gaps/OHLC/duplicate errors; exact C2/VOL parity). Investigation conclusion: SHORT dominance is mechanical from trend rules + funding gate (C2 gate 88.1% SHORT, VOL gate 92.8% SHORT; Adaptive committed balanced); historical profitability has statistically significant causal regime associations (5/16 primary BH q=0.10 tests), C2 baseline/Adaptive overall CIs include 0, and giveback/exit-path weakness is documented; current forward all-short episode −0.541R (37 trades) remains small-sample/regime-driven, no execution defect.
+- **External/research deliverables:** `EXTERNAL_RESEARCH_P23.md` R33–R71, `COMPARISON_MATRIX_P23.md`, `CONFIRMED_WEAKNESSES_VS_UNCERTAINTY.md`, `P23_CORRECTION_PLAN.md` (recommendations only), `P23_FINAL_REPORT.md`, `oss_metadata_p23.json`; tests `tests/test_p23_investigation.py` 8 passed; targeted combined 22 passed; full suite **1867 passed, 16 skipped, 31 subtests passed in 372.28s**, exit 0. V22 descriptive study lookahead defect recorded/superseded (P23-CD1).
+- **Next:** accept P2-3 evidence; keep freeze/paper books; any correction requires separate owner approval + pre-registration + fresh OOS/forward validation. P2-1/P2-2/P2-4..P2-7 deferred. No live/real-money.

@@ -1,0 +1,1118 @@
+{
+  "generated_utc": "2026-12-21T07:59:21.068138+00:00",
+  "read_only": true,
+  "seed": 20261221,
+  "n_perm": 10000,
+  "fdr_q": 0.1,
+  "primary_family": {
+    "c2_baseline::btc_trend": {
+      "p_value": 0.04789521047895211,
+      "n": 5902,
+      "statistic": 14.3955,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 1929,
+        "bull": 2057,
+        "range": 1916
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.11267444684103019,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::btc_vol": {
+      "p_value": 0.6239376062393761,
+      "n": 5902,
+      "statistic": 2.2798,
+      "categories": [
+        "high",
+        "low",
+        "mid"
+      ],
+      "category_counts": {
+        "high": 2074,
+        "low": 1815,
+        "mid": 2013
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.7130715499878584,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::btc_reversal": {
+      "p_value": 0.38106189381061895,
+      "n": 5902,
+      "statistic": 7.37,
+      "categories": [
+        "other",
+        "reversal_down",
+        "reversal_up",
+        "stable"
+      ],
+      "category_counts": {
+        "other": 1181,
+        "reversal_down": 926,
+        "reversal_up": 764,
+        "stable": 3031
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.4689992539207618,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::pair_trend": {
+      "p_value": 0.7734226577342266,
+      "n": 5902,
+      "statistic": 1.2019,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 2828,
+        "bull": 2369,
+        "range": 705
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.7734226577342266,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::btc_trend": {
+      "p_value": 0.027897210278972105,
+      "n": 2392,
+      "statistic": 18.1939,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 1051,
+        "bull": 456,
+        "range": 885
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.08927107289271073,
+      "rejected_bh_q10": true
+    },
+    "c2_funding_tailwind::btc_vol": {
+      "p_value": 0.2548745125487451,
+      "n": 2392,
+      "statistic": 6.6679,
+      "categories": [
+        "high",
+        "low",
+        "mid"
+      ],
+      "category_counts": {
+        "high": 818,
+        "low": 740,
+        "mid": 834
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.3398326833983268,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::btc_reversal": {
+      "p_value": 0.012398760123987601,
+      "n": 2392,
+      "statistic": 26.4669,
+      "categories": [
+        "other",
+        "reversal_down",
+        "reversal_up",
+        "stable"
+      ],
+      "category_counts": {
+        "other": 507,
+        "reversal_down": 494,
+        "reversal_up": 211,
+        "stable": 1180
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.049595040495950406,
+      "rejected_bh_q10": true
+    },
+    "c2_funding_tailwind::pair_trend": {
+      "p_value": 0.08869113088691132,
+      "n": 2392,
+      "statistic": 11.7154,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 1794,
+        "bull": 336,
+        "range": 262
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.17738226177382263,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::btc_trend": {
+      "p_value": 0.010298970102989701,
+      "n": 1324,
+      "statistic": 21.3666,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 510,
+        "bull": 246,
+        "range": 568
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.049595040495950406,
+      "rejected_bh_q10": true
+    },
+    "vol_funding_tailwind::btc_vol": {
+      "p_value": 0.0037996200379962005,
+      "n": 1324,
+      "statistic": 27.5782,
+      "categories": [
+        "high",
+        "low",
+        "mid"
+      ],
+      "category_counts": {
+        "high": 610,
+        "low": 209,
+        "mid": 505
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.030396960303969604,
+      "rejected_bh_q10": true
+    },
+    "vol_funding_tailwind::btc_reversal": {
+      "p_value": 0.7235276472352765,
+      "n": 1324,
+      "statistic": 3.0383,
+      "categories": [
+        "other",
+        "reversal_down",
+        "reversal_up",
+        "stable"
+      ],
+      "category_counts": {
+        "other": 338,
+        "reversal_down": 225,
+        "reversal_up": 118,
+        "stable": 643
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.7717628237176283,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::pair_trend": {
+      "p_value": 0.049295070492950704,
+      "n": 1324,
+      "statistic": 13.6028,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 602,
+        "bull": 47,
+        "range": 675
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.11267444684103019,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::btc_trend": {
+      "p_value": 0.21377862213778623,
+      "n": 318,
+      "statistic": 12.4906,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 125,
+        "bull": 145,
+        "range": 48
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.3109507231095072,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::btc_vol": {
+      "p_value": 0.0013998600139986002,
+      "n": 318,
+      "statistic": 56.0007,
+      "categories": [
+        "high",
+        "low",
+        "mid"
+      ],
+      "category_counts": {
+        "high": 179,
+        "low": 45,
+        "mid": 94
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.022397760223977603,
+      "rejected_bh_q10": true
+    },
+    "adaptive_committed::btc_reversal": {
+      "p_value": 0.1601839816018398,
+      "n": 318,
+      "statistic": 20.5129,
+      "categories": [
+        "other",
+        "reversal_down",
+        "reversal_up",
+        "stable"
+      ],
+      "category_counts": {
+        "other": 31,
+        "reversal_down": 54,
+        "reversal_up": 78,
+        "stable": 155
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.28477152284771523,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::pair_trend": {
+      "p_value": 0.1840815918408159,
+      "n": 318,
+      "statistic": 14.1248,
+      "categories": [
+        "bear",
+        "bull",
+        "range"
+      ],
+      "category_counts": {
+        "bear": 131,
+        "bull": 108,
+        "range": 79
+      },
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.29453054694530545,
+      "rejected_bh_q10": false
+    }
+  },
+  "side_family": {
+    "c2_baseline": {
+      "p_value": 0.6945305469453055,
+      "n": 5902,
+      "group_n": 2732,
+      "group_mean": 0.0408,
+      "rest_mean": 0.0565,
+      "diff": -0.0156,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6945305469453055,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind": {
+      "p_value": 0.0163983601639836,
+      "n": 2392,
+      "group_n": 380,
+      "group_mean": -0.0693,
+      "rest_mean": 0.1438,
+      "diff": -0.2132,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.0655934406559344,
+      "rejected_bh_q10": true
+    },
+    "vol_funding_tailwind": {
+      "p_value": 0.09019098090190981,
+      "n": 1324,
+      "group_n": 105,
+      "group_mean": 0.0051,
+      "rest_mean": 0.2635,
+      "diff": -0.2584,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.18038196180381963,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed": {
+      "p_value": 0.24737526247375263,
+      "n": 318,
+      "group_n": 157,
+      "group_mean": -0.0605,
+      "rest_mean": 0.2033,
+      "diff": -0.2638,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.32983368329833684,
+      "rejected_bh_q10": false
+    }
+  },
+  "secondary_bucket_family": {
+    "c2_baseline::btc_trend::bull": {
+      "p_value": 0.4901509849015098,
+      "n": 5902,
+      "group_n": 2057,
+      "group_mean": 0.0682,
+      "rest_mean": 0.0391,
+      "diff": 0.0291,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6273932606739325,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::btc_trend::bear": {
+      "p_value": 0.015398460153984602,
+      "n": 5902,
+      "group_n": 1929,
+      "group_mean": -0.0194,
+      "rest_mean": 0.0826,
+      "diff": -0.102,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.07039296070392961,
+      "rejected_bh_q10": true
+    },
+    "c2_baseline::btc_vol::high": {
+      "p_value": 0.3491650834916508,
+      "n": 5902,
+      "group_n": 2074,
+      "group_mean": 0.0747,
+      "rest_mean": 0.0354,
+      "diff": 0.0393,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.5586641335866414,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::btc_vol::low": {
+      "p_value": 0.48085191480851913,
+      "n": 5902,
+      "group_n": 1815,
+      "group_mean": 0.0278,
+      "rest_mean": 0.0587,
+      "diff": -0.0309,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6273932606739325,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::btc_reversal::reversal_up": {
+      "p_value": 0.4881511848815118,
+      "n": 5902,
+      "group_n": 764,
+      "group_mean": 0.0853,
+      "rest_mean": 0.0439,
+      "diff": 0.0414,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6273932606739325,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::btc_reversal::reversal_down": {
+      "p_value": 0.47685231476852313,
+      "n": 5902,
+      "group_n": 926,
+      "group_mean": 0.0822,
+      "rest_mean": 0.0431,
+      "diff": 0.0391,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6273932606739325,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::pair_trend::bull": {
+      "p_value": 0.6999300069993001,
+      "n": 5902,
+      "group_n": 2369,
+      "group_mean": 0.0584,
+      "rest_mean": 0.0431,
+      "diff": 0.0153,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.7723365594475036,
+      "rejected_bh_q10": false
+    },
+    "c2_baseline::pair_trend::bear": {
+      "p_value": 0.938006199380062,
+      "n": 5902,
+      "group_n": 2828,
+      "group_mean": 0.0509,
+      "rest_mean": 0.0477,
+      "diff": 0.0032,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.968264463876193,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::btc_trend::bull": {
+      "p_value": 0.018098190180981903,
+      "n": 2392,
+      "group_n": 456,
+      "group_mean": -0.0521,
+      "rest_mean": 0.1481,
+      "diff": -0.2002,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.07239276072392761,
+      "rejected_bh_q10": true
+    },
+    "c2_funding_tailwind::btc_trend::bear": {
+      "p_value": 0.9948005199480052,
+      "n": 2392,
+      "group_n": 1051,
+      "group_mean": 0.1097,
+      "rest_mean": 0.1102,
+      "diff": -0.0005,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.9948005199480052,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::btc_vol::high": {
+      "p_value": 0.5772422757724227,
+      "n": 2392,
+      "group_n": 818,
+      "group_mean": 0.0848,
+      "rest_mean": 0.123,
+      "diff": -0.0382,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6841389935080565,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::btc_vol::low": {
+      "p_value": 0.10068993100689931,
+      "n": 2392,
+      "group_n": 740,
+      "group_mean": 0.1879,
+      "rest_mean": 0.075,
+      "diff": 0.1129,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.21480518614805186,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::btc_reversal::reversal_up": {
+      "p_value": 0.006899310068993101,
+      "n": 2392,
+      "group_n": 211,
+      "group_mean": -0.1723,
+      "rest_mean": 0.1373,
+      "diff": -0.3096,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.055194480551944806,
+      "rejected_bh_q10": true
+    },
+    "c2_funding_tailwind::btc_reversal::reversal_down": {
+      "p_value": 0.0341965803419658,
+      "n": 2392,
+      "group_n": 494,
+      "group_mean": 0.2426,
+      "rest_mean": 0.0754,
+      "diff": 0.1672,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.11454854514548544,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::pair_trend::bull": {
+      "p_value": 0.0357964203579642,
+      "n": 2392,
+      "group_n": 336,
+      "group_mean": -0.0568,
+      "rest_mean": 0.1372,
+      "diff": -0.194,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.11454854514548544,
+      "rejected_bh_q10": false
+    },
+    "c2_funding_tailwind::pair_trend::bear": {
+      "p_value": 0.061993800619938005,
+      "n": 2392,
+      "group_n": 1794,
+      "group_mean": 0.1449,
+      "rest_mean": 0.005,
+      "diff": 0.14,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.18034560180345602,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::btc_trend::bull": {
+      "p_value": 0.0023997600239976003,
+      "n": 1324,
+      "group_n": 246,
+      "group_mean": -0.0162,
+      "rest_mean": 0.3022,
+      "diff": -0.3184,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.025597440255974404,
+      "rejected_bh_q10": true
+    },
+    "vol_funding_tailwind::btc_trend::bear": {
+      "p_value": 0.08139186081391861,
+      "n": 1324,
+      "group_n": 510,
+      "group_mean": 0.3352,
+      "rest_mean": 0.1853,
+      "diff": 0.15,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.19380919050952047,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::btc_vol::high": {
+      "p_value": 0.08289171082891711,
+      "n": 1324,
+      "group_n": 610,
+      "group_mean": 0.164,
+      "rest_mean": 0.3106,
+      "diff": -0.1466,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.19380919050952047,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::btc_vol::low": {
+      "p_value": 0.000999900009999,
+      "n": 1324,
+      "group_n": 209,
+      "group_mean": 0.574,
+      "rest_mean": 0.181,
+      "diff": 0.393,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.015998400159984,
+      "rejected_bh_q10": true
+    },
+    "vol_funding_tailwind::btc_reversal::reversal_up": {
+      "p_value": 0.2820717928207179,
+      "n": 1324,
+      "group_n": 118,
+      "group_mean": 0.1013,
+      "rest_mean": 0.2569,
+      "diff": -0.1556,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.47506828264541967,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::btc_reversal::reversal_down": {
+      "p_value": 0.5667433256674332,
+      "n": 1324,
+      "group_n": 225,
+      "group_mean": 0.2963,
+      "rest_mean": 0.2321,
+      "diff": 0.0641,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.6841389935080565,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::pair_trend::bull": {
+      "p_value": 0.3752624737526247,
+      "n": 1324,
+      "group_n": 47,
+      "group_mean": 0.053,
+      "rest_mean": 0.25,
+      "diff": -0.197,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.5718285314325711,
+      "rejected_bh_q10": false
+    },
+    "vol_funding_tailwind::pair_trend::bear": {
+      "p_value": 0.015198480151984802,
+      "n": 1324,
+      "group_n": 602,
+      "group_mean": 0.352,
+      "rest_mean": 0.1522,
+      "diff": 0.1998,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.07039296070392961,
+      "rejected_bh_q10": true
+    },
+    "adaptive_committed::btc_trend::bull": {
+      "p_value": 0.2450754924507549,
+      "n": 318,
+      "group_n": 145,
+      "group_mean": -0.0714,
+      "rest_mean": 0.1942,
+      "diff": -0.2656,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.4356897643568976,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::btc_trend::bear": {
+      "p_value": 0.0847915208479152,
+      "n": 318,
+      "group_n": 125,
+      "group_mean": 0.3182,
+      "rest_mean": -0.0857,
+      "diff": 0.4038,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.19380919050952047,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::btc_vol::high": {
+      "p_value": 0.00039996000399960006,
+      "n": 318,
+      "group_n": 179,
+      "group_mean": 0.4303,
+      "rest_mean": -0.3869,
+      "diff": 0.8172,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.012798720127987202,
+      "rejected_bh_q10": true
+    },
+    "adaptive_committed::btc_vol::low": {
+      "p_value": 0.013898610138986101,
+      "n": 318,
+      "group_n": 45,
+      "group_mean": -0.6244,
+      "rest_mean": 0.1881,
+      "diff": -0.8125,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.07039296070392961,
+      "rejected_bh_q10": true
+    },
+    "adaptive_committed::btc_reversal::reversal_up": {
+      "p_value": 0.6875312468753124,
+      "n": 318,
+      "group_n": 78,
+      "group_mean": -0.0061,
+      "rest_mean": 0.0988,
+      "diff": -0.1049,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.7723365594475036,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::btc_reversal::reversal_down": {
+      "p_value": 0.13738626137386262,
+      "n": 318,
+      "group_n": 54,
+      "group_mean": -0.2963,
+      "rest_mean": 0.1486,
+      "diff": -0.4449,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.27477252274772523,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::pair_trend::bull": {
+      "p_value": 0.7986201379862014,
+      "n": 318,
+      "group_n": 108,
+      "group_mean": 0.1131,
+      "rest_mean": 0.0525,
+      "diff": 0.0606,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.8518614805186148,
+      "rejected_bh_q10": false
+    },
+    "adaptive_committed::pair_trend::bear": {
+      "p_value": 0.18488151184881513,
+      "n": 318,
+      "group_n": 131,
+      "group_mean": 0.252,
+      "rest_mean": -0.0523,
+      "diff": 0.3043,
+      "per_perm": 10000,
+      "seed": 20261221,
+      "p_adj_bh": 0.34801225759776966,
+      "rejected_bh_q10": false
+    }
+  },
+  "dsr_diagnostics": {
+    "c2_baseline": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.9935,
+      "sr_trade": 0.0318,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "c2_funding_tailwind": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.9998,
+      "sr_trade": 0.0699,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "vol_funding_tailwind": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 1.0,
+      "sr_trade": 0.1603,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "adaptive_committed": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.7532,
+      "sr_trade": 0.0366,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "c2_funding_short_only": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 1.0,
+      "sr_trade": 0.0908,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "vol_unfiltered": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 1.0,
+      "sr_trade": 0.0816,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "gold_oil_actual": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.9762,
+      "sr_trade": 0.2153,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "gold_oil_actual_estimated_funding": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.8926,
+      "sr_trade": 0.3682,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "gold_oil_paxg": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.9977,
+      "sr_trade": 0.4466,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "legacy_supply_demand": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.0098,
+      "sr_trade": -0.1377,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "legacy_supply_demand_v2": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.2262,
+      "sr_trade": -0.0677,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "legacy_supply_demand_unified": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.2965,
+      "sr_trade": -0.0463,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    },
+    "forward_mainnet": {
+      "n_trials": 103,
+      "dsr": 0.0,
+      "psr_vs_zero": 0.0048,
+      "sr_trade": -0.6108,
+      "expected_max_sr": 2.541,
+      "trial_sr_variance_source": "default_conservative",
+      "note": "diagnostic only; R-multiple trade sequence; conservative default variance"
+    }
+  },
+  "cost_stress": {
+    "c2_baseline": {
+      "1x": {
+        "n": 5902,
+        "expectancy_r": 0.0492,
+        "total_r": 290.5563,
+        "win_pct": 35.45,
+        "profit_factor": 1.0776
+      },
+      "2x": {
+        "n": 5902,
+        "expectancy_r": 0.0183,
+        "total_r": 107.9255,
+        "win_pct": 35.16,
+        "profit_factor": 1.0279
+      },
+      "3x": {
+        "n": 5902,
+        "expectancy_r": -0.0127,
+        "total_r": -74.7054,
+        "win_pct": 34.95,
+        "profit_factor": 0.9813
+      }
+    },
+    "c2_funding_tailwind": {
+      "1x": {
+        "n": 2392,
+        "expectancy_r": 0.11,
+        "total_r": 263.0076,
+        "win_pct": 37.08,
+        "profit_factor": 1.1795
+      },
+      "2x": {
+        "n": 2392,
+        "expectancy_r": 0.0768,
+        "total_r": 183.7976,
+        "win_pct": 36.75,
+        "profit_factor": 1.1209
+      },
+      "3x": {
+        "n": 2392,
+        "expectancy_r": 0.0437,
+        "total_r": 104.5876,
+        "win_pct": 36.58,
+        "profit_factor": 1.0664
+      }
+    },
+    "vol_funding_tailwind": {
+      "1x": {
+        "n": 1324,
+        "expectancy_r": 0.243,
+        "total_r": 321.773,
+        "win_pct": 44.79,
+        "profit_factor": 1.4681
+      },
+      "2x": {
+        "n": 1324,
+        "expectancy_r": 0.2071,
+        "total_r": 274.2579,
+        "win_pct": 44.34,
+        "profit_factor": 1.3845
+      },
+      "3x": {
+        "n": 1324,
+        "expectancy_r": 0.1713,
+        "total_r": 226.7428,
+        "win_pct": 43.66,
+        "profit_factor": 1.3065
+      }
+    },
+    "adaptive_committed": {
+      "1x": {
+        "n": 318,
+        "expectancy_r": 0.0731,
+        "total_r": 23.2402,
+        "win_pct": 30.5,
+        "profit_factor": 1.0998
+      },
+      "2x": {
+        "n": 318,
+        "expectancy_r": 0.0316,
+        "total_r": 10.0643,
+        "win_pct": 30.5,
+        "profit_factor": 1.0412
+      },
+      "3x": {
+        "n": 318,
+        "expectancy_r": -0.0098,
+        "total_r": -3.1116,
+        "win_pct": 30.5,
+        "profit_factor": 0.9878
+      }
+    },
+    "c2_funding_short_only": {
+      "1x": {
+        "n": 2012,
+        "expectancy_r": 0.1438,
+        "total_r": 289.3559,
+        "win_pct": 38.27,
+        "profit_factor": 1.24
+      },
+      "2x": {
+        "n": 2012,
+        "expectancy_r": 0.1118,
+        "total_r": 224.9772,
+        "win_pct": 37.87,
+        "profit_factor": 1.1801
+      },
+      "3x": {
+        "n": 2012,
+        "expectancy_r": 0.0798,
+        "total_r": 160.5984,
+        "win_pct": 37.67,
+        "profit_factor": 1.1242
+      }
+    },
+    "vol_unfiltered": {
+      "1x": {
+        "n": 3352,
+        "expectancy_r": 0.1231,
+        "total_r": 412.5455,
+        "win_pct": 40.01,
+        "profit_factor": 1.2132
+      },
+      "2x": {
+        "n": 3352,
+        "expectancy_r": 0.0847,
+        "total_r": 283.9314,
+        "win_pct": 39.53,
+        "profit_factor": 1.1411
+      },
+      "3x": {
+        "n": 3352,
+        "expectancy_r": 0.0463,
+        "total_r": 155.3173,
+        "win_pct": 39.05,
+        "profit_factor": 1.0743
+      }
+    },
+    "legacy_supply_demand": {
+      "1x": {
+        "n": 329,
+        "expectancy_r": -0.1928,
+        "total_r": -63.4458,
+        "win_pct": 31.0,
+        "profit_factor": 0.7477
+      },
+      "2x": {
+        "n": 329,
+        "expectancy_r": -0.2982,
+        "total_r": -98.1125,
+        "win_pct": 31.0,
+        "profit_factor": 0.6448
+      },
+      "3x": {
+        "n": 329,
+        "expectancy_r": -0.4036,
+        "total_r": -132.7793,
+        "win_pct": 31.0,
+        "profit_factor": 0.5589
+      }
+    },
+    "legacy_supply_demand_v2": {
+      "1x": {
+        "n": 143,
+        "expectancy_r": -0.1032,
+        "total_r": -14.7527,
+        "win_pct": 41.26,
+        "profit_factor": 0.8401
+      },
+      "2x": {
+        "n": 143,
+        "expectancy_r": -0.2092,
+        "total_r": -29.9176,
+        "win_pct": 39.16,
+        "profit_factor": 0.7062
+      },
+      "3x": {
+        "n": 143,
+        "expectancy_r": -0.3153,
+        "total_r": -45.0825,
+        "win_pct": 38.46,
+        "profit_factor": 0.597
+      }
+    },
+    "legacy_supply_demand_unified": {
+      "1x": {
+        "n": 144,
+        "expectancy_r": -0.0657,
+        "total_r": -9.4592,
+        "win_pct": 43.75,
+        "profit_factor": 0.8938
+      },
+      "2x": {
+        "n": 144,
+        "expectancy_r": -0.1576,
+        "total_r": -22.6955,
+        "win_pct": 43.06,
+        "profit_factor": 0.767
+      },
+      "3x": {
+        "n": 144,
+        "expectancy_r": -0.2495,
+        "total_r": -35.9317,
+        "win_pct": 41.67,
+        "profit_factor": 0.6602
+      }
+    }
+  },
+  "primary_family_summary": {
+    "tests": 16,
+    "k_rejected": 5,
+    "q": 0.1,
+    "adjusted_pvalues": [
+      0.11267444684103019,
+      0.7130715499878584,
+      0.4689992539207618,
+      0.7734226577342266,
+      0.08927107289271073,
+      0.3398326833983268,
+      0.049595040495950406,
+      0.17738226177382263,
+      0.049595040495950406,
+      0.030396960303969604,
+      0.7717628237176283,
+      0.11267444684103019,
+      0.3109507231095072,
+      0.022397760223977603,
+      0.28477152284771523,
+      0.29453054694530545
+    ]
+  },
+  "side_family_summary": {
+    "tests": 4,
+    "k_rejected": 1,
+    "q": 0.1
+  },
+  "secondary_bucket_family_summary": {
+    "tests": 32,
+    "k_rejected": 8,
+    "q": 0.1
+  }
+}

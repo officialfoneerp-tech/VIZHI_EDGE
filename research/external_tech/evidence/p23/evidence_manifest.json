@@ -1,0 +1,306 @@
+{
+  "generated_utc": "2026-12-21T08:24:28.546905+00:00",
+  "read_only": true,
+  "investigation": "P23-REGIME",
+  "pre_registration_commits": {
+    "P23_PREREGISTRATION.md": "26651856cf433ac0620a94fa2b7c0596bdb4eff2",
+    "addendum_01": "f5834903a7e6f1aa30bd82dab729bf7e9bd8910d",
+    "addendum_02": "851159e59a05875fea64b5d13e2e236f6ddfc04f",
+    "addendum_03": "8f4489e22f3e851fe1a09c2094bf5fb78e9b92ad",
+    "addendum_04": "ccf0c9cb084ef0ec2d427c1d5a94ccafce4bd627",
+    "addendum_05": "797f20d87ca5c551b7f8307068f3da21c78b1082"
+  },
+  "file_count": 58,
+  "files": [
+    {
+      "path": "research/external_tech/evidence/p23/COMPARISON_MATRIX_P23.md",
+      "bytes": 10114,
+      "sha256": "edf9196092d0e017f0286116252e902a9b31d5a91946cb374c2e808ccda477c8"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/CONFIRMED_WEAKNESSES_VS_UNCERTAINTY.md",
+      "bytes": 12980,
+      "sha256": "733fe9f571714cd81f1b9dece491e150549a083cafb16b8cfe04120c2a90c468"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/DATA_MANIFEST_P23.md",
+      "bytes": 2819,
+      "sha256": "42ce7fb16592d70d57ef88dea3922eeaeb80bc546b4b2fb6ad9b9af3cf9e16b1"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/EXTERNAL_RESEARCH_P23.md",
+      "bytes": 23950,
+      "sha256": "342239cfa1a9e453518579e5aa5f0e37fda122b9f6893b0c05c9e8e09685a0ef"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/FORWARD_QUALITY_P23.md",
+      "bytes": 1698,
+      "sha256": "e198643527805cbbe60bd76c2ad99bd192be294cc1c2549480fff06fb0387f79"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_CORRECTION_PLAN.md",
+      "bytes": 12175,
+      "sha256": "a66c71d5435878e5ede957236c0604fb69a99956fe169763c3c6de5c8bff5002"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_FINAL_REPORT.md",
+      "bytes": 22590,
+      "sha256": "ef6c48f4836034bdaa69ca68249484497bd7ca79374a1576583a2d3e2ed829d4"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION.md",
+      "bytes": 22959,
+      "sha256": "c36195929d8035eccc8d2bbf39909e4c1c7a79d55caab01b9b314bb27680edd6"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION_ADDENDUM_01.md",
+      "bytes": 2444,
+      "sha256": "008a5f28577d0d94f4e15aa275bed62ea513624cee86b4a924722b2b1e4ad15e"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION_ADDENDUM_02.md",
+      "bytes": 1877,
+      "sha256": "6fabd4f8d757b5aa45cb49d09f7d328a47e6acdde659f5e638baee61a331c205"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION_ADDENDUM_03.md",
+      "bytes": 1836,
+      "sha256": "040ce46ffca1e46b2c85b26c15b666ba0a1b6d37ed3d9518eba05caa8a05b2ba"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION_ADDENDUM_04.md",
+      "bytes": 2539,
+      "sha256": "f75a078c79bc7fa9b59d014619dd7800b570abf6e93572b1712612ecc0536836"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION_ADDENDUM_05.md",
+      "bytes": 1932,
+      "sha256": "8867648e490cbf0d1f3e52c601864286b0f36904c496661134cdbc4ef800111a"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/REGIME_SUMMARY_P23.md",
+      "bytes": 22931,
+      "sha256": "f1561aaeea634c5be73840e1d9ef49d76c578778aee1a09d865910e5f02186bb"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/STATISTICS_P23.md",
+      "bytes": 9619,
+      "sha256": "31d437e70933d7de8ed351de3f7602d0fa9f8359dda6ddb6265a874e7aae81cf"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/TRADE_QUALITY_SUMMARY_P23.md",
+      "bytes": 3911,
+      "sha256": "e3022a9e8095f8a29dc0d46d923421065b58651cf2076c1ef756b375d0c11950"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/V22_market_condition_study_original_non_causal.json",
+      "bytes": 24080,
+      "sha256": "0e10b7bc46838faaf8ff593d9febd65ae40e4970ffd597dba65eac7a8388dc42"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/V22_market_condition_study_original_non_causal.md",
+      "bytes": 1703,
+      "sha256": "4f2724d1aa835d1818295ea2b335660269baa138c3fbca7fa298b98eeaa3a56c"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/data_manifest.json",
+      "bytes": 105839,
+      "sha256": "a01ae68dbac9a99256cb82ceacfa22f5fe0d48194c935d0a18162e753be938f5"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/forward_quality_summary.json",
+      "bytes": 5223,
+      "sha256": "ae9e72c55957dc1ea32d469c806925706de8b04d2bb0438b6c2dca1d21d45015"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/forward_snapshot_p23.json",
+      "bytes": 1034359,
+      "sha256": "48547cb9e5384fe0d73a0c7245b2ac5d68337984371962ef89063e3de8f3fb5f"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/oss_metadata_p23.json",
+      "bytes": 14146,
+      "sha256": "d318703edfb4495280ae41a2a5c2c317e7309eb78fed47c5bd904cbe446f8f76"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/parity_c2.json",
+      "bytes": 19733,
+      "sha256": "be75a03501b582b1a74993b460e843abe6279877fe309f93a2f573a3f50c4f1e"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/parity_vol.json",
+      "bytes": 187,
+      "sha256": "ebbc04b1f03014d8e1fd49509d9c0fb7dab466f549d2d67be208553f473b9ac8"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/raw_signals.csv.gz",
+      "bytes": 1113221,
+      "sha256": "a73ff2fedb1152fefbdbdb50cfa130414a7aa1f23b010c3e34ceba7df43283b1"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/regime_summary.json",
+      "bytes": 425274,
+      "sha256": "3fdf1753493e8a91066bd0b7bb89db5533a53879b3e6206865ea590b71fdb70b"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/side_bias_summary.json",
+      "bytes": 22111,
+      "sha256": "f71fe0afd1b864bef87faa9b0777965b75e86524695d7d8670014ff87625cd0e"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/side_bias_summary.md",
+      "bytes": 3150,
+      "sha256": "88cc39bb9c6babd613465cd4bbe989453f1413f5851d882c705d5fd5489423b4"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/staging_ops_only.json",
+      "bytes": 1738,
+      "sha256": "77582edae6386decf02d8c67be6568b8c318222546d6432bd1de1847d258ade6"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/statistics.json",
+      "bytes": 28406,
+      "sha256": "fd884f685f79ca0e7082d2c2efaab61eecb940251883906094d06ab2a90fd909"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/streams_summary.json",
+      "bytes": 17095,
+      "sha256": "b290f33e3bece2684e9946da1eaaf876cb9d177550af411646f23cd2e2b8e5ad"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trade_quality_summary.json",
+      "bytes": 108630,
+      "sha256": "dfdf77a0574b9542635360368ce717be7098bc828e3a3580ee16227b7d387b68"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_adaptive_committed.csv.gz",
+      "bytes": 39522,
+      "sha256": "0cd92d90427387c9dd0a0569bc196cc135589a10792688c2d1449499f3aa5930"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_adaptive_committed.json",
+      "bytes": 3384,
+      "sha256": "068766c7bdbf89eac8932aff654b617354b394f91347f76982c5647dfe78463f"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_c2_baseline.csv.gz",
+      "bytes": 687192,
+      "sha256": "70d2c0db7e316e68f513ee2d87b06815c118576dc7b12b1b09a94651d37500a6"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_c2_baseline.json",
+      "bytes": 8955,
+      "sha256": "7c992e2496066fca76f01d3416a42fb75758acf13efb14dd8daa64dab6ad542d"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_c2_funding_short_only.csv.gz",
+      "bytes": 235901,
+      "sha256": "d3412c226cdbd4e2030248777b23b4e25655031cb29cd1fa0f53410cca5173dc"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_c2_funding_short_only.json",
+      "bytes": 5553,
+      "sha256": "accef6783a59a2528615127a8f0017f7394dc05cc0d6ebd136b167b9c6ce46a7"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_c2_funding_tailwind.csv.gz",
+      "bytes": 286733,
+      "sha256": "9e9eea535f5fab3063185ef917cc1e539b5f06c5d8a287564fee07dd71b656f6"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_c2_funding_tailwind.json",
+      "bytes": 5864,
+      "sha256": "bf3a8251a3f281fddf3e5fa876ff2cad5f5f084e6771c2b9b2fe0f20605b595c"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_forward_mainnet.csv.gz",
+      "bytes": 3872,
+      "sha256": "917b19e209167ae8950e38645412afd750e5529b56960af7333a66de08f8c1c4"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_forward_mainnet.json",
+      "bytes": 2935,
+      "sha256": "8179b2b68e53b87ce3684f25d207e7436a9416c93c822a6c927fba0eeecf2bea"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_gold_oil_actual.csv.gz",
+      "bytes": 9059,
+      "sha256": "8c2ee4f2c7da1a82310fa862572ac2a67d4d39f2d5d2c7d5ddc4022a527e2c17"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_gold_oil_actual.json",
+      "bytes": 2985,
+      "sha256": "dd08f766a758ccd493314cb9e437cd3acee8ac0dccb40adeadeab73322d2b382"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_gold_oil_actual_estimated_funding.csv.gz",
+      "bytes": 2285,
+      "sha256": "b3b0fe71381b1fadf3c07250ef0d49cbfce9c5cf922a5ed618139483478c67d7"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_gold_oil_actual_estimated_funding.json",
+      "bytes": 3042,
+      "sha256": "8437c974cb211a978e2b8f701bf2c6db209e0a1a6bd6f329aef88a658de8b5e0"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_gold_oil_paxg.csv.gz",
+      "bytes": 6156,
+      "sha256": "f2b382c219bdd78d3ecff015596076a85727083c7188cccd00041f2aa1c740e2"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_gold_oil_paxg.json",
+      "bytes": 2728,
+      "sha256": "712bd760b2be61895e9a50097cfc89ed5bb31fd346ae7c5f9df9aff5b85d3a5d"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_legacy_supply_demand.csv.gz",
+      "bytes": 40055,
+      "sha256": "5504cc3cd6f1915fa445c245ca7db8666609862346477ca257dd0afa8b1e6a38"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_legacy_supply_demand.json",
+      "bytes": 3077,
+      "sha256": "23da3d37783ac3c697ed26531f1da83b190861d014b9a21b35acf6b8d8f46541"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_legacy_supply_demand_unified.csv.gz",
+      "bytes": 18623,
+      "sha256": "0a56cb02ca55e8b6ef7c3d1e2961d3e6c9d04083f82ce3f1342337ad1ae68cd1"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_legacy_supply_demand_unified.json",
+      "bytes": 3088,
+      "sha256": "eab1ca7fc5a26080cbd79ce0d3b853912f29a0ab615e49910c3721c2d16a4193"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_legacy_supply_demand_v2.csv.gz",
+      "bytes": 18553,
+      "sha256": "1ca38b2f46a33782f1c0d4735834c97b301f81007eb0bc8dabe677b950097ad5"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_legacy_supply_demand_v2.json",
+      "bytes": 3070,
+      "sha256": "63642a5a68027afab0f5a6e6b466d47c40a1f6684894d4dd5158f93c735f4d16"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_vol_funding_tailwind.csv.gz",
+      "bytes": 148269,
+      "sha256": "39d8ea018f723e9b1a39c4bc7116d207ecf60ccda294f6a01c2bd4ecf52136ec"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_vol_funding_tailwind.json",
+      "bytes": 3701,
+      "sha256": "5b109f20cc40efee0ec8b759f7262392420ced57cb71c704f32c9f26be72a237"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_vol_unfiltered.csv.gz",
+      "bytes": 360096,
+      "sha256": "44a159351bc9b0423d04b564d180bf7b8bdd7bdeba37be99d0e788c356b70926"
+    },
+    {
+      "path": "research/external_tech/evidence/p23/trades/trades_vol_unfiltered.json",
+      "bytes": 3521,
+      "sha256": "5b6a32c414642c008a672328fc488a31d7650d2bc45ed429e8980e0407893263"
+    }
+  ]
+}

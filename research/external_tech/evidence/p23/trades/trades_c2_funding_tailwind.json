@@ -1,0 +1,265 @@
+{
+  "generated_utc": "2026-12-21T08:14:53.673602+00:00",
+  "stream": "c2_funding_tailwind",
+  "strategy": "C2 trend_pullback frozen",
+  "variant": "funding_tailwind",
+  "data": "unified 20-pair Binance USD-M 1h->4h 2019-09..2026-12",
+  "costs": "7 bps/side + settled funding; next 4h open; 1.5 ATR stop; 3R target; 30-bar cap; stop-first",
+  "parity": {
+    "committed_n": 321,
+    "ours_n": 970,
+    "matched": 320,
+    "missing_in_ours": 1,
+    "extra_in_ours": 650,
+    "value_diffs": 1,
+    "max_abs_diff": 6.890104486956261e-07,
+    "examples_missing": [
+      [
+        "ETH/USDT:USDT",
+        "SHORT",
+        "2024-10-06 04:00:00+00:00",
+        "2024-10-07 04:00:00+00:00",
+        "Stop Loss"
+      ]
+    ],
+    "examples_extra": [
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-07-05 12:00:00+00:00",
+        "2020-07-07 16:00:00+00:00",
+        "Take Profit"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2020-07-21 20:00:00+00:00",
+        "2020-07-25 16:00:00+00:00",
+        "Take Profit"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2021-02-17 04:00:00+00:00",
+        "2021-02-20 04:00:00+00:00",
+        "Take Profit"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2021-02-22 16:00:00+00:00",
+        "2021-02-23 12:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "LONG",
+        "2023-07-16 08:00:00+00:00",
+        "2023-07-17 12:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "SHORT",
+        "2020-03-06 16:00:00+00:00",
+        "2020-03-08 20:00:00+00:00",
+        "Take Profit"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "SHORT",
+        "2020-03-17 16:00:00+00:00",
+        "2020-03-19 16:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "SHORT",
+        "2020-03-20 20:00:00+00:00",
+        "2020-03-25 20:00:00+00:00",
+        "Time"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "SHORT",
+        "2020-04-14 04:00:00+00:00",
+        "2020-04-17 00:00:00+00:00",
+        "Stop Loss"
+      ],
+      [
+        "ADA/USDT:USDT",
+        "SHORT",
+        "2020-08-24 08:00:00+00:00",
+        "2020-08-25 20:00:00+00:00",
+        "Take Profit"
+      ]
+    ],
+    "examples_diffs": [
+      {
+        "key": [
+          "ETH/USDT:USDT",
+          "SHORT",
+          "2024-10-08 04:00:00+00:00",
+          "2024-10-13 04:00:00+00:00",
+          "Time"
+        ],
+        "field": "risk0",
+        "diff": 6.890104486956261e-07,
+        "committed": 58.242917953863525,
+        "ours": 58.24291726485308
+      }
+    ],
+    "ok": false
+  },
+  "read_only": true,
+  "n": 2392,
+  "summary": {
+    "n": 2392,
+    "side_counts": {
+      "SHORT": 2012,
+      "LONG": 380
+    },
+    "by_pair": {
+      "BTC/USDT:USDT": 106,
+      "BCH/USDT:USDT": 149,
+      "TRX/USDT:USDT": 144,
+      "LTC/USDT:USDT": 112,
+      "XRP/USDT:USDT": 148,
+      "ADA/USDT:USDT": 151,
+      "BNB/USDT:USDT": 61,
+      "ETH/USDT:USDT": 126,
+      "ATOM/USDT:USDT": 140,
+      "LINK/USDT:USDT": 151,
+      "DOGE/USDT:USDT": 159,
+      "DOT/USDT:USDT": 122,
+      "SOL/USDT:USDT": 107,
+      "AVAX/USDT:USDT": 137,
+      "NEAR/USDT:USDT": 133,
+      "OP/USDT:USDT": 108,
+      "INJ/USDT:USDT": 84,
+      "APT/USDT:USDT": 85,
+      "ARB/USDT:USDT": 94,
+      "SUI/USDT:USDT": 75
+    },
+    "by_year": {
+      "2019": 5,
+      "2020": 168,
+      "2021": 259,
+      "2022": 337,
+      "2023": 358,
+      "2024": 417,
+      "2025": 437,
+      "2026": 411
+    },
+    "by_reason": {
+      "Take Profit": 440,
+      "Stop Loss": 1397,
+      "Time": 552,
+      "End of Data": 3
+    },
+    "stats_all": {
+      "n": 2392,
+      "wins": 887,
+      "losses": 1505,
+      "win_pct": 37.08,
+      "expectancy_r": 0.11,
+      "total_r": 263.0076,
+      "profit_factor": 1.1795,
+      "max_drawdown_r": 70.5461,
+      "std_r": 1.5728,
+      "median_r": -1.0108,
+      "best_r": 3.2095,
+      "worst_r": -1.2592
+    },
+    "stats_long": {
+      "n": 380,
+      "wins": 117,
+      "losses": 263,
+      "win_pct": 30.79,
+      "expectancy_r": -0.0693,
+      "total_r": -26.3483,
+      "profit_factor": 0.8986,
+      "max_drawdown_r": 73.165,
+      "std_r": 1.5042,
+      "median_r": -1.0145,
+      "best_r": 3.2095,
+      "worst_r": -1.2592
+    },
+    "stats_short": {
+      "n": 2012,
+      "wins": 770,
+      "losses": 1242,
+      "win_pct": 38.27,
+      "expectancy_r": 0.1438,
+      "total_r": 289.3559,
+      "profit_factor": 1.24,
+      "max_drawdown_r": 87.0119,
+      "std_r": 1.5835,
+      "median_r": -1.0103,
+      "best_r": 3.0393,
+      "worst_r": -1.1222
+    }
+  },
+  "file": "research/external_tech/evidence/p23/trades/trades_c2_funding_tailwind.csv.gz",
+  "columns": [
+    "stream",
+    "trade_id",
+    "pair",
+    "side",
+    "side_sign",
+    "entry",
+    "exit",
+    "risk0",
+    "entry_ms",
+    "exit_ms",
+    "entry_time",
+    "exit_time",
+    "r",
+    "r_gross",
+    "cost_r",
+    "funding_r",
+    "reason",
+    "bars_held",
+    "regime_rule",
+    "mode",
+    "book",
+    "mfe_r",
+    "mae_r",
+    "time_to_mfe_bars",
+    "time_to_mae_bars",
+    "mfe_timeframe",
+    "mfe_bars_used",
+    "capture_ratio",
+    "giveback_r",
+    "giveback_share_mfe",
+    "mfe_ge_0p5r",
+    "mfe_ge_1r",
+    "mfe_ge_2r",
+    "mfe_positive_but_loss",
+    "winner_with_mae_le_neg1r",
+    "target_r",
+    "exit_efficiency_tp",
+    "entry_gap_bp",
+    "entry_fill_delay_s",
+    "entry_price_vs_bar_open_bp",
+    "entry_price_vs_bar_open_r",
+    "first_touch",
+    "gap_through_stop",
+    "funding_rate_entry",
+    "carry_entry",
+    "year",
+    "quarter",
+    "ctx_bar_ts",
+    "btc_trend",
+    "btc_vol",
+    "btc_vol_rank",
+    "btc_reversal",
+    "btc_ret_7d",
+    "btc_ret_30d",
+    "pair_trend",
+    "pair_ret_7d",
+    "pair_ret_30d",
+    "pair_hold_return_pct",
+    "btc_hold_return_pct"
+  ]
+}

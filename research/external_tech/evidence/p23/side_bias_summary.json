@@ -1,0 +1,1046 @@
+{
+  "generated_utc": "2026-12-21T07:29:53.608044+00:00",
+  "read_only": true,
+  "pre_registration_commit": "2665185",
+  "threshold": 5e-05,
+  "market_time_share": {
+    "btc_4h_bars": 15924,
+    "period": [
+      "2019-09-08 20:00:00+00:00",
+      "2026-12-14 16:00:00+00:00"
+    ],
+    "btc_trend": {
+      "n": 15918,
+      "bear": {
+        "n": 4719,
+        "pct": 29.65
+      },
+      "bull": {
+        "n": 5316,
+        "pct": 33.4
+      },
+      "range": {
+        "n": 5883,
+        "pct": 36.96
+      }
+    },
+    "btc_vol": {
+      "n": 15905,
+      "high": {
+        "n": 4581,
+        "pct": 28.8
+      },
+      "low": {
+        "n": 5624,
+        "pct": 35.36
+      },
+      "mid": {
+        "n": 5700,
+        "pct": 35.84
+      }
+    },
+    "btc_reversal": {
+      "n": 15888,
+      "other": {
+        "n": 3529,
+        "pct": 22.21
+      },
+      "reversal_down": {
+        "n": 2013,
+        "pct": 12.67
+      },
+      "reversal_up": {
+        "n": 1980,
+        "pct": 12.46
+      },
+      "stable": {
+        "n": 8366,
+        "pct": 52.66
+      }
+    },
+    "by_year": {
+      "2019": {
+        "bars": 685,
+        "trend": {
+          "bear": 53.02,
+          "bull": 9.28,
+          "range": 37.7
+        }
+      },
+      "2020": {
+        "bars": 2196,
+        "trend": {
+          "bear": 15.53,
+          "bull": 49.95,
+          "range": 34.52
+        }
+      },
+      "2021": {
+        "bars": 2190,
+        "trend": {
+          "bear": 25.07,
+          "bull": 38.13,
+          "range": 36.8
+        }
+      },
+      "2022": {
+        "bars": 2190,
+        "trend": {
+          "bear": 52.01,
+          "bull": 13.79,
+          "range": 34.2
+        }
+      },
+      "2023": {
+        "bars": 2190,
+        "trend": {
+          "bear": 21.0,
+          "bull": 41.74,
+          "range": 37.26
+        }
+      },
+      "2024": {
+        "bars": 2196,
+        "trend": {
+          "bear": 18.76,
+          "bull": 42.58,
+          "range": 38.66
+        }
+      },
+      "2025": {
+        "bars": 2190,
+        "trend": {
+          "bear": 30.41,
+          "bull": 30.09,
+          "range": 39.5
+        }
+      },
+      "2026": {
+        "bars": 2087,
+        "trend": {
+          "bear": 37.95,
+          "bull": 24.48,
+          "range": 37.57
+        }
+      }
+    }
+  },
+  "c2_raw_signals": {
+    "n_raw": 31277,
+    "raw_side_counts": {
+      "SHORT": 18070,
+      "LONG": 13207
+    },
+    "gate_pass_side_counts": {
+      "SHORT": 8444,
+      "LONG": 1138
+    },
+    "by_year": {
+      "2019": {
+        "raw": 29,
+        "SHORT": 14,
+        "LONG": 15,
+        "gate_pass": 6,
+        "gate_pass_SHORT": 6,
+        "gate_pass_LONG": 0
+      },
+      "2020": {
+        "raw": 2335,
+        "SHORT": 1047,
+        "LONG": 1288,
+        "gate_pass": 841,
+        "gate_pass_SHORT": 775,
+        "gate_pass_LONG": 66
+      },
+      "2021": {
+        "raw": 3989,
+        "SHORT": 1752,
+        "LONG": 2237,
+        "gate_pass": 1333,
+        "gate_pass_SHORT": 1275,
+        "gate_pass_LONG": 58
+      },
+      "2022": {
+        "raw": 4333,
+        "SHORT": 3074,
+        "LONG": 1259,
+        "gate_pass": 1238,
+        "gate_pass_SHORT": 1025,
+        "gate_pass_LONG": 213
+      },
+      "2023": {
+        "raw": 4990,
+        "SHORT": 2657,
+        "LONG": 2333,
+        "gate_pass": 1399,
+        "gate_pass_SHORT": 1159,
+        "gate_pass_LONG": 240
+      },
+      "2024": {
+        "raw": 5411,
+        "SHORT": 2985,
+        "LONG": 2426,
+        "gate_pass": 2025,
+        "gate_pass_SHORT": 1922,
+        "gate_pass_LONG": 103
+      },
+      "2025": {
+        "raw": 5105,
+        "SHORT": 3339,
+        "LONG": 1766,
+        "gate_pass": 1549,
+        "gate_pass_SHORT": 1365,
+        "gate_pass_LONG": 184
+      },
+      "2026": {
+        "raw": 5085,
+        "SHORT": 3202,
+        "LONG": 1883,
+        "gate_pass": 1191,
+        "gate_pass_SHORT": 917,
+        "gate_pass_LONG": 274
+      }
+    },
+    "by_btc_trend": {
+      "bear": {
+        "raw": 11212,
+        "SHORT": 10450,
+        "LONG": 762,
+        "gate_pass": 4379,
+        "gate_pass_SHORT": 4239,
+        "gate_pass_LONG": 140
+      },
+      "bull": {
+        "raw": 10386,
+        "SHORT": 1764,
+        "LONG": 8622,
+        "gate_pass": 1831,
+        "gate_pass_SHORT": 1253,
+        "gate_pass_LONG": 578
+      },
+      "range": {
+        "raw": 9679,
+        "SHORT": 5856,
+        "LONG": 3823,
+        "gate_pass": 3372,
+        "gate_pass_SHORT": 2952,
+        "gate_pass_LONG": 420
+      }
+    },
+    "by_btc_vol": {
+      "high": {
+        "raw": 11364,
+        "SHORT": 7128,
+        "LONG": 4236,
+        "gate_pass": 3148,
+        "gate_pass_SHORT": 2871,
+        "gate_pass_LONG": 277
+      },
+      "low": {
+        "raw": 9724,
+        "SHORT": 5073,
+        "LONG": 4651,
+        "gate_pass": 3145,
+        "gate_pass_SHORT": 2652,
+        "gate_pass_LONG": 493
+      },
+      "mid": {
+        "raw": 10189,
+        "SHORT": 5869,
+        "LONG": 4320,
+        "gate_pass": 3289,
+        "gate_pass_SHORT": 2921,
+        "gate_pass_LONG": 368
+      }
+    },
+    "by_btc_reversal": {
+      "other": {
+        "raw": 5894,
+        "SHORT": 3310,
+        "LONG": 2584,
+        "gate_pass": 1876,
+        "gate_pass_SHORT": 1625,
+        "gate_pass_LONG": 251
+      },
+      "reversal_down": {
+        "raw": 4368,
+        "SHORT": 3931,
+        "LONG": 437,
+        "gate_pass": 1810,
+        "gate_pass_SHORT": 1724,
+        "gate_pass_LONG": 86
+      },
+      "reversal_up": {
+        "raw": 3241,
+        "SHORT": 875,
+        "LONG": 2366,
+        "gate_pass": 853,
+        "gate_pass_SHORT": 622,
+        "gate_pass_LONG": 231
+      },
+      "stable": {
+        "raw": 17774,
+        "SHORT": 9954,
+        "LONG": 7820,
+        "gate_pass": 5043,
+        "gate_pass_SHORT": 4473,
+        "gate_pass_LONG": 570
+      }
+    },
+    "by_pair_trend": {
+      "bear": {
+        "raw": 17326,
+        "SHORT": 17326,
+        "LONG": 0,
+        "gate_pass": 8035,
+        "gate_pass_SHORT": 8035,
+        "gate_pass_LONG": 0
+      },
+      "bull": {
+        "raw": 12362,
+        "SHORT": 0,
+        "LONG": 12362,
+        "gate_pass": 1060,
+        "gate_pass_SHORT": 0,
+        "gate_pass_LONG": 1060
+      },
+      "range": {
+        "raw": 1589,
+        "SHORT": 744,
+        "LONG": 845,
+        "gate_pass": 487,
+        "gate_pass_SHORT": 409,
+        "gate_pass_LONG": 78
+      }
+    },
+    "by_pair": {
+      "BTC/USDT:USDT": {
+        "raw": 1735,
+        "SHORT": 835,
+        "gate_pass": 429,
+        "gate_pass_SHORT": 407,
+        "eligible": 1735,
+        "LONG": 900,
+        "gate_pass_LONG": 22
+      },
+      "ETH/USDT:USDT": {
+        "raw": 1795,
+        "LONG": 834,
+        "eligible": 1795,
+        "SHORT": 961,
+        "gate_pass": 507,
+        "gate_pass_SHORT": 479,
+        "gate_pass_LONG": 28
+      },
+      "SOL/USDT:USDT": {
+        "raw": 1624,
+        "SHORT": 868,
+        "gate_pass": 338,
+        "gate_pass_SHORT": 277,
+        "eligible": 1597,
+        "LONG": 756,
+        "gate_pass_LONG": 61
+      },
+      "XRP/USDT:USDT": {
+        "raw": 1905,
+        "LONG": 719,
+        "eligible": 1867,
+        "SHORT": 1186,
+        "gate_pass": 731,
+        "gate_pass_SHORT": 706,
+        "gate_pass_LONG": 25
+      },
+      "DOGE/USDT:USDT": {
+        "raw": 1837,
+        "SHORT": 1109,
+        "gate_pass": 644,
+        "gate_pass_SHORT": 621,
+        "eligible": 1775,
+        "LONG": 728,
+        "gate_pass_LONG": 23
+      },
+      "ADA/USDT:USDT": {
+        "raw": 1687,
+        "SHORT": 1093,
+        "gate_pass": 605,
+        "gate_pass_SHORT": 585,
+        "eligible": 1686,
+        "LONG": 594,
+        "gate_pass_LONG": 20
+      },
+      "BNB/USDT:USDT": {
+        "raw": 1627,
+        "SHORT": 843,
+        "eligible": 1607,
+        "gate_pass": 198,
+        "gate_pass_SHORT": 76,
+        "LONG": 784,
+        "gate_pass_LONG": 122
+      },
+      "LTC/USDT:USDT": {
+        "raw": 1807,
+        "LONG": 682,
+        "eligible": 1806,
+        "SHORT": 1125,
+        "gate_pass": 566,
+        "gate_pass_SHORT": 564,
+        "gate_pass_LONG": 2
+      },
+      "AVAX/USDT:USDT": {
+        "raw": 1606,
+        "SHORT": 979,
+        "gate_pass": 498,
+        "gate_pass_SHORT": 452,
+        "eligible": 1577,
+        "LONG": 627,
+        "gate_pass_LONG": 46
+      },
+      "LINK/USDT:USDT": {
+        "raw": 1735,
+        "LONG": 763,
+        "eligible": 1728,
+        "SHORT": 972,
+        "gate_pass": 644,
+        "gate_pass_LONG": 27,
+        "gate_pass_SHORT": 617
+      },
+      "DOT/USDT:USDT": {
+        "raw": 1721,
+        "SHORT": 1131,
+        "gate_pass": 500,
+        "gate_pass_SHORT": 450,
+        "eligible": 1709,
+        "LONG": 590,
+        "gate_pass_LONG": 50
+      },
+      "BCH/USDT:USDT": {
+        "raw": 1882,
+        "LONG": 804,
+        "eligible": 1872,
+        "SHORT": 1078,
+        "gate_pass": 662,
+        "gate_pass_SHORT": 482,
+        "gate_pass_LONG": 180
+      },
+      "TRX/USDT:USDT": {
+        "raw": 1650,
+        "SHORT": 755,
+        "gate_pass": 476,
+        "gate_pass_SHORT": 307,
+        "eligible": 1643,
+        "LONG": 895,
+        "gate_pass_LONG": 169
+      },
+      "NEAR/USDT:USDT": {
+        "raw": 1646,
+        "LONG": 798,
+        "eligible": 1626,
+        "SHORT": 848,
+        "gate_pass": 503,
+        "gate_pass_SHORT": 458,
+        "gate_pass_LONG": 45
+      },
+      "APT/USDT:USDT": {
+        "raw": 1061,
+        "SHORT": 710,
+        "eligible": 1061,
+        "gate_pass": 326,
+        "gate_pass_SHORT": 272,
+        "LONG": 351,
+        "gate_pass_LONG": 54
+      },
+      "ARB/USDT:USDT": {
+        "raw": 956,
+        "SHORT": 612,
+        "gate_pass": 402,
+        "gate_pass_SHORT": 374,
+        "eligible": 956,
+        "LONG": 344,
+        "gate_pass_LONG": 28
+      },
+      "OP/USDT:USDT": {
+        "raw": 1231,
+        "SHORT": 734,
+        "eligible": 1231,
+        "gate_pass": 483,
+        "gate_pass_SHORT": 449,
+        "LONG": 497,
+        "gate_pass_LONG": 34
+      },
+      "SUI/USDT:USDT": {
+        "raw": 932,
+        "SHORT": 569,
+        "eligible": 932,
+        "gate_pass": 236,
+        "gate_pass_SHORT": 214,
+        "LONG": 363,
+        "gate_pass_LONG": 22
+      },
+      "INJ/USDT:USDT": {
+        "raw": 1023,
+        "LONG": 549,
+        "eligible": 1023,
+        "SHORT": 474,
+        "gate_pass": 289,
+        "gate_pass_SHORT": 184,
+        "gate_pass_LONG": 105
+      },
+      "ATOM/USDT:USDT": {
+        "raw": 1817,
+        "SHORT": 1188,
+        "gate_pass": 545,
+        "gate_pass_SHORT": 470,
+        "eligible": 1803,
+        "LONG": 629,
+        "gate_pass_LONG": 75
+      }
+    }
+  },
+  "vol_raw_signals": {
+    "n_raw": 4155,
+    "raw_side_counts": {
+      "SHORT": 2934,
+      "LONG": 1221
+    },
+    "gate_pass_side_counts": {
+      "SHORT": 1456,
+      "LONG": 113
+    },
+    "by_year": {
+      "2019": {
+        "raw": 6,
+        "SHORT": 6,
+        "LONG": 0,
+        "gate_pass": 5,
+        "gate_pass_SHORT": 5,
+        "gate_pass_LONG": 0
+      },
+      "2020": {
+        "raw": 295,
+        "SHORT": 153,
+        "LONG": 142,
+        "gate_pass": 126,
+        "gate_pass_SHORT": 117,
+        "gate_pass_LONG": 9
+      },
+      "2021": {
+        "raw": 421,
+        "SHORT": 287,
+        "LONG": 134,
+        "gate_pass": 225,
+        "gate_pass_SHORT": 222,
+        "gate_pass_LONG": 3
+      },
+      "2022": {
+        "raw": 565,
+        "SHORT": 439,
+        "LONG": 126,
+        "gate_pass": 206,
+        "gate_pass_SHORT": 187,
+        "gate_pass_LONG": 19
+      },
+      "2023": {
+        "raw": 663,
+        "SHORT": 436,
+        "LONG": 227,
+        "gate_pass": 257,
+        "gate_pass_SHORT": 216,
+        "gate_pass_LONG": 41
+      },
+      "2024": {
+        "raw": 670,
+        "SHORT": 464,
+        "LONG": 206,
+        "gate_pass": 319,
+        "gate_pass_SHORT": 306,
+        "gate_pass_LONG": 13
+      },
+      "2025": {
+        "raw": 814,
+        "SHORT": 641,
+        "LONG": 173,
+        "gate_pass": 263,
+        "gate_pass_SHORT": 255,
+        "gate_pass_LONG": 8
+      },
+      "2026": {
+        "raw": 721,
+        "SHORT": 508,
+        "LONG": 213,
+        "gate_pass": 168,
+        "gate_pass_SHORT": 148,
+        "gate_pass_LONG": 20
+      }
+    },
+    "by_btc_trend": {
+      "bear": {
+        "raw": 1508,
+        "SHORT": 1438,
+        "LONG": 70,
+        "gate_pass": 615,
+        "gate_pass_SHORT": 598,
+        "gate_pass_LONG": 17
+      },
+      "bull": {
+        "raw": 1097,
+        "SHORT": 320,
+        "LONG": 777,
+        "gate_pass": 289,
+        "gate_pass_SHORT": 232,
+        "gate_pass_LONG": 57
+      },
+      "range": {
+        "raw": 1550,
+        "SHORT": 1176,
+        "LONG": 374,
+        "gate_pass": 665,
+        "gate_pass_SHORT": 626,
+        "gate_pass_LONG": 39
+      }
+    },
+    "by_btc_vol": {
+      "high": {
+        "raw": 1691,
+        "SHORT": 1347,
+        "LONG": 344,
+        "gate_pass": 733,
+        "gate_pass_SHORT": 693,
+        "gate_pass_LONG": 40
+      },
+      "low": {
+        "raw": 827,
+        "SHORT": 456,
+        "LONG": 371,
+        "gate_pass": 246,
+        "gate_pass_SHORT": 208,
+        "gate_pass_LONG": 38
+      },
+      "mid": {
+        "raw": 1637,
+        "SHORT": 1131,
+        "LONG": 506,
+        "gate_pass": 590,
+        "gate_pass_SHORT": 555,
+        "gate_pass_LONG": 35
+      }
+    },
+    "by_btc_reversal": {
+      "other": {
+        "raw": 950,
+        "SHORT": 714,
+        "LONG": 236,
+        "gate_pass": 407,
+        "gate_pass_SHORT": 384,
+        "gate_pass_LONG": 23
+      },
+      "reversal_down": {
+        "raw": 682,
+        "SHORT": 645,
+        "LONG": 37,
+        "gate_pass": 265,
+        "gate_pass_SHORT": 258,
+        "gate_pass_LONG": 7
+      },
+      "reversal_up": {
+        "raw": 471,
+        "SHORT": 154,
+        "LONG": 317,
+        "gate_pass": 139,
+        "gate_pass_SHORT": 109,
+        "gate_pass_LONG": 30
+      },
+      "stable": {
+        "raw": 2052,
+        "SHORT": 1421,
+        "LONG": 631,
+        "gate_pass": 758,
+        "gate_pass_SHORT": 705,
+        "gate_pass_LONG": 53
+      }
+    },
+    "by_pair_trend": {
+      "bear": {
+        "raw": 1802,
+        "SHORT": 1802,
+        "LONG": 0,
+        "gate_pass": 763,
+        "gate_pass_SHORT": 763,
+        "gate_pass_LONG": 0
+      },
+      "bull": {
+        "raw": 764,
+        "SHORT": 0,
+        "LONG": 764,
+        "gate_pass": 50,
+        "gate_pass_SHORT": 0,
+        "gate_pass_LONG": 50
+      },
+      "range": {
+        "raw": 1589,
+        "SHORT": 1132,
+        "LONG": 457,
+        "gate_pass": 756,
+        "gate_pass_SHORT": 693,
+        "gate_pass_LONG": 63
+      }
+    },
+    "by_pair": {
+      "BTC/USDT:USDT": {
+        "raw": 243,
+        "SHORT": 141,
+        "gate_pass": 92,
+        "gate_pass_SHORT": 87,
+        "eligible": 243,
+        "LONG": 102,
+        "gate_pass_LONG": 5
+      },
+      "ETH/USDT:USDT": {
+        "raw": 278,
+        "LONG": 96,
+        "eligible": 278,
+        "SHORT": 182,
+        "gate_pass": 97,
+        "gate_pass_SHORT": 96,
+        "gate_pass_LONG": 1
+      },
+      "SOL/USDT:USDT": {
+        "raw": 200,
+        "SHORT": 149,
+        "gate_pass": 72,
+        "gate_pass_SHORT": 68,
+        "eligible": 200,
+        "LONG": 51,
+        "gate_pass_LONG": 4
+      },
+      "XRP/USDT:USDT": {
+        "raw": 219,
+        "LONG": 76,
+        "eligible": 219,
+        "SHORT": 143,
+        "gate_pass": 86,
+        "gate_pass_SHORT": 82,
+        "gate_pass_LONG": 4
+      },
+      "DOGE/USDT:USDT": {
+        "raw": 226,
+        "SHORT": 170,
+        "gate_pass": 94,
+        "gate_pass_SHORT": 93,
+        "eligible": 226,
+        "LONG": 56,
+        "gate_pass_LONG": 1
+      },
+      "ADA/USDT:USDT": {
+        "raw": 263,
+        "SHORT": 191,
+        "gate_pass": 123,
+        "gate_pass_SHORT": 122,
+        "eligible": 263,
+        "LONG": 72,
+        "gate_pass_LONG": 1
+      },
+      "BNB/USDT:USDT": {
+        "raw": 194,
+        "SHORT": 111,
+        "eligible": 194,
+        "LONG": 83,
+        "gate_pass": 22,
+        "gate_pass_LONG": 12,
+        "gate_pass_SHORT": 10
+      },
+      "LTC/USDT:USDT": {
+        "raw": 230,
+        "LONG": 69,
+        "eligible": 230,
+        "SHORT": 161,
+        "gate_pass": 85,
+        "gate_pass_SHORT": 84,
+        "gate_pass_LONG": 1
+      },
+      "AVAX/USDT:USDT": {
+        "raw": 191,
+        "SHORT": 145,
+        "gate_pass": 66,
+        "gate_pass_SHORT": 63,
+        "eligible": 191,
+        "LONG": 46,
+        "gate_pass_LONG": 3
+      },
+      "LINK/USDT:USDT": {
+        "raw": 232,
+        "LONG": 77,
+        "eligible": 232,
+        "gate_pass": 114,
+        "gate_pass_LONG": 5,
+        "SHORT": 155,
+        "gate_pass_SHORT": 109
+      },
+      "DOT/USDT:USDT": {
+        "raw": 221,
+        "SHORT": 168,
+        "eligible": 221,
+        "gate_pass": 71,
+        "gate_pass_SHORT": 63,
+        "LONG": 53,
+        "gate_pass_LONG": 8
+      },
+      "BCH/USDT:USDT": {
+        "raw": 250,
+        "SHORT": 173,
+        "gate_pass": 92,
+        "gate_pass_SHORT": 74,
+        "eligible": 250,
+        "LONG": 77,
+        "gate_pass_LONG": 18
+      },
+      "TRX/USDT:USDT": {
+        "raw": 217,
+        "SHORT": 123,
+        "gate_pass": 67,
+        "gate_pass_SHORT": 53,
+        "eligible": 217,
+        "LONG": 94,
+        "gate_pass_LONG": 14
+      },
+      "NEAR/USDT:USDT": {
+        "raw": 210,
+        "LONG": 40,
+        "eligible": 210,
+        "SHORT": 170,
+        "gate_pass": 93,
+        "gate_pass_SHORT": 92,
+        "gate_pass_LONG": 1
+      },
+      "APT/USDT:USDT": {
+        "raw": 155,
+        "SHORT": 124,
+        "eligible": 155,
+        "LONG": 31,
+        "gate_pass": 53,
+        "gate_pass_LONG": 7,
+        "gate_pass_SHORT": 46
+      },
+      "ARB/USDT:USDT": {
+        "raw": 153,
+        "SHORT": 112,
+        "gate_pass": 57,
+        "gate_pass_SHORT": 55,
+        "eligible": 153,
+        "LONG": 41,
+        "gate_pass_LONG": 2
+      },
+      "OP/USDT:USDT": {
+        "raw": 162,
+        "SHORT": 133,
+        "eligible": 162,
+        "LONG": 29,
+        "gate_pass": 66,
+        "gate_pass_SHORT": 66
+      },
+      "SUI/USDT:USDT": {
+        "raw": 126,
+        "SHORT": 100,
+        "gate_pass": 52,
+        "gate_pass_SHORT": 49,
+        "eligible": 126,
+        "LONG": 26,
+        "gate_pass_LONG": 3
+      },
+      "INJ/USDT:USDT": {
+        "raw": 156,
+        "SHORT": 109,
+        "gate_pass": 73,
+        "gate_pass_SHORT": 60,
+        "eligible": 156,
+        "LONG": 47,
+        "gate_pass_LONG": 13
+      },
+      "ATOM/USDT:USDT": {
+        "raw": 229,
+        "SHORT": 174,
+        "eligible": 229,
+        "gate_pass": 94,
+        "gate_pass_SHORT": 84,
+        "LONG": 55,
+        "gate_pass_LONG": 10
+      }
+    }
+  },
+  "accepted_streams": {
+    "c2_baseline": {
+      "n": 5902,
+      "side_counts": {
+        "SHORT": 3170,
+        "LONG": 2732
+      },
+      "by_year": {
+        "2019": 7,
+        "2020": 462,
+        "2021": 772,
+        "2022": 814,
+        "2023": 933,
+        "2024": 1003,
+        "2025": 969,
+        "2026": 942
+      }
+    },
+    "c2_funding_tailwind": {
+      "n": 2392,
+      "side_counts": {
+        "SHORT": 2012,
+        "LONG": 380
+      },
+      "by_year": {
+        "2019": 5,
+        "2020": 168,
+        "2021": 259,
+        "2022": 337,
+        "2023": 358,
+        "2024": 417,
+        "2025": 437,
+        "2026": 411
+      }
+    },
+    "c2_funding_short_only": {
+      "n": 2012,
+      "side_counts": {
+        "SHORT": 2012
+      },
+      "by_year": {
+        "2019": 5,
+        "2020": 145,
+        "2021": 250,
+        "2022": 270,
+        "2023": 285,
+        "2024": 374,
+        "2025": 374,
+        "2026": 309
+      }
+    },
+    "vol_funding_tailwind": {
+      "n": 1324,
+      "side_counts": {
+        "SHORT": 1219,
+        "LONG": 105
+      },
+      "by_year": {
+        "2019": 2,
+        "2020": 102,
+        "2021": 187,
+        "2022": 175,
+        "2023": 219,
+        "2024": 264,
+        "2025": 233,
+        "2026": 142
+      }
+    },
+    "vol_unfiltered": {
+      "n": 3352,
+      "side_counts": {
+        "SHORT": 2292,
+        "LONG": 1060
+      },
+      "by_year": {
+        "2019": 3,
+        "2020": 240,
+        "2021": 341,
+        "2022": 456,
+        "2023": 540,
+        "2024": 535,
+        "2025": 670,
+        "2026": 567
+      }
+    },
+    "adaptive_committed": {
+      "n": 318,
+      "side_counts": {
+        "SHORT": 161,
+        "LONG": 157
+      },
+      "by_year": {
+        "2022": 9,
+        "2023": 63,
+        "2024": 80,
+        "2025": 83,
+        "2026": 83
+      }
+    },
+    "gold_oil_actual": {
+      "n": 81,
+      "side_counts": {
+        "LONG": 37,
+        "SHORT": 44
+      },
+      "by_year": {
+        "2026": 81
+      }
+    },
+    "gold_oil_actual_estimated_funding": {
+      "n": 13,
+      "side_counts": {
+        "LONG": 3,
+        "SHORT": 10
+      },
+      "by_year": {
+        "2026": 13
+      }
+    },
+    "gold_oil_paxg": {
+      "n": 47,
+      "side_counts": {
+        "LONG": 47
+      },
+      "by_year": {
+        "2021": 5,
+        "2022": 4,
+        "2023": 6,
+        "2024": 5,
+        "2025": 18,
+        "2026": 9
+      }
+    },
+    "legacy_supply_demand": {
+      "n": 329,
+      "side_counts": {
+        "SHORT": 204,
+        "LONG": 125
+      },
+      "by_year": {
+        "2025": 103,
+        "2026": 226
+      }
+    },
+    "legacy_supply_demand_v2": {
+      "n": 143,
+      "side_counts": {
+        "SHORT": 81,
+        "LONG": 62
+      },
+      "by_year": {
+        "2025": 49,
+        "2026": 94
+      }
+    },
+    "legacy_supply_demand_unified": {
+      "n": 144,
+      "side_counts": {
+        "SHORT": 86,
+        "LONG": 58
+      },
+      "by_year": {
+        "2025": 50,
+        "2026": 94
+      }
+    },
+    "forward_mainnet": {
+      "n": 37,
+      "side_counts": {
+        "SHORT": 37
+      },
+      "by_year": {
+        "2026": 37
+      }
+    }
+  },
+  "staging_ops_only": "11 closed Adaptive testnet trades + 2 open Gold/Oil XAU positions; excluded from strategy evidence (D-V22-03)"
+}

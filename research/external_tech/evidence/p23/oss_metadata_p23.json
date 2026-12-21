@@ -1,0 +1,434 @@
+{
+  "ranaroussi/quantstats": {
+    "full_name": "ranaroussi/quantstats",
+    "license": "Apache-2.0",
+    "default_branch": "main",
+    "pushed_at": "2026-11-02T14:00:34Z",
+    "updated_at": "2026-12-21T04:20:38Z",
+    "stars": 8087,
+    "created_at": "2019-05-01T13:29:29Z",
+    "archived": false,
+    "description": "Portfolio analytics for quants, written in Python",
+    "latest_release": {
+      "tag": "v0.0.86",
+      "published_at": "2026-09-27T19:40:20Z"
+    },
+    "head_sha": "d1a214fb906e76f974f45cdccf923b601c67a756",
+    "head_commit_date": "2026-11-02T14:00:34Z",
+    "source_inspection": {
+      "quantstats/stats.py": {
+        "url": "https://raw.githubusercontent.com/ranaroussi/quantstats/main/quantstats/stats.py",
+        "bytes": 128855,
+        "lines": 3616,
+        "sha256": "07b3ceeec1a06f90fddb33ec6b089f7f8dbfa2a4cd6b6d6affb7e0acd0f51503",
+        "matches": {
+          "def max_drawdown": [
+            2677
+          ],
+          "def profit_factor": [
+            2370
+          ]
+        }
+      },
+      "LICENSE.txt": {
+        "url": "https://raw.githubusercontent.com/ranaroussi/quantstats/main/LICENSE.txt",
+        "bytes": 11358,
+        "lines": 202,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "matches": {}
+      }
+    }
+  },
+  "quantopian/empyrical": {
+    "full_name": "quantopian/empyrical",
+    "license": "Apache-2.0",
+    "default_branch": "master",
+    "pushed_at": "2024-07-26T06:19:42Z",
+    "updated_at": "2026-12-16T08:05:38Z",
+    "stars": 1531,
+    "created_at": "2016-03-18T10:22:52Z",
+    "archived": false,
+    "description": "Common financial risk and performance metrics. Used by zipline and pyfolio.",
+    "latest_release": {
+      "tag": "0.5.5",
+      "published_at": "2020-10-13T21:28:25Z"
+    }
+  },
+  "quantopian/pyfolio": {
+    "full_name": "quantopian/pyfolio",
+    "license": "Apache-2.0",
+    "default_branch": "master",
+    "pushed_at": "2023-12-23T06:14:58Z",
+    "updated_at": "2026-12-19T14:10:56Z",
+    "stars": 6454,
+    "created_at": "2015-06-01T15:31:39Z",
+    "archived": false,
+    "description": "Portfolio and risk analytics in Python",
+    "latest_release": {
+      "tag": "0.9.2",
+      "published_at": "2019-04-15T11:38:22Z"
+    }
+  },
+  "freqtrade/freqtrade": {
+    "full_name": "freqtrade/freqtrade",
+    "license": "GPL-3.0",
+    "default_branch": "develop",
+    "pushed_at": "2026-12-21T06:21:51Z",
+    "updated_at": "2026-12-21T06:47:21Z",
+    "stars": 58149,
+    "created_at": "2017-05-17T23:48:53Z",
+    "archived": false,
+    "description": "Free, open source crypto trading bot",
+    "latest_release": {
+      "tag": "2026.11",
+      "published_at": "2026-11-30T18:34:08Z"
+    },
+    "head_sha": "43d87a6a9d305d6e1d732575214d7aa51896be94",
+    "head_commit_date": "2026-12-21T06:21:50Z",
+    "source_inspection": {
+      "freqtrade/optimize/analysis/lookahead.py": {
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/freqtrade/optimize/analysis/lookahead.py",
+        "bytes": 12470,
+        "lines": 287,
+        "sha256": "25b02b2d4f6e4317d8855b01976a3fef112e56280b7a33954634ed4dc51e2cca",
+        "matches": {
+          "lookahead": [
+            33,
+            193,
+            220,
+            238,
+            262
+          ]
+        }
+      },
+      "LICENSE": {
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/LICENSE",
+        "bytes": 35141,
+        "lines": 674,
+        "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+        "matches": {
+          "GNU AFFERO": [
+            552,
+            556,
+            559
+          ],
+          "GNU GENERAL PUBLIC": [
+            1,
+            10,
+            15,
+            18,
+            75
+          ]
+        }
+      }
+    }
+  },
+  "skfolio/skfolio": {
+    "full_name": "skfolio/skfolio",
+    "license": "BSD-3-Clause",
+    "default_branch": "main",
+    "pushed_at": "2026-12-18T15:22:09Z",
+    "updated_at": "2026-12-20T20:36:02Z",
+    "stars": 2801,
+    "created_at": "2023-12-14T22:24:42Z",
+    "archived": false,
+    "description": "Python library for portfolio optimization and risk models, built on scikit-learn",
+    "latest_release": {
+      "tag": "v1.17.11",
+      "published_at": "2026-12-18T08:46:07Z"
+    },
+    "head_sha": "fbd426f8b428ed7323be4921a704efdc071473be",
+    "head_commit_date": "2026-12-18T08:46:04Z",
+    "source_inspection": {
+      "src/skfolio/model_selection/_combinatorial.py": {
+        "url": "https://raw.githubusercontent.com/skfolio/skfolio/main/src/skfolio/model_selection/_combinatorial.py",
+        "bytes": 22594,
+        "lines": 655,
+        "sha256": "cf205874c660a4eda46b6c746f6709bb3d15f417240c479bbb53db9a89ea628e",
+        "matches": {
+          "class CombinatorialPurgedCV": [
+            71
+          ],
+          "BSD": [
+            5,
+            9
+          ]
+        }
+      },
+      "LICENSE": {
+        "url": "https://raw.githubusercontent.com/skfolio/skfolio/main/LICENSE",
+        "bytes": 1526,
+        "lines": 29,
+        "sha256": "07b8dfceb7b319e5145e7b1594d2cdaf94d924d78166d28951d4b360a4dc5844",
+        "matches": {
+          "BSD": [
+            1
+          ]
+        }
+      }
+    }
+  },
+  "hmmlearn/hmmlearn": {
+    "full_name": "hmmlearn/hmmlearn",
+    "license": "BSD-3-Clause",
+    "default_branch": "main",
+    "pushed_at": "2024-10-31T09:14:35Z",
+    "updated_at": "2026-12-20T21:33:58Z",
+    "stars": 3462,
+    "created_at": "2014-03-23T10:33:09Z",
+    "archived": false,
+    "description": "Hidden Markov Models in Python, with scikit-learn like API",
+    "latest_release": {
+      "error": "HTTPError"
+    },
+    "head_sha": "e01a10e99df1042e4c1e6b7c822fd292dd37502f",
+    "head_commit_date": "2024-10-31T09:14:19Z",
+    "source_inspection": {
+      "src/hmmlearn/base.py": {
+        "url": "https://raw.githubusercontent.com/hmmlearn/hmmlearn/main/src/hmmlearn/base.py",
+        "bytes": 49587,
+        "lines": 1271,
+        "sha256": "bb3e50ab5c55d30c8f506ada01d09cc253695f501135b844ab1d80b6063ad326",
+        "matches": {
+          "def predict_proba": [
+            378
+          ],
+          "def score_samples": [
+            183
+          ]
+        }
+      },
+      "LICENSE.txt": {
+        "url": "https://raw.githubusercontent.com/hmmlearn/hmmlearn/main/LICENSE.txt",
+        "bytes": 1527,
+        "lines": 27,
+        "sha256": "3e1189a748644e7e65cf59dbd17cd623044467d89a7484d4841e03b9ca5e3c27",
+        "matches": {}
+      }
+    }
+  },
+  "bashtage/arch": {
+    "full_name": "bashtage/arch",
+    "license": "NOASSERTION",
+    "default_branch": "main",
+    "pushed_at": "2026-12-14T05:58:40Z",
+    "updated_at": "2026-12-20T18:23:17Z",
+    "stars": 1728,
+    "created_at": "2014-08-29T15:41:28Z",
+    "archived": false,
+    "description": "ARCH models in Python",
+    "latest_release": {
+      "tag": "v9.0.0",
+      "published_at": "2026-11-11T22:04:21Z"
+    },
+    "head_sha": "07f80355ee61100a50ed6eea620959a15e30ce9c",
+    "head_commit_date": "2026-12-14T05:55:04Z",
+    "source_inspection": {
+      "arch/bootstrap/base.py": {
+        "url": "https://raw.githubusercontent.com/bashtage/arch/main/arch/bootstrap/base.py",
+        "bytes": 109417,
+        "lines": 2871,
+        "sha256": "fc9712e965b9c19f2c0aabd2dfee8f9820ca9ad8cc85dff51a0429a7deb82900",
+        "matches": {
+          "class StationaryBootstrap": [
+            2339
+          ],
+          "def optimal_block_length": [
+            184
+          ]
+        }
+      }
+    },
+    "license_note": "NCSA per PyPI/arch docs; GitHub API returns NOASSERTION"
+  },
+  "polakowo/vectorbt": {
+    "full_name": "polakowo/vectorbt",
+    "license": "NOASSERTION",
+    "default_branch": "master",
+    "pushed_at": "2026-11-28T12:57:51Z",
+    "updated_at": "2026-12-21T06:55:13Z",
+    "stars": 10251,
+    "created_at": "2017-11-14T11:56:32Z",
+    "archived": false,
+    "description": "The research engine that gives you an unfair advantage. Run thousands of trading ideas before others finish one.",
+    "latest_release": {
+      "tag": "v1.2.2",
+      "published_at": "2026-11-28T12:57:51Z"
+    },
+    "head_sha": "16eae937db92ce990db544af5ac9434b1b1f4226",
+    "head_commit_date": "2026-11-28T12:55:13Z",
+    "source_inspection": {
+      "LICENSE.md": {
+        "url": "https://raw.githubusercontent.com/polakowo/vectorbt/master/LICENSE.md",
+        "bytes": 12321,
+        "lines": 215,
+        "sha256": "a914859a115b70e80956a3cbd613139ad74c04e5d1bd38da8bcc16725822ec84",
+        "matches": {
+          "Commons Clause": [
+            1,
+            7,
+            11
+          ]
+        }
+      }
+    },
+    "license_note": "Apache-2.0 with Commons Clause; GitHub API returns NOASSERTION"
+  },
+  "kernc/backtesting.py": {
+    "full_name": "kernc/backtesting.py",
+    "license": "AGPL-3.0",
+    "default_branch": "master",
+    "pushed_at": "2026-08-05T12:39:16Z",
+    "updated_at": "2026-12-21T06:24:40Z",
+    "stars": 9448,
+    "created_at": "2019-01-02T03:11:32Z",
+    "archived": false,
+    "description": "\ud83d\udd0e \ud83d\udcc8 \ud83d\udc0d \ud83d\udcb0  Backtest trading strategies in Python.",
+    "latest_release": {
+      "error": "HTTPError"
+    },
+    "head_sha": "ca2e2611621e472542ba90f7243a1fa06a7d7108",
+    "head_commit_date": "2026-08-05T12:39:16Z",
+    "source_inspection": {
+      "backtesting/_stats.py": {
+        "url": "https://raw.githubusercontent.com/kernc/backtesting.py/master/backtesting/_stats.py",
+        "bytes": 9962,
+        "lines": 215,
+        "sha256": "4b83396a8226c93b024eb96d070ad582a22cf41487bdb5af471d0eb6e713e1b7",
+        "matches": {
+          "def compute_stats": [
+            37
+          ]
+        }
+      },
+      "LICENSE.md": {
+        "url": "https://raw.githubusercontent.com/kernc/backtesting.py/master/LICENSE.md",
+        "bytes": 34283,
+        "lines": 660,
+        "sha256": "ad858d53cae05eed9531ecd4c467440803acffe34c69de7b88e03affc5b6a1bd",
+        "matches": {
+          "GNU AFFERO": [
+            1,
+            13,
+            45,
+            66,
+            560
+          ],
+          "GNU GENERAL PUBLIC": [
+            41,
+            536,
+            546,
+            551,
+            555
+          ]
+        }
+      }
+    }
+  },
+  "microsoft/qlib": {
+    "full_name": "microsoft/qlib",
+    "license": "MIT",
+    "default_branch": "main",
+    "pushed_at": "2026-12-09T12:44:03Z",
+    "updated_at": "2026-12-21T06:47:12Z",
+    "stars": 51262,
+    "created_at": "2020-08-14T06:46:00Z",
+    "archived": false,
+    "description": "Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised learning, market dynamics modeling, and RL, and is now equipped with https://github.com/microsoft/RD-Agent to automate R&D process.",
+    "latest_release": {
+      "tag": "v0.9.8",
+      "published_at": "2026-10-08T10:58:43Z"
+    },
+    "head_sha": "8a165037314818e6d6b93dc165841e5582063a74",
+    "head_commit_date": "2026-12-07T05:07:10Z",
+    "source_inspection": {
+      "LICENSE": {
+        "url": "https://raw.githubusercontent.com/microsoft/qlib/main/LICENSE",
+        "bytes": 1141,
+        "lines": 21,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+        "matches": {
+          "MIT License": [
+            1
+          ]
+        }
+      }
+    }
+  },
+  "statsmodels/statsmodels": {
+    "full_name": "statsmodels/statsmodels",
+    "license": "BSD-3-Clause",
+    "default_branch": "main",
+    "pushed_at": "2026-12-21T06:56:56Z",
+    "updated_at": "2026-12-20T18:02:01Z",
+    "stars": 11831,
+    "created_at": "2011-06-12T17:04:50Z",
+    "archived": false,
+    "description": "Statsmodels: statistical modeling and econometrics in Python",
+    "latest_release": {
+      "tag": "v0.15.0",
+      "published_at": "2026-08-27T06:44:51Z"
+    },
+    "head_sha": "edcac194b9921d9841212dfa0ae351eaba308123",
+    "head_commit_date": "2026-12-21T06:56:56Z",
+    "source_inspection": {
+      "statsmodels/tsa/regime_switching/markov_switching.py": {
+        "url": "https://raw.githubusercontent.com/statsmodels/statsmodels/main/statsmodels/tsa/regime_switching/markov_switching.py",
+        "bytes": 107699,
+        "lines": 2818,
+        "sha256": "3a934f503f8de9f67dc70d5fc070df1cd5cd1f9df129fbe4b07190fb1ffb05b1",
+        "matches": {
+          "filtered_marginal_probabilities": [
+            100,
+            151,
+            166,
+            211,
+            212
+          ],
+          "BSD": [
+            5
+          ]
+        }
+      },
+      "LICENSE.txt": {
+        "url": "https://raw.githubusercontent.com/statsmodels/statsmodels/main/LICENSE.txt",
+        "bytes": 1636,
+        "lines": 34,
+        "sha256": "1ca78e1dec9dcebc55f3b96a862317f23e76422c5fc943568d955aad1f6b5fad",
+        "matches": {}
+      }
+    }
+  },
+  "nautechsystems/nautilus_trader": {
+    "full_name": "nautechsystems/nautilus_trader",
+    "license": "LGPL-3.0",
+    "default_branch": "develop",
+    "pushed_at": "2026-12-21T07:24:58Z",
+    "updated_at": "2026-12-21T07:25:55Z",
+    "stars": 32507,
+    "created_at": "2018-06-25T06:26:16Z",
+    "archived": false,
+    "description": "Production-grade Rust-native trading engine with deterministic event-driven architecture",
+    "latest_release": {
+      "tag": "v1.231.0",
+      "published_at": "2026-08-02T18:53:49Z"
+    },
+    "head_sha": "c6d5b3e7be8a2ee9f894c0b7f586f6f56b0b0460",
+    "head_commit_date": "2026-12-21T07:24:13Z"
+  },
+  "stefan-jansen/machine-learning-for-trading": {
+    "full_name": "stefan-jansen/machine-learning-for-trading",
+    "license": "MIT",
+    "default_branch": "main",
+    "pushed_at": "2026-12-16T01:30:14Z",
+    "updated_at": "2026-12-21T07:18:50Z",
+    "stars": 22614,
+    "created_at": "2018-05-09T12:33:08Z",
+    "archived": false,
+    "description": "Code for Machine Learning for Trading, 3rd edition \u2014 from data sourcing to live execution.",
+    "latest_release": {
+      "tag": "v3.1.0-artifacts",
+      "published_at": "2026-09-20T15:14:58Z"
+    }
+  }
+}

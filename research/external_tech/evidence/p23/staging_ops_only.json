@@ -1,0 +1,65 @@
+{
+  "generated_utc": "2026-12-21T07:58:25.824252+00:00",
+  "policy": "staging_ops_testnet_only; excluded from strategy evidence (D-V22-03)",
+  "staging_audit_source": "/home/ubuntu/edge-v22/research/external_tech/evidence/v22/staging_all_books_audit.json",
+  "summary": {
+    "books": 5,
+    "closed_trades_total": 11,
+    "closed_trades_classified": 11,
+    "closed_trades_unclassified": 0,
+    "open_positions_total": 2,
+    "strategies": [
+      "adaptive",
+      "gold_oil",
+      "supply_demand"
+    ]
+  },
+  "books": [
+    {
+      "user_id": 1,
+      "strategy": "adaptive",
+      "closed_count": 11,
+      "open_count": 0,
+      "net_pnl_closed": -0.990325,
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false
+    },
+    {
+      "user_id": 2,
+      "strategy": "gold_oil",
+      "closed_count": 0,
+      "open_count": 1,
+      "net_pnl_closed": 0,
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false
+    },
+    {
+      "user_id": 3,
+      "strategy": "gold_oil",
+      "closed_count": 0,
+      "open_count": 1,
+      "net_pnl_closed": 0,
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false
+    },
+    {
+      "user_id": 4,
+      "strategy": "adaptive",
+      "closed_count": 0,
+      "open_count": 0,
+      "net_pnl_closed": 0,
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false
+    },
+    {
+      "user_id": 5,
+      "strategy": "supply_demand",
+      "closed_count": 0,
+      "open_count": 0,
+      "net_pnl_closed": 0,
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false
+    }
+  ],
+  "note": "reported operations-only, never used for strategy/regime evidence"
+}

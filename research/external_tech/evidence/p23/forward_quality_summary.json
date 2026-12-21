@@ -1,0 +1,209 @@
+{
+  "generated_utc": "2026-12-21T08:01:06.959527+00:00",
+  "read_only": true,
+  "streams": {
+    "c2_baseline": {
+      "n": 5902,
+      "side_counts": {
+        "SHORT": 3170,
+        "LONG": 2732
+      },
+      "reason_counts": {
+        "Take Profit": 1023,
+        "Time": 1348,
+        "Stop Loss": 3523,
+        "End of Data": 8
+      },
+      "winners_n": 2092,
+      "losers_n": 3810,
+      "giveback_median_r_winners": 0.6041,
+      "giveback_median_r_losers": 1.51,
+      "mfe_median_r_winners": 2.9659,
+      "mfe_median_r_losers": 0.5217,
+      "mfe_ge_0p5r_but_loss_n": 1963,
+      "mfe_ge_0p5r_but_loss_pct": 33.26,
+      "mfe_ge_1r_but_loss_n": 925,
+      "mfe_ge_1r_but_loss_pct": 15.67,
+      "mfe_ge_2r_but_loss_n": 183
+    },
+    "c2_funding_tailwind": {
+      "n": 2392,
+      "side_counts": {
+        "SHORT": 2012,
+        "LONG": 380
+      },
+      "reason_counts": {
+        "Take Profit": 440,
+        "Stop Loss": 1397,
+        "Time": 552,
+        "End of Data": 3
+      },
+      "winners_n": 887,
+      "losers_n": 1505,
+      "giveback_median_r_winners": 0.605,
+      "giveback_median_r_losers": 1.4976,
+      "mfe_median_r_winners": 2.995,
+      "mfe_median_r_losers": 0.5202,
+      "mfe_ge_0p5r_but_loss_n": 776,
+      "mfe_ge_0p5r_but_loss_pct": 32.44,
+      "mfe_ge_1r_but_loss_n": 375,
+      "mfe_ge_1r_but_loss_pct": 15.68,
+      "mfe_ge_2r_but_loss_n": 70
+    },
+    "vol_funding_tailwind": {
+      "n": 1324,
+      "side_counts": {
+        "SHORT": 1219,
+        "LONG": 105
+      },
+      "reason_counts": {
+        "Stop Loss": 641,
+        "Take Profit": 221,
+        "Time": 462
+      },
+      "winners_n": 593,
+      "losers_n": 731,
+      "giveback_median_r_winners": 0.7092,
+      "giveback_median_r_losers": 1.3967,
+      "mfe_median_r_winners": 2.3899,
+      "mfe_median_r_losers": 0.4634,
+      "mfe_ge_0p5r_but_loss_n": 352,
+      "mfe_ge_0p5r_but_loss_pct": 26.59,
+      "mfe_ge_1r_but_loss_n": 135,
+      "mfe_ge_1r_but_loss_pct": 10.2,
+      "mfe_ge_2r_but_loss_n": 24
+    },
+    "adaptive_committed": {
+      "n": 318,
+      "side_counts": {
+        "SHORT": 161,
+        "LONG": 157
+      },
+      "reason_counts": {
+        "Take Profit": 97,
+        "Stop Loss": 221
+      },
+      "winners_n": 97,
+      "losers_n": 221,
+      "giveback_median_r_winners": 0.3596,
+      "giveback_median_r_losers": 1.618,
+      "mfe_median_r_winners": 2.6325,
+      "mfe_median_r_losers": 0.5626,
+      "mfe_ge_0p5r_but_loss_n": 121,
+      "mfe_ge_0p5r_but_loss_pct": 38.05,
+      "mfe_ge_1r_but_loss_n": 67,
+      "mfe_ge_1r_but_loss_pct": 21.07,
+      "mfe_ge_2r_but_loss_n": 19
+    },
+    "gold_oil_actual": {
+      "n": 81,
+      "side_counts": {
+        "LONG": 37,
+        "SHORT": 44
+      },
+      "reason_counts": {
+        "Take Profit": 35,
+        "Stop Loss": 42,
+        "Time/End": 4
+      },
+      "winners_n": 36,
+      "losers_n": 45,
+      "giveback_median_r_winners": 0.1971,
+      "giveback_median_r_losers": 1.5155,
+      "mfe_median_r_winners": 2.1499,
+      "mfe_median_r_losers": 0.5172,
+      "mfe_ge_0p5r_but_loss_n": 24,
+      "mfe_ge_0p5r_but_loss_pct": 29.63,
+      "mfe_ge_1r_but_loss_n": 12,
+      "mfe_ge_1r_but_loss_pct": 14.81,
+      "mfe_ge_2r_but_loss_n": 0
+    },
+    "forward_mainnet": {
+      "n": 37,
+      "side_counts": {
+        "SHORT": 37
+      },
+      "reason_counts": {
+        "Time": 9,
+        "Stop Loss": 28
+      },
+      "winners_n": 9,
+      "losers_n": 28,
+      "giveback_median_r_winners": 0.5015,
+      "giveback_median_r_losers": 1.6256,
+      "mfe_median_r_winners": 1.773,
+      "mfe_median_r_losers": 0.6002,
+      "mfe_ge_0p5r_but_loss_n": 16,
+      "mfe_ge_0p5r_but_loss_pct": 43.24,
+      "mfe_ge_1r_but_loss_n": 5,
+      "mfe_ge_1r_but_loss_pct": 13.51,
+      "mfe_ge_2r_but_loss_n": 0,
+      "entry_fill_delay_s": {
+        "median": 169.0,
+        "mean": 192.3,
+        "min": 11.0,
+        "max": 599.0
+      },
+      "entry_price_vs_bar_open_bp": {
+        "median": -1.825,
+        "mean": -2.413
+      },
+      "entry_price_vs_bar_open_r": {
+        "median": 0.0055,
+        "mean": 0.0061
+      },
+      "first_touch_counts": {
+        "NA": 9,
+        "STOP": 28
+      },
+      "gap_through_stop_count": 0,
+      "books": {
+        "c2_original": 18,
+        "c2_ft": 8,
+        "c2_short": 8,
+        "vol_funding": 3
+      },
+      "pairs": {
+        "ADA/USDT:USDT": 4,
+        "DOGE/USDT:USDT": 8,
+        "SOL/USDT:USDT": 4,
+        "BNB/USDT:USDT": 6,
+        "ETH/USDT:USDT": 4,
+        "BTC/USDT:USDT": 5,
+        "XRP/USDT:USDT": 5,
+        "LTC/USDT:USDT": 1
+      },
+      "btc_regime_counts": {
+        "btc_trend": {
+          "bear": 37
+        },
+        "btc_vol": {
+          "high": 8,
+          "mid": 2,
+          "low": 27
+        },
+        "btc_reversal": {
+          "reversal_down": 5,
+          "stable": 32
+        }
+      },
+      "mfe_mae_giveback_percentiles": {
+        "mfe_r_p10_p50_p90": [
+          0.2111,
+          0.7613,
+          1.8778
+        ],
+        "mae_r_p10_p50_p90": [
+          -1.7791,
+          -1.2081,
+          -0.4684
+        ],
+        "giveback_r_p10_p50_p90": [
+          0.4631,
+          1.4516,
+          2.2921
+        ]
+      }
+    }
+  }
+}
