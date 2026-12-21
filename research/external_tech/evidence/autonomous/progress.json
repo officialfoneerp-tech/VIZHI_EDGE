@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-21T15:15:25.185142+00:00",
+  "updated_utc": "2026-12-21T15:15:25.185240+00:00",
+  "status": "running",
+  "cycle": 0,
+  "active_model": {
+    "primary": "deepseek-v4.1-flash",
+    "reviewer": "glm-5.3-flash"
+  },
+  "native_verification": {
+    "deepseek-v4.1-flash": {
+      "ok": true,
+      "model": "deepseek-v4.1-flash",
+      "display": "DeepSeek V4.1 Flash",
+      "free_unlimited_label": true,
+      "probe_ok": true,
+      "credit_fields_unchanged": true,
+      "usage_before": {
+        "free_left_today": 4000,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "8791154 prompt / 44118 completion",
+        "account": "@InDevBase"
+      },
+      "usage_after": {
+        "free_left_today": 4000,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "8791154 prompt / 44118 completion",
+        "account": "@InDevBase"
+      },
+      "delta": {
+        "free_left_today": 0,
+        "free_allowance_today": 0,
+        "credit_remaining": 0,
+        "bonus_remaining": 0
+      },
+      "cli_version": "free-pi-cli 0.6.41",
+      "error": null
+    },
+    "glm-5.3-flash": {
+      "ok": true,
+      "model": "glm-5.3-flash",
+      "display": "GLM 5.3 Flash",
+      "free_unlimited_label": true,
+      "probe_ok": true,
+      "credit_fields_unchanged": true,
+      "usage_before": {
+        "free_left_today": 4000,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "8812457 prompt / 44163 completion",
+        "account": "@InDevBase"
+      },
+      "usage_after": {
+        "free_left_today": 4000,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "8812457 prompt / 44163 completion",
+        "account": "@InDevBase"
+      },
+      "delta": {
+        "free_left_today": 0,
+        "free_allowance_today": 0,
+        "credit_remaining": 0,
+        "bonus_remaining": 0
+      },
+      "cli_version": "free-pi-cli 0.6.41",
+      "error": null
+    }
+  },
+  "credit_check": {
+    "primary_ok": true,
+    "free_unlimited": true,
+    "credit_fields_unchanged": true,
+    "usage": {
+      "free_left_today": 4000,
+      "free_allowance_today": 4000,
+      "credit_remaining": 0,
+      "bonus_remaining": 1000,
+      "tier": "new",
+      "today_tokens": "8791154 prompt / 44118 completion",
+      "account": "@InDevBase"
+    }
+  },
+  "queue": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "experiments": {
+    "T1": {
+      "task": "T1",
+      "title": "C2/VOL causal regime/side guard",
+      "status": "queued",
+      "branch": "research/v24-t1",
+      "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
+      "prereg_attempts": 0,
+      "prereg_review_cycles": 0,
+      "implementation_attempts": 0,
+      "review_attempts": 0,
+      "pre_registration_commit": null,
+      "pre_registration_sha256": null,
+      "fresh_manifest_sha256": null,
+      "result": null,
+      "created_utc": "2026-12-21T15:15:25.185181+00:00",
+      "updated_utc": "2026-12-21T15:15:25.185184+00:00"
+    },
+    "T2": {
+      "task": "T2",
+      "title": "C2/VOL funding-gate selection rework",
+      "status": "queued",
+      "branch": "research/v24-t2",
+      "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T2",
+      "prereg_attempts": 0,
+      "prereg_review_cycles": 0,
+      "implementation_attempts": 0,
+      "review_attempts": 0,
+      "pre_registration_commit": null,
+      "pre_registration_sha256": null,
+      "fresh_manifest_sha256": null,
+      "result": null,
+      "created_utc": "2026-12-21T15:15:25.185204+00:00",
+      "updated_utc": "2026-12-21T15:15:25.185206+00:00"
+    },
+    "T3": {
+      "task": "T3",
+      "title": "Exit-policy giveback candidate",
+      "status": "queued",
+      "branch": "research/v24-t3",
+      "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T3",
+      "prereg_attempts": 0,
+      "prereg_review_cycles": 0,
+      "implementation_attempts": 0,
+      "review_attempts": 0,
+      "pre_registration_commit": null,
+      "pre_registration_sha256": null,
+      "fresh_manifest_sha256": null,
+      "result": null,
+      "created_utc": "2026-12-21T15:15:25.185218+00:00",
+      "updated_utc": "2026-12-21T15:15:25.185220+00:00"
+    },
+    "T4": {
+      "task": "T4",
+      "title": "Adaptive volatility/regime context",
+      "status": "queued",
+      "branch": "research/v24-t4",
+      "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T4",
+      "prereg_attempts": 0,
+      "prereg_review_cycles": 0,
+      "implementation_attempts": 0,
+      "review_attempts": 0,
+      "pre_registration_commit": null,
+      "pre_registration_sha256": null,
+      "fresh_manifest_sha256": null,
+      "result": null,
+      "created_utc": "2026-12-21T15:15:25.185232+00:00",
+      "updated_utc": "2026-12-21T15:15:25.185234+00:00"
+    }
+  },
+  "paper_monitoring": {
+    "checked_utc": "2026-12-21T15:16:50.815737+00:00",
+    "services": {
+      "vizhi-staging-engine": "active",
+      "vizhi-staging-web": "active",
+      "vizhi-c2-paper": "active",
+      "vizhi-c2-ft-paper": "active",
+      "vizhi-c2-short-paper": "active",
+      "vizhi-vol-fund-paper": "active",
+      "vizhi-stability-monitor": "active",
+      "vizhi-collector": "active",
+      "vizhi-v16-1-report.timer": "active"
+    },
+    "books": {
+      "c2_original": {
+        "health": "ok",
+        "funding_unresolved": 0,
+        "equity": 996.2974,
+        "closed": 18,
+        "open": 0,
+        "last_bar": {
+          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00"
+        },
+        "side_counts": {
+          "LONG": 0,
+          "SHORT": 18
+        }
+      },
+      "c2_ft": {
+        "health": "ok",
+        "funding_unresolved": 0,
+        "equity": 959.2511,
+        "closed": 8,
+        "open": 0,
+        "last_bar": {
+          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00"
+        },
+        "side_counts": {
+          "LONG": 0,
+          "SHORT": 8
+        }
+      },
+      "c2_short": {
+        "health": "ok",
+        "funding_unresolved": 0,
+        "equity": 959.2575,
+        "closed": 8,
+        "open": 0,
+        "last_bar": {
+          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00"
+        },
+        "side_counts": {
+          "LONG": 0,
+          "SHORT": 8
+        }
+      },
+      "vol_funding": {
+        "health": "ok",
+        "funding_unresolved": 0,
+        "equity": 984.5757,
+        "closed": 3,
+        "open": 0,
+        "last_bar": {
+          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "AVAX/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "LINK/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "DOT/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "BCH/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "TRX/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "NEAR/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "APT/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ARB/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "OP/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "SUI/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "INJ/USDT:USDT": "2026-12-21 08:00:00+00:00",
+          "ATOM/USDT:USDT": "2026-12-21 08:00:00+00:00"
+        },
+        "side_counts": {
+          "LONG": 0,
+          "SHORT": 3
+        }
+      }
+    },
+    "alerts": [],
+    "monitor_heartbeat": {
+      "ts": "2026-12-21T15:10:54.768305+00:00",
+      "ok": true,
+      "samples": 567,
+      "critical": [],
+      "restart_detected": false,
+      "gap_s": 895.0
+    }
+  },
+  "alerts": [],
+  "last_checkpoint_utc": "2026-12-21T15:16:50.894057+00:00",
+  "next_checkpoint_utc": "2026-12-21T15:21:50.894070+00:00",
+  "last_push_commit": null,
+  "last_error": null,
+  "monitoring_only": false,
+  "paused_until_utc": null,
+  "paused_reason": null,
+  "interval_s": 300,
+  "stage_timeout_s": 1200,
+  "review_timeout_s": 1200,
+  "implementation_timeout_s": 3600,
+  "max_stage_attempts": 2,
+  "last_native_check_utc": "2026-12-21T15:16:50.815729+00:00"
+}

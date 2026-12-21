@@ -1,0 +1,165 @@
+"""V23 autonomous research mode tests: native CLI driver, privacy/sandbox,
+credit guard, runner validation/auto-reject and fresh-data spec."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'tools'))
+from tools import freepi_native as fn  # noqa: E402
+from tools import vizhi_autonomous_runner as runner  # noqa: E402
+
+
+def test_native_allowlist_and_bwrap_privacy(tmp_path, monkeypatch):
+    wd = tmp_path / 'work'; wd.mkdir()
+    rh = tmp_path / 'home'
+    cmd = fn.build_bwrap_command(wd, rh, fn.PRIMARY_MODEL,
+                                 {'fresh': str(tmp_path / 'data')})
+    assert cmd[0] == fn.BWRAP
+    assert '--clearenv' in cmd and '--unshare-pid' in cmd
+    assert '--tmpfs' in cmd and '/home' in cmd and '/tmp' in cmd
+    assert '/usr/bin/free-pi-cli' in cmd
+    assert fn.PRIMARY_MODEL in cmd and '--new' in cmd
+    # only allowlisted native models
+    with pytest.raises(ValueError):
+        fn.build_bwrap_command(wd, rh, 'deepseek-v4-pro')
+    with pytest.raises(ValueError):
+        fn.build_bwrap_command(wd, rh, 'particle')
+    assert fn.PRIMARY_MODEL in fn.ALLOWED_MODELS
+    assert fn.REVIEWER_MODEL in fn.ALLOWED_MODELS
+    # no FreePI/OpenCode HTTP base or credentials env injected
+    env_items = [cmd[i + 1] for i, x in enumerate(cmd[:-1]) if x == '--setenv']
+    assert not any(k.startswith(('FREEPI_BASE_URL', 'FREEPI_TOKEN',
+                                  'OPENAI_API_KEY', 'OPENCODE')) for k in env_items)
+    assert 'OPENCLI' not in ' '.join(cmd).upper()
+
+
+def test_prepare_runtime_home_copies_only_required_auth(tmp_path, monkeypatch):
+    src = tmp_path / 'src_agent'; src.mkdir()
+    (src / 'credentials.json').write_text('{"token":"dummy-secret-not-real"}')
+    (src / 'consent.json').write_text('{"version":"4"}')
+    (src / 'secret-vault.json').write_text('{"secret":"must-not-copy"}')
+    (src / 'auth.json').write_text('{}')
+    monkeypatch.setattr(fn, 'SOURCE_AGENT_DIR', src)
+    # public binary dirs are optional in temp env
+    monkeypatch.setattr(fn, 'Path', fn.Path)
+    wd = tmp_path / 'work'; wd.mkdir()
+    rh = tmp_path / 'home'
+    fn.prepare_runtime_home(rh, wd, fn.PRIMARY_MODEL)
+    agent = rh / '.free-pi' / 'agent'
+    assert (agent / 'credentials.json').exists()
+    assert not (agent / 'secret-vault.json').exists()
+    assert not (agent / 'auth.json').exists()
+    cfg = json.loads((rh / '.free-pi' / 'config.json').read_text())
+    assert cfg['secretShield'] is True and cfg['autoUpdate'] is False
+    trust = json.loads((agent / 'trust.json').read_text())
+    assert trust[str(wd)] is True
+
+
+def test_usage_parse_and_credit_guard():
+    screen = """ account: @InDevBase (someone@example.com)
+ tier: new
+ 4,000 / 4,000 credits left today · refills 7:00 PM ET
+ credit: 0 credits remaining
+ bonus: 1,000 credits remaining
+ today tokens: 100 prompt / 20 completion
+"""
+    p = fn.parse_usage(screen)
+    assert p['free_left_today'] == 4000 and p['credit_remaining'] == 0
+    assert p['bonus_remaining'] == 1000
+    assert 'someone@example.com' not in p['account']
+    after = dict(p)
+    assert fn.usage_unchanged(p, after) is True
+    after['bonus_remaining'] = 999
+    assert fn.usage_unchanged(p, after) is False
+    after = dict(p); after['credit_remaining'] = 1
+    assert fn.usage_unchanged(p, after) is False
+    after = dict(p); after['free_left_today'] = 3999
+    assert fn.usage_unchanged(p, after) is False
+    assert 'someone@example.com' not in fn.sanitize(screen)
+
+
+def test_runner_copy_back_scope_and_protected_files(tmp_path):
+    wt = tmp_path / 'wt'; wt.mkdir()
+    (wt / 'pre.md').write_text('original')
+    (wt / 'core').mkdir(); (wt / 'core' / 'strategy.py').write_text('x')
+    sandbox = tmp_path / 'sb'; sandbox.mkdir()
+    (sandbox / 'pre.md').write_text('original')
+    (sandbox / 'core').mkdir(); (sandbox / 'core' / 'strategy.py').write_text('x')
+    before = runner._hash_tree(sandbox)
+    (sandbox / 'core' / 'strategy.py').write_text('changed')
+    # forbidden strategy edit rejected
+    res = runner.copy_back_changes(sandbox, wt, before,
+                                   allowed_prefixes=['research/external_tech/evidence/v24/T1/'],
+                                   forbidden_prefixes=['core/', 'config.yaml'])
+    assert res['ok'] is False
+    # allowed research edit accepted
+    sandbox2 = tmp_path / 'sb2'; sandbox2.mkdir()
+    (sandbox2 / 'pre.md').write_text('original')
+    before2 = runner._hash_tree(sandbox2)
+    (sandbox2 / 'research' / 'external_tech' / 'evidence' / 'v24' / 'T1').mkdir(parents=True)
+    (sandbox2 / 'research' / 'external_tech' / 'evidence' / 'v24' / 'T1' / 'x.md').write_text('ok')
+    res2 = runner.copy_back_changes(sandbox2, wt, before2,
+                                    allowed_prefixes=['research/external_tech/evidence/v24/T1/'],
+                                    forbidden_prefixes=['core/'])
+    assert res2['ok'] is True and (wt / 'research/external_tech/evidence/v24/T1/x.md').exists()
+    # protected pre-registration cannot be changed
+    before3 = runner._hash_tree(sandbox2)
+    (sandbox2 / 'pre.md').write_text('tampered')
+    res3 = runner.copy_back_changes(sandbox2, wt, before3,
+                                    allowed_prefixes=['research/external_tech/evidence/v24/T1/'],
+                                    protected_hashes={'pre.md': runner.hashlib.sha256(b'original').hexdigest()})
+    assert res3['ok'] is False
+
+
+def test_prereg_and_result_and_review_validation(tmp_path):
+    wt = tmp_path / 'wt'; wt.mkdir()
+    paths = runner._task_paths('T1')
+    p = wt / paths['prereg']; p.parent.mkdir(parents=True)
+    body = ("# V24-T1 pre-registration\n\n" + '\n'.join(
+        f"## {s}\ncontent\n" for s in runner.REQUIRED_TEMPLATE_SECTIONS) +
+        "\nFresh unseen data, expectancy, profit factor, drawdown gates; research-only; no strategy change.\n" * 15)
+    p.write_text(body)
+    v = runner.validate_prereg('T1', wt)
+    assert v['ok'] is True and len(v['sha256']) == 64
+    # result validates only when all gates true and hashes match
+    manifest = 'a' * 64
+    res = {
+        'trial_id': 'V24-T1', 'pre_registration_sha256': v['sha256'],
+        'fresh_manifest_sha256': manifest, 'verdict': 'PASS',
+        'gates': {'expectancy_positive': True, 'pf_ge_1_10': True,
+                  'maxdd_no_worse': True},
+        'reproduction_command': '/home/ubuntu/edge/.venv/bin/python tools/v24_t1.py',
+        'metrics': {'candidate': {'n': 100, 'expectancy_r': 0.2},
+                    'baseline': {'n': 100, 'expectancy_r': 0.1}},
+    }
+    rp = wt / paths['result']; rp.write_text(json.dumps(res))
+    assert runner.validate_result('T1', wt, v['sha256'], manifest)['ok'] is True
+    res['gates']['maxdd_no_worse'] = False
+    rp.write_text(json.dumps(res))
+    assert runner.validate_result('T1', wt, v['sha256'], manifest)['ok'] is False
+    # review verdict parsing
+    rpath = wt / paths['review_final']; rpath.write_text(
+        "## Review\nVERDICT: PASS\nINDEPENDENT_REPRODUCTION: PASS\n")
+    rv = runner.validate_review_file('T1', wt, 'final')
+    assert rv['ok'] is True and rv['verdict'] == 'PASS'
+    rpath.write_text("VERDICT: REJECT\nINDEPENDENT_REPRODUCTION: FAIL\n")
+    assert runner.validate_review_file('T1', wt, 'final')['ok'] is False
+
+
+def test_fresh_data_spec_groups_disjoint_and_unseen():
+    spec = json.loads((ROOT / 'research/external_tech/evidence/v24/FRESH_DATA_SPEC.json').read_text())
+    p23 = {'BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'ADA', 'BNB', 'LTC', 'AVAX',
+           'LINK', 'DOT', 'BCH', 'TRX', 'NEAR', 'APT', 'ARB', 'OP', 'SUI',
+           'INJ', 'ATOM'}
+    seen = set()
+    for t in ('T1', 'T2', 'T3', 'T4'):
+        pairs = [p.split('/')[0] for p in spec['tasks'][t]['pairs']]
+        assert len(pairs) == 8
+        assert not (set(pairs) & p23)
+        assert not (set(pairs) & seen)
+        seen |= set(pairs)
+    assert spec['costs']['fee_per_side_bps'] == 7.0
+    assert spec['cutoff_utc'] == '2026-12-15T00:00:00Z'

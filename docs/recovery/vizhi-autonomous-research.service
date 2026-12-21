@@ -1,0 +1,19 @@
+[Unit]
+Description=VIZHI EDGE continuous autonomous research and paper monitoring
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/edge-v22
+ExecStart=/home/ubuntu/edge/.venv/bin/python /home/ubuntu/edge-v22/tools/vizhi_autonomous_runner.py --continuous --interval 300
+Restart=always
+RestartSec=30
+TimeoutStopSec=30
+KillMode=process
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=append:/home/ubuntu/vizhi-autonomous/runner.log
+StandardError=append:/home/ubuntu/vizhi-autonomous/runner.log
+
+[Install]
+WantedBy=default.target
