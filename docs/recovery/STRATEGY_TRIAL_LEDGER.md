@@ -128,3 +128,12 @@ remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
   any fresh data fetch or analysis. Status: research-only, no promotion.
 - Evidence: `research/external_tech/evidence/v24/T1/`.
 - No strategy/config/risk/paper-state change; owner approval required before promotion.
+
+
+### V24-T1 — REJECTED (autonomous V24, 2026-12-21T16:26:30.290037+00:00)
+
+- Title: C2/VOL causal regime/side guard
+- Pre-registration commit: `871954fdcf8a106bf5be2c95ac8343fa4395e010`
+- Decision: **REJECTED** — pre-registered gates failed honestly (verdict=REJECT): overall gates net_expectancy, profit_factor, drawdown_no_worse, year_bucket_stability, chronological_halves, cost_stress, mtm_cross_check, multiple_testing failed. C2 arm failed all return/risk gates (cand exp -0.0062R PF 0.990 vs base -0.0050R PF 0.992, maxDD 102.98 vs 95.12R); VOL arm passed return/risk/cost/halves/stability gates (cand exp +0.0838R PF 1.155 vs base +0.0406R PF 1.073, maxDD 32.59 vs 47.98R, 2x/3x positive) but failed pre-registered multiple_testing (BH adj p 0.3188, DSR 0.0151). No re-tuning or retry; auto-rejected.
+- Evidence: `research/external_tech/evidence/v24/T1/`.
+- No strategy/config/risk/paper-state change; owner approval required before promotion.
