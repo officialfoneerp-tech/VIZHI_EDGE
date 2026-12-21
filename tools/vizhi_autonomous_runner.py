@@ -729,18 +729,26 @@ def validate_result(task, worktree, prereg_sha, manifest_sha):
     if doc.get('verdict') != 'PASS':
         problems.append(f"result verdict={doc.get('verdict')}")
     gates = doc.get('gates')
+    failed_gates = []
     if not isinstance(gates, dict) or not gates:
         problems.append('gates missing')
     else:
         for k, v in gates.items():
-            if v is not True:
-                problems.append(f'gate not passed: {k}={v!r}')
-    if not doc.get('reproduction_command'):
-        problems.append('reproduction_command missing')
+            if isinstance(v, dict):
+                passed = (v.get('passed') is True) or (v.get('ok') is True)
+            else:
+                passed = (v is True)
+            if not passed:
+                failed_gates.append(k)
+                problems.append(f'gate not passed: {k}')
+    if not (doc.get('reproduction_command') or doc.get('command') or
+            doc.get('reproduce_command')):
+        problems.append('reproduction_command/command missing')
     if not doc.get('metrics'):
         problems.append('metrics missing')
     return {'ok': not problems, 'problems': problems,
-            'verdict': doc.get('verdict'), 'gates': gates}
+            'verdict': doc.get('verdict'), 'gates': gates,
+            'failed_gates': failed_gates}
 
 
 def _commit_prereg(task, worktree, state):
@@ -1294,16 +1302,19 @@ def run_cycle(state, once=False):
                     # commit whatever evidence exists for audit, then reject
                     try:
                         if cb.get('changed'):
-                            _git_commit_push(worktree, cb.get('changed'),
-                                             f"research(v24): {task} fixed experiment evidence (failed gates)",
-                                             branch, state)
+                            impl_commit = _git_commit_push(
+                                worktree, cb.get('changed'),
+                                f"research(v24): {task} fixed experiment evidence (failed gates)",
+                                branch, state)
+                            exp['implementation_commit'] = impl_commit
                     except Exception as exc:           # noqa: BLE001
                         add_alert(state, 'warning', f'{task} failed-result evidence commit failed: {exc}')
                     verdict = doc.get('verdict') if hashes_ok else 'INVALID'
                     exp['result'] = verdict if verdict in ('REJECT', 'INSUFFICIENT') else 'REJECTED'
                     exp['status'] = 'rejected'
-                    reason = (f"pre-registered gates failed honestly (verdict={doc.get('verdict')}, "
-                              f"problems={vr.get('problems')})") if hashes_ok else (
+                    failed_actual = vr.get('failed_gates') or []
+                    reason = (f"pre-registered gates failed honestly (verdict={doc.get('verdict')}; "
+                              f"failed gates: {', '.join(failed_actual)})") if hashes_ok else (
                               f"invalid result integrity/validation (problems={vr.get('problems')})")
                     _record_decision(task, worktree, state, 'REJECTED', reason, branch)
                     add_alert(state, 'warning', f'{task} auto-rejected: {reason}')

@@ -162,6 +162,19 @@ def test_prereg_and_result_and_review_validation(tmp_path):
     res['gates']['maxdd_no_worse'] = False
     rp.write_text(json.dumps(res))
     assert runner.validate_result('T1', wt, v['sha256'], manifest)['ok'] is False
+    # structured gate dicts and 'command' alias must be accepted
+    res2 = dict(res)
+    res2['gates'] = {'data_quality': {'passed': True, 'value': 1},
+                     'arm_c2_return': {'passed': True, 'value': 'ok'}}
+    res2['verdict'] = 'PASS'
+    res2['command'] = res2.pop('reproduction_command')
+    rp.write_text(json.dumps(res2))
+    v2 = runner.validate_result('T1', wt, v['sha256'], manifest)
+    assert v2['ok'] is True
+    res2['gates']['arm_c2_return'] = {'passed': False, 'value': 'fail'}
+    rp.write_text(json.dumps(res2))
+    v3 = runner.validate_result('T1', wt, v['sha256'], manifest)
+    assert v3['ok'] is False and v3['failed_gates'] == ['arm_c2_return']
     # review verdict parsing
     rpath = wt / paths['review_final']; rpath.write_text(
         "## Review\nVERDICT: PASS\nINDEPENDENT_REPRODUCTION: PASS\n")
