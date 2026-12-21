@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:58:37.816831+00:00",
+  "updated_utc": "2026-12-21T16:35:13.242620+00:00",
   "status": "running",
-  "cycle": 8,
+  "cycle": 10,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -102,7 +102,7 @@
     "T1": {
       "task": "T1",
       "title": "C2/VOL causal regime/side guard",
-      "status": "implementation",
+      "status": "rejected",
       "branch": "research/v24-t1",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
       "prereg_attempts": 3,
@@ -112,11 +112,11 @@
       "pre_registration_commit": "871954fdcf8a106bf5be2c95ac8343fa4395e010",
       "pre_registration_sha256": "138cc1c8f0d050c5f72ade6dc342ef185abec4e8827ccc07b5d6ee699257d4f7",
       "fresh_manifest_sha256": "ac2c25a5d787c34c059f021d51a940f6697f46bf95bd3b433597dd42b0a6babd",
-      "result": null,
+      "result": "REJECT",
       "created_utc": "2026-12-21T15:15:25.185181+00:00",
-      "updated_utc": "2026-12-21T15:50:23.149176+00:00",
+      "updated_utc": "2026-12-21T16:26:28.421059+00:00",
       "prereg_draft_sha256": "138cc1c8f0d050c5f72ade6dc342ef185abec4e8827ccc07b5d6ee699257d4f7",
-      "decision_commit": null,
+      "decision_commit": "3ba761e922da85f6b8031cfcb02005bcc74bd1c2",
       "pre_registration_record_commit": "e27070bcd35043560e29ffdcc7deb44647a8910f",
       "withdrawn_auto_reject_commit": "16bd8a4",
       "withdrawn_auto_reject_utc": "2026-12-21T15:48:18+00:00",
@@ -153,16 +153,22 @@
           "multiple_testing": false,
           "independent_reproduction": true
         }
+      },
+      "implementation_commit": "17528e897069296b78d186b9ebc6fbdf17ae7573",
+      "decision_reason": "pre-registered gates failed honestly (verdict=REJECT): overall gates net_expectancy, profit_factor, drawdown_no_worse, year_bucket_stability, chronological_halves, cost_stress, mtm_cross_check, multiple_testing failed. C2 arm failed all return/risk gates (cand exp -0.0062R PF 0.990 vs base -0.0050R PF 0.992, maxDD 102.98 vs 95.12R); VOL arm passed return/risk/cost/halves/stability gates (cand exp +0.0838R PF 1.155 vs base +0.0406R PF 1.073, maxDD 32.59 vs 47.98R, 2x/3x positive) but failed pre-registered multiple_testing (BH adj p 0.3188, DSR 0.0151). No re-tuning or retry; auto-rejected.",
+      "outcome": {
+        "C2": "REJECT (net expectancy/PF/maxDD/year/halves/cost stress/MTM/multiplicity)",
+        "VOL": "numeric gates passed but multiplicity failed (BH adj p=0.3188, DSR=0.0151) -> auto-reject"
       }
     },
     "T2": {
       "task": "T2",
       "title": "C2/VOL funding-gate selection rework",
-      "status": "queued",
+      "status": "rejected",
       "branch": "research/v24-t2",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T2",
-      "prereg_attempts": 0,
-      "prereg_review_cycles": 0,
+      "prereg_attempts": 1,
+      "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
       "pre_registration_commit": null,
@@ -170,7 +176,9 @@
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185204+00:00",
-      "updated_utc": "2026-12-21T15:15:25.185206+00:00"
+      "updated_utc": "2026-12-21T15:15:25.185206+00:00",
+      "prereg_draft_sha256": "97bb997763517c67a512abd99432dce909a0f930689f662e039dfae6fb45b8f1",
+      "decision_commit": "7475fd79bdc1e4e5e634306839587c9b6347f09c"
     },
     "T3": {
       "task": "T3",
@@ -208,7 +216,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T16:03:37.818585+00:00",
+    "checked_utc": "2026-12-21T16:40:13.243991+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -228,14 +236,14 @@
         "closed": 18,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 12:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -249,14 +257,14 @@
         "closed": 8,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 12:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -270,14 +278,14 @@
         "closed": 8,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 12:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -291,26 +299,26 @@
         "closed": 3,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "AVAX/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "LINK/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "DOT/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "BCH/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "TRX/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "NEAR/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "APT/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ARB/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "OP/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "SUI/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "INJ/USDT:USDT": "2026-12-21 08:00:00+00:00",
-          "ATOM/USDT:USDT": "2026-12-21 08:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "AVAX/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "LINK/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "DOT/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "BCH/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "TRX/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "NEAR/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "APT/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ARB/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "OP/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "SUI/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "INJ/USDT:USDT": "2026-12-21 12:00:00+00:00",
+          "ATOM/USDT:USDT": "2026-12-21 12:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -320,12 +328,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T15:55:54.881148+00:00",
+      "ts": "2026-12-21T16:25:55.522252+00:00",
       "ok": true,
-      "samples": 570,
+      "samples": 572,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.6
+      "gap_s": 896.2
     }
   },
   "alerts": [
@@ -369,11 +377,21 @@
       "ts": "2026-12-21T16:23:56.469621+00:00",
       "level": "warning",
       "message": "T1 result validation not passing: ['result verdict=REJECT', 'gate not passed: net_expectancy=False', 'gate not passed: profit_factor=False', 'gate not passed: drawdown_no_worse=False', 'gate not passed: year_bucket_stability=False', 'gate not passed: chronological_halves=False', 'gate not passed: cost_stress=False', 'gate not passed: mtm_cross_check=False', 'gate not passed: multiple_testing=False']"
+    },
+    {
+      "ts": "2026-12-21T16:26:32.591256+00:00",
+      "level": "warning",
+      "message": "V24-T1 auto-rejected honestly (C2 fails return/risk; VOL fails multiple-testing); no retry/tuning; next T2"
+    },
+    {
+      "ts": "2026-12-21T16:47:13.350400+00:00",
+      "level": "critical",
+      "message": "T2 prereg review scope violation: ['forbidden path changed: tools/__pycache__/strategy_replay.cpython-312.pyc', 'unexpected file changed: tools/__pycache__/strategy_replay.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_v2.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_v2.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_pro.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_pro.cpython-312.pyc', 'forbidden path changed: core/__pycache__/indicators.cpython-312.pyc', 'unexpected file changed: core/__pycache__/indicators.cpython-312.pyc', 'forbidden path changed: core/__pycache__/order_constraints.cpython-312.pyc', 'unexpected file changed: core/__pycache__/order_constraints.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_unified.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_unified.cpython-312.pyc', 'forbidden path changed: core/__pycache__/adaptive_strategy.cpython-312.pyc', 'unexpected file changed: core/__pycache__/adaptive_strategy.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand.cpython-312.pyc']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T16:23:56.469776+00:00",
-  "next_checkpoint_utc": "2026-12-21T16:28:56.469817+00:00",
-  "last_push_commit": "15d5eb25686bd600c0a96b1a4f5e5496200c4e36",
+  "last_checkpoint_utc": "2026-12-21T16:47:17.198986+00:00",
+  "next_checkpoint_utc": "2026-12-21T16:52:17.199000+00:00",
+  "last_push_commit": "d9b75293f96d35fe783f07248ccba2cbaf556409",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
@@ -384,5 +402,5 @@
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
   "last_native_check_utc": "2026-12-21T15:16:50.815729+00:00",
-  "active_task": "T1"
+  "active_task": "T2"
 }

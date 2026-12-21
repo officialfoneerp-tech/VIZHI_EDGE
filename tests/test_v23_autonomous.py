@@ -81,6 +81,28 @@ def test_usage_parse_and_credit_guard():
     assert 'someone@example.com' not in fn.sanitize(screen)
 
 
+def test_hash_tree_ignores_python_caches(tmp_path):
+    root = tmp_path / 'wt'; root.mkdir()
+    (root / 'a.py').write_text('x')
+    (root / 'core').mkdir(); (root / 'core' / 's.py').write_text('y')
+    (root / 'core' / '__pycache__').mkdir()
+    (root / 'core' / '__pycache__' / 's.cpython-312.pyc').write_bytes(b'cache')
+    h1 = runner._hash_tree(root)
+    (root / 'core' / '__pycache__' / 's.cpython-312.pyc').write_bytes(b'changed')
+    (root / '.pytest_cache').mkdir(); (root / '.pytest_cache' / 'x').write_text('c')
+    h2 = runner._hash_tree(root)
+    assert h1 == h2 and 'core/s.py' in h1
+    # pycache creation during review must not look like a source change
+    sandbox = tmp_path / 'sb'; sandbox.mkdir()
+    (sandbox / 'core').mkdir(); (sandbox / 'core' / 's.py').write_text('y')
+    before = runner._hash_tree(sandbox)
+    (sandbox / 'core' / '__pycache__').mkdir()
+    (sandbox / 'core' / '__pycache__' / 's.cpython-312.pyc').write_bytes(b'cache')
+    res = runner.copy_back_changes(sandbox, root, before,
+                                   exact_allowed={'research/x.md'})
+    assert res['ok'] is True and res['changed'] == []
+
+
 def test_runner_copy_back_scope_and_protected_files(tmp_path):
     wt = tmp_path / 'wt'; wt.mkdir()
     (wt / 'pre.md').write_text('original')

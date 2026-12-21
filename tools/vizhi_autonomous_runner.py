@@ -304,19 +304,29 @@ def _copy_ignore(dirpath, names):
     return out
 
 
+_IGNORE_PARTS = {'.git', '__pycache__', '.pytest_cache', '.mypy_cache',
+                 '.ruff_cache'}
+_IGNORE_SUFFIXES = {'.pyc', '.pyo'}
+
+
 def _hash_tree(root):
     root = Path(root)
     out = {}
     for p in root.rglob('*'):
-        if p.is_file() and '.git' not in p.parts:
-            rel = str(p.relative_to(root))
-            if rel.startswith('.git'):
-                continue
-            h = hashlib.sha256()
-            with open(p, 'rb') as fh:
-                for chunk in iter(lambda: fh.read(1 << 20), b''):
-                    h.update(chunk)
-            out[rel] = h.hexdigest()
+        if not p.is_file():
+            continue
+        if any(part in _IGNORE_PARTS for part in p.parts):
+            continue
+        if p.suffix in _IGNORE_SUFFIXES or p.name == '.coverage':
+            continue
+        rel = str(p.relative_to(root))
+        if rel.startswith('.git'):
+            continue
+        h = hashlib.sha256()
+        with open(p, 'rb') as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b''):
+                h.update(chunk)
+        out[rel] = h.hexdigest()
     return out
 
 
@@ -349,13 +359,16 @@ def copy_back_changes(sandbox, worktree, before_hashes, allowed_prefixes=None,
     sandbox = Path(sandbox); worktree = Path(worktree)
     after = _hash_tree(sandbox)
     changed = []
+    def _ignored(rel):
+        return (any(part in _IGNORE_PARTS for part in Path(rel).parts) or
+                Path(rel).suffix in _IGNORE_SUFFIXES or Path(rel).name == '.coverage')
     for rel, h in after.items():
-        if rel == 'TASK.md':
+        if rel == 'TASK.md' or _ignored(rel):
             continue
         if before_hashes.get(rel) != h:
             changed.append(rel)
     deleted = [rel for rel in before_hashes
-               if rel != 'TASK.md' and rel not in after]
+               if rel != 'TASK.md' and rel not in after and not _ignored(rel)]
     forbidden_prefixes = forbidden_prefixes or [
         'core/', 'config.yaml', '.env', 'data/', 'deploy/', 'systemd/',
         'tools/freepi_', 'tools/v22_', 'tools/p23_', 'tools/v24_fetch',

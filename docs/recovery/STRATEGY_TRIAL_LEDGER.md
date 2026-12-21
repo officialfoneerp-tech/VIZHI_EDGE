@@ -137,3 +137,19 @@ remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
 - Decision: **REJECTED** — pre-registered gates failed honestly (verdict=REJECT): overall gates net_expectancy, profit_factor, drawdown_no_worse, year_bucket_stability, chronological_halves, cost_stress, mtm_cross_check, multiple_testing failed. C2 arm failed all return/risk gates (cand exp -0.0062R PF 0.990 vs base -0.0050R PF 0.992, maxDD 102.98 vs 95.12R); VOL arm passed return/risk/cost/halves/stability gates (cand exp +0.0838R PF 1.155 vs base +0.0406R PF 1.073, maxDD 32.59 vs 47.98R, 2x/3x positive) but failed pre-registered multiple_testing (BH adj p 0.3188, DSR 0.0151). No re-tuning or retry; auto-rejected.
 - Evidence: `research/external_tech/evidence/v24/T1/`.
 - No strategy/config/risk/paper-state change; owner approval required before promotion.
+
+
+### V24-T2 — AUTO-REJECT WITHDRAWN (runner cache-file defect) → PRE-REGISTRATION REVIEW RESUMED
+
+- Title: C2/VOL funding-gate selection rework
+- Original erroneous auto-reject (2026-12-21T16:47:15Z, commit `7475fd7`):
+  **WITHDRAWN** — reviewer Python imports created `__pycache__/*.pyc` files
+  under `core/`/`tools/`, which the runner misclassified as forbidden source
+  changes. No pre-registration commit, data fetch or result existed; review
+  file was lost with sandbox cleanup. Change detector fixed at `47c7c8c`
+  (ignore bytecode caches), regression test added; correction recorded at
+  `research/external_tech/evidence/v24/T2/AUTO_REJECT_CORRECTION.md`.
+- Status: pre-registration draft `T2_PREREGISTRATION.md` awaiting fresh GLM
+  independent review before pre-registration commit/fetch; research-only, no
+  promotion; no strategy/config/risk/paper-state/service change.
+- Evidence: `research/external_tech/evidence/v24/T2/`.

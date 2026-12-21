@@ -224,3 +224,6 @@ investigation `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`; plan
 
 ### V24-T1 autonomous pre-registration + fresh data — 2026-12-21 16:00 UTC
 - T1 pre-registration `871954f` (GLM PASS, no required changes) committed before any fetch; fresh manifest `ac2c25a5…babd`: 8/8 unseen pairs, 467,313 1h bars, 63,076 funding rows, BTC 4h context 15,926 bars, fail-closed data gate clean. Research-only; no strategy/config/risk/paper-state/service/live change; paper books active/monitored; T1 implementation → independent review → auto-reject or candidate pending owner approval; T2–T4 queued.
+
+### V24-T1 research outcome — 2026-12-21 16:27 UTC
+- T1 guard on fresh unseen data auto-rejected (VOL arm positive net +0.0838R/PF 1.155 vs baseline +0.0406/1.073 and lower DD 32.59 vs 47.98R, but fails pre-registered multiplicity BH adj p=0.3188/DSR 0.0151; C2 arm fails return/risk gates). No promotion/tuning; T2–T4 continue; paper books unchanged/active.
