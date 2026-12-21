@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:18:12.367140+00:00",
-  "status": "paused_model_unavailable",
-  "cycle": 1,
+  "updated_utc": "2026-12-21T15:20:03.049476+00:00",
+  "status": "running",
+  "cycle": 2,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -102,10 +102,10 @@
     "T1": {
       "task": "T1",
       "title": "C2/VOL causal regime/side guard",
-      "status": "prereg_draft",
+      "status": "prereg_review",
       "branch": "research/v24-t1",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
-      "prereg_attempts": 1,
+      "prereg_attempts": 2,
       "prereg_review_cycles": 0,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -114,7 +114,8 @@
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185181+00:00",
-      "updated_utc": "2026-12-21T15:15:25.185184+00:00"
+      "updated_utc": "2026-12-21T15:15:25.185184+00:00",
+      "prereg_draft_sha256": "4d027a586065e5006b24c3ac5f765a40a174e587c4370eb4ec2bb88c7997f71a"
     },
     "T2": {
       "task": "T2",
@@ -169,7 +170,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T15:18:12.368127+00:00",
+    "checked_utc": "2026-12-21T15:20:03.050599+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -299,11 +300,16 @@
       "ts": "2026-12-21T15:19:15.571144+00:00",
       "level": "critical",
       "message": "Free Unlimited/model unavailable; pausing AI research, paper monitoring continues: native CLI did not show DeepSeek V4.1 Flash Free Unlimited: \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  Try \"explain this repo\" \u00b7 /help for commands\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+      "ts": "2026-12-21T15:19:16.228106+00:00",
+      "level": "warning",
+      "message": "git push failed for research/v23-autonomous: /home/ubuntu/edge/.git/ve-github-officialfoneerp-helper.sh: 6: gh: not found\nremote: Invalid username or token. Password authentication is not supported for Git operations.\nfatal: Authentication failed for 'https://github.com/officialfoneerp-tech/VIZHI_EDGE.git/'\n"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T15:19:15.571805+00:00",
-  "next_checkpoint_utc": "2026-12-21T15:24:15.571815+00:00",
-  "last_push_commit": null,
+  "last_checkpoint_utc": "2026-12-21T15:24:21.744622+00:00",
+  "next_checkpoint_utc": "2026-12-21T15:29:21.744628+00:00",
+  "last_push_commit": "f88a46d54cfac7301cc668ec4a40197109c43000",
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
