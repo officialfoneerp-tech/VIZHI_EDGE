@@ -274,12 +274,12 @@ class NativeCliSession:
                 continue
             if ((saw_label or ('Free Unlimited' in norm)) and
                     'Keep working on' not in norm and
-                    self.display in norm and
-                    'Try "build a small web app"' in norm):
-                time.sleep(1.0)
+                    self.display in norm and 'free credits' in norm):
+                time.sleep(0.8)
                 last2 = self.capture(0)
-                if (self.display in last2 and
-                        'Keep working on' not in last2):
+                norm2 = re.sub(r'\s+', ' ', last2)
+                if (self.display in norm2 and 'free credits' in norm2 and
+                        'Keep working on' not in norm2):
                     return True
             if any(x in norm for x in ('rate limit', 'usage limit',
                                        'hourly_ceiling', 'queue_wait',

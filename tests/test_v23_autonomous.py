@@ -147,6 +147,18 @@ def test_prereg_and_result_and_review_validation(tmp_path):
     assert rv['ok'] is True and rv['verdict'] == 'PASS'
     rpath.write_text("VERDICT: REJECT\nINDEPENDENT_REPRODUCTION: FAIL\n")
     assert runner.validate_review_file('T1', wt, 'final')['ok'] is False
+    # markdown heading/bold verdict forms must parse
+    rpath.write_text("## VERDICT: PASS\n**INDEPENDENT_REPRODUCTION: PASS**\n")
+    rv_heading = runner.validate_review_file('T1', wt, 'final')
+    assert rv_heading['ok'] is True and rv_heading['verdict'] == 'PASS'
+    # pre-registration PASS with required changes must trigger revision, not commit
+    pre_review = wt / runner._task_paths('T1')['review']
+    pre_review.write_text("VERDICT: PASS\nTwo items below are **required changes that must be completed before** commit.\n")
+    rv2 = runner.validate_review_file('T1', wt, 'prereg')
+    assert rv2['ok'] is False and rv2['required_change'] is True
+    pre_review.write_text("VERDICT: PASS\nNo required changes. Ready to commit.\n")
+    rv3 = runner.validate_review_file('T1', wt, 'prereg')
+    assert rv3['ok'] is True and rv3['required_change'] is False
 
 
 def test_fresh_data_spec_groups_disjoint_and_unseen():
@@ -163,3 +175,7 @@ def test_fresh_data_spec_groups_disjoint_and_unseen():
         seen |= set(pairs)
     assert spec['costs']['fee_per_side_bps'] == 7.0
     assert spec['cutoff_utc'] == '2026-12-15T00:00:00Z'
+    # BTC 4h context-only series authorized for causal regime guard
+    ctx = spec.get('context_only') or []
+    assert any(c['pair'] == 'BTC/USDT:USDT' and c['timeframe'] == '4h' for c in ctx)
+    assert runner._task_paths('T1')['manifest'].endswith('DATA_MANIFEST_T1.json')

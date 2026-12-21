@@ -1,25 +1,38 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-21T15:16:50.894079+00:00
+Updated: 2026-12-21T15:48:19.743571+00:00
 
-- **Runner status:** `running`; cycle 0
+- **Runner status:** `running`; cycle 5
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 4000, "tier": "new", "today_tokens": "8791154 prompt / 44118 completion"}}
-- **Last checkpoint UTC:** 2026-12-21T15:16:50.894057+00:00
-- **Next checkpoint UTC:** 2026-12-21T15:21:50.894070+00:00
+- **Last checkpoint UTC:** 2026-12-21T15:48:19.742997+00:00
+- **Next checkpoint UTC:** 2026-12-21T15:53:19.743557+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 8, "equity": 959.2511, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_original": {"closed": 18, "equity": 996.2974, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_short": {"closed": 8, "equity": 959.2575, "funding_unresolved": 0, "health": "ok", "open": 0}, "vol_funding": {"closed": 3, "equity": 984.5757, "funding_unresolved": 0, "health": "ok", "open": 0}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 895.0, "ok": true, "restart_detected": false, "samples": 567, "ts": "2026-12-21T15:10:54.768305+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 893.1, "ok": true, "restart_detected": false, "samples": 569, "ts": "2026-12-21T15:40:55.141433+00:00"}
 
 ## Experiments
 
 | Trial | Title | Status | Pre-reg commit | Fresh manifest | Result |
 |---|---|---|---|---|---|
-| V24-T1 | C2/VOL causal regime/side guard | queued | - | - | - |
+| V24-T1 | C2/VOL causal regime/side guard | rejected | - | - | - |
 | V24-T2 | C2/VOL funding-gate selection rework | queued | - | - | - |
 | V24-T3 | Exit-policy giveback candidate | queued | - | - | - |
 | V24-T4 | Adaptive volatility/regime context | queued | - | - | - |
+
+## Recent runner alerts
+
+- [warning] 2026-12-21T15:16:50.908510+00:00: checkpoint skipped due to unrelated dirty files: ['?? research/external_tech/evidence/v24/', '?? tests/test_v23_autonomous.py', '?? tools/freepi_native.py']
+- [critical] 2026-12-21T15:19:15.571144+00:00: Free Unlimited/model unavailable; pausing AI research, paper monitoring continues: native CLI did not show DeepSeek V4.1 Flash Free Unlimited: ───────────────────────────────────────────────────────────────────────────────────────────
+  Try "explain this repo" · /help for commands
+─────────────────────────────────────────────────────────────────────────────────────────────────────
+- [warning] 2026-12-21T15:19:16.228106+00:00: git push failed for research/v23-autonomous: /home/ubuntu/edge/.git/ve-github-officialfoneerp-helper.sh: 6: gh: not found
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/officialfoneerp-tech/VIZHI_EDGE.git/'
+
+- [critical] 2026-12-21T15:34:23.984027+00:00: runner error (T1): TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'
+- [warning] 2026-12-21T15:48:19.742828+00:00: T1 auto-rejected at pre-registration review
 
 ## Boundaries
 

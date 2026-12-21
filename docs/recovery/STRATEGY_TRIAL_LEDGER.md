@@ -112,3 +112,12 @@ recommendations only, **NOT IMPLEMENTED**. Evidence:
 `EXTERNAL_RESEARCH_P23.md`; V22 descriptive-study lookahead correction
 recorded in `RESEARCH_DEFECT_LEDGER.md` (P23-CD1). All binding rejections
 remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
+
+
+### V24-T1 — REJECTED (autonomous V24, 2026-12-21T15:48:18.042079+00:00)
+
+- Title: C2/VOL causal regime/side guard
+- Pre-registration commit: `None`
+- Decision: **REJECTED** — pre-registration review failed: ['review verdict missing/invalid', 'reviewer verdict=None']
+- Evidence: `research/external_tech/evidence/v24/T1/`.
+- No strategy/config/risk/paper-state change; owner approval required before promotion.

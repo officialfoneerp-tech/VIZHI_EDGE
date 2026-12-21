@@ -5,37 +5,98 @@
   "venue": "binance_usdm",
   "source": "https://fapi.binance.com/fapi/v1/klines and /fapi/v1/fundingRate (public keyless)",
   "cutoff_utc": "2026-12-15T00:00:00Z",
-  "costs": {"fee_per_side_bps": 7.0, "funding": "all settled settlements strictly after entry through exit, dynamic 1h/4h/8h intervals allowed; fail closed on any missing hold settlement"},
+  "costs": {
+    "fee_per_side_bps": 7.0,
+    "funding": "all settled settlements strictly after entry through exit, dynamic 1h/4h/8h intervals allowed; fail closed on any missing hold settlement"
+  },
   "causality": "1h/4h timestamps are bar open times; a 4h bar at ts is closed at ts+4h; signals use closed bars only; entry is next bar open; stop checked before target; no future data in features.",
   "validation": "same P23 data-quality gate: zero missing/duplicate/misaligned/OHLC/NaN/non-positive bars; funding zero missing expected 8h grid boundaries + zero misaligned/non-finite/duplicate; raw cache outside git; SHA-256 manifest committed",
   "tasks": {
     "T1": {
       "title": "C2/VOL causal regime/side guard",
-      "pairs": ["NEO/USDT:USDT", "DASH/USDT:USDT", "ZRX/USDT:USDT", "BAT/USDT:USDT", "ONT/USDT:USDT", "QTUM/USDT:USDT", "KAVA/USDT:USDT", "SUSHI/USDT:USDT"],
+      "pairs": [
+        "NEO/USDT:USDT",
+        "DASH/USDT:USDT",
+        "ZRX/USDT:USDT",
+        "BAT/USDT:USDT",
+        "ONT/USDT:USDT",
+        "QTUM/USDT:USDT",
+        "KAVA/USDT:USDT",
+        "SUSHI/USDT:USDT"
+      ],
       "cutoff_utc": "2026-12-15T00:00:00Z",
-      "evaluation_window": {"start_utc": "listing", "end_utc": "2026-12-15T00:00:00Z"},
+      "evaluation_window": {
+        "start_utc": "listing",
+        "end_utc": "2026-12-15T00:00:00Z"
+      },
       "unseen_note": "8 Binance USD-M pairs selected from unused long-history perpetuals; disjoint from P23 20-pair panel, V4/V18/V21 universes and all binding rejection pair sets."
     },
     "T2": {
       "title": "C2/VOL funding-gate selection rework",
-      "pairs": ["AXS/USDT:USDT", "CHZ/USDT:USDT", "ENJ/USDT:USDT", "1INCH/USDT:USDT", "ANKR/USDT:USDT", "ICP/USDT:USDT", "APE/USDT:USDT", "WOO/USDT:USDT"],
+      "pairs": [
+        "AXS/USDT:USDT",
+        "CHZ/USDT:USDT",
+        "ENJ/USDT:USDT",
+        "1INCH/USDT:USDT",
+        "ANKR/USDT:USDT",
+        "ICP/USDT:USDT",
+        "APE/USDT:USDT",
+        "WOO/USDT:USDT"
+      ],
       "cutoff_utc": "2026-12-15T00:00:00Z",
-      "evaluation_window": {"start_utc": "listing", "end_utc": "2026-12-15T00:00:00Z"},
+      "evaluation_window": {
+        "start_utc": "listing",
+        "end_utc": "2026-12-15T00:00:00Z"
+      },
       "unseen_note": "8 disjoint unused Binance USD-M pairs; unseen for T2 and prior trials."
     },
     "T3": {
       "title": "Exit-policy giveback candidate",
-      "pairs": ["1000SHIB/USDT:USDT", "MASK/USDT:USDT", "FLOW/USDT:USDT", "GMT/USDT:USDT", "ROSE/USDT:USDT", "API3/USDT:USDT", "AR/USDT:USDT", "PEOPLE/USDT:USDT"],
+      "pairs": [
+        "1000SHIB/USDT:USDT",
+        "MASK/USDT:USDT",
+        "FLOW/USDT:USDT",
+        "GMT/USDT:USDT",
+        "ROSE/USDT:USDT",
+        "API3/USDT:USDT",
+        "AR/USDT:USDT",
+        "PEOPLE/USDT:USDT"
+      ],
       "cutoff_utc": "2026-12-15T00:00:00Z",
-      "evaluation_window": {"start_utc": "listing", "end_utc": "2026-12-15T00:00:00Z"},
+      "evaluation_window": {
+        "start_utc": "listing",
+        "end_utc": "2026-12-15T00:00:00Z"
+      },
       "unseen_note": "8 disjoint unused Binance USD-M pairs; unseen for T3 and prior trials."
     },
     "T4": {
       "title": "Adaptive volatility/regime context",
-      "pairs": ["RSR/USDT:USDT", "BEL/USDT:USDT", "ZEN/USDT:USDT", "SFP/USDT:USDT", "COTI/USDT:USDT", "CHR/USDT:USDT", "ALICE/USDT:USDT", "GTC/USDT:USDT"],
+      "pairs": [
+        "RSR/USDT:USDT",
+        "BEL/USDT:USDT",
+        "ZEN/USDT:USDT",
+        "SFP/USDT:USDT",
+        "COTI/USDT:USDT",
+        "CHR/USDT:USDT",
+        "ALICE/USDT:USDT",
+        "GTC/USDT:USDT"
+      ],
       "cutoff_utc": "2026-12-15T00:00:00Z",
-      "evaluation_window": {"start_utc": "2024-12-15T00:00:00Z", "end_utc": "2026-12-15T00:00:00Z"},
+      "evaluation_window": {
+        "start_utc": "2024-12-15T00:00:00Z",
+        "end_utc": "2026-12-15T00:00:00Z"
+      },
       "unseen_note": "8 disjoint unused Binance USD-M pairs; evaluation entries fixed to 2024-12-15..2026-12-14; warmup from listing; unseen for T4 and prior trials."
     }
-  }
+  },
+  "context_only": [
+    {
+      "pair": "BTC/USDT:USDT",
+      "symbol": "BTCUSDT",
+      "timeframe": "4h",
+      "source": "https://fapi.binance.com/fapi/v1/klines (public keyless)",
+      "purpose": "Causal BTC regime context (btc_trend/btc_reversal/btc_vol) only; never a traded pair; no funding requirement; closed 4h bars only (ts+4h<=decision).",
+      "validation": "included in data-quality gate and manifest with SHA-256/row-counts; failure is fail-closed (abort task data)."
+    }
+  ]
 }
