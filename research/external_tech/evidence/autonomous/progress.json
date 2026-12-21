@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T18:22:09.664178+00:00",
-  "status": "running",
-  "cycle": 21,
+  "updated_utc": "2026-12-21T19:07:46.765277+00:00",
+  "status": "paused_credit_violation",
+  "cycle": 22,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -2278,10 +2278,13 @@
       "fresh_manifest_sha256": "884aa03b3c20cf99a638bfc29c8afd57d41206b0820e1538a4c01057c058fcaf",
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185218+00:00",
-      "updated_utc": "2026-12-21T15:15:25.185220+00:00",
+      "updated_utc": "2026-12-21T19:05:44.915931+00:00",
       "prereg_draft_sha256": "3c0b1126706752b135a8828f1e91c6959acdb85b28755bcb931c1700cdd192b4",
       "pre_registration_record_commit": "e0128bf4d8078a9578b1efb26a4eac7031eebee8",
-      "fresh_data_commit": "10a03eedaf1bb7d3b8e4dedc16484a6e5f91386e"
+      "fresh_data_commit": "10a03eedaf1bb7d3b8e4dedc16484a6e5f91386e",
+      "interrupted_utc": "2026-12-21T19:05:44.915931+00:00",
+      "interrupted_sandbox": "/home/ubuntu/vizhi-autonomous/sandboxes/T3/implementation-65800956",
+      "interrupted_reason": "credit guard tripped: free credits 4000->3885 during implementation; paused pending owner"
     },
     "T4": {
       "task": "T4",
@@ -2302,7 +2305,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T18:27:09.674063+00:00",
+    "checked_utc": "2026-12-21T19:07:46.785636+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -2414,12 +2417,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T18:25:54.868108+00:00",
+      "ts": "2026-12-21T18:55:56.535594+00:00",
       "ok": true,
-      "samples": 580,
+      "samples": 582,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.6
+      "gap_s": 894.7
     }
   },
   "alerts": [
@@ -2503,15 +2506,20 @@
       "ts": "2026-12-21T18:22:07.746834+00:00",
       "level": "info",
       "message": "T3 pre-registration committed 84cb9210d18ab9b63834ac6a18c9c0d77e532e2a"
+    },
+    {
+      "ts": "2026-12-21T19:05:44.915999+00:00",
+      "level": "critical",
+      "message": "CREDIT GUARD TRIPPED: free credits 4000->3885 during T3 implementation; AI research PAUSED pending owner verification; paper monitoring continues. T3 sandbox preserved, not validated/committed."
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T18:29:14.727045+00:00",
-  "next_checkpoint_utc": "2026-12-21T18:34:14.727050+00:00",
-  "last_push_commit": "fed9c32b4059e34f1ff5880f4e48db1097c6a14e",
+  "last_checkpoint_utc": "2026-12-21T19:07:46.961458+00:00",
+  "next_checkpoint_utc": "2026-12-21T19:12:46.961466+00:00",
+  "last_push_commit": "a78812945e3bdbd5280233d385d37fbdc70e69a6",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
-  "paused_reason": null,
+  "paused_reason": "CREDIT GUARD TRIPPED: free credits 4000->3885 (115 consumed) during T3 implementation; credit 0/bonus 1000 unchanged; AI research paused pending owner verification; paper monitoring continues. Service-restart init bug (overwrote paused->running) fixed and tested; no further AI research after detection.",
   "interval_s": 300,
   "stage_timeout_s": 1200,
   "review_timeout_s": 1200,
@@ -2521,5 +2529,28 @@
   "active_task": "T3",
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
+  },
+  "credit_violation": {
+    "detected_utc": "2026-12-21T19:05:44.915931+00:00",
+    "task": "T3",
+    "stage": "implementation",
+    "before": {
+      "free_left_today": 4000,
+      "free_allowance_today": 4000,
+      "credit_remaining": 0,
+      "bonus_remaining": 1000
+    },
+    "after": {
+      "free_left_today": 3885,
+      "free_allowance_today": 4000,
+      "credit_remaining": 0,
+      "bonus_remaining": 1000
+    },
+    "delta_free_left_today": -115,
+    "credit_delta": 0,
+    "bonus_delta": 0,
+    "evidence": "research/external_tech/evidence/autonomous/CREDIT_DROP_INVESTIGATION_20261221.json",
+    "interrupted_sandbox": "/home/ubuntu/vizhi-autonomous/sandboxes/T3/implementation-65800956",
+    "note": "T3 sandbox retained uncommitted/unreviewed; no further AI calls made after detection."
   }
 }
