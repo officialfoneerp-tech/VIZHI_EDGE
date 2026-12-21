@@ -1,16 +1,16 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-21T22:53:21.046267+00:00
+Updated: 2026-12-21T23:08:23.178541+00:00
 
-- **Runner status:** `paused_credit_violation`; cycle 37
+- **Runner status:** `paused_credit_violation`; cycle 38
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 4000, "tier": "new", "today_tokens": "8791154 prompt / 44118 completion"}}
-- **Last checkpoint UTC:** 2026-12-21T22:53:21.046251+00:00
-- **Next checkpoint UTC:** 2026-12-21T22:58:21.046260+00:00
+- **Last checkpoint UTC:** 2026-12-21T23:08:23.178521+00:00
+- **Next checkpoint UTC:** 2026-12-21T23:13:23.178533+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 8, "equity": 959.2511, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_original": {"closed": 18, "equity": 996.2974, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_short": {"closed": 8, "equity": 959.2575, "funding_unresolved": 0, "health": "ok", "open": 0}, "vol_funding": {"closed": 3, "equity": 984.5757, "funding_unresolved": 0, "health": "ok", "open": 0}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 895.8, "ok": true, "restart_detected": false, "samples": 597, "ts": "2026-12-21T22:40:56.203201+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 897.5, "ok": true, "restart_detected": false, "samples": 598, "ts": "2026-12-21T22:55:54.724427+00:00"}
 
 ## Experiments
 
