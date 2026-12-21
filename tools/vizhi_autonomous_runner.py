@@ -145,6 +145,7 @@ def log_event(state, kind, message, **extra):
 
 def add_alert(state, level, message, **extra):
     STATE_ROOT.mkdir(parents=True, exist_ok=True)
+    message = native.sanitize(str(message))
     rec = {'ts': iso(), 'level': level, 'message': message, **extra}
     with ALERTS_FILE.open('a') as fh:
         fh.write(json.dumps(rec, default=str) + '\n')
@@ -341,7 +342,7 @@ def _safe_relative(rel):
     return not p.is_absolute() and '..' not in p.parts
 
 
-def copy_back_changes(sandbox, worktree, before_hashes, allowed_prefixes,
+def copy_back_changes(sandbox, worktree, before_hashes, allowed_prefixes=None,
                       exact_allowed=None, forbidden_prefixes=None,
                       protected_hashes=None):
     """Copy only validated changes from sandbox to worktree; reject violations."""
@@ -366,10 +367,12 @@ def copy_back_changes(sandbox, worktree, before_hashes, allowed_prefixes,
             continue
         if any(rel == f or rel.startswith(f) for f in forbidden_prefixes):
             problems.append(f'forbidden path changed: {rel}')
-        if exact_allowed is not None and rel not in exact_allowed:
-            problems.append(f'unexpected file changed: {rel}')
-        elif allowed_prefixes and not any(rel == a or rel.startswith(a)
-                                          for a in allowed_prefixes) and rel not in (exact_allowed or set()):
+        if exact_allowed is not None:
+            if rel not in exact_allowed:
+                problems.append(f'unexpected file changed: {rel}')
+        elif allowed_prefixes is None:
+            problems.append(f'no scope declared for changed file: {rel}')
+        elif not any(rel == a or rel.startswith(a) for a in allowed_prefixes):
             problems.append(f'outside allowed scope: {rel}')
         if protected_hashes and rel in protected_hashes:
             if after.get(rel) != protected_hashes[rel]:
@@ -419,7 +422,7 @@ def _task_paths(task):
         'id': tid,
         'prereg': _task_file(task, f'{task}_PREREGISTRATION.md'),
         'review': _task_file(task, f'{task}_PREREG_REVIEW.md'),
-        'manifest': _task_file(task, f'{task}_fresh_data_manifest.json'),
+        'manifest': _task_file(task, f'DATA_MANIFEST_{task}.json'),
         'result': _task_file(task, 'result.json'),
         'result_md': _task_file(task, f'{task}_RESULT.md'),
         'reproduce': _task_file(task, 'REPRODUCE.md'),
@@ -447,6 +450,30 @@ Python: use /home/ubuntu/edge/.venv/bin/python (bound read-only); frozen researc
 code from /home/ubuntu/edge-research-v4/tools is bound read-only for C2/VOL rules.
 Trial ID: {paths['id']}. Fresh data spec: research/external_tech/evidence/v24/FRESH_DATA_SPEC.json.
 Task brief: {brief['scope']}
+Owner authorization: the owner authorized autonomous V23/V24 independent
+investigation of T1-T4 on 2026-12-21 (research-only; no strategy/config/risk/
+paper-state/service/production change; any candidate promotion or deployment
+requires separate explicit owner approval). In the template Owner approval
+field record exactly that 2026-12-21 owner authorization (research-only,
+no promotion); do not write "NOT APPROVED - DO NOT RUN" for this authorized
+research trial, and do not claim promotion approval.
+Pre-registration commit: the runner commits this pre-registration before any
+fresh data fetch/analysis and immediately records the exact commit hash and
+SHA-256 in the task directory PREREGISTRATION_COMMIT.json (referenced in the
+pre-registration header); do not leave an unresolved placeholder in the final
+revision. Status for an authorized research trial may be APPROVED_TO_RUN
+(research-only, no promotion).
+Fresh data exposure: after pre-registration commit, raw public data is mounted
+read-only at /tmp/data/fresh in implementation/review sandboxes; the validated
+manifest committed on the task branch is {paths['manifest']}. Raw host cache
+outside the sandbox is never committed; reference /tmp/data/fresh and the
+committed manifest path, not an unverified host /tmp path.
+Context-only data: for causal BTC regime context, BTC/USDT:USDT 4h candles
+from the same public keyless endpoint are authorized as a context-only series
+(never traded, no funding requirement) per FRESH_DATA_SPEC.json context_only;
+include them in the data-quality gate and manifest; failure is fail-closed.
+Deterministic seeds: fix bootstrap/statistics seeds before running (e.g.,
+seed 20261221 as in P23) and state block-length estimator explicitly.
 Hypothesis: {brief['hypothesis']}
 Fresh data pair group for {task}: {task_spec.get('pairs')}; cutoff {task_spec.get('cutoff_utc')}; evaluation window {task_spec.get('evaluation_window')}.
 Costs: {spec.get('costs')}.
@@ -507,6 +534,10 @@ feasibility. Write your review ONLY to {paths['review']} with:
 - `VERDICT: PASS` or `VERDICT: REJECT`
 - numbered findings/required changes (if any)
 - confirmation no data/result was used.
+STRICT RULE: use `VERDICT: PASS` ONLY if the pre-registration is ready to
+commit and fetch immediately with no required changes. If any change is
+required before commit/fetch, use `VERDICT: REJECT` and list the exact required
+changes so the primary agent can revise it in the allowed revision cycle.
 """
     elif stage == 'implementation':
         body = f"""
@@ -638,9 +669,15 @@ def validate_review_file(task, worktree, kind):
             problems.append('INDEPENDENT_REPRODUCTION missing/invalid')
         if rep != 'PASS':
             problems.append('independent reproduction not PASS')
+    required_change = bool(re.search(
+        r'(?i)(required changes? (?:that )?must|required before (?:commit|run|fetch)|'
+        r'\*\*required change|not ready (?:to|for) (?:commit|run|fetch))', text))
     if verdict != 'PASS':
         problems.append(f'reviewer verdict={verdict}')
+    elif required_change:
+        problems.append('review requests required changes before commit')
     return {'ok': not problems, 'problems': problems, 'verdict': verdict,
+            'required_change': required_change,
             'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
 
 
@@ -686,9 +723,25 @@ def _commit_prereg(task, worktree, state):
     msg = f"research(v24): pre-register {paths['id']} {TASK_BRIEFS[task]['title']}"
     commit = _git_commit_push(worktree, files, msg,
                              state['experiments'][task]['branch'], state)
-    if commit:
-        state['experiments'][task]['pre_registration_commit'] = commit
-    # fill pre-registration commit line with commit if placeholder present
+    if not commit:
+        return None
+    state['experiments'][task]['pre_registration_commit'] = commit
+    # record exact pre-registration commit + content hash before any fetch
+    prereg_sha = hashlib.sha256((p / paths['prereg']).read_bytes()).hexdigest()
+    record = {
+        'trial_id': paths['id'], 'branch': state['experiments'][task]['branch'],
+        'pre_registration_commit': commit, 'pre_registration_sha256': prereg_sha,
+        'recorded_utc': iso(), 'pre_registration_path': paths['prereg'],
+        'review_path': paths['review'],
+        'note': 'Pre-registration committed before any fresh-data fetch/analysis. No strategy/config/risk/paper-state change; no promotion approval.'}
+    rec_rel = f'research/external_tech/evidence/v24/{task}/PREREGISTRATION_COMMIT.json'
+    rec_path = p / rec_rel
+    rec_path.parent.mkdir(parents=True, exist_ok=True)
+    rec_path.write_text(json.dumps(record, indent=2) + '\n')
+    rec_commit = _git_commit_push(
+        worktree, [rec_rel], f"research(v24): record {paths['id']} pre-registration commit hash",
+        state['experiments'][task]['branch'], state)
+    state['experiments'][task]['pre_registration_record_commit'] = rec_commit
     return commit
 
 
@@ -1073,6 +1126,12 @@ def run_cycle(state, once=False):
                                     timeout=state.get('stage_timeout_s', 1200))
             if not res.get('credit_ok'):
                 state['status'] = 'paused_credit_violation'; add_alert(state, 'critical', 'credit/bonus changed during prereg revise'); cleanup_sandbox(sandbox); return state
+            if not res.get('ok'):
+                add_alert(state, 'warning', f'{task} prereg revision did not complete: {res.get("prompt_result")}')
+                if exp['prereg_attempts'] >= state.get('max_stage_attempts', 2) * 2:
+                    exp['status'] = 'stalled'
+                    add_alert(state, 'critical', f'{task} prereg revision stalled')
+                cleanup_sandbox(sandbox); checkpoint(state, paper); return state
             cb = copy_back_changes(
                 sandbox, worktree, before,
                 allowed_prefixes=[f'research/external_tech/evidence/v24/{task}/'],

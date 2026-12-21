@@ -174,6 +174,42 @@ def resample_4h(df):
     return o
 
 
+def fetch_context_only(spec, cutoff_ms, out_dir):
+    contexts = spec.get('context_only') or []
+    out = {}
+    for ctx in contexts:
+        pair = ctx.get('pair')
+        symbol = raw_symbol(pair)
+        rec = {'pair': pair, 'symbol': symbol, 'timeframe': ctx.get('timeframe', '4h'),
+               'purpose': ctx.get('purpose'), 'errors': []}
+        try:
+            k1, meta1 = fetch_klines_1h(symbol, cutoff_ms)
+            rec['klines_meta'] = meta1
+            k4 = resample_4h(k1)
+            v4 = validate_ohlcv(k4, TF4_MS)
+            rec['validation_4h'] = v4
+            if not v4['ok'] or v4['missing_bars'] or v4['duplicates'] or v4['misaligned']:
+                rec['errors'].append('context 4h validation failed: ' + '; '.join(v4.get('errors') or []))
+            if rec['errors']:
+                out[pair] = rec
+                continue
+            tag = 'CONTEXT_' + pair.replace('/', '_').replace(':', '-')
+            p4 = out_dir / f'{tag}_4h.csv.gz'
+            k4.to_csv(p4, index=False, compression='gzip')
+            rec['files'] = {
+                '4h': {'path': str(p4), 'sha256': sha256_file(p4), 'rows': int(len(k4)),
+                       'first_ms': int(k4.ts.iloc[0]), 'last_ms': int(k4.ts.iloc[-1]),
+                       'first_iso': pd.Timestamp(int(k4.ts.iloc[0]), unit='ms', tz='UTC').isoformat(),
+                       'last_iso': pd.Timestamp(int(k4.ts.iloc[-1]), unit='ms', tz='UTC').isoformat()}}
+            rec['ok'] = True
+        except Exception as exc:                     # noqa: BLE001
+            rec['errors'].append(f'{type(exc).__name__}: {exc}')
+        out[pair] = rec
+        print(f'CONTEXT {pair}: ' + ('ok' if rec.get('ok') else 'FAIL ' + '; '.join(rec['errors'])),
+              flush=True)
+    return out
+
+
 def fetch_task(spec, task_id, out_dir, manifest_out=None):
     task_spec = (spec.get('tasks') or {}).get(task_id)
     if not task_spec:
@@ -194,6 +230,7 @@ def fetch_task(spec, task_id, out_dir, manifest_out=None):
         'pairs': {}, 'failures': [], 'raw_cache': str(out_dir),
         'unseen_fresh': task_spec.get('unseen_note'),
         'evaluation_window': task_spec.get('evaluation_window'),
+        'context_only': {},
     }
     totals = {'pairs_requested': len(pairs), 'pairs_ok': 0, 'rows_1h': 0,
               'rows_4h': 0, 'funding_rows': 0}
@@ -263,9 +300,18 @@ def fetch_task(spec, task_id, out_dir, manifest_out=None):
         manifest['pairs'][pair] = rec
         print(f'{task_id} {pair}: ' + ('ok' if rec.get('ok') else 'FAIL ' + '; '.join(rec['errors'])),
               flush=True)
+    # context-only public series (never traded; fail closed on failure)
+    ctx = fetch_context_only(spec, cutoff_ms, out_dir)
+    manifest['context_only'] = ctx
+    ctx_fail = [p for p, r in ctx.items() if not r.get('ok')]
+    for p in ctx_fail:
+        manifest['failures'].append({'context_only': p, 'errors': ctx[p].get('errors')})
+    totals['context_requested'] = len(ctx)
+    totals['context_ok'] = sum(1 for r in ctx.values() if r.get('ok'))
     manifest['totals'] = totals
     manifest['ok'] = (not manifest['failures'] and
-                      totals['pairs_ok'] == len(pairs))
+                      totals['pairs_ok'] == len(pairs) and
+                      totals['context_ok'] == totals['context_requested'])
     manifest['manifest_sha256'] = hashlib.sha256(
         json.dumps(manifest, sort_keys=True, default=str).encode()).hexdigest()
     if manifest_out:
