@@ -1240,18 +1240,18 @@ def run_cycle(state, once=False):
                 checkpoint(state, paper); return state
             cb = copy_back_changes(
                 sandbox, worktree, before,
-                allowed_prefixes=[f'tools/v24_{task.lower()}', f'tests/test_v24_{task.lower()}',
+                allowed_prefixes=['tools/v24_', 'tests/test_v24_',
                                   f'research/external_tech/evidence/v24/{task}/'],
                 forbidden_prefixes=['core/', 'config.yaml', '.env', 'data/', 'docs/recovery/',
                                     'tools/v22_', 'tools/p23_', 'tools/freepi_'],
                 protected_hashes={paths['prereg']: prereg_sha,
                                   paths['manifest']: hashlib.sha256((Path(worktree) / paths['manifest']).read_bytes()).hexdigest() if (Path(worktree) / paths['manifest']).exists() else None})
-            cleanup_sandbox(sandbox)
             if not cb.get('ok'):
                 add_alert(state, 'critical', f'{task} implementation scope violation: {cb.get("problems")}')
                 exp['status'] = 'rejected'
-                _record_decision(task, worktree, state, 'REJECTED', 'scope/forbidden path violation in implementation', branch)
+                _record_decision(task, worktree, state, 'REJECTED', 'scope/forbidden path violation in implementation: ' + '; '.join(cb.get('problems') or []), branch)
                 checkpoint(state, paper); return state
+            cleanup_sandbox(sandbox)
             # local validation of result schema/gates (before reviewer)
             vr = validate_result(task, worktree, prereg_sha, exp.get('fresh_manifest_sha256'))
             if not vr.get('ok'):

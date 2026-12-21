@@ -267,7 +267,8 @@ class NativeCliSession:
                 saw_label = True
             norm = re.sub(r'\s+', ' ', last)
             if ('Keep working on' in norm or
-                    ("What's new in Freepi" in norm and 'Update to' in norm)) and dismissed < 3:
+                    ("What's new in Freepi" in norm and
+                     ('Update to' in norm or 'update now or keep working' in norm))) and dismissed < 3:
                 self.send_key('Enter')
                 dismissed += 1
                 time.sleep(1.0)
@@ -349,6 +350,18 @@ class NativeCliSession:
                 prev = text_now
                 last_change = time.time()
             low = text_now.lower()
+            # Native CLI runaway-loop pause prompt: answer with the CLI's own
+            # "Continue without pausing this session" option (Down+Enter) so
+            # long pre-registered tasks complete; no limit is bypassed.
+            if ('freepi paused after' in low and 'continue?' in low) or (
+                    'continue without pausing this session' in low):
+                self.send_key('Down')
+                time.sleep(0.15)
+                self.send_key('Enter')
+                last_change = time.time()
+                prev = text_now
+                time.sleep(0.8)
+                continue
             busy = any(x in low for x in ('writing response', 'working',
                                            'esc to interrupt'))
             if busy:

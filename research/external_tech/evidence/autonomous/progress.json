@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:55:07.841553+00:00",
+  "updated_utc": "2026-12-21T15:58:37.816831+00:00",
   "status": "running",
-  "cycle": 7,
+  "cycle": 8,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -107,7 +107,7 @@
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
       "prereg_attempts": 3,
       "prereg_review_cycles": 2,
-      "implementation_attempts": 0,
+      "implementation_attempts": 1,
       "review_attempts": 0,
       "pre_registration_commit": "871954fdcf8a106bf5be2c95ac8343fa4395e010",
       "pre_registration_sha256": "138cc1c8f0d050c5f72ade6dc342ef185abec4e8827ccc07b5d6ee699257d4f7",
@@ -120,7 +120,40 @@
       "pre_registration_record_commit": "e27070bcd35043560e29ffdcc7deb44647a8910f",
       "withdrawn_auto_reject_commit": "16bd8a4",
       "withdrawn_auto_reject_utc": "2026-12-21T15:48:18+00:00",
-      "fresh_data_commit": "7ef100f8d1fd50b0d50e1f957392d25ca330f23d"
+      "fresh_data_commit": "7ef100f8d1fd50b0d50e1f957392d25ca330f23d",
+      "local_validation": {
+        "ok": false,
+        "problems": [
+          "result verdict=REJECT",
+          "gate not passed: net_expectancy=False",
+          "gate not passed: profit_factor=False",
+          "gate not passed: drawdown_no_worse=False",
+          "gate not passed: year_bucket_stability=False",
+          "gate not passed: chronological_halves=False",
+          "gate not passed: cost_stress=False",
+          "gate not passed: mtm_cross_check=False",
+          "gate not passed: multiple_testing=False"
+        ],
+        "verdict": "REJECT",
+        "gates": {
+          "data_quality": true,
+          "causality_no_lookahead": true,
+          "truncation_parity": true,
+          "baseline_parity_trade_for_trade": true,
+          "sample_adequacy": true,
+          "net_expectancy": false,
+          "profit_factor": false,
+          "drawdown_no_worse": false,
+          "year_bucket_stability": false,
+          "chronological_halves": false,
+          "cost_stress": false,
+          "side_split_reported": true,
+          "portfolio_drawdown_bootstrap": true,
+          "mtm_cross_check": false,
+          "multiple_testing": false,
+          "independent_reproduction": true
+        }
+      }
     },
     "T2": {
       "task": "T2",
@@ -175,7 +208,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T15:55:07.842870+00:00",
+    "checked_utc": "2026-12-21T16:03:37.818585+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -287,12 +320,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T15:40:55.141433+00:00",
+      "ts": "2026-12-21T15:55:54.881148+00:00",
       "ok": true,
-      "samples": 569,
+      "samples": 570,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 893.1
+      "gap_s": 898.6
     }
   },
   "alerts": [
@@ -331,11 +364,16 @@
       "ts": "2026-12-21T15:53:00.830759+00:00",
       "level": "critical",
       "message": "T1 fresh data insufficient/unavailable; entering monitoring mode"
+    },
+    {
+      "ts": "2026-12-21T16:23:56.469621+00:00",
+      "level": "warning",
+      "message": "T1 result validation not passing: ['result verdict=REJECT', 'gate not passed: net_expectancy=False', 'gate not passed: profit_factor=False', 'gate not passed: drawdown_no_worse=False', 'gate not passed: year_bucket_stability=False', 'gate not passed: chronological_halves=False', 'gate not passed: cost_stress=False', 'gate not passed: mtm_cross_check=False', 'gate not passed: multiple_testing=False']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T15:58:36.032134+00:00",
-  "next_checkpoint_utc": "2026-12-21T16:03:36.032140+00:00",
-  "last_push_commit": "f8ae55013a42b3ae9c2d33c714b3c4e20ccc3e91",
+  "last_checkpoint_utc": "2026-12-21T16:23:56.469776+00:00",
+  "next_checkpoint_utc": "2026-12-21T16:28:56.469817+00:00",
+  "last_push_commit": "15d5eb25686bd600c0a96b1a4f5e5496200c4e36",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
