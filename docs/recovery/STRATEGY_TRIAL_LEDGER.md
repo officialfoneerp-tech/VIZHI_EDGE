@@ -1,8 +1,21 @@
 # STRATEGY TRIAL LEDGER
 
-Every hypothesis is registered before a test. A trial may only be adopted if
-its own pre-registered gates pass; a positive full-window result alone is not
-enough. No trial was tuned against the final holdout.
+**Canonical trial register (V22 D-V22-01/D-V22-05/D-V22-06).** This file is the
+one authoritative experiment register. Every hypothesis is registered before a
+test using `docs/recovery/EXPERIMENT_PREREGISTRATION_TEMPLATE.md`; a trial may
+only be adopted if its own pre-registered gates pass, and a positive
+full-window result alone is not enough. No trial was tuned against the final
+holdout.
+
+**Freeze in force (2026-12-21):** new strategy/version/trial work is frozen
+under D-V22-05. No new trial may run without owner approval and a committed
+pre-registration record (trial ID, approval, pre-registration commit, data
+manifest/hash, window, costs/funding, exact trials, gates, multiple-testing
+correction, kill criteria, rollback). The V22 deduplicated snapshot is
+`research/external_tech/evidence/v22/AUDIT_REGISTER_V22.md` / `.json`
+(103 recorded rows, 13 families, 309 hashed source files); check it with
+`python tools/v22_trial_register_check.py`. All binding rejections and
+historical FAILs remain closed/history and are never relabelled.
 
 | ID | Hypothesis | Data / costs | Result | Decision |
 |---|---|---|---|---|
@@ -65,3 +78,18 @@ findings and the proposed master plan are in
 `V22_MASTER_IMPROVEMENT_PLAN.md` and
 `research/external_tech/evidence/v22/ROOT_CAUSE_EVIDENCE_MATRIX_V22.md`.
 No strategy is qualified (37 closed mainnet C2/VOL trades vs 100-trade floor).
+
+## V22 P0-2/P0-6 governance adoption (2026-12-21)
+
+- **P0-2 freeze:** new strategy/version development and unapproved trials are
+  frozen. Existing paper books and monitoring continue unchanged; no new
+  strategy was run in V22.
+- **P0-6 canonical register:** `docs/recovery/STRATEGY_TRIAL_LEDGER.md` is the
+  canonical register, with the generated snapshot
+  `research/external_tech/evidence/v22/AUDIT_REGISTER_V22.md/.json` and the
+  pre-registration template
+  `docs/recovery/EXPERIMENT_PREREGISTRATION_TEMPLATE.md`.
+- **P1-4 pre-registration:** every future trial must commit the completed
+  template before results exist and add its row here. `tools/v22_trial_register_check.py`
+  verifies template sections, canonical/freeze declarations, unique IDs and
+  that all binding rejections remain present.
