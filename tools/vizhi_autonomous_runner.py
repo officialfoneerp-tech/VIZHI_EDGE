@@ -595,6 +595,19 @@ candidate vs baseline; DSR/PBO/BH/cost stress/bootstrap/MTM. Write ONLY
     return body
 
 
+def _record_credit_failure(state, task, stage, res):
+    state['last_credit_check_failure'] = {
+        'ts': iso(), 'task': task, 'stage': stage,
+        'usage_before': res.get('usage_before'),
+        'usage_after': res.get('usage_after'),
+        'credit_ok': res.get('credit_ok'),
+        'prompt_result': res.get('prompt_result')}
+    state['paused_reason'] = (
+        f'credit/bonus/free-balance changed or usage parse incomplete at {task}/{stage}: '
+        f"before={json.dumps(res.get('usage_before'), sort_keys=True)} "
+        f"after={json.dumps(res.get('usage_after'), sort_keys=True)}")
+
+
 def _run_native_stage(task, stage, sandbox, runtime_home, model,
                       timeout, data_binds=None, report_path=None):
     """Run one native CLI stage and enforce credit/Free-Unlimited checks."""
@@ -1101,8 +1114,9 @@ def run_cycle(state, once=False):
                                     report_path=None)
             if not res.get('credit_ok'):
                 state['status'] = 'paused_credit_violation'
-                add_alert(state, 'critical', 'credit/bonus changed during prereg draft; paused AI research')
-                cleanup_sandbox(sandbox); save_state(state); return state
+                _record_credit_failure(state, task, 'prereg_draft', res)
+                add_alert(state, 'critical', 'credit/bonus changed/incomplete during prereg draft; AI research paused pending owner verification')
+                save_state(state); return state
             if not res.get('ok'):
                 state['last_error'] = f'{task} prereg stage not complete: {res.get("prompt_result")}'
                 add_alert(state, 'warning', state['last_error'])
@@ -1143,7 +1157,7 @@ def run_cycle(state, once=False):
                                     native.PRIMARY_MODEL,
                                     timeout=state.get('stage_timeout_s', 1200))
             if not res.get('credit_ok'):
-                state['status'] = 'paused_credit_violation'; add_alert(state, 'critical', 'credit/bonus changed during prereg revise'); cleanup_sandbox(sandbox); return state
+                state['status'] = 'paused_credit_violation'; _record_credit_failure(state, task, 'prereg_revise', res); add_alert(state, 'critical', 'credit/bonus changed/incomplete during prereg revise; AI research paused pending owner verification'); save_state(state); return state
             if not res.get('ok'):
                 add_alert(state, 'warning', f'{task} prereg revision did not complete: {res.get("prompt_result")}')
                 if exp['prereg_attempts'] >= state.get('max_stage_attempts', 2) * 2:
@@ -1179,7 +1193,7 @@ def run_cycle(state, once=False):
                                     timeout=state.get('review_timeout_s', 1200),
                                     report_path=str(Path(sandbox) / paths['review']))
             if not res.get('credit_ok'):
-                state['status'] = 'paused_credit_violation'; add_alert(state, 'critical', 'credit/bonus changed during prereg review'); cleanup_sandbox(sandbox); return state
+                state['status'] = 'paused_credit_violation'; _record_credit_failure(state, task, 'prereg_review', res); add_alert(state, 'critical', 'credit/bonus changed/incomplete during prereg review; AI research paused pending owner verification'); save_state(state); return state
             if not res.get('ok'):
                 add_alert(state, 'warning', f'{task} prereg reviewer did not complete: {res.get("prompt_result")}')
                 cleanup_sandbox(sandbox); checkpoint(state, paper); return state
@@ -1243,7 +1257,7 @@ def run_cycle(state, once=False):
                                     data_binds=binds,
                                     report_path=str(Path(sandbox) / paths['result']))
             if not res.get('credit_ok'):
-                state['status'] = 'paused_credit_violation'; add_alert(state, 'critical', 'credit/bonus changed during implementation; paused'); cleanup_sandbox(sandbox); return state
+                state['status'] = 'paused_credit_violation'; _record_credit_failure(state, task, 'implementation', res); add_alert(state, 'critical', 'credit/bonus changed/incomplete during implementation; AI research paused pending owner verification'); save_state(state); return state
             if not res.get('ok'):
                 add_alert(state, 'warning', f'{task} implementation stage incomplete: {res.get("prompt_result")}')
                 cleanup_sandbox(sandbox)
@@ -1328,7 +1342,7 @@ def run_cycle(state, once=False):
                                     data_binds=binds,
                                     report_path=str(Path(sandbox) / paths['review_final']))
             if not res.get('credit_ok'):
-                state['status'] = 'paused_credit_violation'; add_alert(state, 'critical', 'credit/bonus changed during final review; paused'); cleanup_sandbox(sandbox); return state
+                state['status'] = 'paused_credit_violation'; _record_credit_failure(state, task, 'review', res); add_alert(state, 'critical', 'credit/bonus changed/incomplete during final review; AI research paused pending owner verification'); save_state(state); return state
             if not res.get('ok'):
                 add_alert(state, 'warning', f'{task} final review did not complete: {res.get("prompt_result")}')
                 cleanup_sandbox(sandbox); checkpoint(state, paper); return state

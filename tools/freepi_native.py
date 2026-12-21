@@ -295,13 +295,17 @@ class NativeCliSession:
 
     def wait_for_usage(self, timeout=20):
         deadline = time.time() + timeout
+        required = ('free_left_today', 'free_allowance_today',
+                    'credit_remaining', 'bonus_remaining')
         while time.time() < deadline:
             text = self.capture(0)
             if ('credits left today' in text and
                     'credits remaining' in text and 'bonus:' in text):
-                return parse_usage(text)
+                u = parse_usage(text)
+                if all(k in u for k in required):
+                    return u
             time.sleep(0.8)
-        raise NativeCliError('usage screen not captured')
+        raise NativeCliError('usage screen not captured completely')
 
     def usage(self):
         # close an already-open usage overlay only if visible; then native /usage

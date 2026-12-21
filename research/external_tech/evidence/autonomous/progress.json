@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T16:35:13.242620+00:00",
+  "updated_utc": "2026-12-21T16:54:18.374429+00:00",
   "status": "running",
-  "cycle": 10,
+  "cycle": 12,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -164,10 +164,10 @@
     "T2": {
       "task": "T2",
       "title": "C2/VOL funding-gate selection rework",
-      "status": "rejected",
+      "status": "prereg_review",
       "branch": "research/v24-t2",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T2",
-      "prereg_attempts": 1,
+      "prereg_attempts": 2,
       "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -176,9 +176,10 @@
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185204+00:00",
-      "updated_utc": "2026-12-21T15:15:25.185206+00:00",
-      "prereg_draft_sha256": "97bb997763517c67a512abd99432dce909a0f930689f662e039dfae6fb45b8f1",
-      "decision_commit": "7475fd79bdc1e4e5e634306839587c9b6347f09c"
+      "updated_utc": "2026-12-21T16:48:24.064136+00:00",
+      "prereg_draft_sha256": "7e731420438de279eca5e674f6860cd6ad4498f04667ed4e90f99de0b6e68b65",
+      "decision_commit": null,
+      "withdrawn_auto_reject_commit": "7475fd7"
     },
     "T3": {
       "task": "T3",
@@ -216,7 +217,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T16:40:13.243991+00:00",
+    "checked_utc": "2026-12-21T16:59:18.376131+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -328,12 +329,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T16:25:55.522252+00:00",
+      "ts": "2026-12-21T16:55:55.521745+00:00",
       "ok": true,
-      "samples": 572,
+      "samples": 574,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 896.2
+      "gap_s": 897.7
     }
   },
   "alerts": [
@@ -387,11 +388,16 @@
       "ts": "2026-12-21T16:47:13.350400+00:00",
       "level": "critical",
       "message": "T2 prereg review scope violation: ['forbidden path changed: tools/__pycache__/strategy_replay.cpython-312.pyc', 'unexpected file changed: tools/__pycache__/strategy_replay.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_v2.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_v2.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_pro.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_pro.cpython-312.pyc', 'forbidden path changed: core/__pycache__/indicators.cpython-312.pyc', 'unexpected file changed: core/__pycache__/indicators.cpython-312.pyc', 'forbidden path changed: core/__pycache__/order_constraints.cpython-312.pyc', 'unexpected file changed: core/__pycache__/order_constraints.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_unified.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_unified.cpython-312.pyc', 'forbidden path changed: core/__pycache__/adaptive_strategy.cpython-312.pyc', 'unexpected file changed: core/__pycache__/adaptive_strategy.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand.cpython-312.pyc']"
+    },
+    {
+      "ts": "2026-12-21T16:54:16.412265+00:00",
+      "level": "info",
+      "message": "T2 prereg review requested revision: ['reviewer verdict=REJECT']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T16:47:17.198986+00:00",
-  "next_checkpoint_utc": "2026-12-21T16:52:17.199000+00:00",
-  "last_push_commit": "d9b75293f96d35fe783f07248ccba2cbaf556409",
+  "last_checkpoint_utc": "2026-12-21T17:00:58.701647+00:00",
+  "next_checkpoint_utc": "2026-12-21T17:05:58.701659+00:00",
+  "last_push_commit": "6a6fec97d33a766cd53207c2675344b0ead8b75b",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
