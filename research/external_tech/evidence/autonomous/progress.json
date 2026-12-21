@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T17:58:03.670914+00:00",
+  "updated_utc": "2026-12-21T18:07:12.134889+00:00",
   "status": "running",
-  "cycle": 18,
+  "cycle": 19,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -2266,10 +2266,10 @@
     "T3": {
       "task": "T3",
       "title": "Exit-policy giveback candidate",
-      "status": "prereg_revise",
+      "status": "prereg_review",
       "branch": "research/v24-t3",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T3",
-      "prereg_attempts": 1,
+      "prereg_attempts": 2,
       "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -2279,7 +2279,7 @@
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185218+00:00",
       "updated_utc": "2026-12-21T15:15:25.185220+00:00",
-      "prereg_draft_sha256": "a69598ea39fb67e0ec278fca765082a8ced7dc4224bbf17092234636f9273637"
+      "prereg_draft_sha256": "3c0b1126706752b135a8828f1e91c6959acdb85b28755bcb931c1700cdd192b4"
     },
     "T4": {
       "task": "T4",
@@ -2300,7 +2300,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T18:03:03.676687+00:00",
+    "checked_utc": "2026-12-21T18:12:12.141478+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -2412,12 +2412,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T17:55:55.178351+00:00",
+      "ts": "2026-12-21T18:10:55.140963+00:00",
       "ok": true,
-      "samples": 578,
+      "samples": 579,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.4
+      "gap_s": 898.5
     }
   },
   "alerts": [
@@ -2498,9 +2498,9 @@
       "message": "T3 prereg review requested revision: ['reviewer verdict=REJECT']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T18:07:09.994323+00:00",
-  "next_checkpoint_utc": "2026-12-21T18:12:09.994332+00:00",
-  "last_push_commit": "522631afb093f958331bc1b5b1ca80d72ca3f262",
+  "last_checkpoint_utc": "2026-12-21T18:13:36.686682+00:00",
+  "next_checkpoint_utc": "2026-12-21T18:18:36.686695+00:00",
+  "last_push_commit": "27ae7fd742b01c39fc61765300b2aeecdf6a450d",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
