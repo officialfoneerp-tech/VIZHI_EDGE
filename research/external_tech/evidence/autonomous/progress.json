@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T21:08:07.839755+00:00",
+  "updated_utc": "2026-12-21T21:23:10.430049+00:00",
   "status": "paused_credit_violation",
-  "cycle": 31,
+  "cycle": 32,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -2305,7 +2305,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T21:23:07.862443+00:00",
+    "checked_utc": "2026-12-21T21:38:10.438186+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -2417,12 +2417,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T21:10:57.578665+00:00",
+      "ts": "2026-12-21T21:26:01.015132+00:00",
       "ok": true,
-      "samples": 591,
+      "samples": 592,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.6
+      "gap_s": 896.1
     }
   },
   "alerts": [
@@ -2513,9 +2513,9 @@
       "message": "CREDIT GUARD TRIPPED: free credits 4000->3885 during T3 implementation; AI research PAUSED pending owner verification; paper monitoring continues. T3 sandbox preserved, not validated/committed."
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T21:23:08.011229+00:00",
-  "next_checkpoint_utc": "2026-12-21T21:28:08.011240+00:00",
-  "last_push_commit": "ae774ce2f190e4777840ab8682588ade22b3da74",
+  "last_checkpoint_utc": "2026-12-21T21:38:10.489934+00:00",
+  "next_checkpoint_utc": "2026-12-21T21:43:10.489944+00:00",
+  "last_push_commit": "7e3916a9b5e2d16fa7bc2f8064520e0db136f5a0",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
