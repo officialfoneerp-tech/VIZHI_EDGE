@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T16:26:40.486579+00:00",
+  "updated_utc": "2026-12-21T16:35:13.242620+00:00",
   "status": "running",
-  "cycle": 9,
+  "cycle": 10,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -164,11 +164,11 @@
     "T2": {
       "task": "T2",
       "title": "C2/VOL funding-gate selection rework",
-      "status": "prereg_review",
+      "status": "rejected",
       "branch": "research/v24-t2",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T2",
       "prereg_attempts": 1,
-      "prereg_review_cycles": 0,
+      "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
       "pre_registration_commit": null,
@@ -177,7 +177,8 @@
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185204+00:00",
       "updated_utc": "2026-12-21T15:15:25.185206+00:00",
-      "prereg_draft_sha256": "97bb997763517c67a512abd99432dce909a0f930689f662e039dfae6fb45b8f1"
+      "prereg_draft_sha256": "97bb997763517c67a512abd99432dce909a0f930689f662e039dfae6fb45b8f1",
+      "decision_commit": "7475fd79bdc1e4e5e634306839587c9b6347f09c"
     },
     "T3": {
       "task": "T3",
@@ -215,7 +216,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T16:26:40.488128+00:00",
+    "checked_utc": "2026-12-21T16:40:13.243991+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -381,11 +382,16 @@
       "ts": "2026-12-21T16:26:32.591256+00:00",
       "level": "warning",
       "message": "V24-T1 auto-rejected honestly (C2 fails return/risk; VOL fails multiple-testing); no retry/tuning; next T2"
+    },
+    {
+      "ts": "2026-12-21T16:47:13.350400+00:00",
+      "level": "critical",
+      "message": "T2 prereg review scope violation: ['forbidden path changed: tools/__pycache__/strategy_replay.cpython-312.pyc', 'unexpected file changed: tools/__pycache__/strategy_replay.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_v2.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_v2.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_pro.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_pro.cpython-312.pyc', 'forbidden path changed: core/__pycache__/indicators.cpython-312.pyc', 'unexpected file changed: core/__pycache__/indicators.cpython-312.pyc', 'forbidden path changed: core/__pycache__/order_constraints.cpython-312.pyc', 'unexpected file changed: core/__pycache__/order_constraints.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand_unified.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand_unified.cpython-312.pyc', 'forbidden path changed: core/__pycache__/adaptive_strategy.cpython-312.pyc', 'unexpected file changed: core/__pycache__/adaptive_strategy.cpython-312.pyc', 'forbidden path changed: core/__pycache__/supply_demand.cpython-312.pyc', 'unexpected file changed: core/__pycache__/supply_demand.cpython-312.pyc']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T16:35:10.969373+00:00",
-  "next_checkpoint_utc": "2026-12-21T16:40:10.969381+00:00",
-  "last_push_commit": "201a468551da26b4db29d15de75c992c85aaa6cb",
+  "last_checkpoint_utc": "2026-12-21T16:47:17.198986+00:00",
+  "next_checkpoint_utc": "2026-12-21T16:52:17.199000+00:00",
+  "last_push_commit": "d9b75293f96d35fe783f07248ccba2cbaf556409",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
