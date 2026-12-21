@@ -94,13 +94,16 @@ def fetch_klines_1h(symbol, cutoff_ms, sleep=0.12):
                 'url_template': f'{BASE}/fapi/v1/klines?symbol={symbol}&interval=1h&startTime=...&limit=1500'}
 
 
-def fetch_funding(symbol, cutoff_ms, sleep=0.12):
-    start = 0
+def fetch_funding(symbol, cutoff_ms, start_ms=0, sleep=0.12):
+    # Binance treats startTime=0 as unset and returns only the latest rows;
+    # start from the first candle timestamp explicitly and paginate to cutoff.
+    start = max(1, int(start_ms))
     rows = {}
     pages = 0
-    for _ in range(50):
+    while start <= cutoff_ms and pages < 80:
         params = urllib.parse.urlencode({
-            'symbol': symbol, 'startTime': start, 'limit': 1000})
+            'symbol': symbol, 'startTime': start,
+            'endTime': int(cutoff_ms), 'limit': 1000})
         url = f'{BASE}/fapi/v1/fundingRate?{params}'
         batch = _get_json(url)
         pages += 1
@@ -115,12 +118,17 @@ def fetch_funding(symbol, cutoff_ms, sleep=0.12):
             last = ts
         if last == 0 or last >= cutoff_ms:
             break
-        start = last + 1
+        nxt = last + 1
+        if nxt <= start:
+            break
+        start = nxt
+        if len(batch) < 1000:
+            break
         time.sleep(sleep)
     if not rows:
         raise RuntimeError(f'{symbol}: no funding history')
     df = pd.DataFrame({'ts': sorted(rows), 'rate': [rows[t] for t in sorted(rows)]})
-    return df, {'url_template': f'{BASE}/fapi/v1/fundingRate?symbol={symbol}&startTime=...&limit=1000',
+    return df, {'url_template': f'{BASE}/fapi/v1/fundingRate?symbol={symbol}&startTime=...&endTime=...&limit=1000',
                 'pages': pages}
 
 
@@ -252,7 +260,7 @@ def fetch_task(spec, task_id, out_dir, manifest_out=None):
             if not v4['ok'] or v4['missing_bars'] or v4['duplicates'] or v4['misaligned']:
                 rec['errors'].append('4h validation failed: ' + '; '.join(
                     v4.get('errors') or []))
-            fdf, fmeta = fetch_funding(symbol, cutoff_ms)
+            fdf, fmeta = fetch_funding(symbol, cutoff_ms, start_ms=int(k1.ts.iloc[0]))
             rec['funding_meta'] = fmeta
             fval, ferrs = validate_funding(
                 fdf, int(k1.ts.iloc[0]), int(k1.ts.iloc[-1]) + HOUR_MS)
