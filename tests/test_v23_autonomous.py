@@ -196,6 +196,26 @@ def test_prereg_and_result_and_review_validation(tmp_path):
     assert rv3['ok'] is True and rv3['required_change'] is False
 
 
+def test_init_runner_preserves_safety_pause(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'STATE_ROOT', tmp_path)
+    monkeypatch.setattr(runner, 'STATE_FILE', tmp_path / 'state.json')
+    monkeypatch.setattr(runner, 'REPORT_DIR', tmp_path / 'reports')
+    monkeypatch.setattr(runner, 'PROGRESS_MD', tmp_path / 'reports' / 'p.md')
+    monkeypatch.setattr(runner, 'PROGRESS_JSON', tmp_path / 'reports' / 'p.json')
+    monkeypatch.setattr(runner, 'ALERTS_MD', tmp_path / 'reports' / 'a.md')
+    st = runner.default_state()
+    st['status'] = 'paused_credit_violation'
+    runner.save_state(st)
+    st2 = runner.init_runner(300)
+    assert st2['status'] == 'paused_credit_violation'
+    st3 = runner.default_state(); st3['status'] = 'candidate_pending_owner'
+    runner.save_state(st3)
+    assert runner.init_runner(300)['status'] == 'candidate_pending_owner'
+    st4 = runner.default_state(); st4['status'] = 'running'
+    runner.save_state(st4)
+    assert runner.init_runner(300)['status'] == 'running'
+
+
 def test_fresh_data_spec_groups_disjoint_and_unseen():
     spec = json.loads((ROOT / 'research/external_tech/evidence/v24/FRESH_DATA_SPEC.json').read_text())
     p23 = {'BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'ADA', 'BNB', 'LTC', 'AVAX',

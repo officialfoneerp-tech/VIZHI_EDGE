@@ -1433,8 +1433,13 @@ def init_runner(interval=300):
     state.setdefault('review_timeout_s', 1200)
     state.setdefault('implementation_timeout_s', 3600)
     state.setdefault('max_stage_attempts', 2)
-    # pre-registration template check / base branch
-    state['status'] = 'running'
+    # preserve safety pauses / owner-pending gates across service restarts
+    prev = state.get('status')
+    if prev in ('paused_credit_violation', 'paused_model_unavailable',
+                'candidate_pending_owner'):
+        state['status'] = prev
+    else:
+        state['status'] = 'running'
     save_state(state)
     return state
 
