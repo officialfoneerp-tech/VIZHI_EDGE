@@ -1,0 +1,78 @@
+{
+  "generated_utc": "2026-12-21T06:28:00+00:00",
+  "source": "/home/ubuntu/edge-staging/evidence/v16-7/stability/monitor.jsonl and monitor_heartbeat.json (read-only copies)",
+  "pre_deploy_heartbeat": {
+    "ts": "2026-12-21T06:04:27.260167+00:00",
+    "ok": true,
+    "samples": 530,
+    "interval_s": 900,
+    "critical": [],
+    "gap_s": 896.4,
+    "missed_samples": 0,
+    "pid": 1861416,
+    "run_id": "22037f9100284980a1671d1961cfc37d",
+    "restart_detected": false,
+    "service_restarts": []
+  },
+  "pre_deploy_last_sample": {
+    "ts": "2026-12-21T06:04:27.260167+00:00",
+    "ok": true,
+    "samples": null,
+    "interval_s": 900,
+    "critical": [],
+    "gap_s": 896.4,
+    "missed_samples": 0,
+    "pid": null,
+    "run_id": null,
+    "restart_detected": null,
+    "service_restarts": null
+  },
+  "expected_restart_sample_061058Z": {
+    "ts": "2026-12-21T06:10:58.513490+00:00",
+    "ok": false,
+    "samples": 531,
+    "interval_s": 900,
+    "critical": [
+      "monitor_restart"
+    ],
+    "gap_s": 386.4,
+    "missed_samples": 0,
+    "pid": 1944684,
+    "run_id": "653ed5795fc84279b130013eaa77f3d5",
+    "restart_detected": true,
+    "service_restarts": []
+  },
+  "recovery_sample_062554Z": {
+    "ts": "2026-12-21T06:25:54.805988+00:00",
+    "ok": true,
+    "samples": 532,
+    "interval_s": 900,
+    "critical": [],
+    "gap_s": 895.1,
+    "missed_samples": 0,
+    "pid": 1944684,
+    "run_id": "653ed5795fc84279b130013eaa77f3d5",
+    "restart_detected": false,
+    "service_restarts": []
+  },
+  "deployment": {
+    "checkout": "/home/ubuntu/edge",
+    "commit": "217609c89213b613a447c8b2ef3288ca46e57294",
+    "service_restarted": "vizhi-stability-monitor",
+    "pid_before": 1861416,
+    "pid_after": 1944684,
+    "nrestarts": 0,
+    "active_enter_timestamp": "Mon 2026-12-21 06:10:53 UTC",
+    "trading_service_pids_unchanged": {
+      "vizhi-staging-engine": 1861414,
+      "vizhi-staging-web": 1861331,
+      "vizhi-c2-paper": 1861292,
+      "vizhi-c2-ft-paper": 1861268,
+      "vizhi-c2-short-paper": 1861277,
+      "vizhi-vol-fund-paper": 1861273,
+      "vizhi-collector": 1861415
+    }
+  },
+  "known_consequence": "Restart at 06:10:53Z falls inside the current V16.7 24h report window; next vizhi-v16-1-report.timer (18:09Z) may include one expected monitor_restart sample. Historical V16.7 FAIL 20261219T1019Z-24h remains preserved.",
+  "verdict": "PASS - deployed, post-deploy verify ok, expected one-sample restart alert followed by ok recovery sample with restart_detected=false and no critical items"
+}
