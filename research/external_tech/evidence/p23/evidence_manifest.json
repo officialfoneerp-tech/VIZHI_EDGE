@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T08:24:28.546905+00:00",
+  "generated_utc": "2026-12-21T14:45:39.305938+00:00",
   "read_only": true,
   "investigation": "P23-REGIME",
   "pre_registration_commits": {
@@ -14,13 +14,13 @@
   "files": [
     {
       "path": "research/external_tech/evidence/p23/COMPARISON_MATRIX_P23.md",
-      "bytes": 10114,
-      "sha256": "edf9196092d0e017f0286116252e902a9b31d5a91946cb374c2e808ccda477c8"
+      "bytes": 10176,
+      "sha256": "404bce854b0a0e1ac41d117f2818e0d59b7b492448d6df0041e805134433d657"
     },
     {
       "path": "research/external_tech/evidence/p23/CONFIRMED_WEAKNESSES_VS_UNCERTAINTY.md",
-      "bytes": 12980,
-      "sha256": "733fe9f571714cd81f1b9dece491e150549a083cafb16b8cfe04120c2a90c468"
+      "bytes": 13016,
+      "sha256": "1953b2e9cd3d4c8c3ba72de5960265ae1a3f1a8e8b995eaf74bf3e8bcf6c7d5e"
     },
     {
       "path": "research/external_tech/evidence/p23/DATA_MANIFEST_P23.md",
@@ -44,8 +44,8 @@
     },
     {
       "path": "research/external_tech/evidence/p23/P23_FINAL_REPORT.md",
-      "bytes": 22590,
-      "sha256": "ef6c48f4836034bdaa69ca68249484497bd7ca79374a1576583a2d3e2ed829d4"
+      "bytes": 22665,
+      "sha256": "67bc0b9043518573eab3270c561051e1363023fae36ae3082061edc44a974f0c"
     },
     {
       "path": "research/external_tech/evidence/p23/P23_PREREGISTRATION.md",

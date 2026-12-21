@@ -42,7 +42,8 @@ def btc_context(btc, ms):
     """BTC 30-day return and realised vol (4h log-return std) at entry ms."""
     if btc is None:
         return None, None
-    sub = btc[btc['ts'] <= ms]
+    # causal: include only 4h bars closed by entry (bar open ts + 4h <= ms)
+    sub = btc[btc['ts'] + TF4 <= ms]
     if len(sub) < 10:
         return None, None
     close = sub['close'].astype(float)
@@ -60,7 +61,7 @@ def btc_context(btc, ms):
 def pair_hold_return(df, entry_ms, exit_ms):
     if df is None:
         return None
-    sub = df[(df['ts'] >= entry_ms) & (df['ts'] <= exit_ms + TF4)]
+    sub = df[(df['ts'] >= entry_ms) & (df['ts'] < exit_ms)]
     if len(sub) < 2:
         return None
     a = float(sub['open'].iloc[0])
@@ -142,6 +143,7 @@ def main():
         'generated_utc': datetime.now(timezone.utc).isoformat(),
         'read_only_descriptive': True,
         'no_strategy_experiment': True,
+        'methodology_correction': '2026-12-21 T0/P23: BTC context uses only 4h bars closed by entry (ts+4h<=entry_ms); hold return uses bars entry_ms<=ts<exit_ms. Original non-causal artifact preserved under research/external_tech/evidence/p23/V22_market_condition_study_original_non_causal.*',
         'data_source': 'committed forward_paper_snapshot.json + verified '
                        '/tmp/ve-v22 Binance 4h cache (manifest in data/)',
         'btc_vol_median_cut_pct': None if vol_cut is None else round(vol_cut, 3),
@@ -163,7 +165,8 @@ def main():
     lines = [
         '# V22 Descriptive Market-Condition Study of Existing Forward Trades', '',
         f"Generated: {out['generated_utc']}", '',
-        '**Descriptive only.** No strategy rule, threshold or filter was changed',
+        '**Descriptive only; corrected 2026-12-21 (T0/P23) for causal bar alignment.** Original non-causal artifact preserved in `evidence/p23/V22_market_condition_study_original_non_causal.*`.',
+        'No strategy rule, threshold or filter was changed',
         'or tested; no new experiment was run. n=37 closed forward trades (all',
         'SHORT) is too small for regime inference.', '',
         f"- BTC 30d realised-vol median cut: {out['btc_vol_median_cut_pct']}%", '',

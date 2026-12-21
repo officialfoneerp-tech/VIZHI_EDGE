@@ -123,11 +123,11 @@ median instead of causal trailing ATR ranks. Its high/low-vol labels
 superseded by P23 causal buckets (forward low ATR-vol 27 trades −1.027R vs
 high 8 +0.729R). No strategy or paper state was affected. The original non-causal V22
 artifact is preserved at `V22_market_condition_study_original_non_causal.*`;
-the accepted V22 script/evidence are left unchanged (owner accepted V22
-P0/P1 evidence) and superseded by P23 causal alignment (fixing V22 tooling
-requires separate approval). The correction is recorded here and in
-`RESEARCH_DEFECT_LEDGER.md`; P23 causal ATR-rank outputs remain authoritative
-for this investigation.
+the V22 script/evidence were corrected in place under owner T0 approval
+(2026-12-21) with causal closed-bar alignment and hold window; original
+preserved under `V22_market_condition_study_original_non_causal.*`. The
+correction is recorded here and in `RESEARCH_DEFECT_LEDGER.md`; P23 causal
+ATR-rank outputs remain authoritative for this investigation.
 
 ## 2. Statistical uncertainty (do not overstate)
 

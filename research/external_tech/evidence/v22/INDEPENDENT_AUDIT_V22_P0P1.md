@@ -1,6 +1,6 @@
 # V22 P0/P1 Independent Audit
 
-Generated: 2026-12-21T06:32:28.806423+00:00
+Generated: 2026-12-21T14:43:35.098367+00:00
 
 - **Verdict:** PASS
 - Checks: 46 total; 0 failed
@@ -41,7 +41,7 @@ Generated: 2026-12-21T06:32:28.806423+00:00
 | evidence | execution replay 48, 0 errors/ambiguous/gap-through | PASS | {"trades_replayed": 48, "errors": 0, "ambiguous_1m_bars": 0, "gap_through_stop": 0, "mainnet_books_replayed": 37} |
 | evidence | staging label ops/testnet-only and mark unavailable | PASS |  |
 | evidence | all services active | PASS | {"vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-c2-paper": "active", "vizhi-c2-ft-paper": "active", "vizhi-c2-short-paper": "active", " |
-| evidence | descriptive market study n=37; high-vol 22/22 losses; low-vol 15 +2.5669 R; BTC rose 25/37 holds | PASS | {"btc_high_vol": {"n": 22, "win_pct": 0.0, "expectancy_r": -1.0269, "total_r": -22.5912, "profit_factor": 0.0}, "btc_low_vol": {"n": 15, "win_pct": 60.0, "expec |
+| evidence | descriptive market study n=37 (causal bar alignment); high-vol 22/22 losses; low-vol 15 +2.5669 R; BTC rose 29/37 holds | PASS | {"btc_high_vol": {"n": 22, "win_pct": 0.0, "expectancy_r": -1.0269, "total_r": -22.5912, "profit_factor": 0.0}, "btc_low_vol": {"n": 15, "win_pct": 60.0, "expec |
 | governance | trial register check ok: template, 103 entries, 13 families, binding IDs present | PASS | [] |
 | governance | all 24 binding rejection IDs preserved | PASS | [] |
 | governance | historical V16.7 FAIL still recorded | PASS |  |
@@ -55,7 +55,7 @@ Generated: 2026-12-21T06:32:28.806423+00:00
 | deployment | vizhi-c2-short-paper PID unchanged (1861277) and active | PASS | 1861277 |
 | deployment | vizhi-vol-fund-paper PID unchanged (1861273) and active | PASS | 1861273 |
 | deployment | vizhi-collector PID unchanged (1861415) and active | PASS | 1861415 |
-| deployment | current monitor heartbeat ok and restart_detected false | PASS | {"ts": "2026-12-21T06:25:54.805988+00:00", "ok": true, "samples": 532, "pid": 1944684, "restart_detected": false, "critical": []} |
+| deployment | current monitor heartbeat ok and restart_detected false | PASS | {"ts": "2026-12-21T14:40:55.621391+00:00", "ok": true, "samples": 565, "pid": 1944684, "restart_detected": false, "critical": []} |
 
 ## Notes
 

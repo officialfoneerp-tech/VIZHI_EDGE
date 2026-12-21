@@ -198,13 +198,18 @@ approval.
 - **Descriptive market-condition study** (`tools/v22_market_condition_study.py`
   → `market_condition_study.json/.md`): read-only join of the 37 existing
   closed forward trades to verified public Binance 4h data. No rule, filter or
-  parameter was changed or evaluated. Descriptive findings: all 37 entries
-  followed a negative prior 30d BTC return, while BTC rose during 25/37 trade
-  holds; pair rose over hold 23 trades (0 % win, −1.0256 R expectancy) vs
-  pair fell 14 trades (64.29 % win, +0.2546 R); BTC high-vol 22 trades (0 % win,
-  −1.0269 R) vs low-vol 15 trades (60 % win, +0.1711 R). With n=37, all
-  SHORT and one regime window, this is underpowered description only — not a
-  decay claim and not a basis for a rule.
+  parameter was changed or evaluated. **Corrected 2026-12-21 (T0/P23):** the
+  original script included the entry-time 4h bar (future close) in BTC context
+  and used an over-long hold window; original artifact preserved at
+  `research/external_tech/evidence/p23/V22_market_condition_study_original_non_causal.*`.
+  Causal findings: all 37 entries followed a negative prior 30d BTC return;
+  BTC rose during 29/37 holds (10.34 % win, −0.8394 R) vs fell 8 (75 % win,
+  +0.5398 R); pair rose over hold 27 trades (0 % win, −1.0264 R) vs pair fell
+  10 trades (90 % win, +0.7689 R); BTC 30d high-vol 22 trades (0 % win,
+  −1.0269 R) vs low-vol 15 trades (60 % win, +0.1711 R). With n=37, all SHORT
+  and one regime window, this is underpowered description only — not a decay
+  claim and not a basis for a rule. P23 causal ATR-rank buckets supersede
+  these 30d-median-vol labels for P2-3.
 - **External research continuation** (`EXTERNAL_RESEARCH_V22.md` R26–R32):
   2025–2026 DSR/overfitting studies (Nefedov crypto factor deflation 2026;
   controlled DSR FDR study; randomized in-sample evaluation 2025), official
@@ -285,7 +290,7 @@ them. Current evidence suggests none should start yet:
 |---|---|---|---|
 | P2-1 | Forward qualification of four books | 37 closed vs 100 floor; no book near qualification; all healthy. | Wait for 100 closed or pre-registered sequential monitor alert; keep collecting prospectively. |
 | P2-2 | Structural decay of C2/VOL edge? | Exact parity/execution/data clean; losses explained by rally vs all-short + small sample; no sequential-test evidence of decay. | Need sufficient forward sample and SPRT/CUSUM with stated false-alarm rate; do not infer from point estimate. |
-| P2-3 | Long-side or regime-conditioned mechanism | Descriptive study shows losses concentrated in rising/high-vol holds, but n=37 all-short one regime; R30–R32 show regime dependence but also severe tail/overfit risk. | Requires new pre-registered hypothesis with fresh unseen data/mechanism, DSR/PBO/BH-FDR, owner approval; do not tune on this window. |
+| P2-3 | Long-side or regime-conditioned mechanism | Completed P23-REGIME investigation (`evidence/p23/P23_FINAL_REPORT.md`): 20-pair 2019–2026 unified panel, per-trade MFE/MAE/giveback/regime metrics, 5/16 primary causal regime associations, exact parity; correction plan recommendations only (NOT IMPLEMENTED). | Any correction requires new pre-registration, fresh unseen/forward data, all validation gates and owner approval; no implementation done. |
 | P2-4 | Portfolio allocation/diversification | V21 T3/T4 rejected at dev; V19 matched-risk tests showed adding vol_funding lowered return/raised DD; correlations recorded; no new sample. | Wait for adequate stable samples + matched-risk portfolio bootstrap/MTM; prior rejections binding. |
 | P2-5 | Cross-venue robustness / Gate microstructure | Gate coverage partial/zero-volume bars; Binance primary complete; no silent fallback. | Only with complete venue-native Gate coverage or new data source and owner approval. |
 | P2-6 | Execution/live-readiness | No live/demo execution study authorized; 1m replay clean on paper; no demo fills/latency/slippage. | Only after a book qualifies on paper and owner approves demo-only study; no real-money orders. |

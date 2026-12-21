@@ -31,7 +31,7 @@ causal `forward_mainnet` buckets are: BTC trend bear 37/37; BTC ATR vol high 8
 stable 32 (−0.688R). This correction is recorded in
 `CONFIRMED_WEAKNESSES_VS_UNCERTAINTY.md` and the defect ledger. The original
 non-causal artifact is preserved at
-`V22_market_condition_study_original_non_causal.*`; the accepted V22
-script/evidence are left unchanged per owner acceptance and superseded by P23
-causal closed-bar alignment; P23 causal ATR-rank buckets are authoritative
-for this investigation.
+`V22_market_condition_study_original_non_causal.*`; the V22 script/evidence were corrected in place under owner T0 approval
+(2026-12-21) with causal closed-bar alignment and hold window; the original
+artifact remains preserved under P23; P23 causal ATR-rank buckets are
+authoritative for this investigation.

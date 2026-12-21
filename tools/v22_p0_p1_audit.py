@@ -99,7 +99,8 @@ def audit():
     def allowed(f):
         return (f.startswith(('tools/', 'tests/', 'docs/recovery/',
                               'research/external_tech/evidence/v19/',
-                              'research/external_tech/evidence/v22/'))
+                              'research/external_tech/evidence/v22/',
+                              'research/external_tech/evidence/p23/'))
                 or f in ('core/funding_summary.py', 'tools/daily_paper_report.py',
                          'tools/paper_report_collector.py', 'WORK_PROGRESS.md',
                          'FINAL_OWNER_HANDOFF.md', 'FORWARD_PAPER_TRADING_STATUS.md',
@@ -174,14 +175,14 @@ def audit():
         json.dumps(ob.get('services')))
 
     ms = _load('market_condition_study.json')
-    add('evidence', 'descriptive market study n=37; high-vol 22/22 losses; '
-        'low-vol 15 +2.5669 R; BTC rose 25/37 holds',
+    add('evidence', 'descriptive market study n=37 (causal bar alignment); high-vol 22/22 losses; '
+        'low-vol 15 +2.5669 R; BTC rose 29/37 holds',
         ms.get('n_trades') == 37
         and ms['buckets']['btc_high_vol']['n'] == 22
         and ms['buckets']['btc_high_vol']['win_pct'] == 0.0
         and ms['buckets']['btc_low_vol']['n'] == 15
         and ms['buckets']['btc_low_vol']['total_r'] == 2.5669
-        and ms['buckets']['btc_rose_over_hold']['n'] == 25,
+        and ms['buckets']['btc_rose_over_hold']['n'] == 29,
         json.dumps({k: ms['buckets'][k] for k in (
             'btc_high_vol', 'btc_low_vol', 'btc_rose_over_hold')}))
 

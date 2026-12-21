@@ -325,11 +325,11 @@ only, NOT IMPLEMENTED. Summary:
   30d realized-vol median split; its high/low-vol labels are non-causal and
   superseded by P23 causal ATR buckets (forward low ATR-vol 27 trades
   −1.027R vs high 8 +0.729R). The original non-causal V22 artifact is preserved at
-  `V22_market_condition_study_original_non_causal.*`; accepted V22
-  script/evidence are left unchanged (owner accepted V22 P0/P1 evidence) and
-  superseded by P23 causal alignment; `RESEARCH_DEFECT_LEDGER.md` records the
-  correction; no strategy impact. P23 causal ATR-rank buckets remain
-  authoritative for P2-3.
+  `V22_market_condition_study_original_non_causal.*`; V22 script/evidence were corrected under owner T0 approval (2026-12-21)
+  with causal closed-bar alignment and hold window; original preserved under
+  `V22_market_condition_study_original_non_causal.*`; `RESEARCH_DEFECT_LEDGER.md`
+  records the correction; no strategy impact. P23 causal ATR-rank buckets
+  remain authoritative for P2-3.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T06:32:28.806423+00:00",
+  "generated_utc": "2026-12-21T14:43:35.098367+00:00",
   "read_only": true,
   "base_commit": "a9acef2",
   "audit_pass": "independent programmatic verification",
@@ -195,9 +195,9 @@
     },
     {
       "area": "evidence",
-      "check": "descriptive market study n=37; high-vol 22/22 losses; low-vol 15 +2.5669 R; BTC rose 25/37 holds",
+      "check": "descriptive market study n=37 (causal bar alignment); high-vol 22/22 losses; low-vol 15 +2.5669 R; BTC rose 29/37 holds",
       "ok": true,
-      "detail": "{\"btc_high_vol\": {\"n\": 22, \"win_pct\": 0.0, \"expectancy_r\": -1.0269, \"total_r\": -22.5912, \"profit_factor\": 0.0}, \"btc_low_vol\": {\"n\": 15, \"win_pct\": 60.0, \"expectancy_r\": 0.1711, \"total_r\": 2.5669, \"profit_factor\": 1.417}, \"btc_rose_over_hold\": {\"n\": 25, \"win_pct\": 16.0, \"expectancy_r\": -0.7409, \"total_r\": -18.5222, \"profit_factor\": 0.14}}"
+      "detail": "{\"btc_high_vol\": {\"n\": 22, \"win_pct\": 0.0, \"expectancy_r\": -1.0269, \"total_r\": -22.5912, \"profit_factor\": 0.0}, \"btc_low_vol\": {\"n\": 15, \"win_pct\": 60.0, \"expectancy_r\": 0.1711, \"total_r\": 2.5669, \"profit_factor\": 1.417}, \"btc_rose_over_hold\": {\"n\": 29, \"win_pct\": 10.34, \"expectancy_r\": -0.8394, \"total_r\": -24.3423, \"profit_factor\": 0.088}}"
     },
     {
       "area": "governance",
@@ -281,7 +281,7 @@
       "area": "deployment",
       "check": "current monitor heartbeat ok and restart_detected false",
       "ok": true,
-      "detail": "{\"ts\": \"2026-12-21T06:25:54.805988+00:00\", \"ok\": true, \"samples\": 532, \"pid\": 1944684, \"restart_detected\": false, \"critical\": []}"
+      "detail": "{\"ts\": \"2026-12-21T14:40:55.621391+00:00\", \"ok\": true, \"samples\": 565, \"pid\": 1944684, \"restart_detected\": false, \"critical\": []}"
     }
   ],
   "notes": [
