@@ -170,3 +170,37 @@ investigation `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`; plan
 - **Staging testnet finding (CD-01):** staging config `use_testnet: true` without `demo_api_url` uses Binance Futures testnet market data; 11/11 closed staging adaptive exits match testnet 1m replay, 10/11 match mainnet; AVAX #2 flips TP (+2.55 R testnet) → SL (−1 R mainnet). Staging net −$0.9903 / fees $0.5046 (3 TP / 8 SL); **staging P&L is operations/smoke-test evidence only**, not strategy evidence. Gold users 2/3 XAU open, unrealised null (CD-03 no mark feed).
 - **Owner decisions requested:** D-V22-01 adopt master plan; D-V22-02 deploy monitor fix per `V20_MONITOR_FIX_STAGING_PROPOSAL.md`; D-V22-03 staging testnet policy (recommended: declare ops/testnet-only and exclude from strategy evidence); D-V22-04 staging mark handling. **No implementation done; no production/live/real-money/config/risk/strategy/paper-state change; no paid model/credit.**
 
+
+
+---
+
+## V22 P0/P1 implementation update — 2026-12-21T06:24Z
+
+- **Owner decisions executed:** D-V22-01 plan adopted; D-V22-02 monitor fix
+  `217609c` deployed 06:10:53Z (monitoring-only; only
+  `vizhi-stability-monitor` restarted); D-V22-03 Option A staging declared
+  `staging_ops_testnet_only` and excluded from strategy evidence; D-V22-04
+  staging unrealised P&L explicitly labelled `unavailable` with per-position
+  reasons (never fabricated, never treated as zero/complete).
+- **Paper books unchanged:** all four mainnet JSON books and staging books
+  continue; no strategy/risk/config/paper-state change. Current read-only
+  refresh: `research/external_tech/evidence/v22/forward_refresh_status.json/.md`
+  and `research/external_tech/evidence/v19/forward_status.json/.md`
+  (c2_original 18 closed / 996.2974; c2_ft 8 / 959.2511; c2_short 8 /
+  959.2575; vol_funding 3 / 984.5757; all health ok, 0 open,
+  funding_unresolved 0; 37 closed vs 100-trade floor — no book qualified).
+- **Staging all-books audit:** 11 closed adaptive trades classified testnet
+  11/11 / mainnet 10/11; `supply_demand` 0 trades/0 signals; `gold_oil` two
+  open XAU/USDT shorts with no stored mark, unrealised explicitly unavailable
+  (`staging_all_books_audit.md`).
+- **Monitoring fix:** post-restart `staging_verify.py` ok; expected one-sample
+  `monitor_restart` at 06:10:58Z (gap 386.4 s, missed_samples 0, service
+  restarts none), recovery sample pending/verified in
+  `P0_4_MONITOR_FIX_DEPLOYMENT.md`. Historical V16.7 FAILs preserved.
+- **Verification:** full pytest **1859 passed, 16 skipped, 31 subtests passed**; new V22 tests 14 passed; separate read-only audit **46/46 PASS**; `v22_forward_refresh.py --replay` 5 commands rc=0 (37/37 parity/replay); `observability_check` ok. See `V22_P0_P1_IMPLEMENTATION_REPORT.md` and `INDEPENDENT_AUDIT_V22_P0P1.md`.
+- **Infrastructure delivered:** data-quality gate, statistical validation
+  (DSR/PSR/BH-FDR/PBO), pre-registration template and trial-register check,
+  refreshable read-only forward refresh, observability/drift check, ported
+  portfolio/risk tools, market-condition descriptive study, continuation
+  external research R26–R32. No production/live/real-money/config/risk/
+  strategy/paper-state change; no paid model/credit.

@@ -1,0 +1,291 @@
+{
+  "generated_utc": "2026-12-21T06:32:28.806423+00:00",
+  "read_only": true,
+  "base_commit": "a9acef2",
+  "audit_pass": "independent programmatic verification",
+  "ok": true,
+  "total_checks": 46,
+  "failed_checks": [],
+  "checks": [
+    {
+      "area": "safety",
+      "check": "frozen unchanged: core/supply_demand.py",
+      "ok": true,
+      "detail": "matches base"
+    },
+    {
+      "area": "safety",
+      "check": "frozen unchanged: core/supply_demand_short.py",
+      "ok": true,
+      "detail": "not in base worktree"
+    },
+    {
+      "area": "safety",
+      "check": "frozen unchanged: core/supply_demand_v2.py",
+      "ok": true,
+      "detail": "matches base"
+    },
+    {
+      "area": "safety",
+      "check": "frozen unchanged: core/adaptive_strategy.py",
+      "ok": true,
+      "detail": "matches base"
+    },
+    {
+      "area": "safety",
+      "check": "frozen unchanged: config.yaml",
+      "ok": true,
+      "detail": "matches base"
+    },
+    {
+      "area": "safety",
+      "check": "historical V16.7 evidence unchanged",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "area": "safety",
+      "check": "no paper state/database/runtime cache changed",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "safety",
+      "check": "no untracked runtime cache/db staged candidates",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "safety",
+      "check": "all changed/new paths within approved V22 scope",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.pairs",
+      "ok": true,
+      "detail": "19 vs 19"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.files_checked",
+      "ok": true,
+      "detail": "104 vs 104"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.rows_checked",
+      "ok": true,
+      "detail": "223263 vs 223263"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.missing_bars",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.duplicates",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.misaligned",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.ohlc_violations",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.nan_rows",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.nonpositive_prices",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.hash_mismatches",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.funding_events",
+      "ok": true,
+      "detail": "3979 vs 3979"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.funding_misaligned",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate.funding_nonfinite",
+      "ok": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "area": "evidence",
+      "check": "data_quality_gate ok and 25 warnings",
+      "ok": true,
+      "detail": "ok=True warnings=25"
+    },
+    {
+      "area": "evidence",
+      "check": "staging books=5, closed=11, classified=11, open=2",
+      "ok": true,
+      "detail": "{\"books\": 5, \"closed_trades_total\": 11, \"closed_trades_classified\": 11, \"closed_trades_unclassified\": 0, \"open_positions_total\": 2}"
+    },
+    {
+      "area": "evidence",
+      "check": "forward_refresh ok/0 failed/37 closed/0 open/funding 0",
+      "ok": true,
+      "detail": "ok=True failed=0"
+    },
+    {
+      "area": "evidence",
+      "check": "forward refresh parity/replay 37/37",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "evidence",
+      "check": "snapshot closed=37, 0 positions, all health ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "evidence",
+      "check": "observability pass: 0 critical/warnings, 37/37 coverage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "evidence",
+      "check": "execution replay 48, 0 errors/ambiguous/gap-through",
+      "ok": true,
+      "detail": "{\"trades_replayed\": 48, \"errors\": 0, \"ambiguous_1m_bars\": 0, \"gap_through_stop\": 0, \"mainnet_books_replayed\": 37}"
+    },
+    {
+      "area": "evidence",
+      "check": "staging label ops/testnet-only and mark unavailable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "evidence",
+      "check": "all services active",
+      "ok": true,
+      "detail": "{\"vizhi-staging-engine\": \"active\", \"vizhi-staging-web\": \"active\", \"vizhi-c2-paper\": \"active\", \"vizhi-c2-ft-paper\": \"active\", \"vizhi-c2-short-paper\": \"active\", \"vizhi-vol-fund-paper\": \"active\", \"vizhi-stability-monitor\": \"active\", \"vizhi-collector\": \"active\", \"vizhi-v16-1-report.timer\": \"active\"}"
+    },
+    {
+      "area": "evidence",
+      "check": "descriptive market study n=37; high-vol 22/22 losses; low-vol 15 +2.5669 R; BTC rose 25/37 holds",
+      "ok": true,
+      "detail": "{\"btc_high_vol\": {\"n\": 22, \"win_pct\": 0.0, \"expectancy_r\": -1.0269, \"total_r\": -22.5912, \"profit_factor\": 0.0}, \"btc_low_vol\": {\"n\": 15, \"win_pct\": 60.0, \"expectancy_r\": 0.1711, \"total_r\": 2.5669, \"profit_factor\": 1.417}, \"btc_rose_over_hold\": {\"n\": 25, \"win_pct\": 16.0, \"expectancy_r\": -0.7409, \"total_r\": -18.5222, \"profit_factor\": 0.14}}"
+    },
+    {
+      "area": "governance",
+      "check": "trial register check ok: template, 103 entries, 13 families, binding IDs present",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "governance",
+      "check": "all 24 binding rejection IDs preserved",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "governance",
+      "check": "historical V16.7 FAIL still recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "deployment",
+      "check": "monitor recovery sample ok, restart_detected false",
+      "ok": true,
+      "detail": "{\"ts\": \"2026-12-21T06:25:54.805988+00:00\", \"ok\": true, \"samples\": 532, \"interval_s\": 900, \"critical\": [], \"gap_s\": 895.1, \"missed_samples\": 0, \"pid\": 1944684, \"run_id\": \"653ed5795fc84279b130013eaa77f3d5\", \"restart_detected\": false, \"service_restarts\": []}"
+    },
+    {
+      "area": "deployment",
+      "check": "deployed staging HEAD is 217609c",
+      "ok": true,
+      "detail": "217609c89213b613a447c8b2ef3288ca46e57294"
+    },
+    {
+      "area": "deployment",
+      "check": "monitor service active",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-staging-engine PID unchanged (1861414) and active",
+      "ok": true,
+      "detail": "1861414"
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-staging-web PID unchanged (1861331) and active",
+      "ok": true,
+      "detail": "1861331"
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-c2-paper PID unchanged (1861292) and active",
+      "ok": true,
+      "detail": "1861292"
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-c2-ft-paper PID unchanged (1861268) and active",
+      "ok": true,
+      "detail": "1861268"
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-c2-short-paper PID unchanged (1861277) and active",
+      "ok": true,
+      "detail": "1861277"
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-vol-fund-paper PID unchanged (1861273) and active",
+      "ok": true,
+      "detail": "1861273"
+    },
+    {
+      "area": "deployment",
+      "check": "vizhi-collector PID unchanged (1861415) and active",
+      "ok": true,
+      "detail": "1861415"
+    },
+    {
+      "area": "deployment",
+      "check": "current monitor heartbeat ok and restart_detected false",
+      "ok": true,
+      "detail": "{\"ts\": \"2026-12-21T06:25:54.805988+00:00\", \"ok\": true, \"samples\": 532, \"pid\": 1944684, \"restart_detected\": false, \"critical\": []}"
+    }
+  ],
+  "notes": [
+    "This is a separate read-only verification pass over the implementation evidence, git diff, governance checker and live service state; it does not modify code, state or services.",
+    "Minor non-blocking code observation: data_quality_gate validate_ohlcv nan_rows sums timestamp-NaN rows and OHLC-NaN rows, so a row with both would be counted twice; on the audited 223,263 rows both counts are 0, so reported totals are unaffected."
+  ]
+}
