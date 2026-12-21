@@ -1,0 +1,10 @@
+{
+  "trial_id": "V24-T3",
+  "branch": "research/v24-t3",
+  "pre_registration_commit": "84cb9210d18ab9b63834ac6a18c9c0d77e532e2a",
+  "pre_registration_sha256": "3c0b1126706752b135a8828f1e91c6959acdb85b28755bcb931c1700cdd192b4",
+  "recorded_utc": "2026-12-21T18:22:05.472404+00:00",
+  "pre_registration_path": "research/external_tech/evidence/v24/T3/T3_PREREGISTRATION.md",
+  "review_path": "research/external_tech/evidence/v24/T3/T3_PREREG_REVIEW.md",
+  "note": "Pre-registration committed before any fresh-data fetch/analysis. No strategy/config/risk/paper-state change; no promotion approval."
+}
