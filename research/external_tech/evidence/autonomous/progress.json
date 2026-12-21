@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T17:15:21.724216+00:00",
+  "updated_utc": "2026-12-21T17:20:52.629129+00:00",
   "status": "running",
-  "cycle": 14,
+  "cycle": 15,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -164,7 +164,7 @@
     "T2": {
       "task": "T2",
       "title": "C2/VOL funding-gate selection rework",
-      "status": "preregistered",
+      "status": "implementation",
       "branch": "research/v24-t2",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T2",
       "prereg_attempts": 2,
@@ -173,14 +173,15 @@
       "review_attempts": 0,
       "pre_registration_commit": "073b1785c01b58254dbc8e6fe2dd07861713867d",
       "pre_registration_sha256": "7e731420438de279eca5e674f6860cd6ad4498f04667ed4e90f99de0b6e68b65",
-      "fresh_manifest_sha256": null,
+      "fresh_manifest_sha256": "09f91087bb7afb2737f61db84af6df458a028d779aa79e4cb53ac24b9b0a0c4e",
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185204+00:00",
       "updated_utc": "2026-12-21T17:15:21.630472+00:00",
       "prereg_draft_sha256": "7e731420438de279eca5e674f6860cd6ad4498f04667ed4e90f99de0b6e68b65",
       "decision_commit": null,
       "withdrawn_auto_reject_commit": "7475fd7",
-      "pre_registration_record_commit": "2a5d3aa2df7f1718f2f537279b0e23b01f7b766d"
+      "pre_registration_record_commit": "2a5d3aa2df7f1718f2f537279b0e23b01f7b766d",
+      "fresh_data_commit": "e0fd613349a96fbabf14fb9480d4255d62243588"
     },
     "T3": {
       "task": "T3",
@@ -218,7 +219,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T17:15:21.725558+00:00",
+    "checked_utc": "2026-12-21T17:25:52.632367+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -406,9 +407,9 @@
       "message": "T2 pre-registration committed 073b1785c01b58254dbc8e6fe2dd07861713867d"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T17:20:50.741265+00:00",
-  "next_checkpoint_utc": "2026-12-21T17:25:50.741274+00:00",
-  "last_push_commit": "f02a856738e70292cebb53fdfd1cc19c36fec90e",
+  "last_checkpoint_utc": "2026-12-21T17:28:08.513863+00:00",
+  "next_checkpoint_utc": "2026-12-21T17:33:08.513868+00:00",
+  "last_push_commit": "ffdfed19b6edc84eac8d949e2002655e453753c4",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
