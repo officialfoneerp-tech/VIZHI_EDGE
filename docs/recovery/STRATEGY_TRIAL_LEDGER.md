@@ -49,3 +49,19 @@ them and so the risk numbers they produce are auditable.
 | V5-BUDGET | Capping aggregate open risk at 1 % (vs 0.25 % per trade) reduces drawdown | fixed before the run | H8 0.25 %: 153/1 384 entries skipped, MTM DD 16.2 %→11.7 %, final equity 1.371 vs 1.289 | **INCONCLUSIVE for return, effective for DD capping**; needs walk-forward before any use |
 | V5-META | Meta-label filter survives the imputation-leak fix | Addendum 3 (unchanged) | H8 0/418 at p≥0.5; C2 27 trades −0.334 R vs +0.0915 R, CI −0.80…−0.04 | **REJECT** |
 | V5-GOLD | Gold/Oil edge is valid after removing non-executable spot shorts and incomplete funding | executability rule fixed before recompute | 67 trades, +0.6565 R, PF 2.038, P(DD≥10 %) at 0.5 % = 0.003 | **PAPER_ONLY (n=67)**; previous 114-trade numbers withdrawn |
+
+## V22 audit note (2026-12-21)
+
+No new trial was run in V22 (investigation/audit only). `tools/v22_audit_register.py`
+parsed 103 recorded experiment/trial rows from the committed ledgers into 13
+deduplicated families and hashed 309 committed source files
+(`research/external_tech/evidence/v22/AUDIT_REGISTER_V22.md/.json`). All
+binding rejections remain closed: V21-T1/T2/T3/T4, V19-CORR1 post-hoc overlay
+not promoted, V19 improvement trials (`carry_1bp`, `short_only`,
+`atr_cross_80`), V20-C2-E4, DERISK, CORR-0.8, XASSET, momentum M1–M3/H4/H5,
+funding carry H6/H7, S&D variants and V18 mechanism rejections. Root-cause
+findings and the proposed master plan are in
+`V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`,
+`V22_MASTER_IMPROVEMENT_PLAN.md` and
+`research/external_tech/evidence/v22/ROOT_CAUSE_EVIDENCE_MATRIX_V22.md`.
+No strategy is qualified (37 closed mainnet C2/VOL trades vs 100-trade floor).

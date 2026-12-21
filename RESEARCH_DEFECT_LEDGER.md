@@ -89,3 +89,22 @@ AUDIT_NATIVE_DB_URL='mysql+pymysql://root@127.0.0.1:43368/vizhi_native_test' \
 PYTHONPATH=.:tests .venv/bin/python -m pytest tests/ -q -rs
 # 1461 passed, 8 skipped (the 8 skips above are environment-gated and were executed separately)
 ```
+
+---
+
+## V22 staging/monitoring findings (2026-12-21)
+
+The V1–V21 root-cause investigation added three confirmed issues; all are
+staging/monitoring-only and none changes frozen mainnet strategies or paper
+books. Evidence: `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`,
+`research/external_tech/evidence/v22/ROOT_CAUSE_EVIDENCE_MATRIX_V22.md`.
+
+| ID | Where | Defect | Reproduction | Status |
+|---|---|---|---|---|
+| CD-01 | `/home/ubuntu/edge-staging/config.yaml` + `core/exchange_handler.py` | Staging paper engine uses Binance Futures **testnet** market data (`use_testnet: true`, no `demo_api_url` → CCXT `set_sandbox_mode(True)`). Testnet wicks/targets can differ from mainnet. | `tools/v22_staging_testnet_audit.py`: 11/11 closed staging adaptive exits match testnet 1m replay, 10/11 mainnet; AVAX trade #2 testnet TP (+2.55 R) vs mainnet stop-on-fill-bar (−1 R); `bot.log` logs `Enabled binance Sandbox / Testnet mode.` | **OPEN — owner decision (D-V22-03)**; no config/service change made; staging P&L excluded from strategy evidence. |
+| CD-02 | `staging_verify.py` | `(d['age_s'] or 1e9) <= 180` treats valid `age_s=0.0` as missing; caused V16.7 `20261219T1019Z-24h` false FAIL. | Reproduced in V20; fix branch `fix/v20-monitor-heartbeat-zero` @ `217609c` with `age_within()` + 3 regression tests; targeted suite 57 passed, 2 warnings. | **FIXED ON BRANCH — NOT DEPLOYED** (owner approval D-V22-02). |
+| CD-03 | Staging DB / reports | No live mark feed for open positions; unrealised P&L reported `null` and XAU marks unavailable (users 2/3 open XAU short since 2026-12-10). | Read-only DB/snapshot inspection; `bot.log` `no mark for XAU/USDT`. | **OPEN — owner decision (D-V22-04)**; not fabricated. |
+
+No mainnet C2/VOL engine, data, funding or execution defect was found: exact
+parity 34/34 C2 + 3/3 VOL trades, 1m replay 48 trades 0 errors, Binance 19/19
+complete, funding reconciles max diff 4.7e-05 USD.

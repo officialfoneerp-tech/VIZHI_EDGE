@@ -147,3 +147,26 @@ report `V21_CONSOLIDATED_REPORT.md`.
 - **Monitor fix staging proposal:** `V20_MONITOR_FIX_STAGING_PROPOSAL.md` — owner approval required; **not deployed**, no service restart, no DB write.
 - **No strategy qualified** — 100-closed-trade forward floor unmet for every crypto book; no production/live/real-money/config/risk/strategy/paper-state change; no paid model/credit.
 
+---
+
+## V22 update — 2026-12-21T05:49Z (supersedes prior snapshots)
+
+Authoritative live snapshot: `research/external_tech/evidence/v19/forward_status.json/.md`
+(refreshed 2026-12-21T05:49Z via `tools/v19_forward_monitor.py`); consolidated
+investigation `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`; plan
+`V22_MASTER_IMPROVEMENT_PLAN.md`; matrix
+`research/external_tech/evidence/v22/ROOT_CAUSE_EVIDENCE_MATRIX_V22.md`.
+
+| Book | Unit | Cycles | Equity | Return % | Realised | Unrealised | Open | Closed | PF | Accepted | Rejected |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c2_original | vizhi-c2-paper | 4236 | 996.2974 | −0.3703 | −3.7025 | 0.0000 | 0 | 18 | 0.922 | 18 | 71 (`max_open`) |
+| c2_funding_tailwind | vizhi-c2-ft-paper | 1752 | 959.2511 | −4.0749 | −40.7490 | 0.0000 | 0 | 8 | 0.0 | 8 | 12 (11 funding, 1 max_open) |
+| c2_short_only | vizhi-c2-short-paper | 1751 | 959.2575 | −4.0742 | −40.7426 | 0.0000 | 0 | 8 | 0.0 | 8 | 12 (11 funding, 1 max_open) |
+| vol_funding_tailwind | vizhi-vol-fund-paper | 1433 | 984.5757 | −1.5424 | −15.4243 | −0.0000 | 0 | 3 | 0.0 | 3 | 2 (funding headwind) |
+
+- All eight services active (`vizhi-staging-engine`, `vizhi-staging-web`, `vizhi-c2-paper`, `vizhi-c2-ft-paper`, `vizhi-c2-short-paper`, `vizhi-vol-fund-paper`, `vizhi-stability-monitor`, `vizhi-collector`) and `vizhi-v16-1-report.timer` active. Monitor heartbeat fresh; no new trade since the prior snapshot (only cycle counters advanced).
+- All four JSON books health ok, 0 open positions, `funding_unresolved=0`. Closed C2/VOL trades total 37 (all SHORT: 18/18, 8/8, 8/8, 3/3); sumR −0.5185 / −8.2069 / −8.2068 / −3.0921; net −$3.7025 / −$40.7490 / −$40.7426 / −$15.4243. Costs are secondary to gross price moves.
+- **V22 investigation:** exact live-vs-frozen parity on all 34 C2 + 3 VOL closed trades and 11/11 filtered funding events; 48-trade 1m replay 0 errors, 28/28 mainnet stops touched first, 0 gap-through, 0 ambiguous bars; Binance USD-M 19/19 complete (146,408 1m + 9,739 4h bars, 0 missing/duplicates/OHLC violations), funding reconciliation max diff 4.7e-05 USD. Root cause: broad crypto rally against all-short exposure plus small-sample variation on a modest, regime-concentrated, multiple-tested edge. No engine/data defect; no book qualified (37 vs 100-trade floor); no decay proven.
+- **Staging testnet finding (CD-01):** staging config `use_testnet: true` without `demo_api_url` uses Binance Futures testnet market data; 11/11 closed staging adaptive exits match testnet 1m replay, 10/11 match mainnet; AVAX #2 flips TP (+2.55 R testnet) → SL (−1 R mainnet). Staging net −$0.9903 / fees $0.5046 (3 TP / 8 SL); **staging P&L is operations/smoke-test evidence only**, not strategy evidence. Gold users 2/3 XAU open, unrealised null (CD-03 no mark feed).
+- **Owner decisions requested:** D-V22-01 adopt master plan; D-V22-02 deploy monitor fix per `V20_MONITOR_FIX_STAGING_PROPOSAL.md`; D-V22-03 staging testnet policy (recommended: declare ops/testnet-only and exclude from strategy evidence); D-V22-04 staging mark handling. **No implementation done; no production/live/real-money/config/risk/strategy/paper-state change; no paid model/credit.**
+

@@ -1,0 +1,2653 @@
+{
+  "generated_utc": "2026-12-21",
+  "scope": "V1-V21 strategies, experiments, rejections, corrections and forward evidence",
+  "entry_count": 103,
+  "family_count": 13,
+  "entries": [
+    {
+      "id": "SD-V1",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Supply & Demand zone entries",
+      "data_costs": "20 pairs 3k & 8 pairs 5k/9k, 0.07 %/side + funding",
+      "result": "20p \u22120.212R; 5k \u22120.211R; 9k \u22120.180R; holdout +0.179R then \u22120.281R",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "SD-V2",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Quality-scored zones",
+      "data_costs": "same",
+      "result": "20p \u22120.160R; 5k +0.025R unstable; 9k \u22120.181R; holdout \u22120.245R",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "SD-U",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "V2 zones + BOS confirmation + near entry + structure TP",
+      "data_costs": "8p 5k funded",
+      "result": "+0.0483R/PF 1.078; 1st half \u22120.0346R; doubled costs \u22120.0866R/PF 0.877",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "ADP-0",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Adaptive / Adaptive Pro family baseline",
+      "data_costs": "20p3k, 8p5k/9k + extended Binance/Gate",
+      "result": "20p +1.046R; 9k +0.718R; holdout +0.545R; post-R03 extended Binance production \u221216.94%/DD17.33%, Gate +89.45%/DD11.34%; forward 0 trades",
+      "decision_raw": "PAPER_ONLY (venue-unstable)",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "ADP-MF",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Adaptive market filter A/B",
+      "data_costs": "same",
+      "result": "+0.845R/PF 2.69 vs all modes +0.555R/PF 1.93",
+      "decision_raw": "KEEP 35",
+      "status": "OTHER"
+    },
+    {
+      "id": "TREND",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "EMA-pullback trend continuation",
+      "data_costs": "20p 3k + 8p 5k",
+      "result": "\u22120.056R; 5k \u22120.191R",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "M1",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Time-series momentum, 168h lookback, 3 ATR trail / 168h cap",
+      "data_costs": "Gate3k + Binance12k, funding, real OHLC stop",
+      "result": "Raw +0.113R Gate / \u22120.022R Binance; portfolio \u221217.10% / \u22125.93%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "M2",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Cross-sectional long top/bottom 2, 168h rebalance",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Raw \u22120.248R Gate / +0.004R Binance; portfolio \u221215.58% / +14.42%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "M3",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "M2 ranking + own 7-day momentum, 2.5 ATR trail / 168h",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Raw \u22120.035R Gate / +0.110R Binance; portfolio \u22123.91% / +7.37%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "H4",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Range-regime mean reversion, >2 ATR from EMA20, EMA20 exit/72h",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Gate raw +0.005R / portfolio \u22123.06%; Binance raw \u22120.117R / portfolio \u22126.41%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "H5",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Volatility contraction then 24-bar breakout, 2 ATR trail/120h",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Gate +0.0003R raw / \u221215.04% portfolio; Binance \u22120.146R / \u22125.91%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "GOLD-XAU",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Donchian-20 4h breakout, TP 6",
+      "data_costs": "Gate + Binance actual XAU perps",
+      "result": "Gate +10.1R/PF2.07; Binance +8.8R/PF1.60",
+      "decision_raw": "PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "OIL-CL",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Same family",
+      "data_costs": "Gate + Binance actual CL perps",
+      "result": "Gate +5.0R/PF1.40; Binance +4.0R/PF1.29",
+      "decision_raw": "PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "GOLD-PAXG",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Supplementary gold token",
+      "data_costs": "PAXG",
+      "result": "+36.3R, PF 2.58",
+      "decision_raw": "PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "SD-RJ",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "V2 zones + BOS + **confirmed rejection after zone tap** (tap, close back out, 35 % range wick)",
+      "data_costs": "independent Binance 8\u00d73k + Gate 8\u00d73k, funded, complete funding",
+      "result": "Binance \u22120.355R/PF 0.345 (n=29), portfolio \u221213.65 %/DD15.16 %; Gate \u22120.317R/PF 0.409 (n=25), portfolio \u221214.95 %/DD14.95 %",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "ADP-WF",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Adaptive walk-forward, 4 contiguous non-overlapping windows on **12 pairs outside the design universe**, 250-bar warm-up only",
+      "data_costs": "Binance 12k unseen pairs",
+      "result": "baseline \u221216.04/+17.24/+57.82/+77.77 %; conservative \u221210.45/+2.53/+10.84/+12.08 % (DD \u2264 10.76 %); production \u221215.18/+11.83/+66.60/+47.38 %",
+      "decision_raw": "PAPER_ONLY (fold 1 negative in every profile)",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "ADP-WF2",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Adaptive walk-forward re-run after calendar-aligned folds + reserved warm-up (correctness fix, all folds)",
+      "data_costs": "same unseen universe, `--folds 4`",
+      "result": "fold 1 -16.04 %/-10.93 %/-15.18 % (baseline/conservative/production) - unchanged from ADP-WF",
+      "decision_raw": "See `WALKFORWARD_ALIGNMENT_AUDIT.md`; status unchanged PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "CARRY-8H",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "H6: one-settlement funding carry, direction \u2212sign(funding), 8h hold",
+      "data_costs": "Binance + Gate, funded",
+      "result": "Gross carry positive, net negative at both venues (fee 0.14 % RT > one settlement)",
+      "decision_raw": "REJECT (fees)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "CARRY-7D",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "H7: carry amortised over a week \u2014 9-settlement trailing mean, \u00b10.01 % threshold, 2 ATR stop, 168h max hold",
+      "data_costs": "Binance 20 pairs \u00d7 12k, complete funding",
+      "result": "n=769, exp **\u22120.0729 R**, PF 0.912, funding P&L \u221230 R (a credit), unseen-universe exp \u22120.0877 R; best neighbour PF 1.14",
+      "decision_raw": "REJECT",
+      "status": "REJECTED"
+    },
+    {
+      "id": "GOLD/OIL-R2",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Donchian-20 4h, EMA50/200 filter, SL 3 % / TP 10 % \u2014 extended halves + doubled cost",
+      "data_costs": "Gate + Binance XAU/CL + PAXG",
+      "result": "All five positive (PF 1.57\u20132.88); doubled cost survives (PF 1.48\u20132.72); 4/5 both halves positive; n=9\u201323",
+      "decision_raw": "PAPER_ONLY (sample size)",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "DERISK",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "H8: progressive drawdown de-risk (8 %\u2192\u00d70.5, 12 %\u2192\u00d70.25) instead of a hard 15 % brake",
+      "data_costs": "Same 4 unseen-pair walk-forward folds, all 3 profiles, schedule fixed before the run",
+      "result": "Fold 1 improves in every profile (\u221216.04\u2192\u221215.11 etc., DD \u22121 pp) but folds 2\u20134 lose far more; mean return falls for 2 of 3 profiles; 1/4 folds improved",
+      "decision_raw": "REJECT (not supported)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "CORR-0.8",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "H9: correlation guard \u2014 refuse a same-direction position with \u22650.8 recent return correlation (120 bars)",
+      "data_costs": "Same 4 folds, all 3 profiles, limit fixed before the run",
+      "result": "baseline 34.20\u219228.44 % and DD 16.73\u219218.00; production 27.66\u219224.67 % and DD 16.61\u219219.05; **conservative 3.63\u21923.53 % and DD 11.24\u21928.59** (fold 1 \u221210.93\u2192\u22128.21)",
+      "decision_raw": "NOT ENABLED (helps only the 0.5 % book)",
+      "status": "NOT_ADOPTED"
+    },
+    {
+      "id": "ADP-CONC",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Adaptive edge concentration analysis (existing per-pair evidence)",
+      "data_costs": "3 windows / 2 venues",
+      "result": "Top-2 pairs = 80.9\u2013102.7 % of the edge; removing BNB+ETH leaves +0.04 R on 12k; BTC negative in all three",
+      "decision_raw": "Descriptive; PAPER_ONLY unchanged",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "XASSET",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "H10: one risk budget shared by Adaptive (crypto) + gold/oil (metals)",
+      "data_costs": "Common window only, both arms; production + conservative",
+      "result": "conservative: combined +16.61 %/DD5.84 (R/DD 2.84) vs metals alone +12.45 %/DD4.11 (R/DD 3.03); production arm dominated by the drawdown brake",
+      "decision_raw": "COMBINED_NOT_BETTER",
+      "status": "OTHER"
+    },
+    {
+      "id": "V21-T1",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "C2-BREADTH: frozen C2 trend_pullback + causal core-8 EMA50 breadth alignment (LONG >0.50, SHORT <0.50, equal rejects, \u22656 eligible, \u2265100 bars)",
+      "data_costs": "20 pairs 730d, dev 2024-12-15..2026-06-14, 0.07 %/side + settled funding; pre-registered before replay",
+      "result": "dev cand n=1141 +0.0086 R PF 1.013 maxDD \u221288.64 R vs base n=1381 +0.0225 R PF 1.034 maxDD \u2212112.49 R; expectancy/PF fail dev gate",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V21-T2",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "VOL-FUND-BREADTH: V19 gate-first VOL+funding + same causal breadth alignment",
+      "data_costs": "same dev panel/rule",
+      "result": "dev cand n=218 +0.4023 R PF 1.846 maxDD \u221216.83 R vs base n=284 +0.4620 R PF 2.021 maxDD \u221215.75 R; expectancy/PF/maxDD fail dev gate",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V21-T3",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "PORTFOLIO-CORR: combined c2_ft + vol_funding, refuse same-side entry with \u22650.8 correlation over 30 closed 4h bars",
+      "data_costs": "20 pairs dev panel, MTM portfolio 1000/0.5 %/max_open 5/bar 4h/complete data",
+      "result": "base 433 trades +38.08 %/DD 17.37 %/R-ratio 2.19 vs cand 322 trades +21.34 %/DD 16.83 %/1.27; drawdown \u22120.54 pp but return \u221244 % (fails retention & ratio)",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V21-T4",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "PORTFOLIO-SAMESIDE: same combined book with same-side cap 1",
+      "data_costs": "same conventions",
+      "result": "base 433 trades +38.08 %/DD 17.37 % vs cand 202 trades +12.96 %/DD 12.53 %/R-ratio 1.03; drawdown \u22124.84 pp but return \u221266 % (fails retention & ratio)",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V5-MTM",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Mark-to-market replay (concurrent positions, margin, fees, funding, gaps, liquidation) gives a different risk picture than resampling realised R",
+      "data_costs": "risk/DD calibration vs the bootstrap on identical books",
+      "result": "MTM DD 3\u201341 % above realised-only; historical path at the 26th\u201383rd bootstrap percentile; 22\u201331 % of trades exit worse than \u22121 R",
+      "decision_raw": "**ADOPTED as the execution-aware risk engine** (`tools/portfolio_mtm.py`)",
+      "status": "OTHER"
+    },
+    {
+      "id": "V5-BUDGET",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Capping aggregate open risk at 1 % (vs 0.25 % per trade) reduces drawdown",
+      "data_costs": "fixed before the run",
+      "result": "H8 0.25 %: 153/1 384 entries skipped, MTM DD 16.2 %\u219211.7 %, final equity 1.371 vs 1.289",
+      "decision_raw": "**INCONCLUSIVE for return, effective for DD capping**; needs walk-forward before any use",
+      "status": "OTHER"
+    },
+    {
+      "id": "V5-META",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Meta-label filter survives the imputation-leak fix",
+      "data_costs": "Addendum 3 (unchanged)",
+      "result": "H8 0/418 at p\u22650.5; C2 27 trades \u22120.334 R vs +0.0915 R, CI \u22120.80\u2026\u22120.04",
+      "decision_raw": "**REJECT**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V5-GOLD",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "hypothesis": "Gold/Oil edge is valid after removing non-executable spot shorts and incomplete funding",
+      "data_costs": "executability rule fixed before recompute",
+      "result": "67 trades, +0.6565 R, PF 2.038, P(DD\u226510 %) at 0.5 % = 0.003",
+      "decision_raw": "**PAPER_ONLY (n=67)**; previous 114-trade numbers withdrawn",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "Hypothesis",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Finding",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Fix",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Decision",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "B-SD1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d \u22120.147 R (PF 0.81); 180 d \u22120.150 R (n=293); 365 d \u22120.257 R (PF 0.68, n=290)",
+      "decision_raw": "BASELINE (negative)",
+      "status": "OTHER"
+    },
+    {
+      "id": "B-SD2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d \u22120.352 R; 365 d \u22120.298 R (PF 0.57)",
+      "decision_raw": "BASELINE (negative)",
+      "status": "OTHER"
+    },
+    {
+      "id": "B-SDU",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d \u22120.549 R; 365 d \u22120.196 R (PF 0.70)",
+      "decision_raw": "BASELINE (negative)",
+      "status": "OTHER"
+    },
+    {
+      "id": "B-ADP",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d +0.326 R (PF 1.49); 180 d +0.542 R (PF 1.91, n=89); 365 d +0.737 R (PF 2.17, n=97)",
+      "decision_raw": "BASELINE (positive)",
+      "status": "OTHER"
+    },
+    {
+      "id": "B-C2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "365 d +0.126 R (PF 1.21, n=391); 730 d +0.061 R",
+      "decision_raw": "BASELINE",
+      "status": "OTHER"
+    },
+    {
+      "id": "B-GOLD",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "positive every instrument (see V17-GOLD); n=20\u201327 per instrument per year",
+      "decision_raw": "BASELINE (small n)",
+      "status": "OTHER"
+    },
+    {
+      "id": "F-1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "S&D: no material improvement (\u22120.257 \u2192 \u22120.242 R); Adaptive: 0.737 \u2192 0.917 R but the filter is already enforced by the shipped trend gate",
+      "decision_raw": "**No incremental value for S&D; redundant for Adaptive**",
+      "status": "OTHER"
+    },
+    {
+      "id": "F-2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Adaptive 0.737 \u2192 1.028 R (n=77); C2 +0.120 \u2192 +0.075 R (no help)",
+      "decision_raw": "**Candidate for Adaptive only** (tested as V17-ADP2; not material)",
+      "status": "OTHER"
+    },
+    {
+      "id": "F-3",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no *positive* bucket passed FDR; the family's single FDR survivor is negative (Adaptive atr_pct 0.4\u20130.8 %: n=16, \u22120.880 R, q=0.0019, holdout \u22121.20 R)",
+      "decision_raw": "REJECTED as filters (the negative bucket is noted, not turned into a rule)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "F-4",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "C2 positive-carry bucket: IS +0.292 R vs \u22120.165 R, uncorrected p=0.035, **BH q=0.61** on the in-sample half (the first run tested the pooled stream and overstated it; corrected per audit A2-F1)",
+      "decision_raw": "**Not an FDR discovery**; carried to a direct variant test (V17-C2F)",
+      "status": "OTHER"
+    },
+    {
+      "id": "F-5",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no bucket passed FDR",
+      "decision_raw": "REJECTED",
+      "status": "REJECTED"
+    },
+    {
+      "id": "F-6",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no bucket passed FDR",
+      "decision_raw": "REJECTED",
+      "status": "REJECTED"
+    },
+    {
+      "id": "Diagnosis",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Hypothesis tested",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Prior art",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "ADP1/`strict_trend` (pair 4h EMA50>EMA200 + slope)",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "remove mixed-structure trades",
+      "data_costs": "",
+      "result": "committed 10-pair 365 d run (`adaptive_strict_trend_365.json`): n=87, +0.887 R, PF 2.49, holdout +0.428 (vs baseline n=97, +0.737, PF 2.17, +0.388). The 5-pair/90-day probe had shown no effect; over a year it drops 10 trades",
+      "decision_raw": "**REJECTED as not material**: +0.15 R in-sample but only +0.04 R out of sample (n=46) \u2014 same conclusion as ADP2",
+      "status": "REJECTED"
+    },
+    {
+      "id": "ADP2/`btc_strict` (BTC 4h EMA50/200 structure)",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "the shipping BTC filter (ADX\u226535 + 7-day direction) misses slow BTC structure",
+      "data_costs": "",
+      "result": "n=88, +0.829 R, PF 2.38, holdout +0.411 (vs +0.737 / 2.17 / +0.388 baseline)",
+      "decision_raw": "**REJECTED as not material** (+0.09 R from 9 trades)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "ADP3/`funding_tailwind` (side-adjusted settled funding \u2265 5 bp before entry)",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "funding carry identifies crowded, mean-reverting conditions",
+      "data_costs": "",
+      "result": "after fixing a pair-label bug (V17-A01): n=13 of 97, +1.173 R, PF 2.68, holdout \u22121.161 R on 4 trades",
+      "decision_raw": "**REJECTED (too few trades, holdout negative)**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "Implementation",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Data",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Result",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Fold disclosure",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Composition (365 d)",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Sensitivity",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Instrument check",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Correction",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "Result (executable, funding-adjusted, median fallback for pre-floor trades)",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "V18-BOOKS",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Engine gate inside the frozen loop reproduces the V17 lists exactly: original 850/850, tailwind 321/321, short-only 290/290; accounting/constants/indicator checks pass; Free Pi implementation audit **ACCEPT**; runtime safety verified; services started 2026-12-15T03:47Z",
+      "decision_raw": "**RUNNING** \u2014 forward evidence accrues naturally, no fabricated trades",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "V18-ADP-CONC",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "June = +54.2 of +71.5 R (75.8 %); 16 SHORT trades, 3 gap-through-target shorts = 70.5 % of June; unconstrained replay overstates crash capture",
+      "decision_raw": "Descriptive; live-like portfolio rules cut June to 57 % of R",
+      "status": "OTHER"
+    },
+    {
+      "id": "V18-ADP-LOCK",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no lock 53.92 R / June 57.3 % / DD \u22128.65 / OOS 25.65; T=5: 37.87 / 51.6 % / \u22127.60 / 22.88 (fails OOS); T=10: 58.63 / 56.5 % / \u22127.60 / 26.54 (share \u22120.8 pp, not material); T=15: 56.69 / 58.5 % / \u22128.65 / 25.65 (share rises). **Correction:** the first run credited each trade's eventual R at entry instead of on exit (look-ahead) and showed a false +10 R gain; fixed to book R realised on exit, rerun",
+      "decision_raw": "**NOT SUPPORTED** \u2014 no threshold passes; no lock enabled",
+      "status": "OTHER"
+    },
+    {
+      "id": "V18-C2-REGIME",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "baseline Q3 \u22120.169 (81); tailwind Q3 \u22120.401 (24); short Q3 \u22120.341 (21); tailwind better in 7/8 cuts (LONG side loses); short-only better in **7/7** (bear/bull/range, high/mid/low vol, SHORT)",
+      "decision_raw": "**SUPPORTED**; negative quarter disclosed as common whipsaw",
+      "status": "OTHER"
+    },
+    {
+      "id": "V18-MECH-1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=1926 +0.010 R PF 1.01; dev +0.037; holdout \u22120.062 (528)",
+      "decision_raw": "**REJECTED**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V18-MECH-2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=1714 \u22120.027 R PF 0.96; dev \u22120.069; holdout +0.091 (453)",
+      "decision_raw": "**REJECTED** (inconsistent)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V18-MECH-3",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=1203 **+0.197 R PF 1.36**; dev +0.248; holdout +0.048 (303); 20/20 pairs positive; 4/4 folds (+0.331/+0.073/+0.358/+0.048); doubled cost +0.156/PF 1.27 (3\u00d7 +0.115); MC P(E\u22640)=0.5 %; Gate cross-check 180 d n=126 +0.134 PF 1.24",
+      "decision_raw": "**PROMISING_RESEARCH_CANDIDATE (weakening)** \u2014 no forward book yet",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "V18-MECH-4",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=777 \u22120.073 R PF 0.70; holdout \u22120.104 (221)",
+      "decision_raw": "**REJECTED**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V18-MECH-5",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=31 +0.060 R PF 1.10; dev +0.124; holdout \u22120.546 (3)",
+      "decision_raw": "**INSUFFICIENT** (holdout negative, too few)",
+      "status": "OTHER"
+    },
+    {
+      "id": "V18-CORR2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "10/20 caches had only 365 d, so 324 early trades were charged zero funding. Fetched full 2-year public history for all 20 pairs (2,196 events/pair, 2024-12-14\u21922026-12-15), added fail-closed coverage validation, reran mechanisms/robustness/portfolio/overlay. Corrections: MOM +0.012\u2192+0.010, TREND \u22120.025\u2192\u22120.027, VOL +0.200\u2192+0.197, RSI2 \u22120.073\u2192\u22120.073, FUNDING_DIV n18/\u22120.044\u2192n31/+0.060 (holdout still \u22120.546, n=3). All verdicts unchanged",
+      "decision_raw": "**CORRECTED**; prior mechanism numbers withdrawn, complete-funding evidence committed",
+      "status": "CORRECTED_FIXED"
+    },
+    {
+      "id": "V18-CONT-1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Full n=328 +0.479 R PF 2.07 maxDD \u221216.8R; dev +0.496 (261), holdout +0.412 (67, PF 1.89); 20/20 pairs positive; 4/4 folds (+0.612/+0.280/+0.686/+0.412); doubled cost +0.440/PF 1.95; MC P(E\u22640)=0.0%, DD95 19.3% at 1% risk; funding coverage 20/20 pairs valid (2,196 events/pair)",
+      "decision_raw": "**PROMISING_RESEARCH_CANDIDATE** \u2014 post-hoc overlay after seeing V18 results; no forward book, no live change",
+      "status": "PAPER_OR_RESEARCH_ONLY"
+    },
+    {
+      "id": "V18-OI",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "FLOW_REVERSAL n=272 \u22120.054 PF 0.91 (4/8 pairs) \u2192 REJECTED; OI_BUILD_CONTROL n=268 +0.160 PF 1.27 but last 90 d +0.017 and 6/8 pairs",
+      "decision_raw": "**REJECTED / INSUFFICIENT lead** (post-hoc control, short history)",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V18-PORT",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Adaptive+C2-short +62.8 % DD 6.6 % (vs 31.8/25.2 alone); Adaptive+C2-tailwind +60.2 % DD 7.8 %; Vol Expansion +22.4 % DD 11.7 % alone (corr 0.11\u20130.29 with crypto books), adding it gives 50.6 %/12.5 % and all-five 33.6 %/13.0 %; Gold +18.7 % DD 4.4 %",
+      "decision_raw": "Two-book crypto portfolio has the best return/drawdown balance; its DD is slightly above either book alone",
+      "status": "OTHER"
+    },
+    {
+      "id": "V18-CORR",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Funding changes mechanism expectancy by a few 0.001 R (VOL +0.2026\u2192+0.1995; PF 1.371\u21921.365; Gate +0.136\u2192+0.134; OI control +0.164\u2192+0.160); all verdicts unchanged. Portfolio VOL rows changed materially once exit dates were real (fixed: 514 trades/+59.7% \u2192 313/+22.4%); conclusion: VOL is not a strong full-risk portfolio diversifier",
+      "decision_raw": "**CORRECTED**; earlier draft numbers withdrawn, corrected evidence committed",
+      "status": "CORRECTED_FIXED"
+    },
+    {
+      "id": "V18-730",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "S&D V1/V2/Unified \u22120.179/\u22120.202/\u22120.139 R (PF 0.76/0.69/0.78; P(E\u22640) 99.7/98.9/93.9 %; 10/12 span folds negative); Adaptive +0.094 R (PF 1.12; P(E\u22640) 39.8 %; folds \u22120.533/\u22120.460/+0.256/+1.047; 6/22 months positive)",
+      "decision_raw": "**Adaptive downgraded to INSUFFICIENT_EVIDENCE** (365 d +0.737 was the last fold, concentrated in June); S&D confirmed REJECTED",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V19-CORR1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Gate-first **n=357** (V18 overlay n=328; 327 overlap, 30 gate-first-only, 1 overlay-only; no same-pair overlaps). 730d: **+0.4483 R PF 1.978**; dev n284 +0.4620/PF2.021; holdout n73 +0.3950/1.820; folds +0.558/+0.297/+0.586/+0.395; doubled cost +0.4096/PF1.859; tripled +0.3709/PF1.748; MC P(E\u22640)=0.0%, DD95 21.04% at 1%; 14/24 exit months positive (58.3%); 19/20 pairs positive (ATOM \u22120.0553); SHORT +0.4941, LONG \u22120.0899",
+      "decision_raw": "**CORRECTED STREAM / PROMISING_RESEARCH_CANDIDATE**; V18-CONT-1 remains labelled post-hoc overlay; no live change",
+      "status": "CORRECTED_FIXED"
+    },
+    {
+      "id": "V19-E1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Unseen gate-first **n=436 +0.1408 R PF 1.254** (win 40.6%, maxDD \u221228.6R); baseline unfiltered n=1005 +0.0635/PF1.104; years 2020 +0.1637, 2021 \u22120.1472, 2022 +0.4795, 2023 +0.1043, 2024 +0.1261 (4/5 positive); trend bear +0.1708 / bull +0.0106 / range +0.1598; high +0.1827 / mid +0.0929 / low +0.1293; LONG +0.1431 (24), SHORT +0.1407 (412); funding coverage 8/8 = 1.000",
+      "decision_raw": "**PASS** (preregistered gate all true); caveats: smaller edge, 2021 negative, active-month positive share 41%; no qualification",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-E2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Trend bear 149 +0.464, bull 63 +0.223, range 145 +0.530; vol high 163 +0.496, mid 147 +0.347, low 47 +0.598; months 14/24 positive (58.3%), holdout 50%; LONG negative; ATOM negative pair",
+      "decision_raw": "Descriptive; weakness disclosed, no filter change",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-IMP-1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Dev n150 +0.6458/2.632; holdout n37 +0.6608/2.605; unseen n352 +0.1468/1.262; unseen positive-year share 0.60 < core 0.80",
+      "decision_raw": "**REJECTED_OUT_OF_SAMPLE**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V19-IMP-2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Dev n262 +0.4956/2.111; holdout n67 +0.4881/2.093; unseen n412 +0.1407/1.253 (not better than core unseen exp/PF)",
+      "decision_raw": "**REJECTED_OUT_OF_SAMPLE**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V19-IMP-3",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Dev n237 +0.4701/2.070; holdout n64 +0.3784/1.870 (< core 0.395); unseen n357 +0.2087/1.393",
+      "decision_raw": "**REJECTED_OUT_OF_SAMPLE**",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V19-PORT",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "vol alone 119 trades +16.63% DD4.86%; adaptive+c2_short +62.82/DD6.57%; adaptive+c2_short+vol +49.69/9.06%; all existing 312 +53.59/DD10.72%; +vol 360 +42.69/DD12.77%; daily-R corr with adaptive 0.286, c2_ft 0.224, c2_short 0.245, gold 0.123",
+      "decision_raw": "**NO ALLOCATION/RISK INCREASE** \u2014 keep isolated research book",
+      "status": "NOT_ADOPTED"
+    },
+    {
+      "id": "V19-C2-DIAG",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "64 processed pair-bars; 2 raw ADA SHORT signals; first carry 3.869e-5 (0.3869 bp) vs +5e-5 (0.5 bp), short 0.1131 bp \u2192 filtered; second accepted at 04:00Z in both books; historical raw 2261/17520 pair-bars, pass 21.3% tailwind / 19.5% short",
+      "decision_raw": "**NO DEFECT**; no filter loosened",
+      "status": "NOT_ADOPTED"
+    },
+    {
+      "id": "V19-VOL-IMPL",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Engine/parity/tests/docs in `edge-vol-funding` 13fe839 (36 vol tests, 127 paper suite passed); parity 357/357 max error 5e-9, 20/20 funding coverage; audit impl_r2 **ACCEPT conditional**, fixes M1/M2/M4/L4; closure_r1 **ACCEPT**; state dir mode700 + sandbox once + startup verified (service PID 3747083, cycles 2, health ok, existing PIDs unchanged)",
+      "decision_raw": "**ACCEPT / STARTED** (isolated research paper book only)",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-QA",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Final run **48 page records, 0 problems, 0 overflow, 0 non-2xx APIs**, 0 unexpected console errors; 45 screenshots + short trace; 3 confirmed defects fixed in separate worktree: paper Since-start return mismatch, admin email-verify wrong endpoint, billing Request Live first-request 400; `tests/test_v19_playwright_qa_regressions.py` 4 passed (+49 targeted existing)",
+      "decision_raw": "**QA PASS after fixes**; no production deploy",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-FWD",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-V16.7-RPT",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-V16.7-FIX",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "V19-HOST-MAINT",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER"
+    },
+    {
+      "id": "V20-V16.7-W1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "V16.7 report tooling; baseline continuity required",
+      "result": "97/97 samples, 0 missing/failed/gaps/restarts/duplicates, identity unchanged, reboot false, verify ok, integrity ok; C2 1035.7966\u21921021.2522 (\u221214.5444, maxDD 2.187%); commit `8591454`",
+      "decision_raw": "**PASS**",
+      "status": "OTHER"
+    },
+    {
+      "id": "V20-V16.7-W2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "same",
+      "result": "97/97 samples, 0 missing/failed/gaps/restarts/duplicates, identity unchanged, reboot false, verify ok, integrity ok; C2 1021.2522\u2192996.2974 (\u221224.9548, maxDD 2.505%); commit `bfbe9e1`",
+      "decision_raw": "**PASS**",
+      "status": "OTHER"
+    },
+    {
+      "id": "V20-C2-DD",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "Read-only live state + committed 730d and unseen baselines",
+      "result": "Peak 1070.6499 (2026-12-16T16:01Z) \u2192 trough 996.2974 (2026-12-19T04:03Z), \u2212$74.3525 / \u22126.945%, 2.50 days; 12 closed since peak (8 Stop Loss, 4 Time), all SHORT, realised \u2212$19.9841 / \u22123.7882 R; balance is mark-to-market giveback of unrealised gains; max losing streak 4; trailing 8 entries stopped. Historical baseline maxDD \u221246.45 R / streak 26; unseen maxDD \u221239.45 R / streak 29",
+      "decision_raw": "**NO DEFECT / NO RULE CHANGE** \u2014 within historical distribution; descriptive only",
+      "status": "NOT_ADOPTED"
+    },
+    {
+      "id": "V20-C2-E1",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "n\u226540, exp>0, PF\u22651.10, \u226560% year buckets n\u22655 positive; adapter must reproduce 730d baseline 850/850",
+      "result": "Adapter 850/850, 0 mismatches; unseen n=1833, win 36.7%, **+0.0724 R**, PF 1.118, maxDD \u221239.59 R, 5/6 year buckets positive (2019 n6 negative; 2020\u20132024 positive); LONG +0.1388 / SHORT +0.0027; BTC/ETH negative",
+      "decision_raw": "**PASS**",
+      "status": "OTHER"
+    },
+    {
+      "id": "V20-C2-E2",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "All E1 gates + beats unseen baseline expectancy",
+      "result": "n=657, win 37.6%, **+0.1137 R**, PF 1.192, maxDD \u221222.91 R, 4/5 year buckets positive (2020 negative); beats E1 exp; LONG n68 +0.4617 / SHORT n589 +0.0736; high-vol \u22120.1493; ETH/LTC negative",
+      "decision_raw": "**PASS** (research only; no rule change)",
+      "status": "NOT_ADOPTED"
+    },
+    {
+      "id": "V20-C2-E3",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "Same as E2",
+      "result": "n=589, win 36.8%, **+0.0736 R**, PF 1.122, maxDD \u221232.89 R, 4/5 year buckets positive (2020 negative); beats E1 exp; high-vol \u22120.2137; ETH/LTC negative",
+      "decision_raw": "**PASS** (research only; no rule change)",
+      "status": "NOT_ADOPTED"
+    },
+    {
+      "id": "V20-C2-E4",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "Same E1 gates + beats unseen baseline expectancy",
+      "result": "n=567, win 36.0%, +0.0651 R, PF 1.106, maxDD \u221226.50 R; in-sample 730d range +0.1935 R but unseen 0.0651 < baseline 0.0724",
+      "decision_raw": "**REJECTED_OOS** \u2014 in-sample artefact; no rescue tuning",
+      "status": "REJECTED"
+    },
+    {
+      "id": "V20-MON-FIX",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "Root cause + regression test; separate worktree; not deployed",
+      "result": "`(age_s or 1e9)` treated valid 0.0 s as missing; next sample ok/no restarts. Fix `age_within()` on branch `fix/v20-monitor-heartbeat-zero` @ `217609c` (pushed, not deployed); targeted tests 57 passed",
+      "decision_raw": "**FIXED (branch only)**",
+      "status": "CORRECTED_FIXED"
+    },
+    {
+      "id": "V20-VOL-GLITCH",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "Read-only state/journal disclosure",
+      "result": "`ATOM/USDT:USDT: invalid OHLCV`; next cycle 20:05:11Z ok; same PID, state persisted, cycles 1248\u21921250, 0 open/3 closed, `funding_unresolved=0`, error retained",
+      "decision_raw": "**TRANSIENT / DISCLOSED** \u2014 no code change",
+      "status": "OTHER"
+    },
+    {
+      "id": "V20-FWD",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "`tools/v19_forward_monitor.py`, read-only",
+      "result": "All 8 services active; monitor heartbeat ok 468 samples 0 critical/missed no restart; C2 original 4053 cycles/996.2974/18 closed/PF 0.922; C2 FT 1569/959.2511/8; C2 short 1568/959.2575/8; VOL 1250/984.5757/3; staging Adaptive 11 closed \u22120.9903, Gold 2 open, equity 100.0110, unrealised null",
+      "decision_raw": "**OBSERVED** \u2014 100-trade floor unmet for every book; no qualification",
+      "status": "OTHER"
+    },
+    {
+      "id": "V20-TESTS",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "hypothesis": "",
+      "data_costs": "Unit tests for gates, verdicts, streaks, drawdown, rolling worst",
+      "result": "`tests/test_v20_research.py` + V19 QA/policy targeted suite **25 passed**",
+      "decision_raw": "**PASS**",
+      "status": "OTHER"
+    }
+  ],
+  "deduplicated_families": [
+    {
+      "family": "Supply & Demand (V1/V2/Unified/Rejection-confirmed)",
+      "versions": "V1-V17",
+      "ids": [
+        "SD-V1",
+        "SD-V2",
+        "SD-U",
+        "SD-RJ"
+      ],
+      "dedup_conclusion": "REJECTED/RETIRED; repeated filters (structure, BOS, quality, rejection) all negative after costs/funding",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md; STRATEGY_EXPERIMENT_LEDGER.md V17-SD"
+    },
+    {
+      "family": "Adaptive Pro / Adaptive market filter",
+      "versions": "V1-V19",
+      "ids": [
+        "ADP-0",
+        "ADP-MF",
+        "ADP-WF",
+        "ADP-WF2",
+        "ADP-CONC",
+        "V17-ADP/ADP1/ADP2/ADP3",
+        "V18-730",
+        "V18-ADP-LOCK"
+      ],
+      "dedup_conclusion": "PAPER_ONLY / downgraded INSUFFICIENT_EVIDENCE: 730d +0.094R PF1.12, fold1 negative, edge concentrated in June 2026 short crash; variants not material",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V17/V18; V18_STRATEGY_MASTER_REPORT.md"
+    },
+    {
+      "family": "Trend continuation / EMA pullback (TREND)",
+      "versions": "V1-V17",
+      "ids": [
+        "TREND"
+      ],
+      "dedup_conclusion": "REJECTED",
+      "source": "STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "versions": "V1-V17",
+      "ids": [
+        "M1",
+        "M2",
+        "M3",
+        "H4",
+        "H5"
+      ],
+      "dedup_conclusion": "REJECTED across Gate and Binance; no portfolio-level edge",
+      "source": "STRATEGY_TRIAL_LEDGER.md; MOMENTUM_RESEARCH.md"
+    },
+    {
+      "family": "Perp funding carry (H6, CARRY-8H, CARRY-7D, H7)",
+      "versions": "V1-V17",
+      "ids": [
+        "H6",
+        "CARRY-8H",
+        "CARRY-7D"
+      ],
+      "dedup_conclusion": "REJECTED: gross carry real but negative net at taker fees; 7d amortisation negative expectancy",
+      "source": "STRATEGY_TRIAL_LEDGER.md; FUNDING_CARRY_RESEARCH.md"
+    },
+    {
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "versions": "V1-V17",
+      "ids": [
+        "GOLD-XAU",
+        "OIL-CL",
+        "GOLD-PAXG",
+        "GOLD/OIL-R2",
+        "V5-GOLD",
+        "V17-GOLD"
+      ],
+      "dedup_conclusion": "PAPER_ONLY/INSUFFICIENT_EVIDENCE (n small); PAXG spot shorts and incomplete funding withdrawn then corrected",
+      "source": "STRATEGY_TRIAL_LEDGER.md; GOLD_OIL_RESEARCH.md; STRATEGY_EXPERIMENT_LEDGER.md V17-GOLD"
+    },
+    {
+      "family": "Portfolio risk controls (DERISK, CORR-0.8, XASSET, V5-BUDGET)",
+      "versions": "V1-V18",
+      "ids": [
+        "DERISK",
+        "CORR-0.8",
+        "XASSET",
+        "V5-BUDGET"
+      ],
+      "dedup_conclusion": "REJECTED/NOT ENABLED/INCONCLUSIVE: no rule improves matched-risk portfolio across folds",
+      "source": "STRATEGY_TRIAL_LEDGER.md; DRAWDOWN_CONTROL_RESEARCH.md; CORRELATION_CONTROL_RESEARCH.md"
+    },
+    {
+      "family": "C2 trend_pullback frozen baseline",
+      "versions": "V4-V20",
+      "ids": [
+        "B-C2",
+        "V20-C2-E1"
+      ],
+      "dedup_conclusion": "RESEARCH BASELINE: 730d +0.061R, 365d +0.126R; unseen pre-2024 PASS n=1833 +0.0724R PF1.118; paper book running",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V17-B; V20_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "C2 funding tailwind / short-only / E4",
+      "versions": "V17-V20",
+      "ids": [
+        "V17-C2F",
+        "V17-C2T",
+        "V18-BOOKS",
+        "V18-C2-REGIME",
+        "V20-C2-E2",
+        "V20-C2-E3",
+        "V20-C2-E4"
+      ],
+      "dedup_conclusion": "RESEARCH CANDIDATES (E2/E3 unseen PASS; E4 REJECTED_OOS); forward books c2_ft/c2_short running, not qualified",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md; V20_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "versions": "V18",
+      "ids": [
+        "V18-MECH-1",
+        "V18-MECH-2",
+        "V18-MECH-3",
+        "V18-MECH-4",
+        "V18-MECH-5",
+        "V18-CONT-1",
+        "V18-OI"
+      ],
+      "dedup_conclusion": "MECH1/2/4 REJECTED; MECH5 INSUFFICIENT; MECH3 PROMISING then VOL+funding (V19-CORR1) research candidate; OI pilot rejected",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V18; V18_STRATEGY_MASTER_REPORT.md"
+    },
+    {
+      "family": "VOL expansion + funding tailwind",
+      "versions": "V18-V21",
+      "ids": [
+        "V19-CORR1",
+        "V19-E1",
+        "V19-E2",
+        "V19-IMP-1",
+        "V19-IMP-2",
+        "V19-IMP-3",
+        "V19-VOL-IMPL"
+      ],
+      "dedup_conclusion": "CORR1 corrected gate-first n=357 +0.4483R PF1.978; E1 unseen PASS n=436 +0.1408R PF1.254; improvement variants REJECTED_OOS; paper book running",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V19; V19_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "V21 breadth/portfolio trials",
+      "versions": "V21",
+      "ids": [
+        "V21-T1",
+        "V21-T2",
+        "V21-T3",
+        "V21-T4"
+      ],
+      "dedup_conclusion": "ALL REJECTED_AT_DEV (expectancy/PF/return-retention gates); holdout/unseen not evaluated",
+      "source": "STRATEGY_TRIAL_LEDGER.md; V21_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "Risk/measurement tools & monitor fixes",
+      "versions": "V5-V20",
+      "ids": [
+        "V5-MTM",
+        "V5-REGIME",
+        "V5-META",
+        "V16.7 windows",
+        "V20-MON-FIX",
+        "V20-VOL-GLITCH"
+      ],
+      "dedup_conclusion": "V5-MTM ADOPTED as risk engine; V5-REGIME diagnostic only; V5-META rejected; V16.7 windows PASS except historical FAIL kept; monitor fix verified not deployed",
+      "source": "STRATEGY_TRIAL_LEDGER.md; V20_CONSOLIDATED_REPORT.md; V21_CONSOLIDATED_REPORT.md"
+    }
+  ],
+  "source_index": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 7705,
+      "sha256": "e9081ca981b226ee8d1844377c75dcae696541bbe3578dcffe6c9def8066fca6"
+    },
+    {
+      "path": "AUDITOR_MODELS.md",
+      "bytes": 8592,
+      "sha256": "1575754d4e75fc22739a3d48a2d8ec9edc45dfd2a15da0cae89f60e918ba8137"
+    },
+    {
+      "path": "AUDIT_REPAIR_HISTORY.md",
+      "bytes": 18161,
+      "sha256": "e33ff9c7d551b81098fa19a119e4683e7c65a0781707811f70da684cc177a599"
+    },
+    {
+      "path": "CHATGPT_AUDIT_REMEDIATION.md",
+      "bytes": 27815,
+      "sha256": "eacfe0100096a52927ef924740ae57bedc6070b877354465c7e94aecb0890ff0"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 1335,
+      "sha256": "47ffd34ecb9517ee5f8d093d8486147200fe38999303d482bc79d3f571b72d9a"
+    },
+    {
+      "path": "FINAL_ENGINEERING_ACCEPTANCE.md",
+      "bytes": 16058,
+      "sha256": "7b2cb305084e51a0ba2b05a1e02959b1f3ccc354d2ee3ed8bc729747c6b486ad"
+    },
+    {
+      "path": "FINAL_INDEPENDENT_AUDIT.md",
+      "bytes": 6396,
+      "sha256": "69b7d9b54afb91053b9c432755ac2b7429b9cb509bb764a7d6184a69bac1b164"
+    },
+    {
+      "path": "FINAL_LAUNCH_READINESS.md",
+      "bytes": 6228,
+      "sha256": "9dceac3bb74e347f793fc208f9ee3146f52ad73f46ad24fe4565195e6579cd2a"
+    },
+    {
+      "path": "FINAL_OWNER_HANDOFF.md",
+      "bytes": 30861,
+      "sha256": "0cb86724d4c0307722ee513a25028b915339894fbbf36d6cf129ca2f0265c966"
+    },
+    {
+      "path": "FINAL_PRODUCTION_READINESS.md",
+      "bytes": 12616,
+      "sha256": "8ae7c28c832e359153b99a13d8a398420eb7bcabfc9ca9f15f592611ac840284"
+    },
+    {
+      "path": "FINAL_VERIFICATION_REPORT.md",
+      "bytes": 6009,
+      "sha256": "00bb12d6b4a26d35c71683c0d6bfa28d169b940da56abe1c226020191a6ec2bb"
+    },
+    {
+      "path": "FORWARD_PAPER_TRADING_STATUS.md",
+      "bytes": 12651,
+      "sha256": "d8a9d35c931e580f941dde627d5f69ba523eddb1eea06fdc771dba76cf14c1e2"
+    },
+    {
+      "path": "FREEPI_MODEL_USAGE_AUDIT.md",
+      "bytes": 16186,
+      "sha256": "626d7d3ba4196dce9e84efc5f75fb40469aa7992a2551ddbfb10608adb55098a"
+    },
+    {
+      "path": "FUTURE_ROADMAP.md",
+      "bytes": 817,
+      "sha256": "877b8013bb7787440f87086e439a7120319365dcac553628c52d7309fe8244bf"
+    },
+    {
+      "path": "INDEPENDENT_MASTER_AUDIT.md",
+      "bytes": 138486,
+      "sha256": "7da1b0b3f333851b57fe928df9988e55a11fb4022b24dafbe51c6bcdc166f478"
+    },
+    {
+      "path": "INDEPENDENT_STRATEGY_AUDIT.md",
+      "bytes": 65766,
+      "sha256": "25f1d1fb615b594360990b97dad80d01f76472c2d281d25d25e5727c1285cff2"
+    },
+    {
+      "path": "INTEGRATION_BENCHMARKS.md",
+      "bytes": 20367,
+      "sha256": "3f8e512920f84e46c2ed982d5caaaba1e2e617ee92820af1f1fa212acfce1b38"
+    },
+    {
+      "path": "MASTER_ENGINEERING_FINAL_REPORT.md",
+      "bytes": 19163,
+      "sha256": "ea314950a010edb39012b274d8505a04e52108e4caa951f6f46ac88d4d55df43"
+    },
+    {
+      "path": "MONTHLY_PERFORMANCE_REPORT.md",
+      "bytes": 6147,
+      "sha256": "7a44056fcdbb1323e29926215e4ab09fb304bc7b42820b198fe131c2cdcfeab8"
+    },
+    {
+      "path": "PAPER_TRADING_QUALIFICATION_PLAN.md",
+      "bytes": 5986,
+      "sha256": "daf3c11a0206221a43abe18060c6af66a8f5074f09ee0f7bea44b554d3a2b30e"
+    },
+    {
+      "path": "PLATFORM_ACCEPTANCE_MATRIX.md",
+      "bytes": 6176,
+      "sha256": "4bca870fe14735cea68fcf824e9a5671eed8185de981e8b12e884e1179eddc41"
+    },
+    {
+      "path": "PLATFORM_MASTER_PLAN_V5.md",
+      "bytes": 5956,
+      "sha256": "97bb100576748004eb1ef4b767146bcc917b45d8f31724037ebf4feb6e5d4e10"
+    },
+    {
+      "path": "PLATFORM_MASTER_PLAN_V6.md",
+      "bytes": 3825,
+      "sha256": "87d878554ad2ee6f618360f5289fc816aec1d86f210b67b0fe3f047984e922f6"
+    },
+    {
+      "path": "PLATFORM_V5_FINAL_REPORT.md",
+      "bytes": 7936,
+      "sha256": "8111d845f3253b1fdd00084c79980a1af63b2ebed8a24a329a55e49fff35a21e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9935,
+      "sha256": "3c23356f13263316b5cc8868b3076c2daaf779588183f4f9429ef148f4fd6564"
+    },
+    {
+      "path": "RELEASE_V7.md",
+      "bytes": 2871,
+      "sha256": "8d5a37105968f4c9740b1f206dfc84b2351b51bc9c5495bbe4b658dd787e656a"
+    },
+    {
+      "path": "RESEARCH_DEFECT_LEDGER.md",
+      "bytes": 11116,
+      "sha256": "a06a6a18424fd6f32c20438e4d538c5d86c1e8f327484eddaff51c2aac2e4f3a"
+    },
+    {
+      "path": "STABILITY_DEFECT_CLOSURE.md",
+      "bytes": 4606,
+      "sha256": "96197bf8e14e328e532459d5d016cd94c688253a969c31da66073ea5eb8f7190"
+    },
+    {
+      "path": "STAGING_DEPLOYMENT_V8.md",
+      "bytes": 8779,
+      "sha256": "d93cfd66234c267addf25b1f617ac6fa61a403b29f6d4a7e323688ac5ace333a"
+    },
+    {
+      "path": "STRATEGY_AUDIT_REPAIR_HISTORY.md",
+      "bytes": 7532,
+      "sha256": "2cbf65c413469958c4c8c954fe1c3c11a9e87505fbbbfea463d13df7355eab99"
+    },
+    {
+      "path": "STRATEGY_COMPARISON_REPORT.md",
+      "bytes": 7235,
+      "sha256": "eb396e02531a2eee86dd2841435ae67baf3cf4449752c4aa3f7a839a0ed82d04"
+    },
+    {
+      "path": "STRATEGY_EVIDENCE_V16_3.md",
+      "bytes": 4426,
+      "sha256": "86de928f2de95483fb5fccaeb8fb4ceebc5351b01c1183474cf52c4044cc2ab1"
+    },
+    {
+      "path": "STRATEGY_EXPERIMENT_LEDGER.md",
+      "bytes": 30872,
+      "sha256": "620a5803fc66f702e4ab334a7598c8d7cc62357122b81c461684e87399010d64"
+    },
+    {
+      "path": "STRATEGY_MASTER_FINAL_REPORT.md",
+      "bytes": 17233,
+      "sha256": "4c0bffb8e3ff7ac911f444e63cc216398a290e39bdff93f13a4abde59cd95542"
+    },
+    {
+      "path": "STRATEGY_PERFORMANCE_FINAL_REPORT.md",
+      "bytes": 20225,
+      "sha256": "577d52ba4065f19fe87d6f32d1bafb1c1ec0c287d7b3acd478e0f97c031af2ee"
+    },
+    {
+      "path": "V14_DEPLOYMENT_RUNBOOK.md",
+      "bytes": 11729,
+      "sha256": "7ea55e057c8e1b106ba9fe187600ba63d220f50ab75fa845446adbee325393b0"
+    },
+    {
+      "path": "V14_FINAL_ACCEPTANCE.md",
+      "bytes": 14573,
+      "sha256": "464879d6be57eb1e50790d0489eb3851150bab03e337f7d77612a691aff29cc3"
+    },
+    {
+      "path": "V14_FUNDING_INTEGRITY.md",
+      "bytes": 14141,
+      "sha256": "7d1e0d7619225a38716b310934053401d4e582728e1f15cddc92bd379c1f265e"
+    },
+    {
+      "path": "V15_24H_FINAL_REPORT.md",
+      "bytes": 5801,
+      "sha256": "d4cff494adc5768c5905272161bc86d44681d88cc56dcbeaa42d0900bff55837"
+    },
+    {
+      "path": "V15_MONITORING_PROGRESS.md",
+      "bytes": 4209,
+      "sha256": "8d4a26c5a77aadc301e2c46cc628f37ad3c27aff061c0d1a18abfcaf2194adb3"
+    },
+    {
+      "path": "V15_POST_DEPLOYMENT_ACCEPTANCE.md",
+      "bytes": 4302,
+      "sha256": "6dc1ee69f2470d49c939287d5e95d14ddf53ce4b6ce9445ef48b69c771fe4526"
+    },
+    {
+      "path": "V15_PRE_DEPLOYMENT_VERIFICATION.md",
+      "bytes": 3335,
+      "sha256": "28c9bdf6f2ec9358b02b1f88f93b3e219cf2b5c5690d07271e49c74e87c00f67"
+    },
+    {
+      "path": "V16_1_AUDIT_REMEDIATION.md",
+      "bytes": 14541,
+      "sha256": "ecf849b787534a2d8528c79af2e5bd08fa9c101bda61b87d366f04c639833c78"
+    },
+    {
+      "path": "V16_1_FINAL_ACCEPTANCE.md",
+      "bytes": 10147,
+      "sha256": "c38177f1d2060982e506e8a4401f9dd54c4bda28e5c5c04ab9ee964820aba3e0"
+    },
+    {
+      "path": "V16_2_FINAL_PREDEPLOYMENT.md",
+      "bytes": 10851,
+      "sha256": "9fa8a44acc5cb3dad1c0e3b4c3061984a4682a8ac7f93b26270b15baaf7655d4"
+    },
+    {
+      "path": "V16_2_POST_DEPLOYMENT_ACCEPTANCE.md",
+      "bytes": 11002,
+      "sha256": "5acebbfa004b0ac318ed65cfbbb297910653435b35f60820aa70df74e909b4c3"
+    },
+    {
+      "path": "V16_3_FINAL_ACCEPTANCE.md",
+      "bytes": 10145,
+      "sha256": "4e4eeccc7484c2035d447b470df3b910f122408ec587825e52dc38506402bce2"
+    },
+    {
+      "path": "V16_3_POST_DEPLOYMENT_ACCEPTANCE.md",
+      "bytes": 6141,
+      "sha256": "70e953152c7b24db538a08b076b505c16008944e14716a7b7c5cc2884a6da79a"
+    },
+    {
+      "path": "V16_7_MONITORING_BASELINE_CORRECTION.md",
+      "bytes": 4340,
+      "sha256": "3f0adb9be65eb4ce3e9a4924272a49dea9471bc1a9b9493597e40c8215f59313"
+    },
+    {
+      "path": "V16_CORRECTION_REPORT.md",
+      "bytes": 9839,
+      "sha256": "c44761eb39a15316b21281ec7b688e38d5ce7eba7adbcfaef4dac3c783cf7cd1"
+    },
+    {
+      "path": "V16_FINAL_ACCEPTANCE.md",
+      "bytes": 10913,
+      "sha256": "229ac4b7f35e1676261122cc8cc5a40eda052a2ff32d0ea5aca1484180db142f"
+    },
+    {
+      "path": "V16_ROOT_CAUSE_ANALYSIS.md",
+      "bytes": 14858,
+      "sha256": "2ab1fc9234e3cf6e25f0f1bbe2b2af8f415e4a7ef2908b513ac61aaef231f029"
+    },
+    {
+      "path": "V18_CONTINUATION_REPORT.md",
+      "bytes": 12423,
+      "sha256": "ce0e75fcd4cbd5a0ab753b7fc46ddb4c1459215cf348a0f179396dcab956c2ec"
+    },
+    {
+      "path": "V18_EXECUTION_AUDIT.md",
+      "bytes": 24633,
+      "sha256": "db8b1071d6294b573a0282781d712580d99375dc6b7653236640db2c2ba51eb9"
+    },
+    {
+      "path": "V18_STRATEGY_MASTER_REPORT.md",
+      "bytes": 25341,
+      "sha256": "bcdadcbee850f52b83c1ec2842d38042707987e56a9021dd3f851e3e4372e61e"
+    },
+    {
+      "path": "V19_CONSOLIDATED_REPORT.md",
+      "bytes": 33455,
+      "sha256": "6dc57a6b1520a5ae28b5ce0a91790ccb6dc287f275a42b44533cbaa2dd0885e9"
+    },
+    {
+      "path": "V20_CONSOLIDATED_REPORT.md",
+      "bytes": 20728,
+      "sha256": "33fd12f624b24aecdf9c63a88fe6b75f16541632dbccab436dcf6089757b17b4"
+    },
+    {
+      "path": "V20_MONITOR_FIX_STAGING_PROPOSAL.md",
+      "bytes": 6053,
+      "sha256": "6a67706d588a881b5dadcc5826fc506fa27bfc7bae667f5fb84e1a99fb0cb180"
+    },
+    {
+      "path": "V21_CONSOLIDATED_REPORT.md",
+      "bytes": 17571,
+      "sha256": "6cd31339f3fb6b4d66030cd6e4e6820bc8d5d589d39616a60af89ba77622fbd6"
+    },
+    {
+      "path": "V6_ACCEPTANCE_MATRIX.md",
+      "bytes": 4888,
+      "sha256": "91b477d5566669593a23e14cb3b8225e858425618bb7cc35928f9ecedd0fb414"
+    },
+    {
+      "path": "V6_DEPLOYMENT_RUNBOOK.md",
+      "bytes": 2134,
+      "sha256": "875092b06487df3585d3cbbfed516e7a2471dc6af1f3bffa089cbc24ce3667da"
+    },
+    {
+      "path": "V6_DISASTER_RECOVERY_REPORT.md",
+      "bytes": 1583,
+      "sha256": "a77dddfb03d1ff6457a68f8fec86f619d31ad54e58ba102200e731f3b85df497"
+    },
+    {
+      "path": "V6_EXCHANGE_QUALIFICATION.md",
+      "bytes": 2269,
+      "sha256": "cf59b752aeecf7d6443fef46066dcd866d268ec21c9d5b4c0515c96dbefa1b52"
+    },
+    {
+      "path": "V6_FINAL_VERIFICATION_REPORT.md",
+      "bytes": 5990,
+      "sha256": "ea28cc6398e8d4f65c977c8834fc2097a61ffd9db8f59779cecb53bd966f9dbd"
+    },
+    {
+      "path": "V6_OWNER_HANDOFF.md",
+      "bytes": 2079,
+      "sha256": "98e58eeeb22df6a67b8453a4603208f7cf62a8b1e5914f981a250f205e95b5ce"
+    },
+    {
+      "path": "V6_PERFORMANCE_REPORT.md",
+      "bytes": 1907,
+      "sha256": "9a5a2332f92c035b8d8ec427014b0775e3bb7fd721b92f1e1a96f9677132f6ec"
+    },
+    {
+      "path": "V6_PROGRESS.md",
+      "bytes": 996,
+      "sha256": "ac9772295119509c5db8ff31bb3dd6ab0afa161840019a3ca91d5d7cf90c1888"
+    },
+    {
+      "path": "V6_SECURITY_AUDIT.md",
+      "bytes": 3409,
+      "sha256": "45d145de8c81a995bc2968481e7f831db029b42f54c740c2f0e7c23ba73037da"
+    },
+    {
+      "path": "WORK_PROGRESS.md",
+      "bytes": 74711,
+      "sha256": "79d0ed573934281492e8babbe24a2fdb2b283fbfc2e18444ccb7d62b5179d851"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_ENGINE_DESIGN.md",
+      "bytes": 3187,
+      "sha256": "7be8d1b78b034b8101e49102d544e62173db4af005863bdea6461c0cc88b4c50"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_EXTENDED_VALIDATION.md",
+      "bytes": 3551,
+      "sha256": "7399172b0ce0a18c022d159465a85bc8f5de15f23e5d599bb2037e5af1a68a32"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_FOLD1_ANALYSIS.md",
+      "bytes": 3156,
+      "sha256": "02424c8540dc7e3851decc7ed27087663a9f6dff0974dff76f9ef8bc34da6bd6"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_FREQUENCY.md",
+      "bytes": 1580,
+      "sha256": "a140b953206b375adba502e6bb73405dbc119189c7516fe696ef7bfc6ce4dc08"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_NO_TRADE_DIAGNOSTICS.md",
+      "bytes": 4322,
+      "sha256": "9d9860137a11911801baa79ead6cab6316fe1e0e0394baf8dcdeac22806c6a23"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_ROOT_CAUSE.md",
+      "bytes": 4928,
+      "sha256": "f899345af17e3614b66bbe03ea9f7028356b484cb25d08d173c19eb7a66f7086"
+    },
+    {
+      "path": "docs/recovery/ADAPTIVE_STABILITY_RESEARCH.md",
+      "bytes": 4305,
+      "sha256": "4e1b4caeb5b3af3228255ea9f8acd86bee53e494736f948ff5c763faf32e58e2"
+    },
+    {
+      "path": "docs/recovery/ARCHITECTURE_AUDIT.md",
+      "bytes": 10677,
+      "sha256": "3a2fad74fbd71bd3ba1f4b230db9455cf7be24f30bad1b71d743a144f1b57c03"
+    },
+    {
+      "path": "docs/recovery/BACKTEST_INTEGRITY_AUDIT.md",
+      "bytes": 3481,
+      "sha256": "5763691edafcd36ba73f5e36c6e82f34834b8b042e557c0c5a992fc0d9a00325"
+    },
+    {
+      "path": "docs/recovery/BACKTEST_RESULTS.md",
+      "bytes": 4440,
+      "sha256": "6c0f615d50bced5de214394a146557c82c5b7d52b122b5113bb5fbc3418df32a"
+    },
+    {
+      "path": "docs/recovery/BACKUP_RESTORE.md",
+      "bytes": 3998,
+      "sha256": "64cd85e7ce2acd1527bc0b4e61f80ffcc3641365cd478c9fce9a80735095893d"
+    },
+    {
+      "path": "docs/recovery/CORRELATION_CONTROL_RESEARCH.md",
+      "bytes": 3887,
+      "sha256": "6d4170f17bef976819b4a59bdf05255f98cda362bfc3de891ae3c8b70e33ee8f"
+    },
+    {
+      "path": "docs/recovery/CROSS_ASSET_PORTFOLIO.md",
+      "bytes": 2696,
+      "sha256": "7af6c5a9d77aa11ff86a9bc59272077b0458b29f932dc064aa91b61d93f141fb"
+    },
+    {
+      "path": "docs/recovery/DATASET_MANIFEST.md",
+      "bytes": 4435,
+      "sha256": "08bcaa4f8f231e78da1545cb37cc0ab3456713563d72cd8d03067c7da9d05163"
+    },
+    {
+      "path": "docs/recovery/DRAWDOWN_CONTROL_RESEARCH.md",
+      "bytes": 4016,
+      "sha256": "2b40061172048c21243b14369e9cdbd44c30f502972dc7d1383570ae53239a57"
+    },
+    {
+      "path": "docs/recovery/EMULATOR_TEST_REPORT.md",
+      "bytes": 4206,
+      "sha256": "f40754c33fbdd578a6befbb072a012e732e951f150683c2394038aae1988d328"
+    },
+    {
+      "path": "docs/recovery/EXIT_RESEARCH.md",
+      "bytes": 6629,
+      "sha256": "872c44c2c4f10bc909dfeb823267f5bd9ac6697c0bc3a4d14b28de2942c49d38"
+    },
+    {
+      "path": "docs/recovery/EXTENDED_RESEARCH.md",
+      "bytes": 1728,
+      "sha256": "4a521c2160cbbfa79d94831282b289889370224a4c2f22a0e792f04c759ed5a3"
+    },
+    {
+      "path": "docs/recovery/FINAL_ACCEPTANCE_V4_REGISTER.md",
+      "bytes": 13267,
+      "sha256": "8d006887f06313609b8b362577853a593606d982b58840d507d799d4905191ed"
+    },
+    {
+      "path": "docs/recovery/FINAL_AUDIT_1.md",
+      "bytes": 4316,
+      "sha256": "d168b6bed0ada980d3356ac8fc4025e2d8afaf61d8887ce58699d57a49cf1048"
+    },
+    {
+      "path": "docs/recovery/FINAL_AUDIT_2.md",
+      "bytes": 5806,
+      "sha256": "7b1ee3ca42f9d3a43d912af1de844c0cc952fe79c8e91799cef064e75c527a2a"
+    },
+    {
+      "path": "docs/recovery/FINAL_AUDIT_3.md",
+      "bytes": 3060,
+      "sha256": "532c6e4b82f066bc195e1a96ed875b1f1da9e09458cb841a1dd3c214e866adea"
+    },
+    {
+      "path": "docs/recovery/FINAL_AUDIT_4.md",
+      "bytes": 2151,
+      "sha256": "e0b22088f29f6ac6965ca3e95323ebb904354f1c64fc354e0f43c519652fbc99"
+    },
+    {
+      "path": "docs/recovery/FINAL_REPORT.md",
+      "bytes": 19874,
+      "sha256": "afe32842abe92f809896142f725c326f1284a8ca912dac7d40aeee26f85da95c"
+    },
+    {
+      "path": "docs/recovery/FINANCIAL_INTEGRITY_AUDIT.md",
+      "bytes": 7121,
+      "sha256": "d7b113175194ed9d74c2f020894a4ae78a3964c592d5e3c918ad103d6053d4e8"
+    },
+    {
+      "path": "docs/recovery/FORWARD_TEST_REPORT.md",
+      "bytes": 4082,
+      "sha256": "0bdb42eb5f4f3842673b3133be30a92f28428b1cabdd44d15290c4e75a7dfcad"
+    },
+    {
+      "path": "docs/recovery/FUNDING_CARRY_RESEARCH.md",
+      "bytes": 4191,
+      "sha256": "cd8457ad558961488e72b92af1f021f00022deeaa51a820759f7e973ae750197"
+    },
+    {
+      "path": "docs/recovery/GLM_DEFECT_REGISTER.md",
+      "bytes": 11990,
+      "sha256": "c924cc377f05180f9b0c5b8627688b6fe708f95f12794fb6ae294e130aca1706"
+    },
+    {
+      "path": "docs/recovery/GLM_INDEPENDENT_AUDIT.md",
+      "bytes": 7029,
+      "sha256": "7e2420c125c73fd6eab1b46f405b1b210758407f21bc020666dfb4e65dd0226e"
+    },
+    {
+      "path": "docs/recovery/GOLD_OIL_EXTENDED_VALIDATION.md",
+      "bytes": 3709,
+      "sha256": "c251b5cfcb7b73349186142eecaaaabd239f3d3fcf646d87801a8f8eebc08b1d"
+    },
+    {
+      "path": "docs/recovery/GOLD_OIL_RESEARCH.md",
+      "bytes": 2997,
+      "sha256": "30832e8da51f658044ca6a348755bbc7202e41ec4994e506721281f5138f1358"
+    },
+    {
+      "path": "docs/recovery/HOLDOUT_REPORT.md",
+      "bytes": 4664,
+      "sha256": "f8c1fe916289df937bf34dc44e82b75d941620385d9c3c6d664ae66f21241b50"
+    },
+    {
+      "path": "docs/recovery/LAUNCH_CONFIGURATION.md",
+      "bytes": 3052,
+      "sha256": "89522125160b14b9e4b2cab64af23b9740fa9eae69fe116d8708d6f7181f299d"
+    },
+    {
+      "path": "docs/recovery/LOAD_TEST_REPORT.md",
+      "bytes": 2519,
+      "sha256": "83a2514039769de52d5e684c5b07ca5374c5fbb3c2a842b44c66fa51fc29fe6c"
+    },
+    {
+      "path": "docs/recovery/MASTER_PLAN.md",
+      "bytes": 2353,
+      "sha256": "a5f31885359825d1c93334b9406cbac4a7fb01e13a53febd9dcb3d1c9173629c"
+    },
+    {
+      "path": "docs/recovery/MIN_ORDER_AUDIT.md",
+      "bytes": 2497,
+      "sha256": "09cb18f81b9ff1031abbc4ae1b6e78bfb044585cbd62b4f60f4c5b3e4135511f"
+    },
+    {
+      "path": "docs/recovery/MODEL_REVIEW_HANDOFF.md",
+      "bytes": 10721,
+      "sha256": "bf3c6ec7fec9fed1a85f7b0fc91ab8ce3d7b45146a3cf43e617a010f48055c36"
+    },
+    {
+      "path": "docs/recovery/MOMENTUM_RESEARCH.md",
+      "bytes": 2286,
+      "sha256": "90aa0f3f90a52b3f42b1f06ac463e88b261c373de46f405911fa78f49f437254"
+    },
+    {
+      "path": "docs/recovery/OVERNIGHT_REPORT.md",
+      "bytes": 10133,
+      "sha256": "9fd1f81253a308733abcaa198424428a9eecc7d5dcc2a4d1e47cae4874340e34"
+    },
+    {
+      "path": "docs/recovery/PAPER_LIVE_PARITY.md",
+      "bytes": 4552,
+      "sha256": "aa0ec4a50d557dd8e2c1945cbfa8dc0de535d82d1ec09bd5b8b7f22a2cb36628"
+    },
+    {
+      "path": "docs/recovery/PLATFORM_CAPACITY_V5.md",
+      "bytes": 2148,
+      "sha256": "60d667b7632b26bb73b145592a203e6f9a4227a6cdb880c55bbcc85d022c755e"
+    },
+    {
+      "path": "docs/recovery/PORTFOLIO_RISK_REPORT.md",
+      "bytes": 3265,
+      "sha256": "034921d31ec67836057c6537722164dff370b619eeefce7960d00272bd9a4ecb"
+    },
+    {
+      "path": "docs/recovery/PORTFOLIO_SIMULATION_REPORT.md",
+      "bytes": 4314,
+      "sha256": "fe49a8d4164234c41b1397e2ca0339127bc6cb3af8656578194114630984d86f"
+    },
+    {
+      "path": "docs/recovery/PRODUCTION_LAYER_AUDIT.md",
+      "bytes": 7609,
+      "sha256": "482143d1cfa6aea843c44bab653a81dac2edc3b2e0e0941263b72ec372fb38ba"
+    },
+    {
+      "path": "docs/recovery/README.md",
+      "bytes": 3204,
+      "sha256": "1de9fdb570a8a3bfa9820a3313afc75535ed62657931fb8523c89694c435269b"
+    },
+    {
+      "path": "docs/recovery/REAL_CLIENT_TEST_REPORT.md",
+      "bytes": 3466,
+      "sha256": "04f7a412bbf6f80241841e4107c2c8f9087dbdbcfb6aaa8803bf9f600d378eef"
+    },
+    {
+      "path": "docs/recovery/RECONCILIATION_FIX.md",
+      "bytes": 2817,
+      "sha256": "f5e07337637f4a4a9d6a16251e0e1706e71bbd9599262fe5fe8c9b9dc11c2683"
+    },
+    {
+      "path": "docs/recovery/REGIME_RESEARCH.md",
+      "bytes": 1752,
+      "sha256": "d41208c82cb35d077a8b658953aaab4af0282b8e61904e23d11ac2a600fcef8e"
+    },
+    {
+      "path": "docs/recovery/RELEASE_CHECKLIST.md",
+      "bytes": 8526,
+      "sha256": "4b97932b48deff53173c06e2b6cc5eecfc3a18651644cc98638d81fe0e65226a"
+    },
+    {
+      "path": "docs/recovery/RELEASE_NOTES.md",
+      "bytes": 9651,
+      "sha256": "4734add10c0f5e9972a1291e5a4e890552e11f460604a0049496c9a63f55cf59"
+    },
+    {
+      "path": "docs/recovery/RELEASE_PACKAGE.md",
+      "bytes": 1103,
+      "sha256": "baf545f811c99490625913bfeb2fb76f2771fb704959f99282b38958cf6087d5"
+    },
+    {
+      "path": "docs/recovery/RESEARCH_ENGINE_V4_HANDOFF.md",
+      "bytes": 2893,
+      "sha256": "771891cab0a7893bed535047fba800dc641f598c52a78390c2bfb5407b353501"
+    },
+    {
+      "path": "docs/recovery/RESEARCH_EVIDENCE.md",
+      "bytes": 4038,
+      "sha256": "79ad0c547fea47d86dc4f21ef0d2061265fef71291329f092e97f6fc395e54a9"
+    },
+    {
+      "path": "docs/recovery/RISK_AUDIT.md",
+      "bytes": 7139,
+      "sha256": "0b0b14ee1f074868be7e94a37264dcceede2d034be0cef299302feba0cdb8105"
+    },
+    {
+      "path": "docs/recovery/RISK_PROFILES.md",
+      "bytes": 4563,
+      "sha256": "977ea3a46be399cd038e111c0880f525d696150659d19801d57cea96de5a5d2d"
+    },
+    {
+      "path": "docs/recovery/ROOT_CAUSE_ANALYSIS.md",
+      "bytes": 4427,
+      "sha256": "ac2e606ba913fb366480d77130e3d0309b5397aeede9ab3986ca57a6f4d5a81d"
+    },
+    {
+      "path": "docs/recovery/SD_REJECTION_RESEARCH.md",
+      "bytes": 4056,
+      "sha256": "801654ed2a4881f7298dbd8e118db9d8cee6403f68667e136391a92b0eaf40ad"
+    },
+    {
+      "path": "docs/recovery/SD_UNIFIED_FAILURE_ANALYSIS.md",
+      "bytes": 2392,
+      "sha256": "366e70c8a56ebfb05ead699c991a9730d61f8e72c7abf8a5d1f128bea307b3e1"
+    },
+    {
+      "path": "docs/recovery/SECURITY_AUDIT.md",
+      "bytes": 7379,
+      "sha256": "d99006e63433b97f33afe58d54ef54bccccac824b04a2f00e28da04db3e507b6"
+    },
+    {
+      "path": "docs/recovery/STAGING_DEPLOYMENT.md",
+      "bytes": 2668,
+      "sha256": "9086550562a50792cce751095773ee6293d9647f8f7376b292c1a17abc0dc404"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_AUDIT.md",
+      "bytes": 4538,
+      "sha256": "fa61bbf48409ac6d85ec36516a3684267a7f8d49be2b57040d4488d1812ab811"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_DISPOSITION.md",
+      "bytes": 3701,
+      "sha256": "e89d1ff234d6f5378c1863cee7413372b4ca1601a8b52f814988490967f0a7bf"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_ENGINEERING.md",
+      "bytes": 5877,
+      "sha256": "87a3fa9675cc1977eec1af5c6dcc86b716d1a8d4dc90ceaa821e7d3b4ce0fe1b"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_HYPOTHESES_V3.md",
+      "bytes": 3233,
+      "sha256": "8b1030dfb57f3b3a8f1be0cddb9d281f24281419995212a172306a2317aa952a"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_LIFECYCLE.md",
+      "bytes": 2958,
+      "sha256": "990d687ef7d01a0199f4715a69d6ba8dd5723619a1facce8a8cdb6a49193c5dd"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_MASTER_PLAN_V3.md",
+      "bytes": 5215,
+      "sha256": "ebb65035fc5712805db9545d04b1a3d5450f61daf88e5e18ebef785cfb8194ab"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_MATRIX.md",
+      "bytes": 7626,
+      "sha256": "3cf156bc3f23ddc220ca24aca00d6da784441847221670ef1413d5451867f10f"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_QUALIFICATION_FINAL.md",
+      "bytes": 1893,
+      "sha256": "20b0b1a654e10db690eb14d8f7609174f9ce4a275ebde56d93b886cefdbe67eb"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_TRIAL_LEDGER.md",
+      "bytes": 9364,
+      "sha256": "4848bbb6a8e578eb827e569dcb27065695288ffc01163ae768fcd936dc8d0916"
+    },
+    {
+      "path": "docs/recovery/STRATEGY_VALIDATION_MATRIX.md",
+      "bytes": 6609,
+      "sha256": "c828306d7cf68f86a7e14a3f55741e1e457e3024c94ab13868d76c06e830f6bc"
+    },
+    {
+      "path": "docs/recovery/STRESS_TEST_REPORT.md",
+      "bytes": 2485,
+      "sha256": "f348b9e939911aedbde2a3490f63454f7fd6e50e20449a154df696a8e58794d5"
+    },
+    {
+      "path": "docs/recovery/SYSTEM_STATUS_AUDIT.md",
+      "bytes": 2514,
+      "sha256": "76c0a64c233993eb38de878a6fa3c2ec9b140b5241460055524cb13e2bb11117"
+    },
+    {
+      "path": "docs/recovery/TASK_LEDGER.md",
+      "bytes": 28190,
+      "sha256": "a2284ec3a34315d2716f7575ec479561f36a48d892772f24fa36fb928670b29a"
+    },
+    {
+      "path": "docs/recovery/UI_TEST_REPORT.md",
+      "bytes": 3378,
+      "sha256": "6322b734284d35e0c5c99b29d2b9e093e0dc1a748077b70b851f9af21709ef2f"
+    },
+    {
+      "path": "docs/recovery/WALKFORWARD_ALIGNMENT_AUDIT.md",
+      "bytes": 3816,
+      "sha256": "a025e8cbe42c9f3e9380c85ce7c1873b5766a0c97cf26a9a8bfa90697f0eafad"
+    },
+    {
+      "path": "docs/recovery/WORK_PROGRESS.md",
+      "bytes": 50510,
+      "sha256": "6a6e53df26a7349893c039be0675e2fe8a8bfa6675bebf6663fa44db12b5fbb8"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/README.md",
+      "bytes": 5103,
+      "sha256": "59b79cfc55dd07511f209cf57f0d90c1ad4463ad32c9192f3edcdb3bab1e7352"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/load_test_v16_6.json",
+      "bytes": 401,
+      "sha256": "0a662ca590f9e1b2c5ded245a8112495b2a93001222ad3805740c227bb8cf343"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round1.meta.json",
+      "bytes": 1646,
+      "sha256": "8a73ec601751f0be79f5f3bbf24bcd994feea4a94c202d80d2876d95fa37c93b"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round2/round2.meta.json",
+      "bytes": 1634,
+      "sha256": "14bcd46aff4873c7e2aa8f7e9c29fede008248e104ee1bec54d19ea7fd4f62c7"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/INDEPENDENT_MASTER_AUDIT_round3.md",
+      "bytes": 73816,
+      "sha256": "537668e39030902710ec46a1f72071c43aa7c24e7f1e46b0b25fa26b20c59eda"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3.meta.json",
+      "bytes": 1092,
+      "sha256": "f1199b254466f80f3a4b93800040ae2d9062faf39bd05e9fd68eb611f3d0fbcc"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3b.meta.json",
+      "bytes": 2107,
+      "sha256": "0db83eadabdd9a707037c2437e4e272276ed33d20eb82af6ea379f30e6062208"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3c1.meta.json",
+      "bytes": 1349,
+      "sha256": "6741bb66fd051f983047cdcd614e1be470b70d1d5305a6896c3963971b6980e5"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3c2.meta.json",
+      "bytes": 1349,
+      "sha256": "384ca146b519d91a5a23aa1b914dfb6d0397e29d737bdbbfafda74f9d249d38e"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3d1.meta.json",
+      "bytes": 1349,
+      "sha256": "becb0dc0f9db9a770d6b98342e3e856f806dbc8ba22dab27bd6b3cef9ff67262"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3d2.meta.json",
+      "bytes": 1144,
+      "sha256": "3c573ca9645889af31410db5fd3f4eca1bf68b6d3c8da5fd22ee6934cda4f635"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3d3.meta.json",
+      "bytes": 1144,
+      "sha256": "f5b3147b1aaff7ed0de47ed83e1d6694744c3174d89b15d66417901c7d5a407f"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3d4.meta.json",
+      "bytes": 1144,
+      "sha256": "6349f3fe052d66ea75e48056f3b518a037d94adcb93e89022cd114b5c08a139c"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3d5.meta.json",
+      "bytes": 1144,
+      "sha256": "19b42307175ce895996a634a615e469a7b62d71d2e46bc599dad5f7ddeffa947"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round3/round3e1.meta.json",
+      "bytes": 1646,
+      "sha256": "1234cbd3e72b9966d0aa417f84d9d7610f4a5e84f70816cd10c8b147559b4dae"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round4/INDEPENDENT_MASTER_AUDIT_round4.md",
+      "bytes": 59331,
+      "sha256": "a1bd06e3dcfc28d26b45d2cee7b472c05f3df9c7292c88aa493e0d9b197a8f8c"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round4/round4.meta.json",
+      "bytes": 1636,
+      "sha256": "3bb2a3e7ac27b25e611a7b7bfe3ce923e4266a7932dd7c9acbd4e61db559c45b"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round5/INDEPENDENT_MASTER_AUDIT_round5.md",
+      "bytes": 105941,
+      "sha256": "987ef974a119efcd22bff95449ba1aac9ac1b4e4ca88a3636a4b7a15d751bc8a"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round5/round5.meta.json",
+      "bytes": 2467,
+      "sha256": "88f295b81e2eb7f12e5bd1873fc5a059478acd4b2d45dbd47c6acc35ec298d69"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round6/INDEPENDENT_MASTER_AUDIT_round6.md",
+      "bytes": 118492,
+      "sha256": "4b753063153a7325d5575330d4fdd1c7510243bda977f20516dca631f43e21ef"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round6/round6.meta.json",
+      "bytes": 1563,
+      "sha256": "028052996afc78a681b36f4db035941b0df3c424649c9293e30b8b99d60e477c"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round7/INDEPENDENT_MASTER_AUDIT_round7.md",
+      "bytes": 116863,
+      "sha256": "83919fc6560b8f5973b8580367d5cee4f007a5fba10bb5e893d292dc3023af5e"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round7/round7.meta.json",
+      "bytes": 1562,
+      "sha256": "e6bc7d028822f1ba228ddeaac39a6e8ebb2fa15bf3ed1273e322891d9e792179"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round8/INDEPENDENT_MASTER_AUDIT_round8.md",
+      "bytes": 138486,
+      "sha256": "7da1b0b3f333851b57fe928df9988e55a11fb4022b24dafbe51c6bcdc166f478"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/round8/round8.meta.json",
+      "bytes": 1562,
+      "sha256": "2c0a36482760fb79148d57e48bb50022fb63eecb721ada1798b85ae31a523f06"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/strategy_round1/strategy_r1.meta.json",
+      "bytes": 1607,
+      "sha256": "61e187d67a109054eda6b4b1c94fa5822e89886b92dd573593a7ce878e49fcb3"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/strategy_round2/INDEPENDENT_STRATEGY_AUDIT_round2.md",
+      "bytes": 42296,
+      "sha256": "a763d84bc0be020d7101b086aa006673152164f490ad957514160d907d7b36ef"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/strategy_round2/strategy_r2.meta.json",
+      "bytes": 1613,
+      "sha256": "9ac402509861a944e1cac78d3b50b0249b2a7389516ff0f86a86485432ffb364"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/strategy_round3/INDEPENDENT_STRATEGY_AUDIT_round3.md",
+      "bytes": 34378,
+      "sha256": "092f4a2d85102e08fbdbf7c63ec0c11056ed78fbdd17102d2c1c92abca785efb"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/strategy_round3/strategy_r3.meta.json",
+      "bytes": 1612,
+      "sha256": "57be4b09ad1275e0fce5fea67111a9c010a5a3212eb2d91ead84a0d612a3eea5"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/v16_5_collector_checkpoint.json",
+      "bytes": 549,
+      "sha256": "f4ec52da4365e1fadaca2eb1629d7f15503738599db54be0e68bb7e2a6238365"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/v16_5_recovery_gap_correction.json",
+      "bytes": 720,
+      "sha256": "0fa558594c73e01947fda874f8c175dd5fa5f5f7c2480a4da290d3f8cdf8d96a"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/v16_6_endurance_recovery.json",
+      "bytes": 2310,
+      "sha256": "24a710d92120ba7caddc3e530af6e848282b751428497aa2d31968a09af200e0"
+    },
+    {
+      "path": "research/external_tech/evidence/audit/v16_6_soak.json",
+      "bytes": 2310,
+      "sha256": "24a710d92120ba7caddc3e530af6e848282b751428497aa2d31968a09af200e0"
+    },
+    {
+      "path": "research/external_tech/evidence/deployment_v167.json",
+      "bytes": 35333,
+      "sha256": "60b9a707989ae29f3569d23a9577f1f8a72774f8e2015e673d79da09f2edc428"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/evidence.json",
+      "bytes": 31694,
+      "sha256": "ebb468b86a2c941b8e464a7eec4237d726c215dc411dbb24814a240e49a1afe0"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/post_reset_credit_check.json",
+      "bytes": 12090,
+      "sha256": "ace5ecfb4dec056699885e0bdbb757bd780f41bb403bd43cde2ce3da3db92cc5"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/account_after.json",
+      "bytes": 1142,
+      "sha256": "63c5d67066c6855c6833044695b152e1974390cd11c71776b7724adbfed54932"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/active_consumers.json",
+      "bytes": 4742,
+      "sha256": "1f5ad4b6e45fae78027ced299ae973f58a99f1563eaf146d59a39ff86ed99795"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/catalog.json",
+      "bytes": 5577,
+      "sha256": "b3a9c355c7a441a678ce4125a766d57cb85394e0c55405e31ff1d6c329003acf"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/cli_provider_attempt.json",
+      "bytes": 1169,
+      "sha256": "3474ed9d37fd343ff4e019e3ebd5513ceb77a534230a85c55c3f596f0bda4d12"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/idle_check.json",
+      "bytes": 1753,
+      "sha256": "7990da39c5ae1ed1f8e2bdc1b32c06cc174b3e7d8f7bd8da5646d7b89bfaf5a3"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/post_reset_after_execution_audit.json",
+      "bytes": 2084,
+      "sha256": "3553326a2d1c4fbb199e3ae02728238ba47f5c2708040968656a0b79c4695adf"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/post_reset_baseline.json",
+      "bytes": 1160,
+      "sha256": "37f114db3a358fe25cf3e8201c5432b62a11c3f86b4ce73b4bc30ff4e6399c2f"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/probe_glm_deepseek.json",
+      "bytes": 2229,
+      "sha256": "ea53f4d7fc390ec610b0dc5d5e5dac9f2b40b815d9704a9575ca69392bf053f6"
+    },
+    {
+      "path": "research/external_tech/evidence/freepi_model_audit/raw/probe_particle.json",
+      "bytes": 1655,
+      "sha256": "1d7de90f1415d1ceca986692641d739d36968f20f583bd7faa1fba29a90b6fbf"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/audit_a05_latency.json",
+      "bytes": 487,
+      "sha256": "977a7d21fcce1291fe01d2346dc3a07d1abd6bac82f13836a0b4bc2c741914fb"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/audit_v142_b01_b05.json",
+      "bytes": 1622,
+      "sha256": "8d00387b3eb8208baff775317a5763a2c1f8b77cf11d4cb32f0b1a24f890df7b"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/audit_v15_final.json",
+      "bytes": 4348,
+      "sha256": "e9cdc7cb7c0eac097fabd0f2470dd833f052f68c28e13614a6f359d14f37b3f2"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/h1_reconciliation.json",
+      "bytes": 1556,
+      "sha256": "b3df7a14fea8e1969ab50de8f7c12a9965d10eac2983243b5247a8747a4cb59a"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/migration_restore.json",
+      "bytes": 4387,
+      "sha256": "b2cc500c6021e9a733bf11d860b073a1527d975a11999eb5f879ac65d4a3fda4"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/perf_bench.json",
+      "bytes": 473,
+      "sha256": "701603b5dbd1260bb3ec99ed7aae31f61510fd16c0f08a9bfcdbcbf3e15fb2d5"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/preflight.json",
+      "bytes": 3857,
+      "sha256": "54f1e47a00d02ea8f855387d54caa8bdfb267af48db1e7714554421b06440eac"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/v15_24h_summary.json",
+      "bytes": 144467,
+      "sha256": "ba6b705fcf41c39ad3e08d87a5493cae5e74bd1d244f3fb0016bf3e21bc0f1e7"
+    },
+    {
+      "path": "research/external_tech/evidence/funding_v14/venue_validation.json",
+      "bytes": 3151,
+      "sha256": "67b7c8eec3fd49f46f640db4df6ca2fd592d078bd2580cf6ab6be2146c527793"
+    },
+    {
+      "path": "research/external_tech/evidence/staging_verify_v167.json",
+      "bytes": 14953,
+      "sha256": "a2742b59b6a9d2ed4b492610db1312afed77865e9ecc547fb55ee206fe8c78aa"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/adaptive_funding_tailwind_365.json",
+      "bytes": 12404,
+      "sha256": "bc6ea3570d4a575198effe622c65c5934ccc69e199d665d0493655f07d1977d7"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/adaptive_strict_trend_365.json",
+      "bytes": 56757,
+      "sha256": "77298fa610a8af6efa88b4cabfa0610b2a8865b44714224c10e5b5495403f060"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/adaptive_variants_365.json",
+      "bytes": 120468,
+      "sha256": "ff41bc3e8aecf6c49340646bd6b253a5e64617cdb603b82d31a90ddd4f404ab4"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/c2.json",
+      "bytes": 596707,
+      "sha256": "668f3d1a6cbf94cae55e5d361d7df924f3bebe4b19a39ce6eedb0e06494106cb"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/c2_robustness.json",
+      "bytes": 11260,
+      "sha256": "e53906afb3a58ec633e0c5d5b7ae9bdc5f9c3b693fa45220f4a9303a84bd7f1a"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/c2_short_only.json",
+      "bytes": 178597,
+      "sha256": "a672d18439f53f49b3963a6b006c72dbe0fc3018142143af462fe232be1b88e5"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/c2_threshold_scan.json",
+      "bytes": 19497,
+      "sha256": "79d188ea3dcc448cbc718b17b7fbd5c3dcd30ebcc48f022ac616965045921ad1"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/c2_variants.json",
+      "bytes": 1585554,
+      "sha256": "ec7370ccf468f7120966afff221f28de367360392f5e29e796363d7561516a5e"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/causality_btc.json",
+      "bytes": 2854,
+      "sha256": "6817972e9487e6c65b72bb3defbf42f393f91efee87899841804237664fa6e26"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/coverage_audit.json",
+      "bytes": 1383,
+      "sha256": "efdcbafebb70d47fc7ac394c90cb695b633e46941bc8c1897068ea3aec45b0f6"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/features_adaptive_pro_365.json",
+      "bytes": 19228,
+      "sha256": "fb46f643ecb1d1927d61936515ca97bfee0a112c6c256ab2360ec560dc0cc1a4"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/features_c2_365.json",
+      "bytes": 21992,
+      "sha256": "315f874775d9a875fbac0be85e01f742f71971e0b7c74d084349d02b7cb73efd"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/features_supply_demand_unified_365.json",
+      "bytes": 20348,
+      "sha256": "6a451aaaf43d0414e54cad43762ed7524e6fdec4aae024730012aad4a95c5b12"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/features_supply_demand_v1_365.json",
+      "bytes": 22132,
+      "sha256": "8b4d8a7f1be9f301c6918e8b4dda0cc7e992a08dffceb2b422f2e9e402afb715"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/features_supply_demand_v2_365.json",
+      "bytes": 20335,
+      "sha256": "a4d11cdfbdf3ad914a46774afe6bd95bb22584a9d5f8f50ad230e9e22b3b752a"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/gold_executable_funded.json",
+      "bytes": 66640,
+      "sha256": "44e9e85e1c284edd20353b9893e3351de4eaa6000d05d419837433ff367d4c1b"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/gold_oil_lab_tp6.json",
+      "bytes": 11316,
+      "sha256": "426ede3119c324057b3fe6c950d0ca6614acc63c8ab94b502495d16dd6875884"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/gold_oil_trades_tp6.json",
+      "bytes": 72664,
+      "sha256": "f4d61d1a531ca1ffeb556d6c4382165c8e6ff5a10fbf8a5b4cfe47cdf7d3693c"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/gold_qualification.json",
+      "bytes": 15178,
+      "sha256": "8110236dfc09c435966edb41974e40988a597813a5dcbf816f0abf6217429bb3"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/live_books_20261213T1900Z.json",
+      "bytes": 21141,
+      "sha256": "17a392e583d642bef31655ba60bca209388d4fdb6673bf7e685fe73c56d3433c"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/monthly_all.json",
+      "bytes": 19990,
+      "sha256": "54d2fc9b64bc5127dfd91ff1f0ba39713734964b4bce291d46bb2beecf6ca221"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/monthly_c2.json",
+      "bytes": 3837,
+      "sha256": "24b57910fe44a4e002c2508adf81b3728a949eba5b93ef104357878f811e5265"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/summary.json",
+      "bytes": 51114,
+      "sha256": "e2aba7a2d45fce6ece0b300c563fc99d2ca76b5a7fa15947e7479416a907dbce"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/win180.json",
+      "bytes": 383007,
+      "sha256": "9c7dbcf08792a8528f85a775412f5d337bff41147e602d3f772ca704c51532e5"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/win30.json",
+      "bytes": 49793,
+      "sha256": "ab249bd2106269cd12ed70b0d1bfbbefb1df628c1ee23af438aabc261bf3da23"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/win365.json",
+      "bytes": 380017,
+      "sha256": "124ba0242aee294c5d42c3a14a157cea5d7534bd7a775313cef6a69c56272889"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/win730.json",
+      "bytes": 763491,
+      "sha256": "6d98f4ecd60e1158e6867732b35aa067cb86005c2b1c041109cecf8adaf3fd6c"
+    },
+    {
+      "path": "research/external_tech/evidence/strategy/win90.json",
+      "bytes": 198787,
+      "sha256": "7ec8854843991fac06b420a7b61913ace1148606f01026a1a9dd4438c6f7ee87"
+    },
+    {
+      "path": "research/external_tech/evidence/v16/v15_report_dry_run.md",
+      "bytes": 97973,
+      "sha256": "a3b9369c205fb97a5a5aec20292ca139d65372fb94b94562131f4a7c7a0bf43d"
+    },
+    {
+      "path": "research/external_tech/evidence/v16/v15_report_dry_run_summary.json",
+      "bytes": 148410,
+      "sha256": "96cc87811ada7af03239d9fa3b8a0f39b747e0ca0110d7a604f7a3d324bd29a9"
+    },
+    {
+      "path": "research/external_tech/evidence/v16/v16_correction_evidence.json",
+      "bytes": 15227,
+      "sha256": "8263e07a674837a230ebfee19b484e3a5fde353c35909d2750d421ba29ec22ee"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_1/deployment_rehearsal.json",
+      "bytes": 9232,
+      "sha256": "19fe05431fd5f03326c6154b3bdb238c62afc7af7bf3899f10d0f1607fb9a369"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_1/reproduction_push_old.json",
+      "bytes": 744,
+      "sha256": "65bb1b5a2c383898a0d36a8f805254e3a0adcc7577366d2cce9453e819512827"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_1/reproduction_static.txt",
+      "bytes": 3566,
+      "sha256": "88dc1b10a3f31acf9cefb10f907c2f0abe4400dfb6d695e9d85be8464257d3c2"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_1/synthetic_24h_selftest.json",
+      "bytes": 357,
+      "sha256": "be23e402d22adc0f5529952e5ad9a1ad9067c3e2bad7c19659d1b6dc84747d38"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_2/deployment_execution.json",
+      "bytes": 34395,
+      "sha256": "68d71f1a5443bcce2a0e02953155e31333f1b5fa83828c2e4ddc35a787636aa5"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_2/deployment_rehearsal.json",
+      "bytes": 9233,
+      "sha256": "426abc66e0909a4823a6347adf6f886d3e34729dc4562ca095923b00c9456ea4"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_2/timer_drill.json",
+      "bytes": 2033,
+      "sha256": "26830ffd792781edbc301bf1d4e730096d3243d54ef9ca454e0b4f2055f34afb"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_3/boundary_evidence.json",
+      "bytes": 5341,
+      "sha256": "6311bce83b2c3d9f54cda4df6010e093d200bcf65efe0a058da9424b3c33ef57"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_3/deployment_execution.json",
+      "bytes": 35885,
+      "sha256": "ddf23e2f8cb1ffa5c3bfdc4d5594640c33ed17a876893a1b5afd23e5347bf8dc"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_3/report_env_verification.json",
+      "bytes": 2276,
+      "sha256": "56ffc8100b6ed6d5ee51ea650b1e16ccca4075d21c6b32cc8bb4036f88a2e643"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_3/settlement_deadline_verification.json",
+      "bytes": 3880,
+      "sha256": "cb111a9c3a12d4623b0f5aca3fecf4f59256250301f94a370d8d566b3c33d808"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_3/storage_investigation.json",
+      "bytes": 5670,
+      "sha256": "208c237fd30893a51406234e14345ba814f40b81a8fd1bb633df60eb2d3b8a7d"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_3/strategy_evidence.json",
+      "bytes": 20688,
+      "sha256": "5823301dadd4497da99466f157d78ce0c605b1146582356913dabe0a3976e309"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_4/boot_verify.json",
+      "bytes": 1523,
+      "sha256": "7ac07bde970af0dda903d08278069c0023b73e711b8abd42e843f6ebcc5b1747"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_4/collector_state_after_recovery.json",
+      "bytes": 573,
+      "sha256": "63465f942ecd4fca7b96feaac4ae92aaf8f21cf89a1c328f04ab02b69d208bac"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_4/retention_plan.json",
+      "bytes": 9480,
+      "sha256": "5e0d340f9052a5484ddb1946420e14330a5921893e0d736ec17e7504f29c9ba2"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_4/root_cause_evidence.json",
+      "bytes": 6993,
+      "sha256": "6e07b67770935fc14ff1d6ab5329b5e2ffbc6fdfc7034063b7d2f32f48d1f934"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_7_historical_witness_sha256.json",
+      "bytes": 10312,
+      "sha256": "505b95b9ac97ef7994d8cb9410299ebe19c872c6ed3bf2e47ba67edaac3647b9"
+    },
+    {
+      "path": "research/external_tech/evidence/v16_7_monitoring_baseline_correction.json",
+      "bytes": 10813,
+      "sha256": "4d21886cb228a751fb09b74f2d0183a42332012bcc5fbb5e73cf6200b44a32d1"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/adaptive_concentration.json",
+      "bytes": 3428,
+      "sha256": "321bf1e41ec9dbcfc4b7e6580dcbe64fffcc3ca752bae4abfaebf04411c2a659"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/adaptive_lock.json",
+      "bytes": 3028,
+      "sha256": "8e40c5561f7d0a504fd12e4461067a72e9761224832e87e82298e9970f2c9aa7"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/c2_impl_audit/V18_C2_VARIANT_IMPLEMENTATION_AUDIT.md",
+      "bytes": 12720,
+      "sha256": "d473e79eb1d870ed569f273ba78d45f9f64dd74e07d0398b38919a4de8787d60"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/c2_impl_audit/impl_r1.meta.json",
+      "bytes": 1596,
+      "sha256": "7306bef8405bf0419402fa314e7dc37515fc9d13f00ffe30fa496e7962690750"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/c2_regime.json",
+      "bytes": 63486,
+      "sha256": "54fb7e7f77406506c9496ed8fe6140a0f85d588adc9541951a10c922d2b1abf3"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/c2_variant_runtime_safety.json",
+      "bytes": 4412,
+      "sha256": "07fa9d767e5e7c352b8825148ead893854e67b297f7dbabfcd8cedd8234ffe5d"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/data_manifest.json",
+      "bytes": 39807,
+      "sha256": "6234029920c0ea7b1364c194208cde07685814a4da0243cf0a4e433d8a151ff1"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/execution_audit_r1/V18_EXECUTION_AUDIT.md",
+      "bytes": 24633,
+      "sha256": "db8b1071d6294b573a0282781d712580d99375dc6b7653236640db2c2ba51eb9"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/execution_audit_r1/closure.json",
+      "bytes": 2285,
+      "sha256": "dbc39bcede61fc9c9df4c8fc848459049f3124806adcacc1e1c71280aac68150"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/execution_audit_r1/execution_r1.meta.json",
+      "bytes": 1860,
+      "sha256": "d4945a14a02ad8823a321a7ad16c2a6758ae409c5a50c363659460addb676b36"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/forward_status.json",
+      "bytes": 4195,
+      "sha256": "24308624f8c990f929d50be2c5a95a3d07a6dbe38081d552c761ffe6f3f3f8b4"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/forward_status.md",
+      "bytes": 862,
+      "sha256": "ac88192a8d4d9c0097192a2eb553821932e8f99c6a2a49d6b795cc79177ba9ee"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/mechanism_robustness.json",
+      "bytes": 3335,
+      "sha256": "5936a6cc8c907acf179e42c02e36446dd1997b2f41becbf4fbf1ecdebae63ef8"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/mechanisms_4h.json",
+      "bytes": 3434188,
+      "sha256": "7313ea3f8b1b3f174d4e2ba390cc85b6cd883986c27fc51aa516d22dfec0b10e"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/mechanisms_funding_coverage.json",
+      "bytes": 4052,
+      "sha256": "d2ceed45930e056e4a2019049b5064c6198703e20432e4afe569371e3257d6ce"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/oi_divergence_pilot.json",
+      "bytes": 234460,
+      "sha256": "e30d714ce6a12c51b50041ced6c6a0cc8793a0aa37cc9c5496e05bbc043b0806"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/portfolio.json",
+      "bytes": 33046,
+      "sha256": "3c934840103e9fbc3ff797880074a78c5d9da855e7248d526a5a1de2b2d52e5f"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/research_audit_r1/V18_RESEARCH_AUDIT.md",
+      "bytes": 13303,
+      "sha256": "3961ef0ae558850e3351bb1905c2baa0957eaca08a5933c158a6022751c9f6b7"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/research_audit_r1/research_r1.meta.json",
+      "bytes": 1572,
+      "sha256": "22a395c675a54e1019b7256d7bb3a02f8fd446fc8d4eb11b81b648bca8ea0dbb"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/vol_expansion_gate.json",
+      "bytes": 69398,
+      "sha256": "1c7b5451f2b12c6e562c201efb1a74eed59c211a50a5b2c510c397c84a2f6684"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/vol_funding_overlay.json",
+      "bytes": 202911,
+      "sha256": "cc15ec9db4ddbc38b0557a787db155a6d2d29b6cfe3b113fd7b4f8c381b90472"
+    },
+    {
+      "path": "research/external_tech/evidence/v18/win730_summary.json",
+      "bytes": 4747,
+      "sha256": "2da69e2f2336fce41aa7fd8d2042bb6e67123ca08aa31921b8f426d86cb2f986"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/V19_PREREGISTRATION.md",
+      "bytes": 3894,
+      "sha256": "3aac804f7edca8999626278922753f342ee298eeb22615c96855afba8c0867cd"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/advanced_research.json",
+      "bytes": 51256,
+      "sha256": "d3551a30da306ea1820b77d29e749957282a085e6c33ac018fbd0dbf460ee2d9"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/c2_no_trades_diagnosis.json",
+      "bytes": 23534,
+      "sha256": "1b1550f4612014b22bf7a15988f836a2e45ecb224462a406aa249e1b02995847"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/forward_status.json",
+      "bytes": 32584,
+      "sha256": "e731e55d4517201788b749f60971a25dc5ef7e5c25b5c1c229f1cb8ce185bc4a"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/forward_status.md",
+      "bytes": 2545,
+      "sha256": "371f432ce01f4f0affea8a0ed2dfe0a9f4fefa1de09ebb3e0e148884e4297a9c"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/playwright_qa/qa_evidence.json",
+      "bytes": 79461,
+      "sha256": "3408efb6d5e1676cf11313049f75ef781b0bf220e5902eefa237106ed31bd6f8"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/portfolio.json",
+      "bytes": 38223,
+      "sha256": "33c17a040e82a1b2124e271b325eea89d54617dcbbca5d71d15f1ea495973fc5"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/unseen_data_manifest.json",
+      "bytes": 5742,
+      "sha256": "b26f7ca25c4f19593a9183fb24e27b14c4240e58843e10a065d52aa3f7745790"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/unseen_validation.json",
+      "bytes": 272195,
+      "sha256": "817545092ca2db49c6193dd4f1f25e23bebe7511ad5c760ad6e89deca10bc1ee"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/v16_7_report_status.json",
+      "bytes": 35791,
+      "sha256": "c00771e46e224216673dff131019b9b7465b5d829e834b9895fe95ba531d93f5"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_gate_first.json",
+      "bytes": 233202,
+      "sha256": "76efd766cc1cf01fce301426a5715f33caaf9616749fbc285c07888584e22fa7"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl/parity.json",
+      "bytes": 5816,
+      "sha256": "9c3a823c88c5463150c1622455cf86cdcd25f2ef2d5658cd16eab2f27bc46e0d"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/V19_VOL_FUNDING_IMPLEMENTATION_AUDIT.md",
+      "bytes": 16549,
+      "sha256": "e3d7a58927cba51013f0c2c79c06ec3580d87521fa8c2c4070dbeae66bfd39e3"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/credit_after_audit_r2.json",
+      "bytes": 852,
+      "sha256": "cf8dea24a6b82bf0403a1d364dd1d325156c0bab1a8983edb63193397315f479"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/credit_before_audit.json",
+      "bytes": 850,
+      "sha256": "644c0c4f7297f7a2e9537c33a64984a5e166117aa95ac2a175b9e63547e6bcd4"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/credit_before_audit_r2.json",
+      "bytes": 850,
+      "sha256": "952e8b360757760e8beed13113fa142b35e2fb359d089ba1a0686cf369b11d05"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/impl_r1.meta.json",
+      "bytes": 1882,
+      "sha256": "6b0bd987afce1e11df5dc3ab081e2eaa3780e8ed28ae04e90a2dc96e2e327f44"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/impl_r1.partial_skeleton.md",
+      "bytes": 618,
+      "sha256": "41f12511b29670ff3f59f8a18c4d6861bb1c1396b88b07e4882786d74ce9d327"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/impl_r2.meta.json",
+      "bytes": 1810,
+      "sha256": "fc19e26a4353ddeccf90853b0ac14c7fc3fa86136d2bc63ff1429056b7d9f47d"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/parity_after_fix.json",
+      "bytes": 5816,
+      "sha256": "dd9011a32d06019c27d02dc77e3a205599fa0c9831c838406bc78d75c70c97c1"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_audit/runtime_safety.json",
+      "bytes": 3457,
+      "sha256": "d1d4b64d7ddc1f3a89979c2a1a357c7ea9c6d0be40f9c906b7664cd661345361"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_closure/V19_VOL_FUNDING_CLOSURE.md",
+      "bytes": 8173,
+      "sha256": "885e9f3f90410ca928c8d5cb2dfb212154800270ea4ae4b66b9b0dea4f4cc52c"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_closure/closure_r1.meta.json",
+      "bytes": 1809,
+      "sha256": "6dae7a43d2a390a6234facef28a92fe47b106003badf2ce67010e935f7a1c571"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_closure/credit_after.json",
+      "bytes": 850,
+      "sha256": "2f7359a0179252fad6da7fad3749cb1e425a50b640e29855decb569c2ee9db2f"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_closure/credit_before.json",
+      "bytes": 852,
+      "sha256": "78be75c93db8a8c07fa933b04b46b85e7777eda9532135bf67e20fb84024f3ac"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_closure/runtime_before.json",
+      "bytes": 2195,
+      "sha256": "0aa3a975b35af0f92df9a21987d350826cbcc016f01426e55081054b29fe26bf"
+    },
+    {
+      "path": "research/external_tech/evidence/v19/vol_funding_impl_closure/runtime_start.json",
+      "bytes": 4184,
+      "sha256": "e3ea6186d669a9e44bd28bd8f2bdf6139a1d633cf91d9fa7be2cc95f00655055"
+    },
+    {
+      "path": "research/external_tech/evidence/v20/V20_PREREGISTRATION.md",
+      "bytes": 5747,
+      "sha256": "4f840fb55b7bf10cde9700fc3aa405ec320a073bf6ec9a5baf96e3d6055d20d9"
+    },
+    {
+      "path": "research/external_tech/evidence/v20/c2_drawdown_investigation.json",
+      "bytes": 13821,
+      "sha256": "1ffd8de38f895edcbf4fc105275d43910c6831976c7a245a1a4b58fe2c53280e"
+    },
+    {
+      "path": "research/external_tech/evidence/v20/c2_drawdown_investigation.md",
+      "bytes": 2116,
+      "sha256": "9ce6d38c0544fd27f24c4dbc3a762bd58d242107847e3b48f155ffa5130f06d9"
+    },
+    {
+      "path": "research/external_tech/evidence/v20/c2_unseen_validation.json",
+      "bytes": 2344291,
+      "sha256": "3d1c7811e1d44a54e99602080263ce3a33beaea3b241e0e59c9b84182f205546"
+    },
+    {
+      "path": "research/external_tech/evidence/v21/V21_PREREGISTRATION.md",
+      "bytes": 10794,
+      "sha256": "a89f9c470c9b6c745b07f107ca9b841c45fda02a0042abbc4a713bf997ce3ed1"
+    },
+    {
+      "path": "research/external_tech/evidence/v21/breadth_trials.json",
+      "bytes": 29694,
+      "sha256": "c831ab0a4c8b808a4a62e1e67c660a8a9d039874b462a2ad8a49bc88d93965fc"
+    },
+    {
+      "path": "research/external_tech/evidence/v21/portfolio_trials.json",
+      "bytes": 15976,
+      "sha256": "c098be48d2ab0a1ab7668354c39e8966fb0f65381d5dac3f9505e54ab93b7191"
+    },
+    {
+      "path": "research/external_tech/evidence/v21/reference_comparison.json",
+      "bytes": 142693,
+      "sha256": "a969c7e61cbf4b5e784ba8268a4bf0f453ab94a7f6ce42474a0f3ad88548fa8a"
+    },
+    {
+      "path": "research/external_tech/evidence/v21/unseen_extra_manifest.json",
+      "bytes": 8479,
+      "sha256": "d8a80223ea485c4c3086263712c6b6f15ae2f162155aa67266ae87f8e11a99ed"
+    }
+  ],
+  "source_file_count": 309
+}
