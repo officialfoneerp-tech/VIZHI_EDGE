@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:37:03.661878+00:00",
+  "updated_utc": "2026-12-21T15:40:35.883806+00:00",
   "status": "running",
-  "cycle": 4,
+  "cycle": 5,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -102,11 +102,11 @@
     "T1": {
       "task": "T1",
       "title": "C2/VOL causal regime/side guard",
-      "status": "prereg_review",
+      "status": "rejected",
       "branch": "research/v24-t1",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
       "prereg_attempts": 3,
-      "prereg_review_cycles": 1,
+      "prereg_review_cycles": 2,
       "implementation_attempts": 0,
       "review_attempts": 0,
       "pre_registration_commit": null,
@@ -115,7 +115,8 @@
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185181+00:00",
       "updated_utc": "2026-12-21T15:36:56.930375+00:00",
-      "prereg_draft_sha256": "138cc1c8f0d050c5f72ade6dc342ef185abec4e8827ccc07b5d6ee699257d4f7"
+      "prereg_draft_sha256": "138cc1c8f0d050c5f72ade6dc342ef185abec4e8827ccc07b5d6ee699257d4f7",
+      "decision_commit": "16bd8a40f9aaae6334b36dcd80c3afa15b8be801"
     },
     "T2": {
       "task": "T2",
@@ -170,7 +171,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T15:37:03.664771+00:00",
+    "checked_utc": "2026-12-21T15:45:35.885560+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -282,12 +283,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T15:26:00.640485+00:00",
+      "ts": "2026-12-21T15:40:55.141433+00:00",
       "ok": true,
-      "samples": 568,
+      "samples": 569,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.9
+      "gap_s": 893.1
     }
   },
   "alerts": [
@@ -310,11 +311,16 @@
       "ts": "2026-12-21T15:34:23.984027+00:00",
       "level": "critical",
       "message": "runner error (T1): TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'"
+    },
+    {
+      "ts": "2026-12-21T15:48:19.742828+00:00",
+      "level": "warning",
+      "message": "T1 auto-rejected at pre-registration review"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T15:40:33.808322+00:00",
-  "next_checkpoint_utc": "2026-12-21T15:45:33.808336+00:00",
-  "last_push_commit": "7f1bfc7600f3a445e84f2a29fe300882fa2c0f7f",
+  "last_checkpoint_utc": "2026-12-21T15:48:19.742997+00:00",
+  "next_checkpoint_utc": "2026-12-21T15:53:19.743557+00:00",
+  "last_push_commit": "d4776ad80a61f31da9315c463bbf50494aa4e97d",
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
