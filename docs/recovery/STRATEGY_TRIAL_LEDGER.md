@@ -114,10 +114,17 @@ recorded in `RESEARCH_DEFECT_LEDGER.md` (P23-CD1). All binding rejections
 remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
 
 
-### V24-T1 — REJECTED (autonomous V24, 2026-12-21T15:48:18.042079+00:00)
+### V24-T1 — AUTO-REJECT WITHDRAWN (runner parser defect) → PREREGISTERED
 
 - Title: C2/VOL causal regime/side guard
-- Pre-registration commit: `None`
-- Decision: **REJECTED** — pre-registration review failed: ['review verdict missing/invalid', 'reviewer verdict=None']
+- Original erroneous auto-reject (2026-12-21T15:48:18Z, commit `16bd8a4`):
+  **WITHDRAWN** — caused by runner `_parse_verdict` not reading markdown
+  `## VERDICT: PASS`; GLM 5.3 Flash review actually returned PASS with no
+  required changes. No data were fetched and no result existed. Parser fixed
+  at `cce910c`, regression test added, correction recorded at
+  `research/external_tech/evidence/v24/T1/AUTO_REJECT_CORRECTION.md`.
+- Pre-registration commit: `871954f` (branch `research/v24-t1`), committed
+  and hash-recorded (`e27070b` / `PREREGISTRATION_COMMIT.json`) **before**
+  any fresh data fetch or analysis. Status: research-only, no promotion.
 - Evidence: `research/external_tech/evidence/v24/T1/`.
 - No strategy/config/risk/paper-state change; owner approval required before promotion.
