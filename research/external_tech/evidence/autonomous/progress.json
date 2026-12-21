@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T18:07:12.134889+00:00",
+  "updated_utc": "2026-12-21T18:13:38.865322+00:00",
   "status": "running",
-  "cycle": 19,
+  "cycle": 20,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -2266,20 +2266,21 @@
     "T3": {
       "task": "T3",
       "title": "Exit-policy giveback candidate",
-      "status": "prereg_review",
+      "status": "preregistered",
       "branch": "research/v24-t3",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T3",
       "prereg_attempts": 2,
-      "prereg_review_cycles": 1,
+      "prereg_review_cycles": 2,
       "implementation_attempts": 0,
       "review_attempts": 0,
-      "pre_registration_commit": null,
-      "pre_registration_sha256": null,
+      "pre_registration_commit": "84cb9210d18ab9b63834ac6a18c9c0d77e532e2a",
+      "pre_registration_sha256": "3c0b1126706752b135a8828f1e91c6959acdb85b28755bcb931c1700cdd192b4",
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185218+00:00",
       "updated_utc": "2026-12-21T15:15:25.185220+00:00",
-      "prereg_draft_sha256": "3c0b1126706752b135a8828f1e91c6959acdb85b28755bcb931c1700cdd192b4"
+      "prereg_draft_sha256": "3c0b1126706752b135a8828f1e91c6959acdb85b28755bcb931c1700cdd192b4",
+      "pre_registration_record_commit": "e0128bf4d8078a9578b1efb26a4eac7031eebee8"
     },
     "T4": {
       "task": "T4",
@@ -2300,7 +2301,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T18:12:12.141478+00:00",
+    "checked_utc": "2026-12-21T18:18:38.874429+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -2496,11 +2497,16 @@
       "ts": "2026-12-21T18:07:09.993130+00:00",
       "level": "info",
       "message": "T3 prereg review requested revision: ['reviewer verdict=REJECT']"
+    },
+    {
+      "ts": "2026-12-21T18:22:07.746834+00:00",
+      "level": "info",
+      "message": "T3 pre-registration committed 84cb9210d18ab9b63834ac6a18c9c0d77e532e2a"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T18:13:36.686682+00:00",
-  "next_checkpoint_utc": "2026-12-21T18:18:36.686695+00:00",
-  "last_push_commit": "27ae7fd742b01c39fc61765300b2aeecdf6a450d",
+  "last_checkpoint_utc": "2026-12-21T18:22:07.746920+00:00",
+  "next_checkpoint_utc": "2026-12-21T18:27:07.746924+00:00",
+  "last_push_commit": "f69ebb2e0ae7306096d4588633a2f5a37934ba6b",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
