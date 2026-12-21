@@ -1,0 +1,2094 @@
+{
+  "generated_utc": "2026-12-21T06:20:29.709055+00:00",
+  "manifest": "research/external_tech/evidence/v22/data/dataset_manifest.json",
+  "strict_zero_volume": false,
+  "max_cross_dev_bp": null,
+  "ok": true,
+  "problems": [],
+  "warnings": [
+    "ADA/USDT:USDT/gate_1m: 153 zero-volume bar(s)",
+    "ADA/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "BAS/USDT:USDT/binance_1m: 137 zero-volume bar(s)",
+    "BNB/USDT:USDT/gate_1m: 13 zero-volume bar(s)",
+    "BNB/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "BTC/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+    "BTC/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "DOGE/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+    "DOGE/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "ETH/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+    "ETH/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "JUP/USDT:USDT/gate_1m: 1223 zero-volume bar(s)",
+    "KAS/USDT:USDT/binance_1m: 2 zero-volume bar(s)",
+    "KAS/USDT:USDT/gate_1m: 722 zero-volume bar(s)",
+    "LTC/USDT:USDT/gate_1m: 12 zero-volume bar(s)",
+    "LTC/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "LUNA2/USDT:USDT/binance_1m: 98 zero-volume bar(s)",
+    "NIGHT/USDT:USDT/gate_1m: 1025 zero-volume bar(s)",
+    "SOL/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+    "SOL/USDT:USDT/gate_4h: 1 zero-volume bar(s)",
+    "SWARMS/USDT:USDT/binance_1m: 1 zero-volume bar(s)",
+    "SWARMS/USDT:USDT/gate_1m: 989 zero-volume bar(s)",
+    "TUT/USDT:USDT/binance_1m: 69 zero-volume bar(s)",
+    "XRP/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+    "XRP/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+  ],
+  "totals": {
+    "pairs": 19,
+    "files_checked": 104,
+    "files_missing": 0,
+    "hash_mismatches": 0,
+    "rows_checked": 223263,
+    "missing_bars": 0,
+    "duplicates": 0,
+    "misaligned": 0,
+    "ohlc_violations": 0,
+    "nan_rows": 0,
+    "nonpositive_prices": 0,
+    "zero_volume_bars": 4482,
+    "funding_events": 3979,
+    "funding_misaligned": 0,
+    "funding_nonfinite": 0
+  },
+  "pairs": {
+    "ADA/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_ADAUSDT_1m.csv",
+          "sha256": "faf07e7eaa4e3345c8a4c58ff22b2a81337395887137a179692b01351f2fe932",
+          "hash_ok": true,
+          "rows": 17041,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_ADAUSDT_4h.csv",
+          "sha256": "a853eebb0803cec6a0815b65b3eba845fa4c2eaaee0a72b1685c4855d0d95f8c",
+          "hash_ok": true,
+          "rows": 552,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_ADAUSDT_funding.json",
+          "sha256": "3d5642838e9d87c3643709b96ce2b77ba071a251828b05e290a31519cb9b23e8",
+          "hash_ok": true,
+          "events": 126,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_ADA_USDT_1m.csv",
+          "sha256": "0f5c27d099002ca27a64badf010e66464b145f22b76f32cb351ccc5650b5b4b2",
+          "hash_ok": true,
+          "rows": 5244,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 153,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_ADA_USDT_4h.csv",
+          "sha256": "81b2832d0028acb1adbc95f6d907d37ff47e2d6efefe549b546bdd5e30eca1c8",
+          "hash_ok": true,
+          "rows": 332,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_ADA_USDT_funding.json",
+          "sha256": "d6894af1f4e61b6caddc5da204d1ba99dc1aad038478550f2fff9275f1d58b92",
+          "hash_ok": true,
+          "events": 65,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "ADA/USDT:USDT/gate_1m: 153 zero-volume bar(s)",
+        "ADA/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 5244,
+        "median_abs_bp": 7.692,
+        "p95_abs_bp": 8.525,
+        "max_abs_bp": 25.168,
+        "gate_zero_volume_in_overlap": 153,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "AVAX/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_AVAXUSDT_1m.csv",
+          "sha256": "2fbd7de970a17ee53806a3383f36e103cf8d48719cb11b6ca4e3ce7b8d435583",
+          "hash_ok": true,
+          "rows": 1500,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_AVAXUSDT_4h.csv",
+          "sha256": "6ba483a26af01e96cfa77bd3333f13eb69e7ccc80921bed32d9b8e32ddfc9a66",
+          "hash_ok": true,
+          "rows": 486,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_AVAXUSDT_funding.json",
+          "sha256": "c57cd4fc47978327ecf103673369a957259ab456a25e05548f152fab47ca27a6",
+          "hash_ok": true,
+          "events": 93,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_AVAX_USDT_4h.csv",
+          "sha256": "1dc453226bb44913aa6f9bd4fbb3d78e19aebced387ba189ac0eba5ad593eaf5",
+          "hash_ok": true,
+          "rows": 267,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_AVAX_USDT_funding.json",
+          "sha256": "9c7c845d107a190277c58e26a2064be9372a90595c4b95cd0767f2f275bc1a53",
+          "hash_ok": true,
+          "events": 33,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "ok": true
+    },
+    "BAS/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_BASUSDT_1m.csv",
+          "sha256": "f0a2af3ec3409221d7c71868ceebf19f70999ed4f3d08c16dc023f2498d927d8",
+          "hash_ok": true,
+          "rows": 2460,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 137,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_BASUSDT_4h.csv",
+          "sha256": "be48993109563a60cba2a4dbe8b7aa2d9b065bfa84b778afeabab6d51ebf0d72",
+          "hash_ok": true,
+          "rows": 491,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_BASUSDT_funding.json",
+          "sha256": "db4b479813920d72e9272a8cc1c29dae9209fb7d3a393dc71d46a5105014dedc",
+          "hash_ok": true,
+          "events": 191,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_BAS_USDT_funding.json",
+          "sha256": "bec5844f09d2ea4d6e85da03137f545cf07b9ba73a302659627637c1cff02056",
+          "hash_ok": true,
+          "events": 71,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "BAS/USDT:USDT/binance_1m: 137 zero-volume bar(s)"
+      ],
+      "ok": true
+    },
+    "BNB/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_BNBUSDT_1m.csv",
+          "sha256": "1323083a978c6d15e6643e081301da86424a89d58855b6c963dc2629643398ca",
+          "hash_ok": true,
+          "rows": 19201,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_BNBUSDT_4h.csv",
+          "sha256": "8abb4c53bfbbf89267592a8cc2b7ef140744445f898998fb50bf6b63d54f8d52",
+          "hash_ok": true,
+          "rows": 561,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_BNBUSDT_funding.json",
+          "sha256": "a5d61727b58d68fa75448e77e3ad3c27f2ad3cf44ab5c44452cac434bdffe292",
+          "hash_ok": true,
+          "events": 131,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_BNB_USDT_1m.csv",
+          "sha256": "327302c97e090150db6cd099e465a0ce0b908e08cc3b98d1692df7d610af4a78",
+          "hash_ok": true,
+          "rows": 7644,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 13,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_BNB_USDT_4h.csv",
+          "sha256": "0afe5cf44788398b52172d1188e8ea3ca259ec1ed18db5b3ee47a9599319d575",
+          "hash_ok": true,
+          "rows": 341,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_BNB_USDT_funding.json",
+          "sha256": "97d117242cb2a2e47777efc63d6eddd5e98f544057a39ebf57546a610e66d20a",
+          "hash_ok": true,
+          "events": 70,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "BNB/USDT:USDT/gate_1m: 13 zero-volume bar(s)",
+        "BNB/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 7644,
+        "median_abs_bp": 8.819,
+        "p95_abs_bp": 12.826,
+        "max_abs_bp": 37.297,
+        "gate_zero_volume_in_overlap": 13,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "BTC/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_BTCUSDT_1m.csv",
+          "sha256": "2c64f9cd8f954871f27d81d39ebc6d92c96c04c09981b35f7f958e74705907a8",
+          "hash_ok": true,
+          "rows": 14881,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_BTCUSDT_4h.csv",
+          "sha256": "caa7dd57413da6fa7b15f822fcb4d85d4fc366b4e959e32610a0529da9a73c7d",
+          "hash_ok": true,
+          "rows": 543,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_BTCUSDT_funding.json",
+          "sha256": "45cf98075b5c26568fadaae2d1f05d086ae0d9bfbe18079359f6fd86d85a3fcf",
+          "hash_ok": true,
+          "events": 122,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_BTC_USDT_1m.csv",
+          "sha256": "ee3f3b4369c7af75f7e75599c51999ccc4eef2eb4cacb0e3f7769315387b20b8",
+          "hash_ok": true,
+          "rows": 7644,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 6,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_BTC_USDT_4h.csv",
+          "sha256": "ca3cc8bac791c6c86f3b05c1ffb64180e428827bf097510793f96d21a76986a7",
+          "hash_ok": true,
+          "rows": 323,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_BTC_USDT_funding.json",
+          "sha256": "0b8556ab58f4decc1a6638681a07ee4ce486e252ae690f2cbddf6eb8f3fb9ded",
+          "hash_ok": true,
+          "events": 61,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "BTC/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+        "BTC/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 7644,
+        "median_abs_bp": 0.575,
+        "p95_abs_bp": 1.668,
+        "max_abs_bp": 11.725,
+        "gate_zero_volume_in_overlap": 6,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "DOGE/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_DOGEUSDT_1m.csv",
+          "sha256": "909eec7cb89b0f7fd1f5c91b67a14fbb02cb60d9365c092c75d7b267358618ab",
+          "hash_ok": true,
+          "rows": 18961,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_DOGEUSDT_4h.csv",
+          "sha256": "cb31f74c8123d526e645066f93310b5bfe7fc45b187ab6060bc1306a01118912",
+          "hash_ok": true,
+          "rows": 560,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_DOGEUSDT_funding.json",
+          "sha256": "5224f1e96750a37fc3a972afe2ff029fac37904b470fff564daedcdab6b4ca26",
+          "hash_ok": true,
+          "events": 130,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_DOGE_USDT_1m.csv",
+          "sha256": "f6e0d89e2e29f711db0e3c9440e3101a7ac040496c4f85bcff63b500049d2612",
+          "hash_ok": true,
+          "rows": 7163,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 6,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_DOGE_USDT_4h.csv",
+          "sha256": "4538ba35d8df302494a2b06e8c4ee27ef15c23dfbb497264f73e019ff643ce1c",
+          "hash_ok": true,
+          "rows": 340,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_DOGE_USDT_funding.json",
+          "sha256": "904842a9c83eca0871ef3e143c02609ce0bac4bc83e052f8450d594da3eb12d9",
+          "hash_ok": true,
+          "events": 69,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "DOGE/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+        "DOGE/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 7163,
+        "median_abs_bp": 2.172,
+        "p95_abs_bp": 4.521,
+        "max_abs_bp": 12.458,
+        "gate_zero_volume_in_overlap": 6,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "ETH/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_ETHUSDT_1m.csv",
+          "sha256": "69c97cd6bab5cba540481cc954b54b190b0261d4e3dbf78353f2cbe8ee138224",
+          "hash_ok": true,
+          "rows": 18721,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_ETHUSDT_4h.csv",
+          "sha256": "dfd7808a9f0be07a581b7e003b5129b6d47171456a0a4cbf39d50a1427eb9471",
+          "hash_ok": true,
+          "rows": 559,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_ETHUSDT_funding.json",
+          "sha256": "82989cfa7184008c67ff44a5e22d3702fdbd6130cc20c97dba3ffa58133426ac",
+          "hash_ok": true,
+          "events": 130,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_ETH_USDT_1m.csv",
+          "sha256": "f72ebaffae8f29c72377cf0186ea7a1cb2e0e10bd66c0e5cc119fc648659529a",
+          "hash_ok": true,
+          "rows": 7163,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 6,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_ETH_USDT_4h.csv",
+          "sha256": "2bdcf6a3e931f7802efa75d5bffbdd1e9b42bf5a386028639bb134681bbf2cd1",
+          "hash_ok": true,
+          "rows": 339,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_ETH_USDT_funding.json",
+          "sha256": "d48ee83c1475ca79f4450055fedd95546136a7c24edb3f032b177dcb877d6fb7",
+          "hash_ok": true,
+          "events": 69,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "ETH/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+        "ETH/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 7163,
+        "median_abs_bp": 0.628,
+        "p95_abs_bp": 1.817,
+        "max_abs_bp": 14.624,
+        "gate_zero_volume_in_overlap": 6,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "JUP/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_JUPUSDT_1m.csv",
+          "sha256": "f222adb4f0d59478a56ea698a8779bc0debf5b322a0f697e3482cb8d1691f0b4",
+          "hash_ok": true,
+          "rows": 1920,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_JUPUSDT_4h.csv",
+          "sha256": "daa2fafab357d5effca28215b2da1898cb223a10b825a81d87cfe255f667fc92",
+          "hash_ok": true,
+          "rows": 488,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_JUPUSDT_funding.json",
+          "sha256": "fba8db0366fde46669ca6d909b6348ac20bdf92487e65b80c94ef38ced061448",
+          "hash_ok": true,
+          "events": 188,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_JUP_USDT_1m.csv",
+          "sha256": "fe96a32093eed3d34987a6649dbb67466a125675966fa970f1caf74d289f2142",
+          "hash_ok": true,
+          "rows": 1921,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1223,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_JUP_USDT_4h.csv",
+          "sha256": "746705414b04e3d02931c23e2769dcdcf205bcff8cb9c76f911bac3731784b0a",
+          "hash_ok": true,
+          "rows": 269,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_JUP_USDT_funding.json",
+          "sha256": "57bf7c95ed2948f6cad09dd08776c0bc4fbd5c9443cf519a2335b5d536871849",
+          "hash_ok": true,
+          "events": 68,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "JUP/USDT:USDT/gate_1m: 1223 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 1920,
+        "median_abs_bp": 10.953,
+        "p95_abs_bp": 36.555,
+        "max_abs_bp": 94.813,
+        "gate_zero_volume_in_overlap": 1222,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "KAS/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_KASUSDT_1m.csv",
+          "sha256": "89149cfe2c354a9fae303cbc1344355b1e424050773c926c4a6e031d76659d0b",
+          "hash_ok": true,
+          "rows": 1560,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 2,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_KASUSDT_4h.csv",
+          "sha256": "2520c101bbaeb2b35f90388f564d588c0b1a2e3bbd3a0423ea442c4cea964989",
+          "hash_ok": true,
+          "rows": 486,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_KASUSDT_funding.json",
+          "sha256": "43d3817d798250b0123ac986c5520d3f98ca1b91f5b7b20f7c4c0917bf8715dc",
+          "hash_ok": true,
+          "events": 186,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_KAS_USDT_1m.csv",
+          "sha256": "4bc4f13353586ed63836dee6c17f98bcbd1eda1455e5cdb75d709f49ab3ba4b7",
+          "hash_ok": true,
+          "rows": 1561,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 722,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_KAS_USDT_4h.csv",
+          "sha256": "26bb890bff021a62856434c09e6176f05aa871d7443fb3bc1498118f2320ab32",
+          "hash_ok": true,
+          "rows": 267,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_KAS_USDT_funding.json",
+          "sha256": "f657fe44d20cd5528527b0b34b5c4758e957bcfd2b5750aea95f5191690704f9",
+          "hash_ok": true,
+          "events": 33,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "KAS/USDT:USDT/binance_1m: 2 zero-volume bar(s)",
+        "KAS/USDT:USDT/gate_1m: 722 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 1560,
+        "median_abs_bp": 9.103,
+        "p95_abs_bp": 23.421,
+        "max_abs_bp": 45.167,
+        "gate_zero_volume_in_overlap": 722,
+        "binance_zero_volume_in_overlap": 2,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "LTC/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_LTCUSDT_1m.csv",
+          "sha256": "f9aa5667912d781a2878b5a21fffa45be4438dc60b1854854c18c9cb520c1543",
+          "hash_ok": true,
+          "rows": 5521,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_LTCUSDT_4h.csv",
+          "sha256": "8a0676843006faafec67b9578c46b51f7b91d7eefc7457c0b9568aae4df4e051",
+          "hash_ok": true,
+          "rows": 504,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_LTCUSDT_funding.json",
+          "sha256": "793abd4c6ffbd0d17ff09261587687d18ef430f9a092deb85e58ee48feab9882",
+          "hash_ok": true,
+          "events": 102,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_LTC_USDT_1m.csv",
+          "sha256": "726a1115f7e86cb4926fd7027029e17b8fd8a4ccfe1657fdc3917bcc02bc15b6",
+          "hash_ok": true,
+          "rows": 5521,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 12,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_LTC_USDT_4h.csv",
+          "sha256": "c38e46ebf17ee8361afe37263271ce999a76959aded3fec9d720c719b32eef1b",
+          "hash_ok": true,
+          "rows": 284,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_LTC_USDT_funding.json",
+          "sha256": "ef61ee0c4d78c6a31f9f53de9d4825b3899a9b4afa580ac5dafef934cb356e5b",
+          "hash_ok": true,
+          "events": 42,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "LTC/USDT:USDT/gate_1m: 12 zero-volume bar(s)",
+        "LTC/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 5521,
+        "median_abs_bp": 2.397,
+        "p95_abs_bp": 6.895,
+        "max_abs_bp": 18.323,
+        "gate_zero_volume_in_overlap": 12,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "LUNA2/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_LUNA2USDT_1m.csv",
+          "sha256": "ebc1c8b02ca94b307124082e99f4ecd1cb1d671cf6674b3083ae61d4395b19ed",
+          "hash_ok": true,
+          "rows": 1800,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 98,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_LUNA2USDT_4h.csv",
+          "sha256": "7b2bf969622de5fa98f59487c1a4787bde7ddd23641dee76487418e89d342383",
+          "hash_ok": true,
+          "rows": 488,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_LUNA2USDT_funding.json",
+          "sha256": "6b94475c531307fb416425c005d6ddea2e7071d5c4c1521b57297da6e6a01a58",
+          "hash_ok": true,
+          "events": 188,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "LUNA2/USDT:USDT/binance_1m: 98 zero-volume bar(s)"
+      ],
+      "ok": true
+    },
+    "NIGHT/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_NIGHTUSDT_1m.csv",
+          "sha256": "05a96660374f2082bcde2f7e86e960e569bd8924b265033802193f235d754493",
+          "hash_ok": true,
+          "rows": 1500,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_NIGHTUSDT_4h.csv",
+          "sha256": "0a20f216b00200828dd63d34807b800a9dfc4dcf02062a156ce37db19f2ddf4f",
+          "hash_ok": true,
+          "rows": 486,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_NIGHTUSDT_funding.json",
+          "sha256": "35660e4bd88adfbfe01056f8e603fcad3fd292f1baffd239ed69981a849f9975",
+          "hash_ok": true,
+          "events": 186,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_NIGHT_USDT_1m.csv",
+          "sha256": "8c383cc78c6abeed904a036b8953faed73cc67b5ef5362301409a33601944e0e",
+          "hash_ok": true,
+          "rows": 1501,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1025,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_NIGHT_USDT_4h.csv",
+          "sha256": "b1553f6ebbd7fed1c651c1f34279f7ed6bf74294053cc01139f0efc7d6bc23d7",
+          "hash_ok": true,
+          "rows": 267,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_NIGHT_USDT_funding.json",
+          "sha256": "ef3b8db83273961871d394a87f74c94fdfc4f5c7d01a008bbc193858a7d7db88",
+          "hash_ok": true,
+          "events": 33,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "NIGHT/USDT:USDT/gate_1m: 1025 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 1500,
+        "median_abs_bp": 14.857,
+        "p95_abs_bp": 45.051,
+        "max_abs_bp": 105.964,
+        "gate_zero_volume_in_overlap": 1025,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "SOL/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_SOLUSDT_1m.csv",
+          "sha256": "35258eb7d00e05188471d71f3716966b381b1102ca9be66203d2794616e474ea",
+          "hash_ok": true,
+          "rows": 19441,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_SOLUSDT_4h.csv",
+          "sha256": "85df089ef6598fc05ced2464b47b13ae4e9bcb78f0e725d95025169ba7bc85ff",
+          "hash_ok": true,
+          "rows": 562,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_SOLUSDT_funding.json",
+          "sha256": "08c2309b15294c3535adc30045b015530595546f3a7b9ffc9f4b7665b1ea95e3",
+          "hash_ok": true,
+          "events": 131,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_SOL_USDT_1m.csv",
+          "sha256": "38499a75bbafbc363eb5c42db3d8219d593eec40a6cee67e771b53d4d0f71efc",
+          "hash_ok": true,
+          "rows": 7642,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 6,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_SOL_USDT_4h.csv",
+          "sha256": "e054856f81a76ce13af09b899ea14a451ee9970ca7cb6dbc74fb0dbd804c2e5b",
+          "hash_ok": true,
+          "rows": 342,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_SOL_USDT_funding.json",
+          "sha256": "0c6bc4845e546dfe037c17e9c440fb9c21c4bc07cfdc2295862bc2bb317c9041",
+          "hash_ok": true,
+          "events": 70,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "SOL/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+        "SOL/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 7642,
+        "median_abs_bp": 1.738,
+        "p95_abs_bp": 3.598,
+        "max_abs_bp": 9.037,
+        "gate_zero_volume_in_overlap": 6,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "SWARMS/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_SWARMSUSDT_1m.csv",
+          "sha256": "8717771bd2a316411026bc39fc677bc72e38c9ca9d3d0c2cd822eb323ebd00da",
+          "hash_ok": true,
+          "rows": 1440,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_SWARMSUSDT_4h.csv",
+          "sha256": "e7e326cf71fc8f361a7954b8645136c5d4d26efc0e874fae54ae330b54a21e69",
+          "hash_ok": true,
+          "rows": 486,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_SWARMSUSDT_funding.json",
+          "sha256": "26055da58345c166dbc70d734bb3a252a98a366110ee68349eaff31fe35cc2a3",
+          "hash_ok": true,
+          "events": 186,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_SWARMS_USDT_1m.csv",
+          "sha256": "7a6fae50b920290605243aa6cab580495fdb82a5a8f6970403ca9f22f14db6c8",
+          "hash_ok": true,
+          "rows": 1441,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 989,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_SWARMS_USDT_4h.csv",
+          "sha256": "d5b5ac3b684595f3fe4324bf12dd7abecd91df92c96bca5023a2213c015c87d0",
+          "hash_ok": true,
+          "rows": 267,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_SWARMS_USDT_funding.json",
+          "sha256": "97cbd5385fc34e9333434c363cdf7a4a054006498b6fca5d326d7915e8abcf12",
+          "hash_ok": true,
+          "events": 66,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "SWARMS/USDT:USDT/binance_1m: 1 zero-volume bar(s)",
+        "SWARMS/USDT:USDT/gate_1m: 989 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 1440,
+        "median_abs_bp": 20.389,
+        "p95_abs_bp": 57.949,
+        "max_abs_bp": 119.004,
+        "gate_zero_volume_in_overlap": 989,
+        "binance_zero_volume_in_overlap": 1,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "TUT/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_TUTUSDT_1m.csv",
+          "sha256": "5771c63a67d7095f26ea6df2d9f14720325958b76f89888c240358cdf7c566aa",
+          "hash_ok": true,
+          "rows": 1860,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 69,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_TUTUSDT_4h.csv",
+          "sha256": "0b5e8c3efd487f8ba68c15e646c744d3c12067c499682e682ffb7d6220a732e6",
+          "hash_ok": true,
+          "rows": 488,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_TUTUSDT_funding.json",
+          "sha256": "119ca437af2ae0dc34d67bba64747ff7b2cfe1e62b4ba95e4e8edd79b355814f",
+          "hash_ok": true,
+          "events": 188,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_TUT_USDT_4h.csv",
+          "sha256": "464e73fb7975460f1cbf60e8b5017d12a36339a37ed85ee4eb638fdf371e57f9",
+          "hash_ok": true,
+          "rows": 269,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_TUT_USDT_funding.json",
+          "sha256": "2149fe6d694ded69005a1e7e1fe2a6e3318582699409c847803e9c4d45ff0950",
+          "hash_ok": true,
+          "events": 68,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "TUT/USDT:USDT/binance_1m: 69 zero-volume bar(s)"
+      ],
+      "ok": true
+    },
+    "WIF/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_WIFUSDT_1m.csv",
+          "sha256": "b8384aa04293d0ef3f91fb6322d22be1520501d34a203504c216bcb5c18f0728",
+          "hash_ok": true,
+          "rows": 4080,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_WIFUSDT_4h.csv",
+          "sha256": "2aa11dcf98dcb43832d717fd545c86088409ae0d549da5a8637d18c9cebb6ec2",
+          "hash_ok": true,
+          "rows": 497,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_WIFUSDT_funding.json",
+          "sha256": "628ba1a383a0df3e051815820c8bc1428d8ecd6c7131048644104f9e70c811a9",
+          "hash_ok": true,
+          "events": 197,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_WIF_USDT_4h.csv",
+          "sha256": "b91d7a54bfdf409299f79f979cefb6e5db389aeb8101f1d215363e00fca7a4a7",
+          "hash_ok": true,
+          "rows": 278,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_WIF_USDT_funding.json",
+          "sha256": "f163ad97894f7e7c345ed381e128d8a60683f86ee4eea28142f5c1837cae99ed",
+          "hash_ok": true,
+          "events": 77,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "ok": true
+    },
+    "XRP/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_XRPUSDT_1m.csv",
+          "sha256": "830d94f82d75078873caf6547f2a6cdb74f0e69015e7b5ecad9c83de268e0cd6",
+          "hash_ok": true,
+          "rows": 11041,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_XRPUSDT_4h.csv",
+          "sha256": "9219b31270c7a794202a35c879978d447ab6840457cb6e32248d911d3dbb7fda",
+          "hash_ok": true,
+          "rows": 527,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_XRPUSDT_funding.json",
+          "sha256": "e81536f4af5297ec77c67b0a83b08298b317e2fd31c07d15cef4f438b90aeeab",
+          "hash_ok": true,
+          "events": 114,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_1m": {
+          "path": "/tmp/ve-v22/gate_XRP_USDT_1m.csv",
+          "sha256": "880bdce3c8b74d54766fa0c661273342db18e4ef18f695111524c1f47a5a61bf",
+          "hash_ok": true,
+          "rows": 7642,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 6,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_XRP_USDT_4h.csv",
+          "sha256": "a89f91a2a7603f9e4d0ca72bb718711e0836467264604f008c42a4ef940a9cbf",
+          "hash_ok": true,
+          "rows": 307,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 1,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": true
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_XRP_USDT_funding.json",
+          "sha256": "6a53cccd071ffb37841b3688a6d4326dcbbe0d61983df7821e058ce18b6bd0e2",
+          "hash_ok": true,
+          "events": 53,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "XRP/USDT:USDT/gate_1m: 6 zero-volume bar(s)",
+        "XRP/USDT:USDT/gate_4h: 1 zero-volume bar(s)"
+      ],
+      "cross_venue_1m": {
+        "overlap_bars": 7642,
+        "median_abs_bp": 1.314,
+        "p95_abs_bp": 3.85,
+        "max_abs_bp": 15.9,
+        "gate_zero_volume_in_overlap": 6,
+        "binance_zero_volume_in_overlap": 0,
+        "threshold_bp": null,
+        "exceeds_threshold": false
+      },
+      "ok": true
+    },
+    "ZK/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_ZKUSDT_1m.csv",
+          "sha256": "2dadc64c1b8fd407fd02e46545dee8bd8cf69f44b008a212398b81f0af85db10",
+          "hash_ok": true,
+          "rows": 1920,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_ZKUSDT_4h.csv",
+          "sha256": "bf7ef0991ccaa38b583aa804ce052dec21a4c168c3c744b9facd96c168014c58",
+          "hash_ok": true,
+          "rows": 488,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_ZKUSDT_funding.json",
+          "sha256": "517828b5f208cadc6fbda62a88026ab2371240a330cc11162258d46b2e346ddb",
+          "hash_ok": true,
+          "events": 188,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_ZK_USDT_4h.csv",
+          "sha256": "e100e59219858f0b47aacd3f2e2cfefd583ab123ecce4e91172b04c0ce939143",
+          "hash_ok": true,
+          "rows": 269,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_ZK_USDT_funding.json",
+          "sha256": "a8e3ed4b783d47b8ab0027a1e5392636ace74fff2a98ea65385a562ebcc19825",
+          "hash_ok": true,
+          "events": 34,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "ok": true
+    },
+    "\u5e01\u5b89\u4eba\u751f/USDT:USDT": {
+      "files": {
+        "binance_1m": {
+          "path": "/tmp/ve-v22/binance_\u5e01\u5b89\u4eba\u751fUSDT_1m.csv",
+          "sha256": "880819bed5a4ee4b1327e007b65fb8920cc31e59e523423b8d92e839b3befa63",
+          "hash_ok": true,
+          "rows": 1560,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_4h": {
+          "path": "/tmp/ve-v22/binance_\u5e01\u5b89\u4eba\u751fUSDT_4h.csv",
+          "sha256": "dea0cebcff809fdced7045bcf3b419ac62fe35d3afc7621b060600857949a57b",
+          "hash_ok": true,
+          "rows": 487,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "binance_funding": {
+          "path": "/tmp/ve-v22/binance_\u5e01\u5b89\u4eba\u751fUSDT_funding.json",
+          "sha256": "504c518f8148ff55c82352b8f1abb6905be13dd8e0bce77645e97a763064fccb",
+          "hash_ok": true,
+          "events": 187,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        },
+        "gate_4h": {
+          "path": "/tmp/ve-v22/gate_\u5e01\u5b89\u4eba\u751f_USDT_4h.csv",
+          "sha256": "dd17b0bd57e7387b1ac7503000bb69f2bedbf96df9faad9fc8c25238da80c3ca",
+          "hash_ok": true,
+          "rows": 268,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "zero_volume_is_error": false
+        },
+        "gate_funding": {
+          "path": "/tmp/ve-v22/gate_\u5e01\u5b89\u4eba\u751f_USDT_funding.json",
+          "sha256": "ba98176402308b313d901d6bafdc1582c65bf549750cef6e45ad37a6df1d1de2",
+          "hash_ok": true,
+          "events": 33,
+          "duplicates": 0,
+          "misaligned": 0,
+          "nonfinite_rates": 0,
+          "errors": [],
+          "ok": true
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "ok": true
+    }
+  }
+}
