@@ -1,16 +1,16 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-21T15:24:21.744639+00:00
+Updated: 2026-12-21T15:34:23.984212+00:00
 
-- **Runner status:** `running`; cycle 2
+- **Runner status:** `running`; cycle 3
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 4000, "tier": "new", "today_tokens": "8791154 prompt / 44118 completion"}}
-- **Last checkpoint UTC:** 2026-12-21T15:24:21.744622+00:00
-- **Next checkpoint UTC:** 2026-12-21T15:29:21.744628+00:00
+- **Last checkpoint UTC:** 2026-12-21T15:34:23.984198+00:00
+- **Next checkpoint UTC:** 2026-12-21T15:39:23.984204+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 8, "equity": 959.2511, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_original": {"closed": 18, "equity": 996.2974, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_short": {"closed": 8, "equity": 959.2575, "funding_unresolved": 0, "health": "ok", "open": 0}, "vol_funding": {"closed": 3, "equity": 984.5757, "funding_unresolved": 0, "health": "ok", "open": 0}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 895.0, "ok": true, "restart_detected": false, "samples": 567, "ts": "2026-12-21T15:10:54.768305+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 898.9, "ok": true, "restart_detected": false, "samples": 568, "ts": "2026-12-21T15:26:00.640485+00:00"}
 
 ## Experiments
 
@@ -31,6 +31,7 @@ Updated: 2026-12-21T15:24:21.744639+00:00
 remote: Invalid username or token. Password authentication is not supported for Git operations.
 fatal: Authentication failed for 'https://github.com/officialfoneerp-tech/VIZHI_EDGE.git/'
 
+- [critical] 2026-12-21T15:34:23.984027+00:00: runner error (T1): TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'
 
 ## Boundaries
 

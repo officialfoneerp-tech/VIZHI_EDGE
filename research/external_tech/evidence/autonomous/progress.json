@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:20:03.049476+00:00",
+  "updated_utc": "2026-12-21T15:24:24.055566+00:00",
   "status": "running",
-  "cycle": 2,
+  "cycle": 3,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -106,7 +106,7 @@
       "branch": "research/v24-t1",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
       "prereg_attempts": 2,
-      "prereg_review_cycles": 0,
+      "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
       "pre_registration_commit": null,
@@ -170,7 +170,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T15:20:03.050599+00:00",
+    "checked_utc": "2026-12-21T15:29:24.057805+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -282,12 +282,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-21T15:10:54.768305+00:00",
+      "ts": "2026-12-21T15:26:00.640485+00:00",
       "ok": true,
-      "samples": 567,
+      "samples": 568,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 895.0
+      "gap_s": 898.9
     }
   },
   "alerts": [
@@ -305,12 +305,17 @@
       "ts": "2026-12-21T15:19:16.228106+00:00",
       "level": "warning",
       "message": "git push failed for research/v23-autonomous: /home/ubuntu/edge/.git/ve-github-officialfoneerp-helper.sh: 6: gh: not found\nremote: Invalid username or token. Password authentication is not supported for Git operations.\nfatal: Authentication failed for 'https://github.com/officialfoneerp-tech/VIZHI_EDGE.git/'\n"
+    },
+    {
+      "ts": "2026-12-21T15:34:23.984027+00:00",
+      "level": "critical",
+      "message": "runner error (T1): TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T15:24:21.744622+00:00",
-  "next_checkpoint_utc": "2026-12-21T15:29:21.744628+00:00",
-  "last_push_commit": "f88a46d54cfac7301cc668ec4a40197109c43000",
-  "last_error": null,
+  "last_checkpoint_utc": "2026-12-21T15:34:23.984198+00:00",
+  "next_checkpoint_utc": "2026-12-21T15:39:23.984204+00:00",
+  "last_push_commit": "2e88a7bba414d9f811089c3974a68e845d31e8d2",
+  "last_error": "TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'",
   "monitoring_only": false,
   "paused_until_utc": null,
   "paused_reason": "native CLI did not show DeepSeek V4.1 Flash Free Unlimited: \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  Try \"explain this repo\" \u00b7 /help for commands\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ud83d\udd25 DeepSeek V4.1 Flash 1214 \u00b7 free \u00b7 thinking: high  /home/ubuntu/vizhi-autonomous/sandboxes/T1/prereg_draft-c0c03ee6    ",
