@@ -227,3 +227,6 @@ investigation `V22_ROOT_CAUSE_INVESTIGATION_REPORT.md`; plan
 
 ### V24-T1 research outcome — 2026-12-21 16:27 UTC
 - T1 guard on fresh unseen data auto-rejected (VOL arm positive net +0.0838R/PF 1.155 vs baseline +0.0406/1.073 and lower DD 32.59 vs 47.98R, but fails pre-registered multiplicity BH adj p=0.3188/DSR 0.0151; C2 arm fails return/risk gates). No promotion/tuning; T2–T4 continue; paper books unchanged/active.
+
+### CREDIT GUARD PAUSE — 2026-12-21 19:05 UTC
+- AI research **paused** after native CLI free credits dropped 4,000→3,885 (−115) during T3 implementation (credit 0/bonus 1,000 unchanged; evidence `autonomous/CREDIT_DROP_INVESTIGATION_20261221.json`). T3 pre-reg `84cb921` + fresh data `884aa03b…fcaf`; implementation interrupted, sandbox preserved, not committed/reviewed; T4 not started. Paper services/books remain active/monitored; no strategy/config/risk/paper-state/live change. Owner verification required before AI research resumes.

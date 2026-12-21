@@ -441,3 +441,9 @@ Owner approved P2-3 investigation only; no strategy correction implemented; no s
 
 #### V24-T1 result — honest auto-reject (2026-12-21 16:27 UTC)
 - T1 fixed experiment on fresh unseen data (`result.json`, `T1_RESULT.md`, `17528e8`): **REJECT** (C2 arm fails expectancy/PF/drawdown/stability/cost/MTM/multiplicity; VOL arm passes return/risk/stability/halves/cost/MTM/bootstrap but fails pre-registered multiplicity: BH2 adj p=0.3188, DSR=0.0151). No tuning/retry; ledger decision `3ba761e`. Tests 10 passed; parity/causality/truncation pass. T2 pre-registration running next; T3/T4 queued; paper monitoring active; no live/config/risk change.
+
+### CREDIT GUARD PAUSE — 2026-12-21 19:05 UTC (ACTION REQUIRED)
+- Native FreePI CLI free-credit balance dropped **4,000 → 3,885** (−115 free credits) during T3 implementation; `credit_remaining=0` and `bonus_remaining=1,000` unchanged. Controlled native `/usage` recheck confirmed (evidence `research/external_tech/evidence/autonomous/CREDIT_DROP_INVESTIGATION_20261221.json`).
+- Per owner requirement, **AI research is PAUSED** (`paused_credit_violation`), T3 implementation was stopped, no further AI calls were made, and T3 sandbox is preserved uncommitted at `/home/ubuntu/vizhi-autonomous/sandboxes/T3/implementation-65800956`. Runner continues monitoring-only checkpoints/paper alerts; T4 not started.
+- Completed: T1/T2 pre-registered, run on fresh unseen data, honestly auto-rejected (no tuning); T3 pre-registered `84cb921`, fresh data `884aa03b…fcaf`; T0/V22 fixes, native driver, runner, tests, docs/evidence committed/pushed on `research/v23-autonomous`. Paper services/books active, unchanged.
+- Owner next action: verify/restore Free Unlimited zero-credit access; decide whether to resume/retry/abandon interrupted T3 and start T4. No promotion/candidate exists; no live/strategy/config/risk/paper-state change made.

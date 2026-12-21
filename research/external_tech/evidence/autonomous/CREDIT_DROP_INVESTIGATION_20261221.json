@@ -1,0 +1,48 @@
+{
+  "utc": "2026-12-21T19:04:12.240325+00:00",
+  "reason": "post-credit-drop investigation",
+  "models": {
+    "deepseek-v4.1-flash": {
+      "usage1": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "63477608 prompt / 608037 completion",
+        "account": "@InDevBase"
+      },
+      "usage2": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "63477608 prompt / 608037 completion",
+        "account": "@InDevBase"
+      },
+      "unchanged": true
+    },
+    "glm-5.3-flash": {
+      "usage1": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "63477608 prompt / 608037 completion",
+        "account": "@InDevBase"
+      },
+      "usage2": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "63477608 prompt / 608037 completion",
+        "account": "@InDevBase"
+      },
+      "unchanged": true
+    }
+  }
+}
