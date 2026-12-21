@@ -1,6 +1,6 @@
 # V22 Dataset Manifest & Data-Quality Audit
 
-Generated 2026-12-21T05:48:00.079454+00:00. Sources: public keyless Binance USD-M and Gate USDT-futures klines/funding (URLs in `data/dataset_manifest.json`). Raw cache in `/tmp/ve-v22`; committed evidence is the manifest with sha256 hashes + this audit.
+Generated 2026-12-21T06:30:53.119129+00:00. Sources: public keyless Binance USD-M and Gate USDT-futures klines/funding (URLs in `data/dataset_manifest.json`). Raw cache in `/tmp/ve-v22`; committed evidence is the manifest with sha256 hashes + this audit.
 
 ## Coverage totals
 

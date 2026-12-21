@@ -1,6 +1,6 @@
 # V22 Live Paper vs Frozen Simulator Parity
 
-Generated 2026-12-21T05:42:33.721401+00:00. Fresh public Binance USD-M 4h/funding data; exact frozen indicator/signal functions from `regime_framework` and `vol_funding_paper_engine`.
+Generated 2026-12-21T06:30:51.894421+00:00. Fresh public Binance USD-M 4h/funding data; exact frozen indicator/signal functions from `regime_framework` and `vol_funding_paper_engine`.
 
 ## c2_original (18 closed trades)
 

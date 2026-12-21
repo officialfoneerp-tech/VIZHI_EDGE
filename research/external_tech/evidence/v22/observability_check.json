@@ -1,0 +1,189 @@
+{
+  "generated_utc": "2026-12-21T06:31:00.450351+00:00",
+  "read_only": true,
+  "ok": true,
+  "critical": [],
+  "warnings": [],
+  "books": {
+    "c2_original": {
+      "health_status": "ok",
+      "equity": 996.2974,
+      "closed_trades": 18,
+      "open_positions": 0,
+      "funding_unresolved": 0,
+      "parity_covered": 18,
+      "replay_covered": 18,
+      "missing_parity": [],
+      "missing_replay": [],
+      "drift": []
+    },
+    "c2_ft": {
+      "health_status": "ok",
+      "equity": 959.2511,
+      "closed_trades": 8,
+      "open_positions": 0,
+      "funding_unresolved": 0,
+      "parity_covered": 8,
+      "replay_covered": 8,
+      "missing_parity": [],
+      "missing_replay": [],
+      "drift": []
+    },
+    "c2_short": {
+      "health_status": "ok",
+      "equity": 959.2575,
+      "closed_trades": 8,
+      "open_positions": 0,
+      "funding_unresolved": 0,
+      "parity_covered": 8,
+      "replay_covered": 8,
+      "missing_parity": [],
+      "missing_replay": [],
+      "drift": []
+    },
+    "vol_funding": {
+      "health_status": "ok",
+      "equity": 984.5757,
+      "closed_trades": 3,
+      "open_positions": 0,
+      "funding_unresolved": 0,
+      "parity_covered": 3,
+      "replay_covered": 3,
+      "missing_parity": [],
+      "missing_replay": [],
+      "drift": []
+    }
+  },
+  "filtered_funding_parity": {
+    "c2_original": {
+      "events": 0,
+      "drift": 0
+    },
+    "c2_ft": {
+      "events": 11,
+      "drift": 0
+    },
+    "c2_short": {
+      "events": 11,
+      "drift": 0
+    }
+  },
+  "data_coverage": {
+    "ADA/USDT:USDT": {
+      "last_1m_ms": 1797552000000,
+      "last_4h_ms": 1797552000000,
+      "last_exit_ms": 1797508800000,
+      "gaps": []
+    },
+    "BNB/USDT:USDT": {
+      "last_1m_ms": 1797696000000,
+      "last_4h_ms": 1797696000000,
+      "last_exit_ms": 1797652800000,
+      "gaps": []
+    },
+    "BTC/USDT:USDT": {
+      "last_1m_ms": 1797696000000,
+      "last_4h_ms": 1797696000000,
+      "last_exit_ms": 1797652800000,
+      "gaps": []
+    },
+    "DOGE/USDT:USDT": {
+      "last_1m_ms": 1797667200000,
+      "last_4h_ms": 1797667200000,
+      "last_exit_ms": 1797624000000,
+      "gaps": []
+    },
+    "ETH/USDT:USDT": {
+      "last_1m_ms": 1797667200000,
+      "last_4h_ms": 1797667200000,
+      "last_exit_ms": 1797624000000,
+      "gaps": []
+    },
+    "LTC/USDT:USDT": {
+      "last_1m_ms": 1797710400000,
+      "last_4h_ms": 1797710400000,
+      "last_exit_ms": 1797667200000,
+      "gaps": []
+    },
+    "SOL/USDT:USDT": {
+      "last_1m_ms": 1797696000000,
+      "last_4h_ms": 1797696000000,
+      "last_exit_ms": 1797652800000,
+      "gaps": []
+    },
+    "XRP/USDT:USDT": {
+      "last_1m_ms": 1797696000000,
+      "last_4h_ms": 1797696000000,
+      "last_exit_ms": 1797652800000,
+      "gaps": []
+    }
+  },
+  "execution_replay_summary": {
+    "trades_replayed": 48,
+    "errors": 0,
+    "ambiguous_1m_bars": 0,
+    "gap_through_stop": 0,
+    "mainnet_books_replayed": 37
+  },
+  "staging": {
+    "db": "/home/ubuntu/edge-staging/data/staging.db",
+    "config": "/home/ubuntu/edge-staging/config.yaml",
+    "use_testnet": true,
+    "evidence_class": "staging_ops_testnet_only",
+    "strategy_evidence": false,
+    "open_positions": [
+      {
+        "id": 7,
+        "user_id": 2,
+        "strategy": "gold_oil",
+        "pair": "XAU/USDT",
+        "side": "SHORT",
+        "entry_price": 3703.27,
+        "status": "OPEN"
+      },
+      {
+        "id": 8,
+        "user_id": 3,
+        "strategy": "gold_oil",
+        "pair": "XAU/USDT",
+        "side": "SHORT",
+        "entry_price": 3703.27,
+        "status": "OPEN"
+      }
+    ],
+    "closed_trades": 11,
+    "open_marks": [
+      {
+        "id": 7,
+        "pair": "XAU/USDT",
+        "strategy": "gold_oil",
+        "mark_price": null,
+        "mark_status": "unavailable",
+        "unavailable_reason": "staging DB has no live mark column; explicitly unavailable in reports"
+      },
+      {
+        "id": 8,
+        "pair": "XAU/USDT",
+        "strategy": "gold_oil",
+        "mark_price": null,
+        "mark_status": "unavailable",
+        "unavailable_reason": "staging DB has no live mark column; explicitly unavailable in reports"
+      }
+    ],
+    "mark_status": "unavailable"
+  },
+  "services": {
+    "vizhi-staging-engine": "active",
+    "vizhi-staging-web": "active",
+    "vizhi-c2-paper": "active",
+    "vizhi-c2-ft-paper": "active",
+    "vizhi-c2-short-paper": "active",
+    "vizhi-vol-fund-paper": "active",
+    "vizhi-stability-monitor": "active",
+    "vizhi-collector": "active",
+    "vizhi-v16-1-report.timer": "active"
+  },
+  "info": {
+    "staging_label": "staging_ops_testnet_only"
+  }
+}

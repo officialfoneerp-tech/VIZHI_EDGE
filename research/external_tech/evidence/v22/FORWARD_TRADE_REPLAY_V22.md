@@ -1,6 +1,6 @@
 # V22 Forward Trade Higher-Resolution Replay
 
-Generated 2026-12-21T05:46:53.155102+00:00. Data: fresh public Binance USD-M 1m/4h and settled funding (48 closed forward trades).
+Generated 2026-12-21T06:30:50.909421+00:00. Data: fresh public Binance USD-M 1m/4h and settled funding (48 closed forward trades).
 
 ## Per-trade 1m replay
 
