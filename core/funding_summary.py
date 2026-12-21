@@ -349,6 +349,7 @@ def book_financials(db, user_id, strategy, start_equity, marks=None,
 
     unrealised = bracket = 0.0
     unpriced, refused, marks_used = [], [], {}
+    unavailable_reasons = []
     for pos in open_book:
         # B03: identity-scoped resolution. A mark for another venue is never
         # used, and the refusal is reported rather than papered over.
@@ -357,10 +358,24 @@ def book_financials(db, user_id, strategy, start_equity, marks=None,
         if why:
             refused.append({'pair': pos['pair'], 'venue': pos['venue'],
                             'trade_id': pos['id'], 'reason': why})
-        if price is None or not math.isfinite(price) or price <= 0:
+        usable = (price is not None and math.isfinite(price) and price > 0)
+        if not usable:
+            reason = why or ('invalid mark price' if price is not None
+                             else 'no mark supplied')
+            unavailable_reasons.append({
+                'trade_id': pos['id'], 'pair': pos['pair'],
+                'venue': pos['venue'], 'reason': reason})
+            pos['mark_price'] = None
+            pos['mark_source'] = None
+            pos['mark_status'] = 'unavailable'
+            pos['unavailable_reason'] = reason
             unpriced.append(pos['pair'])
             continue
         marks_used[pos['pair']] = source
+        pos['mark_price'] = price
+        pos['mark_source'] = source
+        pos['mark_status'] = 'ok'
+        pos['unavailable_reason'] = None
         direction = 1.0 if (pos['side'] or '').upper() == 'LONG' else -1.0
         unrealised += (price - pos['entry']) * pos['amount'] * direction
         fill = _bracket_fill(pos['side'], price, pos['stop_loss'],
@@ -418,6 +433,10 @@ def book_financials(db, user_id, strategy, start_equity, marks=None,
         'open_positions': len(open_book),
         'open_book': open_book,
         'unpriced_pairs': sorted(set(unpriced)),
+        # CD-03/V22 P0-5: every open position carries either a real mark or
+        # an explicit unavailable reason; no null is silently treated as zero.
+        'unavailable_reasons': unavailable_reasons,
+        'mark_status': 'unavailable' if incomplete else 'complete',
         'funding_ledger_rows': len(ledger),
         'funding_ledger_total': ledger_sum,
         # F04: an estimated settlement mark is never presented as exact.

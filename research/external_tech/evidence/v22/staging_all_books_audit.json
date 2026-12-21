@@ -1,0 +1,366 @@
+{
+  "generated_utc": "2026-12-21T06:30:54.253894+00:00",
+  "source": {
+    "staging_db": "/home/ubuntu/edge-staging/data/staging.db",
+    "testnet_audit": "/home/ubuntu/edge-v22/research/external_tech/evidence/v22/staging_testnet_audit.json",
+    "read_only": true,
+    "policy": "staging_ops_testnet_only: staging uses Binance Futures testnet market data (use_testnet: true) and is excluded from strategy evidence (V22 D-V22-03 Option A)"
+  },
+  "summary": {
+    "books": 5,
+    "closed_trades_total": 11,
+    "closed_trades_classified": 11,
+    "closed_trades_unclassified": 0,
+    "open_positions_total": 2,
+    "strategies": [
+      "adaptive",
+      "gold_oil",
+      "supply_demand"
+    ]
+  },
+  "books": [
+    {
+      "user_id": 1,
+      "strategy": "adaptive",
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false,
+      "policy": "staging_ops_testnet_only: staging uses Binance Futures testnet market data (use_testnet: true) and is excluded from strategy evidence (V22 D-V22-03 Option A)",
+      "closed_count": 11,
+      "open_count": 0,
+      "net_pnl_closed": -0.990325,
+      "fees_closed": 0.504566,
+      "closed_trades": [
+        {
+          "id": 1,
+          "pair": "\u5e01\u5b89\u4eba\u751f/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.0318949685097296,
+          "fees": 0.03189496850972973,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 2,
+          "pair": "AVAX/USDT",
+          "side": "SHORT",
+          "exit_reason": "Take Profit",
+          "pnl": 2.5244968288926875,
+          "fees": 0.048673901926062774,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": false,
+          "classification": "testnet_only"
+        },
+        {
+          "id": 3,
+          "pair": "WIF/USDT",
+          "side": "SHORT",
+          "exit_reason": "Take Profit",
+          "pnl": 2.5392122153980643,
+          "fees": 0.033958515420684385,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 4,
+          "pair": "BAS/USDT",
+          "side": "SHORT",
+          "exit_reason": "Take Profit",
+          "pnl": 2.5770974520544327,
+          "fees": 0.061710196315528175,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 5,
+          "pair": "TUT/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.1186738067106456,
+          "fees": 0.05174321931306902,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 6,
+          "pair": "ZK/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.101138568095907,
+          "fees": 0.03420798069833011,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 9,
+          "pair": "KAS/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.0951194616150994,
+          "fees": 0.050319160366678106,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 10,
+          "pair": "JUP/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.0942532356616255,
+          "fees": 0.04945293441320423,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 11,
+          "pair": "LUNA2/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.0958166147145112,
+          "fees": 0.06196750808224103,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 12,
+          "pair": "NIGHT/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.0506537458528877,
+          "fees": 0.038601948298243406,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        },
+        {
+          "id": 13,
+          "pair": "SWARMS/USDT",
+          "side": "SHORT",
+          "exit_reason": "Stop Loss",
+          "pnl": -1.0435809181050453,
+          "fees": 0.04203565800893001,
+          "testnet_matches_recorded": true,
+          "mainnet_matches_recorded": true,
+          "classification": "both_match"
+        }
+      ],
+      "open_positions": [],
+      "signals": [
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "n": 11
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "signal_status": "REJECTED",
+          "rejection_reason": "SAME_SIDE_CAP (2)",
+          "n": 31
+        }
+      ],
+      "funding": [
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "rows_n": 25,
+          "total": 0.10126991
+        }
+      ],
+      "funding_coverage": [
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "status": "complete",
+          "n": 7
+        },
+        {
+          "user_id": 1,
+          "strategy": "adaptive",
+          "status": "no_settlement",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "user_id": 2,
+      "strategy": "gold_oil",
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false,
+      "policy": "staging_ops_testnet_only: staging uses Binance Futures testnet market data (use_testnet: true) and is excluded from strategy evidence (V22 D-V22-03 Option A)",
+      "closed_count": 0,
+      "open_count": 1,
+      "net_pnl_closed": 0,
+      "fees_closed": 0,
+      "closed_trades": [],
+      "open_positions": [
+        {
+          "id": 7,
+          "pair": "XAU/USDT",
+          "side": "SHORT",
+          "exchange": "binance",
+          "entry_price": 3703.27,
+          "stop_loss": 3814.3681,
+          "take_profit": 3481.0737999999997,
+          "entry_time": "2026-12-10 20:00:07.144498",
+          "mark": {
+            "pair": "XAU/USDT",
+            "stored_mark": null,
+            "stored_mark_reason": "staging DB has no live mark column",
+            "testnet_ticker": {
+              "ok": true,
+              "price": 3663.74,
+              "raw_time": 1797834648751,
+              "error": null
+            },
+            "mainnet_ticker": {
+              "ok": true,
+              "price": 3663.93,
+              "raw_time": 1797834651332,
+              "error": null
+            },
+            "mark_provenance": "testnet ticker is the staging feed; mainnet ticker is shown only for divergence and is not substituted"
+          },
+          "unrealised_pnl": null,
+          "unavailable_reason": "no live mark stored in staging DB; reports must label unrealised P&L unavailable rather than zero"
+        }
+      ],
+      "signals": [
+        {
+          "user_id": 2,
+          "strategy": "gold_oil",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "n": 1
+        }
+      ],
+      "funding": [
+        {
+          "user_id": 2,
+          "strategy": "gold_oil",
+          "rows_n": 62,
+          "total": 0.01242242
+        }
+      ],
+      "funding_coverage": [
+        {
+          "user_id": 2,
+          "strategy": "gold_oil",
+          "status": "complete",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "user_id": 3,
+      "strategy": "gold_oil",
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false,
+      "policy": "staging_ops_testnet_only: staging uses Binance Futures testnet market data (use_testnet: true) and is excluded from strategy evidence (V22 D-V22-03 Option A)",
+      "closed_count": 0,
+      "open_count": 1,
+      "net_pnl_closed": 0,
+      "fees_closed": 0,
+      "closed_trades": [],
+      "open_positions": [
+        {
+          "id": 8,
+          "pair": "XAU/USDT",
+          "side": "SHORT",
+          "exchange": "binance",
+          "entry_price": 3703.27,
+          "stop_loss": 3814.3681,
+          "take_profit": 3481.0737999999997,
+          "entry_time": "2026-12-10 20:00:07.438224",
+          "mark": {
+            "pair": "XAU/USDT",
+            "stored_mark": null,
+            "stored_mark_reason": "staging DB has no live mark column",
+            "testnet_ticker": {
+              "ok": true,
+              "price": 3663.67,
+              "raw_time": 1797834650867,
+              "error": null
+            },
+            "mainnet_ticker": {
+              "ok": true,
+              "price": 3663.93,
+              "raw_time": 1797834651332,
+              "error": null
+            },
+            "mark_provenance": "testnet ticker is the staging feed; mainnet ticker is shown only for divergence and is not substituted"
+          },
+          "unrealised_pnl": null,
+          "unavailable_reason": "no live mark stored in staging DB; reports must label unrealised P&L unavailable rather than zero"
+        }
+      ],
+      "signals": [
+        {
+          "user_id": 3,
+          "strategy": "gold_oil",
+          "signal_status": "ACCEPTED",
+          "rejection_reason": null,
+          "n": 1
+        }
+      ],
+      "funding": [
+        {
+          "user_id": 3,
+          "strategy": "gold_oil",
+          "rows_n": 62,
+          "total": 0.01242242
+        }
+      ],
+      "funding_coverage": [
+        {
+          "user_id": 3,
+          "strategy": "gold_oil",
+          "status": "complete",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "user_id": 4,
+      "strategy": "adaptive",
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false,
+      "policy": "staging_ops_testnet_only: staging uses Binance Futures testnet market data (use_testnet: true) and is excluded from strategy evidence (V22 D-V22-03 Option A)",
+      "closed_count": 0,
+      "open_count": 0,
+      "net_pnl_closed": 0,
+      "fees_closed": 0,
+      "closed_trades": [],
+      "open_positions": [],
+      "signals": [],
+      "funding": [],
+      "funding_coverage": []
+    },
+    {
+      "user_id": 5,
+      "strategy": "supply_demand",
+      "evidence_class": "staging_ops_testnet_only",
+      "strategy_evidence": false,
+      "policy": "staging_ops_testnet_only: staging uses Binance Futures testnet market data (use_testnet: true) and is excluded from strategy evidence (V22 D-V22-03 Option A)",
+      "closed_count": 0,
+      "open_count": 0,
+      "net_pnl_closed": 0,
+      "fees_closed": 0,
+      "closed_trades": [],
+      "open_positions": [],
+      "signals": [],
+      "funding": [],
+      "funding_coverage": []
+    }
+  ]
+}

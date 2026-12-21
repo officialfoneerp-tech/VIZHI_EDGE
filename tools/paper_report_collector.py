@@ -116,22 +116,61 @@ def deployment_boundary(checkout):
 
 
 def financial_validity(report):
-    """What a report can and cannot prove about money (objective, code-level)."""
-    problems, books = [], 0
+    """What a report can and cannot prove about money (objective, code-level).
+
+    V22 P0-5: a valuation explicitly labelled unavailable (with per-position
+    reasons) is not 'complete'. It is listed separately in
+    `explicit_unavailable`; unexplained missing fields remain `problems`.
+    """
+    problems, unavailable, books = [], [], 0
     for b in report.get('books') or []:
         books += 1
-        for field in ('equity',):
-            if b.get(field) is None and b.get('source') == 'staging':
-                problems.append(f"{b.get('user_id')}/{b.get('strategy')}: "
-                                f"missing {field}")
-        if b.get('source') == 'staging':
-            for field in ('funding', 'unrealised', 'equity_mtm', 'fees'):
-                if field not in b:
-                    problems.append(f"{b.get('user_id')}/{b.get('strategy')}: "
-                                    f"missing {field}")
+        label = f"{b.get('user_id')}/{b.get('strategy')}"
+        if b.get('source') != 'staging':
+            continue
+        if b.get('equity') is None:
+            problems.append(f'{label}: missing equity')
+        reasons = b.get('unavailable_reasons') or []
+        explicit_unavailable = (b.get('valuation') == 'unavailable'
+                                and bool(reasons))
+        for field in ('funding', 'fees', 'equity_mtm'):
+            if field not in b or b.get(field) is None:
+                if field == 'equity_mtm' and explicit_unavailable:
+                    for r in reasons:
+                        unavailable.append({
+                            'book': label, 'field': field,
+                            'pair': r.get('pair'), 'venue': r.get('venue'),
+                            'reason': r.get('reason') or 'mark unavailable'})
+                else:
+                    problems.append(f'{label}: missing {field}')
+        if 'unrealised' in b or 'unrealised_pnl' in b:
+            value = b.get('unrealised', b.get('unrealised_pnl'))
+        else:
+            value = None
+            problems.append(f'{label}: missing unrealised')
+        if value is None:
+            if explicit_unavailable:
+                for r in reasons:
+                    unavailable.append({
+                        'book': label, 'field': 'unrealised_pnl',
+                        'pair': r.get('pair'), 'venue': r.get('venue'),
+                        'reason': r.get('reason') or 'mark unavailable'})
+            elif 'unrealised' in b or 'unrealised_pnl' in b:
+                problems.append(f'{label}: missing unrealised')
+        state = b.get('funding_evidence_state')
+        if state in ('missing', 'stale', 'unreadable'):
+            problems.append(f'{label}: funding evidence {state}')
+        if b.get('marks_refused'):
+            problems.append(f"{label}: {len(b['marks_refused'])} mark(s) refused")
+    complete = bool(books) and not problems and not unavailable
     return {'books': books, 'problems': problems[:20],
-            'complete': bool(books) and not problems,
-            'status': 'complete' if books and not problems else 'partial'}
+            'explicit_unavailable': unavailable[:20],
+            'explicit_unavailable_count': len(unavailable),
+            'complete': complete,
+            'status': 'complete' if complete else 'partial',
+            'valuation_status': ('complete' if complete else
+                                 ('unavailable' if unavailable and not problems
+                                  else 'partial'))}
 
 
 def slot_key(now, interval_s):

@@ -92,6 +92,11 @@ def closed_pnl(db_path, uid, strategy, since_iso):
 
 
 VENUE_EXCHANGE = {'binance-usdm': 'binance', 'gate-usdt': 'gateio'}
+STAGING_EVIDENCE_CLASS = 'staging_ops_testnet_only'
+STAGING_EVIDENCE_POLICY = (
+    'Staging runs Binance Futures testnet market data (use_testnet: true) '
+    'and is operations/smoke-test evidence only; it is excluded from strategy '
+    'evidence (V22 D-V22-03 Option A).')
 
 
 def public_marks(pairs, timeout_ms=8000):
@@ -178,6 +183,7 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
     out = {'generated_utc': now.isoformat(), 'window_hours': 24,
            'mark_source': 'public ticker' if marks else
                           ('unavailable: ' + mark_error if mark_error else 'none'),
+           'staging_evidence_policy': STAGING_EVIDENCE_POLICY,
            'books': [], 'financial_validity': {}}
     try:
         stake_map = (start_equity_by_strategy
@@ -213,11 +219,15 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
             entry = {'source': 'staging', 'user_id': uid,
                      'strategy': strat, 'equity': round(eq, 4),
                      'equity_realised': round(eq, 4),
+                     'evidence_class': STAGING_EVIDENCE_CLASS,
+                     'strategy_evidence': False,
                      'open_positions': op, **pnl}
             for field in ('fees', 'funding', 'unrealised_pnl', 'equity_mtm',
                           'equity_bracket', 'valuation', 'unrealised_bracket',
                           'funding_ledger_rows', 'funding_coverage_gaps',
                           'funding_evidence_state', 'marks_refused',
+                          'open_book', 'unpriced_pairs',
+                          'unavailable_reasons', 'mark_status',
                           'problems', 'ok'):
                 if field in fin:
                     entry[field] = fin[field]
@@ -259,43 +269,86 @@ def report(staging_db, c2_state, now=None, start_equity=1000.0, marks=None,
             'note': None if closed else
                     'no closed C2 trades yet: fees/funding not realized'})
     # Objective financial validity: what these numbers can and cannot prove.
-    problems = []
+    # P0-5: an explicitly labelled unavailable valuation is not 'complete' and
+    # is kept separate from unexplained missing fields.
+    problems, unavailable = [], []
     for b in out['books']:
         if b['source'] == 'staging':
+            label = f"{b.get('user_id')}/{b['strategy']}"
+            reasons = b.get('unavailable_reasons') or []
+            explicit_unavailable = (
+                b.get('valuation') == 'unavailable' and bool(reasons))
             for field in ('funding', 'fees', 'unrealised_pnl', 'equity_mtm'):
                 if b.get(field) is None:
-                    problems.append(f"{b.get('user_id')}/{b['strategy']}: "
-                                    f"missing {field}")
+                    if (field in ('unrealised_pnl', 'equity_mtm')
+                            and explicit_unavailable):
+                        for r in reasons:
+                            unavailable.append({
+                                'book': label, 'field': field,
+                                'pair': r.get('pair'),
+                                'venue': r.get('venue'),
+                                'reason': r.get('reason') or 'mark unavailable'})
+                    else:
+                        problems.append(f'{label}: missing {field}')
             state = b.get('funding_evidence_state')
             if state in ('missing', 'stale', 'unreadable'):
-                problems.append(f"{b.get('user_id')}/{b['strategy']}: "
-                                f"funding evidence {state}")
+                problems.append(f'{label}: funding evidence {state}')
             if b.get('marks_refused'):
-                problems.append(f"{b.get('user_id')}/{b['strategy']}: "
-                                f"{len(b['marks_refused'])} mark(s) refused")
+                problems.append(f"{label}: {len(b['marks_refused'])} "
+                                'mark(s) refused')
+    complete = bool(out['books']) and not problems and not unavailable
     out['financial_validity'] = {
         'books': len(out['books']),
         'problems': problems[:20],
-        'unrealised_complete': not problems,
-        'status': 'complete' if not problems else 'partial',
+        'explicit_unavailable': unavailable[:20],
+        'explicit_unavailable_count': len(unavailable),
+        'unrealised_complete': complete,
+        'complete': complete,
+        'status': 'complete' if complete else 'partial',
+        'valuation_status': ('complete' if complete else
+                             ('unavailable' if unavailable and not problems
+                              else 'partial')),
     }
     return out
 
 
 def markdown(rep):
     lines = [f"# Paper trading report — {rep['generated_utc'][:10]}",
-             '', f"Window: last {rep['window_hours']}h", '',
-             '| Source | Account | Strategy | Equity | Open | Closed | Win % | Realised | Fees | Funding |',
-             '|---|---|---|---|---|---|---|---|---|---|']
+             '', f"Window: last {rep['window_hours']}h", '']
+    if rep.get('staging_evidence_policy'):
+        lines += [f"**Staging evidence policy:** {rep['staging_evidence_policy']}", '']
+    lines += ['| Source | Evidence | Account | Strategy | Equity | Open | Closed | Win % | Realised | Fees | Funding |',
+              '|---|---|---|---|---|---|---|---|---|---|---|']
     for b in rep['books']:
         closed = b.get('closed_today', b.get('closed_trades', '-'))
         pnl = b.get('pnl_today', b.get('realized_pnl', '-'))
+        evidence = b.get('evidence_class') or (
+            'mainnet_paper' if b.get('source') == 'c2' else '-')
         lines.append(
-            f"| {b['source']} | {b.get('user_id', '-')} | {b['strategy']} | "
-            f"{b.get('equity')} | {b.get('open_positions')} | {closed} | "
+            f"| {b['source']} | {evidence} | {b.get('user_id', '-')} | "
+            f"{b['strategy']} | {b.get('equity')} | "
+            f"{b.get('open_positions')} | {closed} | "
             f"{b.get('win_rate_pct', '-')} | {pnl} | {b.get('fees', '-')} | "
             f"{b.get('funding', '-')} |")
-    lines += ['', 'Paper only. No real-money orders.']
+    open_lines = []
+    for b in rep['books']:
+        if b.get('source') != 'staging':
+            continue
+        for pos in b.get('open_book') or []:
+            mark = (f"{pos.get('mark_price')} ({pos.get('mark_source')})"
+                    if pos.get('mark_status') == 'ok'
+                    else 'unavailable: ' + str(pos.get('unavailable_reason')
+                                               or 'no mark supplied'))
+            open_lines.append(
+                f"| {b.get('user_id')} | {b['strategy']} | {pos.get('pair')} | "
+                f"{pos.get('side')} | {pos.get('entry')} | {mark} |")
+    if open_lines:
+        lines += ['', '## Open positions (marks or explicit unavailable reason)', '',
+                  '| Account | Strategy | Pair | Side | Entry | Mark |',
+                  '|---|---|---|---|---|---|'] + open_lines
+    lines += ['', 'Paper only. No real-money orders. Staging books are '
+              'testnet operations/smoke-test evidence only and are excluded '
+              'from strategy evidence.']
     return '\n'.join(lines) + '\n'
 
 
