@@ -386,15 +386,19 @@ Ordering convention used everywhere: trades sorted by `exit_ms` ascending
 running_max)` (≤ 0, reported as a negative number or 0). Profit factor `PF =
 sum(positive r) / |sum(negative r)|`. Net expectancy = mean `r` (net of fees
 and settled funding). All metrics are **net** (fees + settled funding).
+Wherever max drawdown R is compared between candidate and baseline below, the
+comparison is on the signed convention and "no worse" means **signed candidate
+maxDD ≥ signed baseline maxDD**, equivalently **|candidate maxDD| ≤ |baseline
+maxDD|** (a shallower or equal drawdown passes; a deeper drawdown fails).
 
 | Gate | Requirement (exact, fixed before results) |
 |---|---|
 | `data_quality` | §2.2 gate passes: 8/8 pairs + BTC 4h context `ok`; 0 missing/duplicate/misaligned/OHLC/NaN/non-positive; funding 0 misaligned/non-finite/duplicate and 0 missing 8h grid boundaries; all SHA-256 match `DATA_MANIFEST_T2.json`; per-hold funding coverage complete. Any failure → abort (BLOCKED), no result reported as PASS. |
 | `baseline_parity` | Candidate engine with the frozen gate reproduces the frozen reference loops' trade lists on all 8 pairs × 2 arms with **0** mismatches on `(pair, side, entry_ms, exit_ms, reason, entry, exit, risk0, bars)`; truncation parity at T\* = 2025-12-15T00:00:00Z passes for baseline and candidate in both arms (0 diffs, `r` within 1e-8); all causality unit tests (§2.3) pass. Any failure → abort. |
 | `adequacy` | Pooled candidate **n ≥ 40**, Arm A candidate **n ≥ 40**, Arm B candidate **n ≥ 40** (no adequacy exception invoked). Otherwise INSUFFICIENT → REJECTED_AT_DEV. |
-| `arm_c2_return` | Arm A candidate: net expectancy > 0; **profit factor ≥ 1.10**; net expectancy > Arm A baseline expectancy; PF ≥ Arm A baseline PF; max drawdown R ≤ Arm A baseline max drawdown R. |
-| `arm_vol_return` | Arm B candidate: same five conditions as `arm_c2_return` against Arm B baseline. |
-| `pooled_return` | Pooled candidate: net expectancy > 0; profit factor ≥ 1.10; pooled candidate expectancy > pooled baseline expectancy; pooled PF ≥ pooled baseline PF; pooled max drawdown R ≤ pooled baseline max drawdown R. |
+| `arm_c2_return` | Arm A candidate: net expectancy > 0; **profit factor ≥ 1.10**; net expectancy > Arm A baseline expectancy; PF > Arm A baseline PF (strict); signed max drawdown R ≥ Arm A baseline signed max drawdown R (equivalently \|candidate maxDD\| ≤ \|baseline maxDD\|; no worse). |
+| `arm_vol_return` | Arm B candidate: net expectancy > 0; **profit factor ≥ 1.10**; net expectancy > Arm B baseline expectancy; PF > Arm B baseline PF (strict); signed max drawdown R ≥ Arm B baseline signed max drawdown R (equivalently \|candidate maxDD\| ≤ \|baseline maxDD\|; no worse). |
+| `pooled_return` | Pooled candidate: net expectancy > 0; profit factor ≥ 1.10; pooled candidate expectancy > pooled baseline expectancy; pooled PF > pooled baseline PF (strict); pooled signed max drawdown R ≥ pooled baseline signed max drawdown R (equivalently \|candidate maxDD\| ≤ \|baseline maxDD\|; no worse). |
 | `year_stability` | Pooled candidate by calendar year (UTC entry year): when ≥ 2 buckets have n ≥ 5, at least **60 %** of those buckets have positive expectancy (total R > 0); if < 2 buckets have n ≥ 5 the gate is recorded `not_applicable` → treated as passed with a note. Per-arm year tables reported. |
 | `chronological_halves` | Split at the median entry_ms of each stream's own trades (baseline and candidate each on their own median, and additionally on a common pooled median reported): candidate pooled and each arm net expectancy > 0 in both halves, and candidate net expectancy ≥ baseline net expectancy in both halves (pooled book). Per-arm halves reported. |
 | `regime_context` | Causal BTC context (§2.3; `btc_trend` = bull/bear/range per P23 §3, `btc_vol` = ATR14/close trailing-200 rank ≥0.70 high / ≤0.30 low else mid, `btc_reversal` per P23) for the pooled candidate: (a) every `btc_trend` bucket with candidate n ≥ 20 has expectancy > 0; (b) no `btc_trend` bucket with candidate n ≥ 20 is worse than the baseline's same bucket by more than 0.05 R. Full `btc_trend`/`btc_vol`/`btc_reversal` tables reported for baseline and candidate, both arms and pooled. |
