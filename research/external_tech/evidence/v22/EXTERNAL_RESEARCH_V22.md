@@ -68,3 +68,35 @@ adoption decisions remain with the owner.
 4. **Data:** venue-native public APIs are the cleanest free source, but need completeness,
    zero-volume, duplicate, alignment and cross-venue checks; Gate has hard pagination
    caps and placeholder candles.
+
+## F. V22 continuation research (2026-12-21, R26–R32)
+
+Additional sources located during V22 P0/P1 implementation. Same rules: source
+URL, method, finding and limitation recorded; nothing here is a trading
+recommendation and no strategy was run or modified.
+
+| ID | Source / URL | Method & data | Findings relevant to VIZHI | Limitations |
+|---|---|---|---|---|
+| R26 | Nefedov, *How Much Sharpe is Illusory? Quantifying Backtest Overfitting in Crypto Factor Strategies* (SSRN 7350238, 2026) — https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7350238 | 137 Binance USDT-perp contracts, 2020–2024; six factors (momentum, reversal, volatility, size/liquidity, funding-carry, beta); naive vs nested walk-forward + costs + DSR over 24 pre-committed configs | Naive evaluation inflated annualised Sharpe ~3.6×; none of six factors survived deflation under baseline; most gap from frictions; funding-carry strongest naive but cost-sensitive | Working paper, 2020–2024 sample; exact grid/cost assumptions in paper; not peer-reviewed |
+| R27 | *How Many Backtest Winners Survive Deflation?* — https://dsr.marketmaker.cc/ | Controlled simulations: best of 1000 null strategies, DSR / Harvey–Liu / White Reality Check; correlated MA searches | Under global null naive single-test FDR 1.00; DSR/HL/Reality Check bring FDR near nominal; deflated benchmark equals noise ceiling, not zero | Web study; moving-average examples; not a peer-reviewed journal |
+| R28 | Khalil, *Mitigating Overfitting in Hyperparameter Selection for Trading Strategies Using Randomized In-Sample Evaluation* (SSRN 5607630, 2025) — https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5607630 | Pooled Sharpe from random in-sample subsamples vs single in-sample split; rank-stability tests | Randomized in-sample evaluation reduces IS→OOS rank divergence on large parameter grids | Preprint; rank-stability metric does not by itself establish net-of-cost profitability |
+| R29 | Binance official announcement (2026-01-02), USDⓈ-M funding settlement frequency — https://www.binance.com/en/support/announcement/detail/e4445d0389ce4defa6009021fcf6ee46 ; mark-price/funding WebSocket docs — https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market | Official exchange rules/API | Funding interval is dynamic (1h/4h/8h): hourly contracts can revert to 4h after low-rate cycles; funding fee = notional × rate; mark price stream gives live mark/funding | Rules can change; must query `/fapi/v1/fundingInfo` and settled history rather than assume an 8h cadence |
+| R30 | Hsieh, Huang & Liu (2025), *State transitions and momentum effect in cryptocurrency market*, Finance Research Letters 86A:108356 — https://doi.org/10.1016/j.frl.2025.108356 | Crypto momentum conditional on market-state transitions | Crypto momentum arises only in persistent UP–UP regimes; transitions suppress it; asymmetry in belief updating | Momentum portfolios, not 4h perp trend; regime labels model-dependent |
+| R31 | *The Efficiency of Momentum Factors in Cryptocurrency* (Springer chapter, 2025) — https://link.springer.com/chapter/10.1007/978-981-95-2566-9_30 | 2014–2023 crypto momentum backtests | Strong temporal heterogeneity: 2019–2021 significant, 2022–2023 all momentum strategies failed | Sample ends 2023; portfolio construction details vary |
+| R32 | *Cryptocurrency Momentum: Is It an Illusion?* (Grobys, IJFE 2025) — http://onlinelibrary.wiley.com/doi/full/10.1002/ijfe.70036 ; *Time-series momentum in Bitcoin* (Risk Management 2026) — https://link.springer.com/article/10.1057/s41283-026-00234-7 | Tail-risk diagnostics of six crypto momentum strategies; BTC TSMOM speed study | Variance-based metrics understate crypto momentum tail risk; momentum payoffs may be unrealisable in practice; slower BTC signals beat fast noisy signals | Tail/portfolio focus; BTC-only timing study |
+
+### V22 continuation synthesis
+
+- R26–R28 reinforce the V22 governance choice: with 103 recorded trials / 13
+  families, any future candidate must clear DSR/PBO/BH-FDR hurdles and real
+  costs, not a single-window Sharpe. The in-repo `tools/statistical_validation.py`
+  implements DSR, PSR, BH-FDR and CSCV PBO without adding dependencies.
+- R29 confirms funding must be taken from actual settled history and
+  per-symbol intervals; VIZHI's fail-closed funding coverage and settlement
+  reconciliation are aligned with the exchange mechanism.
+- R30–R32 reinforce that crypto trend/momentum is strongly regime- and
+  tail-dependent, consistent with the V22 forward finding: the 37-trade
+  all-short forward sample lost during a broad rally, and the descriptive
+  market-condition study (`market_condition_study.md`) shows the losses
+  concentrated in high-volatility / rising-market holds. That is a
+  small-sample descriptive observation, not a new rule or strategy.
