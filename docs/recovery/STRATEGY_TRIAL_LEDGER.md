@@ -139,10 +139,17 @@ remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
 - No strategy/config/risk/paper-state change; owner approval required before promotion.
 
 
-### V24-T2 — REJECTED (autonomous V24, 2026-12-21T16:47:15.410491+00:00)
+### V24-T2 — AUTO-REJECT WITHDRAWN (runner cache-file defect) → PRE-REGISTRATION REVIEW RESUMED
 
 - Title: C2/VOL funding-gate selection rework
-- Pre-registration commit: `None`
-- Decision: **REJECTED** — scope violation in prereg review
+- Original erroneous auto-reject (2026-12-21T16:47:15Z, commit `7475fd7`):
+  **WITHDRAWN** — reviewer Python imports created `__pycache__/*.pyc` files
+  under `core/`/`tools/`, which the runner misclassified as forbidden source
+  changes. No pre-registration commit, data fetch or result existed; review
+  file was lost with sandbox cleanup. Change detector fixed at `47c7c8c`
+  (ignore bytecode caches), regression test added; correction recorded at
+  `research/external_tech/evidence/v24/T2/AUTO_REJECT_CORRECTION.md`.
+- Status: pre-registration draft `T2_PREREGISTRATION.md` awaiting fresh GLM
+  independent review before pre-registration commit/fetch; research-only, no
+  promotion; no strategy/config/risk/paper-state/service change.
 - Evidence: `research/external_tech/evidence/v24/T2/`.
-- No strategy/config/risk/paper-state change; owner approval required before promotion.
