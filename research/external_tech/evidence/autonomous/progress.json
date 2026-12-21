@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-21T15:24:24.055566+00:00",
+  "updated_utc": "2026-12-21T15:37:03.661878+00:00",
   "status": "running",
-  "cycle": 3,
+  "cycle": 4,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -105,7 +105,7 @@
       "status": "prereg_review",
       "branch": "research/v24-t1",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T1",
-      "prereg_attempts": 2,
+      "prereg_attempts": 3,
       "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -114,8 +114,8 @@
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185181+00:00",
-      "updated_utc": "2026-12-21T15:15:25.185184+00:00",
-      "prereg_draft_sha256": "4d027a586065e5006b24c3ac5f765a40a174e587c4370eb4ec2bb88c7997f71a"
+      "updated_utc": "2026-12-21T15:36:56.930375+00:00",
+      "prereg_draft_sha256": "138cc1c8f0d050c5f72ade6dc342ef185abec4e8827ccc07b5d6ee699257d4f7"
     },
     "T2": {
       "task": "T2",
@@ -170,7 +170,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-21T15:29:24.057805+00:00",
+    "checked_utc": "2026-12-21T15:37:03.664771+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -312,10 +312,10 @@
       "message": "runner error (T1): TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'"
     }
   ],
-  "last_checkpoint_utc": "2026-12-21T15:34:23.984198+00:00",
-  "next_checkpoint_utc": "2026-12-21T15:39:23.984204+00:00",
-  "last_push_commit": "2e88a7bba414d9f811089c3974a68e845d31e8d2",
-  "last_error": "TypeError: copy_back_changes() missing 1 required positional argument: 'allowed_prefixes'",
+  "last_checkpoint_utc": "2026-12-21T15:40:33.808322+00:00",
+  "next_checkpoint_utc": "2026-12-21T15:45:33.808336+00:00",
+  "last_push_commit": "7f1bfc7600f3a445e84f2a29fe300882fa2c0f7f",
+  "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
   "paused_reason": "native CLI did not show DeepSeek V4.1 Flash Free Unlimited: \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  Try \"explain this repo\" \u00b7 /help for commands\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ud83d\udd25 DeepSeek V4.1 Flash 1214 \u00b7 free \u00b7 thinking: high  /home/ubuntu/vizhi-autonomous/sandboxes/T1/prereg_draft-c0c03ee6    ",
