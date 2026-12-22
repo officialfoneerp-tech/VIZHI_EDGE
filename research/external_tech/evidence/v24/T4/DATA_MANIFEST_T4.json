@@ -1,0 +1,757 @@
+{
+  "generated_utc": "2026-12-22T19:21:23.717656+00:00",
+  "task_id": "T4",
+  "venue": "binance_usdm",
+  "source": "public keyless Binance USD-M fapi klines/fundingRate",
+  "cutoff_utc": "2026-12-15T00:00:00Z",
+  "spec_sha256": "8354d55268e5f9e2a64ecc22b4518500f4de5ee166aae76d0fd9d9db66fe69b8",
+  "pairs": {
+    "RSR/USDT:USDT": {
+      "pair": "RSR/USDT:USDT",
+      "symbol": "RSRUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 36,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=RSRUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 53945,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 13487,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=RSRUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 7
+      },
+      "funding_validation": {
+        "rows": 6744,
+        "errors": [],
+        "first_ms": 1603094400000,
+        "last_ms": 1797292800000,
+        "first_iso": "2020-10-19T08:00:00+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/RSR_USDT-USDT_1h.csv.gz",
+          "sha256": "6945a1c7519ac6e01e119a8e4b67e47fecfb80d15f4f73ede4564ddc3168e73b",
+          "rows": 53945,
+          "first_ms": 1603090800000,
+          "last_ms": 1797289200000,
+          "first_iso": "2020-10-19T07:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/RSR_USDT-USDT_4h.csv.gz",
+          "sha256": "af12ebaa06c127d3b3e84ad724ee82ba05c412aab93ee8c0722c21eb4b820fa4",
+          "rows": 13487,
+          "first_ms": 1603080000000,
+          "last_ms": 1797278400000,
+          "first_iso": "2020-10-19T04:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/RSR_USDT-USDT_funding.csv",
+          "sha256": "de2c3fab864eca07dfa45868e2cef2d38a7ae1421ad9b6b5f7932b3d35e2c8f0",
+          "rows": 6744,
+          "first_ms": 1603094400000,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "BEL/USDT:USDT": {
+      "pair": "BEL/USDT:USDT",
+      "symbol": "BELUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 36,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=BELUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 53225,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 13307,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BELUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 7
+      },
+      "funding_validation": {
+        "rows": 6654,
+        "errors": [],
+        "first_ms": 1605686400006,
+        "last_ms": 1797292800000,
+        "first_iso": "2020-11-18T08:00:00.006000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/BEL_USDT-USDT_1h.csv.gz",
+          "sha256": "3aed8a9c670e199d4cf51a261b946fa2b471a5f29fbbb78508a486e40a76df5e",
+          "rows": 53225,
+          "first_ms": 1605682800000,
+          "last_ms": 1797289200000,
+          "first_iso": "2020-11-18T07:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/BEL_USDT-USDT_4h.csv.gz",
+          "sha256": "24d2da2b0754784f15acc3cc1982fcedd8b4aefa6aed0859f23f5c583594d121",
+          "rows": 13307,
+          "first_ms": 1605672000000,
+          "last_ms": 1797278400000,
+          "first_iso": "2020-11-18T04:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/BEL_USDT-USDT_funding.csv",
+          "sha256": "9abd599f442c5cdceee0769d054774ca8df7392b1c831d22f71afc5a697e2ef7",
+          "rows": 6654,
+          "first_ms": 1605686400006,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "ZEN/USDT:USDT": {
+      "pair": "ZEN/USDT:USDT",
+      "symbol": "ZENUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 36,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=ZENUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 53081,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 13271,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=ZENUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 7
+      },
+      "funding_validation": {
+        "rows": 6636,
+        "errors": [],
+        "first_ms": 1606204800000,
+        "last_ms": 1797292800000,
+        "first_iso": "2020-11-24T08:00:00+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/ZEN_USDT-USDT_1h.csv.gz",
+          "sha256": "a486f6e0f52c18eef3cb488912cc28a9e34cc6148ab3b7cdba257e4fe3bf69d0",
+          "rows": 53081,
+          "first_ms": 1606201200000,
+          "last_ms": 1797289200000,
+          "first_iso": "2020-11-24T07:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/ZEN_USDT-USDT_4h.csv.gz",
+          "sha256": "3caf082f3874737a810a00bb591d268718d9f15557f843b9d4c52f9d5207139f",
+          "rows": 13271,
+          "first_ms": 1606190400000,
+          "last_ms": 1797278400000,
+          "first_iso": "2020-11-24T04:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/ZEN_USDT-USDT_funding.csv",
+          "sha256": "d9db0cffef376638fb8c8d84adbdc83e016dc971e11a316a0b720da43f407f88",
+          "rows": 6636,
+          "first_ms": 1606204800000,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "SFP/USDT:USDT": {
+      "pair": "SFP/USDT:USDT",
+      "symbol": "SFPUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 34,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=SFPUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 50873,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 12719,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=SFPUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 7
+      },
+      "funding_validation": {
+        "rows": 6360,
+        "errors": [],
+        "first_ms": 1614153600016,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-02-24T08:00:00.016000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/SFP_USDT-USDT_1h.csv.gz",
+          "sha256": "481dbd0484faa0aa4fbd2cb6df7be4435c17201db7fac4b2a9bf33cbb815ad1f",
+          "rows": 50873,
+          "first_ms": 1614150000000,
+          "last_ms": 1797289200000,
+          "first_iso": "2021-02-24T07:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/SFP_USDT-USDT_4h.csv.gz",
+          "sha256": "6402a59f47d1a699710b0ad6bbf4d6a4f7160a30c04c0d6631d0690571576316",
+          "rows": 12719,
+          "first_ms": 1614139200000,
+          "last_ms": 1797278400000,
+          "first_iso": "2021-02-24T04:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/SFP_USDT-USDT_funding.csv",
+          "sha256": "2c46db9a4910f33f2a25d5e16dd59b77bb23e1e5154dd16a7c438af8c3401c45",
+          "rows": 6360,
+          "first_ms": 1614153600016,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "COTI/USDT:USDT": {
+      "pair": "COTI/USDT:USDT",
+      "symbol": "COTIUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 34,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=COTIUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 50537,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 12635,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=COTIUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 8
+      },
+      "funding_validation": {
+        "rows": 7365,
+        "errors": [],
+        "first_ms": 1615363200006,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-03-10T08:00:00.006000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/COTI_USDT-USDT_1h.csv.gz",
+          "sha256": "62327a9d0dcd966eb0547b41bad265793249706664a1037706a2e6b038ddaa61",
+          "rows": 50537,
+          "first_ms": 1615359600000,
+          "last_ms": 1797289200000,
+          "first_iso": "2021-03-10T07:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/COTI_USDT-USDT_4h.csv.gz",
+          "sha256": "33d1a7e3bdf94c72975b9369f6e40f2c5a75a1e049907c323de147084f9b27eb",
+          "rows": 12635,
+          "first_ms": 1615348800000,
+          "last_ms": 1797278400000,
+          "first_iso": "2021-03-10T04:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/COTI_USDT-USDT_funding.csv",
+          "sha256": "aed27cd670ab37225541b06c26827e3c825d9dea5f69231094717cdf7801c7b2",
+          "rows": 7365,
+          "first_ms": 1615363200006,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "CHR/USDT:USDT": {
+      "pair": "CHR/USDT:USDT",
+      "symbol": "CHRUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 34,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=CHRUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 50489,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 12623,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=CHRUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 7
+      },
+      "funding_validation": {
+        "rows": 6312,
+        "errors": [],
+        "first_ms": 1615536000005,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-03-12T08:00:00.005000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/CHR_USDT-USDT_1h.csv.gz",
+          "sha256": "b8746fc949926db108e3e1e7dd7c8b29efc4aa5e5ac9448b1242a6961263dd7e",
+          "rows": 50489,
+          "first_ms": 1615532400000,
+          "last_ms": 1797289200000,
+          "first_iso": "2021-03-12T07:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/CHR_USDT-USDT_4h.csv.gz",
+          "sha256": "0ec5388fe33d0c978c683f9f63ab389ec7303183d8fa7796623e1589ac0abe29",
+          "rows": 12623,
+          "first_ms": 1615521600000,
+          "last_ms": 1797278400000,
+          "first_iso": "2021-03-12T04:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/CHR_USDT-USDT_funding.csv",
+          "sha256": "ae54262de436cfd138d6d55a987a9bb0487af8f62f43d3b1509a3c13f45c192a",
+          "rows": 6312,
+          "first_ms": 1615536000005,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "ALICE/USDT:USDT": {
+      "pair": "ALICE/USDT:USDT",
+      "symbol": "ALICEUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 34,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=ALICEUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 50397,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 12600,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=ALICEUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 8
+      },
+      "funding_validation": {
+        "rows": 7229,
+        "errors": [],
+        "first_ms": 1615881600008,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-03-16T08:00:00.008000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/ALICE_USDT-USDT_1h.csv.gz",
+          "sha256": "ea6c75d18251aca01e914b5b52db5a1dd590f89ec4a59daa104b7d8d0a2813c8",
+          "rows": 50397,
+          "first_ms": 1615863600000,
+          "last_ms": 1797289200000,
+          "first_iso": "2021-03-16T03:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/ALICE_USDT-USDT_4h.csv.gz",
+          "sha256": "d0e49d1b69aa1ef81164ef251b9613ee58a8d2a29b9b0837f072ada5275b4f78",
+          "rows": 12600,
+          "first_ms": 1615852800000,
+          "last_ms": 1797278400000,
+          "first_iso": "2021-03-16T00:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/ALICE_USDT-USDT_funding.csv",
+          "sha256": "56c15be7267180c620633ced36efaa36560f60b5a4ad159601b503d3338fbd64",
+          "rows": 7229,
+          "first_ms": 1615881600008,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    },
+    "GTC/USDT:USDT": {
+      "pair": "GTC/USDT:USDT",
+      "symbol": "GTCUSDT",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 33,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=GTCUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_1h": {
+        "rows": 48309,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "validation_4h": {
+        "rows": 12078,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "funding_meta": {
+        "url_template": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=GTCUSDT&startTime=...&endTime=...&limit=1000",
+        "pages": 7
+      },
+      "funding_validation": {
+        "rows": 6256,
+        "errors": [],
+        "first_ms": 1623398400007,
+        "last_ms": 1797292800000,
+        "first_iso": "2021-06-11T08:00:00.007000+00:00",
+        "last_iso": "2026-12-15T00:00:00+00:00",
+        "misaligned": 0,
+        "missing_8h_grid": 0,
+        "nonfinite": 0,
+        "duplicates": 0,
+        "ok": true
+      },
+      "files": {
+        "1h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/GTC_USDT-USDT_1h.csv.gz",
+          "sha256": "61bc0e972d1b3af32a67136869d41c4b1f02c4a84e69db6848debeae2ce1ba2a",
+          "rows": 48309,
+          "first_ms": 1623380400000,
+          "last_ms": 1797289200000,
+          "first_iso": "2021-06-11T03:00:00+00:00",
+          "last_iso": "2026-12-14T23:00:00+00:00"
+        },
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/GTC_USDT-USDT_4h.csv.gz",
+          "sha256": "523d1ca7f2daf4f4aeb46f402c893df106fe0d591bb04d2857c7456c255ce1df",
+          "rows": 12078,
+          "first_ms": 1623369600000,
+          "last_ms": 1797278400000,
+          "first_iso": "2021-06-11T00:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        },
+        "funding": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/GTC_USDT-USDT_funding.csv",
+          "sha256": "740ba0389b93f1994a63116865b76a785821c24ec5710e3de826d73c9b82186e",
+          "rows": 6256,
+          "first_ms": 1623398400007,
+          "last_ms": 1797292800000
+        }
+      },
+      "ok": true
+    }
+  },
+  "failures": [],
+  "raw_cache": "/home/ubuntu/vizhi-autonomous/public-data/T4",
+  "unseen_fresh": "8 disjoint unused Binance USD-M pairs; evaluation entries fixed to 2024-12-15..2026-12-14; warmup from listing; unseen for T4 and prior trials.",
+  "evaluation_window": {
+    "start_utc": "2024-12-15T00:00:00Z",
+    "end_utc": "2026-12-15T00:00:00Z"
+  },
+  "context_only": {
+    "BTC/USDT:USDT": {
+      "pair": "BTC/USDT:USDT",
+      "symbol": "BTCUSDT",
+      "timeframe": "4h",
+      "purpose": "Causal BTC regime context (btc_trend/btc_reversal/btc_vol) only; never a traded pair; no funding requirement; closed 4h bars only (ts+4h<=decision).",
+      "errors": [],
+      "klines_meta": {
+        "urls_count": 43,
+        "url_template": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&startTime=...&limit=1500"
+      },
+      "validation_4h": {
+        "rows": 15926,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        }
+      },
+      "files": {
+        "4h": {
+          "path": "/home/ubuntu/vizhi-autonomous/public-data/T4/CONTEXT_BTC_USDT-USDT_4h.csv.gz",
+          "sha256": "217c21f6bad6488f5fd19e82f6cecba79a8e45a3fa9307d923e5a812fc3b7955",
+          "rows": 15926,
+          "first_ms": 1567958400000,
+          "last_ms": 1797278400000,
+          "first_iso": "2019-09-08T16:00:00+00:00",
+          "last_iso": "2026-12-14T20:00:00+00:00"
+        }
+      },
+      "ok": true
+    }
+  },
+  "totals": {
+    "pairs_requested": 8,
+    "pairs_ok": 8,
+    "rows_1h": 410856,
+    "rows_4h": 102720,
+    "funding_rows": 53556,
+    "context_requested": 1,
+    "context_ok": 1
+  },
+  "ok": true,
+  "manifest_sha256": "9e1cfdc1d981479b81ea79f07afeb94830272e9d0aca0706fb0d0f88fc67e03e"
+}
