@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T18:42:52.907298+00:00",
+  "updated_utc": "2026-12-22T18:48:22.820415+00:00",
   "status": "running",
-  "cycle": 117,
+  "cycle": 118,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -4894,10 +4894,10 @@
     "T4": {
       "task": "T4",
       "title": "Adaptive volatility/regime context",
-      "status": "queued",
+      "status": "prereg_review",
       "branch": "research/v24-t4",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T4",
-      "prereg_attempts": 0,
+      "prereg_attempts": 1,
       "prereg_review_cycles": 0,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -4906,11 +4906,12 @@
       "fresh_manifest_sha256": null,
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185232+00:00",
-      "updated_utc": "2026-12-21T15:15:25.185234+00:00"
+      "updated_utc": "2026-12-21T15:15:25.185234+00:00",
+      "prereg_draft_sha256": "0024ebca463e8faeee5742a0fd95a9289f16c9ef1fedacc468dd7eb9da5a38e1"
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T18:42:52.912898+00:00",
+    "checked_utc": "2026-12-22T18:53:22.831090+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5128,9 +5129,9 @@
       "message": "T3 auto-rejected: pre-registered gates failed honestly (verdict=REJECT; failed gates: vs_baseline_return, chronological_halves, regime_context, multiple_testing, portfolio_risk)"
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T18:48:20.943297+00:00",
-  "next_checkpoint_utc": "2026-12-22T18:53:20.943302+00:00",
-  "last_push_commit": "22be93b37740a76887f50888e4055ba85632b79a",
+  "last_checkpoint_utc": "2026-12-22T18:56:29.490199+00:00",
+  "next_checkpoint_utc": "2026-12-22T19:01:29.490225+00:00",
+  "last_push_commit": "f9e916460de668a3f688716441dec5136e105bff",
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
@@ -5141,7 +5142,7 @@
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
   "last_native_check_utc": "2026-12-21T17:15:21.630490+00:00",
-  "active_task": "T3",
+  "active_task": "T4",
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
   },
