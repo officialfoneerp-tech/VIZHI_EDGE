@@ -1,0 +1,125 @@
+{
+  "trial_id": "V24-T4",
+  "generated_utc": "2026-12-22T19:53:27.506153+00:00",
+  "synthetic_contemporaneous": {
+    "test": "synthetic contemporaneous signal (bar t own return) -> next open entry",
+    "n_bars": 4000,
+    "seed": 20261221,
+    "n_entries": 2021,
+    "entry_is_next_open": true,
+    "future_return_ic_trade_sample": 0.003346,
+    "future_return_ic_full_sample": 0.003346,
+    "ic_tolerance": 0.1,
+    "ok": true
+  },
+  "label_alignment": {
+    "test": "btc_vol rank boundaries (0.70 -> high, 0.30 -> low) and ts+4h <= decision join",
+    "rank_070": {
+      "rank": 0.7,
+      "label": "high"
+    },
+    "rank_030": {
+      "rank": 0.3,
+      "label": "low"
+    },
+    "rank_0695": {
+      "rank": 0.695,
+      "label": "mid"
+    },
+    "rank_0305": {
+      "rank": 0.305,
+      "label": "mid"
+    },
+    "short_window": {
+      "rank": null,
+      "label": "undefined"
+    },
+    "nan_window": {
+      "rank": null,
+      "label": "undefined"
+    },
+    "join_at_close": {
+      "label": "high",
+      "rank": 0.8,
+      "bar_ts": 14400000,
+      "btc_trend": "bull",
+      "btc_reversal": "reversal_up"
+    },
+    "join_one_ms_before": {
+      "label": "low",
+      "rank": 0.1,
+      "bar_ts": 0,
+      "btc_trend": "bear",
+      "btc_reversal": "stable"
+    },
+    "join_next_close": {
+      "label": "mid",
+      "rank": 0.2,
+      "bar_ts": 28800000,
+      "btc_trend": "range",
+      "btc_reversal": "other"
+    },
+    "boundaries_ok": true,
+    "join_ok": true,
+    "ok": true
+  },
+  "truncation_and_perturbation": {
+    "pair": "RSR/USDT:USDT",
+    "slice_start": "2026-06-01T00:00:00Z",
+    "t_split": "2026-09-01T00:00:00Z",
+    "perturbation": {
+      "test": "perturb all bars with open >= T; trades/labels/features strictly before T identical",
+      "t_split": "2026-09-01T00:00:00Z",
+      "n_trades_before_T": 2,
+      "trades_before_identical": true,
+      "feature_max_abs_diff_before_T": 0.0,
+      "labels_tested_before_T": 15298,
+      "label_mismatches_before_T": 0,
+      "ok": true
+    },
+    "truncation": {
+      "test": "truncate data at T; natural trades closed before T identical to full run",
+      "t_split": "2026-09-01T00:00:00Z",
+      "n_trades_before_T_full": 2,
+      "n_trades_before_T_truncated": 2,
+      "keys_match": true,
+      "max_abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "ok": true
+    },
+    "ok": true
+  },
+  "frozen_engine_parity": {
+    "test": "baseline T4-BASE vs frozen research_v4 replay_pair (same slice/inputs)",
+    "pair": "RSR/USDT:USDT",
+    "slice_start": "2026-06-01T00:00:00Z",
+    "ours_n": 2,
+    "frozen_n": 2,
+    "matched_structural_trades": 2,
+    "only_ours": 0,
+    "only_frozen": 0,
+    "leader_causality_assert": true,
+    "leader_checks": 4428,
+    "ok": true
+  },
+  "candidate_subset_audit": {
+    "test": "T4-C1 candidate trade set exact subset of T4-BASE (same pair/side/entry/exit/stop/target/reason/R)",
+    "baseline_n": 107,
+    "candidate_n": 49,
+    "matched": 48,
+    "mismatches": 1,
+    "examples_mismatches": [
+      {
+        "candidate": {
+          "pair": "BEL/USDT:USDT",
+          "side": "SHORT",
+          "entry_dt": "2025-09-25T20:00:00+00:00",
+          "exit_dt": "2025-09-26T17:00:00+00:00",
+          "reason": "Stop Loss",
+          "r": -1.0327844623
+        }
+      }
+    ],
+    "ok": false
+  }
+}

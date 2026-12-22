@@ -1,0 +1,503 @@
+{
+  "trial_id": "V24-T4",
+  "n_vetoed": 62,
+  "rule": "btc_vol at decision != high vetoes entry",
+  "vetoed": [
+    {
+      "pair": "RSR/USDT:USDT",
+      "decision_ms": 1748696400000,
+      "decision_dt": "2025-05-31T13:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.56
+    },
+    {
+      "pair": "RSR/USDT:USDT",
+      "decision_ms": 1752429600000,
+      "decision_dt": "2025-07-13T18:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.365
+    },
+    {
+      "pair": "RSR/USDT:USDT",
+      "decision_ms": 1755799200000,
+      "decision_dt": "2025-08-21T18:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.51
+    },
+    {
+      "pair": "RSR/USDT:USDT",
+      "decision_ms": 1769378400000,
+      "decision_dt": "2026-01-25T22:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.515
+    },
+    {
+      "pair": "RSR/USDT:USDT",
+      "decision_ms": 1776333600000,
+      "decision_dt": "2026-04-16T10:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.235
+    },
+    {
+      "pair": "RSR/USDT:USDT",
+      "decision_ms": 1782684000000,
+      "decision_dt": "2026-06-28T22:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.525
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1746874800000,
+      "decision_dt": "2025-05-10T11:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.5
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1754164800000,
+      "decision_dt": "2025-08-02T20:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.635
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1755802800000,
+      "decision_dt": "2025-08-21T19:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.51
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1757764800000,
+      "decision_dt": "2025-09-13T12:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.005
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1758693600000,
+      "decision_dt": "2025-09-24T06:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.405
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1758794400000,
+      "decision_dt": "2025-09-25T10:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.52
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1762452000000,
+      "decision_dt": "2025-11-06T18:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.695
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1776326400000,
+      "decision_dt": "2026-04-16T08:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.235
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1790002800000,
+      "decision_dt": "2026-09-21T15:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.585
+    },
+    {
+      "pair": "BEL/USDT:USDT",
+      "decision_ms": 1792368000000,
+      "decision_dt": "2026-10-19T00:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.385
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1743415200000,
+      "decision_dt": "2025-03-31T10:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.18
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1746871200000,
+      "decision_dt": "2025-05-10T10:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.5
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1746950400000,
+      "decision_dt": "2025-05-11T08:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.52
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1747044000000,
+      "decision_dt": "2025-05-12T10:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.59
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1754164800000,
+      "decision_dt": "2025-08-02T20:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.635
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1773946800000,
+      "decision_dt": "2026-03-19T19:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.455
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1775908800000,
+      "decision_dt": "2026-04-11T12:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.1
+    },
+    {
+      "pair": "ZEN/USDT:USDT",
+      "decision_ms": 1782831600000,
+      "decision_dt": "2026-06-30T15:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.47
+    },
+    {
+      "pair": "SFP/USDT:USDT",
+      "decision_ms": 1757768400000,
+      "decision_dt": "2025-09-13T13:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.005
+    },
+    {
+      "pair": "SFP/USDT:USDT",
+      "decision_ms": 1773777600000,
+      "decision_dt": "2026-03-17T20:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.17
+    },
+    {
+      "pair": "SFP/USDT:USDT",
+      "decision_ms": 1776186000000,
+      "decision_dt": "2026-04-14T17:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.265
+    },
+    {
+      "pair": "SFP/USDT:USDT",
+      "decision_ms": 1778079600000,
+      "decision_dt": "2026-05-06T15:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.355
+    },
+    {
+      "pair": "SFP/USDT:USDT",
+      "decision_ms": 1790143200000,
+      "decision_dt": "2026-09-23T06:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.51
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1746925200000,
+      "decision_dt": "2025-05-11T01:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.45
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1752447600000,
+      "decision_dt": "2025-07-13T23:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.375
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1757782800000,
+      "decision_dt": "2025-09-13T17:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.005
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1757826000000,
+      "decision_dt": "2025-09-14T05:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.005
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1758693600000,
+      "decision_dt": "2025-09-24T06:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.405
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1758826800000,
+      "decision_dt": "2025-09-25T19:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.545
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1769378400000,
+      "decision_dt": "2026-01-25T22:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.515
+    },
+    {
+      "pair": "COTI/USDT:USDT",
+      "decision_ms": 1776337200000,
+      "decision_dt": "2026-04-16T11:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.235
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1743300000000,
+      "decision_dt": "2025-03-30T02:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.21
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1745575200000,
+      "decision_dt": "2025-04-25T10:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.45
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1758808800000,
+      "decision_dt": "2025-09-25T14:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.53
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1763319600000,
+      "decision_dt": "2025-11-16T19:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.65
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1769378400000,
+      "decision_dt": "2026-01-25T22:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.515
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1792328400000,
+      "decision_dt": "2026-10-18T13:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.2
+    },
+    {
+      "pair": "CHR/USDT:USDT",
+      "decision_ms": 1792368000000,
+      "decision_dt": "2026-10-19T00:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.385
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1746763200000,
+      "decision_dt": "2025-05-09T04:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.525
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1746849600000,
+      "decision_dt": "2025-05-10T04:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.505
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1746928800000,
+      "decision_dt": "2025-05-11T02:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.45
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1757757600000,
+      "decision_dt": "2025-09-13T10:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.01
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1757797200000,
+      "decision_dt": "2025-09-13T21:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.005
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1776189600000,
+      "decision_dt": "2026-04-14T18:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.265
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1776344400000,
+      "decision_dt": "2026-04-16T13:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.2
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1782878400000,
+      "decision_dt": "2026-07-01T04:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.49
+    },
+    {
+      "pair": "ALICE/USDT:USDT",
+      "decision_ms": 1790103600000,
+      "decision_dt": "2026-09-22T19:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.655
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1745398800000,
+      "decision_dt": "2025-04-23T09:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.495
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1746784800000,
+      "decision_dt": "2025-05-09T10:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.55
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1746928800000,
+      "decision_dt": "2025-05-11T02:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.45
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1754164800000,
+      "decision_dt": "2025-08-02T20:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.635
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1759158000000,
+      "decision_dt": "2025-09-29T15:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "low",
+      "btc_vol_rank": 0.125
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1763319600000,
+      "decision_dt": "2025-11-16T19:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.65
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1769389200000,
+      "decision_dt": "2026-01-26T01:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.52
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1782691200000,
+      "decision_dt": "2026-06-29T00:00:00+00:00",
+      "side": "SHORT",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.54
+    },
+    {
+      "pair": "GTC/USDT:USDT",
+      "decision_ms": 1782972000000,
+      "decision_dt": "2026-07-02T06:00:00+00:00",
+      "side": "LONG",
+      "btc_vol": "mid",
+      "btc_vol_rank": 0.66
+    }
+  ]
+}

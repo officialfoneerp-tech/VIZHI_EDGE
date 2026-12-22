@@ -1,0 +1,326 @@
+{
+  "trial_id": "V24-T4",
+  "generated_utc": "2026-12-22T19:53:27.506153+00:00",
+  "seed": 20261221,
+  "permutation": {
+    "test": "two-sided permutation of btc_vol high label across baseline decision trades, exact gate re-applied",
+    "n": 107,
+    "n_high": 48,
+    "mean_high_r": 0.059838,
+    "mean_not_high_r": -0.1781,
+    "diff_high_minus_not_high_r": 0.237939,
+    "observed_abs_diff": 0.237939,
+    "p_value": 0.487551,
+    "per_perm": 10000,
+    "seed": 20261221
+  },
+  "multiple_testing": {
+    "n_trials_accounting": 107,
+    "trial_count_note": "103 ledger trials at P23 + V24 T1-T4 (4) = 107",
+    "dsr_candidate": {
+      "dsr": 0.0,
+      "psr_vs_zero": 0.5556266023050824,
+      "sr": 0.019891687849065674,
+      "expected_max_sr": 2.554316575324881,
+      "sr_benchmark": 2.554316575324881,
+      "n_trials": 107,
+      "trial_sr_variance": 1.0,
+      "trial_sr_variance_source": "default_conservative",
+      "n": 49,
+      "skew": 1.4968394783847787,
+      "kurtosis": 4.1106807203402465
+    },
+    "dsr_baseline": {
+      "dsr": 0.0,
+      "psr_vs_zero": 0.3408324665474486,
+      "sr": -0.041087692248430785,
+      "expected_max_sr": 2.554316575324881,
+      "sr_benchmark": 2.554316575324881,
+      "n_trials": 107,
+      "trial_sr_variance": 1.0,
+      "trial_sr_variance_source": "default_conservative",
+      "n": 107,
+      "skew": 1.514458909881522,
+      "kurtosis": 4.118077466227278
+    },
+    "bh_fdr": {
+      "m": 1,
+      "q": 0.1,
+      "rejected": [
+        false
+      ],
+      "adjusted_pvalues": [
+        0.487551
+      ],
+      "k": 0,
+      "threshold_at_k": null,
+      "names": [
+        "V24-T4_primary_high_btc_vol_gate"
+      ],
+      "family_note": "single reported V24-T4 primary test; the V24 T1-T4 four-test BH adjustment can only be completed when T1-T3 primary p-values are combined in review"
+    },
+    "pbo": {
+      "pbo": 0.3142857142857143,
+      "splits": 70,
+      "n_trials": 2,
+      "n_periods": 22,
+      "median_relative_rank": 0.6666666666666666,
+      "mean_logit": 0.25745466706512243,
+      "periods": 22,
+      "columns": [
+        "T4-C1",
+        "T4-BASE"
+      ],
+      "note": "CSCV PBO diagnostics computed on the two pre-registered T4 streams (monthly R); the full 107-trial return matrix is not present in this isolated worktree"
+    }
+  },
+  "statistical_validation_summary_candidate": {
+    "n": 49,
+    "wins": 14,
+    "losses": 35,
+    "win_pct": 28.5714,
+    "expectancy_r": 0.03754,
+    "profit_factor": 1.049977,
+    "total_r": 1.839453,
+    "max_drawdown_r": 16.99519,
+    "max_consecutive_losses": 10,
+    "best_trade_r": 6.077947,
+    "worst_trade_r": -1.14548,
+    "std_r": 1.887213,
+    "monthly": {
+      "2025-02": {
+        "n": 9,
+        "total_r": -9.649893,
+        "expectancy_r": -1.07221
+      },
+      "2025-05": {
+        "n": 1,
+        "total_r": -1.081514,
+        "expectancy_r": -1.081514
+      },
+      "2025-07": {
+        "n": 2,
+        "total_r": 3.98689,
+        "expectancy_r": 1.993445
+      },
+      "2025-09": {
+        "n": 2,
+        "total_r": -2.046776,
+        "expectancy_r": -1.023388
+      },
+      "2025-10": {
+        "n": 5,
+        "total_r": -1.894459,
+        "expectancy_r": -0.378892
+      },
+      "2025-11": {
+        "n": 5,
+        "total_r": -5.249149,
+        "expectancy_r": -1.04983
+      },
+      "2026-01": {
+        "n": 3,
+        "total_r": 3.923264,
+        "expectancy_r": 1.307755
+      },
+      "2026-02": {
+        "n": 4,
+        "total_r": 0.90401,
+        "expectancy_r": 0.226002
+      },
+      "2026-06": {
+        "n": 5,
+        "total_r": 8.526603,
+        "expectancy_r": 1.705321
+      },
+      "2026-08": {
+        "n": 3,
+        "total_r": 4.191836,
+        "expectancy_r": 1.397279
+      },
+      "2026-11": {
+        "n": 10,
+        "total_r": 0.22864,
+        "expectancy_r": 0.022864
+      }
+    },
+    "long_short": {
+      "SHORT": {
+        "n": 40,
+        "total_r": -1.981866,
+        "expectancy_r": -0.049547,
+        "win_pct": 27.5
+      },
+      "LONG": {
+        "n": 9,
+        "total_r": 3.821318,
+        "expectancy_r": 0.424591,
+        "win_pct": 33.3333
+      }
+    },
+    "cost_stress": {
+      "1x": {
+        "expectancy_r": 0.03754,
+        "total_r": 1.839453,
+        "profit_factor": 1.049977
+      },
+      "2x": {
+        "expectancy_r": -0.017092,
+        "total_r": -0.837526,
+        "profit_factor": 0.978404
+      },
+      "3x": {
+        "expectancy_r": -0.071725,
+        "total_r": -3.514505,
+        "profit_factor": 0.913769
+      }
+    }
+  },
+  "statistical_validation_summary_baseline": {
+    "n": 107,
+    "wins": 29,
+    "losses": 78,
+    "win_pct": 27.1028,
+    "expectancy_r": -0.071362,
+    "profit_factor": 0.907218,
+    "total_r": -7.63569,
+    "max_drawdown_r": 30.230311,
+    "max_consecutive_losses": 13,
+    "best_trade_r": 6.077947,
+    "worst_trade_r": -1.14548,
+    "std_r": 1.736812,
+    "monthly": {
+      "2025-02": {
+        "n": 9,
+        "total_r": -9.649893,
+        "expectancy_r": -1.07221
+      },
+      "2025-03": {
+        "n": 2,
+        "total_r": -2.097861,
+        "expectancy_r": -1.04893
+      },
+      "2025-04": {
+        "n": 2,
+        "total_r": -2.085542,
+        "expectancy_r": -1.042771
+      },
+      "2025-05": {
+        "n": 11,
+        "total_r": -2.249651,
+        "expectancy_r": -0.204514
+      },
+      "2025-07": {
+        "n": 4,
+        "total_r": 1.881008,
+        "expectancy_r": 0.470252
+      },
+      "2025-08": {
+        "n": 5,
+        "total_r": -5.246032,
+        "expectancy_r": -1.049206
+      },
+      "2025-09": {
+        "n": 11,
+        "total_r": 1.852931,
+        "expectancy_r": 0.168448
+      },
+      "2025-10": {
+        "n": 5,
+        "total_r": -1.894459,
+        "expectancy_r": -0.378892
+      },
+      "2025-11": {
+        "n": 8,
+        "total_r": -6.043817,
+        "expectancy_r": -0.755477
+      },
+      "2026-01": {
+        "n": 7,
+        "total_r": -0.302844,
+        "expectancy_r": -0.043263
+      },
+      "2026-02": {
+        "n": 4,
+        "total_r": 0.90401,
+        "expectancy_r": 0.226002
+      },
+      "2026-03": {
+        "n": 2,
+        "total_r": -2.108375,
+        "expectancy_r": -1.054188
+      },
+      "2026-04": {
+        "n": 7,
+        "total_r": 7.462293,
+        "expectancy_r": 1.066042
+      },
+      "2026-05": {
+        "n": 1,
+        "total_r": -1.126882,
+        "expectancy_r": -1.126882
+      },
+      "2026-06": {
+        "n": 8,
+        "total_r": 8.023499,
+        "expectancy_r": 1.002937
+      },
+      "2026-07": {
+        "n": 2,
+        "total_r": 2.231112,
+        "expectancy_r": 1.115556
+      },
+      "2026-08": {
+        "n": 3,
+        "total_r": 4.191836,
+        "expectancy_r": 1.397279
+      },
+      "2026-09": {
+        "n": 3,
+        "total_r": -0.76341,
+        "expectancy_r": -0.25447
+      },
+      "2026-10": {
+        "n": 3,
+        "total_r": -0.842254,
+        "expectancy_r": -0.280751
+      },
+      "2026-11": {
+        "n": 10,
+        "total_r": 0.22864,
+        "expectancy_r": 0.022864
+      }
+    },
+    "long_short": {
+      "SHORT": {
+        "n": 67,
+        "total_r": -12.477765,
+        "expectancy_r": -0.186235,
+        "win_pct": 23.8806
+      },
+      "LONG": {
+        "n": 40,
+        "total_r": 4.842074,
+        "expectancy_r": 0.121052,
+        "win_pct": 32.5
+      }
+    },
+    "cost_stress": {
+      "1x": {
+        "expectancy_r": -0.071362,
+        "total_r": -7.63569,
+        "profit_factor": 0.907218
+      },
+      "2x": {
+        "expectancy_r": -0.129322,
+        "total_r": -13.837466,
+        "profit_factor": 0.840723
+      },
+      "3x": {
+        "expectancy_r": -0.187283,
+        "total_r": -20.039242,
+        "profit_factor": 0.780886
+      }
+    }
+  }
+}

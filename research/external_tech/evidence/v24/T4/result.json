@@ -1,0 +1,2772 @@
+{
+  "trial_id": "V24-T4",
+  "generated_utc": "2026-12-22T19:53:27.506153+00:00",
+  "pre_registration_sha256": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
+  "pre_registration_commit": "36bea583608add77aa744e9813e36530c875fac5",
+  "fresh_manifest_sha256": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+  "fresh_data_dir": "/tmp/data/fresh",
+  "seed": 20261221,
+  "evaluation_window": {
+    "start_utc": "2024-12-15T00:00:00Z",
+    "end_utc": "2026-12-15T00:00:00Z"
+  },
+  "costs": {
+    "fee_per_side_bps": 7.0,
+    "funding": "all settled settlements strictly after entry through exit; fail closed on missing hold settlement"
+  },
+  "verdict": "REJECT",
+  "verdict_reason": "ONE_OR_MORE_PRE_REGISTERED_GATES_FAILED",
+  "gates": {
+    "G1_net_expectancy": {
+      "pass": true,
+      "value": 0.03754,
+      "threshold": "> 0 R per trade"
+    },
+    "G2_profit_factor": {
+      "pass": false,
+      "value": 1.049977,
+      "threshold": ">= 1.10"
+    },
+    "G3_improvement_vs_baseline": {
+      "pass": true,
+      "value": {
+        "candidate_expectancy_r": 0.03754,
+        "baseline_expectancy_r": -0.071362,
+        "candidate_profit_factor": 1.049977,
+        "baseline_profit_factor": 0.907218
+      },
+      "threshold": "candidate expectancy > baseline AND candidate PF > baseline"
+    },
+    "G4_drawdown": {
+      "pass": true,
+      "value": {
+        "candidate_max_drawdown_r": 16.99519,
+        "baseline_max_drawdown_r": 30.230311,
+        "definition": "cumulative net R in chronological realised (exit) order",
+        "candidate_max_drawdown_r_entry_order": 16.99519,
+        "baseline_max_drawdown_r_entry_order": 30.230311
+      },
+      "threshold": "candidate <= baseline (no worse)"
+    },
+    "G5_sample_adequacy": {
+      "pass": false,
+      "value": {
+        "candidate_n": 49,
+        "baseline_n": 107,
+        "candidate_share_of_baseline": 0.45794392523364486,
+        "broad_comparison_claim": false
+      },
+      "threshold": "n >= 40 AND n >= 60% of baseline trades"
+    },
+    "G6_calendar_year_buckets": {
+      "pass": false,
+      "value": {
+        "enforced": true,
+        "buckets_n_ge_5": {
+          "2025": {
+            "n": 24,
+            "wins": 3,
+            "losses": 21,
+            "win_pct": 12.5,
+            "expectancy_r": -0.663954,
+            "total_r": -15.934902,
+            "profit_factor": 0.286867,
+            "max_drawdown_r": 15.934902,
+            "total_gross_r": -15.934902,
+            "median_r": -1.052385,
+            "best_r": 2.51516,
+            "worst_r": -1.14548,
+            "std_r": 1.095188,
+            "max_drawdown_r_entry_order": 15.934902,
+            "positive": false
+          },
+          "2026": {
+            "n": 25,
+            "wins": 11,
+            "losses": 14,
+            "win_pct": 44.0,
+            "expectancy_r": 0.710974,
+            "total_r": 17.774355,
+            "profit_factor": 2.229091,
+            "max_drawdown_r": 5.089539,
+            "total_gross_r": 17.774355,
+            "median_r": -1.012802,
+            "best_r": 6.077947,
+            "worst_r": -1.085636,
+            "std_r": 2.23812,
+            "max_drawdown_r_entry_order": 5.089539,
+            "positive": true
+          }
+        },
+        "positive_buckets": 1,
+        "positive_fraction": 0.5
+      },
+      "threshold": ">= 60% of calendar-year buckets with n>=5 positive (when >=2 such buckets)"
+    },
+    "G7_chronological_halves": {
+      "pass": false,
+      "value": {
+        "early": {
+          "n": 24,
+          "wins": 3,
+          "losses": 21,
+          "win_pct": 12.5,
+          "expectancy_r": -0.663954,
+          "total_r": -15.934902,
+          "profit_factor": 0.286867,
+          "max_drawdown_r": 15.934902,
+          "total_gross_r": -15.934902,
+          "median_r": -1.052385,
+          "best_r": 2.51516,
+          "worst_r": -1.14548,
+          "std_r": 1.095188,
+          "max_drawdown_r_entry_order": 15.934902
+        },
+        "late": {
+          "n": 25,
+          "wins": 11,
+          "losses": 14,
+          "win_pct": 44.0,
+          "expectancy_r": 0.710974,
+          "total_r": 17.774355,
+          "profit_factor": 2.229091,
+          "max_drawdown_r": 5.089539,
+          "total_gross_r": 17.774355,
+          "median_r": -1.012802,
+          "best_r": 6.077947,
+          "worst_r": -1.085636,
+          "std_r": 2.23812,
+          "max_drawdown_r_entry_order": 5.089539
+        }
+      },
+      "threshold": "candidate expectancy > 0 in both fixed halves"
+    },
+    "G8_cost_stress": {
+      "pass": false,
+      "value": {
+        "1x": {
+          "fee_per_side_bps": 7.0,
+          "n": 49,
+          "expectancy_r": 0.03754,
+          "profit_factor": 1.049977,
+          "total_r": 1.839453,
+          "max_drawdown_r": 16.99519,
+          "win_pct": 28.5714
+        },
+        "2x": {
+          "fee_per_side_bps": 14.0,
+          "n": 49,
+          "expectancy_r": -0.017092,
+          "profit_factor": 0.978404,
+          "total_r": -0.837526,
+          "max_drawdown_r": 18.491141,
+          "win_pct": 28.5714
+        },
+        "3x": {
+          "fee_per_side_bps": 21.0,
+          "n": 49,
+          "expectancy_r": -0.071725,
+          "profit_factor": 0.913769,
+          "total_r": -3.514505,
+          "max_drawdown_r": 19.987092,
+          "win_pct": 28.5714
+        }
+      },
+      "threshold": "candidate net expectancy > 0 at 2x and 3x fees"
+    },
+    "G9_sides": {
+      "pass": false,
+      "value": {
+        "LONG": {
+          "n": 9,
+          "expectancy_r": 0.424591,
+          "required": "insufficient n < 15 (no claim)",
+          "pass": true
+        },
+        "SHORT": {
+          "n": 40,
+          "expectancy_r": -0.049547,
+          "required": ">= 0",
+          "pass": false
+        }
+      },
+      "threshold": "each side with n >= 15 has candidate expectancy >= 0"
+    },
+    "G10_funding_integrity": {
+      "pass": true,
+      "value": {
+        "candidate_funding_complete_pct": 100.0,
+        "baseline_funding_complete_pct": 100.0,
+        "excluded_incomplete_funding_total": 0,
+        "per_pair_excluded": {
+          "RSR/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "BEL/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "ZEN/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "SFP/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "COTI/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "CHR/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "ALICE/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          },
+          "GTC/USDT:USDT": {
+            "base": 0,
+            "cand": 0
+          }
+        }
+      },
+      "threshold": "100% counted trades complete settled-funding coverage; missing-settlement trades excluded fail-closed"
+    },
+    "G11_concentration": {
+      "pass": false,
+      "value": {
+        "candidate_total_r": 1.839453,
+        "max_pair": "CHR/USDT:USDT",
+        "max_pair_total_r": 3.4055439801999987,
+        "max_pair_share": 1.8513895055758416,
+        "by_pair_total_r": {
+          "ALICE/USDT:USDT": -1.339117,
+          "BEL/USDT:USDT": -0.808677,
+          "CHR/USDT:USDT": 3.405544,
+          "COTI/USDT:USDT": -2.571364,
+          "GTC/USDT:USDT": 3.077492,
+          "RSR/USDT:USDT": 1.922418,
+          "SFP/USDT:USDT": -1.382222,
+          "ZEN/USDT:USDT": -0.464622
+        }
+      },
+      "threshold": "no single pair > 50% of candidate total R when total R > 0"
+    },
+    "G12_portfolio_bootstrap": {
+      "pass": false,
+      "value": {
+        "candidate": {
+          "n_trades": 49,
+          "runs": 5000,
+          "risk_frac": 0.01,
+          "seed": 20261221,
+          "bucket_hours": 24,
+          "buckets": 634,
+          "nonzero_days": 35,
+          "mean_daily_r": 0.002901,
+          "sd_daily_r": 0.635617,
+          "block_buckets": 1.0,
+          "block_source": "politiss_white_optimal_block_length",
+          "prob_dd_ge_0p15": 0.4342,
+          "prob_dd_ge_0p10": 0.7578,
+          "dd_p50": 0.13892520390497645,
+          "dd_p95": 0.2672773855541869,
+          "ruin": 0.0,
+          "term_p05": 0.7797443666774946,
+          "term_p50": 1.000058003240558
+        },
+        "baseline": {
+          "n_trades": 107,
+          "runs": 5000,
+          "risk_frac": 0.01,
+          "seed": 20261221,
+          "bucket_hours": 24,
+          "buckets": 634,
+          "nonzero_days": 68,
+          "mean_daily_r": -0.012044,
+          "sd_daily_r": 0.858233,
+          "block_buckets": 2.896299,
+          "block_source": "politiss_white_optimal_block_length",
+          "prob_dd_ge_0p15": 0.8178,
+          "prob_dd_ge_0p10": 0.9692,
+          "dd_p50": 0.22322245264291368,
+          "dd_p95": 0.38541335753083555,
+          "ruin": 0.0,
+          "term_p05": 0.6564682143803606,
+          "term_p50": 0.8975803339290678
+        }
+      },
+      "threshold": "candidate P(DD>=15% at 1% risk) <= 0.10 AND <= baseline; P(DD>=10%) reported"
+    },
+    "G13_mtm_cross_check": {
+      "pass": true,
+      "value": {
+        "candidate": {
+          "n_trades": 49,
+          "risk_frac": 0.01,
+          "sizing": "equity (portfolio_mtm._run_one, per_trade 1%)",
+          "margin_model": {
+            "leverage": 3.0,
+            "util_limit": 0.95,
+            "risk_mode": "per_trade",
+            "max_positions": 0,
+            "margin": "cross-notional capacity check in portfolio_mtm._run_one"
+          },
+          "max_dd_mtm": 0.16986893518663992,
+          "max_dd_realized": 0.14966973188708832,
+          "mtm_over_realised": 1.1349585052693887,
+          "final_equity": 1.017884745788423,
+          "realized_cash": 1.017884745788423,
+          "worst_unrealized_fraction": -0.01748851199677605,
+          "admitted": 48,
+          "skipped": {
+            "capacity": 1,
+            "max_positions": 0,
+            "stale_price": 0
+          },
+          "skipped_lifecycle": {
+            "outside_grid": 0,
+            "entry_after_exit": 0
+          },
+          "stale_marks": 0,
+          "late_exits": 0,
+          "stale_entries": 0,
+          "gap_losses": 6,
+          "liquidated": false,
+          "peak_open_positions": 5,
+          "max_r_drawdown": 0.17373998715287442,
+          "oracle": {
+            "trades": 48,
+            "ledger_pnl_sum": 0.017884745788423143,
+            "ledger_identity_error": -1.1449174941446927e-16,
+            "fixed_fraction_replay": 1.0100531646150332,
+            "replay_error": 0.007831581173389779,
+            "basis_effect_pnl": -0.011899745637576845,
+            "order_effect_residual": 0.019731326810966624,
+            "sizing_rule_error_max": 0.0,
+            "sizing_basis_abs_diff_sum": 0.0013582859112208443,
+            "sizing_basis_abs_diff_max": 0.0003696990341515438,
+            "equity_vs_cash_at_entry_max": 0.03696990341515438,
+            "trades_with_unrealised_at_entry": 10,
+            "sizing": "equity",
+            "identity_holds": true
+          },
+          "concurrency": {
+            "peak_concurrent": 5,
+            "mean_holding_days": 0.8622448979591838,
+            "trades_overlapping_another": 18,
+            "overlap_fraction": 0.3673469387755102
+          },
+          "exits_worse_than_minus_1r": 34,
+          "gap_through_stop_exits": 0,
+          "funding_r_total": -0.159711,
+          "cost_r_total": 2.676979,
+          "funding_model_note": "portfolio_mtm accrues funding on the fixed 8h grid; realised P&L reconciles to the trade r which uses all settled dynamic-interval funding events"
+        },
+        "baseline": {
+          "n_trades": 107,
+          "risk_frac": 0.01,
+          "sizing": "equity (portfolio_mtm._run_one, per_trade 1%)",
+          "margin_model": {
+            "leverage": 3.0,
+            "util_limit": 0.95,
+            "risk_mode": "per_trade",
+            "max_positions": 0,
+            "margin": "cross-notional capacity check in portfolio_mtm._run_one"
+          },
+          "max_dd_mtm": 0.27425614220090927,
+          "max_dd_realized": 0.25950745825751675,
+          "mtm_over_realised": 1.0568333721212628,
+          "final_equity": 0.9178668253609177,
+          "realized_cash": 0.9178668253609177,
+          "worst_unrealized_fraction": -0.02337589589556083,
+          "admitted": 106,
+          "skipped": {
+            "capacity": 1,
+            "max_positions": 0,
+            "stale_price": 0
+          },
+          "skipped_lifecycle": {
+            "outside_grid": 0,
+            "entry_after_exit": 0
+          },
+          "stale_marks": 0,
+          "late_exits": 0,
+          "stale_entries": 0,
+          "gap_losses": 14,
+          "liquidated": false,
+          "peak_open_positions": 5,
+          "max_r_drawdown": 0.28050601818531007,
+          "oracle": {
+            "trades": 106,
+            "ledger_pnl_sum": -0.08213317463908264,
+            "ledger_identity_error": 3.191891195797325e-16,
+            "fixed_fraction_replay": 0.9119916771887826,
+            "replay_error": 0.005875148172135081,
+            "basis_effect_pnl": -0.01716623767108263,
+            "order_effect_residual": 0.023041385843217712,
+            "sizing_rule_error_max": 0.0,
+            "sizing_basis_abs_diff_sum": 0.003164407738704529,
+            "sizing_basis_abs_diff_max": 0.00033337220173472286,
+            "equity_vs_cash_at_entry_max": 0.03333722017347229,
+            "trades_with_unrealised_at_entry": 38,
+            "sizing": "equity",
+            "identity_holds": true
+          },
+          "concurrency": {
+            "peak_concurrent": 5,
+            "mean_holding_days": 0.8345015576323989,
+            "trades_overlapping_another": 52,
+            "overlap_fraction": 0.48598130841121495
+          },
+          "exits_worse_than_minus_1r": 75,
+          "gap_through_stop_exits": 0,
+          "funding_r_total": -0.190536,
+          "cost_r_total": 6.201776,
+          "funding_model_note": "portfolio_mtm accrues funding on the fixed 8h grid; realised P&L reconciles to the trade r which uses all settled dynamic-interval funding events"
+        }
+      },
+      "threshold": "candidate MTM max drawdown <= baseline MTM max drawdown at matched 1% risk"
+    },
+    "G14_parity_causality": {
+      "pass": false,
+      "value": {
+        "synthetic_contemporaneous": {
+          "test": "synthetic contemporaneous signal (bar t own return) -> next open entry",
+          "n_bars": 4000,
+          "seed": 20261221,
+          "n_entries": 2021,
+          "entry_is_next_open": true,
+          "future_return_ic_trade_sample": 0.003346,
+          "future_return_ic_full_sample": 0.003346,
+          "ic_tolerance": 0.1,
+          "ok": true
+        },
+        "label_alignment": {
+          "test": "btc_vol rank boundaries (0.70 -> high, 0.30 -> low) and ts+4h <= decision join",
+          "rank_070": {
+            "rank": 0.7,
+            "label": "high"
+          },
+          "rank_030": {
+            "rank": 0.3,
+            "label": "low"
+          },
+          "rank_0695": {
+            "rank": 0.695,
+            "label": "mid"
+          },
+          "rank_0305": {
+            "rank": 0.305,
+            "label": "mid"
+          },
+          "short_window": {
+            "rank": null,
+            "label": "undefined"
+          },
+          "nan_window": {
+            "rank": null,
+            "label": "undefined"
+          },
+          "join_at_close": {
+            "label": "high",
+            "rank": 0.8,
+            "bar_ts": 14400000,
+            "btc_trend": "bull",
+            "btc_reversal": "reversal_up"
+          },
+          "join_one_ms_before": {
+            "label": "low",
+            "rank": 0.1,
+            "bar_ts": 0,
+            "btc_trend": "bear",
+            "btc_reversal": "stable"
+          },
+          "join_next_close": {
+            "label": "mid",
+            "rank": 0.2,
+            "bar_ts": 28800000,
+            "btc_trend": "range",
+            "btc_reversal": "other"
+          },
+          "boundaries_ok": true,
+          "join_ok": true,
+          "ok": true
+        },
+        "truncation_and_perturbation": {
+          "pair": "RSR/USDT:USDT",
+          "slice_start": "2026-06-01T00:00:00Z",
+          "t_split": "2026-09-01T00:00:00Z",
+          "perturbation": {
+            "test": "perturb all bars with open >= T; trades/labels/features strictly before T identical",
+            "t_split": "2026-09-01T00:00:00Z",
+            "n_trades_before_T": 2,
+            "trades_before_identical": true,
+            "feature_max_abs_diff_before_T": 0.0,
+            "labels_tested_before_T": 15298,
+            "label_mismatches_before_T": 0,
+            "ok": true
+          },
+          "truncation": {
+            "test": "truncate data at T; natural trades closed before T identical to full run",
+            "t_split": "2026-09-01T00:00:00Z",
+            "n_trades_before_T_full": 2,
+            "n_trades_before_T_truncated": 2,
+            "keys_match": true,
+            "max_abs_diff": 0.0,
+            "tolerance": 1e-12,
+            "ok": true
+          },
+          "ok": true
+        },
+        "frozen_engine_parity": {
+          "test": "baseline T4-BASE vs frozen research_v4 replay_pair (same slice/inputs)",
+          "pair": "RSR/USDT:USDT",
+          "slice_start": "2026-06-01T00:00:00Z",
+          "ours_n": 2,
+          "frozen_n": 2,
+          "matched_structural_trades": 2,
+          "only_ours": 0,
+          "only_frozen": 0,
+          "leader_causality_assert": true,
+          "leader_checks": 4428,
+          "ok": true
+        },
+        "candidate_subset_audit": {
+          "test": "T4-C1 candidate trade set exact subset of T4-BASE (same pair/side/entry/exit/stop/target/reason/R)",
+          "baseline_n": 107,
+          "candidate_n": 49,
+          "matched": 48,
+          "mismatches": 1,
+          "examples_mismatches": [
+            {
+              "candidate": {
+                "pair": "BEL/USDT:USDT",
+                "side": "SHORT",
+                "entry_dt": "2025-09-25T20:00:00+00:00",
+                "exit_dt": "2025-09-26T17:00:00+00:00",
+                "reason": "Stop Loss",
+                "r": -1.0327844623
+              }
+            }
+          ],
+          "ok": false
+        },
+        "leader_causality": true
+      },
+      "threshold": "baseline parity + candidate subset + all four causality proofs pass"
+    },
+    "G15_independent_reproduction": {
+      "pass": true,
+      "value": {
+        "candidate_csv_reproduction": {
+          "csv": "research/external_tech/evidence/v24/T4/trades_T4-C1.csv",
+          "checks": {
+            "n": true,
+            "expectancy_r": true,
+            "profit_factor": true,
+            "max_drawdown_r": true,
+            "years": true,
+            "halves": true,
+            "bootstrap_p_dd_ge_0p15": true
+          },
+          "ok": true
+        },
+        "baseline_csv_reproduction": {
+          "csv": "research/external_tech/evidence/v24/T4/trades_T4-BASE.csv",
+          "checks": {
+            "n": true,
+            "expectancy_r": true,
+            "profit_factor": true,
+            "max_drawdown_r": true,
+            "years": true,
+            "halves": true,
+            "bootstrap_p_dd_ge_0p15": true
+          },
+          "ok": true
+        },
+        "pre_registration_sha256": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
+        "pre_registration_sha256_expected": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
+        "fresh_manifest_sha256": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+        "fresh_manifest_sha256_expected": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+        "artifacts": [
+          "trades_T4-BASE.csv",
+          "trades_T4-BASE.json",
+          "trades_T4-C1.csv",
+          "trades_T4-C1.json",
+          "statistics_t4.json",
+          "portfolio_bootstrap_t4.json",
+          "portfolio_mtm_t4.json",
+          "causality_t4.json",
+          "data_quality_gate_t4.json",
+          "REPRODUCE.md"
+        ],
+        "independent_reviewer_reproduction_status": "PENDING_INDEPENDENT_REVIEWER (deterministic self-reproduction from committed per-trade CSVs passes; reviewer must independently re-run per REPRODUCE.md)"
+      },
+      "threshold": "committed per-trade evidence reproduces expectancy/PF/max-DD/buckets/bootstrap to deterministic tolerance; independent reviewer re-run required before promotion"
+    }
+  },
+  "metrics": {
+    "definitions": {
+      "expectancy_r": "mean net R per trade at 1x 7 bps/side fee + settled funding",
+      "profit_factor": "sum positive net R / abs(sum negative net R)",
+      "max_drawdown_r": "max peak-to-trough of cumulative net R ordered by exit time (realised order)",
+      "max_drawdown_r_entry_order": "same in entry-time trade sequence (reported for transparency)",
+      "halves": "early entries < 2025-12-15T00:00:00Z; late >= 2025-12-15T00:00:00Z",
+      "regimes": "descriptive only; btc_vol causal decision-time label; btc_trend/btc_reversal on BTC 4h; pair_trend on pair 4h"
+    },
+    "candidate_T4-C1": {
+      "overall": {
+        "n": 49,
+        "wins": 14,
+        "losses": 35,
+        "win_pct": 28.5714,
+        "expectancy_r": 0.03754,
+        "total_r": 1.839453,
+        "profit_factor": 1.049977,
+        "max_drawdown_r": 16.99519,
+        "total_gross_r": 4.356721,
+        "median_r": -1.036089,
+        "best_r": 6.077947,
+        "worst_r": -1.14548,
+        "std_r": 1.887213,
+        "by_year": {
+          "2025": {
+            "n": 24,
+            "total_r": -15.934901,
+            "wins": 3,
+            "expectancy_r": -0.663954
+          },
+          "2026": {
+            "n": 25,
+            "total_r": 17.774353,
+            "wins": 11,
+            "expectancy_r": 0.710974
+          }
+        },
+        "by_side": {
+          "SHORT": {
+            "n": 40,
+            "total_r": -1.981866,
+            "wins": 11,
+            "expectancy_r": -0.049547,
+            "win_pct": 27.5,
+            "profit_factor": null
+          },
+          "LONG": {
+            "n": 9,
+            "total_r": 3.821318,
+            "wins": 3,
+            "expectancy_r": 0.424591,
+            "win_pct": 33.3333,
+            "profit_factor": null
+          }
+        },
+        "max_drawdown_r_entry_order": 16.99519,
+        "total_fee_r": 2.676979,
+        "total_funding_r": -0.159711,
+        "n_end": 0,
+        "n_stop": 35,
+        "n_take_profit": 14,
+        "gap_through_stop_exits": 0,
+        "exits_worse_than_minus_1r": 34,
+        "funding_complete_trades": 49,
+        "funding_complete_pct": 100.0,
+        "ci95_expectancy": {
+          "ci95_low": -0.46869,
+          "ci95_high": 0.602404,
+          "block": 1.4805,
+          "reps": 2000,
+          "seed": 20261221,
+          "method": "Politis-Romano stationary bootstrap (geometric)"
+        }
+      },
+      "by_side": {
+        "LONG": {
+          "n": 9,
+          "wins": 3,
+          "losses": 6,
+          "win_pct": 33.3333,
+          "expectancy_r": 0.424591,
+          "total_r": 3.821318,
+          "profit_factor": 1.612046,
+          "max_drawdown_r": 3.275895,
+          "total_gross_r": 3.821318,
+          "median_r": -1.054505,
+          "best_r": 6.077947,
+          "worst_r": -1.14548,
+          "std_r": 2.509127,
+          "max_drawdown_r_entry_order": 3.275895,
+          "ci95_expectancy": {
+            "ci95_low": -0.395049,
+            "ci95_high": 1.308522,
+            "block": 5.0,
+            "reps": 2000,
+            "seed": 20261221,
+            "method": "Politis-Romano stationary bootstrap (geometric)"
+          }
+        },
+        "SHORT": {
+          "n": 40,
+          "wins": 11,
+          "losses": 29,
+          "win_pct": 27.5,
+          "expectancy_r": -0.049547,
+          "total_r": -1.981866,
+          "profit_factor": 0.935154,
+          "max_drawdown_r": 16.624672,
+          "total_gross_r": -1.981866,
+          "median_r": -1.034437,
+          "best_r": 4.321414,
+          "worst_r": -1.143669,
+          "std_r": 1.746338,
+          "max_drawdown_r_entry_order": 16.624672,
+          "ci95_expectancy": {
+            "ci95_low": -0.609543,
+            "ci95_high": 0.617454,
+            "block": 1.8079,
+            "reps": 2000,
+            "seed": 20261221,
+            "method": "Politis-Romano stationary bootstrap (geometric)"
+          }
+        }
+      },
+      "halves": {
+        "early": {
+          "n": 24,
+          "wins": 3,
+          "losses": 21,
+          "win_pct": 12.5,
+          "expectancy_r": -0.663954,
+          "total_r": -15.934902,
+          "profit_factor": 0.286867,
+          "max_drawdown_r": 15.934902,
+          "total_gross_r": -15.934902,
+          "median_r": -1.052385,
+          "best_r": 2.51516,
+          "worst_r": -1.14548,
+          "std_r": 1.095188,
+          "max_drawdown_r_entry_order": 15.934902
+        },
+        "late": {
+          "n": 25,
+          "wins": 11,
+          "losses": 14,
+          "win_pct": 44.0,
+          "expectancy_r": 0.710974,
+          "total_r": 17.774355,
+          "profit_factor": 2.229091,
+          "max_drawdown_r": 5.089539,
+          "total_gross_r": 17.774355,
+          "median_r": -1.012802,
+          "best_r": 6.077947,
+          "worst_r": -1.085636,
+          "std_r": 2.23812,
+          "max_drawdown_r_entry_order": 5.089539
+        }
+      },
+      "calendar_years": {
+        "2025": {
+          "n": 24,
+          "wins": 3,
+          "losses": 21,
+          "win_pct": 12.5,
+          "expectancy_r": -0.663954,
+          "total_r": -15.934902,
+          "profit_factor": 0.286867,
+          "max_drawdown_r": 15.934902,
+          "total_gross_r": -15.934902,
+          "median_r": -1.052385,
+          "best_r": 2.51516,
+          "worst_r": -1.14548,
+          "std_r": 1.095188,
+          "max_drawdown_r_entry_order": 15.934902,
+          "positive": false
+        },
+        "2026": {
+          "n": 25,
+          "wins": 11,
+          "losses": 14,
+          "win_pct": 44.0,
+          "expectancy_r": 0.710974,
+          "total_r": 17.774355,
+          "profit_factor": 2.229091,
+          "max_drawdown_r": 5.089539,
+          "total_gross_r": 17.774355,
+          "median_r": -1.012802,
+          "best_r": 6.077947,
+          "worst_r": -1.085636,
+          "std_r": 2.23812,
+          "max_drawdown_r_entry_order": 5.089539,
+          "positive": true
+        }
+      },
+      "regimes": {
+        "btc_vol_at_decision": {
+          "high": {
+            "n": 49,
+            "wins": 14,
+            "losses": 35,
+            "win_pct": 28.5714,
+            "expectancy_r": 0.03754,
+            "total_r": 1.839453,
+            "profit_factor": 1.049977,
+            "max_drawdown_r": 16.99519,
+            "total_gross_r": 1.839453,
+            "median_r": -1.036089,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 1.887213,
+            "max_drawdown_r_entry_order": 16.99519,
+            "ci95_expectancy": {
+              "ci95_low": -0.46869,
+              "ci95_high": 0.602404,
+              "block": 1.4805,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        },
+        "btc_trend": {
+          "bear": {
+            "n": 38,
+            "wins": 10,
+            "losses": 28,
+            "win_pct": 26.3158,
+            "expectancy_r": -0.122797,
+            "total_r": -4.666273,
+            "profit_factor": 0.841835,
+            "max_drawdown_r": 15.564383,
+            "total_gross_r": -4.666273,
+            "median_r": -1.034437,
+            "best_r": 4.321414,
+            "worst_r": -1.143669,
+            "std_r": 1.671028,
+            "max_drawdown_r_entry_order": 15.564383,
+            "ci95_expectancy": {
+              "ci95_low": -0.668685,
+              "ci95_high": 0.478851,
+              "block": 1.809,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "bull": {
+            "n": 9,
+            "wins": 3,
+            "losses": 6,
+            "win_pct": 33.3333,
+            "expectancy_r": 0.424591,
+            "total_r": 3.821318,
+            "profit_factor": 1.612046,
+            "max_drawdown_r": 3.275895,
+            "total_gross_r": 3.821318,
+            "median_r": -1.054505,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 2.509127,
+            "max_drawdown_r_entry_order": 3.275895,
+            "ci95_expectancy": {
+              "ci95_low": -0.395049,
+              "ci95_high": 1.308522,
+              "block": 5.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "range": {
+            "n": 2,
+            "wins": 1,
+            "losses": 1,
+            "win_pct": 50.0,
+            "expectancy_r": 1.342204,
+            "total_r": 2.684408,
+            "profit_factor": 3.531772,
+            "max_drawdown_r": 1.060288,
+            "total_gross_r": 2.684408,
+            "median_r": 1.342204,
+            "best_r": 3.744696,
+            "worst_r": -1.060288,
+            "std_r": 3.397637,
+            "max_drawdown_r_entry_order": 1.060288,
+            "ci95_expectancy": {
+              "ci95_low": -1.060288,
+              "ci95_high": 3.744696,
+              "block": 2.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        },
+        "btc_reversal": {
+          "other": {
+            "n": 2,
+            "wins": 1,
+            "losses": 1,
+            "win_pct": 50.0,
+            "expectancy_r": 1.342204,
+            "total_r": 2.684408,
+            "profit_factor": 3.531772,
+            "max_drawdown_r": 1.060288,
+            "total_gross_r": 2.684408,
+            "median_r": 1.342204,
+            "best_r": 3.744696,
+            "worst_r": -1.060288,
+            "std_r": 3.397637,
+            "max_drawdown_r_entry_order": 1.060288,
+            "ci95_expectancy": {
+              "ci95_low": -1.060288,
+              "ci95_high": 3.744696,
+              "block": 2.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "reversal_down": {
+            "n": 9,
+            "wins": 1,
+            "losses": 8,
+            "win_pct": 11.1111,
+            "expectancy_r": -0.681819,
+            "total_r": -6.136367,
+            "profit_factor": 0.283093,
+            "max_drawdown_r": 6.466079,
+            "total_gross_r": -6.136367,
+            "median_r": -1.051723,
+            "best_r": 2.423139,
+            "worst_r": -1.143669,
+            "std_r": 1.165212,
+            "max_drawdown_r_entry_order": 6.466079,
+            "ci95_expectancy": {
+              "ci95_low": -1.091845,
+              "ci95_high": -0.268181,
+              "block": 5.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "reversal_up": {
+            "n": 4,
+            "wins": 1,
+            "losses": 3,
+            "win_pct": 25.0,
+            "expectancy_r": 0.760599,
+            "total_r": 3.042396,
+            "profit_factor": 2.002255,
+            "max_drawdown_r": 2.203946,
+            "total_gross_r": 3.042396,
+            "median_r": -0.945036,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 3.547367,
+            "max_drawdown_r_entry_order": 2.203946,
+            "ci95_expectancy": {
+              "ci95_low": -1.045258,
+              "ci95_high": 2.566456,
+              "block": 4.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "stable": {
+            "n": 34,
+            "wins": 11,
+            "losses": 23,
+            "win_pct": 32.3529,
+            "expectancy_r": 0.066148,
+            "total_r": 2.249016,
+            "profit_factor": 1.093123,
+            "max_drawdown_r": 7.594589,
+            "total_gross_r": 2.249016,
+            "median_r": -1.032149,
+            "best_r": 4.321414,
+            "worst_r": -1.085636,
+            "std_r": 1.746145,
+            "max_drawdown_r_entry_order": 7.594589,
+            "ci95_expectancy": {
+              "ci95_low": -0.49569,
+              "ci95_high": 0.730711,
+              "block": 1.7326,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        },
+        "pair_trend": {
+          "bear": {
+            "n": 38,
+            "wins": 11,
+            "losses": 27,
+            "win_pct": 28.9474,
+            "expectancy_r": 0.003705,
+            "total_r": 0.14079,
+            "profit_factor": 1.00495,
+            "max_drawdown_r": 14.502016,
+            "total_gross_r": 0.14079,
+            "median_r": -1.032733,
+            "best_r": 4.321414,
+            "worst_r": -1.143669,
+            "std_r": 1.776597,
+            "max_drawdown_r_entry_order": 14.502016,
+            "ci95_expectancy": {
+              "ci95_low": -0.592209,
+              "ci95_high": 0.658917,
+              "block": 1.7455,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "bull": {
+            "n": 6,
+            "wins": 2,
+            "losses": 4,
+            "win_pct": 33.3333,
+            "expectancy_r": -0.008781,
+            "total_r": -0.052683,
+            "profit_factor": 0.986958,
+            "max_drawdown_r": 2.95806,
+            "total_gross_r": -0.052683,
+            "median_r": -0.943055,
+            "best_r": 2.51516,
+            "worst_r": -1.081514,
+            "std_r": 1.588323,
+            "max_drawdown_r_entry_order": 2.95806,
+            "ci95_expectancy": {
+              "ci95_low": -0.989208,
+              "ci95_high": 0.971647,
+              "block": 5.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "range": {
+            "n": 5,
+            "wins": 1,
+            "losses": 4,
+            "win_pct": 20.0,
+            "expectancy_r": 0.350269,
+            "total_r": 1.751346,
+            "profit_factor": 1.404786,
+            "max_drawdown_r": 4.326601,
+            "total_gross_r": 1.751346,
+            "median_r": -1.060288,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 3.202082,
+            "max_drawdown_r_entry_order": 4.326601,
+            "ci95_expectancy": {
+              "ci95_low": -1.094052,
+              "ci95_high": 1.79459,
+              "block": 5.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        }
+      }
+    },
+    "baseline_T4-BASE": {
+      "overall": {
+        "n": 107,
+        "wins": 29,
+        "losses": 78,
+        "win_pct": 27.1028,
+        "expectancy_r": -0.071362,
+        "total_r": -7.63569,
+        "profit_factor": 0.907218,
+        "max_drawdown_r": 30.230311,
+        "total_gross_r": -1.62445,
+        "median_r": -1.041704,
+        "best_r": 6.077947,
+        "worst_r": -1.14548,
+        "std_r": 1.736812,
+        "by_year": {
+          "2025": {
+            "n": 57,
+            "total_r": -25.533316,
+            "wins": 10,
+            "expectancy_r": -0.447953
+          },
+          "2026": {
+            "n": 50,
+            "total_r": 17.897625,
+            "wins": 19,
+            "expectancy_r": 0.357953
+          }
+        },
+        "by_side": {
+          "SHORT": {
+            "n": 67,
+            "total_r": -12.477765,
+            "wins": 16,
+            "expectancy_r": -0.186235,
+            "win_pct": 23.8806,
+            "profit_factor": null
+          },
+          "LONG": {
+            "n": 40,
+            "total_r": 4.842074,
+            "wins": 13,
+            "expectancy_r": 0.121052,
+            "win_pct": 32.5,
+            "profit_factor": null
+          }
+        },
+        "max_drawdown_r_entry_order": 30.230311,
+        "total_fee_r": 6.201776,
+        "total_funding_r": -0.190536,
+        "n_end": 0,
+        "n_stop": 78,
+        "n_take_profit": 29,
+        "gap_through_stop_exits": 0,
+        "exits_worse_than_minus_1r": 75,
+        "funding_complete_trades": 107,
+        "funding_complete_pct": 100.0,
+        "ci95_expectancy": {
+          "ci95_low": -0.408615,
+          "ci95_high": 0.275713,
+          "block": 1.5188,
+          "reps": 2000,
+          "seed": 20261221,
+          "method": "Politis-Romano stationary bootstrap (geometric)"
+        }
+      },
+      "by_side": {
+        "LONG": {
+          "n": 40,
+          "wins": 13,
+          "losses": 27,
+          "win_pct": 32.5,
+          "expectancy_r": 0.121052,
+          "total_r": 4.842075,
+          "profit_factor": 1.169603,
+          "max_drawdown_r": 12.754699,
+          "total_gross_r": 4.842075,
+          "median_r": -1.048102,
+          "best_r": 6.077947,
+          "worst_r": -1.14548,
+          "std_r": 1.859231,
+          "max_drawdown_r_entry_order": 12.754699,
+          "ci95_expectancy": {
+            "ci95_low": -0.452139,
+            "ci95_high": 0.805067,
+            "block": 3.6076,
+            "reps": 2000,
+            "seed": 20261221,
+            "method": "Politis-Romano stationary bootstrap (geometric)"
+          }
+        },
+        "SHORT": {
+          "n": 67,
+          "wins": 16,
+          "losses": 51,
+          "win_pct": 23.8806,
+          "expectancy_r": -0.186235,
+          "total_r": -12.477765,
+          "profit_factor": 0.767847,
+          "max_drawdown_r": 19.947458,
+          "total_gross_r": -12.477765,
+          "median_r": -1.040325,
+          "best_r": 4.541884,
+          "worst_r": -1.143669,
+          "std_r": 1.663206,
+          "max_drawdown_r_entry_order": 19.947458,
+          "ci95_expectancy": {
+            "ci95_low": -0.565456,
+            "ci95_high": 0.232972,
+            "block": 1.178,
+            "reps": 2000,
+            "seed": 20261221,
+            "method": "Politis-Romano stationary bootstrap (geometric)"
+          }
+        }
+      },
+      "halves": {
+        "early": {
+          "n": 57,
+          "wins": 10,
+          "losses": 47,
+          "win_pct": 17.5439,
+          "expectancy_r": -0.447953,
+          "total_r": -25.533318,
+          "profit_factor": 0.484833,
+          "max_drawdown_r": 25.533318,
+          "total_gross_r": -25.533318,
+          "median_r": -1.044529,
+          "best_r": 4.541884,
+          "worst_r": -1.14548,
+          "std_r": 1.39424,
+          "max_drawdown_r_entry_order": 25.533318
+        },
+        "late": {
+          "n": 50,
+          "wins": 19,
+          "losses": 31,
+          "win_pct": 38.0,
+          "expectancy_r": 0.357953,
+          "total_r": 17.897628,
+          "profit_factor": 1.546755,
+          "max_drawdown_r": 7.402777,
+          "total_gross_r": 17.897628,
+          "median_r": -1.035479,
+          "best_r": 6.077947,
+          "worst_r": -1.127679,
+          "std_r": 1.987679,
+          "max_drawdown_r_entry_order": 7.402777
+        }
+      },
+      "calendar_years": {
+        "2025": {
+          "n": 57,
+          "wins": 10,
+          "losses": 47,
+          "win_pct": 17.5439,
+          "expectancy_r": -0.447953,
+          "total_r": -25.533318,
+          "profit_factor": 0.484833,
+          "max_drawdown_r": 25.533318,
+          "total_gross_r": -25.533318,
+          "median_r": -1.044529,
+          "best_r": 4.541884,
+          "worst_r": -1.14548,
+          "std_r": 1.39424,
+          "max_drawdown_r_entry_order": 25.533318,
+          "positive": false
+        },
+        "2026": {
+          "n": 50,
+          "wins": 19,
+          "losses": 31,
+          "win_pct": 38.0,
+          "expectancy_r": 0.357953,
+          "total_r": 17.897628,
+          "profit_factor": 1.546755,
+          "max_drawdown_r": 7.402777,
+          "total_gross_r": 17.897628,
+          "median_r": -1.035479,
+          "best_r": 6.077947,
+          "worst_r": -1.127679,
+          "std_r": 1.987679,
+          "max_drawdown_r_entry_order": 7.402777,
+          "positive": true
+        }
+      },
+      "regimes": {
+        "btc_vol_at_decision": {
+          "high": {
+            "n": 48,
+            "wins": 14,
+            "losses": 34,
+            "win_pct": 29.1667,
+            "expectancy_r": 0.059838,
+            "total_r": 2.872237,
+            "profit_factor": 1.080289,
+            "max_drawdown_r": 15.962406,
+            "total_gross_r": 2.872237,
+            "median_r": -1.037715,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 1.90065,
+            "max_drawdown_r_entry_order": 15.962406,
+            "ci95_expectancy": {
+              "ci95_low": -0.441634,
+              "ci95_high": 0.627676,
+              "block": 1.4466,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "low": {
+            "n": 17,
+            "wins": 7,
+            "losses": 10,
+            "win_pct": 41.1765,
+            "expectancy_r": 0.459031,
+            "total_r": 7.803529,
+            "profit_factor": 1.734653,
+            "max_drawdown_r": 4.536539,
+            "total_gross_r": 7.803529,
+            "median_r": -1.048226,
+            "best_r": 4.541884,
+            "worst_r": -1.10292,
+            "std_r": 1.99538,
+            "max_drawdown_r_entry_order": 4.536539,
+            "ci95_expectancy": {
+              "ci95_low": -0.41909,
+              "ci95_high": 1.425018,
+              "block": 1.0632,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "mid": {
+            "n": 42,
+            "wins": 8,
+            "losses": 34,
+            "win_pct": 19.0476,
+            "expectancy_r": -0.435987,
+            "total_r": -18.311456,
+            "profit_factor": 0.489958,
+            "max_drawdown_r": 19.944453,
+            "total_gross_r": -18.311456,
+            "median_r": -1.04296,
+            "best_r": 3.792192,
+            "worst_r": -1.127679,
+            "std_r": 1.353111,
+            "max_drawdown_r_entry_order": 19.944453,
+            "ci95_expectancy": {
+              "ci95_low": -0.802954,
+              "ci95_high": -0.009529,
+              "block": 1.0727,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        },
+        "btc_trend": {
+          "bear": {
+            "n": 54,
+            "wins": 12,
+            "losses": 42,
+            "win_pct": 22.2222,
+            "expectancy_r": -0.303639,
+            "total_r": -16.396515,
+            "profit_factor": 0.628899,
+            "max_drawdown_r": 25.748237,
+            "total_gross_r": -16.396515,
+            "median_r": -1.04211,
+            "best_r": 4.321414,
+            "worst_r": -1.143669,
+            "std_r": 1.49678,
+            "max_drawdown_r_entry_order": 25.748237,
+            "ci95_expectancy": {
+              "ci95_low": -0.707532,
+              "ci95_high": 0.172227,
+              "block": 1.9864,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "bull": {
+            "n": 39,
+            "wins": 12,
+            "losses": 27,
+            "win_pct": 30.7692,
+            "expectancy_r": 0.040197,
+            "total_r": 1.567678,
+            "profit_factor": 1.054911,
+            "max_drawdown_r": 12.754699,
+            "total_gross_r": 1.567678,
+            "median_r": -1.048226,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 1.81089,
+            "max_drawdown_r_entry_order": 12.754699,
+            "ci95_expectancy": {
+              "ci95_low": -0.497541,
+              "ci95_high": 0.597607,
+              "block": 1.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "range": {
+            "n": 14,
+            "wins": 5,
+            "losses": 9,
+            "win_pct": 35.7143,
+            "expectancy_r": 0.513796,
+            "total_r": 7.193146,
+            "profit_factor": 1.752066,
+            "max_drawdown_r": 5.217706,
+            "total_gross_r": 7.193146,
+            "median_r": -1.038989,
+            "best_r": 4.541884,
+            "worst_r": -1.127679,
+            "std_r": 2.290536,
+            "max_drawdown_r_entry_order": 5.217706,
+            "ci95_expectancy": {
+              "ci95_low": -0.543764,
+              "ci95_high": 1.787696,
+              "block": 1.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        },
+        "btc_reversal": {
+          "other": {
+            "n": 9,
+            "wins": 3,
+            "losses": 6,
+            "win_pct": 33.3333,
+            "expectancy_r": 0.503699,
+            "total_r": 4.533291,
+            "profit_factor": 1.722092,
+            "max_drawdown_r": 5.217706,
+            "total_gross_r": 4.533291,
+            "median_r": -1.038203,
+            "best_r": 3.792192,
+            "worst_r": -1.060326,
+            "std_r": 2.329463,
+            "max_drawdown_r_entry_order": 5.217706,
+            "ci95_expectancy": {
+              "ci95_low": -0.562263,
+              "ci95_high": 1.574841,
+              "block": 5.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "reversal_down": {
+            "n": 20,
+            "wins": 2,
+            "losses": 18,
+            "win_pct": 10.0,
+            "expectancy_r": -0.763515,
+            "total_r": -15.270296,
+            "profit_factor": 0.195734,
+            "max_drawdown_r": 15.270296,
+            "total_gross_r": -15.270296,
+            "median_r": -1.05445,
+            "best_r": 2.423139,
+            "worst_r": -1.143669,
+            "std_r": 0.915969,
+            "max_drawdown_r_entry_order": 15.270296,
+            "ci95_expectancy": {
+              "ci95_low": -1.061935,
+              "ci95_high": -0.351685,
+              "block": 1.0173,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "reversal_up": {
+            "n": 24,
+            "wins": 5,
+            "losses": 19,
+            "win_pct": 20.8333,
+            "expectancy_r": -0.231523,
+            "total_r": -5.556542,
+            "profit_factor": 0.722389,
+            "max_drawdown_r": 13.512206,
+            "total_gross_r": -5.556542,
+            "median_r": -1.051015,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 1.829576,
+            "max_drawdown_r_entry_order": 13.512206,
+            "ci95_expectancy": {
+              "ci95_low": -0.85609,
+              "ci95_high": 0.588925,
+              "block": 1.3198,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "stable": {
+            "n": 54,
+            "wins": 19,
+            "losses": 35,
+            "win_pct": 35.1852,
+            "expectancy_r": 0.160331,
+            "total_r": 8.657858,
+            "profit_factor": 1.233887,
+            "max_drawdown_r": 8.690994,
+            "total_gross_r": 8.657858,
+            "median_r": -1.037715,
+            "best_r": 4.541884,
+            "worst_r": -1.127679,
+            "std_r": 1.776881,
+            "max_drawdown_r_entry_order": 8.690994,
+            "ci95_expectancy": {
+              "ci95_low": -0.330086,
+              "ci95_high": 0.676793,
+              "block": 1.708,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        },
+        "pair_trend": {
+          "bear": {
+            "n": 60,
+            "wins": 15,
+            "losses": 45,
+            "win_pct": 25.0,
+            "expectancy_r": -0.124671,
+            "total_r": -7.480253,
+            "profit_factor": 0.842009,
+            "max_drawdown_r": 16.986927,
+            "total_gross_r": -7.480253,
+            "median_r": -1.039558,
+            "best_r": 4.541884,
+            "worst_r": -1.143669,
+            "std_r": 1.723001,
+            "max_drawdown_r_entry_order": 16.986927,
+            "ci95_expectancy": {
+              "ci95_low": -0.557307,
+              "ci95_high": 0.355061,
+              "block": 1.1113,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "bull": {
+            "n": 21,
+            "wins": 5,
+            "losses": 16,
+            "win_pct": 23.8095,
+            "expectancy_r": -0.295975,
+            "total_r": -6.215479,
+            "profit_factor": 0.628634,
+            "max_drawdown_r": 8.692686,
+            "total_gross_r": -6.215479,
+            "median_r": -1.047978,
+            "best_r": 3.472732,
+            "worst_r": -1.123147,
+            "std_r": 1.43167,
+            "max_drawdown_r_entry_order": 8.692686,
+            "ci95_expectancy": {
+              "ci95_low": -0.878791,
+              "ci95_high": 0.327019,
+              "block": 1.0,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          },
+          "range": {
+            "n": 26,
+            "wins": 9,
+            "losses": 17,
+            "win_pct": 34.6154,
+            "expectancy_r": 0.233079,
+            "total_r": 6.060042,
+            "profit_factor": 1.3327,
+            "max_drawdown_r": 9.928346,
+            "total_gross_r": 6.060042,
+            "median_r": -1.051642,
+            "best_r": 6.077947,
+            "worst_r": -1.14548,
+            "std_r": 1.999621,
+            "max_drawdown_r_entry_order": 9.928346,
+            "ci95_expectancy": {
+              "ci95_low": -0.46859,
+              "ci95_high": 1.06554,
+              "block": 1.4987,
+              "reps": 2000,
+              "seed": 20261221,
+              "method": "Politis-Romano stationary bootstrap (geometric)"
+            }
+          }
+        }
+      }
+    },
+    "cost_stress_candidate": {
+      "1x": {
+        "fee_per_side_bps": 7.0,
+        "n": 49,
+        "expectancy_r": 0.03754,
+        "profit_factor": 1.049977,
+        "total_r": 1.839453,
+        "max_drawdown_r": 16.99519,
+        "win_pct": 28.5714
+      },
+      "2x": {
+        "fee_per_side_bps": 14.0,
+        "n": 49,
+        "expectancy_r": -0.017092,
+        "profit_factor": 0.978404,
+        "total_r": -0.837526,
+        "max_drawdown_r": 18.491141,
+        "win_pct": 28.5714
+      },
+      "3x": {
+        "fee_per_side_bps": 21.0,
+        "n": 49,
+        "expectancy_r": -0.071725,
+        "profit_factor": 0.913769,
+        "total_r": -3.514505,
+        "max_drawdown_r": 19.987092,
+        "win_pct": 28.5714
+      }
+    },
+    "cost_stress_baseline": {
+      "1x": {
+        "fee_per_side_bps": 7.0,
+        "n": 107,
+        "expectancy_r": -0.071362,
+        "profit_factor": 0.907218,
+        "total_r": -7.63569,
+        "max_drawdown_r": 30.230311,
+        "win_pct": 27.1028
+      },
+      "2x": {
+        "fee_per_side_bps": 14.0,
+        "n": 107,
+        "expectancy_r": -0.129322,
+        "profit_factor": 0.840723,
+        "total_r": -13.837466,
+        "max_drawdown_r": 34.216018,
+        "win_pct": 27.1028
+      },
+      "3x": {
+        "fee_per_side_bps": 21.0,
+        "n": 107,
+        "expectancy_r": -0.187283,
+        "profit_factor": 0.780886,
+        "total_r": -20.039242,
+        "max_drawdown_r": 38.201725,
+        "win_pct": 27.1028
+      }
+    }
+  },
+  "n": {
+    "candidate": 49,
+    "baseline": 107,
+    "candidate_share_of_baseline": 0.45794392523364486
+  },
+  "expectancy_r": {
+    "candidate": 0.03754,
+    "baseline": -0.071362
+  },
+  "profit_factor": {
+    "candidate": 1.049977,
+    "baseline": 0.907218
+  },
+  "max_drawdown_r": {
+    "candidate": 16.99519,
+    "baseline": 30.230311
+  },
+  "cost_stress": {
+    "candidate": {
+      "1x": {
+        "fee_per_side_bps": 7.0,
+        "n": 49,
+        "expectancy_r": 0.03754,
+        "profit_factor": 1.049977,
+        "total_r": 1.839453,
+        "max_drawdown_r": 16.99519,
+        "win_pct": 28.5714
+      },
+      "2x": {
+        "fee_per_side_bps": 14.0,
+        "n": 49,
+        "expectancy_r": -0.017092,
+        "profit_factor": 0.978404,
+        "total_r": -0.837526,
+        "max_drawdown_r": 18.491141,
+        "win_pct": 28.5714
+      },
+      "3x": {
+        "fee_per_side_bps": 21.0,
+        "n": 49,
+        "expectancy_r": -0.071725,
+        "profit_factor": 0.913769,
+        "total_r": -3.514505,
+        "max_drawdown_r": 19.987092,
+        "win_pct": 28.5714
+      }
+    },
+    "baseline": {
+      "1x": {
+        "fee_per_side_bps": 7.0,
+        "n": 107,
+        "expectancy_r": -0.071362,
+        "profit_factor": 0.907218,
+        "total_r": -7.63569,
+        "max_drawdown_r": 30.230311,
+        "win_pct": 27.1028
+      },
+      "2x": {
+        "fee_per_side_bps": 14.0,
+        "n": 107,
+        "expectancy_r": -0.129322,
+        "profit_factor": 0.840723,
+        "total_r": -13.837466,
+        "max_drawdown_r": 34.216018,
+        "win_pct": 27.1028
+      },
+      "3x": {
+        "fee_per_side_bps": 21.0,
+        "n": 107,
+        "expectancy_r": -0.187283,
+        "profit_factor": 0.780886,
+        "total_r": -20.039242,
+        "max_drawdown_r": 38.201725,
+        "win_pct": 27.1028
+      }
+    }
+  },
+  "statistics": {
+    "permutation_test": {
+      "test": "two-sided permutation of btc_vol high label across baseline decision trades, exact gate re-applied",
+      "n": 107,
+      "n_high": 48,
+      "mean_high_r": 0.059838,
+      "mean_not_high_r": -0.1781,
+      "diff_high_minus_not_high_r": 0.237939,
+      "observed_abs_diff": 0.237939,
+      "p_value": 0.487551,
+      "per_perm": 10000,
+      "seed": 20261221
+    },
+    "deflated_sharpe": {
+      "candidate": {
+        "dsr": 0.0,
+        "psr_vs_zero": 0.5556266023050824,
+        "sr": 0.019891687849065674,
+        "expected_max_sr": 2.554316575324881,
+        "sr_benchmark": 2.554316575324881,
+        "n_trials": 107,
+        "trial_sr_variance": 1.0,
+        "trial_sr_variance_source": "default_conservative",
+        "n": 49,
+        "skew": 1.4968394783847787,
+        "kurtosis": 4.1106807203402465
+      },
+      "baseline": {
+        "dsr": 0.0,
+        "psr_vs_zero": 0.3408324665474486,
+        "sr": -0.041087692248430785,
+        "expected_max_sr": 2.554316575324881,
+        "sr_benchmark": 2.554316575324881,
+        "n_trials": 107,
+        "trial_sr_variance": 1.0,
+        "trial_sr_variance_source": "default_conservative",
+        "n": 107,
+        "skew": 1.514458909881522,
+        "kurtosis": 4.118077466227278
+      },
+      "n_trials": 107,
+      "trial_count_note": "103 ledger trials at P23 + V24 T1-T4 (4) = 107"
+    },
+    "pbo": {
+      "pbo": 0.3142857142857143,
+      "splits": 70,
+      "n_trials": 2,
+      "n_periods": 22,
+      "median_relative_rank": 0.6666666666666666,
+      "mean_logit": 0.25745466706512243,
+      "periods": 22,
+      "columns": [
+        "T4-C1",
+        "T4-BASE"
+      ],
+      "note": "CSCV PBO diagnostics computed on the two pre-registered T4 streams (monthly R); the full 107-trial return matrix is not present in this isolated worktree"
+    },
+    "bh_fdr": {
+      "m": 1,
+      "q": 0.1,
+      "rejected": [
+        false
+      ],
+      "adjusted_pvalues": [
+        0.487551
+      ],
+      "k": 0,
+      "threshold_at_k": null,
+      "names": [
+        "V24-T4_primary_high_btc_vol_gate"
+      ],
+      "family_note": "single reported V24-T4 primary test; the V24 T1-T4 four-test BH adjustment can only be completed when T1-T3 primary p-values are combined in review"
+    },
+    "summary_candidate": {
+      "n": 49,
+      "wins": 14,
+      "losses": 35,
+      "win_pct": 28.5714,
+      "expectancy_r": 0.03754,
+      "profit_factor": 1.049977,
+      "total_r": 1.839453,
+      "max_drawdown_r": 16.99519,
+      "max_consecutive_losses": 10,
+      "best_trade_r": 6.077947,
+      "worst_trade_r": -1.14548,
+      "std_r": 1.887213,
+      "monthly": {
+        "2025-02": {
+          "n": 9,
+          "total_r": -9.649893,
+          "expectancy_r": -1.07221
+        },
+        "2025-05": {
+          "n": 1,
+          "total_r": -1.081514,
+          "expectancy_r": -1.081514
+        },
+        "2025-07": {
+          "n": 2,
+          "total_r": 3.98689,
+          "expectancy_r": 1.993445
+        },
+        "2025-09": {
+          "n": 2,
+          "total_r": -2.046776,
+          "expectancy_r": -1.023388
+        },
+        "2025-10": {
+          "n": 5,
+          "total_r": -1.894459,
+          "expectancy_r": -0.378892
+        },
+        "2025-11": {
+          "n": 5,
+          "total_r": -5.249149,
+          "expectancy_r": -1.04983
+        },
+        "2026-01": {
+          "n": 3,
+          "total_r": 3.923264,
+          "expectancy_r": 1.307755
+        },
+        "2026-02": {
+          "n": 4,
+          "total_r": 0.90401,
+          "expectancy_r": 0.226002
+        },
+        "2026-06": {
+          "n": 5,
+          "total_r": 8.526603,
+          "expectancy_r": 1.705321
+        },
+        "2026-08": {
+          "n": 3,
+          "total_r": 4.191836,
+          "expectancy_r": 1.397279
+        },
+        "2026-11": {
+          "n": 10,
+          "total_r": 0.22864,
+          "expectancy_r": 0.022864
+        }
+      },
+      "long_short": {
+        "SHORT": {
+          "n": 40,
+          "total_r": -1.981866,
+          "expectancy_r": -0.049547,
+          "win_pct": 27.5
+        },
+        "LONG": {
+          "n": 9,
+          "total_r": 3.821318,
+          "expectancy_r": 0.424591,
+          "win_pct": 33.3333
+        }
+      },
+      "cost_stress": {
+        "1x": {
+          "expectancy_r": 0.03754,
+          "total_r": 1.839453,
+          "profit_factor": 1.049977
+        },
+        "2x": {
+          "expectancy_r": -0.017092,
+          "total_r": -0.837526,
+          "profit_factor": 0.978404
+        },
+        "3x": {
+          "expectancy_r": -0.071725,
+          "total_r": -3.514505,
+          "profit_factor": 0.913769
+        }
+      }
+    },
+    "summary_baseline": {
+      "n": 107,
+      "wins": 29,
+      "losses": 78,
+      "win_pct": 27.1028,
+      "expectancy_r": -0.071362,
+      "profit_factor": 0.907218,
+      "total_r": -7.63569,
+      "max_drawdown_r": 30.230311,
+      "max_consecutive_losses": 13,
+      "best_trade_r": 6.077947,
+      "worst_trade_r": -1.14548,
+      "std_r": 1.736812,
+      "monthly": {
+        "2025-02": {
+          "n": 9,
+          "total_r": -9.649893,
+          "expectancy_r": -1.07221
+        },
+        "2025-03": {
+          "n": 2,
+          "total_r": -2.097861,
+          "expectancy_r": -1.04893
+        },
+        "2025-04": {
+          "n": 2,
+          "total_r": -2.085542,
+          "expectancy_r": -1.042771
+        },
+        "2025-05": {
+          "n": 11,
+          "total_r": -2.249651,
+          "expectancy_r": -0.204514
+        },
+        "2025-07": {
+          "n": 4,
+          "total_r": 1.881008,
+          "expectancy_r": 0.470252
+        },
+        "2025-08": {
+          "n": 5,
+          "total_r": -5.246032,
+          "expectancy_r": -1.049206
+        },
+        "2025-09": {
+          "n": 11,
+          "total_r": 1.852931,
+          "expectancy_r": 0.168448
+        },
+        "2025-10": {
+          "n": 5,
+          "total_r": -1.894459,
+          "expectancy_r": -0.378892
+        },
+        "2025-11": {
+          "n": 8,
+          "total_r": -6.043817,
+          "expectancy_r": -0.755477
+        },
+        "2026-01": {
+          "n": 7,
+          "total_r": -0.302844,
+          "expectancy_r": -0.043263
+        },
+        "2026-02": {
+          "n": 4,
+          "total_r": 0.90401,
+          "expectancy_r": 0.226002
+        },
+        "2026-03": {
+          "n": 2,
+          "total_r": -2.108375,
+          "expectancy_r": -1.054188
+        },
+        "2026-04": {
+          "n": 7,
+          "total_r": 7.462293,
+          "expectancy_r": 1.066042
+        },
+        "2026-05": {
+          "n": 1,
+          "total_r": -1.126882,
+          "expectancy_r": -1.126882
+        },
+        "2026-06": {
+          "n": 8,
+          "total_r": 8.023499,
+          "expectancy_r": 1.002937
+        },
+        "2026-07": {
+          "n": 2,
+          "total_r": 2.231112,
+          "expectancy_r": 1.115556
+        },
+        "2026-08": {
+          "n": 3,
+          "total_r": 4.191836,
+          "expectancy_r": 1.397279
+        },
+        "2026-09": {
+          "n": 3,
+          "total_r": -0.76341,
+          "expectancy_r": -0.25447
+        },
+        "2026-10": {
+          "n": 3,
+          "total_r": -0.842254,
+          "expectancy_r": -0.280751
+        },
+        "2026-11": {
+          "n": 10,
+          "total_r": 0.22864,
+          "expectancy_r": 0.022864
+        }
+      },
+      "long_short": {
+        "SHORT": {
+          "n": 67,
+          "total_r": -12.477765,
+          "expectancy_r": -0.186235,
+          "win_pct": 23.8806
+        },
+        "LONG": {
+          "n": 40,
+          "total_r": 4.842074,
+          "expectancy_r": 0.121052,
+          "win_pct": 32.5
+        }
+      },
+      "cost_stress": {
+        "1x": {
+          "expectancy_r": -0.071362,
+          "total_r": -7.63569,
+          "profit_factor": 0.907218
+        },
+        "2x": {
+          "expectancy_r": -0.129322,
+          "total_r": -13.837466,
+          "profit_factor": 0.840723
+        },
+        "3x": {
+          "expectancy_r": -0.187283,
+          "total_r": -20.039242,
+          "profit_factor": 0.780886
+        }
+      }
+    },
+    "multiple_testing_full": {
+      "n_trials_accounting": 107,
+      "trial_count_note": "103 ledger trials at P23 + V24 T1-T4 (4) = 107",
+      "dsr_candidate": {
+        "dsr": 0.0,
+        "psr_vs_zero": 0.5556266023050824,
+        "sr": 0.019891687849065674,
+        "expected_max_sr": 2.554316575324881,
+        "sr_benchmark": 2.554316575324881,
+        "n_trials": 107,
+        "trial_sr_variance": 1.0,
+        "trial_sr_variance_source": "default_conservative",
+        "n": 49,
+        "skew": 1.4968394783847787,
+        "kurtosis": 4.1106807203402465
+      },
+      "dsr_baseline": {
+        "dsr": 0.0,
+        "psr_vs_zero": 0.3408324665474486,
+        "sr": -0.041087692248430785,
+        "expected_max_sr": 2.554316575324881,
+        "sr_benchmark": 2.554316575324881,
+        "n_trials": 107,
+        "trial_sr_variance": 1.0,
+        "trial_sr_variance_source": "default_conservative",
+        "n": 107,
+        "skew": 1.514458909881522,
+        "kurtosis": 4.118077466227278
+      },
+      "bh_fdr": {
+        "m": 1,
+        "q": 0.1,
+        "rejected": [
+          false
+        ],
+        "adjusted_pvalues": [
+          0.487551
+        ],
+        "k": 0,
+        "threshold_at_k": null,
+        "names": [
+          "V24-T4_primary_high_btc_vol_gate"
+        ],
+        "family_note": "single reported V24-T4 primary test; the V24 T1-T4 four-test BH adjustment can only be completed when T1-T3 primary p-values are combined in review"
+      },
+      "pbo": {
+        "pbo": 0.3142857142857143,
+        "splits": 70,
+        "n_trials": 2,
+        "n_periods": 22,
+        "median_relative_rank": 0.6666666666666666,
+        "mean_logit": 0.25745466706512243,
+        "periods": 22,
+        "columns": [
+          "T4-C1",
+          "T4-BASE"
+        ],
+        "note": "CSCV PBO diagnostics computed on the two pre-registered T4 streams (monthly R); the full 107-trial return matrix is not present in this isolated worktree"
+      }
+    }
+  },
+  "portfolio_bootstrap": {
+    "candidate": {
+      "n_trades": 49,
+      "runs": 5000,
+      "risk_frac": 0.01,
+      "seed": 20261221,
+      "bucket_hours": 24,
+      "buckets": 634,
+      "nonzero_days": 35,
+      "mean_daily_r": 0.002901,
+      "sd_daily_r": 0.635617,
+      "block_buckets": 1.0,
+      "block_source": "politiss_white_optimal_block_length",
+      "prob_dd_ge_0p15": 0.4342,
+      "prob_dd_ge_0p10": 0.7578,
+      "dd_p50": 0.13892520390497645,
+      "dd_p95": 0.2672773855541869,
+      "ruin": 0.0,
+      "term_p05": 0.7797443666774946,
+      "term_p50": 1.000058003240558
+    },
+    "baseline": {
+      "n_trades": 107,
+      "runs": 5000,
+      "risk_frac": 0.01,
+      "seed": 20261221,
+      "bucket_hours": 24,
+      "buckets": 634,
+      "nonzero_days": 68,
+      "mean_daily_r": -0.012044,
+      "sd_daily_r": 0.858233,
+      "block_buckets": 2.896299,
+      "block_source": "politiss_white_optimal_block_length",
+      "prob_dd_ge_0p15": 0.8178,
+      "prob_dd_ge_0p10": 0.9692,
+      "dd_p50": 0.22322245264291368,
+      "dd_p95": 0.38541335753083555,
+      "ruin": 0.0,
+      "term_p05": 0.6564682143803606,
+      "term_p50": 0.8975803339290678
+    }
+  },
+  "mtm": {
+    "candidate": {
+      "n_trades": 49,
+      "risk_frac": 0.01,
+      "sizing": "equity (portfolio_mtm._run_one, per_trade 1%)",
+      "margin_model": {
+        "leverage": 3.0,
+        "util_limit": 0.95,
+        "risk_mode": "per_trade",
+        "max_positions": 0,
+        "margin": "cross-notional capacity check in portfolio_mtm._run_one"
+      },
+      "max_dd_mtm": 0.16986893518663992,
+      "max_dd_realized": 0.14966973188708832,
+      "mtm_over_realised": 1.1349585052693887,
+      "final_equity": 1.017884745788423,
+      "realized_cash": 1.017884745788423,
+      "worst_unrealized_fraction": -0.01748851199677605,
+      "admitted": 48,
+      "skipped": {
+        "capacity": 1,
+        "max_positions": 0,
+        "stale_price": 0
+      },
+      "skipped_lifecycle": {
+        "outside_grid": 0,
+        "entry_after_exit": 0
+      },
+      "stale_marks": 0,
+      "late_exits": 0,
+      "stale_entries": 0,
+      "gap_losses": 6,
+      "liquidated": false,
+      "peak_open_positions": 5,
+      "max_r_drawdown": 0.17373998715287442,
+      "oracle": {
+        "trades": 48,
+        "ledger_pnl_sum": 0.017884745788423143,
+        "ledger_identity_error": -1.1449174941446927e-16,
+        "fixed_fraction_replay": 1.0100531646150332,
+        "replay_error": 0.007831581173389779,
+        "basis_effect_pnl": -0.011899745637576845,
+        "order_effect_residual": 0.019731326810966624,
+        "sizing_rule_error_max": 0.0,
+        "sizing_basis_abs_diff_sum": 0.0013582859112208443,
+        "sizing_basis_abs_diff_max": 0.0003696990341515438,
+        "equity_vs_cash_at_entry_max": 0.03696990341515438,
+        "trades_with_unrealised_at_entry": 10,
+        "sizing": "equity",
+        "identity_holds": true
+      },
+      "concurrency": {
+        "peak_concurrent": 5,
+        "mean_holding_days": 0.8622448979591838,
+        "trades_overlapping_another": 18,
+        "overlap_fraction": 0.3673469387755102
+      },
+      "exits_worse_than_minus_1r": 34,
+      "gap_through_stop_exits": 0,
+      "funding_r_total": -0.159711,
+      "cost_r_total": 2.676979,
+      "funding_model_note": "portfolio_mtm accrues funding on the fixed 8h grid; realised P&L reconciles to the trade r which uses all settled dynamic-interval funding events"
+    },
+    "baseline": {
+      "n_trades": 107,
+      "risk_frac": 0.01,
+      "sizing": "equity (portfolio_mtm._run_one, per_trade 1%)",
+      "margin_model": {
+        "leverage": 3.0,
+        "util_limit": 0.95,
+        "risk_mode": "per_trade",
+        "max_positions": 0,
+        "margin": "cross-notional capacity check in portfolio_mtm._run_one"
+      },
+      "max_dd_mtm": 0.27425614220090927,
+      "max_dd_realized": 0.25950745825751675,
+      "mtm_over_realised": 1.0568333721212628,
+      "final_equity": 0.9178668253609177,
+      "realized_cash": 0.9178668253609177,
+      "worst_unrealized_fraction": -0.02337589589556083,
+      "admitted": 106,
+      "skipped": {
+        "capacity": 1,
+        "max_positions": 0,
+        "stale_price": 0
+      },
+      "skipped_lifecycle": {
+        "outside_grid": 0,
+        "entry_after_exit": 0
+      },
+      "stale_marks": 0,
+      "late_exits": 0,
+      "stale_entries": 0,
+      "gap_losses": 14,
+      "liquidated": false,
+      "peak_open_positions": 5,
+      "max_r_drawdown": 0.28050601818531007,
+      "oracle": {
+        "trades": 106,
+        "ledger_pnl_sum": -0.08213317463908264,
+        "ledger_identity_error": 3.191891195797325e-16,
+        "fixed_fraction_replay": 0.9119916771887826,
+        "replay_error": 0.005875148172135081,
+        "basis_effect_pnl": -0.01716623767108263,
+        "order_effect_residual": 0.023041385843217712,
+        "sizing_rule_error_max": 0.0,
+        "sizing_basis_abs_diff_sum": 0.003164407738704529,
+        "sizing_basis_abs_diff_max": 0.00033337220173472286,
+        "equity_vs_cash_at_entry_max": 0.03333722017347229,
+        "trades_with_unrealised_at_entry": 38,
+        "sizing": "equity",
+        "identity_holds": true
+      },
+      "concurrency": {
+        "peak_concurrent": 5,
+        "mean_holding_days": 0.8345015576323989,
+        "trades_overlapping_another": 52,
+        "overlap_fraction": 0.48598130841121495
+      },
+      "exits_worse_than_minus_1r": 75,
+      "gap_through_stop_exits": 0,
+      "funding_r_total": -0.190536,
+      "cost_r_total": 6.201776,
+      "funding_model_note": "portfolio_mtm accrues funding on the fixed 8h grid; realised P&L reconciles to the trade r which uses all settled dynamic-interval funding events"
+    }
+  },
+  "per_pair": {
+    "RSR/USDT:USDT": {
+      "baseline_n": 11,
+      "candidate_n": 5,
+      "n_vetoed": 6,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "BEL/USDT:USDT": {
+      "baseline_n": 11,
+      "candidate_n": 3,
+      "n_vetoed": 10,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "ZEN/USDT:USDT": {
+      "baseline_n": 11,
+      "candidate_n": 3,
+      "n_vetoed": 8,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "SFP/USDT:USDT": {
+      "baseline_n": 16,
+      "candidate_n": 11,
+      "n_vetoed": 5,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "COTI/USDT:USDT": {
+      "baseline_n": 14,
+      "candidate_n": 6,
+      "n_vetoed": 8,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "CHR/USDT:USDT": {
+      "baseline_n": 16,
+      "candidate_n": 9,
+      "n_vetoed": 7,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "ALICE/USDT:USDT": {
+      "baseline_n": 13,
+      "candidate_n": 6,
+      "n_vetoed": 9,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    },
+    "GTC/USDT:USDT": {
+      "baseline_n": 15,
+      "candidate_n": 6,
+      "n_vetoed": 9,
+      "excluded_incomplete_funding_base": 0,
+      "excluded_incomplete_funding_cand": 0,
+      "n_end_base": 0,
+      "n_end_cand": 0
+    }
+  },
+  "causality": {
+    "synthetic_contemporaneous": {
+      "test": "synthetic contemporaneous signal (bar t own return) -> next open entry",
+      "n_bars": 4000,
+      "seed": 20261221,
+      "n_entries": 2021,
+      "entry_is_next_open": true,
+      "future_return_ic_trade_sample": 0.003346,
+      "future_return_ic_full_sample": 0.003346,
+      "ic_tolerance": 0.1,
+      "ok": true
+    },
+    "label_alignment": {
+      "test": "btc_vol rank boundaries (0.70 -> high, 0.30 -> low) and ts+4h <= decision join",
+      "rank_070": {
+        "rank": 0.7,
+        "label": "high"
+      },
+      "rank_030": {
+        "rank": 0.3,
+        "label": "low"
+      },
+      "rank_0695": {
+        "rank": 0.695,
+        "label": "mid"
+      },
+      "rank_0305": {
+        "rank": 0.305,
+        "label": "mid"
+      },
+      "short_window": {
+        "rank": null,
+        "label": "undefined"
+      },
+      "nan_window": {
+        "rank": null,
+        "label": "undefined"
+      },
+      "join_at_close": {
+        "label": "high",
+        "rank": 0.8,
+        "bar_ts": 14400000,
+        "btc_trend": "bull",
+        "btc_reversal": "reversal_up"
+      },
+      "join_one_ms_before": {
+        "label": "low",
+        "rank": 0.1,
+        "bar_ts": 0,
+        "btc_trend": "bear",
+        "btc_reversal": "stable"
+      },
+      "join_next_close": {
+        "label": "mid",
+        "rank": 0.2,
+        "bar_ts": 28800000,
+        "btc_trend": "range",
+        "btc_reversal": "other"
+      },
+      "boundaries_ok": true,
+      "join_ok": true,
+      "ok": true
+    },
+    "truncation_and_perturbation": {
+      "pair": "RSR/USDT:USDT",
+      "slice_start": "2026-06-01T00:00:00Z",
+      "t_split": "2026-09-01T00:00:00Z",
+      "perturbation": {
+        "test": "perturb all bars with open >= T; trades/labels/features strictly before T identical",
+        "t_split": "2026-09-01T00:00:00Z",
+        "n_trades_before_T": 2,
+        "trades_before_identical": true,
+        "feature_max_abs_diff_before_T": 0.0,
+        "labels_tested_before_T": 15298,
+        "label_mismatches_before_T": 0,
+        "ok": true
+      },
+      "truncation": {
+        "test": "truncate data at T; natural trades closed before T identical to full run",
+        "t_split": "2026-09-01T00:00:00Z",
+        "n_trades_before_T_full": 2,
+        "n_trades_before_T_truncated": 2,
+        "keys_match": true,
+        "max_abs_diff": 0.0,
+        "tolerance": 1e-12,
+        "ok": true
+      },
+      "ok": true
+    },
+    "frozen_engine_parity": {
+      "test": "baseline T4-BASE vs frozen research_v4 replay_pair (same slice/inputs)",
+      "pair": "RSR/USDT:USDT",
+      "slice_start": "2026-06-01T00:00:00Z",
+      "ours_n": 2,
+      "frozen_n": 2,
+      "matched_structural_trades": 2,
+      "only_ours": 0,
+      "only_frozen": 0,
+      "leader_causality_assert": true,
+      "leader_checks": 4428,
+      "ok": true
+    },
+    "candidate_subset_audit": {
+      "test": "T4-C1 candidate trade set exact subset of T4-BASE (same pair/side/entry/exit/stop/target/reason/R)",
+      "baseline_n": 107,
+      "candidate_n": 49,
+      "matched": 48,
+      "mismatches": 1,
+      "examples_mismatches": [
+        {
+          "candidate": {
+            "pair": "BEL/USDT:USDT",
+            "side": "SHORT",
+            "entry_dt": "2025-09-25T20:00:00+00:00",
+            "exit_dt": "2025-09-26T17:00:00+00:00",
+            "reason": "Stop Loss",
+            "r": -1.0327844623
+          }
+        }
+      ],
+      "ok": false
+    },
+    "leader_causality": true,
+    "manifest_verify": {
+      "manifest_path": "/home/ubuntu/vizhi-autonomous/sandboxes/T4/implementation-5e790b40/research/external_tech/evidence/v24/T4/DATA_MANIFEST_T4.json",
+      "manifest_sha256": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+      "data_dir": "/tmp/data/fresh",
+      "checks": [
+        {
+          "pair": "RSR/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/RSR_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "6945a1c7519ac6e01e119a8e4b67e47fecfb80d15f4f73ede4564ddc3168e73b",
+          "actual_sha256": "6945a1c7519ac6e01e119a8e4b67e47fecfb80d15f4f73ede4564ddc3168e73b",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 53945
+        },
+        {
+          "pair": "RSR/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/RSR_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "af12ebaa06c127d3b3e84ad724ee82ba05c412aab93ee8c0722c21eb4b820fa4",
+          "actual_sha256": "af12ebaa06c127d3b3e84ad724ee82ba05c412aab93ee8c0722c21eb4b820fa4",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 13487
+        },
+        {
+          "pair": "RSR/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/RSR_USDT-USDT_funding.csv",
+          "expected_sha256": "de2c3fab864eca07dfa45868e2cef2d38a7ae1421ad9b6b5f7932b3d35e2c8f0",
+          "actual_sha256": "de2c3fab864eca07dfa45868e2cef2d38a7ae1421ad9b6b5f7932b3d35e2c8f0",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 6744
+        },
+        {
+          "pair": "BEL/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/BEL_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "3aed8a9c670e199d4cf51a261b946fa2b471a5f29fbbb78508a486e40a76df5e",
+          "actual_sha256": "3aed8a9c670e199d4cf51a261b946fa2b471a5f29fbbb78508a486e40a76df5e",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 53225
+        },
+        {
+          "pair": "BEL/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/BEL_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "24d2da2b0754784f15acc3cc1982fcedd8b4aefa6aed0859f23f5c583594d121",
+          "actual_sha256": "24d2da2b0754784f15acc3cc1982fcedd8b4aefa6aed0859f23f5c583594d121",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 13307
+        },
+        {
+          "pair": "BEL/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/BEL_USDT-USDT_funding.csv",
+          "expected_sha256": "9abd599f442c5cdceee0769d054774ca8df7392b1c831d22f71afc5a697e2ef7",
+          "actual_sha256": "9abd599f442c5cdceee0769d054774ca8df7392b1c831d22f71afc5a697e2ef7",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 6654
+        },
+        {
+          "pair": "ZEN/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/ZEN_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "a486f6e0f52c18eef3cb488912cc28a9e34cc6148ab3b7cdba257e4fe3bf69d0",
+          "actual_sha256": "a486f6e0f52c18eef3cb488912cc28a9e34cc6148ab3b7cdba257e4fe3bf69d0",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 53081
+        },
+        {
+          "pair": "ZEN/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/ZEN_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "3caf082f3874737a810a00bb591d268718d9f15557f843b9d4c52f9d5207139f",
+          "actual_sha256": "3caf082f3874737a810a00bb591d268718d9f15557f843b9d4c52f9d5207139f",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 13271
+        },
+        {
+          "pair": "ZEN/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/ZEN_USDT-USDT_funding.csv",
+          "expected_sha256": "d9db0cffef376638fb8c8d84adbdc83e016dc971e11a316a0b720da43f407f88",
+          "actual_sha256": "d9db0cffef376638fb8c8d84adbdc83e016dc971e11a316a0b720da43f407f88",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 6636
+        },
+        {
+          "pair": "SFP/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/SFP_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "481dbd0484faa0aa4fbd2cb6df7be4435c17201db7fac4b2a9bf33cbb815ad1f",
+          "actual_sha256": "481dbd0484faa0aa4fbd2cb6df7be4435c17201db7fac4b2a9bf33cbb815ad1f",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 50873
+        },
+        {
+          "pair": "SFP/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/SFP_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "6402a59f47d1a699710b0ad6bbf4d6a4f7160a30c04c0d6631d0690571576316",
+          "actual_sha256": "6402a59f47d1a699710b0ad6bbf4d6a4f7160a30c04c0d6631d0690571576316",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 12719
+        },
+        {
+          "pair": "SFP/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/SFP_USDT-USDT_funding.csv",
+          "expected_sha256": "2c46db9a4910f33f2a25d5e16dd59b77bb23e1e5154dd16a7c438af8c3401c45",
+          "actual_sha256": "2c46db9a4910f33f2a25d5e16dd59b77bb23e1e5154dd16a7c438af8c3401c45",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 6360
+        },
+        {
+          "pair": "COTI/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/COTI_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "62327a9d0dcd966eb0547b41bad265793249706664a1037706a2e6b038ddaa61",
+          "actual_sha256": "62327a9d0dcd966eb0547b41bad265793249706664a1037706a2e6b038ddaa61",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 50537
+        },
+        {
+          "pair": "COTI/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/COTI_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "33d1a7e3bdf94c72975b9369f6e40f2c5a75a1e049907c323de147084f9b27eb",
+          "actual_sha256": "33d1a7e3bdf94c72975b9369f6e40f2c5a75a1e049907c323de147084f9b27eb",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 12635
+        },
+        {
+          "pair": "COTI/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/COTI_USDT-USDT_funding.csv",
+          "expected_sha256": "aed27cd670ab37225541b06c26827e3c825d9dea5f69231094717cdf7801c7b2",
+          "actual_sha256": "aed27cd670ab37225541b06c26827e3c825d9dea5f69231094717cdf7801c7b2",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 7365
+        },
+        {
+          "pair": "CHR/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/CHR_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "b8746fc949926db108e3e1e7dd7c8b29efc4aa5e5ac9448b1242a6961263dd7e",
+          "actual_sha256": "b8746fc949926db108e3e1e7dd7c8b29efc4aa5e5ac9448b1242a6961263dd7e",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 50489
+        },
+        {
+          "pair": "CHR/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/CHR_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "0ec5388fe33d0c978c683f9f63ab389ec7303183d8fa7796623e1589ac0abe29",
+          "actual_sha256": "0ec5388fe33d0c978c683f9f63ab389ec7303183d8fa7796623e1589ac0abe29",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 12623
+        },
+        {
+          "pair": "CHR/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/CHR_USDT-USDT_funding.csv",
+          "expected_sha256": "ae54262de436cfd138d6d55a987a9bb0487af8f62f43d3b1509a3c13f45c192a",
+          "actual_sha256": "ae54262de436cfd138d6d55a987a9bb0487af8f62f43d3b1509a3c13f45c192a",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 6312
+        },
+        {
+          "pair": "ALICE/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/ALICE_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "ea6c75d18251aca01e914b5b52db5a1dd590f89ec4a59daa104b7d8d0a2813c8",
+          "actual_sha256": "ea6c75d18251aca01e914b5b52db5a1dd590f89ec4a59daa104b7d8d0a2813c8",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 50397
+        },
+        {
+          "pair": "ALICE/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/ALICE_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "d0e49d1b69aa1ef81164ef251b9613ee58a8d2a29b9b0837f072ada5275b4f78",
+          "actual_sha256": "d0e49d1b69aa1ef81164ef251b9613ee58a8d2a29b9b0837f072ada5275b4f78",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 12600
+        },
+        {
+          "pair": "ALICE/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/ALICE_USDT-USDT_funding.csv",
+          "expected_sha256": "56c15be7267180c620633ced36efaa36560f60b5a4ad159601b503d3338fbd64",
+          "actual_sha256": "56c15be7267180c620633ced36efaa36560f60b5a4ad159601b503d3338fbd64",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 7229
+        },
+        {
+          "pair": "GTC/USDT:USDT",
+          "kind": "1h",
+          "path": "/tmp/data/fresh/GTC_USDT-USDT_1h.csv.gz",
+          "expected_sha256": "61bc0e972d1b3af32a67136869d41c4b1f02c4a84e69db6848debeae2ce1ba2a",
+          "actual_sha256": "61bc0e972d1b3af32a67136869d41c4b1f02c4a84e69db6848debeae2ce1ba2a",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 48309
+        },
+        {
+          "pair": "GTC/USDT:USDT",
+          "kind": "4h",
+          "path": "/tmp/data/fresh/GTC_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "523d1ca7f2daf4f4aeb46f402c893df106fe0d591bb04d2857c7456c255ce1df",
+          "actual_sha256": "523d1ca7f2daf4f4aeb46f402c893df106fe0d591bb04d2857c7456c255ce1df",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 12078
+        },
+        {
+          "pair": "GTC/USDT:USDT",
+          "kind": "funding",
+          "path": "/tmp/data/fresh/GTC_USDT-USDT_funding.csv",
+          "expected_sha256": "740ba0389b93f1994a63116865b76a785821c24ec5710e3de826d73c9b82186e",
+          "actual_sha256": "740ba0389b93f1994a63116865b76a785821c24ec5710e3de826d73c9b82186e",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 6256
+        },
+        {
+          "pair": "BTC/USDT:USDT",
+          "kind": "context_4h",
+          "path": "/tmp/data/fresh/CONTEXT_BTC_USDT-USDT_4h.csv.gz",
+          "expected_sha256": "217c21f6bad6488f5fd19e82f6cecba79a8e45a3fa9307d923e5a812fc3b7955",
+          "actual_sha256": "217c21f6bad6488f5fd19e82f6cecba79a8e45a3fa9307d923e5a812fc3b7955",
+          "exists": true,
+          "hash_ok": true,
+          "rows_manifest": 15926
+        }
+      ],
+      "errors": [],
+      "ok": true
+    }
+  },
+  "kill_criteria": {
+    "K1_data_quality_abort": false,
+    "K2_funding_incomplete": false,
+    "K3_causality_failed": false,
+    "K4_parity_subset_failed": true,
+    "K5_candidate_n_lt_40": false,
+    "K6_gate_or_parameter_change_after_results": false,
+    "K7_independent_reproduction_pending": true
+  },
+  "data_quality_gate": {
+    "ok": true,
+    "totals": {
+      "pairs_requested": 8,
+      "pairs_ok": 8,
+      "context_ok": true,
+      "missing_bars": 0,
+      "duplicates": 0,
+      "misaligned": 0,
+      "ohlc_violations": 0,
+      "nan_rows": 0,
+      "nonpositive_prices": 0,
+      "funding_missing_8h_grid": 0,
+      "funding_misaligned": 0,
+      "funding_nonfinite": 0,
+      "funding_duplicates": 0,
+      "has_hash_mismatch": false
+    },
+    "path": "research/external_tech/evidence/v24/T4/data_quality_gate_t4.json"
+  },
+  "fresh_manifest_verify": {
+    "ok": true,
+    "errors": [],
+    "errors_count": 0
+  },
+  "verdict_note": "PASS requires ALL pre-registered gates to pass; independent reviewer reproduction (G15) remains a separate binding step before any promotion decision. No strategy/config/risk/paper-state/production change; research-only; no promotion approval.",
+  "command": "VIZHI_FRESH_DATA=/tmp/data/fresh /home/ubuntu/edge/.venv/bin/python tools/v24_t4_run.py",
+  "test_command": "VIZHI_FRESH_DATA=/tmp/data/fresh /home/ubuntu/edge/.venv/bin/python -m pytest -q tests/test_v24_t4.py"
+}

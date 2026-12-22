@@ -1,0 +1,620 @@
+{
+  "generated_utc": "2026-12-22T19:53:27.507024+00:00",
+  "trial_id": "V24-T4",
+  "manifest": "research/external_tech/evidence/v24/T4/DATA_MANIFEST_T4.json",
+  "manifest_sha256": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+  "data_dir": "/tmp/data/fresh",
+  "pairs": {
+    "RSR/USDT:USDT": {
+      "pair": "RSR/USDT:USDT",
+      "symbol": "RSRUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/RSR_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "6945a1c7519ac6e01e119a8e4b67e47fecfb80d15f4f73ede4564ddc3168e73b",
+          "expected_sha256": "6945a1c7519ac6e01e119a8e4b67e47fecfb80d15f4f73ede4564ddc3168e73b",
+          "hash_ok": true,
+          "rows": 53945,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/RSR_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "af12ebaa06c127d3b3e84ad724ee82ba05c412aab93ee8c0722c21eb4b820fa4",
+          "expected_sha256": "af12ebaa06c127d3b3e84ad724ee82ba05c412aab93ee8c0722c21eb4b820fa4",
+          "hash_ok": true,
+          "rows": 13487,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/RSR_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "de2c3fab864eca07dfa45868e2cef2d38a7ae1421ad9b6b5f7932b3d35e2c8f0",
+          "expected_sha256": "de2c3fab864eca07dfa45868e2cef2d38a7ae1421ad9b6b5f7932b3d35e2c8f0",
+          "hash_ok": true,
+          "rows": 6744,
+          "errors": [],
+          "first_ms": 1603094400000,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "BEL/USDT:USDT": {
+      "pair": "BEL/USDT:USDT",
+      "symbol": "BELUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/BEL_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "3aed8a9c670e199d4cf51a261b946fa2b471a5f29fbbb78508a486e40a76df5e",
+          "expected_sha256": "3aed8a9c670e199d4cf51a261b946fa2b471a5f29fbbb78508a486e40a76df5e",
+          "hash_ok": true,
+          "rows": 53225,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/BEL_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "24d2da2b0754784f15acc3cc1982fcedd8b4aefa6aed0859f23f5c583594d121",
+          "expected_sha256": "24d2da2b0754784f15acc3cc1982fcedd8b4aefa6aed0859f23f5c583594d121",
+          "hash_ok": true,
+          "rows": 13307,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/BEL_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "9abd599f442c5cdceee0769d054774ca8df7392b1c831d22f71afc5a697e2ef7",
+          "expected_sha256": "9abd599f442c5cdceee0769d054774ca8df7392b1c831d22f71afc5a697e2ef7",
+          "hash_ok": true,
+          "rows": 6654,
+          "errors": [],
+          "first_ms": 1605686400006,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "ZEN/USDT:USDT": {
+      "pair": "ZEN/USDT:USDT",
+      "symbol": "ZENUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/ZEN_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "a486f6e0f52c18eef3cb488912cc28a9e34cc6148ab3b7cdba257e4fe3bf69d0",
+          "expected_sha256": "a486f6e0f52c18eef3cb488912cc28a9e34cc6148ab3b7cdba257e4fe3bf69d0",
+          "hash_ok": true,
+          "rows": 53081,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/ZEN_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "3caf082f3874737a810a00bb591d268718d9f15557f843b9d4c52f9d5207139f",
+          "expected_sha256": "3caf082f3874737a810a00bb591d268718d9f15557f843b9d4c52f9d5207139f",
+          "hash_ok": true,
+          "rows": 13271,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/ZEN_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "d9db0cffef376638fb8c8d84adbdc83e016dc971e11a316a0b720da43f407f88",
+          "expected_sha256": "d9db0cffef376638fb8c8d84adbdc83e016dc971e11a316a0b720da43f407f88",
+          "hash_ok": true,
+          "rows": 6636,
+          "errors": [],
+          "first_ms": 1606204800000,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "SFP/USDT:USDT": {
+      "pair": "SFP/USDT:USDT",
+      "symbol": "SFPUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/SFP_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "481dbd0484faa0aa4fbd2cb6df7be4435c17201db7fac4b2a9bf33cbb815ad1f",
+          "expected_sha256": "481dbd0484faa0aa4fbd2cb6df7be4435c17201db7fac4b2a9bf33cbb815ad1f",
+          "hash_ok": true,
+          "rows": 50873,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/SFP_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "6402a59f47d1a699710b0ad6bbf4d6a4f7160a30c04c0d6631d0690571576316",
+          "expected_sha256": "6402a59f47d1a699710b0ad6bbf4d6a4f7160a30c04c0d6631d0690571576316",
+          "hash_ok": true,
+          "rows": 12719,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/SFP_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "2c46db9a4910f33f2a25d5e16dd59b77bb23e1e5154dd16a7c438af8c3401c45",
+          "expected_sha256": "2c46db9a4910f33f2a25d5e16dd59b77bb23e1e5154dd16a7c438af8c3401c45",
+          "hash_ok": true,
+          "rows": 6360,
+          "errors": [],
+          "first_ms": 1614153600016,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "COTI/USDT:USDT": {
+      "pair": "COTI/USDT:USDT",
+      "symbol": "COTIUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/COTI_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "62327a9d0dcd966eb0547b41bad265793249706664a1037706a2e6b038ddaa61",
+          "expected_sha256": "62327a9d0dcd966eb0547b41bad265793249706664a1037706a2e6b038ddaa61",
+          "hash_ok": true,
+          "rows": 50537,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/COTI_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "33d1a7e3bdf94c72975b9369f6e40f2c5a75a1e049907c323de147084f9b27eb",
+          "expected_sha256": "33d1a7e3bdf94c72975b9369f6e40f2c5a75a1e049907c323de147084f9b27eb",
+          "hash_ok": true,
+          "rows": 12635,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/COTI_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "aed27cd670ab37225541b06c26827e3c825d9dea5f69231094717cdf7801c7b2",
+          "expected_sha256": "aed27cd670ab37225541b06c26827e3c825d9dea5f69231094717cdf7801c7b2",
+          "hash_ok": true,
+          "rows": 7365,
+          "errors": [],
+          "first_ms": 1615363200006,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "CHR/USDT:USDT": {
+      "pair": "CHR/USDT:USDT",
+      "symbol": "CHRUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/CHR_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "b8746fc949926db108e3e1e7dd7c8b29efc4aa5e5ac9448b1242a6961263dd7e",
+          "expected_sha256": "b8746fc949926db108e3e1e7dd7c8b29efc4aa5e5ac9448b1242a6961263dd7e",
+          "hash_ok": true,
+          "rows": 50489,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/CHR_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "0ec5388fe33d0c978c683f9f63ab389ec7303183d8fa7796623e1589ac0abe29",
+          "expected_sha256": "0ec5388fe33d0c978c683f9f63ab389ec7303183d8fa7796623e1589ac0abe29",
+          "hash_ok": true,
+          "rows": 12623,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/CHR_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "ae54262de436cfd138d6d55a987a9bb0487af8f62f43d3b1509a3c13f45c192a",
+          "expected_sha256": "ae54262de436cfd138d6d55a987a9bb0487af8f62f43d3b1509a3c13f45c192a",
+          "hash_ok": true,
+          "rows": 6312,
+          "errors": [],
+          "first_ms": 1615536000005,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "ALICE/USDT:USDT": {
+      "pair": "ALICE/USDT:USDT",
+      "symbol": "ALICEUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/ALICE_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "ea6c75d18251aca01e914b5b52db5a1dd590f89ec4a59daa104b7d8d0a2813c8",
+          "expected_sha256": "ea6c75d18251aca01e914b5b52db5a1dd590f89ec4a59daa104b7d8d0a2813c8",
+          "hash_ok": true,
+          "rows": 50397,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/ALICE_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "d0e49d1b69aa1ef81164ef251b9613ee58a8d2a29b9b0837f072ada5275b4f78",
+          "expected_sha256": "d0e49d1b69aa1ef81164ef251b9613ee58a8d2a29b9b0837f072ada5275b4f78",
+          "hash_ok": true,
+          "rows": 12600,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/ALICE_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "56c15be7267180c620633ced36efaa36560f60b5a4ad159601b503d3338fbd64",
+          "expected_sha256": "56c15be7267180c620633ced36efaa36560f60b5a4ad159601b503d3338fbd64",
+          "hash_ok": true,
+          "rows": 7229,
+          "errors": [],
+          "first_ms": 1615881600008,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    },
+    "GTC/USDT:USDT": {
+      "pair": "GTC/USDT:USDT",
+      "symbol": "GTCUSDT",
+      "errors": [],
+      "files": {
+        "1h": {
+          "path": "/tmp/data/fresh/GTC_USDT-USDT_1h.csv.gz",
+          "exists": true,
+          "sha256": "61bc0e972d1b3af32a67136869d41c4b1f02c4a84e69db6848debeae2ce1ba2a",
+          "expected_sha256": "61bc0e972d1b3af32a67136869d41c4b1f02c4a84e69db6848debeae2ce1ba2a",
+          "hash_ok": true,
+          "rows": 48309,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "4h": {
+          "path": "/tmp/data/fresh/GTC_USDT-USDT_4h.csv.gz",
+          "exists": true,
+          "sha256": "523d1ca7f2daf4f4aeb46f402c893df106fe0d591bb04d2857c7456c255ce1df",
+          "expected_sha256": "523d1ca7f2daf4f4aeb46f402c893df106fe0d591bb04d2857c7456c255ce1df",
+          "hash_ok": true,
+          "rows": 12078,
+          "duplicates": 0,
+          "misaligned": 0,
+          "missing_bars": 0,
+          "ohlc_violations": 0,
+          "nan_rows": 0,
+          "nonpositive_prices": 0,
+          "zero_volume_bars": 0,
+          "unsorted": false,
+          "errors": [],
+          "ok": true,
+          "flags": {
+            "zero_volume": false
+          },
+          "last_close_ms": 1797292800000
+        },
+        "funding": {
+          "path": "/tmp/data/fresh/GTC_USDT-USDT_funding.csv",
+          "exists": true,
+          "sha256": "740ba0389b93f1994a63116865b76a785821c24ec5710e3de826d73c9b82186e",
+          "expected_sha256": "740ba0389b93f1994a63116865b76a785821c24ec5710e3de826d73c9b82186e",
+          "hash_ok": true,
+          "rows": 6256,
+          "errors": [],
+          "first_ms": 1623398400007,
+          "last_ms": 1797292800000,
+          "misaligned": 0,
+          "missing_8h_grid": 0,
+          "nonfinite": 0,
+          "duplicates": 0,
+          "max_gap_ms": 28800047,
+          "ok": true
+        }
+      },
+      "manifest_ok": true,
+      "ok": true
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "strict_gate": "zero missing/duplicate/misaligned/OHLC/NaN/non-positive; funding zero missing 8h grid/misaligned/non-finite/duplicate",
+  "context_only": {
+    "pair": "BTC/USDT:USDT",
+    "errors": [],
+    "files": {
+      "4h": {
+        "path": "/tmp/data/fresh/CONTEXT_BTC_USDT-USDT_4h.csv.gz",
+        "exists": true,
+        "sha256": "217c21f6bad6488f5fd19e82f6cecba79a8e45a3fa9307d923e5a812fc3b7955",
+        "expected_sha256": "217c21f6bad6488f5fd19e82f6cecba79a8e45a3fa9307d923e5a812fc3b7955",
+        "hash_ok": true,
+        "rows": 15926,
+        "duplicates": 0,
+        "misaligned": 0,
+        "missing_bars": 0,
+        "ohlc_violations": 0,
+        "nan_rows": 0,
+        "nonpositive_prices": 0,
+        "zero_volume_bars": 0,
+        "unsorted": false,
+        "errors": [],
+        "ok": true,
+        "flags": {
+          "zero_volume": false
+        },
+        "last_close_ms": 1797292800000
+      }
+    },
+    "symbol": "BTCUSDT",
+    "ok": true
+  },
+  "totals": {
+    "pairs_requested": 8,
+    "pairs_ok": 8,
+    "context_ok": true,
+    "missing_bars": 0,
+    "duplicates": 0,
+    "misaligned": 0,
+    "ohlc_violations": 0,
+    "nan_rows": 0,
+    "nonpositive_prices": 0,
+    "funding_missing_8h_grid": 0,
+    "funding_misaligned": 0,
+    "funding_nonfinite": 0,
+    "funding_duplicates": 0,
+    "has_hash_mismatch": false
+  },
+  "ok": true,
+  "k1_abort": false
+}
