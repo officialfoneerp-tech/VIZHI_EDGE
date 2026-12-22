@@ -1,0 +1,92 @@
+{
+  "generated_utc": "2026-12-22T18:38:14.160190+00:00",
+  "native_cli": "/usr/bin/free-pi-cli",
+  "interface": "native free-pi-cli TUI via tmux + bubblewrap",
+  "api_or_opencode_used": false,
+  "models": {
+    "deepseek-v4.1-flash": {
+      "generated_utc": "2026-12-22T18:38:14.160456+00:00",
+      "cli": "/usr/bin/free-pi-cli",
+      "model": "deepseek-v4.1-flash",
+      "display": "DeepSeek V4.1 Flash",
+      "interface": "native free-pi-cli TUI",
+      "opencli_api_used": false,
+      "sandbox": "bubblewrap",
+      "ok": true,
+      "free_unlimited_label": true,
+      "usage_before": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "26536295 prompt / 161156 completion",
+        "account": "@InDevBase"
+      },
+      "usage_after": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "26536295 prompt / 161156 completion",
+        "account": "@InDevBase"
+      },
+      "probe_ok": true,
+      "credit_fields_unchanged": true,
+      "delta": {
+        "free_left_today": 0,
+        "free_allowance_today": 0,
+        "credit_remaining": 0,
+        "bonus_remaining": 0
+      },
+      "cli_version": "free-pi-cli 0.6.41"
+    },
+    "glm-5.3-flash": {
+      "generated_utc": "2026-12-22T18:38:50.578684+00:00",
+      "cli": "/usr/bin/free-pi-cli",
+      "model": "glm-5.3-flash",
+      "display": "GLM 5.3 Flash",
+      "interface": "native free-pi-cli TUI",
+      "opencli_api_used": false,
+      "sandbox": "bubblewrap",
+      "ok": true,
+      "free_unlimited_label": true,
+      "usage_before": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "26557603 prompt / 161162 completion",
+        "account": "@InDevBase"
+      },
+      "usage_after": {
+        "free_left_today": 3885,
+        "free_allowance_today": 4000,
+        "credit_remaining": 0,
+        "bonus_remaining": 1000,
+        "tier": "new",
+        "today_tokens": "26557603 prompt / 161162 completion",
+        "account": "@InDevBase"
+      },
+      "probe_ok": true,
+      "credit_fields_unchanged": true,
+      "delta": {
+        "free_left_today": 0,
+        "free_allowance_today": 0,
+        "credit_remaining": 0,
+        "bonus_remaining": 0
+      },
+      "cli_version": "free-pi-cli 0.6.41"
+    }
+  },
+  "attribution_context": {
+    "previous_pause_drop": "115 free credits (4000->3885) at 2026-12-21T19:05:44Z",
+    "attributed_cause": "concurrent non-VIZHI SK session web_search tool call at 2026-12-21T18:59:41.823Z (cost_usd 0.011550000) in /home/ubuntu/.free-pi root HOME",
+    "current_balance_note": "current day 3885 reflects a second SK web_search tool call at 2026-12-22T11:19:10Z after 2026-12-22T00:00Z daily refill (4000 allowance)"
+  },
+  "window_start_utc": "2026-12-22T18:38:14.160210+00:00",
+  "window_end_utc": "2026-12-22T18:39:26.012339+00:00",
+  "all_ok": true
+}

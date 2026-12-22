@@ -608,8 +608,54 @@ def _record_credit_failure(state, task, stage, res):
         f"after={json.dumps(res.get('usage_after'), sort_keys=True)}")
 
 
+def overlay_resume_files(sandbox, source, task):
+    """Seed a fresh implementation sandbox with preserved partial research files.
+
+    Only allowed research paths are copied; locked pre-reg/manifest/review files
+    are excluded so the clean worktree copies remain authoritative. Files copied
+    here become part of the stage's change set against the clean baseline.
+    """
+    sandbox = Path(sandbox)
+    source = Path(source)
+    paths = _task_paths(task)
+    allowed = ('tools/v24_', 'tests/test_v24_',
+               f'research/external_tech/evidence/v24/{task}/')
+    protected = {paths['prereg'], paths['manifest'], paths['review']}
+    copied, skipped = [], []
+    if not source.is_dir():
+        return {'ok': False, 'copied': [], 'skipped': [],
+                'error': f'resume sandbox missing: {source}'}
+    targets = [source / 'tools', source / 'tests',
+               source / f'research/external_tech/evidence/v24/{task}']
+    for base in targets:
+        if not base.exists():
+            continue
+        for src in sorted(base.rglob('*')):
+            if not src.is_file():
+                continue
+            rel = str(src.relative_to(source))
+            if rel == 'TASK.md' or rel.startswith('.git'):
+                continue
+            if any(part in _IGNORE_PARTS for part in src.parts):
+                continue
+            if src.suffix in _IGNORE_SUFFIXES or src.name == '.coverage':
+                continue
+            if rel in protected:
+                skipped.append(rel)
+                continue
+            if not any(rel == a or rel.startswith(a) for a in allowed):
+                skipped.append(rel)
+                continue
+            dst = sandbox / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            copied.append(rel)
+    return {'ok': True, 'copied': copied, 'skipped': skipped, 'error': None}
+
+
 def _run_native_stage(task, stage, sandbox, runtime_home, model,
-                      timeout, data_binds=None, report_path=None):
+                      timeout, data_binds=None, report_path=None,
+                      require_marker=False):
     """Run one native CLI stage and enforce credit/Free-Unlimited checks."""
     sess = native.NativeCliSession(
         sandbox, runtime_home, model=model,
@@ -623,7 +669,8 @@ def _run_native_stage(task, stage, sandbox, runtime_home, model,
         out['usage_before'] = before
         prompt = "Read TASK.md in this directory and execute it fully. Write all required files. When finished reply with the exact completion line specified in TASK.md."
         pr = sess.prompt(prompt, timeout=timeout,
-                         report_path=str(report_path) if report_path else None,
+                         report_path=(None if require_marker else (
+                             str(report_path) if report_path else None)),
                          idle_quiet=10.0)
         out['prompt_result'] = pr
         after = sess.usage()
@@ -1254,6 +1301,32 @@ def run_cycle(state, once=False):
             # snapshot protected prereg hash
             prereg_sha = hashlib.sha256((Path(worktree) / paths['prereg']).read_bytes()).hexdigest()
             (Path(sandbox) / 'TASK.md').write_text(_write_task_md(sandbox, task, 'implementation'))
+            resumed = False
+            resume_src = exp.get('resume_sandbox')
+            if resume_src:
+                ov = overlay_resume_files(sandbox, resume_src, task)
+                if ov.get('ok'):
+                    with (Path(sandbox) / 'TASK.md').open('a') as fh:
+                        fh.write(
+                            "\n\nRESUMED AFTER CREDIT-GUARD PAUSE\n"
+                            f"Preserved partial work from {resume_src} was restored into this fresh "
+                            "isolated sandbox. Continue and complete the fixed pre-registered stage from "
+                            "that checkpoint. Do not re-tune parameters, change/weaken gates, or alter the "
+                            "locked pre-registration/manifest. Result files from the interrupted fixed run "
+                            "may already exist; verify them, finish any missing work, and run the required "
+                            "tests/reproduction. Reply with the single line RESEARCH_DONE only when all "
+                            "required files are complete and tests have been run.\n")
+                    exp['resumed_from_sandbox'] = str(resume_src)
+                    exp['resumed_files'] = ov.get('copied')
+                    exp.pop('resume_sandbox', None)
+                    resumed = True
+                    add_alert(state, 'info',
+                              f'{task} resuming implementation from preserved checkpoint '
+                              f'{resume_src} ({len(ov.get("copied") or [])} files restored)')
+                else:
+                    add_alert(state, 'warning',
+                              f'{task} preserved resume sandbox unavailable: {ov.get("error")}; '
+                              'starting fresh implementation stage')
             # copy fresh manifest into repo path already there; data mounted at /tmp/data/fresh
             data_dir = _task_data_dir(task)
             binds = {DATA_BIND_NAME: str(data_dir)} if data_dir.exists() else {}
@@ -1263,9 +1336,16 @@ def run_cycle(state, once=False):
                                     native.PRIMARY_MODEL,
                                     timeout=state.get('implementation_timeout_s', 3600),
                                     data_binds=binds,
-                                    report_path=str(Path(sandbox) / paths['result']))
+                                    report_path=str(Path(sandbox) / paths['result']),
+                                    require_marker=resumed)
             if not res.get('credit_ok'):
-                state['status'] = 'paused_credit_violation'; _record_credit_failure(state, task, 'implementation', res); add_alert(state, 'critical', 'credit/bonus changed/incomplete during implementation; AI research paused pending owner verification'); save_state(state); return state
+                state['status'] = 'paused_credit_violation'; _record_credit_failure(state, task, 'implementation', res)
+                exp['interrupted_utc'] = iso()
+                exp['interrupted_sandbox'] = str(sandbox)
+                exp['resume_sandbox'] = str(sandbox)
+                exp['interrupted_reason'] = 'credit guard tripped during implementation; paused pending owner'
+                add_alert(state, 'critical', 'credit/bonus changed/incomplete during implementation; AI research paused pending owner verification')
+                save_state(state); return state
             if not res.get('ok'):
                 add_alert(state, 'warning', f'{task} implementation stage incomplete: {res.get("prompt_result")}')
                 cleanup_sandbox(sandbox)

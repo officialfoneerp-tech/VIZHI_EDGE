@@ -216,6 +216,97 @@ def test_init_runner_preserves_safety_pause(tmp_path, monkeypatch):
     assert runner.init_runner(300)['status'] == 'running'
 
 
+def test_resume_overlay_restores_only_allowed_partial_files(tmp_path):
+    wt = tmp_path / 'wt'; wt.mkdir()
+    task = 'T3'
+    paths = runner._task_paths(task)
+    for rel in ('tools/v24_t3_core.py', 'tests/test_v24_t3.py',
+                paths['prereg'], paths['manifest']):
+        p = wt / rel; p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text('clean\n')
+    sandbox = tmp_path / 'fresh'; sandbox.mkdir()
+    for rel in ('tools/v24_t3_core.py', 'tests/test_v24_t3.py',
+                paths['prereg'], paths['manifest']):
+        p = sandbox / rel; p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text('clean\n')
+    (sandbox / 'TASK.md').write_text('fresh task\n')
+    before = runner._hash_tree(sandbox)
+    preserved = tmp_path / 'preserved'; preserved.mkdir()
+    (preserved / 'TASK.md').write_text('old task\n')
+    (preserved / 'tools').mkdir()
+    (preserved / 'tools' / 'v24_t3_core.py').write_text('partial\n')
+    (preserved / 'tools' / 'v22_other.py').write_text('outside prefix\n')
+    (preserved / 'tests').mkdir()
+    (preserved / 'tests' / 'test_v24_t3.py').write_text('partial test\n')
+    (preserved / 'core').mkdir()
+    (preserved / 'core' / 'strategy.py').write_text('tamper\n')
+    res_dir = preserved / 'research/external_tech/evidence/v24/T3'; res_dir.mkdir(parents=True)
+    (res_dir / 'result.json').write_text('{"partial": true}\n')
+    (res_dir / 'T3_PREREGISTRATION.md').write_text('tampered prereg\n')
+    (res_dir / 'DATA_MANIFEST_T3.json').write_text('tampered manifest\n')
+    ov = runner.overlay_resume_files(sandbox, preserved, task)
+    assert ov['ok'] is True
+    assert 'tools/v24_t3_core.py' in ov['copied']
+    assert 'tests/test_v24_t3.py' in ov['copied']
+    assert 'research/external_tech/evidence/v24/T3/result.json' in ov['copied']
+    assert (sandbox / 'tools/v24_t3_core.py').read_text() == 'partial\n'
+    assert (sandbox / 'tools/v22_other.py').exists() is False
+    assert (sandbox / 'core/strategy.py').exists() is False
+    assert (sandbox / 'TASK.md').read_text() == 'fresh task\n'
+    assert (sandbox / paths['prereg']).read_text() == 'clean\n'
+    assert (sandbox / paths['manifest']).read_text() == 'clean\n'
+    assert 'core/' not in ov['copied'] and 'TASK.md' not in ov['copied']
+    cb = runner.copy_back_changes(
+        sandbox, wt, before,
+        allowed_prefixes=['tools/v24_', 'tests/test_v24_',
+                          f'research/external_tech/evidence/v24/{task}/'],
+        forbidden_prefixes=['core/', 'config.yaml', '.env', 'data/', 'docs/recovery/',
+                            'tools/v22_', 'tools/p23_', 'tools/freepi_'],
+        protected_hashes={paths['prereg']: runner.hashlib.sha256(b'clean\n').hexdigest(),
+                          paths['manifest']: runner.hashlib.sha256(b'clean\n').hexdigest()})
+    assert cb['ok'] is True
+    assert (wt / 'tools/v24_t3_core.py').read_text() == 'partial\n'
+    assert (wt / res_dir.relative_to(preserved) / 'result.json').read_text() == '{"partial": true}\n'
+    assert (wt / paths['prereg']).read_text() == 'clean\n'
+
+
+def test_run_native_stage_requires_marker_on_resume(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, 'STATE_ROOT', tmp_path)
+    calls = []
+
+    class FakeSession:
+        def __init__(self, sandbox, runtime_home, **kwargs):
+            calls.append(('init', str(sandbox), kwargs.get('model')))
+        def start(self, timeout=60):
+            calls.append(('start', timeout))
+        def usage(self):
+            return {'free_left_today': 3885, 'free_allowance_today': 4000,
+                    'credit_remaining': 0, 'bonus_remaining': 1000}
+        def prompt(self, prompt, timeout=1800, report_path=None, idle_quiet=10.0):
+            calls.append(('prompt', report_path, timeout))
+            return {'ok': True}
+        def capture(self, history=0):
+            return ''
+        def close(self):
+            calls.append(('close',))
+
+    monkeypatch.setattr(runner.native, 'NativeCliSession', FakeSession)
+    sandbox = tmp_path / 'sandbox'; sandbox.mkdir()
+    out = runner._run_native_stage(
+        'T3', 'implementation', sandbox, tmp_path / 'home',
+        runner.native.PRIMARY_MODEL, 30, report_path='/tmp/result.json',
+        require_marker=True)
+    assert out['ok'] is True and out['credit_ok'] is True
+    assert ('prompt', None, 30) in calls
+    calls.clear()
+    out2 = runner._run_native_stage(
+        'T3', 'implementation', sandbox, tmp_path / 'home',
+        runner.native.PRIMARY_MODEL, 30, report_path='/tmp/result.json',
+        require_marker=False)
+    assert out2['ok'] is True
+    assert ('prompt', '/tmp/result.json', 30) in calls
+
+
 def test_fresh_data_spec_groups_disjoint_and_unseen():
     spec = json.loads((ROOT / 'research/external_tech/evidence/v24/FRESH_DATA_SPEC.json').read_text())
     p23 = {'BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'ADA', 'BNB', 'LTC', 'AVAX',

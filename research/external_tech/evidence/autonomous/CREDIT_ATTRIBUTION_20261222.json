@@ -1,0 +1,440 @@
+{
+  "generated_utc": "2026-12-22T18:41:19.798098+00:00",
+  "purpose": "Attribute the 2026-12-21 115 free-credit drop observed during V24-T3 implementation and verify isolated native CLI zero-consumption before resuming T3",
+  "pause_event": {
+    "detected_utc": "2026-12-21T19:05:44.915931+00:00",
+    "stage": "T3/implementation",
+    "before": {
+      "free_left_today": 4000,
+      "free_allowance_today": 4000,
+      "credit_remaining": 0,
+      "bonus_remaining": 1000
+    },
+    "after": {
+      "free_left_today": 3885,
+      "free_allowance_today": 4000,
+      "credit_remaining": 0,
+      "bonus_remaining": 1000
+    },
+    "delta_free_left_today": -115,
+    "credit_delta": 0,
+    "bonus_delta": 0
+  },
+  "attribution": {
+    "conclusion": "The -115 free credits were consumed by a single web_search server-tool call from another concurrently running free-pi-cli session (/home/ubuntu/SK, root HOME /home/ubuntu/.free-pi) on the same shared @InDevBase account, not by the VIZHI T3 runner/model inference.",
+    "trigger_call": {
+      "session_file": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK--/2026-12-21T18-53-59-408Z_01a299f4-12f0-72ca-946f-75e19a651511.jsonl",
+      "session": "SK Player Figma connection task (non-VIZHI session)",
+      "model": "deepseek-v4.1-flash",
+      "tool_call_ts": "2026-12-21T18:59:41.823Z",
+      "tool_call_id": "call_7e064c3b8ad840708bfe335f",
+      "tool": "web_search",
+      "arguments": {
+        "query": "Figma MCP server \"X-Figma-Token\" personal access token remote server authentication",
+        "num_results": 8
+      },
+      "result_ts": "2026-12-21T18:59:52.139Z",
+      "result_details": {
+        "ok": true,
+        "cost_usd": "0.011550000"
+      }
+    },
+    "credit_math": {
+      "cost_usd": 0.01155,
+      "credits_per_usd": 10000,
+      "usd_to_credits": 115.5,
+      "client_ceiling_display": 116,
+      "observed_server_delta": -115
+    },
+    "why_other_models_not_charged": [
+      "All T3 implementation calls used deepseek-v4.1-flash, labelled Free Unlimited: limited time in native /model.",
+      "All SK particle/deepseek-v4.1-flash calls in the window were also Free Unlimited model inference; the attempted deepseek-v4-pro call at 18:48:41 was refused with needs-premium-credits (credit 0/bonus 1000 unchanged) and made no charge.",
+      "No other server tools (docs_lookup/generate_image/look_at_image/subagent/etc.) were called in any session between 2026-12-21T17:15Z and 19:06Z; only this one web_search call matches the 115-credit cost."
+    ],
+    "free_unlimited_scope": "Free Unlimited applies to model inference only. web_search/docs_lookup/server tools consume the daily allowance first, then credits, even on free models (explicit in CLI 0.6.41 source).",
+    "shared_account_risk": "Any other session on the same account using web_search/docs_lookup/generate_image or a paid model can trip the VIZHI before/after credit guard; guard remains unchanged/unweakened.",
+    "recurrence_on_2026_12_22": {
+      "utc_daily_reset": "2026-12-22T00:00:00Z (refill_at from 2026-12-21T14:32Z native usage probe)",
+      "same_session_or_other_web_search_call_uts": "2026-12-22T11:19:10.720Z",
+      "web_search_result_utc": "2026-12-22T11:19:14.128Z",
+      "cost_usd": "0.011550000",
+      "note": "Balance after UTC reset returned to 4,000 then dropped to 3,885 again after this second SK web_search (-115); current 3,885 observed on 2026-12-22T18:30Z is this new same-cost call, not carried over from 2026-12-21. Today token counter reset confirms new UTC day."
+    },
+    "sessions_checked": {
+      "v47_t3_implementation": {
+        "file": "/home/ubuntu/vizhi-autonomous/runtime/T3/implementation/.free-pi/agent/sessions/--home-ubuntu-vizhi-autonomous-sandboxes-T3-implementation-65800956--/2026-12-21T18-34-20-101Z_01a299e2-1444-7691-873a-b538fea43f65.jsonl",
+        "size": 1087724,
+        "assistant_calls": 59,
+        "models": {
+          "deepseek-v4.1-flash": 59
+        },
+        "tool_calls": {
+          "read": 9,
+          "bash": 59,
+          "write": 6,
+          "edit": 5
+        },
+        "server_tool_calls": [],
+        "server_tool_results": [],
+        "tokens": {
+          "input": 188452,
+          "output": 118323,
+          "cacheRead": 11627776,
+          "cacheWrite": 0,
+          "reasoning": 65331,
+          "totalTokens": 11934551
+        },
+        "first_ts": "2026-12-21T18:34:20.101Z",
+        "last_ts": "2026-12-21T19:01:47.680Z"
+      },
+      "sk_prev_window_18_44_18_53": {
+        "file": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK--/2026-12-19T12-12-20-886Z_01a28e37-a415-77b7-8c91-a7327fabcac2.jsonl",
+        "size": 4933848,
+        "assistant_calls": 10,
+        "models": {
+          "deepseek-v4.1-flash": 5,
+          "particle": 5
+        },
+        "tool_calls": {
+          "bash": 12
+        },
+        "server_tool_calls": [],
+        "server_tool_results": [],
+        "tokens": {
+          "input": 320753,
+          "output": 5229,
+          "cacheRead": 1943808,
+          "cacheWrite": 0,
+          "reasoning": 2442,
+          "totalTokens": 2269790
+        },
+        "first_ts": "2026-12-19T12:12:20.886Z",
+        "last_ts": "2026-12-21T18:52:20.261Z"
+      },
+      "sk_new_window_18_53_19_06": {
+        "file": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK--/2026-12-21T18-53-59-408Z_01a299f4-12f0-72ca-946f-75e19a651511.jsonl",
+        "size": 1762757,
+        "assistant_calls": 23,
+        "models": {
+          "deepseek-v4.1-flash": 23
+        },
+        "tool_calls": {
+          "bash": 36,
+          "web_search": 1,
+          "free_pi_docs": 1,
+          "write": 1,
+          "read": 1,
+          "edit": 1
+        },
+        "server_tool_calls": [
+          {
+            "ts": "2026-12-21T18:59:41.823Z",
+            "id": "call_7e064c3b8ad840708bfe335f",
+            "name": "web_search",
+            "arguments": {
+              "query": "Figma MCP server \"X-Figma-Token\" personal access token remote server authentication",
+              "num_results": 8
+            }
+          }
+        ],
+        "server_tool_results": [
+          {
+            "ts": "2026-12-21T18:59:52.139Z",
+            "toolCallId": "call_7e064c3b8ad840708bfe335f",
+            "toolName": "web_search",
+            "details": {
+              "ok": true,
+              "cost_usd": "0.011550000"
+            }
+          }
+        ],
+        "tokens": {
+          "input": 71930,
+          "output": 21632,
+          "cacheRead": 1377280,
+          "cacheWrite": 0,
+          "reasoning": 12162,
+          "totalTokens": 1470842
+        },
+        "first_ts": "2026-12-21T18:53:59.408Z",
+        "last_ts": "2026-12-22T18:37:07.161Z"
+      },
+      "sk_new_dec22_window": {
+        "file": "/home/ubuntu/.free-pi/agent/sessions/--home-ubuntu-SK--/2026-12-21T18-53-59-408Z_01a299f4-12f0-72ca-946f-75e19a651511.jsonl",
+        "size": 1762757,
+        "assistant_calls": 95,
+        "models": {
+          "deepseek-v4.1-flash": 95
+        },
+        "tool_calls": {
+          "todo": 15,
+          "bash": 91,
+          "web_search": 1,
+          "read": 2,
+          "write": 19,
+          "look_at_image": 8
+        },
+        "server_tool_calls": [
+          {
+            "ts": "2026-12-22T11:19:10.720Z",
+            "id": "call_c085b870facc4a2090276126",
+            "name": "web_search",
+            "arguments": {
+              "query": "Google Stitch MCP server authentication API key OAuth developers.google.com stitch mcp setup",
+              "num_results": 5
+            }
+          },
+          {
+            "ts": "2026-12-22T11:28:23.566Z",
+            "id": "call_f459b956edd644ae91ecdf09",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK-4.2/docs/4.2/design/previews/_wip/a-home.png",
+              "question": "Evaluate this mobile Home screen design screenshot as a UI designer: is layout content clipped/overlapping or misaligned? Are text, buttons, thumbnail art, and progress bars cleanly visible? Mention any spacing or contrast problems, top to bottom."
+            }
+          },
+          {
+            "ts": "2026-12-22T11:28:34.196Z",
+            "id": "call_a71d8e20e17c49ffa449fb98",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/a-home.png",
+              "question": "Evaluate this mobile Home screen design screenshot as a UI designer: is layout content clipped/overlapping or misaligned? Are text, buttons, thumbnail art, and progress bars cleanly visible? Mention any spacing or contrast problems, top to bottom."
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:42.578Z",
+            "id": "call_82e7c4f1c0db4f369dd36100",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/b-home-light.png",
+              "question": "Review this mobile Home screen concept (warm paper light theme): any clipping, overlap, unreadable text, broken layout, or ugly spacing? Concise list of issues and whether the overall look feels premium and distinct."
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:42.578Z",
+            "id": "call_d801b408371244afa8971c38",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/c-home-dark.png",
+              "question": "Review this dark mobile Home screen concept (graphite with lime accent): any clipping, overlap, unreadable text, broken layout, or awkward spacing? Concise list of issues and whether it feels like a polished native media app."
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:42.578Z",
+            "id": "call_4a79ea8d26764e10ab23b6bd",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/a-tablet-library-light.png",
+              "question": "Review this tablet Library screen (light theme): check the sidebar rail, two-pane folder/video layout, text truncation, alignment, and any visual bugs. Concise list."
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:42.578Z",
+            "id": "call_1cb6da49b1ab4ad994197fa8",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/a-playback-dark.png",
+              "question": "Review this playback screen mock: are the top bar, seek row, six transport controls and layout clean and legible, anything overlapping or missing? Does it match a professional video player chrome?"
+            }
+          },
+          {
+            "ts": "2026-12-22T11:35:26.460Z",
+            "id": "call_af30ac615d904f0d9b92ad10",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/b-home-light.png",
+              "question": "Review this mobile Home screen concept (warm paper light theme): any clipping, overlap, unreadable text, broken layout, or awkward spacing? Short list of issues plus whether the overall look feels premium and distinct."
+            }
+          },
+          {
+            "ts": "2026-12-22T11:42:22.703Z",
+            "id": "call_3d9d466746db4d94a20f4f8e",
+            "name": "look_at_image",
+            "arguments": {
+              "path": "/home/ubuntu/SK/.vision-tmp/b-tablet.png",
+              "question": "Review this tablet Home screen (warm paper light theme) for layout bugs: sidebar rail, bento feature card, stat cards, continue cards, folders ledger, bottom cutoffs. Is text readable and alignment clean? Concise."
+            }
+          }
+        ],
+        "server_tool_results": [
+          {
+            "ts": "2026-12-22T11:19:14.128Z",
+            "toolCallId": "call_c085b870facc4a2090276126",
+            "toolName": "web_search",
+            "details": {
+              "ok": true,
+              "cost_usd": "0.011550000"
+            }
+          },
+          {
+            "ts": "2026-12-22T11:28:23.573Z",
+            "toolCallId": "call_f459b956edd644ae91ecdf09",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": false
+            }
+          },
+          {
+            "ts": "2026-12-22T11:28:42.617Z",
+            "toolCallId": "call_a71d8e20e17c49ffa449fb98",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": true,
+              "cost_usd": "0"
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:53.241Z",
+            "toolCallId": "call_82e7c4f1c0db4f369dd36100",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": false
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:53.241Z",
+            "toolCallId": "call_d801b408371244afa8971c38",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": true,
+              "cost_usd": "0"
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:53.242Z",
+            "toolCallId": "call_4a79ea8d26764e10ab23b6bd",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": false
+            }
+          },
+          {
+            "ts": "2026-12-22T11:29:53.242Z",
+            "toolCallId": "call_1cb6da49b1ab4ad994197fa8",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": false
+            }
+          },
+          {
+            "ts": "2026-12-22T11:35:36.587Z",
+            "toolCallId": "call_af30ac615d904f0d9b92ad10",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": true,
+              "cost_usd": "0"
+            }
+          },
+          {
+            "ts": "2026-12-22T11:42:33.464Z",
+            "toolCallId": "call_3d9d466746db4d94a20f4f8e",
+            "toolName": "look_at_image",
+            "details": {
+              "ok": true,
+              "cost_usd": "0"
+            }
+          }
+        ],
+        "tokens": {
+          "input": 95778,
+          "output": 158722,
+          "cacheRead": 25775872,
+          "cacheWrite": 0,
+          "reasoning": 65474,
+          "totalTokens": 26030372
+        },
+        "first_ts": "2026-12-21T18:53:59.408Z",
+        "last_ts": "2026-12-22T18:37:07.161Z"
+      }
+    },
+    "cli_source": {
+      "bundle_path": "/usr/lib/node_modules/free-pi-cli/dist/main-0j3w064b.js",
+      "bundle_sha256": "a71f2d4e08e4263222a66f206d28c9aa180e28e275009a1d5eb19a50746348f0",
+      "cli_version": "free-pi-cli 0.6.41",
+      "credits_per_usd_constant": "var CREDITS_PER_USD = 1e4; var MICROS_PER_CREDIT = 100n;",
+      "cost_usd_to_credits_source": "function costUsdToCredits(costUsd) {\n  if (typeof costUsd !== \"string\" || !COST_USD_RE.test(costUsd.trim()))\n    return;\n  const micros = usdToMicros(costUsd.trim());\n  if (micros <= 0n)\n    return;\n  return Number((micros + MICROS_PER_CREDIT - 1n) / MICROS_PER_CREDIT);\n}\n",
+      "tool_cost_line_source": "function toolCostLine(details, noun) {\n  const d = details;\n  if (d?.ok !== true)\n    return null;\n  const credits = costUsdToCredits(d.cost_usd);\n  if (credits === undefined)\n    return null;\n  return `Used ${credits.toLocaleString(\"en-US\")} ${credits === 1 ? \"credit\" : \"credits\"}. ${noun} use your daily allowance first, then credits, even on free models.`;\n}\n",
+      "explicit_note": "Client code states server tools use daily allowance first, then credits, even on free models. Free Unlimited covers model inference, not server-side tools.",
+      "calculation": {
+        "web_search_cost_usd": "0.011550000",
+        "usd_times_10000_credits": "115.5",
+        "client_display_ceil_credits": 116,
+        "observed_balance_delta_free_credits": -115
+      }
+    }
+  },
+  "isolated_native_verification": {
+    "evidence_file": "research/external_tech/evidence/autonomous/freepi_native_verification_20261222.json",
+    "window_start_utc": "2026-12-22T18:38:14.160210+00:00",
+    "window_end_utc": "2026-12-22T18:39:26.012339+00:00",
+    "all_ok": true,
+    "models": {
+      "deepseek-v4.1-flash": {
+        "free_unlimited_label": true,
+        "probe_ok": true,
+        "credit_fields_unchanged": true,
+        "usage_before": {
+          "free_left_today": 3885,
+          "free_allowance_today": 4000,
+          "credit_remaining": 0,
+          "bonus_remaining": 1000,
+          "tier": "new",
+          "today_tokens": "26536295 prompt / 161156 completion",
+          "account": "@InDevBase"
+        },
+        "usage_after": {
+          "free_left_today": 3885,
+          "free_allowance_today": 4000,
+          "credit_remaining": 0,
+          "bonus_remaining": 1000,
+          "tier": "new",
+          "today_tokens": "26536295 prompt / 161156 completion",
+          "account": "@InDevBase"
+        },
+        "delta": {
+          "free_left_today": 0,
+          "free_allowance_today": 0,
+          "credit_remaining": 0,
+          "bonus_remaining": 0
+        },
+        "cli_version": "free-pi-cli 0.6.41",
+        "error": null
+      },
+      "glm-5.3-flash": {
+        "free_unlimited_label": true,
+        "probe_ok": true,
+        "credit_fields_unchanged": true,
+        "usage_before": {
+          "free_left_today": 3885,
+          "free_allowance_today": 4000,
+          "credit_remaining": 0,
+          "bonus_remaining": 1000,
+          "tier": "new",
+          "today_tokens": "26557603 prompt / 161162 completion",
+          "account": "@InDevBase"
+        },
+        "usage_after": {
+          "free_left_today": 3885,
+          "free_allowance_today": 4000,
+          "credit_remaining": 0,
+          "bonus_remaining": 1000,
+          "tier": "new",
+          "today_tokens": "26557603 prompt / 161162 completion",
+          "account": "@InDevBase"
+        },
+        "delta": {
+          "free_left_today": 0,
+          "free_allowance_today": 0,
+          "credit_remaining": 0,
+          "bonus_remaining": 0
+        },
+        "cli_version": "free-pi-cli 0.6.41",
+        "error": null
+      }
+    },
+    "concurrent_billable_server_tools_in_probe_window": [],
+    "note": "Both allowed models showed Free Unlimited, answered bounded PI_NATIVE_OK probe, and native /usage credit fields were unchanged (3885/4000, credit 0, bonus 1000; deltas 0)."
+  },
+  "conclusion_for_resume": "VIZHI runner and T3 Free-Unlimited model calls did not consume free credits; attribution is external shared-account web_search. Isolated verification passed and T3 was resumed from its preserved checkpoint with the credit guard unchanged."
+}

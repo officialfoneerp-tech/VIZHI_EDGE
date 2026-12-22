@@ -37,6 +37,27 @@ promotion.
   research pauses and only local paper monitoring continues; an alert is
   raised. Never use `/buy-credits`, `/redeem`, `/update`, `/spend-bonus-credits`,
   premium/credit-only models, or paid fallback.
+- **Shared-account / server-tool caveat (2026-12-22):** Free Unlimited covers
+  model inference only. Server-side tools (`web_search`, `docs_lookup`,
+  `generate_image`, etc.) consume the daily free allowance first, then credits,
+  even on free models (CLI 0.6.41 source). On 2026-12-21T19:05Z the guard
+  detected `4,000 -> 3,885` (-115) during T3 implementation; attribution
+  evidence (`research/external_tech/evidence/autonomous/CREDIT_ATTRIBUTION_20261222.json`)
+  shows a concurrent non-VIZHI `free-pi-cli` session (`/home/ubuntu/SK`)
+  issued one `web_search` tool call at 18:59:41Z with `cost_usd 0.01155`
+  (=115.5 credits), while T3's 59 `deepseek-v4.1-flash` calls used only local
+  tools and consumed zero credits. Isolated native probes for both allowed
+  models then verified Free Unlimited headers, `PI_NATIVE_OK` replies, and
+  unchanged credit/bonus fields (`3,885/4,000`, credit 0, bonus 1,000).
+  The guard remains unchanged; any other session using a billed server tool
+  can still pause VIZHI research.
+- **Resuming an interrupted implementation:** after verified attribution and
+  owner authorization, put the preserved sandbox path in the experiment's
+  `resume_sandbox` state field and return status to `running`. The runner
+  seeds a fresh clean sandbox with only allowed preserved research files
+  (locked prereg/manifest/review excluded), requires the `RESEARCH_DONE`
+  marker instead of trusting an already-present `result.json`, and records
+  the latest sandbox on any new credit-guard trip.
 
 ## Privacy / sandbox
 - Runner `/home/ubuntu/vizhi-autonomous` holds state, isolated runtime HOMEs,
