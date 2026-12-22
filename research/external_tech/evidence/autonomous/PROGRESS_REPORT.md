@@ -1,16 +1,16 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-22T20:47:39.039605+00:00
+Updated: 2026-12-22T21:03:01.582743+00:00
 
-- **Runner status:** `monitoring`; cycle 127
+- **Runner status:** `monitoring`; cycle 128
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 3588, "tier": "new", "today_tokens": "65999285 prompt / 420700 completion"}}
-- **Last checkpoint UTC:** 2026-12-22T20:47:39.039587+00:00
-- **Next checkpoint UTC:** 2026-12-22T20:52:39.039598+00:00
-- **Paper monitoring:** {"c2_ft": {"closed": 8, "equity": 959.5109, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_original": {"closed": 18, "equity": 996.57, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 8, "equity": 959.6731, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 984.5757, "funding_unresolved": 0, "health": "ok", "open": 0}}
+- **Last checkpoint UTC:** 2026-12-22T21:03:01.582732+00:00
+- **Next checkpoint UTC:** 2026-12-22T21:08:01.582735+00:00
+- **Paper monitoring:** {"c2_ft": {"closed": 9, "equity": 954.2862, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_original": {"closed": 18, "equity": 996.57, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 8, "equity": 959.6731, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 984.5757, "funding_unresolved": 0, "health": "ok", "open": 0}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 898.6, "ok": true, "restart_detected": false, "samples": 685, "ts": "2026-12-22T20:40:55.442454+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 898.3, "ok": true, "restart_detected": false, "samples": 686, "ts": "2026-12-22T20:55:58.464791+00:00"}
 
 ## Experiments
 
