@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T19:24:42.603596+00:00",
-  "status": "running",
-  "cycle": 123,
+  "updated_utc": "2026-12-22T19:57:06.614823+00:00",
+  "status": "monitoring",
+  "cycle": 124,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -14,58 +14,24 @@
       "model": "deepseek-v4.1-flash",
       "display": "DeepSeek V4.1 Flash",
       "free_unlimited_label": true,
-      "probe_ok": true,
+      "probe_ok": null,
       "credit_fields_unchanged": true,
       "usage_before": {
-        "free_left_today": 4000,
+        "free_left_today": 3588,
         "free_allowance_today": 4000,
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "8791154 prompt / 44118 completion",
+        "today_tokens": "65999285 prompt / 420700 completion",
         "account": "@InDevBase"
       },
       "usage_after": {
-        "free_left_today": 4000,
+        "free_left_today": 3588,
         "free_allowance_today": 4000,
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "8791154 prompt / 44118 completion",
-        "account": "@InDevBase"
-      },
-      "delta": {
-        "free_left_today": 0,
-        "free_allowance_today": 0,
-        "credit_remaining": 0,
-        "bonus_remaining": 0
-      },
-      "cli_version": "free-pi-cli 0.6.41",
-      "error": null
-    },
-    "glm-5.3-flash": {
-      "ok": true,
-      "model": "glm-5.3-flash",
-      "display": "GLM 5.3 Flash",
-      "free_unlimited_label": true,
-      "probe_ok": true,
-      "credit_fields_unchanged": true,
-      "usage_before": {
-        "free_left_today": 4000,
-        "free_allowance_today": 4000,
-        "credit_remaining": 0,
-        "bonus_remaining": 1000,
-        "tier": "new",
-        "today_tokens": "8812457 prompt / 44163 completion",
-        "account": "@InDevBase"
-      },
-      "usage_after": {
-        "free_left_today": 4000,
-        "free_allowance_today": 4000,
-        "credit_remaining": 0,
-        "bonus_remaining": 1000,
-        "tier": "new",
-        "today_tokens": "8812457 prompt / 44163 completion",
+        "today_tokens": "65999285 prompt / 420700 completion",
         "account": "@InDevBase"
       },
       "delta": {
@@ -83,12 +49,12 @@
     "free_unlimited": true,
     "credit_fields_unchanged": true,
     "usage": {
-      "free_left_today": 4000,
+      "free_left_today": 3588,
       "free_allowance_today": 4000,
       "credit_remaining": 0,
       "bonus_remaining": 1000,
       "tier": "new",
-      "today_tokens": "8791154 prompt / 44118 completion",
+      "today_tokens": "65999285 prompt / 420700 completion",
       "account": "@InDevBase"
     }
   },
@@ -5548,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T19:29:42.615117+00:00",
+    "checked_utc": "2026-12-22T20:02:06.627142+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5660,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-22T19:25:55.158890+00:00",
+      "ts": "2026-12-22T19:55:55.808722+00:00",
       "ok": true,
-      "samples": 680,
+      "samples": 682,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.6
+      "gap_s": 893.7
     }
   },
   "alerts": [
@@ -5781,11 +5747,11 @@
       "message": "T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])"
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T19:57:04.731846+00:00",
-  "next_checkpoint_utc": "2026-12-22T20:02:04.731853+00:00",
-  "last_push_commit": "16491b89d8ecd926ea98b2ac5d6c607fec75dfb0",
+  "last_checkpoint_utc": "2026-12-22T20:02:32.868441+00:00",
+  "next_checkpoint_utc": "2026-12-22T20:07:32.868443+00:00",
+  "last_push_commit": "889a030574e166195c02da391d5595c01e76a6d8",
   "last_error": null,
-  "monitoring_only": false,
+  "monitoring_only": true,
   "paused_until_utc": null,
   "paused_reason": null,
   "interval_s": 300,
@@ -5793,8 +5759,8 @@
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-21T17:15:21.630490+00:00",
-  "active_task": "T4",
+  "last_native_check_utc": "2026-12-22T20:02:32.868415+00:00",
+  "active_task": null,
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
   },
