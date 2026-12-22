@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T20:47:41.227680+00:00",
+  "updated_utc": "2026-12-22T21:03:03.773033+00:00",
   "status": "monitoring",
-  "cycle": 128,
+  "cycle": 129,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T21:02:41.238920+00:00",
+    "checked_utc": "2026-12-22T21:18:03.786489+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5530,9 +5530,9 @@
       "c2_original": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 996.57,
-        "closed": 18,
-        "open": 2,
+        "equity": 991.0337,
+        "closed": 19,
+        "open": 1,
         "last_bar": {
           "BTC/USDT:USDT": "2026-12-22 16:00:00+00:00",
           "ETH/USDT:USDT": "2026-12-22 16:00:00+00:00",
@@ -5545,7 +5545,7 @@
         },
         "side_counts": {
           "LONG": 0,
-          "SHORT": 18
+          "SHORT": 19
         }
       },
       "c2_ft": {
@@ -5572,9 +5572,9 @@
       "c2_short": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 959.6731,
-        "closed": 8,
-        "open": 1,
+        "equity": 954.2924,
+        "closed": 9,
+        "open": 0,
         "last_bar": {
           "BTC/USDT:USDT": "2026-12-22 16:00:00+00:00",
           "ETH/USDT:USDT": "2026-12-22 16:00:00+00:00",
@@ -5587,7 +5587,7 @@
         },
         "side_counts": {
           "LONG": 0,
-          "SHORT": 8
+          "SHORT": 9
         }
       },
       "vol_funding": {
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-22T20:55:58.464791+00:00",
+      "ts": "2026-12-22T21:10:55.052584+00:00",
       "ok": true,
-      "samples": 686,
+      "samples": 687,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.3
+      "gap_s": 895.3
     }
   },
   "alerts": [
@@ -5747,9 +5747,9 @@
       "message": "T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])"
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T21:03:01.582732+00:00",
-  "next_checkpoint_utc": "2026-12-22T21:08:01.582735+00:00",
-  "last_push_commit": "8be29a20d748573ff53bf337a34f05ee21d65a81",
+  "last_checkpoint_utc": "2026-12-22T21:18:03.857376+00:00",
+  "next_checkpoint_utc": "2026-12-22T21:23:03.857388+00:00",
+  "last_push_commit": "dfb70dee18135d409bf1bb1922b75582db333b6d",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
