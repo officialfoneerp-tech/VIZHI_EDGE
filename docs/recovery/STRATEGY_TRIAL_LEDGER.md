@@ -184,3 +184,12 @@ remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
   fixed with regression tests; `RESULT`/`DECISION_CORRECTION.md` authoritative.
   No strategy/config/risk/paper-state/service change; owner approval required
   before any promotion.
+
+
+### V24-T3 — REJECTED (autonomous V24, 2026-12-22T18:48:19.144382+00:00)
+
+- Title: Exit-policy giveback candidate
+- Pre-registration commit: `84cb9210d18ab9b63834ac6a18c9c0d77e532e2a`
+- Decision: **REJECTED** — pre-registered gates failed honestly (verdict=REJECT; failed gates: vs_baseline_return, chronological_halves, regime_context, multiple_testing, portfolio_risk)
+- Evidence: `research/external_tech/evidence/v24/T3/`.
+- No strategy/config/risk/paper-state change; owner approval required before promotion.
