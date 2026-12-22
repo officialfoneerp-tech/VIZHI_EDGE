@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T19:16:23.212538+00:00",
+  "updated_utc": "2026-12-22T19:24:42.603596+00:00",
   "status": "running",
-  "cycle": 122,
+  "cycle": 123,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -4894,26 +4894,661 @@
     "T4": {
       "task": "T4",
       "title": "Adaptive volatility/regime context",
-      "status": "implementation",
+      "status": "rejected",
       "branch": "research/v24-t4",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T4",
       "prereg_attempts": 2,
       "prereg_review_cycles": 2,
-      "implementation_attempts": 0,
+      "implementation_attempts": 1,
       "review_attempts": 0,
       "pre_registration_commit": "36bea583608add77aa744e9813e36530c875fac5",
       "pre_registration_sha256": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
       "fresh_manifest_sha256": "9e1cfdc1d981479b81ea79f07afeb94830272e9d0aca0706fb0d0f88fc67e03e",
-      "result": null,
+      "result": "REJECTED",
       "created_utc": "2026-12-21T15:15:25.185232+00:00",
       "updated_utc": "2026-12-21T15:15:25.185234+00:00",
       "prereg_draft_sha256": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
       "pre_registration_record_commit": "8fdc1f65da1b103e90f6a554e4f695829d9e2c28",
-      "fresh_data_commit": "58e4007a841ecd75f297c336a49230349334b01e"
+      "fresh_data_commit": "58e4007a841ecd75f297c336a49230349334b01e",
+      "local_validation": {
+        "ok": false,
+        "problems": [
+          "fresh_manifest_sha256 mismatch",
+          "result verdict=REJECT",
+          "gate not passed: G1_net_expectancy",
+          "gate not passed: G2_profit_factor",
+          "gate not passed: G3_improvement_vs_baseline",
+          "gate not passed: G4_drawdown",
+          "gate not passed: G5_sample_adequacy",
+          "gate not passed: G6_calendar_year_buckets",
+          "gate not passed: G7_chronological_halves",
+          "gate not passed: G8_cost_stress",
+          "gate not passed: G9_sides",
+          "gate not passed: G10_funding_integrity",
+          "gate not passed: G11_concentration",
+          "gate not passed: G12_portfolio_bootstrap",
+          "gate not passed: G13_mtm_cross_check",
+          "gate not passed: G14_parity_causality",
+          "gate not passed: G15_independent_reproduction"
+        ],
+        "verdict": "REJECT",
+        "gates": {
+          "G1_net_expectancy": {
+            "pass": true,
+            "value": 0.03754,
+            "threshold": "> 0 R per trade"
+          },
+          "G2_profit_factor": {
+            "pass": false,
+            "value": 1.049977,
+            "threshold": ">= 1.10"
+          },
+          "G3_improvement_vs_baseline": {
+            "pass": true,
+            "value": {
+              "candidate_expectancy_r": 0.03754,
+              "baseline_expectancy_r": -0.071362,
+              "candidate_profit_factor": 1.049977,
+              "baseline_profit_factor": 0.907218
+            },
+            "threshold": "candidate expectancy > baseline AND candidate PF > baseline"
+          },
+          "G4_drawdown": {
+            "pass": true,
+            "value": {
+              "candidate_max_drawdown_r": 16.99519,
+              "baseline_max_drawdown_r": 30.230311,
+              "definition": "cumulative net R in chronological realised (exit) order",
+              "candidate_max_drawdown_r_entry_order": 16.99519,
+              "baseline_max_drawdown_r_entry_order": 30.230311
+            },
+            "threshold": "candidate <= baseline (no worse)"
+          },
+          "G5_sample_adequacy": {
+            "pass": false,
+            "value": {
+              "candidate_n": 49,
+              "baseline_n": 107,
+              "candidate_share_of_baseline": 0.45794392523364486,
+              "broad_comparison_claim": false
+            },
+            "threshold": "n >= 40 AND n >= 60% of baseline trades"
+          },
+          "G6_calendar_year_buckets": {
+            "pass": false,
+            "value": {
+              "enforced": true,
+              "buckets_n_ge_5": {
+                "2025": {
+                  "n": 24,
+                  "wins": 3,
+                  "losses": 21,
+                  "win_pct": 12.5,
+                  "expectancy_r": -0.663954,
+                  "total_r": -15.934902,
+                  "profit_factor": 0.286867,
+                  "max_drawdown_r": 15.934902,
+                  "total_gross_r": -15.934902,
+                  "median_r": -1.052385,
+                  "best_r": 2.51516,
+                  "worst_r": -1.14548,
+                  "std_r": 1.095188,
+                  "max_drawdown_r_entry_order": 15.934902,
+                  "positive": false
+                },
+                "2026": {
+                  "n": 25,
+                  "wins": 11,
+                  "losses": 14,
+                  "win_pct": 44.0,
+                  "expectancy_r": 0.710974,
+                  "total_r": 17.774355,
+                  "profit_factor": 2.229091,
+                  "max_drawdown_r": 5.089539,
+                  "total_gross_r": 17.774355,
+                  "median_r": -1.012802,
+                  "best_r": 6.077947,
+                  "worst_r": -1.085636,
+                  "std_r": 2.23812,
+                  "max_drawdown_r_entry_order": 5.089539,
+                  "positive": true
+                }
+              },
+              "positive_buckets": 1,
+              "positive_fraction": 0.5
+            },
+            "threshold": ">= 60% of calendar-year buckets with n>=5 positive (when >=2 such buckets)"
+          },
+          "G7_chronological_halves": {
+            "pass": false,
+            "value": {
+              "early": {
+                "n": 24,
+                "wins": 3,
+                "losses": 21,
+                "win_pct": 12.5,
+                "expectancy_r": -0.663954,
+                "total_r": -15.934902,
+                "profit_factor": 0.286867,
+                "max_drawdown_r": 15.934902,
+                "total_gross_r": -15.934902,
+                "median_r": -1.052385,
+                "best_r": 2.51516,
+                "worst_r": -1.14548,
+                "std_r": 1.095188,
+                "max_drawdown_r_entry_order": 15.934902
+              },
+              "late": {
+                "n": 25,
+                "wins": 11,
+                "losses": 14,
+                "win_pct": 44.0,
+                "expectancy_r": 0.710974,
+                "total_r": 17.774355,
+                "profit_factor": 2.229091,
+                "max_drawdown_r": 5.089539,
+                "total_gross_r": 17.774355,
+                "median_r": -1.012802,
+                "best_r": 6.077947,
+                "worst_r": -1.085636,
+                "std_r": 2.23812,
+                "max_drawdown_r_entry_order": 5.089539
+              }
+            },
+            "threshold": "candidate expectancy > 0 in both fixed halves"
+          },
+          "G8_cost_stress": {
+            "pass": false,
+            "value": {
+              "1x": {
+                "fee_per_side_bps": 7.0,
+                "n": 49,
+                "expectancy_r": 0.03754,
+                "profit_factor": 1.049977,
+                "total_r": 1.839453,
+                "max_drawdown_r": 16.99519,
+                "win_pct": 28.5714
+              },
+              "2x": {
+                "fee_per_side_bps": 14.0,
+                "n": 49,
+                "expectancy_r": -0.017092,
+                "profit_factor": 0.978404,
+                "total_r": -0.837526,
+                "max_drawdown_r": 18.491141,
+                "win_pct": 28.5714
+              },
+              "3x": {
+                "fee_per_side_bps": 21.0,
+                "n": 49,
+                "expectancy_r": -0.071725,
+                "profit_factor": 0.913769,
+                "total_r": -3.514505,
+                "max_drawdown_r": 19.987092,
+                "win_pct": 28.5714
+              }
+            },
+            "threshold": "candidate net expectancy > 0 at 2x and 3x fees"
+          },
+          "G9_sides": {
+            "pass": false,
+            "value": {
+              "LONG": {
+                "n": 9,
+                "expectancy_r": 0.424591,
+                "required": "insufficient n < 15 (no claim)",
+                "pass": true
+              },
+              "SHORT": {
+                "n": 40,
+                "expectancy_r": -0.049547,
+                "required": ">= 0",
+                "pass": false
+              }
+            },
+            "threshold": "each side with n >= 15 has candidate expectancy >= 0"
+          },
+          "G10_funding_integrity": {
+            "pass": true,
+            "value": {
+              "candidate_funding_complete_pct": 100.0,
+              "baseline_funding_complete_pct": 100.0,
+              "excluded_incomplete_funding_total": 0,
+              "per_pair_excluded": {
+                "RSR/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "BEL/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "ZEN/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "SFP/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "COTI/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "CHR/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "ALICE/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                },
+                "GTC/USDT:USDT": {
+                  "base": 0,
+                  "cand": 0
+                }
+              }
+            },
+            "threshold": "100% counted trades complete settled-funding coverage; missing-settlement trades excluded fail-closed"
+          },
+          "G11_concentration": {
+            "pass": false,
+            "value": {
+              "candidate_total_r": 1.839453,
+              "max_pair": "CHR/USDT:USDT",
+              "max_pair_total_r": 3.4055439801999987,
+              "max_pair_share": 1.8513895055758416,
+              "by_pair_total_r": {
+                "ALICE/USDT:USDT": -1.339117,
+                "BEL/USDT:USDT": -0.808677,
+                "CHR/USDT:USDT": 3.405544,
+                "COTI/USDT:USDT": -2.571364,
+                "GTC/USDT:USDT": 3.077492,
+                "RSR/USDT:USDT": 1.922418,
+                "SFP/USDT:USDT": -1.382222,
+                "ZEN/USDT:USDT": -0.464622
+              }
+            },
+            "threshold": "no single pair > 50% of candidate total R when total R > 0"
+          },
+          "G12_portfolio_bootstrap": {
+            "pass": false,
+            "value": {
+              "candidate": {
+                "n_trades": 49,
+                "runs": 5000,
+                "risk_frac": 0.01,
+                "seed": 20261221,
+                "bucket_hours": 24,
+                "buckets": 634,
+                "nonzero_days": 35,
+                "mean_daily_r": 0.002901,
+                "sd_daily_r": 0.635617,
+                "block_buckets": 1.0,
+                "block_source": "politiss_white_optimal_block_length",
+                "prob_dd_ge_0p15": 0.4342,
+                "prob_dd_ge_0p10": 0.7578,
+                "dd_p50": 0.13892520390497645,
+                "dd_p95": 0.2672773855541869,
+                "ruin": 0.0,
+                "term_p05": 0.7797443666774946,
+                "term_p50": 1.000058003240558
+              },
+              "baseline": {
+                "n_trades": 107,
+                "runs": 5000,
+                "risk_frac": 0.01,
+                "seed": 20261221,
+                "bucket_hours": 24,
+                "buckets": 634,
+                "nonzero_days": 68,
+                "mean_daily_r": -0.012044,
+                "sd_daily_r": 0.858233,
+                "block_buckets": 2.896299,
+                "block_source": "politiss_white_optimal_block_length",
+                "prob_dd_ge_0p15": 0.8178,
+                "prob_dd_ge_0p10": 0.9692,
+                "dd_p50": 0.22322245264291368,
+                "dd_p95": 0.38541335753083555,
+                "ruin": 0.0,
+                "term_p05": 0.6564682143803606,
+                "term_p50": 0.8975803339290678
+              }
+            },
+            "threshold": "candidate P(DD>=15% at 1% risk) <= 0.10 AND <= baseline; P(DD>=10%) reported"
+          },
+          "G13_mtm_cross_check": {
+            "pass": true,
+            "value": {
+              "candidate": {
+                "n_trades": 49,
+                "risk_frac": 0.01,
+                "sizing": "equity (portfolio_mtm._run_one, per_trade 1%)",
+                "margin_model": {
+                  "leverage": 3.0,
+                  "util_limit": 0.95,
+                  "risk_mode": "per_trade",
+                  "max_positions": 0,
+                  "margin": "cross-notional capacity check in portfolio_mtm._run_one"
+                },
+                "max_dd_mtm": 0.16986893518663992,
+                "max_dd_realized": 0.14966973188708832,
+                "mtm_over_realised": 1.1349585052693887,
+                "final_equity": 1.017884745788423,
+                "realized_cash": 1.017884745788423,
+                "worst_unrealized_fraction": -0.01748851199677605,
+                "admitted": 48,
+                "skipped": {
+                  "capacity": 1,
+                  "max_positions": 0,
+                  "stale_price": 0
+                },
+                "skipped_lifecycle": {
+                  "outside_grid": 0,
+                  "entry_after_exit": 0
+                },
+                "stale_marks": 0,
+                "late_exits": 0,
+                "stale_entries": 0,
+                "gap_losses": 6,
+                "liquidated": false,
+                "peak_open_positions": 5,
+                "max_r_drawdown": 0.17373998715287442,
+                "oracle": {
+                  "trades": 48,
+                  "ledger_pnl_sum": 0.017884745788423143,
+                  "ledger_identity_error": -1.1449174941446927e-16,
+                  "fixed_fraction_replay": 1.0100531646150332,
+                  "replay_error": 0.007831581173389779,
+                  "basis_effect_pnl": -0.011899745637576845,
+                  "order_effect_residual": 0.019731326810966624,
+                  "sizing_rule_error_max": 0.0,
+                  "sizing_basis_abs_diff_sum": 0.0013582859112208443,
+                  "sizing_basis_abs_diff_max": 0.0003696990341515438,
+                  "equity_vs_cash_at_entry_max": 0.03696990341515438,
+                  "trades_with_unrealised_at_entry": 10,
+                  "sizing": "equity",
+                  "identity_holds": true
+                },
+                "concurrency": {
+                  "peak_concurrent": 5,
+                  "mean_holding_days": 0.8622448979591838,
+                  "trades_overlapping_another": 18,
+                  "overlap_fraction": 0.3673469387755102
+                },
+                "exits_worse_than_minus_1r": 34,
+                "gap_through_stop_exits": 0,
+                "funding_r_total": -0.159711,
+                "cost_r_total": 2.676979,
+                "funding_model_note": "portfolio_mtm accrues funding on the fixed 8h grid; realised P&L reconciles to the trade r which uses all settled dynamic-interval funding events"
+              },
+              "baseline": {
+                "n_trades": 107,
+                "risk_frac": 0.01,
+                "sizing": "equity (portfolio_mtm._run_one, per_trade 1%)",
+                "margin_model": {
+                  "leverage": 3.0,
+                  "util_limit": 0.95,
+                  "risk_mode": "per_trade",
+                  "max_positions": 0,
+                  "margin": "cross-notional capacity check in portfolio_mtm._run_one"
+                },
+                "max_dd_mtm": 0.27425614220090927,
+                "max_dd_realized": 0.25950745825751675,
+                "mtm_over_realised": 1.0568333721212628,
+                "final_equity": 0.9178668253609177,
+                "realized_cash": 0.9178668253609177,
+                "worst_unrealized_fraction": -0.02337589589556083,
+                "admitted": 106,
+                "skipped": {
+                  "capacity": 1,
+                  "max_positions": 0,
+                  "stale_price": 0
+                },
+                "skipped_lifecycle": {
+                  "outside_grid": 0,
+                  "entry_after_exit": 0
+                },
+                "stale_marks": 0,
+                "late_exits": 0,
+                "stale_entries": 0,
+                "gap_losses": 14,
+                "liquidated": false,
+                "peak_open_positions": 5,
+                "max_r_drawdown": 0.28050601818531007,
+                "oracle": {
+                  "trades": 106,
+                  "ledger_pnl_sum": -0.08213317463908264,
+                  "ledger_identity_error": 3.191891195797325e-16,
+                  "fixed_fraction_replay": 0.9119916771887826,
+                  "replay_error": 0.005875148172135081,
+                  "basis_effect_pnl": -0.01716623767108263,
+                  "order_effect_residual": 0.023041385843217712,
+                  "sizing_rule_error_max": 0.0,
+                  "sizing_basis_abs_diff_sum": 0.003164407738704529,
+                  "sizing_basis_abs_diff_max": 0.00033337220173472286,
+                  "equity_vs_cash_at_entry_max": 0.03333722017347229,
+                  "trades_with_unrealised_at_entry": 38,
+                  "sizing": "equity",
+                  "identity_holds": true
+                },
+                "concurrency": {
+                  "peak_concurrent": 5,
+                  "mean_holding_days": 0.8345015576323989,
+                  "trades_overlapping_another": 52,
+                  "overlap_fraction": 0.48598130841121495
+                },
+                "exits_worse_than_minus_1r": 75,
+                "gap_through_stop_exits": 0,
+                "funding_r_total": -0.190536,
+                "cost_r_total": 6.201776,
+                "funding_model_note": "portfolio_mtm accrues funding on the fixed 8h grid; realised P&L reconciles to the trade r which uses all settled dynamic-interval funding events"
+              }
+            },
+            "threshold": "candidate MTM max drawdown <= baseline MTM max drawdown at matched 1% risk"
+          },
+          "G14_parity_causality": {
+            "pass": false,
+            "value": {
+              "synthetic_contemporaneous": {
+                "test": "synthetic contemporaneous signal (bar t own return) -> next open entry",
+                "n_bars": 4000,
+                "seed": 20261221,
+                "n_entries": 2021,
+                "entry_is_next_open": true,
+                "future_return_ic_trade_sample": 0.003346,
+                "future_return_ic_full_sample": 0.003346,
+                "ic_tolerance": 0.1,
+                "ok": true
+              },
+              "label_alignment": {
+                "test": "btc_vol rank boundaries (0.70 -> high, 0.30 -> low) and ts+4h <= decision join",
+                "rank_070": {
+                  "rank": 0.7,
+                  "label": "high"
+                },
+                "rank_030": {
+                  "rank": 0.3,
+                  "label": "low"
+                },
+                "rank_0695": {
+                  "rank": 0.695,
+                  "label": "mid"
+                },
+                "rank_0305": {
+                  "rank": 0.305,
+                  "label": "mid"
+                },
+                "short_window": {
+                  "rank": null,
+                  "label": "undefined"
+                },
+                "nan_window": {
+                  "rank": null,
+                  "label": "undefined"
+                },
+                "join_at_close": {
+                  "label": "high",
+                  "rank": 0.8,
+                  "bar_ts": 14400000,
+                  "btc_trend": "bull",
+                  "btc_reversal": "reversal_up"
+                },
+                "join_one_ms_before": {
+                  "label": "low",
+                  "rank": 0.1,
+                  "bar_ts": 0,
+                  "btc_trend": "bear",
+                  "btc_reversal": "stable"
+                },
+                "join_next_close": {
+                  "label": "mid",
+                  "rank": 0.2,
+                  "bar_ts": 28800000,
+                  "btc_trend": "range",
+                  "btc_reversal": "other"
+                },
+                "boundaries_ok": true,
+                "join_ok": true,
+                "ok": true
+              },
+              "truncation_and_perturbation": {
+                "pair": "RSR/USDT:USDT",
+                "slice_start": "2026-06-01T00:00:00Z",
+                "t_split": "2026-09-01T00:00:00Z",
+                "perturbation": {
+                  "test": "perturb all bars with open >= T; trades/labels/features strictly before T identical",
+                  "t_split": "2026-09-01T00:00:00Z",
+                  "n_trades_before_T": 2,
+                  "trades_before_identical": true,
+                  "feature_max_abs_diff_before_T": 0.0,
+                  "labels_tested_before_T": 15298,
+                  "label_mismatches_before_T": 0,
+                  "ok": true
+                },
+                "truncation": {
+                  "test": "truncate data at T; natural trades closed before T identical to full run",
+                  "t_split": "2026-09-01T00:00:00Z",
+                  "n_trades_before_T_full": 2,
+                  "n_trades_before_T_truncated": 2,
+                  "keys_match": true,
+                  "max_abs_diff": 0.0,
+                  "tolerance": 1e-12,
+                  "ok": true
+                },
+                "ok": true
+              },
+              "frozen_engine_parity": {
+                "test": "baseline T4-BASE vs frozen research_v4 replay_pair (same slice/inputs)",
+                "pair": "RSR/USDT:USDT",
+                "slice_start": "2026-06-01T00:00:00Z",
+                "ours_n": 2,
+                "frozen_n": 2,
+                "matched_structural_trades": 2,
+                "only_ours": 0,
+                "only_frozen": 0,
+                "leader_causality_assert": true,
+                "leader_checks": 4428,
+                "ok": true
+              },
+              "candidate_subset_audit": {
+                "test": "T4-C1 candidate trade set exact subset of T4-BASE (same pair/side/entry/exit/stop/target/reason/R)",
+                "baseline_n": 107,
+                "candidate_n": 49,
+                "matched": 48,
+                "mismatches": 1,
+                "examples_mismatches": [
+                  {
+                    "candidate": {
+                      "pair": "BEL/USDT:USDT",
+                      "side": "SHORT",
+                      "entry_dt": "2025-09-25T20:00:00+00:00",
+                      "exit_dt": "2025-09-26T17:00:00+00:00",
+                      "reason": "Stop Loss",
+                      "r": -1.0327844623
+                    }
+                  }
+                ],
+                "ok": false
+              },
+              "leader_causality": true
+            },
+            "threshold": "baseline parity + candidate subset + all four causality proofs pass"
+          },
+          "G15_independent_reproduction": {
+            "pass": true,
+            "value": {
+              "candidate_csv_reproduction": {
+                "csv": "research/external_tech/evidence/v24/T4/trades_T4-C1.csv",
+                "checks": {
+                  "n": true,
+                  "expectancy_r": true,
+                  "profit_factor": true,
+                  "max_drawdown_r": true,
+                  "years": true,
+                  "halves": true,
+                  "bootstrap_p_dd_ge_0p15": true
+                },
+                "ok": true
+              },
+              "baseline_csv_reproduction": {
+                "csv": "research/external_tech/evidence/v24/T4/trades_T4-BASE.csv",
+                "checks": {
+                  "n": true,
+                  "expectancy_r": true,
+                  "profit_factor": true,
+                  "max_drawdown_r": true,
+                  "years": true,
+                  "halves": true,
+                  "bootstrap_p_dd_ge_0p15": true
+                },
+                "ok": true
+              },
+              "pre_registration_sha256": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
+              "pre_registration_sha256_expected": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b",
+              "fresh_manifest_sha256": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+              "fresh_manifest_sha256_expected": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
+              "artifacts": [
+                "trades_T4-BASE.csv",
+                "trades_T4-BASE.json",
+                "trades_T4-C1.csv",
+                "trades_T4-C1.json",
+                "statistics_t4.json",
+                "portfolio_bootstrap_t4.json",
+                "portfolio_mtm_t4.json",
+                "causality_t4.json",
+                "data_quality_gate_t4.json",
+                "REPRODUCE.md"
+              ],
+              "independent_reviewer_reproduction_status": "PENDING_INDEPENDENT_REVIEWER (deterministic self-reproduction from committed per-trade CSVs passes; reviewer must independently re-run per REPRODUCE.md)"
+            },
+            "threshold": "committed per-trade evidence reproduces expectancy/PF/max-DD/buckets/bootstrap to deterministic tolerance; independent reviewer re-run required before promotion"
+          }
+        },
+        "failed_gates": [
+          "G1_net_expectancy",
+          "G2_profit_factor",
+          "G3_improvement_vs_baseline",
+          "G4_drawdown",
+          "G5_sample_adequacy",
+          "G6_calendar_year_buckets",
+          "G7_chronological_halves",
+          "G8_cost_stress",
+          "G9_sides",
+          "G10_funding_integrity",
+          "G11_concentration",
+          "G12_portfolio_bootstrap",
+          "G13_mtm_cross_check",
+          "G14_parity_causality",
+          "G15_independent_reproduction"
+        ]
+      },
+      "implementation_commit": "0e5b0184ad0a32bd3e3e5ee715f7f95524b5fea6",
+      "decision_commit": "94c6556f4ec24b726bdd8fbbf2d9ff917208d7c5"
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T19:21:23.223858+00:00",
+    "checked_utc": "2026-12-22T19:29:42.615117+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5025,12 +5660,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-22T19:10:55.130239+00:00",
+      "ts": "2026-12-22T19:25:55.158890+00:00",
       "ok": true,
-      "samples": 679,
+      "samples": 680,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 897.9
+      "gap_s": 898.6
     }
   },
   "alerts": [
@@ -5139,11 +5774,16 @@
       "ts": "2026-12-22T19:16:21.394602+00:00",
       "level": "info",
       "message": "T4 pre-registration committed 36bea583608add77aa744e9813e36530c875fac5"
+    },
+    {
+      "ts": "2026-12-22T19:57:04.731648+00:00",
+      "level": "warning",
+      "message": "T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])"
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T19:24:40.471036+00:00",
-  "next_checkpoint_utc": "2026-12-22T19:29:40.471041+00:00",
-  "last_push_commit": "871554efe4105943e92a45df1649c3880acba530",
+  "last_checkpoint_utc": "2026-12-22T19:57:04.731846+00:00",
+  "next_checkpoint_utc": "2026-12-22T20:02:04.731853+00:00",
+  "last_push_commit": "16491b89d8ecd926ea98b2ac5d6c607fec75dfb0",
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
