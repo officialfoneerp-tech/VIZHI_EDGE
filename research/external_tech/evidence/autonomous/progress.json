@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T18:56:31.488662+00:00",
+  "updated_utc": "2026-12-22T19:03:48.723108+00:00",
   "status": "running",
-  "cycle": 119,
+  "cycle": 120,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -4894,10 +4894,10 @@
     "T4": {
       "task": "T4",
       "title": "Adaptive volatility/regime context",
-      "status": "prereg_revise",
+      "status": "prereg_review",
       "branch": "research/v24-t4",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T4",
-      "prereg_attempts": 1,
+      "prereg_attempts": 2,
       "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
@@ -4907,11 +4907,11 @@
       "result": null,
       "created_utc": "2026-12-21T15:15:25.185232+00:00",
       "updated_utc": "2026-12-21T15:15:25.185234+00:00",
-      "prereg_draft_sha256": "0024ebca463e8faeee5742a0fd95a9289f16c9ef1fedacc468dd7eb9da5a38e1"
+      "prereg_draft_sha256": "5d9985de2a69482c6f61c478a374383268f6f5f282554a0523b1c56c49ca351b"
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T19:01:31.498597+00:00",
+    "checked_utc": "2026-12-22T19:08:48.741322+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5134,9 +5134,9 @@
       "message": "T4 prereg review requested revision: ['reviewer verdict=REJECT']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T19:03:45.921347+00:00",
-  "next_checkpoint_utc": "2026-12-22T19:08:45.921352+00:00",
-  "last_push_commit": "a9e0e89e0dc60cc1ef4de2af16a30f8bc1050e76",
+  "last_checkpoint_utc": "2026-12-22T19:09:51.134580+00:00",
+  "next_checkpoint_utc": "2026-12-22T19:14:51.134592+00:00",
+  "last_push_commit": "a0ea8ad104c31a964c42c1e395162d98e4ab837b",
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
