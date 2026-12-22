@@ -193,3 +193,12 @@ remain closed; P2-1/P2-2/P2-4..P2-7 deferred; existing paper books continue.
 - Decision: **REJECTED** — pre-registered gates failed honestly (verdict=REJECT; failed gates: vs_baseline_return, chronological_halves, regime_context, multiple_testing, portfolio_risk)
 - Evidence: `research/external_tech/evidence/v24/T3/`.
 - No strategy/config/risk/paper-state change; owner approval required before promotion.
+
+
+### V24-T4 — REJECTED (autonomous V24, 2026-12-22T19:57:02.983369+00:00)
+
+- Title: Adaptive volatility/regime context
+- Pre-registration commit: `36bea583608add77aa744e9813e36530c875fac5`
+- Decision: **REJECTED** — invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])
+- Evidence: `research/external_tech/evidence/v24/T4/`.
+- No strategy/config/risk/paper-state change; owner approval required before promotion.
