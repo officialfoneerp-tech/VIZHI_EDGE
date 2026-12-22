@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T18:48:22.820415+00:00",
+  "updated_utc": "2026-12-22T18:56:31.488662+00:00",
   "status": "running",
-  "cycle": 118,
+  "cycle": 119,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -4894,11 +4894,11 @@
     "T4": {
       "task": "T4",
       "title": "Adaptive volatility/regime context",
-      "status": "prereg_review",
+      "status": "prereg_revise",
       "branch": "research/v24-t4",
       "worktree": "/home/ubuntu/vizhi-autonomous/worktrees/T4",
       "prereg_attempts": 1,
-      "prereg_review_cycles": 0,
+      "prereg_review_cycles": 1,
       "implementation_attempts": 0,
       "review_attempts": 0,
       "pre_registration_commit": null,
@@ -4911,7 +4911,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T18:53:22.831090+00:00",
+    "checked_utc": "2026-12-22T19:01:31.498597+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5023,12 +5023,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-22T18:40:54.979547+00:00",
+      "ts": "2026-12-22T18:55:55.809273+00:00",
       "ok": true,
-      "samples": 677,
+      "samples": 678,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 894.9
+      "gap_s": 898.8
     }
   },
   "alerts": [
@@ -5127,11 +5127,16 @@
       "ts": "2026-12-22T18:48:20.943125+00:00",
       "level": "warning",
       "message": "T3 auto-rejected: pre-registered gates failed honestly (verdict=REJECT; failed gates: vs_baseline_return, chronological_halves, regime_context, multiple_testing, portfolio_risk)"
+    },
+    {
+      "ts": "2026-12-22T19:03:45.921223+00:00",
+      "level": "info",
+      "message": "T4 prereg review requested revision: ['reviewer verdict=REJECT']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T18:56:29.490199+00:00",
-  "next_checkpoint_utc": "2026-12-22T19:01:29.490225+00:00",
-  "last_push_commit": "f9e916460de668a3f688716441dec5136e105bff",
+  "last_checkpoint_utc": "2026-12-22T19:03:45.921347+00:00",
+  "next_checkpoint_utc": "2026-12-22T19:08:45.921352+00:00",
+  "last_push_commit": "a9e0e89e0dc60cc1ef4de2af16a30f8bc1050e76",
   "last_error": null,
   "monitoring_only": false,
   "paused_until_utc": null,
