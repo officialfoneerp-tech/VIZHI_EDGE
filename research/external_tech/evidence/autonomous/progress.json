@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-22T07:39:38.813662+00:00",
+  "updated_utc": "2026-12-22T07:54:41.165119+00:00",
   "status": "paused_credit_violation",
-  "cycle": 73,
+  "cycle": 74,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -2305,7 +2305,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-22T07:54:38.820092+00:00",
+    "checked_utc": "2026-12-22T08:09:41.173400+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -2325,14 +2325,14 @@
         "closed": 18,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-22 00:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-22 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -2346,14 +2346,14 @@
         "closed": 8,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-22 00:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-22 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -2367,14 +2367,14 @@
         "closed": 8,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-22 00:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-22 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -2388,26 +2388,26 @@
         "closed": 3,
         "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "AVAX/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "LINK/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "DOT/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "BCH/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "TRX/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "NEAR/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "APT/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ARB/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "OP/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "SUI/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "INJ/USDT:USDT": "2026-12-22 00:00:00+00:00",
-          "ATOM/USDT:USDT": "2026-12-22 00:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "AVAX/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "LINK/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "DOT/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "BCH/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "TRX/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "NEAR/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "APT/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ARB/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "OP/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "SUI/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "INJ/USDT:USDT": "2026-12-22 04:00:00+00:00",
+          "ATOM/USDT:USDT": "2026-12-22 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -2417,12 +2417,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-22T07:40:55.664366+00:00",
+      "ts": "2026-12-22T07:55:55.531877+00:00",
       "ok": true,
-      "samples": 633,
+      "samples": 634,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 896.2
+      "gap_s": 898.1
     }
   },
   "alerts": [
@@ -2513,9 +2513,9 @@
       "message": "CREDIT GUARD TRIPPED: free credits 4000->3885 during T3 implementation; AI research PAUSED pending owner verification; paper monitoring continues. T3 sandbox preserved, not validated/committed."
     }
   ],
-  "last_checkpoint_utc": "2026-12-22T07:54:38.882502+00:00",
-  "next_checkpoint_utc": "2026-12-22T07:59:38.882513+00:00",
-  "last_push_commit": "7d94863d56001b0e70f7aead447f9f59d5cb45a2",
+  "last_checkpoint_utc": "2026-12-22T08:09:41.275032+00:00",
+  "next_checkpoint_utc": "2026-12-22T08:14:41.275043+00:00",
+  "last_push_commit": "2b03240d87c955d88ba38195b3db982440639dcf",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
