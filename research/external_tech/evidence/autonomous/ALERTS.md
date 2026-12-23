@@ -1,6 +1,6 @@
 # VIZHI Autonomous Alerts
 
-Updated: 2026-12-23T15:56:39.468473+00:00
+Updated: 2026-12-23T16:12:08.013918+00:00
 
 - **warning** 2026-12-21T15:16:50.908510+00:00: checkpoint skipped due to unrelated dirty files: ['?? research/external_tech/evidence/v24/', '?? tests/test_v23_autonomous.py', '?? tools/freepi_native.py']
 - **critical** 2026-12-21T15:19:15.571144+00:00: Free Unlimited/model unavailable; pausing AI research, paper monitoring continues: native CLI did not show DeepSeek V4.1 Flash Free Unlimited: ───────────────────────────────────────────────────────────────────────────────────────────
@@ -29,3 +29,4 @@ fatal: Authentication failed for 'https://github.com/officialfoneerp-tech/VIZHI_
 - **info** 2026-12-22T19:03:45.921223+00:00: T4 prereg review requested revision: ['reviewer verdict=REJECT']
 - **info** 2026-12-22T19:16:21.394602+00:00: T4 pre-registration committed 36bea583608add77aa744e9813e36530c875fac5
 - **warning** 2026-12-22T19:57:04.731648+00:00: T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])
+- **critical** 2026-12-23T16:11:43.474865+00:00: paper monitoring: monitor heartbeat not ok: critical=['errors_since_start']
