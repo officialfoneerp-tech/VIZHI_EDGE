@@ -1,0 +1,477 @@
+{
+  "generated_utc": "2026-12-23T10:39:32.761547+00:00",
+  "method": "independent pandas/numpy clean-room recomputation from exported trade/weekly/daily evidence and raw manifest/prereg hashes",
+  "hypotheses": {
+    "V25-H1-SESSION-MOMENTUM": {
+      "recomputed": {
+        "n": 8458,
+        "total_net": -1.0135753913143637,
+        "total_funding": -0.004195852499999899,
+        "total_fees": 0.986766666666103,
+        "total_price": -0.022612872147773695,
+        "mean_net": -0.00011983629597001226,
+        "profit_factor": 0.6337223396555858,
+        "win_pct": 40.93166233152045,
+        "by_side": {
+          "LONG": {
+            "n": 4058,
+            "net": -0.48710978620945233,
+            "share": 0.4797824544809648
+          },
+          "SHORT": {
+            "n": 4400,
+            "net": -0.5264656051049115,
+            "share": 0.5202175455190352
+          }
+        },
+        "pair_totals": {
+          "CKB/USDT:USDT": -0.076199378706989,
+          "EGLD/USDT:USDT": -0.10567778377446399,
+          "ETHFI/USDT:USDT": -0.08170462534595306,
+          "JTO/USDT:USDT": -0.07386691601291479,
+          "LDO/USDT:USDT": -0.06682607020507213,
+          "MEME/USDT:USDT": -0.10163144914393214,
+          "NOT/USDT:USDT": -0.08406805781438001,
+          "ONDO/USDT:USDT": -0.08719493255968513,
+          "PENDLE/USDT:USDT": -0.05856823779597439,
+          "STRK/USDT:USDT": -0.10786860401700149,
+          "TAO/USDT:USDT": -0.0868692309580951,
+          "XLM/USDT:USDT": -0.08310010497990251
+        },
+        "stress": {
+          "1x": {
+            "total_net": -1.0135753913138765,
+            "pf": 0.6337223396557238
+          },
+          "2x": {
+            "total_net": -2.0003420579799793,
+            "pf": 0.41020268919037
+          },
+          "3x": {
+            "total_net": -2.9871087246460823,
+            "pf": 0.27059971124669135
+          }
+        },
+        "max_pair_share": null
+      },
+      "comparison_vs_result": {
+        "n": {
+          "result": 8458,
+          "recomputed": 8458,
+          "abs_diff": 0.0,
+          "ok": true
+        },
+        "total_net": {
+          "result": -1.0135753913144387,
+          "recomputed": -1.0135753913143637,
+          "abs_diff": 7.505107646466058e-14,
+          "ok": true
+        },
+        "total_funding": {
+          "result": -0.0041958525,
+          "recomputed": -0.004195852499999899,
+          "abs_diff": 1.0061396160665481e-16,
+          "ok": true
+        },
+        "total_fees": {
+          "result": 0.9867666666666663,
+          "recomputed": 0.986766666666103,
+          "abs_diff": 5.633271626948044e-13,
+          "ok": true
+        },
+        "total_price": {
+          "result": -0.02261287214777226,
+          "recomputed": -0.022612872147773695,
+          "abs_diff": 1.4363510381087963e-15,
+          "ok": true
+        },
+        "mean_net": {
+          "result": -0.00011983629597002114,
+          "recomputed": -0.00011983629597001226,
+          "abs_diff": 8.876905287225068e-18,
+          "ok": true
+        },
+        "profit_factor": {
+          "result": 0.633722,
+          "recomputed": 0.6337223396555858,
+          "abs_diff": 3.39655585768206e-07,
+          "ok": true
+        },
+        "win_pct": {
+          "result": 40.93166233152045,
+          "recomputed": 40.93166233152045,
+          "abs_diff": 0.0,
+          "ok": true
+        }
+      },
+      "daily_metrics_recomputed": {
+        "total_net_return": -1.0135753913144256,
+        "mean_daily": -0.0014175879598803155,
+        "std_daily": 0.00507938868468654,
+        "sharpe_annual": -5.331936897784312,
+        "max_drawdown": 1.0372922502081852
+      },
+      "daily_diff_vs_result": {
+        "total_net_return": 1.3144256794106468e-09,
+        "sharpe_annual": 1.022156883578873e-07,
+        "max_drawdown": 2.0818524681942563e-10
+      },
+      "daily_ok": true,
+      "net_diff_pp": 7.505107646466058e-12,
+      "funding_diff_pp": 1.0061396160665481e-14,
+      "parity_ok": true
+    },
+    "V25-H2-XS-FUNDING-CARRY": {
+      "recomputed": {
+        "n": 102,
+        "total_net": 1.430906876544724,
+        "total_funding": 0.16823070499999596,
+        "total_fees": 0.061599999999995395,
+        "total_price": 1.3242761715447238,
+        "mean_net": 0.014028498789654157,
+        "profit_factor": 2.260030406000173,
+        "win_pct": 60.78431372549019,
+        "long_leg_pnl": 0.5328141953700548,
+        "short_leg_pnl": 0.8980926811746681,
+        "pair_totals": {
+          "STRK/USDT:USDT": 0.03258178699161658,
+          "ONDO/USDT:USDT": 0.1494285640115846,
+          "TAO/USDT:USDT": 0.17688025440743899,
+          "MEME/USDT:USDT": -0.07976272499367998,
+          "XLM/USDT:USDT": 0.1621131518784072,
+          "EGLD/USDT:USDT": 0.26196945436518115,
+          "ETHFI/USDT:USDT": 0.03814068467935836,
+          "LDO/USDT:USDT": 0.15907859128735216,
+          "PENDLE/USDT:USDT": -0.014196370903136015,
+          "JTO/USDT:USDT": 0.2143552182649222,
+          "CKB/USDT:USDT": 0.37768540471807827,
+          "NOT/USDT:USDT": -0.04736713816240061
+        },
+        "stress": {
+          "1x": {
+            "total_net": 1.4309068765447241,
+            "pf": 2.260030406000173
+          },
+          "2x": {
+            "total_net": 1.3693068765447287,
+            "pf": 2.180026496784604
+          },
+          "3x": {
+            "total_net": 1.307706876544733,
+            "pf": 2.103314081700243
+          }
+        },
+        "max_pair_share": 0.26394827707453083
+      },
+      "comparison_vs_result": {
+        "n": {
+          "result": 102,
+          "recomputed": 102,
+          "abs_diff": 0.0,
+          "ok": true
+        },
+        "total_net": {
+          "result": 1.4309068765447246,
+          "recomputed": 1.430906876544724,
+          "abs_diff": 6.661338147750939e-16,
+          "ok": true
+        },
+        "total_funding": {
+          "result": 0.16823070499999998,
+          "recomputed": 0.16823070499999596,
+          "abs_diff": 4.0245584642661925e-15,
+          "ok": true
+        },
+        "total_fees": {
+          "result": 0.061599999999999995,
+          "recomputed": 0.061599999999995395,
+          "abs_diff": 4.6004866582904924e-15,
+          "ok": true
+        },
+        "total_price": {
+          "result": 1.3242761715447247,
+          "recomputed": 1.3242761715447238,
+          "abs_diff": 8.881784197001252e-16,
+          "ok": true
+        },
+        "mean_net": {
+          "result": 0.014028498789654162,
+          "recomputed": 0.014028498789654157,
+          "abs_diff": 5.204170427930421e-18,
+          "ok": true
+        },
+        "profit_factor": {
+          "result": 2.26003,
+          "recomputed": 2.260030406000173,
+          "abs_diff": 4.060001730366025e-07,
+          "ok": true
+        },
+        "win_pct": {
+          "result": 60.78431372549019,
+          "recomputed": 60.78431372549019,
+          "abs_diff": 0.0,
+          "ok": true
+        }
+      },
+      "daily_metrics_recomputed": {
+        "total_net_return": 1.4309068765447228,
+        "mean_daily": 0.0020012683588038083,
+        "std_daily": 0.017668360886109232,
+        "sharpe_annual": 2.1639912472054808,
+        "max_drawdown": 0.12041631551651064
+      },
+      "daily_diff_vs_result": {
+        "total_net_return": 3.4552771754903233e-09,
+        "sharpe_annual": 2.472054805302548e-07,
+        "max_drawdown": 4.483489357554049e-09
+      },
+      "daily_ok": true,
+      "net_diff_pp": 6.661338147750939e-14,
+      "funding_diff_pp": 4.0245584642661925e-13,
+      "parity_ok": true
+    },
+    "V25-H3-VOLSHOCK-REVERSAL": {
+      "recomputed": {
+        "n": 2602,
+        "total_net": -0.7723981793482286,
+        "total_funding": -0.0181855166666655,
+        "total_fees": 0.30356666666649323,
+        "total_price": -0.4506459960149032,
+        "mean_net": -0.0002968478783044691,
+        "profit_factor": 0.7115004809620162,
+        "win_pct": 46.2336664104535,
+        "by_side": {
+          "LONG": {
+            "n": 1315,
+            "net": -0.31481085725852315,
+            "share": 0.505380476556495
+          },
+          "SHORT": {
+            "n": 1287,
+            "net": -0.45758732208970543,
+            "share": 0.494619523443505
+          }
+        },
+        "pair_totals": {
+          "CKB/USDT:USDT": -0.007350016532963306,
+          "EGLD/USDT:USDT": -0.05446512986781189,
+          "ETHFI/USDT:USDT": -0.05810767420019483,
+          "JTO/USDT:USDT": -0.05077127482341853,
+          "LDO/USDT:USDT": -0.07364792130652509,
+          "MEME/USDT:USDT": -0.09724494124224872,
+          "NOT/USDT:USDT": -0.056257027340519815,
+          "ONDO/USDT:USDT": -0.051031754499515435,
+          "PENDLE/USDT:USDT": -0.049598049386689484,
+          "STRK/USDT:USDT": -0.14687629619796402,
+          "TAO/USDT:USDT": -0.07429506213007403,
+          "XLM/USDT:USDT": -0.052753031820303546
+        },
+        "stress": {
+          "1x": {
+            "total_net": -0.7723981793480619,
+            "pf": 0.7115004809620691
+          },
+          "2x": {
+            "total_net": -1.0759648460145552,
+            "pf": 0.6216340081244702
+          },
+          "3x": {
+            "total_net": -1.3795315126810483,
+            "pf": 0.5430641908029074
+          }
+        },
+        "max_pair_share": null
+      },
+      "comparison_vs_result": {
+        "n": {
+          "result": 2602,
+          "recomputed": 2602,
+          "abs_diff": 0.0,
+          "ok": true
+        },
+        "total_net": {
+          "result": -0.7723981793482382,
+          "recomputed": -0.7723981793482286,
+          "abs_diff": 9.547918011776346e-15,
+          "ok": true
+        },
+        "total_funding": {
+          "result": -0.01818551666666666,
+          "recomputed": -0.0181855166666655,
+          "abs_diff": 1.1622647289044608e-15,
+          "ok": true
+        },
+        "total_fees": {
+          "result": 0.30356666666666654,
+          "recomputed": 0.30356666666649323,
+          "abs_diff": 1.7330581414398694e-13,
+          "ok": true
+        },
+        "total_price": {
+          "result": -0.4506459960149049,
+          "recomputed": -0.4506459960149032,
+          "abs_diff": 1.7208456881689926e-15,
+          "ok": true
+        },
+        "mean_net": {
+          "result": -0.00029684787830447276,
+          "recomputed": -0.0002968478783044691,
+          "abs_diff": 3.63207727782644e-18,
+          "ok": true
+        },
+        "profit_factor": {
+          "result": 0.7115,
+          "recomputed": 0.7115004809620162,
+          "abs_diff": 4.809620162138373e-07,
+          "ok": true
+        },
+        "win_pct": {
+          "result": 46.2336664104535,
+          "recomputed": 46.2336664104535,
+          "abs_diff": 0.0,
+          "ok": true
+        }
+      },
+      "daily_metrics_recomputed": {
+        "total_net_return": -0.7723981793482374,
+        "mean_daily": -0.0010802771739136187,
+        "std_daily": 0.008701233594049026,
+        "sharpe_annual": -2.3719241881755537,
+        "max_drawdown": 0.8308739167003735
+      },
+      "daily_diff_vs_result": {
+        "total_net_return": 6.51762643855136e-10,
+        "sharpe_annual": 1.8817555380579165e-07,
+        "max_drawdown": 3.2996265719731355e-09
+      },
+      "daily_ok": true,
+      "net_diff_pp": 9.547918011776346e-13,
+      "funding_diff_pp": 1.1622647289044608e-13,
+      "parity_ok": true
+    }
+  },
+  "data_integrity": {
+    "prereg_files_ok": true,
+    "prereg_file_checks": [
+      {
+        "path": "research/external_tech/evidence/v25/prereg/UNIVERSE_AUDIT_V25.json",
+        "expected": "c43696a851fa49e29ff73ebe09906554724cd857a0c3334024d8931fc4946852",
+        "actual": "c43696a851fa49e29ff73ebe09906554724cd857a0c3334024d8931fc4946852",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25-H1_SESSION_MOMENTUM_PREREGISTRATION.md",
+        "expected": "0efdf9b70e57653336a2c36fa5a3077a8d9e95792a3dad73a9bac180a4e0edb5",
+        "actual": "0efdf9b70e57653336a2c36fa5a3077a8d9e95792a3dad73a9bac180a4e0edb5",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25-H2_XS_FUNDING_CARRY_PREREGISTRATION.md",
+        "expected": "7f5516470f1e869ec442db696cd2702ac7547ca16ce67dd9e05dfdc98c7c8fa6",
+        "actual": "7f5516470f1e869ec442db696cd2702ac7547ca16ce67dd9e05dfdc98c7c8fa6",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25-H3_VOLSHOCK_REVERSAL_PREREGISTRATION.md",
+        "expected": "23fb6a9cc2946921512285ed991e200d41ea88b579c9db6551947368216ab5e4",
+        "actual": "23fb6a9cc2946921512285ed991e200d41ea88b579c9db6551947368216ab5e4",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25_COMMON_PROTOCOL.md",
+        "expected": "37c4d9a63a7facdb0b08ecd2aa34626fdd3bc1491510f2a9f95e35909d7686f7",
+        "actual": "37c4d9a63a7facdb0b08ecd2aa34626fdd3bc1491510f2a9f95e35909d7686f7",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25_PREREG_REVIEW_1.md",
+        "expected": "1aeafefb4db943d7300c33b7f2308201d58e72d2d7f3b2d8cd3b1be5f1cafdd7",
+        "actual": "1aeafefb4db943d7300c33b7f2308201d58e72d2d7f3b2d8cd3b1be5f1cafdd7",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25_PREREG_REVIEW_2.md",
+        "expected": "6c6ac30b37f7df015b22351ba3fcb038daa43fc8461ffe7ca0c51638c6da88a5",
+        "actual": "6c6ac30b37f7df015b22351ba3fcb038daa43fc8461ffe7ca0c51638c6da88a5",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/V25_PREREG_REVIEW_3.md",
+        "expected": "259c59590091b1e2f416d00398d0e259a72a0afe42279c9e25e69b688a0fc2dc",
+        "actual": "259c59590091b1e2f416d00398d0e259a72a0afe42279c9e25e69b688a0fc2dc",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/native_prereg_review2_stage.json",
+        "expected": "b4dc071c1c721c228f9b8ecd0fa9537c4afa5f3bd1ac62fb3b8be9c400d791f3",
+        "actual": "b4dc071c1c721c228f9b8ecd0fa9537c4afa5f3bd1ac62fb3b8be9c400d791f3",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/native_prereg_review3_stage.json",
+        "expected": "1777f3784976b56acb5a6f341cd05cd81d573213f6bc622664a57bf12901b60d",
+        "actual": "1777f3784976b56acb5a6f341cd05cd81d573213f6bc622664a57bf12901b60d",
+        "ok": true
+      },
+      {
+        "path": "research/external_tech/evidence/v25/prereg/native_prereg_review_stage.json",
+        "expected": "614311b2062b39ffc6981298e7834ec565bd2afba47c9745d65e79bc4c64b4cd",
+        "actual": "614311b2062b39ffc6981298e7834ec565bd2afba47c9745d65e79bc4c64b4cd",
+        "ok": true
+      }
+    ],
+    "manifest_file_sha256": "fd183597e29c9c81849465472964b0102b7a82572f7abe0fdbfa8d05633a9968",
+    "manifest_self_sha256_recorded": "88b49a50d0c156514d1ab8e4b88728031d2bebc665636d9d44843ad23e26139f",
+    "manifest_self_sha256_recomputed_without_field": "88b49a50d0c156514d1ab8e4b88728031d2bebc665636d9d44843ad23e26139f",
+    "manifest_self_hash_reproducible": true,
+    "manifest_ok": true,
+    "manifest_totals": {
+      "pairs_requested": 12,
+      "pairs_ok": 12,
+      "rows_1h": 391256,
+      "funding_rows": 71051,
+      "zero_volume_bars": 0
+    },
+    "raw_file_hash_checks": 24,
+    "raw_file_hash_all_ok": true,
+    "raw_hash_failures": []
+  },
+  "all_parity": true,
+  "benchmarks_recomputed": {
+    "NO_TRADE": {
+      "total_net_return": 0.0,
+      "mean_daily": 0.0,
+      "std_daily": 0.0,
+      "sharpe_annual": 0.0,
+      "max_drawdown": 0.0
+    },
+    "BUY_HOLD": {
+      "total_net_return": -1.0808491870107446,
+      "mean_daily": -0.001511677184630412,
+      "std_daily": 0.0442200756949957,
+      "sharpe_annual": -0.6531095120717028,
+      "max_drawdown": 1.318056735810591
+    },
+    "ALWAYS_LONG_SESSION": {
+      "total_net_return": -0.9951521208692544,
+      "mean_daily": -0.0013918211480688873,
+      "std_daily": 0.007156602192038801,
+      "sharpe_annual": -3.715548941255625,
+      "max_drawdown": 1.1127179839569576
+    },
+    "STATIC_LS": {
+      "total_net_return": -0.2046052686000256,
+      "mean_daily": -0.0002861612148252106,
+      "std_daily": 0.01070982718138529,
+      "sharpe_annual": -0.5104753083534884,
+      "max_drawdown": 0.336978785546109
+    },
+    "CONTINUATION": {
+      "total_net_return": 0.16526484601490857,
+      "mean_daily": 0.0002311396447760959,
+      "std_daily": 0.00857620058019813,
+      "sharpe_annual": 0.5149036186509814,
+      "max_drawdown": 0.16105219135500984
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "audited_utc": "2026-12-23T10:38:48.250163+00:00",
+  "validator_fix_commit": "e5e9815",
+  "validator_fix_branch": "research/v23-autonomous",
+  "test_result": "tests/test_v23_autonomous.py 11 passed (includes legacy pass-key + manifest file-hash alias regression); tests/test_v24_t4.py 9 passed on raw T4 cache",
+  "corrected_validation": {
+    "ok": false,
+    "verdict": "REJECT",
+    "manifest_hash_alias": true,
+    "failed_gates": [
+      "G2_profit_factor",
+      "G5_sample_adequacy",
+      "G6_calendar_year_buckets",
+      "G7_chronological_halves",
+      "G8_cost_stress",
+      "G9_sides",
+      "G11_concentration",
+      "G12_portfolio_bootstrap",
+      "G14_parity_causality"
+    ],
+    "passed_gates": [
+      "G1_net_expectancy",
+      "G3_improvement_vs_baseline",
+      "G4_drawdown",
+      "G10_funding_integrity",
+      "G13_mtm_cross_check",
+      "G15_independent_reproduction"
+    ],
+    "problems": [
+      "result verdict=REJECT",
+      "gate not passed: G2_profit_factor",
+      "gate not passed: G5_sample_adequacy",
+      "gate not passed: G6_calendar_year_buckets",
+      "gate not passed: G7_chronological_halves",
+      "gate not passed: G8_cost_stress",
+      "gate not passed: G9_sides",
+      "gate not passed: G11_concentration",
+      "gate not passed: G12_portfolio_bootstrap",
+      "gate not passed: G14_parity_causality"
+    ]
+  },
+  "verdict_unchanged": "REJECTED_AT_DEV",
+  "no_gate_or_evidence_rewritten": true
+}

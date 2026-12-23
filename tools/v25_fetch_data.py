@@ -138,7 +138,13 @@ def main(argv=None):
                 rec['errors'].append('1h validation: ' + '; '.join(v1.get('errors') or []))
             if not vq['ok']:
                 rec['errors'].append('quote: ' + '; '.join(vq['errors']))
-            fdf, fmeta = v24.fetch_funding(symbol, cutoff_ms, start_ms=int(k1.ts.iloc[0]))
+            # Include the cutoff-boundary funding settlement despite Binance's
+            # 1-2 ms settlement timestamp jitter (> raw cutoff). The fixed
+            # 60-second hour-grid tolerance and exit-boundary settlement rule
+            # (fail-closed) apply; no events beyond cutoff+60s are used.
+            fdf, fmeta = v24.fetch_funding(symbol, cutoff_ms + 60_000,
+                                           start_ms=int(k1.ts.iloc[0]))
+            fdf = fdf[fdf.ts <= cutoff_ms + 60_000].reset_index(drop=True)
             rec['funding_meta'] = fmeta
             fval, ferr = v24.validate_funding(fdf, int(k1.ts.iloc[0]),
                                               int(k1.ts.iloc[-1]) + HOUR_MS)

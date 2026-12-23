@@ -1,0 +1,1401 @@
+{
+  "generated_utc": "2026-12-23T10:37:18.404346+00:00",
+  "scope": "Audit of all historical VIZHI strategy/experiment failures V1-V24 plus T4 evidence-integrity correction; research-only.",
+  "source_files": {
+    "research/external_tech/evidence/v22/audit_register.json": {
+      "sha256": "5bbf414b2f4a155943fd7913fae5349d04b684ab98449ce1c7702103ef488da1",
+      "bytes": 105198
+    },
+    "research/external_tech/evidence/v22/AUDIT_REGISTER_V22.md": {
+      "sha256": "e486bfecb0bf128f781f6e62d89caf7f43098f82eee9e542d086e6e41b32ffe9",
+      "bytes": 24957
+    },
+    "docs/recovery/STRATEGY_TRIAL_LEDGER.md": {
+      "sha256": "aee5488144a804d893f4a5d1a912a5323c5c777f3bf9674e64be2c1e9a9d8f4b",
+      "bytes": 66981
+    },
+    "research/external_tech/evidence/v25/t4_correction/EVIDENCE_INTEGRITY_CORRECTION.md": {
+      "sha256": "1af70a8c29377a74ca05aa92fb1fde1a667897029c85d57b59c9f3081c3b64fd",
+      "bytes": 4615
+    },
+    "research/external_tech/evidence/v25/t4_correction/DECISION_CORRECTION.md": {
+      "sha256": "a3c7b8ef877fb91fd69739d23efc18beabb5bb6d8cd9ede24019e83f3b176c33",
+      "bytes": 1800
+    }
+  },
+  "v22_register": {
+    "generated_utc": "2026-12-21",
+    "scope": "V1-V21 strategies, experiments, rejections, corrections and forward evidence",
+    "entry_count": 103,
+    "family_count": 13,
+    "source_file_count": 309,
+    "status_counts": {
+      "REJECTED": 33,
+      "PAPER_OR_RESEARCH_ONLY": 12,
+      "OTHER": 48,
+      "NOT_ADOPTED": 6,
+      "CORRECTED_FIXED": 4
+    }
+  },
+  "families": [
+    {
+      "family": "Supply & Demand (V1/V2/Unified/Rejection-confirmed)",
+      "versions": "V1-V17",
+      "ids": [
+        "SD-V1",
+        "SD-V2",
+        "SD-U",
+        "SD-RJ"
+      ],
+      "conclusion": "REJECTED/RETIRED; repeated filters (structure, BOS, quality, rejection) all negative after costs/funding",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md; STRATEGY_EXPERIMENT_LEDGER.md V17-SD"
+    },
+    {
+      "family": "Adaptive Pro / Adaptive market filter",
+      "versions": "V1-V19",
+      "ids": [
+        "ADP-0",
+        "ADP-MF",
+        "ADP-WF",
+        "ADP-WF2",
+        "ADP-CONC",
+        "V17-ADP/ADP1/ADP2/ADP3",
+        "V18-730",
+        "V18-ADP-LOCK"
+      ],
+      "conclusion": "PAPER_ONLY / downgraded INSUFFICIENT_EVIDENCE: 730d +0.094R PF1.12, fold1 negative, edge concentrated in June 2026 short crash; variants not material",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V17/V18; V18_STRATEGY_MASTER_REPORT.md"
+    },
+    {
+      "family": "Trend continuation / EMA pullback (TREND)",
+      "versions": "V1-V17",
+      "ids": [
+        "TREND"
+      ],
+      "conclusion": "REJECTED",
+      "source": "STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "versions": "V1-V17",
+      "ids": [
+        "M1",
+        "M2",
+        "M3",
+        "H4",
+        "H5"
+      ],
+      "conclusion": "REJECTED across Gate and Binance; no portfolio-level edge",
+      "source": "STRATEGY_TRIAL_LEDGER.md; MOMENTUM_RESEARCH.md"
+    },
+    {
+      "family": "Perp funding carry (H6, CARRY-8H, CARRY-7D, H7)",
+      "versions": "V1-V17",
+      "ids": [
+        "H6",
+        "CARRY-8H",
+        "CARRY-7D"
+      ],
+      "conclusion": "REJECTED: gross carry real but negative net at taker fees; 7d amortisation negative expectancy",
+      "source": "STRATEGY_TRIAL_LEDGER.md; FUNDING_CARRY_RESEARCH.md"
+    },
+    {
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "versions": "V1-V17",
+      "ids": [
+        "GOLD-XAU",
+        "OIL-CL",
+        "GOLD-PAXG",
+        "GOLD/OIL-R2",
+        "V5-GOLD",
+        "V17-GOLD"
+      ],
+      "conclusion": "PAPER_ONLY/INSUFFICIENT_EVIDENCE (n small); PAXG spot shorts and incomplete funding withdrawn then corrected",
+      "source": "STRATEGY_TRIAL_LEDGER.md; GOLD_OIL_RESEARCH.md; STRATEGY_EXPERIMENT_LEDGER.md V17-GOLD"
+    },
+    {
+      "family": "Portfolio risk controls (DERISK, CORR-0.8, XASSET, V5-BUDGET)",
+      "versions": "V1-V18",
+      "ids": [
+        "DERISK",
+        "CORR-0.8",
+        "XASSET",
+        "V5-BUDGET"
+      ],
+      "conclusion": "REJECTED/NOT ENABLED/INCONCLUSIVE: no rule improves matched-risk portfolio across folds",
+      "source": "STRATEGY_TRIAL_LEDGER.md; DRAWDOWN_CONTROL_RESEARCH.md; CORRELATION_CONTROL_RESEARCH.md"
+    },
+    {
+      "family": "C2 trend_pullback frozen baseline",
+      "versions": "V4-V20",
+      "ids": [
+        "B-C2",
+        "V20-C2-E1"
+      ],
+      "conclusion": "RESEARCH BASELINE: 730d +0.061R, 365d +0.126R; unseen pre-2024 PASS n=1833 +0.0724R PF1.118; paper book running",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V17-B; V20_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "C2 funding tailwind / short-only / E4",
+      "versions": "V17-V20",
+      "ids": [
+        "V17-C2F",
+        "V17-C2T",
+        "V18-BOOKS",
+        "V18-C2-REGIME",
+        "V20-C2-E2",
+        "V20-C2-E3",
+        "V20-C2-E4"
+      ],
+      "conclusion": "RESEARCH CANDIDATES (E2/E3 unseen PASS; E4 REJECTED_OOS); forward books c2_ft/c2_short running, not qualified",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md; V20_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "versions": "V18",
+      "ids": [
+        "V18-MECH-1",
+        "V18-MECH-2",
+        "V18-MECH-3",
+        "V18-MECH-4",
+        "V18-MECH-5",
+        "V18-CONT-1",
+        "V18-OI"
+      ],
+      "conclusion": "MECH1/2/4 REJECTED; MECH5 INSUFFICIENT; MECH3 PROMISING then VOL+funding (V19-CORR1) research candidate; OI pilot rejected",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V18; V18_STRATEGY_MASTER_REPORT.md"
+    },
+    {
+      "family": "VOL expansion + funding tailwind",
+      "versions": "V18-V21",
+      "ids": [
+        "V19-CORR1",
+        "V19-E1",
+        "V19-E2",
+        "V19-IMP-1",
+        "V19-IMP-2",
+        "V19-IMP-3",
+        "V19-VOL-IMPL"
+      ],
+      "conclusion": "CORR1 corrected gate-first n=357 +0.4483R PF1.978; E1 unseen PASS n=436 +0.1408R PF1.254; improvement variants REJECTED_OOS; paper book running",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md V19; V19_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "V21 breadth/portfolio trials",
+      "versions": "V21",
+      "ids": [
+        "V21-T1",
+        "V21-T2",
+        "V21-T3",
+        "V21-T4"
+      ],
+      "conclusion": "ALL REJECTED_AT_DEV (expectancy/PF/return-retention gates); holdout/unseen not evaluated",
+      "source": "STRATEGY_TRIAL_LEDGER.md; V21_CONSOLIDATED_REPORT.md"
+    },
+    {
+      "family": "Risk/measurement tools & monitor fixes",
+      "versions": "V5-V20",
+      "ids": [
+        "V5-MTM",
+        "V5-REGIME",
+        "V5-META",
+        "V16.7 windows",
+        "V20-MON-FIX",
+        "V20-VOL-GLITCH"
+      ],
+      "conclusion": "V5-MTM ADOPTED as risk engine; V5-REGIME diagnostic only; V5-META rejected; V16.7 windows PASS except historical FAIL kept; monitor fix verified not deployed",
+      "source": "STRATEGY_TRIAL_LEDGER.md; V20_CONSOLIDATED_REPORT.md; V21_CONSOLIDATED_REPORT.md"
+    }
+  ],
+  "entries": [
+    {
+      "id": "SD-V1",
+      "family": "Supply & Demand (V1/V2/Unified/Rejection-confirmed)",
+      "hypothesis": "Supply & Demand zone entries",
+      "data_costs": "20 pairs 3k & 8 pairs 5k/9k, 0.07 %/side + funding",
+      "result": "20p \u22120.212R; 5k \u22120.211R; 9k \u22120.180R; holdout +0.179R then \u22120.281R",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "SD-V2",
+      "family": "Supply & Demand (V1/V2/Unified/Rejection-confirmed)",
+      "hypothesis": "Quality-scored zones",
+      "data_costs": "same",
+      "result": "20p \u22120.160R; 5k +0.025R unstable; 9k \u22120.181R; holdout \u22120.245R",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "SD-U",
+      "family": "Supply & Demand (V1/V2/Unified/Rejection-confirmed)",
+      "hypothesis": "V2 zones + BOS confirmation + near entry + structure TP",
+      "data_costs": "8p 5k funded",
+      "result": "+0.0483R/PF 1.078; 1st half \u22120.0346R; doubled costs \u22120.0866R/PF 0.877",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "ADP-0",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "Adaptive / Adaptive Pro family baseline",
+      "data_costs": "20p3k, 8p5k/9k + extended Binance/Gate",
+      "result": "20p +1.046R; 9k +0.718R; holdout +0.545R; post-R03 extended Binance production \u221216.94%/DD17.33%, Gate +89.45%/DD11.34%; forward 0 trades",
+      "decision_raw": "PAPER_ONLY (venue-unstable)",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "ADP-MF",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "Adaptive market filter A/B",
+      "data_costs": "same",
+      "result": "+0.845R/PF 2.69 vs all modes +0.555R/PF 1.93",
+      "decision_raw": "KEEP 35",
+      "status": "OTHER",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "TREND",
+      "family": "Trend continuation / EMA pullback (TREND)",
+      "hypothesis": "EMA-pullback trend continuation",
+      "data_costs": "20p 3k + 8p 5k",
+      "result": "\u22120.056R; 5k \u22120.191R",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "M1",
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "hypothesis": "Time-series momentum, 168h lookback, 3 ATR trail / 168h cap",
+      "data_costs": "Gate3k + Binance12k, funding, real OHLC stop",
+      "result": "Raw +0.113R Gate / \u22120.022R Binance; portfolio \u221217.10% / \u22125.93%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "M2",
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "hypothesis": "Cross-sectional long top/bottom 2, 168h rebalance",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Raw \u22120.248R Gate / +0.004R Binance; portfolio \u221215.58% / +14.42%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "M3",
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "hypothesis": "M2 ranking + own 7-day momentum, 2.5 ATR trail / 168h",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Raw \u22120.035R Gate / +0.110R Binance; portfolio \u22123.91% / +7.37%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "H4",
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "hypothesis": "Range-regime mean reversion, >2 ATR from EMA20, EMA20 exit/72h",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Gate raw +0.005R / portfolio \u22123.06%; Binance raw \u22120.117R / portfolio \u22126.41%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "H5",
+      "family": "Crypto momentum & mean reversion (M1-M3, H4, H5)",
+      "hypothesis": "Volatility contraction then 24-bar breakout, 2 ATR trail/120h",
+      "data_costs": "Gate3k + Binance12k",
+      "result": "Gate +0.0003R raw / \u221215.04% portfolio; Binance \u22120.146R / \u22125.91%",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "GOLD-XAU",
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "hypothesis": "Donchian-20 4h breakout, TP 6",
+      "data_costs": "Gate + Binance actual XAU perps",
+      "result": "Gate +10.1R/PF2.07; Binance +8.8R/PF1.60",
+      "decision_raw": "PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "OIL-CL",
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "hypothesis": "Same family",
+      "data_costs": "Gate + Binance actual CL perps",
+      "result": "Gate +5.0R/PF1.40; Binance +4.0R/PF1.29",
+      "decision_raw": "PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "GOLD-PAXG",
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "hypothesis": "Supplementary gold token",
+      "data_costs": "PAXG",
+      "result": "+36.3R, PF 2.58",
+      "decision_raw": "PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "SD-RJ",
+      "family": "Supply & Demand (V1/V2/Unified/Rejection-confirmed)",
+      "hypothesis": "V2 zones + BOS + **confirmed rejection after zone tap** (tap, close back out, 35 % range wick)",
+      "data_costs": "independent Binance 8\u00d73k + Gate 8\u00d73k, funded, complete funding",
+      "result": "Binance \u22120.355R/PF 0.345 (n=29), portfolio \u221213.65 %/DD15.16 %; Gate \u22120.317R/PF 0.409 (n=25), portfolio \u221214.95 %/DD14.95 %",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "ADP-WF",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "Adaptive walk-forward, 4 contiguous non-overlapping windows on **12 pairs outside the design universe**, 250-bar warm-up only",
+      "data_costs": "Binance 12k unseen pairs",
+      "result": "baseline \u221216.04/+17.24/+57.82/+77.77 %; conservative \u221210.45/+2.53/+10.84/+12.08 % (DD \u2264 10.76 %); production \u221215.18/+11.83/+66.60/+47.38 %",
+      "decision_raw": "PAPER_ONLY (fold 1 negative in every profile)",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "ADP-WF2",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "Adaptive walk-forward re-run after calendar-aligned folds + reserved warm-up (correctness fix, all folds)",
+      "data_costs": "same unseen universe, `--folds 4`",
+      "result": "fold 1 -16.04 %/-10.93 %/-15.18 % (baseline/conservative/production) - unchanged from ADP-WF",
+      "decision_raw": "See `WALKFORWARD_ALIGNMENT_AUDIT.md`; status unchanged PAPER_ONLY",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "CARRY-8H",
+      "family": "Perp funding carry (H6, CARRY-8H, CARRY-7D, H7)",
+      "hypothesis": "H6: one-settlement funding carry, direction \u2212sign(funding), 8h hold",
+      "data_costs": "Binance + Gate, funded",
+      "result": "Gross carry positive, net negative at both venues (fee 0.14 % RT > one settlement)",
+      "decision_raw": "REJECT (fees)",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "CARRY-7D",
+      "family": "Perp funding carry (H6, CARRY-8H, CARRY-7D, H7)",
+      "hypothesis": "H7: carry amortised over a week \u2014 9-settlement trailing mean, \u00b10.01 % threshold, 2 ATR stop, 168h max hold",
+      "data_costs": "Binance 20 pairs \u00d7 12k, complete funding",
+      "result": "n=769, exp **\u22120.0729 R**, PF 0.912, funding P&L \u221230 R (a credit), unseen-universe exp \u22120.0877 R; best neighbour PF 1.14",
+      "decision_raw": "REJECT",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "GOLD/OIL-R2",
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "hypothesis": "Donchian-20 4h, EMA50/200 filter, SL 3 % / TP 10 % \u2014 extended halves + doubled cost",
+      "data_costs": "Gate + Binance XAU/CL + PAXG",
+      "result": "All five positive (PF 1.57\u20132.88); doubled cost survives (PF 1.48\u20132.72); 4/5 both halves positive; n=9\u201323",
+      "decision_raw": "PAPER_ONLY (sample size)",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "DERISK",
+      "family": "Portfolio risk controls (DERISK, CORR-0.8, XASSET, V5-BUDGET)",
+      "hypothesis": "H8: progressive drawdown de-risk (8 %\u2192\u00d70.5, 12 %\u2192\u00d70.25) instead of a hard 15 % brake",
+      "data_costs": "Same 4 unseen-pair walk-forward folds, all 3 profiles, schedule fixed before the run",
+      "result": "Fold 1 improves in every profile (\u221216.04\u2192\u221215.11 etc., DD \u22121 pp) but folds 2\u20134 lose far more; mean return falls for 2 of 3 profiles; 1/4 folds improved",
+      "decision_raw": "REJECT (not supported)",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "CORR-0.8",
+      "family": "Portfolio risk controls (DERISK, CORR-0.8, XASSET, V5-BUDGET)",
+      "hypothesis": "H9: correlation guard \u2014 refuse a same-direction position with \u22650.8 recent return correlation (120 bars)",
+      "data_costs": "Same 4 folds, all 3 profiles, limit fixed before the run",
+      "result": "baseline 34.20\u219228.44 % and DD 16.73\u219218.00; production 27.66\u219224.67 % and DD 16.61\u219219.05; **conservative 3.63\u21923.53 % and DD 11.24\u21928.59** (fold 1 \u221210.93\u2192\u22128.21)",
+      "decision_raw": "NOT ENABLED (helps only the 0.5 % book)",
+      "status": "NOT_ADOPTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "ADP-CONC",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "Adaptive edge concentration analysis (existing per-pair evidence)",
+      "data_costs": "3 windows / 2 venues",
+      "result": "Top-2 pairs = 80.9\u2013102.7 % of the edge; removing BNB+ETH leaves +0.04 R on 12k; BTC negative in all three",
+      "decision_raw": "Descriptive; PAPER_ONLY unchanged",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "XASSET",
+      "family": "Portfolio risk controls (DERISK, CORR-0.8, XASSET, V5-BUDGET)",
+      "hypothesis": "H10: one risk budget shared by Adaptive (crypto) + gold/oil (metals)",
+      "data_costs": "Common window only, both arms; production + conservative",
+      "result": "conservative: combined +16.61 %/DD5.84 (R/DD 2.84) vs metals alone +12.45 %/DD4.11 (R/DD 3.03); production arm dominated by the drawdown brake",
+      "decision_raw": "COMBINED_NOT_BETTER",
+      "status": "OTHER",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V21-T1",
+      "family": "V21 breadth/portfolio trials",
+      "hypothesis": "C2-BREADTH: frozen C2 trend_pullback + causal core-8 EMA50 breadth alignment (LONG >0.50, SHORT <0.50, equal rejects, \u22656 eligible, \u2265100 bars)",
+      "data_costs": "20 pairs 730d, dev 2024-12-15..2026-06-14, 0.07 %/side + settled funding; pre-registered before replay",
+      "result": "dev cand n=1141 +0.0086 R PF 1.013 maxDD \u221288.64 R vs base n=1381 +0.0225 R PF 1.034 maxDD \u2212112.49 R; expectancy/PF fail dev gate",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V21-T2",
+      "family": "V21 breadth/portfolio trials",
+      "hypothesis": "VOL-FUND-BREADTH: V19 gate-first VOL+funding + same causal breadth alignment",
+      "data_costs": "same dev panel/rule",
+      "result": "dev cand n=218 +0.4023 R PF 1.846 maxDD \u221216.83 R vs base n=284 +0.4620 R PF 2.021 maxDD \u221215.75 R; expectancy/PF/maxDD fail dev gate",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V21-T3",
+      "family": "V21 breadth/portfolio trials",
+      "hypothesis": "PORTFOLIO-CORR: combined c2_ft + vol_funding, refuse same-side entry with \u22650.8 correlation over 30 closed 4h bars",
+      "data_costs": "20 pairs dev panel, MTM portfolio 1000/0.5 %/max_open 5/bar 4h/complete data",
+      "result": "base 433 trades +38.08 %/DD 17.37 %/R-ratio 2.19 vs cand 322 trades +21.34 %/DD 16.83 %/1.27; drawdown \u22120.54 pp but return \u221244 % (fails retention & ratio)",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V21-T4",
+      "family": "V21 breadth/portfolio trials",
+      "hypothesis": "PORTFOLIO-SAMESIDE: same combined book with same-side cap 1",
+      "data_costs": "same conventions",
+      "result": "base 433 trades +38.08 %/DD 17.37 % vs cand 202 trades +12.96 %/DD 12.53 %/R-ratio 1.03; drawdown \u22124.84 pp but return \u221266 % (fails retention & ratio)",
+      "decision_raw": "REJECTED_AT_DEV (holdout/unseen not evaluated)",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V5-MTM",
+      "family": "Risk/measurement tools & monitor fixes",
+      "hypothesis": "Mark-to-market replay (concurrent positions, margin, fees, funding, gaps, liquidation) gives a different risk picture than resampling realised R",
+      "data_costs": "risk/DD calibration vs the bootstrap on identical books",
+      "result": "MTM DD 3\u201341 % above realised-only; historical path at the 26th\u201383rd bootstrap percentile; 22\u201331 % of trades exit worse than \u22121 R",
+      "decision_raw": "**ADOPTED as the execution-aware risk engine** (`tools/portfolio_mtm.py`)",
+      "status": "OTHER",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V5-BUDGET",
+      "family": "Portfolio risk controls (DERISK, CORR-0.8, XASSET, V5-BUDGET)",
+      "hypothesis": "Capping aggregate open risk at 1 % (vs 0.25 % per trade) reduces drawdown",
+      "data_costs": "fixed before the run",
+      "result": "H8 0.25 %: 153/1 384 entries skipped, MTM DD 16.2 %\u219211.7 %, final equity 1.371 vs 1.289",
+      "decision_raw": "**INCONCLUSIVE for return, effective for DD capping**; needs walk-forward before any use",
+      "status": "OTHER",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V5-META",
+      "family": "Risk/measurement tools & monitor fixes",
+      "hypothesis": "Meta-label filter survives the imputation-leak fix",
+      "data_costs": "Addendum 3 (unchanged)",
+      "result": "H8 0/418 at p\u22650.5; C2 27 trades \u22120.334 R vs +0.0915 R, CI \u22120.80\u2026\u22120.04",
+      "decision_raw": "**REJECT**",
+      "status": "REJECTED",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "V5-GOLD",
+      "family": "Gold/Oil/PAXG Donchian breakout",
+      "hypothesis": "Gold/Oil edge is valid after removing non-executable spot shorts and incomplete funding",
+      "data_costs": "executability rule fixed before recompute",
+      "result": "67 trades, +0.6565 R, PF 2.038, P(DD\u226510 %) at 0.5 % = 0.003",
+      "decision_raw": "**PAPER_ONLY (n=67)**; previous 114-trade numbers withdrawn",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "docs/recovery/STRATEGY_TRIAL_LEDGER.md"
+    },
+    {
+      "id": "Hypothesis",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Finding",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Fix",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Decision",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "B-SD1",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d \u22120.147 R (PF 0.81); 180 d \u22120.150 R (n=293); 365 d \u22120.257 R (PF 0.68, n=290)",
+      "decision_raw": "BASELINE (negative)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "B-SD2",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d \u22120.352 R; 365 d \u22120.298 R (PF 0.57)",
+      "decision_raw": "BASELINE (negative)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "B-SDU",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d \u22120.549 R; 365 d \u22120.196 R (PF 0.70)",
+      "decision_raw": "BASELINE (negative)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "B-ADP",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "90 d +0.326 R (PF 1.49); 180 d +0.542 R (PF 1.91, n=89); 365 d +0.737 R (PF 2.17, n=97)",
+      "decision_raw": "BASELINE (positive)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "B-C2",
+      "family": "C2 trend_pullback frozen baseline",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "365 d +0.126 R (PF 1.21, n=391); 730 d +0.061 R",
+      "decision_raw": "BASELINE",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "B-GOLD",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "positive every instrument (see V17-GOLD); n=20\u201327 per instrument per year",
+      "decision_raw": "BASELINE (small n)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "F-1",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "S&D: no material improvement (\u22120.257 \u2192 \u22120.242 R); Adaptive: 0.737 \u2192 0.917 R but the filter is already enforced by the shipped trend gate",
+      "decision_raw": "**No incremental value for S&D; redundant for Adaptive**",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "F-2",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Adaptive 0.737 \u2192 1.028 R (n=77); C2 +0.120 \u2192 +0.075 R (no help)",
+      "decision_raw": "**Candidate for Adaptive only** (tested as V17-ADP2; not material)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "F-3",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no *positive* bucket passed FDR; the family's single FDR survivor is negative (Adaptive atr_pct 0.4\u20130.8 %: n=16, \u22120.880 R, q=0.0019, holdout \u22121.20 R)",
+      "decision_raw": "REJECTED as filters (the negative bucket is noted, not turned into a rule)",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "F-4",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "C2 positive-carry bucket: IS +0.292 R vs \u22120.165 R, uncorrected p=0.035, **BH q=0.61** on the in-sample half (the first run tested the pooled stream and overstated it; corrected per audit A2-F1)",
+      "decision_raw": "**Not an FDR discovery**; carried to a direct variant test (V17-C2F)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "F-5",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no bucket passed FDR",
+      "decision_raw": "REJECTED",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "F-6",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no bucket passed FDR",
+      "decision_raw": "REJECTED",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Diagnosis",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Hypothesis tested",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Prior art",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "ADP1/`strict_trend` (pair 4h EMA50>EMA200 + slope)",
+      "family": "unclassified",
+      "hypothesis": "remove mixed-structure trades",
+      "data_costs": "",
+      "result": "committed 10-pair 365 d run (`adaptive_strict_trend_365.json`): n=87, +0.887 R, PF 2.49, holdout +0.428 (vs baseline n=97, +0.737, PF 2.17, +0.388). The 5-pair/90-day probe had shown no effect; over a year it drops 10 trades",
+      "decision_raw": "**REJECTED as not material**: +0.15 R in-sample but only +0.04 R out of sample (n=46) \u2014 same conclusion as ADP2",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "ADP2/`btc_strict` (BTC 4h EMA50/200 structure)",
+      "family": "unclassified",
+      "hypothesis": "the shipping BTC filter (ADX\u226535 + 7-day direction) misses slow BTC structure",
+      "data_costs": "",
+      "result": "n=88, +0.829 R, PF 2.38, holdout +0.411 (vs +0.737 / 2.17 / +0.388 baseline)",
+      "decision_raw": "**REJECTED as not material** (+0.09 R from 9 trades)",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "ADP3/`funding_tailwind` (side-adjusted settled funding \u2265 5 bp before entry)",
+      "family": "unclassified",
+      "hypothesis": "funding carry identifies crowded, mean-reverting conditions",
+      "data_costs": "",
+      "result": "after fixing a pair-label bug (V17-A01): n=13 of 97, +1.173 R, PF 2.68, holdout \u22121.161 R on 4 trades",
+      "decision_raw": "**REJECTED (too few trades, holdout negative)**",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Implementation",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Data",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Result",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Fold disclosure",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Composition (365 d)",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Sensitivity",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Instrument check",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Correction",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "Result (executable, funding-adjusted, median fallback for pre-floor trades)",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-BOOKS",
+      "family": "C2 funding tailwind / short-only / E4",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Engine gate inside the frozen loop reproduces the V17 lists exactly: original 850/850, tailwind 321/321, short-only 290/290; accounting/constants/indicator checks pass; Free Pi implementation audit **ACCEPT**; runtime safety verified; services started 2026-12-15T03:47Z",
+      "decision_raw": "**RUNNING** \u2014 forward evidence accrues naturally, no fabricated trades",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-ADP-CONC",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "June = +54.2 of +71.5 R (75.8 %); 16 SHORT trades, 3 gap-through-target shorts = 70.5 % of June; unconstrained replay overstates crash capture",
+      "decision_raw": "Descriptive; live-like portfolio rules cut June to 57 % of R",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-ADP-LOCK",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "no lock 53.92 R / June 57.3 % / DD \u22128.65 / OOS 25.65; T=5: 37.87 / 51.6 % / \u22127.60 / 22.88 (fails OOS); T=10: 58.63 / 56.5 % / \u22127.60 / 26.54 (share \u22120.8 pp, not material); T=15: 56.69 / 58.5 % / \u22128.65 / 25.65 (share rises). **Correction:** the first run credited each trade's eventual R at entry instead of on exit (look-ahead) and showed a false +10 R gain; fixed to book R realised on exit, rerun",
+      "decision_raw": "**NOT SUPPORTED** \u2014 no threshold passes; no lock enabled",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-C2-REGIME",
+      "family": "C2 funding tailwind / short-only / E4",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "baseline Q3 \u22120.169 (81); tailwind Q3 \u22120.401 (24); short Q3 \u22120.341 (21); tailwind better in 7/8 cuts (LONG side loses); short-only better in **7/7** (bear/bull/range, high/mid/low vol, SHORT)",
+      "decision_raw": "**SUPPORTED**; negative quarter disclosed as common whipsaw",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-MECH-1",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=1926 +0.010 R PF 1.01; dev +0.037; holdout \u22120.062 (528)",
+      "decision_raw": "**REJECTED**",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-MECH-2",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=1714 \u22120.027 R PF 0.96; dev \u22120.069; holdout +0.091 (453)",
+      "decision_raw": "**REJECTED** (inconsistent)",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-MECH-3",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=1203 **+0.197 R PF 1.36**; dev +0.248; holdout +0.048 (303); 20/20 pairs positive; 4/4 folds (+0.331/+0.073/+0.358/+0.048); doubled cost +0.156/PF 1.27 (3\u00d7 +0.115); MC P(E\u22640)=0.5 %; Gate cross-check 180 d n=126 +0.134 PF 1.24",
+      "decision_raw": "**PROMISING_RESEARCH_CANDIDATE (weakening)** \u2014 no forward book yet",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-MECH-4",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=777 \u22120.073 R PF 0.70; holdout \u22120.104 (221)",
+      "decision_raw": "**REJECTED**",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-MECH-5",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "n=31 +0.060 R PF 1.10; dev +0.124; holdout \u22120.546 (3)",
+      "decision_raw": "**INSUFFICIENT** (holdout negative, too few)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-CORR2",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "10/20 caches had only 365 d, so 324 early trades were charged zero funding. Fetched full 2-year public history for all 20 pairs (2,196 events/pair, 2024-12-14\u21922026-12-15), added fail-closed coverage validation, reran mechanisms/robustness/portfolio/overlay. Corrections: MOM +0.012\u2192+0.010, TREND \u22120.025\u2192\u22120.027, VOL +0.200\u2192+0.197, RSI2 \u22120.073\u2192\u22120.073, FUNDING_DIV n18/\u22120.044\u2192n31/+0.060 (holdout still \u22120.546, n=3). All verdicts unchanged",
+      "decision_raw": "**CORRECTED**; prior mechanism numbers withdrawn, complete-funding evidence committed",
+      "status": "CORRECTED_FIXED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-CONT-1",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Full n=328 +0.479 R PF 2.07 maxDD \u221216.8R; dev +0.496 (261), holdout +0.412 (67, PF 1.89); 20/20 pairs positive; 4/4 folds (+0.612/+0.280/+0.686/+0.412); doubled cost +0.440/PF 1.95; MC P(E\u22640)=0.0%, DD95 19.3% at 1% risk; funding coverage 20/20 pairs valid (2,196 events/pair)",
+      "decision_raw": "**PROMISING_RESEARCH_CANDIDATE** \u2014 post-hoc overlay after seeing V18 results; no forward book, no live change",
+      "status": "PAPER_OR_RESEARCH_ONLY",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-OI",
+      "family": "V18 mechanism family (MOM/TREND/VOL/RSI2/FUNDING_DIV)",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "FLOW_REVERSAL n=272 \u22120.054 PF 0.91 (4/8 pairs) \u2192 REJECTED; OI_BUILD_CONTROL n=268 +0.160 PF 1.27 but last 90 d +0.017 and 6/8 pairs",
+      "decision_raw": "**REJECTED / INSUFFICIENT lead** (post-hoc control, short history)",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-PORT",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Adaptive+C2-short +62.8 % DD 6.6 % (vs 31.8/25.2 alone); Adaptive+C2-tailwind +60.2 % DD 7.8 %; Vol Expansion +22.4 % DD 11.7 % alone (corr 0.11\u20130.29 with crypto books), adding it gives 50.6 %/12.5 % and all-five 33.6 %/13.0 %; Gold +18.7 % DD 4.4 %",
+      "decision_raw": "Two-book crypto portfolio has the best return/drawdown balance; its DD is slightly above either book alone",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-CORR",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Funding changes mechanism expectancy by a few 0.001 R (VOL +0.2026\u2192+0.1995; PF 1.371\u21921.365; Gate +0.136\u2192+0.134; OI control +0.164\u2192+0.160); all verdicts unchanged. Portfolio VOL rows changed materially once exit dates were real (fixed: 514 trades/+59.7% \u2192 313/+22.4%); conclusion: VOL is not a strong full-risk portfolio diversifier",
+      "decision_raw": "**CORRECTED**; earlier draft numbers withdrawn, corrected evidence committed",
+      "status": "CORRECTED_FIXED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V18-730",
+      "family": "Adaptive Pro / Adaptive market filter",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "S&D V1/V2/Unified \u22120.179/\u22120.202/\u22120.139 R (PF 0.76/0.69/0.78; P(E\u22640) 99.7/98.9/93.9 %; 10/12 span folds negative); Adaptive +0.094 R (PF 1.12; P(E\u22640) 39.8 %; folds \u22120.533/\u22120.460/+0.256/+1.047; 6/22 months positive)",
+      "decision_raw": "**Adaptive downgraded to INSUFFICIENT_EVIDENCE** (365 d +0.737 was the last fold, concentrated in June); S&D confirmed REJECTED",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-CORR1",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Gate-first **n=357** (V18 overlay n=328; 327 overlap, 30 gate-first-only, 1 overlay-only; no same-pair overlaps). 730d: **+0.4483 R PF 1.978**; dev n284 +0.4620/PF2.021; holdout n73 +0.3950/1.820; folds +0.558/+0.297/+0.586/+0.395; doubled cost +0.4096/PF1.859; tripled +0.3709/PF1.748; MC P(E\u22640)=0.0%, DD95 21.04% at 1%; 14/24 exit months positive (58.3%); 19/20 pairs positive (ATOM \u22120.0553); SHORT +0.4941, LONG \u22120.0899",
+      "decision_raw": "**CORRECTED STREAM / PROMISING_RESEARCH_CANDIDATE**; V18-CONT-1 remains labelled post-hoc overlay; no live change",
+      "status": "CORRECTED_FIXED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-E1",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Unseen gate-first **n=436 +0.1408 R PF 1.254** (win 40.6%, maxDD \u221228.6R); baseline unfiltered n=1005 +0.0635/PF1.104; years 2020 +0.1637, 2021 \u22120.1472, 2022 +0.4795, 2023 +0.1043, 2024 +0.1261 (4/5 positive); trend bear +0.1708 / bull +0.0106 / range +0.1598; high +0.1827 / mid +0.0929 / low +0.1293; LONG +0.1431 (24), SHORT +0.1407 (412); funding coverage 8/8 = 1.000",
+      "decision_raw": "**PASS** (preregistered gate all true); caveats: smaller edge, 2021 negative, active-month positive share 41%; no qualification",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-E2",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Trend bear 149 +0.464, bull 63 +0.223, range 145 +0.530; vol high 163 +0.496, mid 147 +0.347, low 47 +0.598; months 14/24 positive (58.3%), holdout 50%; LONG negative; ATOM negative pair",
+      "decision_raw": "Descriptive; weakness disclosed, no filter change",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-IMP-1",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Dev n150 +0.6458/2.632; holdout n37 +0.6608/2.605; unseen n352 +0.1468/1.262; unseen positive-year share 0.60 < core 0.80",
+      "decision_raw": "**REJECTED_OUT_OF_SAMPLE**",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-IMP-2",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Dev n262 +0.4956/2.111; holdout n67 +0.4881/2.093; unseen n412 +0.1407/1.253 (not better than core unseen exp/PF)",
+      "decision_raw": "**REJECTED_OUT_OF_SAMPLE**",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-IMP-3",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Dev n237 +0.4701/2.070; holdout n64 +0.3784/1.870 (< core 0.395); unseen n357 +0.2087/1.393",
+      "decision_raw": "**REJECTED_OUT_OF_SAMPLE**",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-PORT",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "vol alone 119 trades +16.63% DD4.86%; adaptive+c2_short +62.82/DD6.57%; adaptive+c2_short+vol +49.69/9.06%; all existing 312 +53.59/DD10.72%; +vol 360 +42.69/DD12.77%; daily-R corr with adaptive 0.286, c2_ft 0.224, c2_short 0.245, gold 0.123",
+      "decision_raw": "**NO ALLOCATION/RISK INCREASE** \u2014 keep isolated research book",
+      "status": "NOT_ADOPTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-C2-DIAG",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "64 processed pair-bars; 2 raw ADA SHORT signals; first carry 3.869e-5 (0.3869 bp) vs +5e-5 (0.5 bp), short 0.1131 bp \u2192 filtered; second accepted at 04:00Z in both books; historical raw 2261/17520 pair-bars, pass 21.3% tailwind / 19.5% short",
+      "decision_raw": "**NO DEFECT**; no filter loosened",
+      "status": "NOT_ADOPTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-VOL-IMPL",
+      "family": "VOL expansion + funding tailwind",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Engine/parity/tests/docs in `edge-vol-funding` 13fe839 (36 vol tests, 127 paper suite passed); parity 357/357 max error 5e-9, 20/20 funding coverage; audit impl_r2 **ACCEPT conditional**, fixes M1/M2/M4/L4; closure_r1 **ACCEPT**; state dir mode700 + sandbox once + startup verified (service PID 3747083, cycles 2, health ok, existing PIDs unchanged)",
+      "decision_raw": "**ACCEPT / STARTED** (isolated research paper book only)",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-QA",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "Final run **48 page records, 0 problems, 0 overflow, 0 non-2xx APIs**, 0 unexpected console errors; 45 screenshots + short trace; 3 confirmed defects fixed in separate worktree: paper Since-start return mismatch, admin email-verify wrong endpoint, billing Request Live first-request 400; `tests/test_v19_playwright_qa_regressions.py` 4 passed (+49 targeted existing)",
+      "decision_raw": "**QA PASS after fixes**; no production deploy",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-FWD",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-V16.7-RPT",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-V16.7-FIX",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V19-HOST-MAINT",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "",
+      "result": "",
+      "decision_raw": "",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-V16.7-W1",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "V16.7 report tooling; baseline continuity required",
+      "result": "97/97 samples, 0 missing/failed/gaps/restarts/duplicates, identity unchanged, reboot false, verify ok, integrity ok; C2 1035.7966\u21921021.2522 (\u221214.5444, maxDD 2.187%); commit `8591454`",
+      "decision_raw": "**PASS**",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-V16.7-W2",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "same",
+      "result": "97/97 samples, 0 missing/failed/gaps/restarts/duplicates, identity unchanged, reboot false, verify ok, integrity ok; C2 1021.2522\u2192996.2974 (\u221224.9548, maxDD 2.505%); commit `bfbe9e1`",
+      "decision_raw": "**PASS**",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-C2-DD",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "Read-only live state + committed 730d and unseen baselines",
+      "result": "Peak 1070.6499 (2026-12-16T16:01Z) \u2192 trough 996.2974 (2026-12-19T04:03Z), \u2212$74.3525 / \u22126.945%, 2.50 days; 12 closed since peak (8 Stop Loss, 4 Time), all SHORT, realised \u2212$19.9841 / \u22123.7882 R; balance is mark-to-market giveback of unrealised gains; max losing streak 4; trailing 8 entries stopped. Historical baseline maxDD \u221246.45 R / streak 26; unseen maxDD \u221239.45 R / streak 29",
+      "decision_raw": "**NO DEFECT / NO RULE CHANGE** \u2014 within historical distribution; descriptive only",
+      "status": "NOT_ADOPTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-C2-E1",
+      "family": "C2 trend_pullback frozen baseline",
+      "hypothesis": "",
+      "data_costs": "n\u226540, exp>0, PF\u22651.10, \u226560% year buckets n\u22655 positive; adapter must reproduce 730d baseline 850/850",
+      "result": "Adapter 850/850, 0 mismatches; unseen n=1833, win 36.7%, **+0.0724 R**, PF 1.118, maxDD \u221239.59 R, 5/6 year buckets positive (2019 n6 negative; 2020\u20132024 positive); LONG +0.1388 / SHORT +0.0027; BTC/ETH negative",
+      "decision_raw": "**PASS**",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-C2-E2",
+      "family": "C2 funding tailwind / short-only / E4",
+      "hypothesis": "",
+      "data_costs": "All E1 gates + beats unseen baseline expectancy",
+      "result": "n=657, win 37.6%, **+0.1137 R**, PF 1.192, maxDD \u221222.91 R, 4/5 year buckets positive (2020 negative); beats E1 exp; LONG n68 +0.4617 / SHORT n589 +0.0736; high-vol \u22120.1493; ETH/LTC negative",
+      "decision_raw": "**PASS** (research only; no rule change)",
+      "status": "NOT_ADOPTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-C2-E3",
+      "family": "C2 funding tailwind / short-only / E4",
+      "hypothesis": "",
+      "data_costs": "Same as E2",
+      "result": "n=589, win 36.8%, **+0.0736 R**, PF 1.122, maxDD \u221232.89 R, 4/5 year buckets positive (2020 negative); beats E1 exp; high-vol \u22120.2137; ETH/LTC negative",
+      "decision_raw": "**PASS** (research only; no rule change)",
+      "status": "NOT_ADOPTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-C2-E4",
+      "family": "C2 funding tailwind / short-only / E4",
+      "hypothesis": "",
+      "data_costs": "Same E1 gates + beats unseen baseline expectancy",
+      "result": "n=567, win 36.0%, +0.0651 R, PF 1.106, maxDD \u221226.50 R; in-sample 730d range +0.1935 R but unseen 0.0651 < baseline 0.0724",
+      "decision_raw": "**REJECTED_OOS** \u2014 in-sample artefact; no rescue tuning",
+      "status": "REJECTED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-MON-FIX",
+      "family": "Risk/measurement tools & monitor fixes",
+      "hypothesis": "",
+      "data_costs": "Root cause + regression test; separate worktree; not deployed",
+      "result": "`(age_s or 1e9)` treated valid 0.0 s as missing; next sample ok/no restarts. Fix `age_within()` on branch `fix/v20-monitor-heartbeat-zero` @ `217609c` (pushed, not deployed); targeted tests 57 passed",
+      "decision_raw": "**FIXED (branch only)**",
+      "status": "CORRECTED_FIXED",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-VOL-GLITCH",
+      "family": "Risk/measurement tools & monitor fixes",
+      "hypothesis": "",
+      "data_costs": "Read-only state/journal disclosure",
+      "result": "`ATOM/USDT:USDT: invalid OHLCV`; next cycle 20:05:11Z ok; same PID, state persisted, cycles 1248\u21921250, 0 open/3 closed, `funding_unresolved=0`, error retained",
+      "decision_raw": "**TRANSIENT / DISCLOSED** \u2014 no code change",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-FWD",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "`tools/v19_forward_monitor.py`, read-only",
+      "result": "All 8 services active; monitor heartbeat ok 468 samples 0 critical/missed no restart; C2 original 4053 cycles/996.2974/18 closed/PF 0.922; C2 FT 1569/959.2511/8; C2 short 1568/959.2575/8; VOL 1250/984.5757/3; staging Adaptive 11 closed \u22120.9903, Gold 2 open, equity 100.0110, unrealised null",
+      "decision_raw": "**OBSERVED** \u2014 100-trade floor unmet for every book; no qualification",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    },
+    {
+      "id": "V20-TESTS",
+      "family": "unclassified",
+      "hypothesis": "",
+      "data_costs": "Unit tests for gates, verdicts, streaks, drawdown, rolling worst",
+      "result": "`tests/test_v20_research.py` + V19 QA/policy targeted suite **25 passed**",
+      "decision_raw": "**PASS**",
+      "status": "OTHER",
+      "source": "STRATEGY_EXPERIMENT_LEDGER.md"
+    }
+  ],
+  "v24_trials": {
+    "V24-T1": {
+      "title": "C2/VOL causal regime/side guard",
+      "verdict": "REJECT",
+      "decision": "REJECTED_AT_DEV",
+      "failed_gates": [
+        "net_expectancy",
+        "profit_factor",
+        "drawdown_no_worse",
+        "year_bucket_stability",
+        "chronological_halves",
+        "cost_stress",
+        "mtm_cross_check",
+        "multiple_testing"
+      ],
+      "passed_gates_count": 8,
+      "note": "C2 arm failed return/risk; VOL arm positive return/risk/cost/halves/stability but failed pre-registered multiplicity BH adj p=0.3188 DSR=0.0151; no retry/tuning"
+    },
+    "V24-T2": {
+      "title": "C2/VOL pair-centred funding-gate selection rework (COFG)",
+      "verdict": "REJECT",
+      "decision": "REJECTED_AT_DEV",
+      "failed_gates": [
+        "arm_c2_return",
+        "arm_vol_return",
+        "pooled_return",
+        "year_stability",
+        "chronological_halves",
+        "regime_context",
+        "side_metrics",
+        "ci_positive",
+        "multiple_testing",
+        "pbo_diagnostic"
+      ],
+      "passed_gates_count": 7,
+      "note": "Mechanism confirmed pooled SHORT share 88.98%->68.18% (-20.80pp) but return/PF/baseline/halves/sides/multiplicity failed (pooled cand +0.1042R PF1.176 vs base +0.1451R PF1.257); no retry/tuning"
+    },
+    "V24-T3": {
+      "title": "Exit-policy giveback candidate (+1R 50% scale-out)",
+      "verdict": "REJECT",
+      "decision": "REJECTED_AT_DEV",
+      "failed_gates": [
+        "vs_baseline_return",
+        "chronological_halves",
+        "regime_context",
+        "multiple_testing",
+        "portfolio_risk"
+      ],
+      "passed_gates_count": 13,
+      "note": "Candidate +0.0865R PF1.1881 maxDD-37.38R vs baseline +0.1110R PF1.1844 maxDD-51.39R; drawdown better but expectancy/baseline/robustness/multiplicity/risk gates failed; deterministic rerun equal; no retry/tuning"
+    },
+    "V24-T4": {
+      "title": "Adaptive volatility/regime context (high BTC-vol gate)",
+      "verdict": "REJECT",
+      "decision": "REJECTED_AT_DEV",
+      "failed_gates": [
+        "G2_profit_factor",
+        "G5_sample_adequacy",
+        "G6_calendar_year_buckets",
+        "G7_chronological_halves",
+        "G8_cost_stress",
+        "G9_sides",
+        "G11_concentration",
+        "G12_portfolio_bootstrap",
+        "G14_parity_causality"
+      ],
+      "passed_gates": [
+        "G1_net_expectancy",
+        "G3_improvement_vs_baseline",
+        "G4_drawdown",
+        "G10_funding_integrity",
+        "G13_mtm_cross_check",
+        "G15_independent_reproduction"
+      ],
+      "passed_gates_count": 6,
+      "k4_parity_subset_failed": true,
+      "k7_independent_reviewer_pending": true,
+      "note": "Verdict REJECT unchanged after evidence-integrity reporting correction af0f426; candidate n=49 +0.0375R PF1.050 vs baseline n=107 -0.0714R PF0.907; failed PF<1.10, sample<60% baseline, 2025 negative, early half negative, 2x/3x negative, SHORT negative, pair concentration CHR 185%, bootstrap P(DD>=15%) 0.4342, K4 BEL subset mismatch; no retry/tuning"
+    }
+  },
+  "binding_rejections": [
+    "V21-T1",
+    "V21-T2",
+    "V21-T3",
+    "V21-T4",
+    "V19-IMP-1",
+    "V19-IMP-2",
+    "V19-IMP-3",
+    "V20-C2-E4",
+    "DERISK",
+    "CORR-0.8",
+    "XASSET",
+    "M1",
+    "M2",
+    "M3",
+    "H4",
+    "H5",
+    "H6",
+    "CARRY-8H",
+    "CARRY-7D",
+    "SD-V1",
+    "SD-V2",
+    "SD-U",
+    "SD-RJ",
+    "V24-T1",
+    "V24-T2",
+    "V24-T3",
+    "V24-T4"
+  ],
+  "cross_cutting_failure_modes": [
+    {
+      "mode": "Cost/funding floor",
+      "evidence": "H6/CARRY-8H gross carry real but net negative at fees; CARRY-7D -0.0729R PF0.912; V24-T1/T2/T3/T4 fail net hurdles; S&D variants -0.13..-0.25R",
+      "lesson": "Require net expectancy after 7bps/side + all settled funding and 2x/3x stress on identical trades; no zero-funding fallback"
+    },
+    {
+      "mode": "Out-of-sample / holdout collapse",
+      "evidence": "V19-IMP-1/2/3 strong dev then rejected OOS; V21-T1/T2 dev fail; V24-T1 VOL arm fails multiplicity; V24-T4 K4 parity subset mismatch",
+      "lesson": "Fresh unseen pairs/time window; pre-registration commit before fetch; causality/truncation/parity tests; no parameter grids"
+    },
+    {
+      "mode": "Weak robustness/halves/concentration",
+      "evidence": "V24-T3 halves/regime fail; V24-T4 early-half negative/2025 negative/CHR 185% of candidate R; Adaptive edge concentrated in June 2026 crash/top-2 pairs",
+      "lesson": "Require both halves, quarter breadth, side/leg positivity, <=35% single-pair concentration, cost stress, bootstrap risk"
+    },
+    {
+      "mode": "Multiplicity/data snooping",
+      "evidence": "V24 T1/T2/T3/T4 multiple_testing fail; DSR/PBO/BH; RSI/F-3 negative FDR survivor; V18/V22 corrections",
+      "lesson": "Pre-register max 3 new hypotheses and correct BH-FDR q=0.10 across them; DSR n_trials=110; CSCV PBO<=0.20"
+    },
+    {
+      "mode": "Look-ahead / reporting defects",
+      "evidence": "V22 T0 causal study fix; V24 parser/cache/pycache false reject bug; T4 gate key/manifest hash alias; T4 wrong decision reason",
+      "lesson": "Fix validators/reporting with regression tests; preserve original verdicts/evidence; no silent relabel; verify hashes both file and canonical self-hash"
+    },
+    {
+      "mode": "Risk/measurement mismatch",
+      "evidence": "V5-MTM adopted; V5-REGIME diagnostic only; V5-META rejected; V5-BUDGET inconclusive; DERISK/CORR/XASSET rejected; V24 T4 bootstrap P(DD>=15%) huge despite PF>1",
+      "lesson": "Use 1x gross fixed rules + calendar-day stationary bootstrap P(DD>=15%)<=0.10, MTM/realized report, no leverage, no weakening"
+    }
+  ],
+  "t4_audit_resolution": {
+    "verdict": "REJECT unchanged",
+    "original_issue": "runner misread pass-key gates and manifest file-vs-canonical hash alias, producing invalid-integrity/all-gates-failed decision text",
+    "verified": [
+      "pre-reg SHA matches file+result+record",
+      "manifest file SHA 54cfa... and canonical SHA 9e1c... both valid; result recorded file SHA",
+      "original result file unchanged",
+      "tests/test_v24_t4.py 9 passed on raw cache",
+      "6 gates passed, 9 failed; K4 fail; K7 pending"
+    ],
+    "resolution_commits": {
+      "runner_fix": "e5e9815",
+      "t4_correction": "af0f426",
+      "t4_correction_record": "54ddf1d"
+    },
+    "no_retry_or_tuning": true
+  },
+  "v25_application": "V25 audit selected three genuinely different mechanisms (intraday session momentum, cross-sectional funding carry, volume-shock reversal), pre-registered all three before fetching new unseen 12-pair data, and rejected all three honestly after fixed evaluation; no historical rejected hypothesis was repeated or re-tuned."
+}
