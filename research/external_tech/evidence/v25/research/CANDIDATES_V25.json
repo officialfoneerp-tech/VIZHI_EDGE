@@ -1,0 +1,359 @@
+{
+  "stage": "V25-R (reconciled to locked protocol and GLM review)",
+  "status": "selection_complete",
+  "selection_count": 3,
+  "scope": {
+    "research_only": true,
+    "data_fetched": false,
+    "network_tools_used": false,
+    "production_changes": false
+  },
+  "evaluation_window": {
+    "start_utc": "2025-01-06T00:00:00Z",
+    "end_utc": "2026-12-22T00:00:00Z",
+    "cutoff_utc": "2026-12-22T00:00:00Z",
+    "calendar_days": 715,
+    "timezone": "UTC closed 1h bars stamped by open time",
+    "end_note": "715 daily UTC buckets 2025-01-06..2026-12-21 inclusive; final-boundary costs at 2026-12-22T00:00Z assigned to final bucket"
+  },
+  "validation_universe": {
+    "proposed_pairs": [
+      "STRKUSDT",
+      "ONDOUSDT",
+      "TAOUSDT",
+      "MEMEUSDT",
+      "XLMUSDT",
+      "EGLDUSDT",
+      "ETHFIUSDT",
+      "LDOUSDT",
+      "PENDLEUSDT",
+      "JTOUSDT",
+      "CKBUSDT",
+      "NOTUSDT"
+    ],
+    "pairs_format": "BASE/USDT:USDT",
+    "unseen_confirmation": {
+      "status": "confirmed_by_authoritative_universe_audit",
+      "details": "Locked to the 12 audited pairs in UNIVERSE_AUDIT_V25.json; zero exact pair-token matches in prior VIZHI worktrees/config/evidence; eligible trading Binance USD-M USDT perpetuals onboard<=2024-06-01 ranked by 24h quote volume at 2026-12-23T10:00Z; metadata-only, no kline/funding fetched.",
+      "reserve_list": null
+    },
+    "remaining_limitations": [
+      "24h quote-volume ranking uses a market statistic ending 2026-12-23T10:00Z (one day after evaluation window end); could correlate with recent liquidity/regime/performance; disclosed selection-bias limitation; no evaluation history consulted and no post-data replacement.",
+      "No evaluation data fetched before pre-registration commit; raw cache never committed."
+    ]
+  },
+  "common_protocol": {
+    "closed_bars_only": true,
+    "entry_rule": "fill only at a bar open at or after signal availability (strict delay where specified)",
+    "funding_rule": "actual settled funding events with entry_ms < funding_ts <= exit_ms; signed cash flow -weight * rate; missing settlement is fail-closed",
+    "cost_model": {
+      "baseline_bps_per_side": 7.0,
+      "stress_multipliers": [
+        2.0,
+        3.0
+      ],
+      "stress_bps_per_side": [
+        14.0,
+        21.0
+      ],
+      "weight_change_cost": "0.0007 * sum_i |w_new_i - w_old_i| in portfolio NAV",
+      "initial_entry_cost_on_1x_gross": "7 bps",
+      "exit_cost_on_1x_gross": "7 bps",
+      "leverage": "none, max 1.0x gross"
+    },
+    "no_parameter_sweep": true,
+    "no_tuning": true
+  },
+  "common_gates": {
+    "G1_data_quality_causality_parity": "Zero missing 1h bars in each fetched range (zero gap tolerance, fail-closed), zero duplicates/misaligned/OHLC/NaN/nonpositive; 100% funding completeness (>=1 settled event per required 8h bucket, zero missing settlement); no lookahead; independent parity audit exact; synthetic causality/truncation tests pass.",
+    "G2_net_expectancy_return": "At 7 bps/side plus settled funding, net portfolio return over evaluation window > 0 and mean net PnL per closed trade > 0 (H1,H3) or per weekly portfolio period > 0 (H2).",
+    "G3_profit_factor": "PF = gross profit / |gross loss| on net trade PnL (H1,H3) or net weekly portfolio PnL (H2) >= 1.10 at 1x.",
+    "G4_cost_stress": "At 2x (14 bps/side) and 3x (21 bps/side), net return > 0 and PF > 1.00 at both stress levels.",
+    "G5_halves_quarters": "Halves split 2025-12-29T00:00:00Z; both halves net return > 0. Calendar quarters 2025Q1-2026Q4: at least 5 of 8 positive and max single-quarter contribution <= 50% of total net PnL.",
+    "G6_side_pair_concentration_sample": "Minimum closed trades: H1 >= 100, H3 >= 100; H2 >= 40 weekly periods. H1/H3 long and short subsets each net PnL > 0 and each >= 20% of trades. H2 low-funding long leg and high-funding short leg each net PnL > 0. No single pair > 35% of total net PnL.",
+    "G7_risk_benchmarks": "Daily MTM returns over 715 UTC days (flat=0; NO_TRADE Sharpe defined 0); annualized Sharpe (mean/std_ddof1*sqrt(365), rf=0) >0 and > each benchmark; calendar-day stationary block bootstrap 5,000 runs seed 20260101, block length tools/mc_robustness.optimal_block_length(r_d)[stationary] (Politis-White 2004 flat-top, c=2, cap min(3*sqrt(n),n/3); fallback 5 days if <10 nonzero days), stationary_bootstrap_indices (Politis-Romano geometric); E_t=1+cumsum(r_resampled), P(maxDD>=15%)<=0.10 at 1x gross, report P(DD>=10%); net return > NO_TRADE; daily PnL/NAV equations in V25_COMMON_PROTOCOL.md \u00a76.",
+    "G8_multiple_testing": "BH-FDR q=0.10 across 3 hypotheses using one-sided stationary block-bootstrap p-values for mean daily net return >0 (centered returns; 10,000 resamples; seed 20260102; fixed block length 5 days; p=(1+#{boot_mean>=obs_mean})/10001); BH-adjusted p<=0.10 per candidate. DSR>=0.95 daily returns n_trials=110 with empirical trial-Sharpe variance from exactly 7 streams (3 candidates, BUY_HOLD, ALWAYS_LONG_SESSION, STATIC_LS, CONTINUATION); conservative-variance DSR diagnostic only. CSCV PBO<=0.20 exactly as protocol G8: S=8 contiguous daily blocks, C(8,4)=70 splits, PBO=fraction where IS-best candidate is below cross-candidate median OOS Sharpe.",
+    "G9_independent_reproduction": "Clean-room second implementation reproduces per-pair closed trade counts exactly and net return and funding PnL within +/-0.5 percentage points absolute; otherwise reject.",
+    "G10_preregistration_integrity": "Data fetched only after pre-registration commit; no threshold changes; any tuning or peeking voids the test."
+  },
+  "selected_hypotheses": [
+    {
+      "id": "V25-H1-SESSION-MOMENTUM",
+      "title": "Intraday session momentum: first UTC hourly bar predicts last UTC hourly bar",
+      "selected": true,
+      "mechanism": "Intraday time-of-day session momentum / liquidity provision: first 00:00 UTC hourly return proxies session pressure and may predict the last 23:00 UTC hourly return of the same UTC day.",
+      "evidence": [
+        "Shen, Urquhart & Wang (2022), Financial Review 57(2):319-344, DOI 10.1111/fire.12290: first half-hour positively predicts last half-hour; strongest in high-volume/volatility sessions; liquidity provision interpretation.",
+        "Wen, Bouri, Xu & Zhao (2022), North American Journal of Economics and Finance 62:101733, DOI 10.1016/j.najef.2022.101733: intraday momentum and reversal in BTC/ETH/LTC/XRP; patterns change around jumps, FOMC, liquidity and COVID."
+      ],
+      "fixed_rule": {
+        "universe": "12 validation pairs",
+        "days": "Each UTC day D from 2025-01-06 through 2026-12-20 inclusive",
+        "signal": "At 01:00 UTC after close of 00:00 UTC hourly bar: d = sign(close_00/open_00 - 1); skip only if return zero; missing bar fails G1",
+        "entry": "Open of same day's 23:00 UTC bar",
+        "exit": "Open of next day's 00:00 UTC bar (close of 23:00 bar)",
+        "holding_period": "1 hour",
+        "stop_target": "None; no trailing exit or scale-out",
+        "sizing": "Equal 1/12 portfolio notional per signal pair; up to 12 concurrent sleeves; max 1.0x gross; no leverage",
+        "overlap_cooldown": "One position per pair per day; no same-pair overlap by construction",
+        "funding": "All settled funding events with entry_ms < funding_ts <= exit_ms; 00:00 UTC exit settlement included fail-closed",
+        "costs": "7 bps/side on entry and exit notional",
+        "no_lookahead": "Signal known at 01:00 UTC; entry at 23:00 UTC; no data after 01:00 used",
+        "fallback_on_missing_data": "Any missing required bar fails G1 (zero gap tolerance); skip only zero-return days; funding 100% fail-closed"
+      },
+      "benchmarks": [
+        {
+          "id": "NO_TRADE",
+          "definition": "Flat, net return 0"
+        },
+        {
+          "id": "BUY_HOLD",
+          "definition": "Equal-weight all 12 pairs (1/12 each, 1x gross), enter 2025-01-06T00:00Z open, exit 2026-12-22T00:00Z open, 7 bps/side, all settled funding"
+        },
+        {
+          "id": "ALWAYS_LONG_SESSION",
+          "definition": "Identical timing, 1/12 sizing, costs and funding to H1, but always long the last-hour session every available day"
+        }
+      ],
+      "gates": [
+        "G1_data_quality_causality_parity",
+        "G2_net_expectancy_return: net return > 0 and mean net PnL per closed trade > 0",
+        "G3_profit_factor: PF >= 1.10 on closed trade net PnL",
+        "G4_cost_stress: net > 0 and PF > 1.00 at 2x and 3x",
+        "G5_halves_quarters: both halves > 0; >=5/8 quarters positive; max quarter <=50% of total net",
+        "G6_side_pair_concentration_sample: >=100 closed trades; long and short subsets each net > 0 and >=20% of trades; no pair >35% of total net PnL",
+        "G7_risk_benchmarks: daily 715-bucket MTM Sharpe > 0 and > each named benchmark; stationary block bootstrap (5,000 runs seed 20260101, block length from tools/mc_robustness.optimal_block_length(r)[stationary] Politis-White flat-top c=2 cap min(3sqrt(n),n/3), fallback 5 days if <10 nonzero; Politis-Romano geometric resampling; E_t=1+cumsum(r_boot)); P(maxDD>=15%) <= 0.10 at 1x gross; report P(DD>=10%); exact daily PnL/NAV equations in V25_COMMON_PROTOCOL.md \u00a76",
+        "G8_multiple_testing: BH-FDR q=0.10 across 3 hypotheses using one-sided stationary block-bootstrap p-values for mean daily net return >0 (centered returns, 10,000 resamples seed 20260102, fixed block 5 days, p=(1+#{boot_mean>=obs_mean})/10001); BH-adjusted p <= 0.10 required per candidate; DSR >= 0.95 using daily returns with n_trials=110 and empirical trial-Sharpe variance from exactly the 7 streams (3 candidates, BUY_HOLD, ALWAYS_LONG_SESSION, STATIC_LS, CONTINUATION; conservative-variance DSR reported diagnostic only); CSCV PBO <= 0.20 exactly as protocol G8 defines: S=8 contiguous daily blocks, C(8,4)=70 splits, IS-best candidate (highest IS Sharpe, ties by ID ascending) fails split if OOS Sharpe below cross-candidate OOS median; PBO=failures/70",
+        "G9_independent_reproduction: exact trade counts, net/funding within +/-0.5 pp",
+        "G10_preregistration_integrity: no tuning, data unseen until pre-registration commit"
+      ],
+      "duplicate_check": {
+        "distinct_from_all_binding_rejections": true,
+        "summary": "Time-of-day intraday session rule; no SD zones/structure, no Adaptive/regime/BTC-vol filter, no trend/EMA, no M1-M3 multi-day momentum, no H4 range reversion, no H5 vol-contraction breakout, no H6/CARRY funding, no Donchian, no DERISK/CORR/XASSET/V5-BUDGET overlay, no C2/VOL/V19/V20/V21/V24 guard, funding-gate or scale-out rule.",
+        "binding_families_checked": [
+          "SD-V1/V2/U/RJ",
+          "Adaptive/ADP1/ADP2/ADP3",
+          "V24-T4",
+          "trend continuation/EMA pullback",
+          "M1/M2/M3 momentum",
+          "H4 range mean reversion",
+          "H5 volatility-contraction breakout",
+          "H6/CARRY-8H/CARRY-7D",
+          "Gold/Oil Donchian",
+          "DERISK",
+          "CORR-0.8",
+          "XASSET",
+          "V5-BUDGET",
+          "C2/VOL funding-tailwind",
+          "V19-IMP-1/2/3",
+          "V19-CORR1",
+          "V21 breadth/correlation/same-side",
+          "V21-T1..T4",
+          "V20-C2-E4",
+          "V24-T1",
+          "V24-T2",
+          "V24-T3"
+        ]
+      },
+      "risks": [
+        "14 bps round-trip on a 1h hold may exceed the edge.",
+        "Every trade exits at 00:00 UTC and fail-closed charges/credits the 00:00 funding settlement, potentially eroding returns.",
+        "Daily boundary liquidity and missing-bar/data-gap risk.",
+        "Portfolio can become fully directional when all 12 first-hour signs align.",
+        "Academic evidence is half-hour and BTC-centric; hourly Binance USD-M alt adaptation unproven.",
+        "Zero-return days and path dependence; no parameter tuning permitted."
+      ]
+    },
+    {
+      "id": "V25-H2-XS-FUNDING-CARRY",
+      "title": "Cross-sectional funding-rate carry: long lowest-funding / short highest-funding alt perpetuals",
+      "selected": true,
+      "mechanism": "Perpetual funding compensates one-sided leverage demand; cross-sectional relative funding is a carry factor: long low-funding (or negative-funding) perps and short high-funding perps, equal-weight market-neutral in notional.",
+      "evidence": [
+        "Schmeling, Schrimpf & Todorov (2023), BIS Working Paper 1087; Management Science DOI 10.1287/mnsc.2024.05069: large volatile crypto carry up to 60% p.a.; high carry predicts later crashes.",
+        "He, Manela, Ross & von Wachter, arXiv:2212.06888v5: funding as long-pay/short-receive equilibrating perp and spot, varying across coins/time.",
+        "PERP3 (IREF 2026, S1059056026010816) and SSRN 7736138 provide supporting cross-sectional funding context, not proof of this rule.",
+        "hummingbot/hummingbot Apache-2.0 scripts/v2_funding_rate_arb.py: cross-exchange funding differentials (not copied, not single-venue cross-section).",
+        "Mykola-Quant/funding-rate-carry-falsification MIT HEAD 14a0aeda326b7693febd79226074de4a7fa79fce: single-asset delta-neutral funding timing negative after costs; caution only.",
+        "blitzcrieg1/sentinel-trader-research MIT HEAD f5d348e071ffcf524110d26a0bbb44b38a747aff: unverified alt-perp carry claims; no long live track record.",
+        "santzmr/funding-rate-arbitrage (no license shown; read-only evidence): single-asset BTC carry -1.52% over 3.2y on 33 trades at taker fees."
+      ],
+      "fixed_rule": {
+        "universe": "12 validation pairs",
+        "decision_times": "Mondays 01:00 UTC; first 2025-01-06T01:00Z, last 2026-12-14T01:00Z",
+        "signal": "Mean settled funding over [prev Monday 00:00Z, current Monday 00:00Z) = 21 contiguous 8h buckets; require >=1 settled event in every bucket; dynamic events all included; invalid pair/week fails G1",
+        "ranking": "Ascending mean funding; ties broken by symbol ascending; long bottom 3 (lowest funding), short top 3 (highest funding); each leg weight 1/6 portfolio notional (long 0.5, short 0.5, gross 1.0, net 0)",
+        "entry": "Open of Monday 02:00 UTC bar (one hour after decision)",
+        "exit": "Open of following Monday 02:00 UTC bar",
+        "holding_period": "7 days",
+        "stop_target": "None",
+        "invalid_signal_action": "Fail G1 and reject hypothesis (fail-closed, no partial book, no flat fallback)",
+        "overlap_cooldown": "Weekly non-overlapping rebalances; no same-pair overlap",
+        "funding": "All settled funding events in (entry_ms, exit_ms] credited as -weight * rate; any missing settlement fail-closed reject",
+        "costs": "0.0007 * sum_i |w_new_i - w_old_i| at each rebalance; initial entry 7 bps on 1.0 gross; final liquidation 7 bps on 1.0",
+        "no_lookahead": "Funding window ends strictly before decision; entry at least one full hour after decision",
+        "fallback_on_missing_data": "Any missing 8h funding bucket or bar fails G1 and rejects; no flat fallback",
+        "pair_attribution": "Pair PnL = sum price contribution w_i*ret + funding -w_i*rate - turnover fee 0.0007*|w_new_i-w_old_i|; long/short legs per protocol \u00a76"
+      },
+      "benchmarks": [
+        {
+          "id": "NO_TRADE",
+          "definition": "Flat, net return 0"
+        },
+        {
+          "id": "BUY_HOLD",
+          "definition": "Equal-weight all 12 pairs (1/12 each, 1x gross), enter 2025-01-06T00:00Z open, exit 2026-12-22T00:00Z open, 7 bps/side, all settled funding"
+        },
+        {
+          "id": "STATIC_LS",
+          "definition": "Same Monday 02:00 rebalance timing/costs/funding as H2; long first 6 pairs alphabetically (CKB, EGLD, ETHFI, JTO, LDO, MEME) at +1/12 each; short last 6 (NOT, ONDO, PENDLE, STRK, TAO, XLM) at -1/12 each (total +0.5 long / -0.5 short, gross 1.0); no funding signal"
+        }
+      ],
+      "gates": [
+        "G1_data_quality_causality_parity",
+        "G2_net_expectancy_return: net return > 0 and mean net PnL per weekly portfolio period > 0",
+        "G3_profit_factor: PF >= 1.10 on net weekly portfolio PnL",
+        "G4_cost_stress: net > 0 and PF > 1.00 at 2x and 3x",
+        "G5_halves_quarters: both halves > 0; >=5/8 quarters positive; max quarter <=50% of total net",
+        "G6_side_pair_concentration_sample: >=40 weekly periods; both long and short funding legs net > 0; no pair >35% of total net PnL",
+        "G7_risk_benchmarks: daily 715-bucket MTM Sharpe > 0 and > each named benchmark; stationary block bootstrap (5,000 runs seed 20260101, block length from tools/mc_robustness.optimal_block_length(r)[stationary] Politis-White flat-top c=2 cap min(3sqrt(n),n/3), fallback 5 days if <10 nonzero; Politis-Romano geometric resampling; E_t=1+cumsum(r_boot)); P(maxDD>=15%) <= 0.10 at 1x gross; report P(DD>=10%); exact daily PnL/NAV equations in V25_COMMON_PROTOCOL.md \u00a76",
+        "G8_multiple_testing: BH-FDR q=0.10 across 3 hypotheses using one-sided stationary block-bootstrap p-values for mean daily net return >0 (centered returns, 10,000 resamples seed 20260102, fixed block 5 days, p=(1+#{boot_mean>=obs_mean})/10001); BH-adjusted p <= 0.10 required per candidate; DSR >= 0.95 using daily returns with n_trials=110 and empirical trial-Sharpe variance from exactly the 7 streams (3 candidates, BUY_HOLD, ALWAYS_LONG_SESSION, STATIC_LS, CONTINUATION; conservative-variance DSR reported diagnostic only); CSCV PBO <= 0.20 exactly as protocol G8 defines: S=8 contiguous daily blocks, C(8,4)=70 splits, IS-best candidate (highest IS Sharpe, ties by ID ascending) fails split if OOS Sharpe below cross-candidate OOS median; PBO=failures/70",
+        "G9_independent_reproduction: exact trade counts, net/funding within +/-0.5 pp",
+        "G10_preregistration_integrity: no tuning, data unseen until pre-registration commit"
+      ],
+      "duplicate_check": {
+        "distinct_from_all_binding_rejections": true,
+        "summary": "Cross-sectional 12-pair long/short funding factor, not single-asset time-series carry (H6/CARRY-8H/CARRY-7D); not a funding gate on another strategy (V24-T2) and not a single-asset funding/vol overlay (C2/VOL, V19-IMP); distinct from all momentum, range, breakout, zone, Donchian and portfolio-overlay families.",
+        "binding_families_checked": [
+          "SD-V1/V2/U/RJ",
+          "Adaptive/ADP1/ADP2/ADP3",
+          "V24-T4",
+          "trend continuation/EMA pullback",
+          "M1/M2/M3 momentum",
+          "H4 range mean reversion",
+          "H5 volatility-contraction breakout",
+          "H6/CARRY-8H/CARRY-7D",
+          "Gold/Oil Donchian",
+          "DERISK",
+          "CORR-0.8",
+          "XASSET",
+          "V5-BUDGET",
+          "C2/VOL funding-tailwind",
+          "V19-IMP-1/2/3",
+          "V19-CORR1",
+          "V21 breadth/correlation/same-side",
+          "V21-T1..T4",
+          "V20-C2-E4",
+          "V24-T1",
+          "V24-T2",
+          "V24-T3"
+        ]
+      },
+      "risks": [
+        "No spot leg: not delta-neutral; market beta and relative price moves can dominate funding P&L.",
+        "Carry crashes and short squeezes; high carry predicts later crashes per academic evidence.",
+        "Funding regime shifts and possible crowding of high-funding shorts.",
+        "Only 12 pairs, 3 per side, single venue; single-pair concentration risk.",
+        "Weekly turnover and 7 bps/side costs; 2x/3x stress may be negative as single-asset falsification evidence warns.",
+        "21 contiguous 8h grid buckets in the 7-day signal window and 21 buckets in the 7-day holding period each require >=1 settled event (100% funding completeness, fail-closed); dynamic 1h/4h/8h settled events handled from actual records.",
+        "Unverified open-source claims are not relied on as proof."
+      ]
+    },
+    {
+      "id": "V25-H3-VOLSHOCK-REVERSAL",
+      "title": "Volume-shock short-term reversal: 1h 3-sigma + 2x-volume event, 4h contrarian hold",
+      "selected": true,
+      "mechanism": "Event-driven liquidity provision / inventory-risk reversal: a large 1h return with abnormal volume is absorbed by liquidity providers and partially reverses over the next 4 hours, especially in lower-activity pairs.",
+      "evidence": [
+        "Bianchi, Babiak & Dickerson (2022), Journal of Banking & Finance 142; Riksbank Working Paper 413: short-term reversal/liquidity-provision returns concentrated in lower-activity pairs; lagged return x volume interaction; inventory risk/adverse selection.",
+        "Zaremba (2021), ScienceDirect S1057521921002349: short-term reversal, momentum and liquidity effects in crypto; background only.",
+        "Shen et al. (2022) and Wen et al. (2022): intraday patterns differ around jumps, liquidity and regime changes; motivates volume-confirmed shock event."
+      ],
+      "fixed_rule": {
+        "universe": "12 validation pairs",
+        "bar_data": "Closed 1h UTC bars with quote-asset volume",
+        "event_definition": "At close of bar t (known at t+1h): r_t = close_t/close_{t-1}-1; sigma_t = population stdev (ddof=0) of r_{t-30..t-1}; V_t = quoteAssetVolume_t; M_t = median(V_{t-30..t-1}); require 31 prior closes/30 prior volume bars and sigma_t > 0; event if |r_t| >= 3.0*sigma_t AND V_t >= 2.0*M_t.",
+        "direction": "Contrarian: -sign(r_t)",
+        "entry": "Open of bar t+1",
+        "exit": "Open of bar t+5 (4 bars later)",
+        "holding_period": "4 hours",
+        "stop_target": "None; no trailing exit or scale-out",
+        "sizing": "Each concurrent position 1/12 portfolio notional; max 1.0x gross; no leverage; at each timestamp if existing plus new >12, keep existing and accept new signals in ascending alphabetical symbol order; skip/log excess",
+        "overlap_cooldown": "Same pair fixed 24h cooldown from entry; no same-pair overlap",
+        "funding": "All settled funding events in (entry_ms, exit_ms] credited as -weight * rate; any missing settlement fail-closed reject",
+        "costs": "7 bps/side on entry and exit notional",
+        "evaluation_events": "Entry open >= 2025-01-06T01:00Z and exit open <= 2026-12-22T00:00Z",
+        "no_lookahead": "Event uses closed bar t at t+1h; entry at open t+1 with slippage in 7 bps; no future data",
+        "fallback_on_missing_data": "Any missing required bar fails G1 (zero gap tolerance); sigma<=0 skips event; funding 100% fail-closed"
+      },
+      "benchmarks": [
+        {
+          "id": "NO_TRADE",
+          "definition": "Flat, net return 0"
+        },
+        {
+          "id": "BUY_HOLD",
+          "definition": "Equal-weight all 12 pairs (1/12 each, 1x gross), enter 2025-01-06T00:00Z open, exit 2026-12-22T00:00Z open, 7 bps/side, all settled funding"
+        },
+        {
+          "id": "CONTINUATION",
+          "definition": "Same events, entries, exits, 1/12 sizing, cooldown, 12-sleeve cap, costs and funding as H3, but position in shock direction sign(r_t)"
+        }
+      ],
+      "gates": [
+        "G1_data_quality_causality_parity",
+        "G2_net_expectancy_return: net return > 0 and mean net PnL per closed trade > 0",
+        "G3_profit_factor: PF >= 1.10 on closed trade net PnL",
+        "G4_cost_stress: net > 0 and PF > 1.00 at 2x and 3x",
+        "G5_halves_quarters: both halves > 0; >=5/8 quarters positive; max quarter <=50% of total net",
+        "G6_side_pair_concentration_sample: >=100 closed trades; long and short event subsets each net > 0 and >=20% of trades; no pair >35% of total net PnL",
+        "G7_risk_benchmarks: daily 715-bucket MTM Sharpe > 0 and > each named benchmark; stationary block bootstrap (5,000 runs seed 20260101, block length from tools/mc_robustness.optimal_block_length(r)[stationary] Politis-White flat-top c=2 cap min(3sqrt(n),n/3), fallback 5 days if <10 nonzero; Politis-Romano geometric resampling; E_t=1+cumsum(r_boot)); P(maxDD>=15%) <= 0.10 at 1x gross; report P(DD>=10%); exact daily PnL/NAV equations in V25_COMMON_PROTOCOL.md \u00a76",
+        "G8_multiple_testing: BH-FDR q=0.10 across 3 hypotheses using one-sided stationary block-bootstrap p-values for mean daily net return >0 (centered returns, 10,000 resamples seed 20260102, fixed block 5 days, p=(1+#{boot_mean>=obs_mean})/10001); BH-adjusted p <= 0.10 required per candidate; DSR >= 0.95 using daily returns with n_trials=110 and empirical trial-Sharpe variance from exactly the 7 streams (3 candidates, BUY_HOLD, ALWAYS_LONG_SESSION, STATIC_LS, CONTINUATION; conservative-variance DSR reported diagnostic only); CSCV PBO <= 0.20 exactly as protocol G8 defines: S=8 contiguous daily blocks, C(8,4)=70 splits, IS-best candidate (highest IS Sharpe, ties by ID ascending) fails split if OOS Sharpe below cross-candidate OOS median; PBO=failures/70",
+        "G9_independent_reproduction: exact trade counts, net/funding within +/-0.5 pp",
+        "G10_preregistration_integrity: no tuning, data unseen until pre-registration commit"
+      ],
+      "duplicate_check": {
+        "distinct_from_all_binding_rejections": true,
+        "summary": "Event-driven 1h volume-confirmed 3-sigma shock reversal with 4h hold; not H4 range mean reversion (no range state), not H5 volatility-contraction breakout (requires expansion/volume and trades contrarian), not M1-M3 momentum, not H6/CARRY funding, not SD/Adaptive/Donchian or DERISK/CORR/XASSET/V5-BUDGET or V19/V20/V21/V24 guard/scale-out variants.",
+        "binding_families_checked": [
+          "SD-V1/V2/U/RJ",
+          "Adaptive/ADP1/ADP2/ADP3",
+          "V24-T4",
+          "trend continuation/EMA pullback",
+          "M1/M2/M3 momentum",
+          "H4 range mean reversion",
+          "H5 volatility-contraction breakout",
+          "H6/CARRY-8H/CARRY-7D",
+          "Gold/Oil Donchian",
+          "DERISK",
+          "CORR-0.8",
+          "XASSET",
+          "V5-BUDGET",
+          "C2/VOL funding-tailwind",
+          "V19-IMP-1/2/3",
+          "V19-CORR1",
+          "V21 breadth/correlation/same-side",
+          "V21-T1..T4",
+          "V20-C2-E4",
+          "V24-T1",
+          "V24-T2",
+          "V24-T3"
+        ]
+      },
+      "risks": [
+        "14 bps round-trip on 4h holds may exceed the event edge.",
+        "Stressed-hour slippage can be worse than 7 bps/side; 2x/3x stress is decisive.",
+        "Event clustering in crashes hits 12-sleeve cap; FIFO alphabetical skipping introduces path dependence and adverse selection.",
+        "Short entries in crashes face squeeze and gap risk; no stop/target.",
+        "Funding settlement can occur inside the 4h hold and is charged fail-closed.",
+        "Volume/missing-bar precision and cooldown/signal timestamp handling required.",
+        "Lower-activity pairs may have thinner books and higher execution costs."
+      ]
+    }
+  ],
+  "rejected_candidates": [],
+  "rejection_summary": {
+    "count": 0,
+    "reason": "None of the three source-pack candidates was too close to a binding rejected family or unimplementable under the rules; all three are selected subject to mandatory manifest-difference audit and fail-closed gates."
+  }
+}

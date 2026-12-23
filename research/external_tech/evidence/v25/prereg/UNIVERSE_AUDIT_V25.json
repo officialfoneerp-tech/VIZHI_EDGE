@@ -1,0 +1,162 @@
+{
+  "generated_utc": "2026-12-23T10:10:53.764281+00:00",
+  "method": "selected top 12 eligible Binance USD-M USDT perpetuals by 24h quote volume at 2026-12-23T10:00Z, onboard<=2024-06-01, with zero exact pair-token matches in all prior VIZHI committed worktrees/evidence/config; metadata-only (no kline/funding data fetched)",
+  "selection_time_utc": "2026-12-23T10:10:53.764281+00:00",
+  "pairs": {
+    "STRK/USDT:USDT": {
+      "symbol": "STRKUSDT",
+      "pair": "STRK/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1708448400000,
+      "onboard_utc": "2024-02-20T17:00:00+00:00",
+      "quote_volume_24h": 180344324.740848,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "ONDO/USDT:USDT": {
+      "symbol": "ONDOUSDT",
+      "pair": "ONDO/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1705755600000,
+      "onboard_utc": "2024-01-20T13:00:00+00:00",
+      "quote_volume_24h": 106321019.02471,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "TAO/USDT:USDT": {
+      "symbol": "TAOUSDT",
+      "pair": "TAO/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1712845800000,
+      "onboard_utc": "2024-04-11T14:30:00+00:00",
+      "quote_volume_24h": 91365552.13,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "MEME/USDT:USDT": {
+      "symbol": "MEMEUSDT",
+      "pair": "MEME/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1699012800000,
+      "onboard_utc": "2023-11-03T12:00:00+00:00",
+      "quote_volume_24h": 42265527.4306208,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "XLM/USDT:USDT": {
+      "symbol": "XLMUSDT",
+      "pair": "XLM/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1579507200000,
+      "onboard_utc": "2020-01-20T08:00:00+00:00",
+      "quote_volume_24h": 34853522.44723,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "EGLD/USDT:USDT": {
+      "symbol": "EGLDUSDT",
+      "pair": "EGLD/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1600066800000,
+      "onboard_utc": "2020-09-14T07:00:00+00:00",
+      "quote_volume_24h": 17761792.416,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "ETHFI/USDT:USDT": {
+      "symbol": "ETHFIUSDT",
+      "pair": "ETHFI/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1710775800000,
+      "onboard_utc": "2024-03-18T15:30:00+00:00",
+      "quote_volume_24h": 16725975.33305,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "LDO/USDT:USDT": {
+      "symbol": "LDOUSDT",
+      "pair": "LDO/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1663743600000,
+      "onboard_utc": "2022-09-21T07:00:00+00:00",
+      "quote_volume_24h": 9783781.3715,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "PENDLE/USDT:USDT": {
+      "symbol": "PENDLEUSDT",
+      "pair": "PENDLE/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1690511400000,
+      "onboard_utc": "2023-07-28T02:30:00+00:00",
+      "quote_volume_24h": 8846139.3414,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "JTO/USDT:USDT": {
+      "symbol": "JTOUSDT",
+      "pair": "JTO/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1702029600000,
+      "onboard_utc": "2023-12-08T10:00:00+00:00",
+      "quote_volume_24h": 8267140.3862,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "CKB/USDT:USDT": {
+      "symbol": "CKBUSDT",
+      "pair": "CKB/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1677481200000,
+      "onboard_utc": "2023-02-27T07:00:00+00:00",
+      "quote_volume_24h": 7937270.163914,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    },
+    "NOT/USDT:USDT": {
+      "symbol": "NOTUSDT",
+      "pair": "NOT/USDT:USDT",
+      "status": "TRADING",
+      "contractType": "PERPETUAL",
+      "quoteAsset": "USDT",
+      "onboard_ms": 1715868000000,
+      "onboard_utc": "2024-05-16T14:00:00+00:00",
+      "quote_volume_24h": 7482339.1620174,
+      "prior_pair_token_matches": [],
+      "overlap_ok": true
+    }
+  },
+  "prior_worktrees_checked": [
+    "/home/ubuntu/edge-v22",
+    "/home/ubuntu/vizhi-autonomous/worktrees/T1",
+    "/home/ubuntu/vizhi-autonomous/worktrees/T2",
+    "/home/ubuntu/vizhi-autonomous/worktrees/T3",
+    "/home/ubuntu/vizhi-autonomous/worktrees/T4"
+  ],
+  "no_market_data_fetched": true,
+  "ok": true,
+  "locked_pair_count": 12,
+  "selection_time_note": "metadata exchangeInfo+24h ticker fetched at generated_utc; no kline/funding data fetched"
+}
