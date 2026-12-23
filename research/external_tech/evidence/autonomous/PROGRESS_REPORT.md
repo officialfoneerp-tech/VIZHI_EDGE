@@ -1,16 +1,16 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-23T16:12:07.993512+00:00
+Updated: 2026-12-23T16:27:13.191280+00:00
 
-- **Runner status:** `monitoring`; cycle 204
+- **Runner status:** `monitoring`; cycle 205
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 3769, "tier": "new", "today_tokens": "141167357 prompt / 584042 completion"}}
-- **Last checkpoint UTC:** 2026-12-23T16:12:07.993500+00:00
-- **Next checkpoint UTC:** 2026-12-23T16:17:07.993503+00:00
+- **Last checkpoint UTC:** 2026-12-23T16:27:13.191260+00:00
+- **Next checkpoint UTC:** 2026-12-23T16:32:13.191272+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 9, "equity": 954.3186, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_original": {"closed": 20, "equity": 988.2084, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 9, "equity": 954.3433, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 984.9733, "funding_unresolved": 0, "health": "ok", "open": 5}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": ["errors_since_start"], "gap_s": 898.0, "ok": false, "restart_detected": false, "samples": 763, "ts": "2026-12-23T16:10:56.341586+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 897.4, "ok": true, "restart_detected": false, "samples": 764, "ts": "2026-12-23T16:25:55.119562+00:00"}
 
 ## Experiments
 
@@ -20,10 +20,6 @@ Updated: 2026-12-23T16:12:07.993512+00:00
 | V24-T2 | C2/VOL funding-gate selection rework | rejected | 073b1785c01b58254dbc8e6fe2dd07861713867d | 09f91087bb7afb2737f61db84af6df458a028d779aa79e4cb53ac24b9b0a0c4e | REJECT |
 | V24-T3 | Exit-policy giveback candidate | rejected | 84cb9210d18ab9b63834ac6a18c9c0d77e532e2a | 884aa03b3c20cf99a638bfc29c8afd57d41206b0820e1538a4c01057c058fcaf | REJECT |
 | V24-T4 | Adaptive volatility/regime context | rejected | 36bea583608add77aa744e9813e36530c875fac5 | 9e1cfdc1d981479b81ea79f07afeb94830272e9d0aca0706fb0d0f88fc67e03e | REJECTED |
-
-## Paper monitoring alerts
-
-- monitor heartbeat not ok: critical=['errors_since_start']
 
 ## Recent runner alerts
 
