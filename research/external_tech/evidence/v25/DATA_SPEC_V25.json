@@ -1,0 +1,36 @@
+{
+  "spec_version": 1,
+  "task": "V25_RESEARCH_RESET",
+  "created_utc": "2026-12-23T10:20:00Z",
+  "purpose": "Validation data for V25 three pre-registered hypotheses; fetched only after pre-registration commit 5c1367c / d5909e0; raw cache never committed.",
+  "venue": "binance_usdm",
+  "source": "https://fapi.binance.com/fapi/v1/klines and /fapi/v1/fundingRate (public keyless)",
+  "cutoff_utc": "2026-12-22T00:00:00Z",
+  "evaluation_window": {
+    "start_utc": "2025-01-06T00:00:00Z",
+    "end_utc": "2026-12-22T00:00:00Z",
+    "daily_buckets": 715,
+    "note": "2025-01-06..2026-12-21 inclusive UTC dates"
+  },
+  "costs": {
+    "fee_per_side_bps": 7.0,
+    "stress_bps_per_side": [14.0, 21.0],
+    "funding": "all actual settled events with entry_ms < funding_ts <= exit_ms; >=1 event per 8h grid bucket required fail-closed"
+  },
+  "data_columns_1h": ["ts", "open", "high", "low", "close", "volume", "quote_volume"],
+  "pairs": [
+    "STRK/USDT:USDT",
+    "ONDO/USDT:USDT",
+    "TAO/USDT:USDT",
+    "MEME/USDT:USDT",
+    "XLM/USDT:USDT",
+    "EGLD/USDT:USDT",
+    "ETHFI/USDT:USDT",
+    "LDO/USDT:USDT",
+    "PENDLE/USDT:USDT",
+    "JTO/USDT:USDT",
+    "CKB/USDT:USDT",
+    "NOT/USDT:USDT"
+  ],
+  "unseen_note": "Locked universe audit research/external_tech/evidence/v25/prereg/UNIVERSE_AUDIT_V25.json; zero exact pair-token matches in prior VIZHI worktrees/config; metadata-only selection."
+}
