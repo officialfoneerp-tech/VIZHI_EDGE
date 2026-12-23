@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-23T14:41:10.167840+00:00",
+  "updated_utc": "2026-12-23T14:56:12.286508+00:00",
   "status": "monitoring",
-  "cycle": 199,
+  "cycle": 200,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -22,7 +22,7 @@
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "132394905 prompt / 569228 completion",
+        "today_tokens": "141167357 prompt / 584042 completion",
         "account": "@InDevBase"
       },
       "usage_after": {
@@ -31,7 +31,7 @@
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "132394905 prompt / 569228 completion",
+        "today_tokens": "141167357 prompt / 584042 completion",
         "account": "@InDevBase"
       },
       "delta": {
@@ -54,7 +54,7 @@
       "credit_remaining": 0,
       "bonus_remaining": 1000,
       "tier": "new",
-      "today_tokens": "132394905 prompt / 569228 completion",
+      "today_tokens": "141167357 prompt / 584042 completion",
       "account": "@InDevBase"
     }
   },
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-23T14:56:10.182230+00:00",
+    "checked_utc": "2026-12-23T15:11:12.302029+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-23T14:55:55.219152+00:00",
+      "ts": "2026-12-23T15:10:55.241439+00:00",
       "ok": true,
-      "samples": 758,
+      "samples": 759,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.2
+      "gap_s": 898.5
     }
   },
   "alerts": [
@@ -5747,9 +5747,9 @@
       "message": "T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])"
     }
   ],
-  "last_checkpoint_utc": "2026-12-23T14:56:10.245061+00:00",
-  "next_checkpoint_utc": "2026-12-23T15:01:10.245073+00:00",
-  "last_push_commit": "2e25ee88cb53efc5c8b4c4b22c65d77f42c25417",
+  "last_checkpoint_utc": "2026-12-23T15:11:32.704129+00:00",
+  "next_checkpoint_utc": "2026-12-23T15:16:32.704133+00:00",
+  "last_push_commit": "c334688e999615fc9d01df4fc5a5954bdc2ef1a9",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
@@ -5759,7 +5759,7 @@
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-23T14:11:03.202028+00:00",
+  "last_native_check_utc": "2026-12-23T15:11:32.704107+00:00",
   "active_task": null,
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
