@@ -771,8 +771,15 @@ def validate_result(task, worktree, prereg_sha, manifest_sha):
         problems.append('trial_id mismatch')
     if doc.get('pre_registration_sha256') != prereg_sha:
         problems.append('pre_registration_sha256 mismatch')
+    manifest_alias = False
     if manifest_sha and doc.get('fresh_manifest_sha256') != manifest_sha:
-        problems.append('fresh_manifest_sha256 mismatch')
+        manifest_file = Path(worktree) / paths['manifest']
+        file_sha = (hashlib.sha256(manifest_file.read_bytes()).hexdigest()
+                    if manifest_file.exists() else None)
+        if file_sha and doc.get('fresh_manifest_sha256') == file_sha:
+            manifest_alias = True
+        else:
+            problems.append('fresh_manifest_sha256 mismatch')
     if doc.get('verdict') != 'PASS':
         problems.append(f"result verdict={doc.get('verdict')}")
     gates = doc.get('gates')
@@ -782,7 +789,8 @@ def validate_result(task, worktree, prereg_sha, manifest_sha):
     else:
         for k, v in gates.items():
             if isinstance(v, dict):
-                passed = (v.get('passed') is True) or (v.get('ok') is True)
+                passed = ((v.get('passed') is True) or (v.get('ok') is True) or
+                          (v.get('pass') is True))
             else:
                 passed = (v is True)
             if not passed:
@@ -795,7 +803,8 @@ def validate_result(task, worktree, prereg_sha, manifest_sha):
         problems.append('metrics missing')
     return {'ok': not problems, 'problems': problems,
             'verdict': doc.get('verdict'), 'gates': gates,
-            'failed_gates': failed_gates}
+            'failed_gates': failed_gates,
+            'manifest_hash_alias': manifest_alias}
 
 
 def _commit_prereg(task, worktree, state):

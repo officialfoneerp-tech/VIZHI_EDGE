@@ -307,6 +307,38 @@ def test_run_native_stage_requires_marker_on_resume(tmp_path, monkeypatch):
     assert ('prompt', '/tmp/result.json', 30) in calls
 
 
+def test_validate_result_accepts_legacy_pass_key_and_manifest_file_hash(tmp_path):
+    wt = tmp_path / 'wt'; wt.mkdir()
+    paths = runner._task_paths('T1')
+    p = wt / paths['prereg']; p.parent.mkdir(parents=True)
+    body = ("# V24-T1 pre-registration\n\n" + '\n'.join(
+        f"## {s}\ncontent\n" for s in runner.REQUIRED_TEMPLATE_SECTIONS) +
+        "\nFresh unseen data, expectancy, profit factor, drawdown gates; research-only; no strategy change.\n" * 15)
+    p.write_text(body)
+    v = runner.validate_prereg('T1', wt)
+    assert v['ok'] is True
+    canonical = 'c' * 64
+    manifest = wt / paths['manifest']; manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text('{"ok": true, "manifest_sha256": "' + canonical + '"}\n')
+    file_sha = runner.hashlib.sha256(manifest.read_bytes()).hexdigest()
+    res = {
+        'trial_id': 'V24-T1', 'pre_registration_sha256': v['sha256'],
+        'fresh_manifest_sha256': file_sha,  # legacy file-hash representation
+        'verdict': 'PASS',
+        'gates': {'G1': {'pass': True}, 'G2': {'pass': False, 'value': 1}},
+        'reproduction_command': 'python tools/v24_t1.py',
+        'metrics': {'candidate': {'n': 10}},
+    }
+    rp = wt / paths['result']; rp.write_text(json.dumps(res))
+    bad = runner.validate_result('T1', wt, v['sha256'], canonical)
+    assert bad['ok'] is False and bad['failed_gates'] == ['G2']
+    assert 'fresh_manifest_sha256 mismatch' not in bad['problems']
+    res['gates']['G2']['pass'] = True
+    rp.write_text(json.dumps(res))
+    good = runner.validate_result('T1', wt, v['sha256'], canonical)
+    assert good['ok'] is True and good['manifest_hash_alias'] is True
+
+
 def test_fresh_data_spec_groups_disjoint_and_unseen():
     spec = json.loads((ROOT / 'research/external_tech/evidence/v24/FRESH_DATA_SPEC.json').read_text())
     p23 = {'BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'ADA', 'BNB', 'LTC', 'AVAX',
