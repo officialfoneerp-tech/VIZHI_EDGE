@@ -1,0 +1,1122 @@
+{
+  "generated_utc": "2026-12-23T18:46:18.818376+00:00",
+  "scope": "independent raw-data audit of V25-H2-XS-FUNDING-CARRY only; audit/diagnostics only; no tuning, gate change, promotion or trading",
+  "source_files": {
+    "manifest": {
+      "path": "/home/ubuntu/edge-v25-audit/research/external_tech/evidence/v25/DATA_MANIFEST_V25.json",
+      "file_sha256": "fd183597e29c9c81849465472964b0102b7a82572f7abe0fdbfa8d05633a9968",
+      "recorded_manifest_sha256": "88b49a50d0c156514d1ab8e4b88728031d2bebc665636d9d44843ad23e26139f"
+    },
+    "prereg_record": {
+      "path": "/home/ubuntu/edge-v25-audit/research/external_tech/evidence/v25/prereg/PREREGISTRATION_COMMIT.json",
+      "sha256": "afd09b1f05b0257b5fbd2d8f4dc66494229d70577a15439ca18fff039d669c45",
+      "pre_registration_commit": "d5909e04b4aae976a5e4c1a08365fbad6ace3965"
+    },
+    "trades_csv": {
+      "path": "/home/ubuntu/edge-v25-audit/research/external_tech/evidence/v25/trades_V25-H2.csv",
+      "sha256": "5e5fed96ada930a730d6714e2a6eb726b9dc4319bb2a13d26465bf2908a7c521"
+    },
+    "daily_csv": {
+      "path": "/home/ubuntu/edge-v25-audit/research/external_tech/evidence/v25/daily_pnl_v25.csv",
+      "sha256": "763f58dcc20aaf986a49008cca94ea1fb13692833e1e1b2830a4212246868352"
+    },
+    "raw_data_dir": "/home/ubuntu/vizhi-autonomous/public-data/V25"
+  },
+  "integrity": {
+    "manifest_ok": true,
+    "manifest_self_hash_reproducible": true,
+    "raw_files_checked": 24,
+    "raw_file_hashes_ok": true,
+    "prereg_files_ok": true
+  },
+  "raw_quality": {
+    "rows_1h": 391256,
+    "funding_rows": 71051,
+    "manifest_totals": {
+      "pairs_requested": 12,
+      "pairs_ok": 12,
+      "rows_1h": 391256,
+      "funding_rows": 71051,
+      "zero_volume_bars": 0
+    },
+    "issues_count": 0,
+    "issues_sample": [],
+    "ok": true
+  },
+  "prereg_timeline": {
+    "pre_registration_commit": {
+      "commit": "d5909e04b4aae976a5e4c1a08365fbad6ace3965",
+      "committer_utc": "2026-12-23T10:19:33+00:00",
+      "subject": "research(v25): pre-register three V25 reset hypotheses after independent review"
+    },
+    "hash_record_commit": {
+      "commit": "5c1367ca103c4b421157211c8dcb64d2b5a7175d",
+      "committer_utc": "2026-12-23T10:19:33+00:00",
+      "subject": "research(v25): record locked pre-registration commit and hashes before data fetch"
+    },
+    "pre_registration_recorded_utc": "2026-12-23T10:19:33.318840+00:00",
+    "validation_data_fetched_at_record": false,
+    "fetched_manifest_generated_utc": "2026-12-23T10:24:44.978707+00:00"
+  },
+  "pair_metadata": {
+    "STRK/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4287,
+        "8": 1
+      },
+      "eval_funding_events": 4289,
+      "eval_funding_rate_mean": -7.41368850547913e-06,
+      "eval_funding_rate_min": -0.00138923,
+      "eval_funding_rate_max": 0.00021412,
+      "avg_events_per_7d_week": 42.05,
+      "median_1h_quote_volume_usd": 636495.405735,
+      "median_24h_quote_volume_usd": 15275889.73764,
+      "min_1h_quote_volume_usd": 31412.403818,
+      "median_1h_quote_volume_2025Q1_usd": 730427.4064450001,
+      "max_abs_1h_close_return": 0.2664406779661016
+    },
+    "ONDO/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4287,
+        "8": 1
+      },
+      "eval_funding_events": 4289,
+      "eval_funding_rate_mean": -1.3858211704359992e-05,
+      "eval_funding_rate_min": -0.00482215,
+      "eval_funding_rate_max": 0.00071676,
+      "avg_events_per_7d_week": 42.05,
+      "median_1h_quote_volume_usd": 2776086.202695,
+      "median_24h_quote_volume_usd": 66626068.86468,
+      "min_1h_quote_volume_usd": 165620.23405,
+      "median_1h_quote_volume_2025Q1_usd": 7873749.91393,
+      "max_abs_1h_close_return": 0.18998048145738444
+    },
+    "TAO/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4287,
+        "8": 1
+      },
+      "eval_funding_events": 4289,
+      "eval_funding_rate_mean": 4.4123805082770246e-07,
+      "eval_funding_rate_min": -0.00359598,
+      "eval_funding_rate_max": 0.00027705,
+      "avg_events_per_7d_week": 42.05,
+      "median_1h_quote_volume_usd": 4369001.907965,
+      "median_24h_quote_volume_usd": 104856045.79115999,
+      "min_1h_quote_volume_usd": 343437.36321,
+      "median_1h_quote_volume_2025Q1_usd": 5214665.359085,
+      "max_abs_1h_close_return": 0.15319019339119844
+    },
+    "MEME/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4203,
+        "1": 334,
+        "8": 1,
+        "2": 1
+      },
+      "eval_funding_events": 4540,
+      "eval_funding_rate_mean": -0.0001428665462555066,
+      "eval_funding_rate_min": -0.02,
+      "eval_funding_rate_max": 5e-05,
+      "avg_events_per_7d_week": 44.51,
+      "median_1h_quote_volume_usd": 301223.73764725,
+      "median_24h_quote_volume_usd": 7229369.703534,
+      "min_1h_quote_volume_usd": 10370.9681464,
+      "median_1h_quote_volume_2025Q1_usd": 897773.6811695,
+      "max_abs_1h_close_return": 0.6585872576177283
+    },
+    "XLM/USDT:USDT": {
+      "dominant_funding_interval_h": "8h",
+      "eval_interval_histogram": {
+        "8": 2144
+      },
+      "eval_funding_events": 2145,
+      "eval_funding_rate_mean": -1.4992144522144521e-05,
+      "eval_funding_rate_min": -0.0006642,
+      "eval_funding_rate_max": 0.00019276,
+      "avg_events_per_7d_week": 21.03,
+      "median_1h_quote_volume_usd": 2342507.98292,
+      "median_24h_quote_volume_usd": 56220191.59007999,
+      "min_1h_quote_volume_usd": 241102.97407,
+      "median_1h_quote_volume_2025Q1_usd": 4818612.37341,
+      "max_abs_1h_close_return": 0.1340503055947343
+    },
+    "EGLD/USDT:USDT": {
+      "dominant_funding_interval_h": "8h",
+      "eval_interval_histogram": {
+        "8": 2144
+      },
+      "eval_funding_events": 2145,
+      "eval_funding_rate_mean": 7.690177156177158e-06,
+      "eval_funding_rate_min": -0.01736019,
+      "eval_funding_rate_max": 0.0001,
+      "avg_events_per_7d_week": 21.03,
+      "median_1h_quote_volume_usd": 218060.0718,
+      "median_24h_quote_volume_usd": 5233441.7232,
+      "min_1h_quote_volume_usd": 13200.7073,
+      "median_1h_quote_volume_2025Q1_usd": 427623.8099,
+      "max_abs_1h_close_return": 0.2339355718425089
+    },
+    "ETHFI/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4287,
+        "8": 1
+      },
+      "eval_funding_events": 4289,
+      "eval_funding_rate_mean": 6.6723082303567305e-06,
+      "eval_funding_rate_min": -0.0016042,
+      "eval_funding_rate_max": 0.00010382,
+      "avg_events_per_7d_week": 42.05,
+      "median_1h_quote_volume_usd": 1067864.139275,
+      "median_24h_quote_volume_usd": 25628739.3426,
+      "min_1h_quote_volume_usd": 73058.87797,
+      "median_1h_quote_volume_2025Q1_usd": 1980199.9892799999,
+      "max_abs_1h_close_return": 0.20470503076366264
+    },
+    "LDO/USDT:USDT": {
+      "dominant_funding_interval_h": "8h",
+      "eval_interval_histogram": {
+        "8": 2144
+      },
+      "eval_funding_events": 2145,
+      "eval_funding_rate_mean": 4.487418648018648e-05,
+      "eval_funding_rate_min": -0.00034421,
+      "eval_funding_rate_max": 0.0001,
+      "avg_events_per_7d_week": 21.03,
+      "median_1h_quote_volume_usd": 1208122.19315,
+      "median_24h_quote_volume_usd": 28994932.6356,
+      "min_1h_quote_volume_usd": 62185.9777,
+      "median_1h_quote_volume_2025Q1_usd": 3841657.7401,
+      "max_abs_1h_close_return": 0.22129620551034412
+    },
+    "PENDLE/USDT:USDT": {
+      "dominant_funding_interval_h": "8h",
+      "eval_interval_histogram": {
+        "8": 2144
+      },
+      "eval_funding_events": 2145,
+      "eval_funding_rate_mean": 4.119668065268066e-05,
+      "eval_funding_rate_min": -0.0006242,
+      "eval_funding_rate_max": 0.00029572,
+      "avg_events_per_7d_week": 21.03,
+      "median_1h_quote_volume_usd": 888990.8545,
+      "median_24h_quote_volume_usd": 21335780.508,
+      "min_1h_quote_volume_usd": 42867.3138,
+      "median_1h_quote_volume_2025Q1_usd": 1517345.81055,
+      "max_abs_1h_close_return": 0.16889976810100493
+    },
+    "JTO/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4287,
+        "8": 1
+      },
+      "eval_funding_events": 4289,
+      "eval_funding_rate_mean": -5.124191886220563e-05,
+      "eval_funding_rate_min": -0.01726278,
+      "eval_funding_rate_max": 9.492e-05,
+      "avg_events_per_7d_week": 42.05,
+      "median_1h_quote_volume_usd": 685601.9398,
+      "median_24h_quote_volume_usd": 16454446.555200001,
+      "min_1h_quote_volume_usd": 42380.2776,
+      "median_1h_quote_volume_2025Q1_usd": 1542069.73905,
+      "max_abs_1h_close_return": 0.2596277036702087
+    },
+    "CKB/USDT:USDT": {
+      "dominant_funding_interval_h": "8h",
+      "eval_interval_histogram": {
+        "8": 2144
+      },
+      "eval_funding_events": 2145,
+      "eval_funding_rate_mean": -3.2254317016317006e-05,
+      "eval_funding_rate_min": -0.01666868,
+      "eval_funding_rate_max": 0.0001,
+      "avg_events_per_7d_week": 21.03,
+      "median_1h_quote_volume_usd": 85905.67076099999,
+      "median_24h_quote_volume_usd": 2061736.0982639997,
+      "min_1h_quote_volume_usd": 3405.4364617,
+      "median_1h_quote_volume_2025Q1_usd": 297665.461595,
+      "max_abs_1h_close_return": 0.33904994259471866
+    },
+    "NOT/USDT:USDT": {
+      "dominant_funding_interval_h": "4h",
+      "eval_interval_histogram": {
+        "4": 4287,
+        "8": 1
+      },
+      "eval_funding_events": 4289,
+      "eval_funding_rate_mean": 1.1340522266262578e-06,
+      "eval_funding_rate_min": -0.0175131,
+      "eval_funding_rate_max": 5e-05,
+      "avg_events_per_7d_week": 42.05,
+      "median_1h_quote_volume_usd": 249864.70032195,
+      "median_24h_quote_volume_usd": 5996752.8077267995,
+      "min_1h_quote_volume_usd": 9515.3899916,
+      "median_1h_quote_volume_2025Q1_usd": 1603697.8538270001,
+      "max_abs_1h_close_return": 0.8259717314487633
+    }
+  },
+  "funding_completeness": {
+    "signal_boundaries_checked": 25704,
+    "signal_missing_count": 0,
+    "signal_missing_sample": [],
+    "hold_boundaries_checked": 25704,
+    "hold_missing_count": 0,
+    "hold_missing_sample": [],
+    "ok": true
+  },
+  "reconstruction": {
+    "weeks": 102,
+    "total_net_additive": 1.4309068765447241,
+    "total_price": 1.324276171544724,
+    "total_funding": 0.168230705,
+    "total_fees": 0.0616,
+    "reported_total_net": 1.43090688,
+    "reported_total_price": 1.3242761715447247,
+    "reported_total_funding": 0.16823070499999998,
+    "reported_total_fees": 0.061599999999999995,
+    "abs_diff_reported_total_net": 3.4552758432226938e-09,
+    "max_abs_diff_vs_committed_csv": {
+      "price": 1.3183898417423734e-16,
+      "funding": 9.996344030316351e-17,
+      "fee": 9.985502008591496e-17,
+      "net": 1.249000902703301e-16,
+      "long_leg": 1.6653345369377348e-16,
+      "short_leg": 1.249000902703301e-16
+    },
+    "pair_attribution_max_abs_diff": 1.6653345369377348e-16,
+    "long_leg_recomputed": 0.5328141953700551,
+    "short_leg_recomputed": 0.8980926811746689,
+    "long_leg_abs_diff": 0.0,
+    "short_leg_abs_diff": 3.3306690738754696e-16,
+    "weight_mismatch_weeks": 0,
+    "profit_factor_weekly": 2.26003040600017,
+    "positive_weeks": 62,
+    "mean_week_net": 0.014028498789654158,
+    "additive_final_nav": 2.430906876544724,
+    "additive_realized_maxdd": 0.12041631551651064,
+    "compounded_weekly_final_factor": 3.693792894199488,
+    "compounded_weekly_total_return": 2.693792894199488,
+    "compounded_weekly_maxdd": 0.2226462792030536,
+    "compounded_daily_maxdd": 0.24885768498390906,
+    "halves_weekly_index_split_early_net": 0.7868757898597823,
+    "halves_weekly_index_split_late_net": 0.6440310866849416,
+    "halves_note": "These are weekly-index 51/51 split diagnostics, NOT protocol G5. Protocol G5 halves are daily_buckets.halves using the locked 2025-12-29T00:00Z daily-bucket split.",
+    "top5_weeks_share": 0.5047248761251993,
+    "top5_weeks": [
+      {
+        "week": 99,
+        "entry_ms": 1796004000000,
+        "net": 0.222513855862855,
+        "price": 0.20984701919618828,
+        "funding": 0.01360017,
+        "longs": [
+          "XLM/USDT:USDT",
+          "CKB/USDT:USDT",
+          "ONDO/USDT:USDT"
+        ],
+        "shorts": [
+          "JTO/USDT:USDT",
+          "NOT/USDT:USDT",
+          "LDO/USDT:USDT"
+        ]
+      },
+      {
+        "week": 44,
+        "entry_ms": 1762740000000,
+        "net": 0.14673200559967353,
+        "price": 0.1454305672663402,
+        "funding": 0.0020014383333333335,
+        "longs": [
+          "STRK/USDT:USDT",
+          "MEME/USDT:USDT",
+          "ETHFI/USDT:USDT"
+        ],
+        "shorts": [
+          "LDO/USDT:USDT",
+          "JTO/USDT:USDT",
+          "PENDLE/USDT:USDT"
+        ]
+      },
+      {
+        "week": 32,
+        "entry_ms": 1755482400000,
+        "net": 0.12154501162860312,
+        "price": 0.12136186329526978,
+        "funding": 0.000649815,
+        "longs": [
+          "ETHFI/USDT:USDT",
+          "XLM/USDT:USDT",
+          "MEME/USDT:USDT"
+        ],
+        "shorts": [
+          "CKB/USDT:USDT",
+          "EGLD/USDT:USDT",
+          "PENDLE/USDT:USDT"
+        ]
+      },
+      {
+        "week": 43,
+        "entry_ms": 1762135200000,
+        "net": 0.1158527649072336,
+        "price": 0.11439312157390029,
+        "funding": 0.0023929766666666665,
+        "longs": [
+          "CKB/USDT:USDT",
+          "STRK/USDT:USDT",
+          "MEME/USDT:USDT"
+        ],
+        "shorts": [
+          "LDO/USDT:USDT",
+          "NOT/USDT:USDT",
+          "TAO/USDT:USDT"
+        ]
+      },
+      {
+        "week": 73,
+        "entry_ms": 1780279200000,
+        "net": 0.11557065801236657,
+        "price": 0.11417245134569992,
+        "funding": 0.0018648733333333336,
+        "longs": [
+          "ONDO/USDT:USDT",
+          "PENDLE/USDT:USDT",
+          "JTO/USDT:USDT"
+        ],
+        "shorts": [
+          "ETHFI/USDT:USDT",
+          "CKB/USDT:USDT",
+          "EGLD/USDT:USDT"
+        ]
+      }
+    ],
+    "ex_top5_weeks_total": 0.7086925805339921,
+    "ex_top5_weeks_mean": 0.007306109077670021,
+    "ex_top5_weeks_pf": 1.62406171541775,
+    "ex_top5_weeks_sharpe_annualized": 1.3615902192671394,
+    "ex_top5_weeks_maxdd_additive": 0.13494523075667766,
+    "ex_top5_weeks_positive": 57,
+    "top5_days_share": 0.3132925177071399,
+    "max_week_net": 0.222513855862855,
+    "min_week_net": -0.09815071069019492
+  },
+  "provenance_mix": {
+    "price_share_of_net": 0.9254803322648877,
+    "funding_share_of_net": 0.11756928962857062,
+    "fees_share_of_net": -0.04304962189345845,
+    "price_share_of_gross_price_plus_funding": 0.887283129046971,
+    "funding_share_of_gross_price_plus_funding": 0.11271687095302897,
+    "funding_gross_annualized_on_initial_base": 0.08588001024475525,
+    "price_gross_annualized_on_initial_base": 0.6760290945647891,
+    "note": "Shares are arithmetic contributions to the protocol linear PnL. A positive funding PnL is genuine carry income but is a minority of the result."
+  },
+  "pair_details": {
+    "STRK/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 1.5666309523809526e-05,
+      "median_signal_weekly_sum_rate": 0.000657985,
+      "median_signal_mean_bp": 0.15666309523809527,
+      "median_signal_weekly_sum_bp": 6.57985,
+      "implied_annualized_median_weekly_sum_pct": 3.4215220000000004,
+      "long_weeks": 32,
+      "short_weeks": 3,
+      "price_pnl": 0.029666996991616047,
+      "funding_pnl": 0.008048123333333334,
+      "fee_pnl": 0.005133333333333336,
+      "net_pnl": 0.03258178699161604,
+      "share_of_total_net": 0.022770026146140803
+    },
+    "ONDO/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 7.683571428571428e-06,
+      "median_signal_weekly_sum_rate": 0.00032271000000000003,
+      "median_signal_mean_bp": 0.07683571428571428,
+      "median_signal_weekly_sum_bp": 3.2271000000000005,
+      "implied_annualized_median_weekly_sum_pct": 1.6780920000000001,
+      "long_weeks": 40,
+      "short_weeks": 4,
+      "price_pnl": 0.14128970901158466,
+      "funding_pnl": 0.013038855000000002,
+      "fee_pnl": 0.004900000000000002,
+      "net_pnl": 0.14942856401158466,
+      "share_of_total_net": 0.10442927241527877
+    },
+    "TAO/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 1.4917032520325205e-05,
+      "median_signal_weekly_sum_rate": 0.0006191100000000001,
+      "median_signal_mean_bp": 0.14917032520325205,
+      "median_signal_weekly_sum_bp": 6.1911000000000005,
+      "implied_annualized_median_weekly_sum_pct": 3.2193720000000003,
+      "long_weeks": 26,
+      "short_weeks": 1,
+      "price_pnl": 0.17608310274077235,
+      "funding_pnl": 0.004530484999999999,
+      "fee_pnl": 0.0037333333333333333,
+      "net_pnl": 0.176880254407439,
+      "share_of_total_net": 0.12361409208861991
+    },
+    "MEME/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 2.142059523809524e-05,
+      "median_signal_weekly_sum_rate": 0.0008996650000000001,
+      "median_signal_mean_bp": 0.2142059523809524,
+      "median_signal_weekly_sum_bp": 8.99665,
+      "implied_annualized_median_weekly_sum_pct": 4.6782580000000005,
+      "long_weeks": 32,
+      "short_weeks": 7,
+      "price_pnl": -0.1100047133270134,
+      "funding_pnl": 0.03420865499999999,
+      "fee_pnl": 0.003966666666666666,
+      "net_pnl": -0.07976272499368008,
+      "share_of_total_net": -0.05574277844431551
+    },
+    "XLM/USDT:USDT": {
+      "schedule": "8h",
+      "median_signal_mean_rate": -7.52e-06,
+      "median_signal_weekly_sum_rate": -0.00015791999999999998,
+      "median_signal_mean_bp": -0.0752,
+      "median_signal_weekly_sum_bp": -1.5791999999999997,
+      "implied_annualized_median_weekly_sum_pct": -0.8211839999999998,
+      "long_weeks": 51,
+      "short_weeks": 12,
+      "price_pnl": 0.16131970687840666,
+      "funding_pnl": 0.006626778333333333,
+      "fee_pnl": 0.005833333333333335,
+      "net_pnl": 0.16211315187840666,
+      "share_of_total_net": 0.11329399175847743
+    },
+    "EGLD/USDT:USDT": {
+      "schedule": "8h",
+      "median_signal_mean_rate": 5.42807142857143e-05,
+      "median_signal_weekly_sum_rate": 0.0011398950000000001,
+      "median_signal_mean_bp": 0.5428071428571429,
+      "median_signal_weekly_sum_bp": 11.398950000000001,
+      "implied_annualized_median_weekly_sum_pct": 5.927454000000001,
+      "long_weeks": 14,
+      "short_weeks": 67,
+      "price_pnl": 0.2536176793651817,
+      "funding_pnl": 0.014185108333333328,
+      "fee_pnl": 0.005833333333333337,
+      "net_pnl": 0.26196945436518165,
+      "share_of_total_net": 0.18307931750092024
+    },
+    "ETHFI/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 1.8366666666666668e-05,
+      "median_signal_weekly_sum_rate": 0.0007714,
+      "median_signal_mean_bp": 0.18366666666666667,
+      "median_signal_weekly_sum_bp": 7.7139999999999995,
+      "implied_annualized_median_weekly_sum_pct": 4.011279999999999,
+      "long_weeks": 30,
+      "short_weeks": 14,
+      "price_pnl": 0.033594058012691635,
+      "funding_pnl": 0.008746626666666667,
+      "fee_pnl": 0.004200000000000001,
+      "net_pnl": 0.0381406846793583,
+      "share_of_total_net": 0.026654903477337635
+    },
+    "LDO/USDT:USDT": {
+      "schedule": "8h",
+      "median_signal_mean_rate": 4.862928571428571e-05,
+      "median_signal_weekly_sum_rate": 0.001021215,
+      "median_signal_mean_bp": 0.48629285714285714,
+      "median_signal_weekly_sum_bp": 10.21215,
+      "implied_annualized_median_weekly_sum_pct": 5.310318,
+      "long_weeks": 3,
+      "short_weeks": 58,
+      "price_pnl": 0.15497950295401963,
+      "funding_pnl": 0.009932421666666668,
+      "fee_pnl": 0.005833333333333337,
+      "net_pnl": 0.15907859128735297,
+      "share_of_total_net": 0.11117326633546361
+    },
+    "PENDLE/USDT:USDT": {
+      "schedule": "8h",
+      "median_signal_mean_rate": 3.8334047619047624e-05,
+      "median_signal_weekly_sum_rate": 0.0008050150000000001,
+      "median_signal_mean_bp": 0.38334047619047623,
+      "median_signal_weekly_sum_bp": 8.05015,
+      "implied_annualized_median_weekly_sum_pct": 4.186078,
+      "long_weeks": 8,
+      "short_weeks": 49,
+      "price_pnl": -0.01573899423646917,
+      "funding_pnl": 0.008075956666666663,
+      "fee_pnl": 0.006533333333333336,
+      "net_pnl": -0.014196370903135844,
+      "share_of_total_net": -0.009921240253884632
+    },
+    "JTO/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 1.1888928571428573e-05,
+      "median_signal_weekly_sum_rate": 0.0004993350000000001,
+      "median_signal_mean_bp": 0.11888928571428573,
+      "median_signal_weekly_sum_bp": 4.99335,
+      "implied_annualized_median_weekly_sum_pct": 2.5965420000000003,
+      "long_weeks": 44,
+      "short_weeks": 9,
+      "price_pnl": 0.1834335149315891,
+      "funding_pnl": 0.03582170333333335,
+      "fee_pnl": 0.0049000000000000024,
+      "net_pnl": 0.21435521826492243,
+      "share_of_total_net": 0.14980375157783554
+    },
+    "CKB/USDT:USDT": {
+      "schedule": "8h",
+      "median_signal_mean_rate": 5.681119047619048e-05,
+      "median_signal_weekly_sum_rate": 0.0011930350000000003,
+      "median_signal_mean_bp": 0.5681119047619048,
+      "median_signal_weekly_sum_bp": 11.930350000000002,
+      "implied_annualized_median_weekly_sum_pct": 6.203782000000001,
+      "long_weeks": 14,
+      "short_weeks": 67,
+      "price_pnl": 0.3497641880514126,
+      "funding_pnl": 0.03422121666666666,
+      "fee_pnl": 0.006300000000000003,
+      "net_pnl": 0.3776854047180792,
+      "share_of_total_net": 0.26394827707453145
+    },
+    "NOT/USDT:USDT": {
+      "schedule": "4h",
+      "median_signal_mean_rate": 2.4220714285714288e-05,
+      "median_signal_weekly_sum_rate": 0.00101727,
+      "median_signal_mean_bp": 0.24220714285714287,
+      "median_signal_weekly_sum_bp": 10.1727,
+      "implied_annualized_median_weekly_sum_pct": 5.289804,
+      "long_weeks": 12,
+      "short_weeks": 15,
+      "price_pnl": -0.03372857982906753,
+      "funding_pnl": -0.009205225000000001,
+      "fee_pnl": 0.004433333333333334,
+      "net_pnl": -0.04736713816240086,
+      "share_of_total_net": -0.033102879676405246
+    }
+  },
+  "schedule_bias": {
+    "dominant_schedule": {
+      "STRK/USDT:USDT": "4h",
+      "ONDO/USDT:USDT": "4h",
+      "TAO/USDT:USDT": "4h",
+      "MEME/USDT:USDT": "4h",
+      "XLM/USDT:USDT": "8h",
+      "EGLD/USDT:USDT": "8h",
+      "ETHFI/USDT:USDT": "4h",
+      "LDO/USDT:USDT": "8h",
+      "PENDLE/USDT:USDT": "8h",
+      "JTO/USDT:USDT": "4h",
+      "CKB/USDT:USDT": "8h",
+      "NOT/USDT:USDT": "4h"
+    },
+    "selection_counts": {
+      "long4": 216,
+      "short4": 53,
+      "long8": 90,
+      "short8": 253
+    },
+    "total_sleeve_selections": 612,
+    "schedule_aligned_share": 0.7663398692810458,
+    "expected_random_long4": 178.5,
+    "expected_random_short8": 127.5,
+    "expected_random_aligned_share": 0.5,
+    "long_4h_share_of_longs": 0.7058823529411765,
+    "short_8h_share_of_shorts": 0.826797385620915,
+    "price_funding_by_schedule_leg": {
+      "long_4h": 0.37343379451921943,
+      "short_8h": 0.7835364971617158,
+      "long_8h": 0.19344706751750246,
+      "short_4h": 0.14208951734628683
+    },
+    "total_price_funding": 1.492506876544724,
+    "share_by_leg": {
+      "long_4h": 0.2502057447023288,
+      "short_8h": 0.5249801588691284,
+      "long_8h": 0.1296121783809454,
+      "short_4h": 0.0952019180475977
+    },
+    "aligned_legs_share_of_gross": 0.7751859035714572,
+    "weeks_all_long_4h": 30,
+    "weeks_all_short_8h": 58,
+    "mean_spearman_raw_mean_vs_weekly_sum": 0.853352529823118,
+    "spearman_range": [
+      0.25874125874125875,
+      1.0
+    ],
+    "mean_long_overlap": 2.715686274509804,
+    "mean_short_overlap": 1.911764705882353,
+    "rank_compare_weeks": 102,
+    "diagnostic": "Raw per-event mean mixes 4h (42 events/week) and 8h (21 events/week) funding intervals. It is not an annualized weekly-yield measure."
+  },
+  "diagnostic_sum_ranked": {
+    "label": "AUDIT DIAGNOSTIC ONLY - not a candidate, not a rerun for promotion; sorts by weekly total settled funding sum instead of per-event arithmetic mean",
+    "total_net": 1.4471194026339418,
+    "total_price": 1.3978291443006083,
+    "total_funding": 0.11742359166666667,
+    "total_fees": 0.06813333333333332,
+    "positive_weeks": 64,
+    "halves_weekly_index_split_early_net": 1.192179244319889,
+    "halves_weekly_index_split_late_net": 0.25494015831405226,
+    "halves_note": "Weekly-index 51/51 split diagnostic only."
+  },
+  "daily_recheck": {
+    "max_abs_diff_vs_daily_csv": 9.93129189996722e-17,
+    "total_net": 1.4309068765447244,
+    "mean_daily": 0.0020012683588038105,
+    "std_daily": 0.017668360886109267,
+    "sharpe_annual": 2.163991247205479,
+    "realized_maxdd_additive": 0.12041631551651064,
+    "realized_maxdd_compounded": 0.24885768498390906,
+    "component_metrics": {
+      "price": {
+        "total": 1.3242761715447242,
+        "mean": 0.001852134505656957,
+        "std": 0.01747164776466336,
+        "sharpe_annual": 2.025280072197188,
+        "max_drawdown_additive": 0.12679793990609284,
+        "positive_days": 359,
+        "pf": 1.368391799637692
+      },
+      "funding": {
+        "total": 0.16823070499999998,
+        "mean": 0.00023528769930069928,
+        "std": 0.0008395030097745498,
+        "sharpe_annual": 5.354555172645465,
+        "max_drawdown_additive": 0.01213831870740998,
+        "positive_days": 601,
+        "pf": 8.11084697259097
+      },
+      "fees": {
+        "total": 0.061599999999999995,
+        "mean": 8.615384615384614e-05,
+        "std": 0.00022813207433055303,
+        "sharpe_annual": 7.2149737141651835,
+        "max_drawdown_additive": 0.0,
+        "positive_days": 102,
+        "pf": null
+      },
+      "total": {
+        "total": 1.4309068765447244,
+        "mean": 0.0020012683588038105,
+        "std": 0.017668360886109267,
+        "sharpe_annual": 2.163991247205479,
+        "max_drawdown_additive": 0.12041631551651072,
+        "positive_days": 360,
+        "pf": 1.4024994031954192
+      }
+    },
+    "benchmarks_independent": {
+      "BUY_HOLD": {
+        "max_abs_diff": 9.93129189996722e-17,
+        "total": -1.0808491870107464,
+        "mean": -0.0015116771846304146,
+        "std": 0.04422007569499573,
+        "sharpe_annual": -0.6531095120717033,
+        "max_drawdown_additive": 1.3180567358105921,
+        "positive_days": 352,
+        "pf": 0.9101771402450213
+      },
+      "STATIC_LS": {
+        "max_abs_diff": 9.974659986866641e-17,
+        "total": -0.2046052686000276,
+        "mean": -0.0002861612148252134,
+        "std": 0.010709827181385323,
+        "sharpe_annual": -0.5104753083534919,
+        "max_drawdown_additive": 0.3369787855461111,
+        "positive_days": 333,
+        "pf": 0.9283060184420079
+      },
+      "reported_bench_sharpes": {
+        "NO_TRADE": 0.0,
+        "BUY_HOLD": -0.65311,
+        "STATIC_LS": -0.510475
+      }
+    }
+  },
+  "daily_buckets": {
+    "n_days": 715,
+    "halves": {
+      "early": 0.7878498440990112,
+      "late": 0.6430570324457119
+    },
+    "quarters": {
+      "2025Q1": 0.05829281167737079,
+      "2025Q2": 0.2127774135448753,
+      "2025Q3": 0.2182892022414831,
+      "2025Q4": 0.3041327600608678,
+      "2026Q1": 0.2427286177698434,
+      "2026Q2": 0.27934231369186,
+      "2026Q3": -0.16237648228170223,
+      "2026Q4": 0.27772023984012484
+    },
+    "positive_quarters": 7,
+    "max_quarter": 0.3041327600608678,
+    "max_quarter_share": 0.21254545983821901
+  },
+  "risk_bootstrap": {
+    "reported_prob_dd_ge_15": 0.4636,
+    "reported_prob_dd_ge_10": 0.844,
+    "independent": {
+      "runs": 5000,
+      "seed": 20260101,
+      "block": 1.0,
+      "block_source": "politis_white_flat_top_c2",
+      "prob_dd_ge_15": 0.4636,
+      "prob_dd_ge_10": 0.844,
+      "prob_dd_ge_20": 0.2172,
+      "dd_p50": 0.14506977027454862,
+      "dd_p95": 0.2841313331346543
+    },
+    "block_length_sensitivity_diagnostic": {
+      "1": {
+        "runs": 2000,
+        "seed": 20260101,
+        "block": 1.0,
+        "block_source": "fixed_1",
+        "prob_dd_ge_15": 0.474,
+        "prob_dd_ge_10": 0.847,
+        "prob_dd_ge_20": 0.216,
+        "dd_p50": 0.14674077621961462,
+        "dd_p95": 0.2894973236783447
+      },
+      "5": {
+        "runs": 2000,
+        "seed": 20260101,
+        "block": 5.0,
+        "block_source": "fixed_5",
+        "prob_dd_ge_15": 0.436,
+        "prob_dd_ge_10": 0.8225,
+        "prob_dd_ge_20": 0.189,
+        "dd_p50": 0.14044912199140008,
+        "dd_p95": 0.27165269154469945
+      },
+      "10": {
+        "runs": 2000,
+        "seed": 20260101,
+        "block": 10.0,
+        "block_source": "fixed_10",
+        "prob_dd_ge_15": 0.405,
+        "prob_dd_ge_10": 0.82,
+        "prob_dd_ge_20": 0.159,
+        "dd_p50": 0.13654021113893144,
+        "dd_p95": 0.2558120954817848
+      },
+      "21": {
+        "runs": 2000,
+        "seed": 20260101,
+        "block": 21.0,
+        "block_source": "fixed_21",
+        "prob_dd_ge_15": 0.407,
+        "prob_dd_ge_10": 0.816,
+        "prob_dd_ge_20": 0.1715,
+        "dd_p50": 0.137288654522592,
+        "dd_p95": 0.2652075184757613
+      },
+      "42": {
+        "runs": 2000,
+        "seed": 20260101,
+        "block": 42.0,
+        "block_source": "fixed_42",
+        "prob_dd_ge_15": 0.3865,
+        "prob_dd_ge_10": 0.7765,
+        "prob_dd_ge_20": 0.154,
+        "dd_p50": 0.13191164923179516,
+        "dd_p95": 0.25567083813325364
+      },
+      "63": {
+        "runs": 2000,
+        "seed": 20260101,
+        "block": 63.0,
+        "block_source": "fixed_63",
+        "prob_dd_ge_15": 0.392,
+        "prob_dd_ge_10": 0.7805,
+        "prob_dd_ge_20": 0.158,
+        "dd_p50": 0.13222386732429875,
+        "dd_p95": 0.2564499436711946
+      }
+    },
+    "note": "1x gross fixed-base linear daily PnL; stationary block bootstrap per pre-reg; sensitivity blocks are diagnostic only, not gate changes."
+  },
+  "bh_fdr_recheck": {
+    "p_values": {
+      "V25-H1-SESSION-MOMENTUM": {
+        "p_one_sided": 1.0,
+        "hits": 10000,
+        "runs": 10000,
+        "seed": 20260102,
+        "block": 5.0,
+        "observed_mean": -0.0014175879598803155
+      },
+      "V25-H2-XS-FUNDING-CARRY": {
+        "p_one_sided": 0.0015998400159984002,
+        "hits": 15,
+        "runs": 10000,
+        "seed": 20260102,
+        "block": 5.0,
+        "observed_mean": 0.0020012683588038083
+      },
+      "V25-H3-VOLSHOCK-REVERSAL": {
+        "p_one_sided": 0.9987001299870013,
+        "hits": 9987,
+        "runs": 10000,
+        "seed": 20260102,
+        "block": 5.0,
+        "observed_mean": -0.0010802771739136187
+      }
+    },
+    "bh_adjusted": {
+      "V25-H1-SESSION-MOMENTUM": 1.0,
+      "V25-H3-VOLSHOCK-REVERSAL": 1.0,
+      "V25-H2-XS-FUNDING-CARRY": 0.0047995200479952005
+    },
+    "reported_h2_raw_p": 0.00159984,
+    "reported_h2_bh_q": 0.00479952
+  },
+  "dsr_recheck": {
+    "trial_streams": [
+      "V25-H1-SESSION-MOMENTUM",
+      "V25-H2-XS-FUNDING-CARRY",
+      "V25-H3-VOLSHOCK-REVERSAL",
+      "BUY_HOLD",
+      "ALWAYS_LONG_SESSION",
+      "STATIC_LS",
+      "CONTINUATION"
+    ],
+    "daily_trial_sharpes": [
+      -0.279086332604176,
+      0.11326847870631816,
+      -0.12415218626614566,
+      -0.03418531426895512,
+      -0.19448072014079348,
+      -0.026719498828383183,
+      0.026951287183019226
+    ],
+    "trial_sharpe_variance": 0.018028754446019393,
+    "n_trials": 110,
+    "expected_max_daily_sharpe": 0.3442654845924001,
+    "candidate_daily_sharpe": 0.11326847870631807,
+    "psr_vs_zero": 0.9991545834747317,
+    "dsr": 7.609607388658901e-11,
+    "moments": {
+      "n": 715,
+      "mean": 0.0020012683588038105,
+      "std": 0.017668360886109267,
+      "sr": 0.11326847870631807,
+      "skew": 0.9328032124459945,
+      "kurtosis": 11.876161398192377
+    },
+    "reported_dsr": {
+      "sr_daily": 0.11326848,
+      "dsr": 0.0,
+      "expected_max_sr": 0.34426548,
+      "trial_sr_variance": 0.018028754446019517,
+      "n_trials": 110,
+      "trial_sharpes_count": 7,
+      "dsr_conservative_default": 0.0,
+      "psr_vs_zero": 0.999155
+    },
+    "diagnostic_dsr_by_n_trials": {
+      "1": 0.9991545834747317,
+      "2": 0.8859485016756607,
+      "3": 0.4863055476230958,
+      "5": 0.09696948643321257,
+      "10": 0.0032560424807739907,
+      "20": 4.167084746103944e-05,
+      "50": 4.842701917251446e-08,
+      "110": 7.609607388658901e-11
+    }
+  },
+  "pbo_recheck": {
+    "independent": {
+      "ids": [
+        "V25-H1-SESSION-MOMENTUM",
+        "V25-H2-XS-FUNDING-CARRY",
+        "V25-H3-VOLSHOCK-REVERSAL"
+      ],
+      "blocks": 8,
+      "splits": 70,
+      "failures": 0,
+      "pbo": 0.0,
+      "is_best_counts": {
+        "V25-H2-XS-FUNDING-CARRY": 70
+      }
+    },
+    "reported": {
+      "ids": [
+        "V25-H1-SESSION-MOMENTUM",
+        "V25-H2-XS-FUNDING-CARRY",
+        "V25-H3-VOLSHOCK-REVERSAL"
+      ],
+      "blocks": 8,
+      "splits": 70,
+      "failures": 0,
+      "pbo": 0.0,
+      "details_sample": [
+        {
+          "is_blocks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "best": "V25-H2-XS-FUNDING-CARRY",
+          "is_sharpe": 2.744282,
+          "oos_sharpe_best": 1.740227,
+          "oos_median": -1.287449,
+          "failed": false
+        },
+        {
+          "is_blocks": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "best": "V25-H2-XS-FUNDING-CARRY",
+          "is_sharpe": 2.696789,
+          "oos_sharpe_best": 1.809336,
+          "oos_median": -2.268173,
+          "failed": false
+        },
+        {
+          "is_blocks": [
+            0,
+            1,
+            2,
+            5
+          ],
+          "best": "V25-H2-XS-FUNDING-CARRY",
+          "is_sharpe": 2.330092,
+          "oos_sharpe_best": 2.027124,
+          "oos_median": -2.186315,
+          "failed": false
+        }
+      ]
+    }
+  },
+  "liquidity_costs": {
+    "turnover_units_gross": 88.00000000000001,
+    "sum_abs_weight_change_check": 88.0,
+    "fee_bps_per_side": 7.0,
+    "total_fee_cost": 0.0616,
+    "fee_check_from_turnover": 0.06160000000000001,
+    "fee_stress": {
+      "1x": {
+        "fee_bps_per_side": 7.0,
+        "total_net": 1.430906876544724,
+        "profit_factor": 2.26003040600017
+      },
+      "2x": {
+        "fee_bps_per_side": 14.0,
+        "total_net": 1.369306876544724,
+        "profit_factor": 2.180026496784596
+      },
+      "3x": {
+        "fee_bps_per_side": 21.0,
+        "total_net": 1.307706876544724,
+        "profit_factor": 2.1033140817002303
+      }
+    },
+    "breakeven_fee_bps_per_side_before_any_other_costs": 169.6030541528095,
+    "transition_events": 495,
+    "book_size_scenarios": {
+      "1000000": {
+        "observations": 495,
+        "median_pct_trailing_24h_volume": 0.8755769946745597,
+        "p95_pct_trailing_24h_volume": 11.06210130878089,
+        "max_pct_trailing_24h_volume": 58.93523677026759,
+        "share_over_1pct_24h_volume": 0.4585858585858586,
+        "share_over_5pct_24h_volume": 0.14545454545454545,
+        "share_over_10pct_24h_volume": 0.06262626262626263,
+        "median_pct_entry_hour_volume": 18.27557083878287,
+        "p95_pct_entry_hour_volume": 286.8030708528354
+      },
+      "10000000": {
+        "observations": 495,
+        "median_pct_trailing_24h_volume": 8.755769946745596,
+        "p95_pct_trailing_24h_volume": 110.62101308780889,
+        "max_pct_trailing_24h_volume": 589.3523677026759,
+        "share_over_1pct_24h_volume": 0.9313131313131313,
+        "share_over_5pct_24h_volume": 0.6323232323232323,
+        "share_over_10pct_24h_volume": 0.4585858585858586,
+        "median_pct_entry_hour_volume": 182.75570838782866,
+        "p95_pct_entry_hour_volume": 2868.030708528354
+      },
+      "100000000": {
+        "observations": 495,
+        "median_pct_trailing_24h_volume": 87.55769946745596,
+        "p95_pct_trailing_24h_volume": 1106.2101308780889,
+        "max_pct_trailing_24h_volume": 5893.52367702676,
+        "share_over_1pct_24h_volume": 1.0,
+        "share_over_5pct_24h_volume": 0.9838383838383838,
+        "share_over_10pct_24h_volume": 0.9313131313131313,
+        "median_pct_entry_hour_volume": 1827.557083878287,
+        "p95_pct_entry_hour_volume": 28680.307085283537
+      }
+    },
+    "no_spread_or_impact_model": true,
+    "note": "Trailing 24h quote volume is the sum of the 24 completed 1h bars before the Monday 02:00 UTC entry; entry-hour quote volume is a rough single-bar ceiling. Capacity ratios are descriptive: V25 has no order-book, spread, slippage or impact model beyond the 7 bps/side fee and 2x/3x fee stress."
+  },
+  "leakage_timing": {
+    "signal_window": "[prev Monday 00:00Z, current Monday 00:00Z)",
+    "decision_time": "current Monday 01:00Z",
+    "entry_time": "current Monday 02:00Z open",
+    "exit_time": "next Monday 02:00Z open",
+    "decision_to_entry_hours": 1.0,
+    "hold_funding_inclusion": "(entry_ms, exit_ms] (exit-boundary included)",
+    "timing_checks_ok": true,
+    "future_funding_perturbation_invariant": true,
+    "hold_event_bounds_ok": true,
+    "signal_uses_only_funding_before_decision": true
+  },
+  "raw_exchange_sample_refetch": [
+    {
+      "pair": "STRK/USDT:USDT",
+      "start_ms": 1736128800000,
+      "end_ms": 1736733600000,
+      "klines_url": "https://fapi.binance.com/fapi/v1/klines?symbol=STRKUSDT&interval=1h&startTime=1736128800000&endTime=1736733600000&limit=200",
+      "klines_rows_checked": 169,
+      "klines_mismatches": 0,
+      "funding_url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=STRKUSDT&startTime=1736128800000&endTime=1736733600000&limit=100",
+      "funding_rows_checked": 42,
+      "funding_mismatches": 0,
+      "ok": true
+    },
+    {
+      "pair": "CKB/USDT:USDT",
+      "start_ms": 1796004000000,
+      "end_ms": 1796608800000,
+      "klines_url": "https://fapi.binance.com/fapi/v1/klines?symbol=CKBUSDT&interval=1h&startTime=1796004000000&endTime=1796608800000&limit=200",
+      "klines_rows_checked": 169,
+      "klines_mismatches": 0,
+      "funding_url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=CKBUSDT&startTime=1796004000000&endTime=1796608800000&limit=100",
+      "funding_rows_checked": 21,
+      "funding_mismatches": 0,
+      "ok": true
+    }
+  ],
+  "checks": {
+    "raw_manifest_integrity": true,
+    "raw_data_quality_ok": true,
+    "reported_total_net_reproduced_within_report_rounding_1e-8": true,
+    "weekly_csv_accounting_matches_lt_1e-9": true,
+    "pair_attribution_matches_lt_1e-9": true,
+    "leg_attribution_matches_lt_1e-9": true,
+    "weights_match_committed_csv": true,
+    "daily_series_matches_committed_csv_lt_1e-9": true,
+    "BUY_HOLD_benchmark_matches_committed_lt_1e-9": true,
+    "STATIC_LS_benchmark_matches_committed_lt_1e-9": true,
+    "funding_completeness_signal_and_hold": true,
+    "timing_checks_ok": true,
+    "bootstrap_risk_matches_reported_lt_1e-9": true,
+    "bootstrap_p_matches_reported_lt_1e-9": true,
+    "bh_q_matches_reported_lt_1e-9": true,
+    "dsr_matches_reported_within_1e-6": true,
+    "pbo_matches_reported": true,
+    "raw_sample_exchange_refetch_ok": true
+  },
+  "all_reproduction_checks_ok": true
+}
