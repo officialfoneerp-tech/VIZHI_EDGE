@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-23T02:35:29.677765+00:00",
+  "updated_utc": "2026-12-23T02:50:31.719257+00:00",
   "status": "monitoring",
-  "cycle": 151,
+  "cycle": 152,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-23T02:50:29.690837+00:00",
+    "checked_utc": "2026-12-23T03:05:31.734149+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-23T02:40:55.037291+00:00",
+      "ts": "2026-12-23T02:55:55.107185+00:00",
       "ok": true,
-      "samples": 709,
+      "samples": 710,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.4
+      "gap_s": 898.7
     }
   },
   "alerts": [
@@ -5747,9 +5747,9 @@
       "message": "T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])"
     }
   ],
-  "last_checkpoint_utc": "2026-12-23T02:50:29.744835+00:00",
-  "next_checkpoint_utc": "2026-12-23T02:55:29.744846+00:00",
-  "last_push_commit": "c30d9c17a38275a799efa6c9e0beb9e94f692936",
+  "last_checkpoint_utc": "2026-12-23T03:05:51.067985+00:00",
+  "next_checkpoint_utc": "2026-12-23T03:10:51.067989+00:00",
+  "last_push_commit": "41cb5b7ceee964ecf82e93fb1ad085756992f7ee",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
@@ -5759,7 +5759,7 @@
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-23T02:05:23.615111+00:00",
+  "last_native_check_utc": "2026-12-23T03:05:51.067959+00:00",
   "active_task": null,
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
