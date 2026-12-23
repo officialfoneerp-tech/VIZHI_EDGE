@@ -57,9 +57,9 @@ hashes correctly.
 
 ## Resolution (2026-12-23)
 
-- Runner `validate_result` fixed on `research/v23-autonomous` to accept the
+- Runner `validate_result` fixed at `e5e9815` on `research/v23-autonomous` to accept the
   legacy `"pass"` boolean key and either the canonical manifest self-hash or the
-  actual manifest file SHA-256 (with regression test). No gate threshold or
+  actual manifest file SHA-256 (regression test added; 11 runner tests pass). Revalidation of T4 gives exactly the six passed/nine failed gates above and `manifest_hash_alias=true`. No gate threshold or
   verdict logic relaxed: `verdict=REJECT` still auto-rejects; real failed gates
   are still reported individually.
 - This correction + `DECISION_CORRECTION.md` committed on `research/v24-t4`;

@@ -9,12 +9,42 @@
   "manifest_file_sha256": "54cfa4dda6c799141ef8680f5cf2c67d3a44d03582f38e5766392d01c09be24c",
   "manifest_canonical_sha256": "9e1cfdc1d981479b81ea79f07afeb94830272e9d0aca0706fb0d0f88fc67e03e",
   "result_file_sha256": "375831772501cb824707bf14d66e38729075d2737bba83f91853462b8026dec8",
-  "tests": {"command": "VIZHI_FRESH_DATA=/home/ubuntu/vizhi-autonomous/public-data/T4 pytest -q tests/test_v24_t4.py", "result": "9 passed"},
-  "gates_passed": ["G1_net_expectancy", "G3_improvement_vs_baseline", "G4_drawdown", "G10_funding_integrity", "G13_mtm_cross_check", "G15_independent_reproduction"],
-  "gates_failed": ["G2_profit_factor", "G5_sample_adequacy", "G6_calendar_year_buckets", "G7_chronological_halves", "G8_cost_stress", "G9_sides", "G11_concentration", "G12_portfolio_bootstrap", "G14_parity_causality"],
-  "kill_criteria": {"K4_parity_subset_failed": true, "K7_independent_reproduction_pending": true},
-  "reporting_root_causes": ["runner validate_result expected passed/ok but T4 gates use pass", "result fresh_manifest_sha256 stored manifest file hash while runner expected canonical self-hash"],
-  "resolution": ["runner validator fixed with regression test on research/v23-autonomous", "correction and decision correction committed on research/v24-t4", "base ledger corrected; original result retained intact"],
+  "tests": {
+    "command": "VIZHI_FRESH_DATA=/home/ubuntu/vizhi-autonomous/public-data/T4 pytest -q tests/test_v24_t4.py",
+    "result": "9 passed"
+  },
+  "gates_passed": [
+    "G1_net_expectancy",
+    "G3_improvement_vs_baseline",
+    "G4_drawdown",
+    "G10_funding_integrity",
+    "G13_mtm_cross_check",
+    "G15_independent_reproduction"
+  ],
+  "gates_failed": [
+    "G2_profit_factor",
+    "G5_sample_adequacy",
+    "G6_calendar_year_buckets",
+    "G7_chronological_halves",
+    "G8_cost_stress",
+    "G9_sides",
+    "G11_concentration",
+    "G12_portfolio_bootstrap",
+    "G14_parity_causality"
+  ],
+  "kill_criteria": {
+    "K4_parity_subset_failed": true,
+    "K7_independent_reproduction_pending": true
+  },
+  "reporting_root_causes": [
+    "runner validate_result expected passed/ok but T4 gates use pass",
+    "result fresh_manifest_sha256 stored manifest file hash while runner expected canonical self-hash"
+  ],
+  "resolution": [
+    "runner validator fixed at e5e9815 on research/v23-autonomous with regression test (11 passed)",
+    "T4 correction committed on research/v24-t4; base ledger corrected; original result retained intact"
+  ],
   "no_strategy_config_risk_paper_state_production_change": true,
-  "not_retried_or_tuned": true
+  "not_retried_or_tuned": true,
+  "runner_fix_commit": "e5e9815"
 }
