@@ -1,16 +1,16 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-23T08:38:11.502769+00:00
+Updated: 2026-12-23T08:53:13.717890+00:00
 
-- **Runner status:** `monitoring`; cycle 174
+- **Runner status:** `monitoring`; cycle 175
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 4000, "tier": "new", "today_tokens": "0 prompt / 0 completion"}}
-- **Last checkpoint UTC:** 2026-12-23T08:38:11.502748+00:00
-- **Next checkpoint UTC:** 2026-12-23T08:43:11.502760+00:00
+- **Last checkpoint UTC:** 2026-12-23T08:53:13.717871+00:00
+- **Next checkpoint UTC:** 2026-12-23T08:58:13.717883+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 9, "equity": 951.9231, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_original": {"closed": 20, "equity": 983.9615, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 9, "equity": 951.9477, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 978.9276, "funding_unresolved": 0, "health": "ok", "open": 5}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 895.2, "ok": true, "restart_detected": false, "samples": 732, "ts": "2026-12-23T08:25:54.940374+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 898.8, "ok": true, "restart_detected": false, "samples": 733, "ts": "2026-12-23T08:40:55.512576+00:00"}
 
 ## Experiments
 
