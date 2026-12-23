@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-23T04:06:20.002636+00:00",
+  "updated_utc": "2026-12-23T04:21:21.929969+00:00",
   "status": "monitoring",
-  "cycle": 157,
+  "cycle": 158,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-23T04:21:20.015074+00:00",
+    "checked_utc": "2026-12-23T04:36:21.941074+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-23T04:10:54.838836+00:00",
+      "ts": "2026-12-23T04:25:58.705339+00:00",
       "ok": true,
-      "samples": 715,
+      "samples": 716,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.8
+      "gap_s": 898.9
     }
   },
   "alerts": [
@@ -5747,9 +5747,9 @@
       "message": "T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])"
     }
   ],
-  "last_checkpoint_utc": "2026-12-23T04:21:20.071562+00:00",
-  "next_checkpoint_utc": "2026-12-23T04:26:20.071574+00:00",
-  "last_push_commit": "f0c8efafc5863230f2accd31e0fd95776b4f535d",
+  "last_checkpoint_utc": "2026-12-23T04:36:21.993948+00:00",
+  "next_checkpoint_utc": "2026-12-23T04:41:21.993958+00:00",
+  "last_push_commit": "2f50c76d0d450495602022d1e1ffc163918d3562",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
