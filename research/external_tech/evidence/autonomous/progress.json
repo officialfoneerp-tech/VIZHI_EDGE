@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-23T20:00:08.745477+00:00",
+  "updated_utc": "2026-12-23T20:15:10.905903+00:00",
   "status": "monitoring",
-  "cycle": 219,
+  "cycle": 220,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -22,7 +22,7 @@
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "284697568 prompt / 884703 completion",
+        "today_tokens": "288553505 prompt / 889291 completion",
         "account": "@InDevBase"
       },
       "usage_after": {
@@ -31,7 +31,7 @@
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "284697568 prompt / 884703 completion",
+        "today_tokens": "288553505 prompt / 889291 completion",
         "account": "@InDevBase"
       },
       "delta": {
@@ -54,7 +54,7 @@
       "credit_remaining": 0,
       "bonus_remaining": 1000,
       "tier": "new",
-      "today_tokens": "284697568 prompt / 884703 completion",
+      "today_tokens": "288553505 prompt / 889291 completion",
       "account": "@InDevBase"
     }
   },
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-23T20:15:08.757259+00:00",
+    "checked_utc": "2026-12-23T20:30:10.922481+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-23T20:10:57.614299+00:00",
+      "ts": "2026-12-23T20:25:54.691606+00:00",
       "ok": true,
-      "samples": 779,
+      "samples": 780,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.3
+      "gap_s": 896.2
     }
   },
   "alerts": [
@@ -5762,9 +5762,9 @@
       "message": "paper monitoring: monitor heartbeat not ok: critical=['funding_observability']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-23T20:15:08.819218+00:00",
-  "next_checkpoint_utc": "2026-12-23T20:20:08.819229+00:00",
-  "last_push_commit": "4b48e6bbcb36151f76194c8abb8ca08baa785cd4",
+  "last_checkpoint_utc": "2026-12-23T20:30:31.320868+00:00",
+  "next_checkpoint_utc": "2026-12-23T20:35:31.321822+00:00",
+  "last_push_commit": "8e9d244535e6e2683468eab8d561c6999adab294",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
@@ -5774,7 +5774,7 @@
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-23T19:30:02.189915+00:00",
+  "last_native_check_utc": "2026-12-23T20:30:31.320842+00:00",
   "active_task": null,
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
