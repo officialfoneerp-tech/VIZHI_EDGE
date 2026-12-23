@@ -1,16 +1,16 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-23T17:28:30.667027+00:00
+Updated: 2026-12-23T17:43:35.138971+00:00
 
-- **Runner status:** `monitoring`; cycle 208
+- **Runner status:** `monitoring`; cycle 209
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 3389, "tier": "new", "today_tokens": "169463965 prompt / 657606 completion"}}
-- **Last checkpoint UTC:** 2026-12-23T17:28:30.667015+00:00
-- **Next checkpoint UTC:** 2026-12-23T17:33:30.667018+00:00
+- **Last checkpoint UTC:** 2026-12-23T17:43:35.133310+00:00
+- **Next checkpoint UTC:** 2026-12-23T17:48:35.133329+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 9, "equity": 954.3186, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_original": {"closed": 20, "equity": 988.2084, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 9, "equity": 954.3433, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 984.9733, "funding_unresolved": 0, "health": "ok", "open": 5}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": ["funding_observability"], "gap_s": 264.5, "ok": false, "restart_detected": false, "samples": 768, "ts": "2026-12-23T17:27:26.660016+00:00"}
+- **Monitor heartbeat:** {"critical": ["funding_observability"], "gap_s": 807.5, "ok": false, "restart_detected": false, "samples": 769, "ts": "2026-12-23T17:41:02.414489+00:00"}
 
 ## Experiments
 
@@ -27,7 +27,6 @@ Updated: 2026-12-23T17:28:30.667027+00:00
 
 ## Recent runner alerts
 
-- [info] 2026-12-21T18:07:09.993130+00:00: T3 prereg review requested revision: ['reviewer verdict=REJECT']
 - [info] 2026-12-21T18:22:07.746834+00:00: T3 pre-registration committed 84cb9210d18ab9b63834ac6a18c9c0d77e532e2a
 - [critical] 2026-12-21T19:05:44.915999+00:00: CREDIT GUARD TRIPPED: free credits 4000->3885 during T3 implementation; AI research PAUSED pending owner verification; paper monitoring continues. T3 sandbox preserved, not validated/committed.
 - [info] 2026-12-22T18:42:53.329004+00:00: T3 resuming implementation from preserved checkpoint /home/ubuntu/vizhi-autonomous/sandboxes/T3/implementation-65800956 (14 files restored)
@@ -37,6 +36,7 @@ Updated: 2026-12-23T17:28:30.667027+00:00
 - [warning] 2026-12-22T19:57:04.731648+00:00: T4 auto-rejected: invalid result integrity/validation (problems=['fresh_manifest_sha256 mismatch', 'result verdict=REJECT', 'gate not passed: G1_net_expectancy', 'gate not passed: G2_profit_factor', 'gate not passed: G3_improvement_vs_baseline', 'gate not passed: G4_drawdown', 'gate not passed: G5_sample_adequacy', 'gate not passed: G6_calendar_year_buckets', 'gate not passed: G7_chronological_halves', 'gate not passed: G8_cost_stress', 'gate not passed: G9_sides', 'gate not passed: G10_funding_integrity', 'gate not passed: G11_concentration', 'gate not passed: G12_portfolio_bootstrap', 'gate not passed: G13_mtm_cross_check', 'gate not passed: G14_parity_causality', 'gate not passed: G15_independent_reproduction'])
 - [critical] 2026-12-23T16:11:43.474865+00:00: paper monitoring: monitor heartbeat not ok: critical=['errors_since_start']
 - [critical] 2026-12-23T17:27:57.298759+00:00: paper monitoring: monitor heartbeat not ok: critical=['funding_observability']
+- [critical] 2026-12-23T17:43:35.111665+00:00: paper monitoring: monitor heartbeat not ok: critical=['funding_observability']
 
 ## Boundaries
 
