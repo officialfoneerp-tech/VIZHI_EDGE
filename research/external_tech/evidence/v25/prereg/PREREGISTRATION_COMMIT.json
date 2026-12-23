@@ -1,0 +1,61 @@
+{
+  "trial_ids": [
+    "V25-H1-SESSION-MOMENTUM",
+    "V25-H2-XS-FUNDING-CARRY",
+    "V25-H3-VOLSHOCK-REVERSAL"
+  ],
+  "pre_registration_commit": "d5909e04b4aae976a5e4c1a08365fbad6ace3965",
+  "recorded_utc": "2026-12-23T10:19:33.318840+00:00",
+  "files": {
+    "research/external_tech/evidence/v25/prereg/UNIVERSE_AUDIT_V25.json": {
+      "sha256": "c43696a851fa49e29ff73ebe09906554724cd857a0c3334024d8931fc4946852",
+      "bytes": 5299
+    },
+    "research/external_tech/evidence/v25/prereg/V25-H1_SESSION_MOMENTUM_PREREGISTRATION.md": {
+      "sha256": "0efdf9b70e57653336a2c36fa5a3077a8d9e95792a3dad73a9bac180a4e0edb5",
+      "bytes": 6512
+    },
+    "research/external_tech/evidence/v25/prereg/V25-H2_XS_FUNDING_CARRY_PREREGISTRATION.md": {
+      "sha256": "7f5516470f1e869ec442db696cd2702ac7547ca16ce67dd9e05dfdc98c7c8fa6",
+      "bytes": 8349
+    },
+    "research/external_tech/evidence/v25/prereg/V25-H3_VOLSHOCK_REVERSAL_PREREGISTRATION.md": {
+      "sha256": "23fb6a9cc2946921512285ed991e200d41ea88b579c9db6551947368216ab5e4",
+      "bytes": 6693
+    },
+    "research/external_tech/evidence/v25/prereg/V25_COMMON_PROTOCOL.md": {
+      "sha256": "37c4d9a63a7facdb0b08ecd2aa34626fdd3bc1491510f2a9f95e35909d7686f7",
+      "bytes": 14849
+    },
+    "research/external_tech/evidence/v25/prereg/V25_PREREG_REVIEW_1.md": {
+      "sha256": "1aeafefb4db943d7300c33b7f2308201d58e72d2d7f3b2d8cd3b1be5f1cafdd7",
+      "bytes": 20673
+    },
+    "research/external_tech/evidence/v25/prereg/V25_PREREG_REVIEW_2.md": {
+      "sha256": "6c6ac30b37f7df015b22351ba3fcb038daa43fc8461ffe7ca0c51638c6da88a5",
+      "bytes": 17531
+    },
+    "research/external_tech/evidence/v25/prereg/V25_PREREG_REVIEW_3.md": {
+      "sha256": "259c59590091b1e2f416d00398d0e259a72a0afe42279c9e25e69b688a0fc2dc",
+      "bytes": 13656
+    },
+    "research/external_tech/evidence/v25/prereg/native_prereg_review2_stage.json": {
+      "sha256": "b4dc071c1c721c228f9b8ecd0fa9537c4afa5f3bd1ac62fb3b8be9c400d791f3",
+      "bytes": 1904
+    },
+    "research/external_tech/evidence/v25/prereg/native_prereg_review3_stage.json": {
+      "sha256": "1777f3784976b56acb5a6f341cd05cd81d573213f6bc622664a57bf12901b60d",
+      "bytes": 1860
+    },
+    "research/external_tech/evidence/v25/prereg/native_prereg_review_stage.json": {
+      "sha256": "614311b2062b39ffc6981298e7834ec565bd2afba47c9745d65e79bc4c64b4cd",
+      "bytes": 1880
+    }
+  },
+  "universe_audit": "research/external_tech/evidence/v25/prereg/UNIVERSE_AUDIT_V25.json",
+  "validation_data_fetched": false,
+  "volume_ranking_disclosure": "Only market statistic consulted before prereg was 24h quote-volume ticker at 2026-12-23T10:00Z (metadata-only); no kline/funding/return history fetched before this commit; ranking rule fixed before data fetch.",
+  "owner_authorization": "2026-12-23 owner instruction Start V25 Research Reset (research-only; no production/live/config/risk/paper-state change)",
+  "review_verdict": "PASS (GLM 5.3 Flash native CLI V25_PREREG_REVIEW_3.md; prior 2 reviews retained)",
+  "note": "Pre-registration committed before any V25 validation market/funding data fetch. Three hypotheses locked; failed trials not retried/tuned."
+}
