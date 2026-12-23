@@ -14,6 +14,7 @@
 - Native CLI credit: all 4 V25 sessions (1 DeepSeek research + 3 GLM pre-reg reviews, 10:02–10:19Z) showed Free Unlimited and unchanged `/usage` before/after (4,000/4,000 free, credit 0, bonus 1,000; delta 0; zero server tools). A final no-prompt recheck at 10:39Z read 3,769/4,000 because a concurrent SK session made two `web_search` tool calls at 10:36:41Z (2 × 115.5 = 231 credits; exact match 4,000→3,769). V25 native CLI credit consumption = 0; see `V25_FINAL_CREDIT_CHECK.json`.
 - Note: the first fetch attempt failed closed because Binance settlement timestamps have 1–2 ms jitter beyond the raw cutoff; the fetch tool was corrected to request the final settlement within the documented 60s hour-grid tolerance (no rule/threshold change; no data before pre-registration commit existed).
 
+- Implementation note: an initial raw run exposed that trade/weekly PnL had been computed multiplicatively (open-to-open) while protocol §6 prescribes the linear hourly fixed-base engine. The implementation was corrected to the exact protocol §6 equations (no rule, threshold or gate changed); afterwards simulated-vs-trade and simulated-vs-weekly differences are 0.0 and clean-room parity passed. Final evidence is the corrected run.
 ## 2. Headline results (1x costs, net of fees and settled funding)
 
 | Hypothesis | n | Total net | Mean net | PF | Sharpe (ann.) | maxDD | P(DD>=15%) | BH q | DSR | PBO | Verdict |
