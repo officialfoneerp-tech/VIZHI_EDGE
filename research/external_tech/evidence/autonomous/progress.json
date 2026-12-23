@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-23T19:45:06.639622+00:00",
+  "updated_utc": "2026-12-23T20:00:08.745477+00:00",
   "status": "monitoring",
-  "cycle": 218,
+  "cycle": 219,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-23T20:00:06.655578+00:00",
+    "checked_utc": "2026-12-23T20:15:08.757259+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5530,18 +5530,18 @@
       "c2_original": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 988.2084,
+        "equity": 985.5039,
         "closed": 20,
         "open": 2,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "BTC/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "ADA/USDT:USDT": "2026-12-23 04:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 12:00:00+00:00"
+          "BNB/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-23 16:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -5551,18 +5551,18 @@
       "c2_ft": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 954.3186,
+        "equity": 952.7479,
         "closed": 9,
         "open": 1,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "BTC/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 12:00:00+00:00"
+          "DOGE/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-23 16:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -5572,18 +5572,18 @@
       "c2_short": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 954.3433,
+        "equity": 952.7725,
         "closed": 9,
         "open": 1,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "BTC/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 12:00:00+00:00"
+          "DOGE/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-23 16:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -5593,30 +5593,30 @@
       "vol_funding": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 984.9733,
+        "equity": 976.7566,
         "closed": 3,
         "open": 5,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "BTC/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "ETH/USDT:USDT": "2026-12-23 00:00:00+00:00",
           "SOL/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "DOGE/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "AVAX/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "LINK/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "AVAX/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "LINK/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "DOT/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "BCH/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "TRX/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "NEAR/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "APT/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ARB/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "OP/USDT:USDT": "2026-12-23 12:00:00+00:00",
+          "BCH/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "TRX/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "NEAR/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "APT/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ARB/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "OP/USDT:USDT": "2026-12-23 16:00:00+00:00",
           "SUI/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "INJ/USDT:USDT": "2026-12-23 12:00:00+00:00",
-          "ATOM/USDT:USDT": "2026-12-23 12:00:00+00:00"
+          "INJ/USDT:USDT": "2026-12-23 16:00:00+00:00",
+          "ATOM/USDT:USDT": "2026-12-23 16:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-23T19:55:55.534210+00:00",
+      "ts": "2026-12-23T20:10:57.614299+00:00",
       "ok": true,
-      "samples": 778,
+      "samples": 779,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.8
+      "gap_s": 898.3
     }
   },
   "alerts": [
@@ -5762,9 +5762,9 @@
       "message": "paper monitoring: monitor heartbeat not ok: critical=['funding_observability']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-23T20:00:06.727586+00:00",
-  "next_checkpoint_utc": "2026-12-23T20:05:06.727597+00:00",
-  "last_push_commit": "a15dd897575cc642e07a565e2012fb04406dc477",
+  "last_checkpoint_utc": "2026-12-23T20:15:08.819218+00:00",
+  "next_checkpoint_utc": "2026-12-23T20:20:08.819229+00:00",
+  "last_push_commit": "4b48e6bbcb36151f76194c8abb8ca08baa785cd4",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
