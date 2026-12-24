@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-24T00:01:59.889383+00:00",
+  "updated_utc": "2026-12-24T00:17:01.845506+00:00",
   "status": "monitoring",
-  "cycle": 235,
+  "cycle": 236,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -17,21 +17,21 @@
       "probe_ok": null,
       "credit_fields_unchanged": true,
       "usage_before": {
-        "free_left_today": 3357,
+        "free_left_today": 4000,
         "free_allowance_today": 4000,
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "288553505 prompt / 889291 completion",
+        "today_tokens": "0 prompt / 0 completion",
         "account": "@InDevBase"
       },
       "usage_after": {
-        "free_left_today": 3357,
+        "free_left_today": 4000,
         "free_allowance_today": 4000,
         "credit_remaining": 0,
         "bonus_remaining": 1000,
         "tier": "new",
-        "today_tokens": "288553505 prompt / 889291 completion",
+        "today_tokens": "0 prompt / 0 completion",
         "account": "@InDevBase"
       },
       "delta": {
@@ -49,12 +49,12 @@
     "free_unlimited": true,
     "credit_fields_unchanged": true,
     "usage": {
-      "free_left_today": 3357,
+      "free_left_today": 4000,
       "free_allowance_today": 4000,
       "credit_remaining": 0,
       "bonus_remaining": 1000,
       "tier": "new",
-      "today_tokens": "288553505 prompt / 889291 completion",
+      "today_tokens": "0 prompt / 0 completion",
       "account": "@InDevBase"
     }
   },
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-24T00:16:59.900814+00:00",
+    "checked_utc": "2026-12-24T00:32:01.856937+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-24T00:10:54.730255+00:00",
+      "ts": "2026-12-24T00:25:54.668652+00:00",
       "ok": true,
-      "samples": 795,
+      "samples": 796,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 891.5
+      "gap_s": 899.1
     }
   },
   "alerts": [
@@ -5762,9 +5762,9 @@
       "message": "paper monitoring: monitor heartbeat not ok: critical=['funding_observability']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-24T00:16:59.959664+00:00",
-  "next_checkpoint_utc": "2026-12-24T00:21:59.959674+00:00",
-  "last_push_commit": "22693fc7dd3ac73c9b6de4a1467184910bf49482",
+  "last_checkpoint_utc": "2026-12-24T00:32:20.180927+00:00",
+  "next_checkpoint_utc": "2026-12-24T00:37:20.180930+00:00",
+  "last_push_commit": "2ae2b3a14d500c8da09f16c1b44ac58798c1e59b",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
@@ -5774,7 +5774,7 @@
   "review_timeout_s": 1200,
   "implementation_timeout_s": 3600,
   "max_stage_attempts": 2,
-  "last_native_check_utc": "2026-12-23T23:31:53.668824+00:00",
+  "last_native_check_utc": "2026-12-24T00:32:20.180902+00:00",
   "active_task": null,
   "last_credit_check_failure": {
     "resolution": "false positive: incomplete usage capture; native /usage recheck shows 4,000/4,000 free, 0 credit, 1,000 bonus unchanged before/after for both models; evidence CREDIT_RECHECK_20261221.json"
