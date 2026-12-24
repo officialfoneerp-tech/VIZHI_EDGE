@@ -1,23 +1,23 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-24T03:55:03.615942+00:00
+Updated: 2026-12-24T09:17:16.108713+00:00
 
-- **Runner status:** `paper_observation`; cycle 249
+- **Runner status:** `paper_observation`; cycle 312
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 4000, "tier": "new", "today_tokens": "0 prompt / 0 completion"}}
-- **Last checkpoint UTC:** 2026-12-24T03:55:03.615923+00:00
-- **Next checkpoint UTC:** 2026-12-24T04:00:03.615932+00:00
-- **Paper monitoring:** {"c2_ft": {"closed": 9, "equity": 951.8634, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_original": {"closed": 20, "equity": 983.7042, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 9, "equity": 951.888, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 973.1159, "funding_unresolved": 0, "health": "ok", "open": 5}}
+- **Last checkpoint UTC:** 2026-12-24T09:17:16.108692+00:00
+- **Next checkpoint UTC:** 2026-12-24T09:22:16.108705+00:00
+- **Paper monitoring:** {"c2_ft": {"closed": 10, "equity": 949.399, "funding_unresolved": 0, "health": "ok", "open": 0}, "c2_original": {"closed": 21, "equity": 979.7163, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_short": {"closed": 10, "equity": 949.4052, "funding_unresolved": 0, "health": "ok", "open": 0}, "vol_funding": {"closed": 4, "equity": 967.7503, "funding_unresolved": 0, "health": "ok", "open": 4}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 898.8, "ok": true, "restart_detected": false, "samples": 809, "ts": "2026-12-24T03:40:57.431707+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 897.9, "ok": true, "restart_detected": false, "samples": 830, "ts": "2026-12-24T08:55:55.420561+00:00"}
 
 ## Paper observation mode
 
 - **Active:** True; status active; 2026-12-24T03:54:35.913231+00:00 .. 2027-01-23T03:54:35.913231+00:00 (30 days)
 - **Verified daily reports:** 1; last date 2026-12-24; paths {'json': '/home/ubuntu/edge-v22/research/external_tech/evidence/autonomous/paper_observation/daily/paper_daily_2026-12-24.json', 'markdown': '/home/ubuntu/edge-v22/research/external_tech/evidence/autonomous/paper_observation/daily/paper_daily_2026-12-24.md'}
 - **Weekly audits completed:** 0; last paths None; final paths None
-- **Service recovery:** events 0; unresolved failed services []; last recovery None
+- **Service recovery:** events 1; unresolved failed services []; last recovery 2026-12-24T09:16:58.236160+00:00
 - **Telegram:** configured True; last_ok True; last_error None
 - **Observation safety:** paper only; live trading disabled; no new strategies; no parameter tuning; FreePI native CLI not called.
 
@@ -32,7 +32,6 @@ Updated: 2026-12-24T03:55:03.615942+00:00
 
 ## Recent runner alerts
 
-- [info] 2026-12-21T18:22:07.746834+00:00: T3 pre-registration committed 84cb9210d18ab9b63834ac6a18c9c0d77e532e2a
 - [critical] 2026-12-21T19:05:44.915999+00:00: CREDIT GUARD TRIPPED: free credits 4000->3885 during T3 implementation; AI research PAUSED pending owner verification; paper monitoring continues. T3 sandbox preserved, not validated/committed.
 - [info] 2026-12-22T18:42:53.329004+00:00: T3 resuming implementation from preserved checkpoint /home/ubuntu/vizhi-autonomous/sandboxes/T3/implementation-65800956 (14 files restored)
 - [warning] 2026-12-22T18:48:20.943125+00:00: T3 auto-rejected: pre-registered gates failed honestly (verdict=REJECT; failed gates: vs_baseline_return, chronological_halves, regime_context, multiple_testing, portfolio_risk)
@@ -42,6 +41,7 @@ Updated: 2026-12-24T03:55:03.615942+00:00
 - [critical] 2026-12-23T16:11:43.474865+00:00: paper monitoring: monitor heartbeat not ok: critical=['errors_since_start']
 - [critical] 2026-12-23T17:27:57.298759+00:00: paper monitoring: monitor heartbeat not ok: critical=['funding_observability']
 - [critical] 2026-12-23T17:43:35.111665+00:00: paper monitoring: monitor heartbeat not ok: critical=['funding_observability']
+- [critical] 2026-12-24T09:17:05.082202+00:00: paper service failure recovered: vizhi-staging-engine was 'error:TimeoutExpired'; auto-restart attempt 1 succeeded; now active
 
 ## Boundaries
 

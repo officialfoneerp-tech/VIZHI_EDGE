@@ -1,6 +1,6 @@
 # VIZHI Autonomous Alerts
 
-Updated: 2026-12-24T03:55:03.626689+00:00
+Updated: 2026-12-24T09:17:16.138721+00:00
 
 - **warning** 2026-12-21T15:16:50.908510+00:00: checkpoint skipped due to unrelated dirty files: ['?? research/external_tech/evidence/v24/', '?? tests/test_v23_autonomous.py', '?? tools/freepi_native.py']
 - **critical** 2026-12-21T15:19:15.571144+00:00: Free Unlimited/model unavailable; pausing AI research, paper monitoring continues: native CLI did not show DeepSeek V4.1 Flash Free Unlimited: ───────────────────────────────────────────────────────────────────────────────────────────
@@ -32,3 +32,4 @@ fatal: Authentication failed for 'https://github.com/officialfoneerp-tech/VIZHI_
 - **critical** 2026-12-23T16:11:43.474865+00:00: paper monitoring: monitor heartbeat not ok: critical=['errors_since_start']
 - **critical** 2026-12-23T17:27:57.298759+00:00: paper monitoring: monitor heartbeat not ok: critical=['funding_observability']
 - **critical** 2026-12-23T17:43:35.111665+00:00: paper monitoring: monitor heartbeat not ok: critical=['funding_observability']
+- **critical** 2026-12-24T09:17:05.082202+00:00: paper service failure recovered: vizhi-staging-engine was 'error:TimeoutExpired'; auto-restart attempt 1 succeeded; now active

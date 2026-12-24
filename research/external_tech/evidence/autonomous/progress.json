@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-24T03:55:02.456048+00:00",
+  "updated_utc": "2026-12-24T09:06:28.124421+00:00",
   "status": "paper_observation",
-  "cycle": 249,
+  "cycle": 312,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-24T03:55:02.469798+00:00",
+    "checked_utc": "2026-12-24T09:11:30.926083+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5530,113 +5530,125 @@
       "c2_original": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 983.7042,
-        "closed": 20,
-        "open": 2,
+        "equity": 979.7163,
+        "closed": 21,
+        "open": 1,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-23 20:00:00+00:00",
+          "BTC/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-24 04:00:00+00:00",
           "ADA/USDT:USDT": "2026-12-23 04:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00"
+          "BNB/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-24 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
-          "SHORT": 20
+          "SHORT": 21
         },
-        "health_updated": "2026-12-24T03:50:54+00:00"
+        "health_updated": "2026-12-24T09:16:31+00:00"
       },
       "c2_ft": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 951.8634,
-        "closed": 9,
-        "open": 1,
+        "equity": 949.399,
+        "closed": 10,
+        "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-24 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
-          "SHORT": 9
+          "SHORT": 10
         },
-        "health_updated": "2026-12-24T03:54:58+00:00"
+        "health_updated": "2026-12-24T09:15:39+00:00"
       },
       "c2_short": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 951.888,
-        "closed": 9,
-        "open": 1,
+        "equity": 949.4052,
+        "closed": 10,
+        "open": 0,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ETH/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "SOL/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "DOGE/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00"
+          "BTC/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ETH/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "SOL/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "DOGE/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-24 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
-          "SHORT": 9
+          "SHORT": 10
         },
-        "health_updated": "2026-12-24T03:50:35+00:00"
+        "health_updated": "2026-12-24T09:16:15+00:00"
       },
       "vol_funding": {
         "health": "ok",
         "funding_unresolved": 0,
-        "equity": 973.1159,
-        "closed": 3,
-        "open": 5,
+        "equity": 967.7503,
+        "closed": 4,
+        "open": 4,
         "last_bar": {
-          "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
+          "BTC/USDT:USDT": "2026-12-24 04:00:00+00:00",
           "ETH/USDT:USDT": "2026-12-23 00:00:00+00:00",
           "SOL/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "XRP/USDT:USDT": "2026-12-23 20:00:00+00:00",
+          "XRP/USDT:USDT": "2026-12-24 04:00:00+00:00",
           "DOGE/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "ADA/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "AVAX/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "LINK/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "DOT/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "BCH/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "TRX/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "NEAR/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "APT/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ARB/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "OP/USDT:USDT": "2026-12-23 20:00:00+00:00",
+          "ADA/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "BNB/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "LTC/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "AVAX/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "LINK/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "DOT/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "BCH/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "TRX/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "NEAR/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "APT/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ARB/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "OP/USDT:USDT": "2026-12-24 04:00:00+00:00",
           "SUI/USDT:USDT": "2026-12-23 00:00:00+00:00",
-          "INJ/USDT:USDT": "2026-12-23 20:00:00+00:00",
-          "ATOM/USDT:USDT": "2026-12-23 20:00:00+00:00"
+          "INJ/USDT:USDT": "2026-12-24 04:00:00+00:00",
+          "ATOM/USDT:USDT": "2026-12-24 04:00:00+00:00"
         },
         "side_counts": {
           "LONG": 0,
-          "SHORT": 3
+          "SHORT": 4
         },
-        "health_updated": "2026-12-24T03:52:00+00:00"
+        "health_updated": "2026-12-24T09:13:04+00:00"
       }
     },
     "alerts": [],
-    "service_recoveries": [],
+    "service_recoveries": [
+      {
+        "ts": "2026-12-24T09:16:58.236128+00:00",
+        "unit": "vizhi-staging-engine",
+        "reason": "service_not_active",
+        "failed_state": "error:TimeoutExpired",
+        "attempt": 1,
+        "restart_returncode_ok": false,
+        "restart_detail": "TimeoutExpired: Command '['sudo', '-n', 'systemctl', 'restart', 'vizhi-staging-engine']' timed out after 45 seconds",
+        "state_after": "active",
+        "recovered": true
+      }
+    ],
     "monitor_heartbeat": {
-      "ts": "2026-12-24T03:40:57.431707+00:00",
+      "ts": "2026-12-24T08:55:55.420561+00:00",
       "ok": true,
-      "samples": 809,
+      "samples": 830,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.8
+      "gap_s": 897.9
     }
   },
   "alerts": [
@@ -5765,6 +5777,11 @@
       "ts": "2026-12-23T17:43:35.111665+00:00",
       "level": "critical",
       "message": "paper monitoring: monitor heartbeat not ok: critical=['funding_observability']"
+    },
+    {
+      "ts": "2026-12-24T09:17:05.082202+00:00",
+      "level": "critical",
+      "message": "paper service failure recovered: vizhi-staging-engine was 'error:TimeoutExpired'; auto-restart attempt 1 succeeded; now active"
     }
   ],
   "paper_observation": {
@@ -5810,17 +5827,29 @@
     "weekly_audit_paths": [],
     "last_weekly_report_paths": null,
     "final_audit_paths": null,
-    "recovery_events": [],
+    "recovery_events": [
+      {
+        "ts": "2026-12-24T09:16:58.236128+00:00",
+        "unit": "vizhi-staging-engine",
+        "reason": "service_not_active",
+        "failed_state": "error:TimeoutExpired",
+        "attempt": 1,
+        "restart_returncode_ok": false,
+        "restart_detail": "TimeoutExpired: Command '['sudo', '-n', 'systemctl', 'restart', 'vizhi-staging-engine']' timed out after 45 seconds",
+        "state_after": "active",
+        "recovered": true
+      }
+    ],
     "failed_services": {},
-    "recoveries_total": 0,
+    "recoveries_total": 1,
     "telegram": {
       "configured": true,
       "source": "/home/ubuntu/.config/fone-runner-notifier/telegram.env",
-      "last_attempt_utc": "2026-12-24T03:55:02.582539+00:00",
+      "last_attempt_utc": "2026-12-24T09:17:05.088275+00:00",
       "last_ok": true,
       "last_error": null,
-      "last_level": "info",
-      "messages_sent": 1
+      "last_level": "critical",
+      "messages_sent": 2
     },
     "telegram_attempts": [
       {
@@ -5830,10 +5859,18 @@
         "ok": true,
         "source": "/home/ubuntu/.config/fone-runner-notifier/telegram.env",
         "http_status": 200
+      },
+      {
+        "ts": "2026-12-24T09:17:05.088275+00:00",
+        "level": "critical",
+        "attempted": true,
+        "ok": true,
+        "source": "/home/ubuntu/.config/fone-runner-notifier/telegram.env",
+        "http_status": 200
       }
     ],
     "alert_throttle": {},
-    "last_commit_utc": null,
+    "last_commit_utc": "2026-12-24T03:55:05.550364+00:00",
     "startup_notified": true,
     "last_report_error": null,
     "completed_utc": null,
@@ -5844,11 +5881,12 @@
       "parameter_tuning": false,
       "native_cli_calls": 0,
       "paid_api": false
-    }
+    },
+    "last_recovery_utc": "2026-12-24T09:16:58.236160+00:00"
   },
-  "last_checkpoint_utc": "2026-12-24T03:55:03.615923+00:00",
-  "next_checkpoint_utc": "2026-12-24T04:00:03.615932+00:00",
-  "last_push_commit": "2892f684c7d048eee397b3d48c077e9516a1936e",
+  "last_checkpoint_utc": "2026-12-24T09:17:16.108692+00:00",
+  "next_checkpoint_utc": "2026-12-24T09:22:16.108705+00:00",
+  "last_push_commit": "6b2abd06a9bae933ea4c1bbc55172ebdef151bca",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
