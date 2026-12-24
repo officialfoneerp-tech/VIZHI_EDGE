@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-24T00:32:22.001623+00:00",
+  "updated_utc": "2026-12-24T00:47:23.965838+00:00",
   "status": "monitoring",
-  "cycle": 237,
+  "cycle": 238,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-24T00:47:22.016445+00:00",
+    "checked_utc": "2026-12-24T01:02:23.981155+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5626,12 +5626,12 @@
     },
     "alerts": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-24T00:40:54.904246+00:00",
+      "ts": "2026-12-24T00:55:55.405424+00:00",
       "ok": true,
-      "samples": 797,
+      "samples": 798,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 899.2
+      "gap_s": 898.9
     }
   },
   "alerts": [
@@ -5762,9 +5762,9 @@
       "message": "paper monitoring: monitor heartbeat not ok: critical=['funding_observability']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-24T00:47:22.070203+00:00",
-  "next_checkpoint_utc": "2026-12-24T00:52:22.070213+00:00",
-  "last_push_commit": "b573ddf1da3bf493dc951940c49095ae91ef03d5",
+  "last_checkpoint_utc": "2026-12-24T01:02:24.039711+00:00",
+  "next_checkpoint_utc": "2026-12-24T01:07:24.039722+00:00",
+  "last_push_commit": "2471cbece9266632c5ceefc1b9896b93a188cdf5",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,
