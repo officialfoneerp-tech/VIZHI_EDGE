@@ -948,3 +948,27 @@ V25 Research Reset — 2026-12-23 (all 3 hypotheses REJECTED; experiments stoppe
 - **V25-H3-VOLSHOCK-REVERSAL** (1h 3σ + 2× median quote-volume shock, 4h contrarian hold): **REJECT**. n=2602 trades, total net -77.24%, PF 0.7115, Sharpe -2.372, maxDD 83.09%; same-event CONTINUATION benchmark positive (+16.53%, Sharpe 0.515); failed G2–G8; G1/G9/G10 pass.
 - **Benchmarks:** NO_TRADE 0%; BUY_HOLD −108.08% (Sharpe −0.653, maxDD 131.8%); ALWAYS_LONG_SESSION −99.52% (Sharpe −3.716); STATIC_LS −20.46% (Sharpe −0.510); CONTINUATION +16.53% (Sharpe 0.515).
 - **Decision:** no candidate qualified; honest failure report `research/external_tech/evidence/v25/V25_FAILURE_REPORT.md` and `RESULT_V25.json`; **stop new experiments**. Binding rejections extended: `V25-H1-SESSION-MOMENTUM`, `V25-H2-XS-FUNDING-CARRY`, `V25-H3-VOLSHOCK-REVERSAL`. No strategy/config/risk/paper-state/service/production change; paper monitoring continues unchanged; no production/live/real-money action. Evidence pushed on `research/v25-reset`; T4 correction on `research/v24-t4`; validator fix `e5e9815` on `research/v23-autonomous`.
+
+## Autonomous Paper Observation Mode — 2026-12-24 to 2027-01-23 (30 days)
+
+- **Authorization / scope:** owner instructed autonomous paper observation mode
+  for 30 days. Observation window `2026-12-24T03:54:35Z` .. `2027-01-23T03:54:35Z`;
+  runner status `paper_observation`, `monitoring_only=true`; no research
+  experiments queued, no new strategies, no tuning, no live trading.
+- **Implementation:** `tools/paper_observation_report.py` independently verifies
+  read-only C2/VOL state/health/trade ledgers + staging SQLite and writes daily
+  JSON/Markdown snapshots and weekly/final audits only when financial checks
+  pass. `tools/vizhi_autonomous_runner.py` monitors all existing paper/monitoring
+  services every 300s, auto-restarts non-active allowlisted units via
+  `sudo -n systemctl restart`, records recovery events, sends critical Telegram
+  alerts through the configured owner channel (de-duplicated), throttles
+  checkpoint commits to 6h plus report events, and schedules daily reports and
+  weekly audits (days 7/14/21/28 + final day 30). FreePI native CLI is not used
+  during observation.
+- **Tests:** `tests/test_paper_observation.py` + `tests/test_v23_autonomous.py`
+  **17 passed**; targeted report/stability tests **30 passed**.
+- **Paper services:** all nine existing services kept active (`vizhi-staging-engine`,
+  `vizhi-staging-web`, `vizhi-c2-paper`, `vizhi-c2-ft-paper`,
+  `vizhi-c2-short-paper`, `vizhi-vol-fund-paper`, `vizhi-stability-monitor`,
+  `vizhi-collector`, `vizhi-v16-1-report.timer`). Evidence:
+  `research/external_tech/evidence/autonomous/paper_observation/`.

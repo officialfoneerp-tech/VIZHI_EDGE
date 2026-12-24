@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 from tools import freepi_native as native  # noqa: E402
+from tools import paper_observation_report as paper_report  # noqa: E402
 
 STATE_ROOT = Path(os.environ.get('VIZHI_AUTONOMOUS_STATE',
                                  '/home/ubuntu/vizhi-autonomous'))
@@ -46,6 +47,9 @@ REPORT_DIR = ROOT / 'research/external_tech/evidence/autonomous'
 PROGRESS_MD = REPORT_DIR / 'PROGRESS_REPORT.md'
 PROGRESS_JSON = REPORT_DIR / 'progress.json'
 ALERTS_MD = REPORT_DIR / 'ALERTS.md'
+PAPER_OBS_DIR = REPORT_DIR / 'paper_observation'
+PAPER_OBS_DAILY = PAPER_OBS_DIR / 'daily'
+PAPER_OBS_WEEKLY = PAPER_OBS_DIR / 'weekly'
 V24_DIR = ROOT / 'research/external_tech/evidence/v24'
 FRESH_SPEC = V24_DIR / 'FRESH_DATA_SPEC.json'
 BASE_BRANCH = 'research/v23-autonomous'
@@ -174,6 +178,7 @@ def default_state():
                 'created_utc': iso(), 'updated_utc': iso()}
             for t in TASKS},
         'paper_monitoring': {}, 'alerts': [],
+        'paper_observation': {},
         'last_checkpoint_utc': None, 'next_checkpoint_utc': None,
         'last_push_commit': None, 'last_error': None,
         'monitoring_only': False, 'paused_until_utc': None,
@@ -218,7 +223,89 @@ def acquire_lock():
     return fh
 
 
-def paper_monitoring():
+PAPER_BOOK_SERVICE = {
+    'c2_original': 'vizhi-c2-paper',
+    'c2_ft': 'vizhi-c2-ft-paper',
+    'c2_short': 'vizhi-c2-short-paper',
+    'vol_funding': 'vizhi-vol-fund-paper',
+}
+SERVICE_UNITS_ALLOWED = (
+    'vizhi-staging-engine', 'vizhi-staging-web', 'vizhi-c2-paper',
+    'vizhi-c2-ft-paper', 'vizhi-c2-short-paper', 'vizhi-vol-fund-paper',
+    'vizhi-stability-monitor', 'vizhi-collector', 'vizhi-v16-1-report.timer',
+)
+
+
+def _unit_active_state(unit):
+    try:
+        p = subprocess.run(['systemctl', 'is-active', unit],
+                           capture_output=True, text=True, timeout=10)
+        return (p.stdout or '').strip() or 'unknown'
+    except Exception as exc:                   # noqa: BLE001 - reported
+        return f'error:{type(exc).__name__}'
+
+
+def _restart_paper_unit(unit):
+    """Restart one allowlisted existing paper/monitoring system unit.
+
+    Never called with arbitrary unit names; passwordless sudo is non-interactive
+    (-n) so a missing permission fails closed instead of prompting.
+    """
+    if unit not in SERVICE_UNITS_ALLOWED:
+        return False, 'unit not allowlisted'
+    try:
+        p = subprocess.run(['sudo', '-n', 'systemctl', 'restart', unit],
+                           capture_output=True, text=True, timeout=45)
+        detail = ((p.stderr or '') + (p.stdout or '')).strip()[-300:]
+        return p.returncode == 0, detail
+    except Exception as exc:                   # noqa: BLE001 - reported
+        return False, f'{type(exc).__name__}: {exc}'
+
+
+def _wait_unit_active(unit, timeout=25):
+    deadline = time.time() + timeout
+    state = _unit_active_state(unit)
+    while time.time() < deadline:
+        if state == 'active':
+            return state
+        time.sleep(2.0)
+        state = _unit_active_state(unit)
+    return state
+
+
+def _attempt_service_recovery(unit, state, initial_state, reason='service_not_active'):
+    obs = state.setdefault('paper_observation', {})
+    failures = obs.setdefault('failed_services', {})
+    fail = failures.setdefault(unit, {
+        'first_failure_utc': iso(), 'attempts': 0,
+    })
+    fail['attempts'] = int(fail.get('attempts') or 0) + 1
+    fail['last_failure_utc'] = iso()
+    fail['last_state_before'] = initial_state
+    ok_cmd, detail = _restart_paper_unit(unit)
+    after = _wait_unit_active(unit, timeout=25)
+    event = {
+        'ts': iso(), 'unit': unit, 'reason': reason,
+        'failed_state': initial_state, 'attempt': fail['attempts'],
+        'restart_returncode_ok': bool(ok_cmd),
+        'restart_detail': detail,
+        'state_after': after, 'recovered': after == 'active',
+    }
+    if after == 'active':
+        fail['resolved'] = True
+        fail['resolved_utc'] = iso()
+        failures.pop(unit, None)
+        obs['last_recovery_utc'] = iso()
+        obs['recoveries_total'] = int(obs.get('recoveries_total') or 0) + 1
+    else:
+        fail['resolved'] = False
+        fail['last_state_after'] = after
+    obs.setdefault('recovery_events', []).append(event)
+    obs['recovery_events'] = obs['recovery_events'][-150:]
+    return after, event
+
+
+def paper_monitoring(recover=False, state=None):
     books = {
         'c2_original': '/home/ubuntu/c2-paper',
         'c2_ft': '/home/ubuntu/c2-ft-paper',
@@ -229,13 +316,34 @@ def paper_monitoring():
                 'vizhi-c2-ft-paper', 'vizhi-c2-short-paper',
                 'vizhi-vol-fund-paper', 'vizhi-stability-monitor',
                 'vizhi-collector', 'vizhi-v16-1-report.timer']
-    out = {'checked_utc': iso(), 'services': {}, 'books': {}, 'alerts': []}
+    out = {'checked_utc': iso(), 'services': {}, 'books': {}, 'alerts': [],
+           'service_recoveries': []}
+    obs = (state or {}).setdefault('paper_observation', {}) if state is not None else {}
+    failed = obs.get('failed_services', {}) if isinstance(obs, dict) else {}
     for u in services:
-        p = subprocess.run(['systemctl', 'is-active', u], capture_output=True,
-                           text=True, timeout=15)
-        out['services'][u] = p.stdout.strip()
-        if p.stdout.strip() != 'active':
+        svc_state = _unit_active_state(u)
+        if svc_state == 'active':
+            # A previously unresolved failure may have been recovered externally.
+            if recover and state is not None and u in failed:
+                prev = failed.pop(u)
+                ev = {'ts': iso(), 'unit': u, 'reason': 'natural_recovery',
+                      'failed_state': prev.get('last_state_after') or prev.get('last_state_before'),
+                      'attempt': int(prev.get('attempts') or 0),
+                      'restart_returncode_ok': None, 'restart_detail': '',
+                      'state_after': 'active', 'recovered': True}
+                obs.setdefault('recovery_events', []).append(ev)
+                obs['recovery_events'] = obs['recovery_events'][-150:]
+                out['service_recoveries'].append(ev)
+        elif recover and state is not None and u in SERVICE_UNITS_ALLOWED:
+            svc_state, ev = _attempt_service_recovery(u, state, svc_state)
+            out['service_recoveries'].append(ev)
+            if svc_state == 'active':
+                pass                            # recovery event carries the alert
+            else:
+                out['alerts'].append(f'service not active: {u} ({svc_state})')
+        else:
             out['alerts'].append(f'service not active: {u}')
+        out['services'][u] = svc_state
     for b, d in books.items():
         p = Path(d)
         st = _read_json(p / 'state.json', {}) or {}
@@ -248,11 +356,25 @@ def paper_monitoring():
             'last_bar': st.get('last_bar'),
             'side_counts': {s: sum(1 for t in closed if str(t.get('side')).upper() == s)
                             for s in ('LONG', 'SHORT')},
+            'health_updated': h.get('updated'),
         }
         if h.get('status') != 'ok':
             out['alerts'].append(f"{b} health={h.get('status')!r}")
         if (h.get('funding_unresolved') or 0) > 0:
             out['alerts'].append(f"{b} funding_unresolved={h.get('funding_unresolved')}")
+        # A live unit can still be hung with stale health; recover it in
+        # observation mode only, after proving it stayed stale for 30 min.
+        if recover and state is not None:
+            hu = paper_report.parse_dt(h.get('updated'))
+            age = ((paper_report.now_utc() - hu).total_seconds()) if hu else None
+            unit = PAPER_BOOK_SERVICE[b]
+            if age is not None and age > paper_report.HEALTH_MAX_AGE_S and out['services'].get(unit) == 'active':
+                after, ev = _attempt_service_recovery(
+                    unit, state, 'active_but_stale_health', reason='stale_health')
+                out['service_recoveries'].append(ev)
+                out['services'][unit] = after
+                if after != 'active':
+                    out['alerts'].append(f'service not active after stale-health recovery: {unit} ({after})')
     hb = _read_json('/home/ubuntu/edge-staging/evidence/v16-7/stability/monitor_heartbeat.json', {}) or {}
     out['monitor_heartbeat'] = {k: hb.get(k) for k in
                                 ('ts', 'ok', 'samples', 'critical',
@@ -262,10 +384,474 @@ def paper_monitoring():
     return out
 
 
+def _simple_env_file(path):
+    out = {}
+    try:
+        for line in Path(path).read_text().splitlines():
+            s = line.strip()
+            if not s or s.startswith('#') or '=' not in s:
+                continue
+            key, val = s.split('=', 1)
+            out[key.strip()] = val.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return out
+
+
+def _telegram_credentials():
+    """Resolve owner Telegram credentials without logging/exposing them.
+
+    Process environment wins. A VIZHI-specific env file is preferred; the
+    existing owner notifier env is a fallback because staging.env has empty
+    Telegram fields. No token is ever written to state or evidence.
+    """
+    token = (os.environ.get('TELEGRAM_BOT_TOKEN') or '').strip()
+    chat = (os.environ.get('TELEGRAM_CHAT_ID') or '').strip()
+    source = 'process_env' if token and chat else None
+    if not (token and chat):
+        for path in (STATE_ROOT / 'telegram.env',
+                     Path('/home/ubuntu/.config/vizhi-edge/telegram.env'),
+                     Path('/home/ubuntu/.config/fone-runner-notifier/telegram.env')):
+            vals = _simple_env_file(path)
+            if not token:
+                token = (vals.get('TELEGRAM_BOT_TOKEN') or '').strip()
+            if not chat:
+                chat = (vals.get('TELEGRAM_CHAT_ID') or
+                        vals.get('TELEGRAM_OWNER_CHAT_ID') or '').strip()
+            if token and chat:
+                source = str(path)
+                break
+    return token, chat, source
+
+
+def _telegram_notify(state, level, message):
+    """Best-effort owner Telegram message; never raises, never stores secrets."""
+    token, chat, source = _telegram_credentials()
+    obs = state.setdefault('paper_observation', {})
+    tg = obs.setdefault('telegram', {})
+    rec = {'ts': iso(), 'level': level, 'attempted': False, 'ok': False,
+           'source': source if source != 'process_env' else 'process_env'}
+    if os.environ.get('VIZHI_TELEGRAM_DISABLE') == '1':
+        rec['error'] = 'disabled_by_env'
+    elif not token or not chat:
+        rec['error'] = 'not_configured'
+    else:
+        try:
+            import requests
+            text = f"VIZHI EDGE paper observation [{str(level).upper()}]\n{native.sanitize(str(message))}"[:4000]
+            r = requests.post(
+                f'https://api.telegram.org/bot{token}/sendMessage',
+                json={'chat_id': chat, 'text': text,
+                      'disable_web_page_preview': True}, timeout=12)
+            rec['attempted'] = True
+            rec['http_status'] = r.status_code
+            try:
+                body = r.json()
+            except Exception:
+                body = {}
+            rec['ok'] = bool(r.status_code == 200 and body.get('ok'))
+            if not rec['ok']:
+                rec['error'] = str(body.get('description') or
+                                   f'http {r.status_code}')[:200]
+        except Exception as exc:                # noqa: BLE001 - reported
+            rec['attempted'] = True
+            rec['error'] = f'{type(exc).__name__}'
+    tg.update({
+        'configured': bool(token and chat),
+        'source': source,
+        'last_attempt_utc': rec['ts'],
+        'last_ok': rec['ok'],
+        'last_error': rec.get('error'),
+        'last_level': level,
+    })
+    if rec['ok']:
+        tg['messages_sent'] = int(tg.get('messages_sent') or 0) + 1
+    obs.setdefault('telegram_attempts', []).append(rec)
+    obs['telegram_attempts'] = obs['telegram_attempts'][-30:]
+    return rec
+
+
+def start_paper_observation(state, days=30, started_utc=None):
+    """Enter the locked 30-day paper observation mode (no strategy change)."""
+    start = started_utc or now()
+    if not isinstance(start, datetime):
+        start = paper_report.parse_dt(start)
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    obs = state.setdefault('paper_observation', {})
+    if obs.get('active'):
+        return obs
+    obs.clear()
+    obs.update({
+        'active': True,
+        'mode': 'autonomous_paper_observation',
+        'days': int(days),
+        'started_utc': start.isoformat(),
+        'end_utc': (start + timedelta(days=int(days))).isoformat(),
+        'created_utc': iso(),
+        'interval_s': 300,
+        'status': 'active',
+        'baseline': None,
+        'last_daily_report_date': None,
+        'last_daily_report_paths': None,
+        'daily_report_dates': [],
+        'daily_reports_verified': 0,
+        'weekly_audits_completed': 0,
+        'weekly_audit_paths': [],
+        'last_weekly_report_paths': None,
+        'final_audit_paths': None,
+        'recovery_events': [],
+        'failed_services': {},
+        'recoveries_total': 0,
+        'telegram': {},
+        'telegram_attempts': [],
+        'alert_throttle': {},
+        'last_commit_utc': None,
+        'startup_notified': False,
+        'last_report_error': None,
+        'completed_utc': None,
+        'safety': {
+            'paper_only': True, 'live_trading_enabled': False,
+            'new_strategies': False, 'parameter_tuning': False,
+            'native_cli_calls': 0, 'paid_api': False,
+        },
+    })
+    state['status'] = 'paper_observation'
+    state['monitoring_only'] = True
+    state['active_task'] = None
+    return obs
+
+
+def _obs_service_map(paper):
+    return {unit: {'state': s, 'active': s == 'active'}
+            for unit, s in (paper.get('services') or {}).items()}
+
+
+def _obs_alert_stamped(state, message, key=None, throttle_s=0,
+                       telegram_level='critical'):
+    """Record critical alert locally and send Telegram, de-duplicated."""
+    obs = state.setdefault('paper_observation', {})
+    msg = native.sanitize(str(message))
+    added = None
+    if not any(x.get('message') == msg for x in state.get('alerts', [])[-50:]):
+        add_alert(state, 'critical', msg)
+        added = state['alerts'][-1]
+    send = True
+    if key:
+        throttle = obs.setdefault('alert_throttle', {})
+        last = throttle.get(key)
+        if last and throttle_s > 0:
+            try:
+                send = ((now() - datetime.fromisoformat(last)).total_seconds()
+                        >= throttle_s)
+            except Exception:
+                send = True
+    tg = None
+    if send:
+        tg = _telegram_notify(state, telegram_level, msg)
+        if key:
+            obs.setdefault('alert_throttle', {})[key] = iso()
+    return added, tg
+
+
+def _generate_observation_daily(state, paper, now_dt):
+    obs = state['paper_observation']
+    start_dt = paper_report.parse_dt(obs.get('started_utc'))
+    baseline = obs.get('baseline')
+    prev_path = (obs.get('last_daily_report_paths') or {}).get('json')
+    previous = _read_json(prev_path) if prev_path else None
+    if previous and previous.get('books'):
+        period_baseline = {'books': {
+            b.get('name'): {'equity': b.get('equity')}
+            for b in previous.get('books', []) if isinstance(b, dict)}}
+    else:
+        period_baseline = baseline
+    day_start = now_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+    pstart = max(day_start, start_dt)
+    rep = paper_report.build_snapshot(
+        start_dt, pstart, now_dt, baseline=baseline,
+        period_baseline=period_baseline, previous=previous,
+        services=_obs_service_map(paper),
+        source_commit=_git(['rev-parse', 'HEAD'], cwd=ROOT).stdout.strip() or None,
+        period_label=now_dt.strftime('%Y-%m-%d'), now=now_dt)
+    if baseline is None:
+        baseline = {
+            'captured_utc': iso(now_dt),
+            'books': {b['name']: {'equity': b.get('equity'),
+                                  'captured_utc': iso(now_dt)}
+                      for b in rep.get('books', [])},
+        }
+        obs['baseline'] = baseline
+    rep['day_number'] = (now_dt.date() - start_dt.date()).days + 1
+    rep['observation_end_utc'] = obs.get('end_utc')
+    rep['observation_elapsed_days'] = round(
+        (now_dt - start_dt).total_seconds() / 86400.0, 4)
+    if not rep.get('verification', {}).get('ok'):
+        obs['last_report_error'] = {
+            'kind': 'daily', 'ts': iso(now_dt),
+            'verification': rep.get('verification')}
+        return None, rep
+    paths = paper_report.write_daily(rep, PAPER_OBS_DAILY)
+    date = now_dt.strftime('%Y-%m-%d')
+    dates = obs.setdefault('daily_report_dates', [])
+    if date not in dates:
+        dates.append(date)
+    obs['daily_reports_verified'] = len(dates)
+    obs['last_daily_report_date'] = date
+    obs['last_daily_report_paths'] = paths
+    obs['last_report_error'] = None
+    return paths, rep
+
+
+def _generate_observation_audit(state, paper, now_dt, kind, period_start,
+                                period_end, label, week_number=None,
+                                period_baseline_override=None):
+    obs = state['paper_observation']
+    start_dt = paper_report.parse_dt(obs.get('started_utc'))
+    baseline = obs.get('baseline')
+    period_baseline = period_baseline_override
+    if period_baseline is None:
+        prev_path = (obs.get('last_weekly_report_paths') or {}).get('json')
+        previous_audit = _read_json(prev_path) if prev_path else None
+        if previous_audit and previous_audit.get('books'):
+            period_baseline = {'books': {
+                b.get('name'): {'equity': b.get('equity')}
+                for b in previous_audit.get('books', []) if isinstance(b, dict)}}
+        else:
+            period_baseline = baseline
+    rep = paper_report.build_snapshot(
+        start_dt, period_start, period_end, baseline=baseline,
+        period_baseline=period_baseline, services=_obs_service_map(paper),
+        source_commit=_git(['rev-parse', 'HEAD'], cwd=ROOT).stdout.strip() or None,
+        period_label=label, now=now_dt)
+    rep['kind'] = kind
+    rep['week_number'] = week_number
+    rep['period_label'] = label
+    rep['observation_start_utc'] = start_dt.isoformat()
+    rep['observation_end_utc'] = obs.get('end_utc')
+    rep['observation_day_number'] = (period_end.date() - start_dt.date()).days + 1
+    rep['daily_report_dates_in_period'] = [
+        d for d in obs.get('daily_report_dates', [])
+        if period_start.date().isoformat() <= d <= period_end.date().isoformat()]
+    rep['daily_reports_verified'] = len(rep['daily_report_dates_in_period'])
+    recs = []
+    for ev in obs.get('recovery_events', []):
+        ts = paper_report.parse_dt(ev.get('ts'))
+        if ts and period_start <= ts <= period_end:
+            recs.append(ev)
+    rep['recoveries_count'] = len(recs)
+    rep['recoveries'] = recs[-20:]
+    alerts = []
+    for al in state.get('alerts', []):
+        ts = paper_report.parse_dt(al.get('ts'))
+        if ts and period_start <= ts <= period_end:
+            alerts.append(al)
+    rep['alerts_count'] = len(alerts)
+    rep['alerts_recent'] = alerts[-20:]
+    rep['telegram_status'] = obs.get('telegram', {})
+    rep['mode'] = 'autonomous_paper_observation'
+    rep['live_trading_enabled'] = False
+    rep['new_strategies'] = False
+    rep['parameter_tuning'] = False
+    if not rep.get('verification', {}).get('ok'):
+        obs['last_report_error'] = {
+            'kind': kind, 'ts': iso(now_dt),
+            'verification': rep.get('verification')}
+        return None, rep
+    paths = paper_report.write_audit(rep, PAPER_OBS_WEEKLY, label)
+    obs['last_weekly_report_paths'] = paths
+    audit_paths = obs.setdefault('weekly_audit_paths', [])
+    audit_paths.append(paths)
+    obs['weekly_audit_paths'] = audit_paths[-25:]
+    obs['last_report_error'] = None
+    return paths, rep
+
+
+def run_observation_cycle(state):
+    """One observation/auto-recovery/report cycle when 30-day mode is active."""
+    obs = state.setdefault('paper_observation', {})
+    now_dt = now()
+    start_dt = paper_report.parse_dt(obs.get('started_utc')) or now_dt
+    end_dt = paper_report.parse_dt(obs.get('end_utc')) or (start_dt + timedelta(days=30))
+    obs.setdefault('started_utc', start_dt.isoformat())
+    obs.setdefault('end_utc', end_dt.isoformat())
+
+    paper = paper_monitoring(recover=True, state=state)
+    new_critical = False
+    for ev in paper.get('service_recoveries') or []:
+        unit = ev.get('unit')
+        if ev.get('reason') == 'natural_recovery':
+            msg = f"paper service recovered: {unit} is active (no restart needed)"
+        elif ev.get('recovered'):
+            msg = (f"paper service failure recovered: {unit} was {ev.get('failed_state')!r}; "
+                   f"auto-restart attempt {ev.get('attempt')} succeeded; now active")
+        else:
+            msg = (f"paper service failure: {unit} was {ev.get('failed_state')!r}; "
+                   f"auto-restart attempt {ev.get('attempt')} failed "
+                   f"(now {ev.get('state_after')!r})")
+        log_event(state, 'paper_service_recovery', msg,
+                  unit=unit, recovered=bool(ev.get('recovered')),
+                  attempt=ev.get('attempt'), reason=ev.get('reason'))
+        added = None
+        if not any(x.get('message') == msg for x in state.get('alerts', [])[-50:]):
+            add_alert(state, 'critical', msg)
+            added = state['alerts'][-1]
+        key = f'service:{unit}'
+        throttle = obs.setdefault('alert_throttle', {})
+        send = bool(ev.get('recovered')) or not throttle.get(key)
+        if not send and ev.get('recovered') is False:
+            try:
+                send = ((now_dt - datetime.fromisoformat(throttle[key])).total_seconds()
+                        >= 1800)
+            except Exception:
+                send = True
+        if send:
+            _telegram_notify(state, 'critical', msg)
+            if ev.get('recovered'):
+                throttle.pop(key, None)
+            else:
+                throttle[key] = iso(now_dt)
+            new_critical = True
+    for alert_msg in paper.get('alerts', []):
+        msg = f'paper monitoring: {alert_msg}'
+        if not any(x.get('message') == msg for x in state.get('alerts', [])[-50:]):
+            add_alert(state, 'critical', msg)
+            _telegram_notify(state, 'critical', msg)
+            new_critical = True
+            log_event(state, 'paper_monitoring_alert', msg)
+
+    # Verified daily report (first cycle establishes the baseline snapshot).
+    daily_generated = False
+    today = now_dt.strftime('%Y-%m-%d')
+    paths = obs.get('last_daily_report_paths') or {}
+    daily_due = (obs.get('last_daily_report_date') != today or
+                 not paths.get('json') or not os.path.exists(paths.get('json') or ''))
+    if daily_due:
+        try:
+            dpaths, drep = _generate_observation_daily(state, paper, now_dt)
+            if dpaths:
+                daily_generated = True
+                log_event(state, 'paper_observation_daily_report', f'daily report {today} verified and written',
+                          paths=dpaths, day=obs.get('last_daily_report_date'))
+            else:
+                msg = ('paper observation daily report verification FAILED: ' +
+                       json.dumps(drep.get('verification', {}), default=str)[:500])
+                added, _ = _obs_alert_stamped(state, msg, key='daily_report_fail', throttle_s=1800)
+                new_critical = True
+                log_event(state, 'paper_observation_report_failure', msg)
+        except Exception as exc:                # noqa: BLE001 - reported
+            state['last_error'] = f'observation daily report: {type(exc).__name__}: {exc}'
+            msg = f'paper observation daily report error: {type(exc).__name__}: {exc}'
+            _obs_alert_stamped(state, msg, key='daily_report_fail', throttle_s=1800)
+            new_critical = True
+            log_event(state, 'paper_observation_report_failure', msg)
+
+    # Weekly audits during the active window; final 30-day audit at expiry.
+    audit_generated = False
+    final_cycle = now_dt >= end_dt
+    if final_cycle:
+        if not obs.get('final_audit_paths'):
+            try:
+                label = f"final_30d_{end_dt.strftime('%Y-%m-%d')}"
+                fpaths, frep = _generate_observation_audit(
+                    state, paper, now_dt, 'final_30d_audit', start_dt,
+                    now_dt, label, week_number=None,
+                    period_baseline_override=obs.get('baseline'))
+                if fpaths:
+                    audit_generated = True
+                    obs['final_audit_paths'] = fpaths
+                    obs['completed_utc'] = iso(now_dt)
+                    obs['active'] = False
+                    obs['status'] = 'completed'
+                    state['status'] = 'monitoring'
+                    state['monitoring_only'] = True
+                    log_event(state, 'paper_observation_complete',
+                              f'30-day observation audit verified and written: {label}',
+                              paths=fpaths)
+                    _telegram_notify(state, 'info',
+                                     f'30-day paper observation completed; final verified audit written. '
+                                     f'Paper books remain running; no live trading.')
+                else:
+                    msg = ('paper observation FINAL audit verification FAILED: ' +
+                           json.dumps(frep.get('verification', {}), default=str)[:500])
+                    _obs_alert_stamped(state, msg, key='final_audit_fail', throttle_s=1800)
+                    new_critical = True
+            except Exception as exc:            # noqa: BLE001 - reported
+                state['last_error'] = f'observation final audit: {type(exc).__name__}: {exc}'
+                msg = f'paper observation final audit error: {type(exc).__name__}: {exc}'
+                _obs_alert_stamped(state, msg, key='final_audit_fail', throttle_s=1800)
+                new_critical = True
+        else:
+            obs['active'] = False
+            obs['status'] = 'completed'
+            state['status'] = 'monitoring'
+            state['monitoring_only'] = True
+    else:
+        weeks_due = int((now_dt - start_dt).total_seconds() // (7 * 86400))
+        completed = int(obs.get('weekly_audits_completed') or 0)
+        if weeks_due > completed:
+            week_num = completed + 1
+            pstart = start_dt + timedelta(days=7 * completed)
+            if weeks_due > completed + 1:
+                label = f"weeks_{week_num:02d}_{weeks_due:02d}_{now_dt.strftime('%Y-%m-%d')}"
+                kind = 'weekly_audit_catchup'
+                new_completed = weeks_due
+            else:
+                label = f"week_{week_num:02d}_{now_dt.strftime('%Y-%m-%d')}"
+                kind = 'weekly_audit'
+                new_completed = week_num
+            try:
+                wpaths, wrep = _generate_observation_audit(
+                    state, paper, now_dt, kind, pstart, now_dt, label,
+                    week_number=week_num)
+                if wpaths:
+                    audit_generated = True
+                    obs['weekly_audits_completed'] = new_completed
+                    log_event(state, 'paper_observation_weekly_audit',
+                              f'weekly audit verified and written: {label}',
+                              paths=wpaths, week=week_num)
+                else:
+                    msg = ('paper observation weekly audit verification FAILED: ' +
+                           json.dumps(wrep.get('verification', {}), default=str)[:500])
+                    _obs_alert_stamped(state, msg, key='weekly_audit_fail', throttle_s=1800)
+                    new_critical = True
+            except Exception as exc:            # noqa: BLE001 - reported
+                state['last_error'] = f'observation weekly audit: {type(exc).__name__}: {exc}'
+                msg = f'paper observation weekly audit error: {type(exc).__name__}: {exc}'
+                _obs_alert_stamped(state, msg, key='weekly_audit_fail', throttle_s=1800)
+                new_critical = True
+
+    if obs.get('active'):
+        state['status'] = 'paper_observation'
+        state['monitoring_only'] = True
+    if not obs.get('startup_notified'):
+        obs['startup_notified'] = True
+        msg = (f"Paper observation mode active for {obs.get('days')} days: "
+               f"{obs.get('started_utc')} .. {obs.get('end_utc')}. "
+               "Monitoring 4 research paper books + staging; auto-recovery enabled; "
+               "paper only, no live trading, no new strategies, no tuning.")
+        tg = _telegram_notify(state, 'info', msg)
+        if not tg.get('ok'):
+            add_alert(state, 'warning',
+                      f"Telegram observation-start notification not delivered: {tg.get('error')}")
+        log_event(state, 'paper_observation_start', msg,
+                  telegram_ok=bool(tg.get('ok')),
+                  telegram_error=tg.get('error'))
+
+    last_commit = paper_report.parse_dt(obs.get('last_commit_utc'))
+    commit_due = (not last_commit or
+                  (now_dt - last_commit).total_seconds() >= 6 * 3600)
+    commit = bool(daily_generated or audit_generated or
+                  (paper.get('service_recoveries') or []) or
+                  new_critical or commit_due)
+    checkpoint(state, paper, commit=commit)
+    return state
+
+
 def _ensure_dirs():
     for d in (STATE_ROOT, STATE_ROOT / 'worktrees', STATE_ROOT / 'sandboxes',
               STATE_ROOT / 'runtime', STATE_ROOT / 'public-data', REPORT_DIR,
-              V24_DIR):
+              V24_DIR, PAPER_OBS_DIR, PAPER_OBS_DAILY, PAPER_OBS_WEEKLY):
         d.mkdir(parents=True, exist_ok=True)
 
 
@@ -926,7 +1512,31 @@ def _progress_report(state, paper):
         f"- **Paper monitoring:** {json.dumps({b: {k: v for k, v in x.items() if k in ('health','funding_unresolved','equity','closed','open')} for b, x in paper.get('books', {}).items()}, sort_keys=True)}",
         f"- **Services:** {json.dumps(paper.get('services', {}), sort_keys=True)}",
         f"- **Monitor heartbeat:** {json.dumps(paper.get('monitor_heartbeat', {}), sort_keys=True)}",
-        '', '## Experiments', '',
+        '', '## Paper observation mode', '']
+    obs = state.get('paper_observation') or {}
+    if obs:
+        lines += [
+            f"- **Active:** {obs.get('active')}; status {obs.get('status')}; "
+            f"{obs.get('started_utc')} .. {obs.get('end_utc')} "
+            f"({obs.get('days')} days)",
+            f"- **Verified daily reports:** {obs.get('daily_reports_verified', 0)}; "
+            f"last date {obs.get('last_daily_report_date')}; "
+            f"paths {obs.get('last_daily_report_paths')}",
+            f"- **Weekly audits completed:** {obs.get('weekly_audits_completed', 0)}; "
+            f"last paths {obs.get('last_weekly_report_paths')}; "
+            f"final paths {obs.get('final_audit_paths')}",
+            f"- **Service recovery:** events {len(obs.get('recovery_events', []))}; "
+            f"unresolved failed services {sorted((obs.get('failed_services') or {}).keys())}; "
+            f"last recovery {obs.get('last_recovery_utc')}",
+            f"- **Telegram:** configured {obs.get('telegram', {}).get('configured')}; "
+            f"last_ok {obs.get('telegram', {}).get('last_ok')}; "
+            f"last_error {obs.get('telegram', {}).get('last_error')}",
+            '- **Observation safety:** paper only; live trading disabled; no new '
+            'strategies; no parameter tuning; FreePI native CLI not called.',
+        ]
+    else:
+        lines.append('- Not active.')
+    lines += ['', '## Experiments', '',
         '| Trial | Title | Status | Pre-reg commit | Fresh manifest | Result |', '|---|---|---|---|---|---|']
     for t in TASKS:
         e = state['experiments'][t]
@@ -957,7 +1567,7 @@ def _progress_report(state, paper):
         ALERTS_MD.write_text('\n'.join(al) + '\n')
 
 
-def checkpoint(state, paper=None):
+def checkpoint(state, paper=None, commit=True):
     paper = paper or paper_monitoring()
     state['paper_monitoring'] = paper
     state['last_checkpoint_utc'] = iso()
@@ -965,6 +1575,8 @@ def checkpoint(state, paper=None):
         seconds=state.get('interval_s', 300))).isoformat()
     _progress_report(state, paper)
     save_state(state)
+    if not commit:
+        return None
     # commit/push report if base repo is on expected research branch and clean enough
     br = _git(['branch', '--show-current'], cwd=ROOT).stdout.strip()
     status = _git(['status', '--porcelain'], cwd=ROOT).stdout.splitlines()
@@ -976,19 +1588,32 @@ def checkpoint(state, paper=None):
                   if not any(l[3:].strip() == a or l[3:].strip().startswith(
                       'research/external_tech/evidence/autonomous/')
                       for a in allowed_untracked)]
+    obs_prefix = str(PAPER_OBS_DIR.relative_to(ROOT))
+    obs_files = []
+    for line in _git(['status', '--porcelain', '--untracked-files=all', '--', obs_prefix],
+                     cwd=ROOT).stdout.splitlines():
+        if line.strip():
+            path = line[3:].strip()
+            if path:
+                obs_files.append(path)
     if br == BASE_BRANCH and not unexpected:
         files = [str(PROGRESS_MD.relative_to(ROOT)),
                  str(PROGRESS_JSON.relative_to(ROOT))]
         if ALERTS_MD.exists():
             files.append(str(ALERTS_MD.relative_to(ROOT)))
+        files += obs_files
         try:
-            commit = _git_commit_push(
-                ROOT, files,
-                f"chore(autonomous): checkpoint cycle {state['cycle']} status {state['status']}",
-                BASE_BRANCH, state)
-            if commit:
-                state['last_push_commit'] = commit
+            msg = f"chore(autonomous): checkpoint cycle {state['cycle']} status {state['status']}"
+            if obs_files:
+                msg += f" + paper observation reports ({len(obs_files)})"
+            commit_id = _git_commit_push(
+                ROOT, files, msg, BASE_BRANCH, state)
+            if commit_id:
+                state['last_push_commit'] = commit_id
+                if state.get('paper_observation'):
+                    state['paper_observation']['last_commit_utc'] = iso()
                 save_state(state)
+            return commit_id
         except Exception as exc:                   # noqa: BLE001
             add_alert(state, 'warning', f'checkpoint commit failed: {exc}')
             save_state(state)
@@ -999,6 +1624,7 @@ def checkpoint(state, paper=None):
             add_alert(state, 'warning',
                       f'checkpoint skipped due to unrelated dirty files: {unexpected[:3]}')
         save_state(state)
+    return None
 
 
 def _check_native(state, models=None, run_probe=False):
@@ -1067,6 +1693,8 @@ def _task_stage(state, task):
 
 def run_cycle(state, once=False):
     state['cycle'] = int(state.get('cycle') or 0) + 1
+    if (state.get('paper_observation') or {}).get('active'):
+        return run_observation_cycle(state)
     paper = paper_monitoring()
     for a in paper.get('alerts', []):
         # avoid duplicate identical alerts each cycle
@@ -1522,13 +2150,18 @@ def init_runner(interval=300):
     state.setdefault('review_timeout_s', 1200)
     state.setdefault('implementation_timeout_s', 3600)
     state.setdefault('max_stage_attempts', 2)
-    # preserve safety pauses / owner-pending gates across service restarts
+    # preserve safety pauses / owner-pending gates across service restarts;
+    # an active 30-day paper observation window overrides research mode.
     prev = state.get('status')
     if prev in ('paused_credit_violation', 'paused_model_unavailable',
                 'candidate_pending_owner'):
         state['status'] = prev
     else:
         state['status'] = 'running'
+    obs = state.get('paper_observation') or {}
+    if obs.get('active'):
+        state['status'] = 'paper_observation'
+        state['monitoring_only'] = True
     save_state(state)
     return state
 
@@ -1540,6 +2173,9 @@ def main(argv=None):
     ap.add_argument('--verify-native', action='store_true')
     ap.add_argument('--probe', action='store_true')
     ap.add_argument('--status', action='store_true')
+    ap.add_argument('--start-paper-observation', action='store_true',
+                    help='enter 30-day autonomous paper observation mode')
+    ap.add_argument('--observation-days', type=int, default=30)
     ap.add_argument('--interval', type=int, default=300)
     ap.add_argument('--max-cycles', type=int, default=0)
     args = ap.parse_args(argv)
@@ -1549,13 +2185,22 @@ def main(argv=None):
         print('another VIZHI autonomous runner holds the lock', file=sys.stderr)
         return 2
     try:
+        if args.start_paper_observation:
+            st = init_runner(args.interval)
+            obs = start_paper_observation(st, days=args.observation_days)
+            save_state(st)
+            print(json.dumps({k: obs.get(k) for k in
+                              ('active', 'mode', 'started_utc', 'end_utc', 'days')},
+                             indent=2))
+            return 0
         if args.status:
             st = load_state()
             print(json.dumps({k: st.get(k) for k in
                               ('status', 'cycle', 'active_task', 'active_model',
                                'credit_check', 'last_checkpoint_utc',
                                'next_checkpoint_utc', 'monitoring_only',
-                               'last_error', 'candidate_task')}, indent=2, default=str))
+                               'last_error', 'candidate_task',
+                               'paper_observation')}, indent=2, default=str))
             return 0
         if args.verify_native:
             st = init_runner(args.interval)
