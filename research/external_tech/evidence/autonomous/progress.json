@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "created_utc": "2026-12-21T15:15:25.185142+00:00",
-  "updated_utc": "2026-12-24T03:18:21.726662+00:00",
-  "status": "monitoring",
-  "cycle": 248,
+  "updated_utc": "2026-12-24T03:55:02.456048+00:00",
+  "status": "paper_observation",
+  "cycle": 249,
   "active_model": {
     "primary": "deepseek-v4.1-flash",
     "reviewer": "glm-5.3-flash"
@@ -5514,7 +5514,7 @@
     }
   },
   "paper_monitoring": {
-    "checked_utc": "2026-12-24T03:33:21.740986+00:00",
+    "checked_utc": "2026-12-24T03:55:02.469798+00:00",
     "services": {
       "vizhi-staging-engine": "active",
       "vizhi-staging-web": "active",
@@ -5546,7 +5546,8 @@
         "side_counts": {
           "LONG": 0,
           "SHORT": 20
-        }
+        },
+        "health_updated": "2026-12-24T03:50:54+00:00"
       },
       "c2_ft": {
         "health": "ok",
@@ -5567,7 +5568,8 @@
         "side_counts": {
           "LONG": 0,
           "SHORT": 9
-        }
+        },
+        "health_updated": "2026-12-24T03:54:58+00:00"
       },
       "c2_short": {
         "health": "ok",
@@ -5588,7 +5590,8 @@
         "side_counts": {
           "LONG": 0,
           "SHORT": 9
-        }
+        },
+        "health_updated": "2026-12-24T03:50:35+00:00"
       },
       "vol_funding": {
         "health": "ok",
@@ -5621,17 +5624,19 @@
         "side_counts": {
           "LONG": 0,
           "SHORT": 3
-        }
+        },
+        "health_updated": "2026-12-24T03:52:00+00:00"
       }
     },
     "alerts": [],
+    "service_recoveries": [],
     "monitor_heartbeat": {
-      "ts": "2026-12-24T03:25:55.084866+00:00",
+      "ts": "2026-12-24T03:40:57.431707+00:00",
       "ok": true,
-      "samples": 808,
+      "samples": 809,
       "critical": [],
       "restart_detected": false,
-      "gap_s": 898.9
+      "gap_s": 898.8
     }
   },
   "alerts": [
@@ -5762,9 +5767,88 @@
       "message": "paper monitoring: monitor heartbeat not ok: critical=['funding_observability']"
     }
   ],
-  "last_checkpoint_utc": "2026-12-24T03:33:41.063900+00:00",
-  "next_checkpoint_utc": "2026-12-24T03:38:41.063903+00:00",
-  "last_push_commit": "b722d640c466eba2186bd34e8004481078dd33b8",
+  "paper_observation": {
+    "active": true,
+    "mode": "autonomous_paper_observation",
+    "days": 30,
+    "started_utc": "2026-12-24T03:54:35.913231+00:00",
+    "end_utc": "2027-01-23T03:54:35.913231+00:00",
+    "created_utc": "2026-12-24T03:54:35.913263+00:00",
+    "interval_s": 300,
+    "status": "active",
+    "baseline": {
+      "captured_utc": "2026-12-24T03:55:02.469763+00:00",
+      "books": {
+        "c2_original": {
+          "equity": 983.7042,
+          "captured_utc": "2026-12-24T03:55:02.469763+00:00"
+        },
+        "c2_ft": {
+          "equity": 951.8634,
+          "captured_utc": "2026-12-24T03:55:02.469763+00:00"
+        },
+        "c2_short": {
+          "equity": 951.888,
+          "captured_utc": "2026-12-24T03:55:02.469763+00:00"
+        },
+        "vol_funding": {
+          "equity": 973.1159,
+          "captured_utc": "2026-12-24T03:55:02.469763+00:00"
+        }
+      }
+    },
+    "last_daily_report_date": "2026-12-24",
+    "last_daily_report_paths": {
+      "json": "/home/ubuntu/edge-v22/research/external_tech/evidence/autonomous/paper_observation/daily/paper_daily_2026-12-24.json",
+      "markdown": "/home/ubuntu/edge-v22/research/external_tech/evidence/autonomous/paper_observation/daily/paper_daily_2026-12-24.md"
+    },
+    "daily_report_dates": [
+      "2026-12-24"
+    ],
+    "daily_reports_verified": 1,
+    "weekly_audits_completed": 0,
+    "weekly_audit_paths": [],
+    "last_weekly_report_paths": null,
+    "final_audit_paths": null,
+    "recovery_events": [],
+    "failed_services": {},
+    "recoveries_total": 0,
+    "telegram": {
+      "configured": true,
+      "source": "/home/ubuntu/.config/fone-runner-notifier/telegram.env",
+      "last_attempt_utc": "2026-12-24T03:55:02.582539+00:00",
+      "last_ok": true,
+      "last_error": null,
+      "last_level": "info",
+      "messages_sent": 1
+    },
+    "telegram_attempts": [
+      {
+        "ts": "2026-12-24T03:55:02.582539+00:00",
+        "level": "info",
+        "attempted": true,
+        "ok": true,
+        "source": "/home/ubuntu/.config/fone-runner-notifier/telegram.env",
+        "http_status": 200
+      }
+    ],
+    "alert_throttle": {},
+    "last_commit_utc": null,
+    "startup_notified": true,
+    "last_report_error": null,
+    "completed_utc": null,
+    "safety": {
+      "paper_only": true,
+      "live_trading_enabled": false,
+      "new_strategies": false,
+      "parameter_tuning": false,
+      "native_cli_calls": 0,
+      "paid_api": false
+    }
+  },
+  "last_checkpoint_utc": "2026-12-24T03:55:03.615923+00:00",
+  "next_checkpoint_utc": "2026-12-24T04:00:03.615932+00:00",
+  "last_push_commit": "2892f684c7d048eee397b3d48c077e9516a1936e",
   "last_error": null,
   "monitoring_only": true,
   "paused_until_utc": null,

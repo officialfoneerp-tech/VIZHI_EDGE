@@ -1,16 +1,25 @@
 # VIZHI EDGE Autonomous Research & Monitoring — Progress Report
 
-Updated: 2026-12-24T03:33:41.063910+00:00
+Updated: 2026-12-24T03:55:03.615942+00:00
 
-- **Runner status:** `monitoring`; cycle 248
+- **Runner status:** `paper_observation`; cycle 249
 - **Active models:** primary `deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), reviewer `glm-5.3-flash` (GLM 5.3 Flash), selected only if native CLI labels them Free Unlimited
 - **Native CLI:** `/usr/bin/free-pi-cli` (no FreePI API/keys/OpenCode API; bubblewrap isolated sandbox)
 - **Credit check:** {"credit_fields_unchanged": true, "free_unlimited": true, "primary_ok": true, "usage": {"account": "@InDevBase", "bonus_remaining": 1000, "credit_remaining": 0, "free_allowance_today": 4000, "free_left_today": 4000, "tier": "new", "today_tokens": "0 prompt / 0 completion"}}
-- **Last checkpoint UTC:** 2026-12-24T03:33:41.063900+00:00
-- **Next checkpoint UTC:** 2026-12-24T03:38:41.063903+00:00
+- **Last checkpoint UTC:** 2026-12-24T03:55:03.615923+00:00
+- **Next checkpoint UTC:** 2026-12-24T04:00:03.615932+00:00
 - **Paper monitoring:** {"c2_ft": {"closed": 9, "equity": 951.8634, "funding_unresolved": 0, "health": "ok", "open": 1}, "c2_original": {"closed": 20, "equity": 983.7042, "funding_unresolved": 0, "health": "ok", "open": 2}, "c2_short": {"closed": 9, "equity": 951.888, "funding_unresolved": 0, "health": "ok", "open": 1}, "vol_funding": {"closed": 3, "equity": 973.1159, "funding_unresolved": 0, "health": "ok", "open": 5}}
 - **Services:** {"vizhi-c2-ft-paper": "active", "vizhi-c2-paper": "active", "vizhi-c2-short-paper": "active", "vizhi-collector": "active", "vizhi-stability-monitor": "active", "vizhi-staging-engine": "active", "vizhi-staging-web": "active", "vizhi-v16-1-report.timer": "active", "vizhi-vol-fund-paper": "active"}
-- **Monitor heartbeat:** {"critical": [], "gap_s": 898.9, "ok": true, "restart_detected": false, "samples": 808, "ts": "2026-12-24T03:25:55.084866+00:00"}
+- **Monitor heartbeat:** {"critical": [], "gap_s": 898.8, "ok": true, "restart_detected": false, "samples": 809, "ts": "2026-12-24T03:40:57.431707+00:00"}
+
+## Paper observation mode
+
+- **Active:** True; status active; 2026-12-24T03:54:35.913231+00:00 .. 2027-01-23T03:54:35.913231+00:00 (30 days)
+- **Verified daily reports:** 1; last date 2026-12-24; paths {'json': '/home/ubuntu/edge-v22/research/external_tech/evidence/autonomous/paper_observation/daily/paper_daily_2026-12-24.json', 'markdown': '/home/ubuntu/edge-v22/research/external_tech/evidence/autonomous/paper_observation/daily/paper_daily_2026-12-24.md'}
+- **Weekly audits completed:** 0; last paths None; final paths None
+- **Service recovery:** events 0; unresolved failed services []; last recovery None
+- **Telegram:** configured True; last_ok True; last_error None
+- **Observation safety:** paper only; live trading disabled; no new strategies; no parameter tuning; FreePI native CLI not called.
 
 ## Experiments
 

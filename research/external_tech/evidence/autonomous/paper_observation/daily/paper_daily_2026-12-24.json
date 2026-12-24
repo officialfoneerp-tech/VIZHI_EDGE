@@ -1,0 +1,1122 @@
+{
+  "schema": 1,
+  "kind": "paper_observation_snapshot",
+  "generated_utc": "2026-12-24T03:55:02.469763+00:00",
+  "observation_start_utc": "2026-12-24T03:54:35.913231+00:00",
+  "period_start_utc": "2026-12-24T03:54:35.913231+00:00",
+  "period_end_utc": "2026-12-24T03:55:02.469763+00:00",
+  "period_label": "2026-12-24",
+  "mode": "autonomous_paper_observation",
+  "live_trading_enabled": false,
+  "new_strategies": false,
+  "parameter_tuning": false,
+  "source_commit": "34450b0490528c882782dd24bdea2b759b1d5c38",
+  "books": [
+    {
+      "name": "c2_original",
+      "label": "C2 trend_pullback original (research paper)",
+      "source": "c2_state",
+      "dir": "/home/ubuntu/c2-paper",
+      "readable": true,
+      "strategy": "c2_trend_pullback",
+      "variant": null,
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+      "start_equity": 1000.0,
+      "cash": 985.9632,
+      "equity": 983.7042,
+      "unrealized": -2.259,
+      "open_positions": 2,
+      "open_position_details": [
+        {
+          "id": "XRP/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:02:55+00:00",
+          "qty": 190.38332660462643,
+          "entry": 0.7621,
+          "notional": 145.0911332053858,
+          "funding": 0.02901822664107716,
+          "funding_missing": false
+        },
+        {
+          "id": "ADA/USDT:USDT:2026-12-23 08:00:00+00:00",
+          "pair": "ADA/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T08:03:22+00:00",
+          "qty": 984.3629760872868,
+          "entry": 0.1276,
+          "notional": 125.60471574873779,
+          "funding": 0.0011279303474236654,
+          "funding_missing": false
+        }
+      ],
+      "open_funding": 0.0301,
+      "closed_trades": 20,
+      "closed_net_pnl": -14.0668,
+      "closed_gross_pnl": -11.5806,
+      "closed_fees": 2.9863,
+      "closed_funding": 0.4997,
+      "win_rate_pct": 45.0,
+      "profit_factor": 0.7571,
+      "max_drawdown_pct_state_all_time": 8.1208,
+      "observation_max_drawdown_pct": 0.0,
+      "period_max_drawdown_pct": 0.0,
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-24T03:50:54+00:00",
+        "age_s": 248.5,
+        "funding_unresolved": 0,
+        "error": null,
+        "pid": 1861292,
+        "cycles": 5074,
+        "last_cycle_seconds": 5.26
+      },
+      "period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "observation_period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "period_by_side": {
+        "LONG": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        },
+        "SHORT": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        }
+      },
+      "period_by_pair": {},
+      "baseline_equity": 983.7042,
+      "period_start_equity": 983.7042,
+      "observation_equity_change": 0.0,
+      "observation_return_pct": 0.0,
+      "period_equity_change": 0.0,
+      "period_return_pct": 0.0,
+      "period_gross_pnl": 0,
+      "period_fees": 0,
+      "period_funding": 0,
+      "period_net_pnl": 0,
+      "last_closed_exit_utc": "2026-12-23T00:00:00+00:00",
+      "verification": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "c2_original.health_status_ok",
+            "ok": true,
+            "detail": {
+              "status": "ok",
+              "error": null
+            }
+          },
+          {
+            "name": "c2_original.health_fresh",
+            "ok": true,
+            "detail": {
+              "age_s": 248.5,
+              "max_age_s": 1800.0
+            }
+          },
+          {
+            "name": "c2_original.funding_complete",
+            "ok": true,
+            "detail": {
+              "incomplete_closed": 0,
+              "missing_open": 0,
+              "health_funding_unresolved": 0
+            }
+          },
+          {
+            "name": "c2_original.health_matches_state",
+            "ok": true,
+            "detail": {
+              "health_equity": 983.7042,
+              "state_equity": 983.7042,
+              "health_closed": 20,
+              "state_closed": 20,
+              "health_open": 2,
+              "state_open": 2,
+              "health_maxdd": 8.1208,
+              "state_maxdd": 8.12084071343018
+            }
+          },
+          {
+            "name": "c2_original.finite_core_values",
+            "ok": true,
+            "detail": {
+              "start_equity": 1000.0,
+              "cash": 985.9632308949914,
+              "equity": 983.7042,
+              "max_dd_pct": 8.12084071343018
+            }
+          },
+          {
+            "name": "c2_original.closed_trade_identity",
+            "ok": true,
+            "detail": {
+              "bad_ids": [],
+              "tolerance": 0.01,
+              "sum_components_minus_net": -0.0004
+            }
+          },
+          {
+            "name": "c2_original.ledger_reconciles",
+            "ok": true,
+            "detail": {
+              "cash_minus_start_minus_closed_net_minus_open_funding": -0.000115,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "state_sha256": "f11c5ca9800d91011fcfe37cdb739410e25d6ff20c310f1d58992227ee40c90e",
+      "health_sha256": "0438f947ad8ad681531e76503837b725cb8f1dac8c85bf3b391562b1440b8d68",
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-23 04:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00"
+      },
+      "cycles": 5074,
+      "previous_equity": null,
+      "day_equity_change": null,
+      "day_new_closed_trades": 20
+    },
+    {
+      "name": "c2_ft",
+      "label": "C2 + funding tailwind filter (research paper)",
+      "source": "c2_state",
+      "dir": "/home/ubuntu/c2-ft-paper",
+      "readable": true,
+      "strategy": "funding_tailwind",
+      "variant": "funding_tailwind",
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)",
+      "start_equity": 1000.0,
+      "cash": 954.3143,
+      "equity": 951.8634,
+      "unrealized": -2.4509,
+      "open_positions": 1,
+      "open_position_details": [
+        {
+          "id": "XRP/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:03:18+00:00",
+          "qty": 184.2723216097399,
+          "entry": 0.7617,
+          "notional": 140.3602273701389,
+          "funding": 0.028072045474027776,
+          "funding_missing": false
+        }
+      ],
+      "open_funding": 0.0281,
+      "closed_trades": 9,
+      "closed_net_pnl": -45.7139,
+      "closed_gross_pnl": -44.5179,
+      "closed_fees": 1.4615,
+      "closed_funding": 0.2659,
+      "win_rate_pct": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct_state_all_time": 5.3418,
+      "observation_max_drawdown_pct": 0.0,
+      "period_max_drawdown_pct": 0.0,
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-24T03:54:58+00:00",
+        "age_s": 4.5,
+        "funding_unresolved": 0,
+        "error": null,
+        "pid": 1861268,
+        "cycles": 2590,
+        "last_cycle_seconds": 5.05
+      },
+      "period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "observation_period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "period_by_side": {
+        "LONG": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        },
+        "SHORT": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        }
+      },
+      "period_by_pair": {},
+      "baseline_equity": 951.8634,
+      "period_start_equity": 951.8634,
+      "observation_equity_change": 0.0,
+      "observation_return_pct": 0.0,
+      "period_equity_change": 0.0,
+      "period_return_pct": 0.0,
+      "period_gross_pnl": 0,
+      "period_fees": 0,
+      "period_funding": 0,
+      "period_net_pnl": 0,
+      "last_closed_exit_utc": "2026-12-22T21:00:00+00:00",
+      "verification": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "c2_ft.health_status_ok",
+            "ok": true,
+            "detail": {
+              "status": "ok",
+              "error": null
+            }
+          },
+          {
+            "name": "c2_ft.health_fresh",
+            "ok": true,
+            "detail": {
+              "age_s": 4.5,
+              "max_age_s": 1800.0
+            }
+          },
+          {
+            "name": "c2_ft.funding_complete",
+            "ok": true,
+            "detail": {
+              "incomplete_closed": 0,
+              "missing_open": 0,
+              "health_funding_unresolved": 0
+            }
+          },
+          {
+            "name": "c2_ft.health_matches_state",
+            "ok": true,
+            "detail": {
+              "health_equity": 951.8634,
+              "state_equity": 951.8634,
+              "health_closed": 9,
+              "state_closed": 9,
+              "health_open": 1,
+              "state_open": 1,
+              "health_maxdd": 5.3418,
+              "state_maxdd": 5.3417691722259955
+            }
+          },
+          {
+            "name": "c2_ft.finite_core_values",
+            "ok": true,
+            "detail": {
+              "start_equity": 1000.0,
+              "cash": 954.3142529478305,
+              "equity": 951.8634,
+              "max_dd_pct": 5.3417691722259955
+            }
+          },
+          {
+            "name": "c2_ft.closed_trade_identity",
+            "ok": true,
+            "detail": {
+              "bad_ids": [],
+              "tolerance": 0.01,
+              "sum_components_minus_net": 0.0004
+            }
+          },
+          {
+            "name": "c2_ft.ledger_reconciles",
+            "ok": true,
+            "detail": {
+              "cash_minus_start_minus_closed_net_minus_open_funding": 8.1e-05,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "state_sha256": "b4f113d1586e07cd28089f15e784cc9bfdb0615fc2d157db1264db520ed06801",
+      "health_sha256": "966a4991b755de8949d22aeb7940f5083cb9286cfefc28b6dc533618fb3425d8",
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00"
+      },
+      "cycles": 2590,
+      "previous_equity": null,
+      "day_equity_change": null,
+      "day_new_closed_trades": 9
+    },
+    {
+      "name": "c2_short",
+      "label": "C2 + short-only funding tailwind (research paper)",
+      "source": "c2_state",
+      "dir": "/home/ubuntu/c2-short-paper",
+      "readable": true,
+      "strategy": "funding_short_only",
+      "variant": "funding_short_only",
+      "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)",
+      "start_equity": 1000.0,
+      "cash": 954.3204,
+      "equity": 951.888,
+      "unrealized": -2.4324,
+      "open_positions": 1,
+      "open_position_details": [
+        {
+          "id": "XRP/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "XRP/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:03:36+00:00",
+          "qty": 184.2735188275075,
+          "entry": 0.7618,
+          "notional": 140.37956664279523,
+          "funding": 0.02807591332855905,
+          "funding_missing": false
+        }
+      ],
+      "open_funding": 0.0281,
+      "closed_trades": 9,
+      "closed_net_pnl": -45.7077,
+      "closed_gross_pnl": -44.5122,
+      "closed_fees": 1.4611,
+      "closed_funding": 0.2657,
+      "win_rate_pct": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct_state_all_time": 5.3277,
+      "observation_max_drawdown_pct": 0.0,
+      "period_max_drawdown_pct": 0.0,
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-24T03:50:35+00:00",
+        "age_s": 267.5,
+        "funding_unresolved": 0,
+        "error": null,
+        "pid": 1861277,
+        "cycles": 2589,
+        "last_cycle_seconds": 5.23
+      },
+      "period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "observation_period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "period_by_side": {
+        "LONG": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        },
+        "SHORT": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        }
+      },
+      "period_by_pair": {},
+      "baseline_equity": 951.888,
+      "period_start_equity": 951.888,
+      "observation_equity_change": 0.0,
+      "observation_return_pct": 0.0,
+      "period_equity_change": 0.0,
+      "period_return_pct": 0.0,
+      "period_gross_pnl": 0,
+      "period_fees": 0,
+      "period_funding": 0,
+      "period_net_pnl": 0,
+      "last_closed_exit_utc": "2026-12-22T21:06:00+00:00",
+      "verification": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "c2_short.health_status_ok",
+            "ok": true,
+            "detail": {
+              "status": "ok",
+              "error": null
+            }
+          },
+          {
+            "name": "c2_short.health_fresh",
+            "ok": true,
+            "detail": {
+              "age_s": 267.5,
+              "max_age_s": 1800.0
+            }
+          },
+          {
+            "name": "c2_short.funding_complete",
+            "ok": true,
+            "detail": {
+              "incomplete_closed": 0,
+              "missing_open": 0,
+              "health_funding_unresolved": 0
+            }
+          },
+          {
+            "name": "c2_short.health_matches_state",
+            "ok": true,
+            "detail": {
+              "health_equity": 951.888,
+              "state_equity": 951.888,
+              "health_closed": 9,
+              "state_closed": 9,
+              "health_open": 1,
+              "state_open": 1,
+              "health_maxdd": 5.3277,
+              "state_maxdd": 5.327705267426717
+            }
+          },
+          {
+            "name": "c2_short.finite_core_values",
+            "ok": true,
+            "detail": {
+              "start_equity": 1000.0,
+              "cash": 954.3204387217802,
+              "equity": 951.888,
+              "max_dd_pct": 5.327705267426717
+            }
+          },
+          {
+            "name": "c2_short.closed_trade_identity",
+            "ok": true,
+            "detail": {
+              "bad_ids": [],
+              "tolerance": 0.01,
+              "sum_components_minus_net": 0.0001
+            }
+          },
+          {
+            "name": "c2_short.ledger_reconciles",
+            "ok": true,
+            "detail": {
+              "cash_minus_start_minus_closed_net_minus_open_funding": 6.3e-05,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "state_sha256": "e79ef1af42306ea1df3eb48907809884f771cb8a0d0731907385ac93591b8620",
+      "health_sha256": "2036a20a1bb0ecd885a721fe1be366ed2b18b70be8838821b95d448c03bf3a09",
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00"
+      },
+      "cycles": 2589,
+      "previous_equity": null,
+      "day_equity_change": null,
+      "day_new_closed_trades": 9
+    },
+    {
+      "name": "vol_funding",
+      "label": "VOL expansion 4H + funding tailwind (research paper)",
+      "source": "c2_state",
+      "dir": "/home/ubuntu/vol-fund-paper",
+      "readable": true,
+      "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+      "variant": "vol_funding",
+      "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)",
+      "start_equity": 1000.0,
+      "cash": 984.5778,
+      "equity": 973.1159,
+      "unrealized": -11.4619,
+      "open_positions": 5,
+      "open_position_details": [
+        {
+          "id": "ETH/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "ETH/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:02:54+00:00",
+          "qty": 0.07732689207155961,
+          "entry": 1517.63,
+          "notional": 117.35361121456103,
+          "funding": 0.005101361479496968,
+          "funding_missing": false
+        },
+        {
+          "id": "SOL/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "SOL/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:02:56+00:00",
+          "qty": 2.0913457441966345,
+          "entry": 58.34,
+          "notional": 122.00911071643166,
+          "funding": 0.007658511879670416,
+          "funding_missing": false
+        },
+        {
+          "id": "DOGE/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "DOGE/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:02:59+00:00",
+          "qty": 2389.3326053042133,
+          "entry": 0.04925,
+          "notional": 117.6746308112325,
+          "funding": 0.013234865727339323,
+          "funding_missing": false
+        },
+        {
+          "id": "DOT/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "DOT/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:03:05+00:00",
+          "qty": 200.7289908256879,
+          "entry": 0.5379,
+          "notional": 107.97212416513753,
+          "funding": 0.0010095393609440358,
+          "funding_missing": false
+        },
+        {
+          "id": "SUI/USDT:USDT:2026-12-23 04:00:00+00:00",
+          "pair": "SUI/USDT:USDT",
+          "side": "SHORT",
+          "entry_time": "2026-12-23T04:03:11+00:00",
+          "qty": 211.1528768382351,
+          "entry": 0.5562,
+          "notional": 117.44323009742637,
+          "funding": -0.024988396067829412,
+          "funding_missing": false
+        }
+      ],
+      "open_funding": 0.002,
+      "closed_trades": 3,
+      "closed_net_pnl": -15.4243,
+      "closed_gross_pnl": -14.965,
+      "closed_fees": 0.4829,
+      "closed_funding": 0.0236,
+      "win_rate_pct": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct_state_all_time": 2.8543,
+      "observation_max_drawdown_pct": 0.0,
+      "period_max_drawdown_pct": 0.0,
+      "health": {
+        "status": "ok",
+        "updated": "2026-12-24T03:52:00+00:00",
+        "age_s": 182.5,
+        "funding_unresolved": 0,
+        "error": null,
+        "pid": 1861273,
+        "cycles": 2271,
+        "last_cycle_seconds": 13.7
+      },
+      "period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "observation_period_trades": {
+        "n": 0,
+        "gross_pnl": 0,
+        "fees": 0,
+        "funding": 0,
+        "net_pnl": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "profit_factor": null,
+        "best_trade": null,
+        "worst_trade": null
+      },
+      "period_by_side": {
+        "LONG": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        },
+        "SHORT": {
+          "n": 0,
+          "gross_pnl": 0,
+          "fees": 0,
+          "funding": 0,
+          "net_pnl": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "profit_factor": null,
+          "best_trade": null,
+          "worst_trade": null
+        }
+      },
+      "period_by_pair": {},
+      "baseline_equity": 973.1159,
+      "period_start_equity": 973.1159,
+      "observation_equity_change": 0.0,
+      "observation_return_pct": 0.0,
+      "period_equity_change": 0.0,
+      "period_return_pct": 0.0,
+      "period_gross_pnl": 0,
+      "period_fees": 0,
+      "period_funding": 0,
+      "period_net_pnl": 0,
+      "last_closed_exit_utc": "2026-12-19T08:00:00+00:00",
+      "verification": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "vol_funding.health_status_ok",
+            "ok": true,
+            "detail": {
+              "status": "ok",
+              "error": null
+            }
+          },
+          {
+            "name": "vol_funding.health_fresh",
+            "ok": true,
+            "detail": {
+              "age_s": 182.5,
+              "max_age_s": 1800.0
+            }
+          },
+          {
+            "name": "vol_funding.funding_complete",
+            "ok": true,
+            "detail": {
+              "incomplete_closed": 0,
+              "missing_open": 0,
+              "health_funding_unresolved": 0
+            }
+          },
+          {
+            "name": "vol_funding.health_matches_state",
+            "ok": true,
+            "detail": {
+              "health_equity": 973.1159,
+              "state_equity": 973.1159,
+              "health_closed": 3,
+              "state_closed": 3,
+              "health_open": 5,
+              "state_open": 5,
+              "health_maxdd": 2.8543,
+              "state_maxdd": 2.8542652415407423
+            }
+          },
+          {
+            "name": "vol_funding.finite_core_values",
+            "ok": true,
+            "detail": {
+              "start_equity": 1000.0,
+              "cash": 984.5777511469792,
+              "equity": 973.1159,
+              "max_dd_pct": 2.8542652415407423
+            }
+          },
+          {
+            "name": "vol_funding.closed_trade_identity",
+            "ok": true,
+            "detail": {
+              "bad_ids": [],
+              "tolerance": 0.01,
+              "sum_components_minus_net": 0.0
+            }
+          },
+          {
+            "name": "vol_funding.ledger_reconciles",
+            "ok": true,
+            "detail": {
+              "cash_minus_start_minus_closed_net_minus_open_funding": 3.5e-05,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "state_sha256": "447c9055bd9c4a7e3982d5eecbd829ade02819b17c26b1d18c7924ce87889db7",
+      "health_sha256": "d2297b23638be89296eabe973f65114bfb8b0a0278e6765b4d4590ab5ebf9950",
+      "last_bar": {
+        "BTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ETH/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "SOL/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "XRP/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "DOGE/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "ADA/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "BNB/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "LTC/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "AVAX/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "LINK/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "DOT/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "BCH/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "TRX/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "NEAR/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "APT/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ARB/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "OP/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "SUI/USDT:USDT": "2026-12-23 00:00:00+00:00",
+        "INJ/USDT:USDT": "2026-12-23 20:00:00+00:00",
+        "ATOM/USDT:USDT": "2026-12-23 20:00:00+00:00"
+      },
+      "cycles": 2271,
+      "previous_equity": null,
+      "day_equity_change": null,
+      "day_new_closed_trades": 3
+    }
+  ],
+  "staging": {
+    "source": "staging_sqlite",
+    "path": "/home/ubuntu/edge-staging/data/staging.db",
+    "books": [
+      {
+        "user_id": 1,
+        "strategy": "adaptive",
+        "start_equity": 100.0,
+        "equity_realised": 99.1109,
+        "closed_trades": 11,
+        "open_positions": 0,
+        "realized_pnl": -0.9903,
+        "fees": 0.5046,
+        "funding": 0.1013,
+        "funding_ledger_rows": 25,
+        "valuation": "realised only (no marks in observer)",
+        "note": "staging testnet/smoke-test book; excluded from strategy evidence"
+      },
+      {
+        "user_id": 2,
+        "strategy": "gold_oil",
+        "start_equity": 100.0,
+        "equity_realised": 100.0376,
+        "closed_trades": 0,
+        "open_positions": 1,
+        "realized_pnl": 0.0,
+        "fees": 0.0,
+        "funding": 0.0376,
+        "funding_ledger_rows": 79,
+        "valuation": "realised only (no marks in observer)",
+        "note": "staging testnet/smoke-test book; excluded from strategy evidence"
+      },
+      {
+        "user_id": 3,
+        "strategy": "gold_oil",
+        "start_equity": 100.0,
+        "equity_realised": 100.0376,
+        "closed_trades": 0,
+        "open_positions": 1,
+        "realized_pnl": 0.0,
+        "fees": 0.0,
+        "funding": 0.0376,
+        "funding_ledger_rows": 79,
+        "valuation": "realised only (no marks in observer)",
+        "note": "staging testnet/smoke-test book; excluded from strategy evidence"
+      },
+      {
+        "user_id": 4,
+        "strategy": "adaptive",
+        "start_equity": 100.0,
+        "equity_realised": 100.0,
+        "closed_trades": 0,
+        "open_positions": 0,
+        "realized_pnl": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "funding_ledger_rows": 0,
+        "valuation": "realised only (no marks in observer)",
+        "note": "staging testnet/smoke-test book; excluded from strategy evidence"
+      },
+      {
+        "user_id": 5,
+        "strategy": "supply_demand",
+        "start_equity": 100.0,
+        "equity_realised": 100.0,
+        "closed_trades": 0,
+        "open_positions": 0,
+        "realized_pnl": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "funding_ledger_rows": 0,
+        "valuation": "realised only (no marks in observer)",
+        "note": "staging testnet/smoke-test book; excluded from strategy evidence"
+      }
+    ],
+    "funding_coverage_gaps": [],
+    "readable": true,
+    "evidence_class": "staging_ops_testnet_only",
+    "strategy_evidence": false,
+    "verification": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "staging_db.readable",
+          "ok": true,
+          "detail": {
+            "books": 5
+          }
+        },
+        {
+          "name": "staging_db.funding_coverage_complete",
+          "ok": true,
+          "detail": {
+            "gaps": 0
+          }
+        }
+      ]
+    }
+  },
+  "aggregate_informational": {
+    "label": "informational sum of separate paper books; not a promoted portfolio",
+    "start_equity": 4000.0,
+    "equity": 3860.5715,
+    "baseline_equity": 3860.5715,
+    "observation_equity_change": 0.0,
+    "period_equity_change": 0.0,
+    "closed_net_pnl": -120.9127,
+    "closed_fees": 6.3918,
+    "closed_funding": 1.0549,
+    "period_net_pnl": 0.0,
+    "period_fees": 0.0,
+    "period_funding": 0.0,
+    "open_positions": 9,
+    "closed_trades": 41,
+    "max_observation_drawdown_pct": 0.0
+  },
+  "services": {
+    "vizhi-staging-engine": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-staging-web": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-c2-paper": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-c2-ft-paper": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-c2-short-paper": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-vol-fund-paper": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-stability-monitor": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-collector": {
+      "state": "active",
+      "active": true
+    },
+    "vizhi-v16-1-report.timer": {
+      "state": "active",
+      "active": true
+    }
+  },
+  "verification": {
+    "ok": true,
+    "financial_ok": true,
+    "all_checks_ok": true,
+    "checks": [
+      {
+        "name": "all_c2_vol_books_verified",
+        "ok": true,
+        "detail": {
+          "c2_original": true,
+          "c2_ft": true,
+          "c2_short": true,
+          "vol_funding": true
+        }
+      },
+      {
+        "name": "staging_db_verified",
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "checks": [
+            {
+              "name": "staging_db.readable",
+              "ok": true,
+              "detail": {
+                "books": 5
+              }
+            },
+            {
+              "name": "staging_db.funding_coverage_complete",
+              "ok": true,
+              "detail": {
+                "gaps": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "all_books_readable",
+        "ok": true,
+        "detail": {
+          "c2_original": true,
+          "c2_ft": true,
+          "c2_short": true,
+          "vol_funding": true
+        }
+      },
+      {
+        "name": "services_active_at_report",
+        "ok": true,
+        "detail": {
+          "vizhi-staging-engine": "active",
+          "vizhi-staging-web": "active",
+          "vizhi-c2-paper": "active",
+          "vizhi-c2-ft-paper": "active",
+          "vizhi-c2-short-paper": "active",
+          "vizhi-vol-fund-paper": "active",
+          "vizhi-stability-monitor": "active",
+          "vizhi-collector": "active",
+          "vizhi-v16-1-report.timer": "active"
+        }
+      }
+    ],
+    "book_verification": {
+      "c2_original": true,
+      "c2_ft": true,
+      "c2_short": true,
+      "vol_funding": true
+    },
+    "staging_verification_ok": true,
+    "generated_by": "tools/paper_observation_report.py",
+    "method": "independent reconciliation of state/health/trade ledgers and read-only staging DB; no marks fetched"
+  },
+  "day_number": 1,
+  "observation_end_utc": "2027-01-23T03:54:35.913231+00:00",
+  "observation_elapsed_days": 0.0003
+}
