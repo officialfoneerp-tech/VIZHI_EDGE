@@ -644,3 +644,92 @@ stable session id and the privacy of the run meta.
 committed), round 8 **ACCEPT, no remaining condition** at `df46607`. Rounds 5-8
 ran on **GLM 5.3 Flash** (`glm-5.3-flash`, `free_unlimited`) with the daily
 credit balance at zero, through the corrected catalog-driven integration.
+
+## V-CONSOLIDATION — Storage audit & migration (2026-12-27)
+
+### Objective
+Maintain one organized project root at ~/edge. Remove obsolete worktrees, caches, build artifacts. Consolidate active components under ~/edge/components/ and data under ~/edge/runtime/. Preserve paper trading state, staging DB, observation evidence.
+
+### Before: 78G used (79%), 21G available
+- 41 edge-* worktrees in home directory (~2GB total including active ones)
+- vizhi-autonomous top-level (688M)
+- State dirs: c2-paper, c2-ft-paper, c2-short-paper, vol-fund-paper (top-level)
+- Data dir: edge-staging (top-level)
+
+### Actions taken
+
+#### 1. Services stopped
+Stopped all 8 systemd services + user unit vizhi-autonomous-research.service. Zero unpushed commits across all branches. Confirmed no live trading impact.
+
+#### 2. Verified backups created (`~/edge/backups/storage-consolidation-2026-12-26/`)
+- `staging.db` — SQLite consistent backup via `.backup` (integrity check OK, 15 trades)
+- `paper-state.tar.gz` — All 4 paper state dirs (state.json, health.json, events.jsonl, engine.lock)
+- `edge-staging-config-evidence.tar.gz` — staging.env, config.yaml, recovery/, data/, logs/, evidence/, paper/, database/
+- `vizhi-autonomous-state.tar.gz` — state.json, events/alerts/runner.log
+- `edge-v22-autonomous-evidence.tar.gz` — Observation progress reports
+- `edge-tools-evidence.tar.gz` — Collector evidence/reports7d
+- `edge-all-refs.bundle` — Full git bundle of all refs from origin
+
+#### 3. Unique uncommitted files archived (`~/edge/archive/storage-consolidation-2026-12-26/worktree-uncommitted/`)
+Archive includes tracked diffs and untracked file tarballs from:
+- edge-audit-v164 through v170 (INDEPENDENT_MASTER_AUDIT.md variants)
+- edge-strategy-audit/r2/r3 (INDEPENDENT_STRATEGY_AUDIT.md)
+- edge-v16-4 (freepi tools, prefetched replay cache, strategy qualification)
+- edge-v16-5 (deployment/staging_verify_v167.json)
+- edge-c2-variant-audit (V18_C2_VARIANT_IMPLEMENTATION_AUDIT.md)
+- edge-v18-audit, edge-v18-exec-audit, edge-v19-impl-audit, edge-v19-vol-closure
+- sandbox T1-T4 session JSONL (87MB archived separately)
+
+#### 4. Physical migration under ~/edge
+```
+components/:  research-v4, vol-funding, autonomous(edge-v22), edge-tools, report-v16-1
+runtime/:     edge-staging, c2-paper, c2-ft-paper, c2-short-paper, vol-fund-paper, vizhi-autonomous
+```
+
+#### 5. Path updates applied
+- `/etc/systemd/system/vizhi-*` — all absolute paths updated to canonical new locations
+- User unit `vizhi-autonomous-research.service` — WorkingDirectory, ExecStart, log paths updated
+- `staging.env` — DATABASE_URL and SESSION_KEY_PATH updated
+- Report configs (`deploy/*.json`) — evidence_root, staging_db, collector_log paths updated
+
+#### 6. Obsolete worktrees removed (33 deleted)
+Audit worktrees: v164-v170, c2-variant-audit, freepi-policy, intel-mcp, release-v7, release-24h, research-v5, strategy-audit/r2/r3, v14, v15-report, v16*, v18*, v19*, v20, v25*
+Prunable /tmp worktrees: engine-verify, baseline-wt, v7-rollback (3)
+T1-T4 worktree registry entries: cleaned up (sandboxes archived)
+
+#### 7. Cleanup artifacts
+- __pycache__ removed from all component repos
+- .pytest_cache removed from all component repos
+- vizhi-source-backup removed (source archive only)
+- dist/ kept (dashboard serving artifact, per .gitignore)
+- node_modules in edge/root kept (dashboard dependency, .gitignore'd)
+
+### After: 76G used (78%), 23G available — freed ~2GB
+
+### Services post-migration status
+| Service | Status | Notes |
+|---------|--------|-------|
+| vizhi-stability-monitor | ✅ active | Heartbeat age=0s |
+| vizhi-staging-engine | ✅ active | Port 8443 |
+| vizhi-staging-web | ✅ active | Port 8500 |
+| vizhi-c2-paper | ✅ active | 22 closed, equity=975.84 |
+| vizhi-c2-ft-paper | ✅ active | 10 closed, equity=949.40 |
+| vizhi-c2-short-paper | ✅ active | 10 closed, equity=949.41 |
+| vizhi-vol-fund-paper | ✅ active | 12 closed, 2 open, equity=942.65 |
+| vizhi-collector | ✅ active | Collecting 7-day reports |
+| vizhi-stability-monitor-check.timer | ✅ active | Firing every 15min |
+| vizhi-autonomous-research | ✅ active | Cycle 1122, observation window preserved |
+
+### 30-day paper observation window
+- Started: 2026-12-24T03:54:35Z → Ends: 2027-01-23T03:54:35Z
+- Baseline captured at all 4 books before stop
+- Daily reports continue writing to edge/components/autonomous/
+- Monitoring state preserved, runner caught up through migration pause
+
+### Vol_funding degraded health alert investigation
+- **Root cause**: Historical "entry LTF no closed entry lower-timeframe bars" error in state.json
+- Triggered when `_process_entry_ltf` fails to set `entry_bar_done=True` after entry bar completes
+- The deployed code at `edge-vol-funding` contains guard fix (line 476) preventing recurrence
+- Error count: 1 LTF bug entry + 29 transient NetworkErrors + 1 funding
+- Current health.json: status=ok, no accumulated errors in recent cycles
+- Assessment: historical/transient alert, no risk to strategy or accounting
