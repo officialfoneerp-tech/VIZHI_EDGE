@@ -733,3 +733,11 @@ T1-T4 worktree registry entries: cleaned up (sandboxes archived)
 - Error count: 1 LTF bug entry + 29 transient NetworkErrors + 1 funding
 - Current health.json: status=ok, no accumulated errors in recent cycles
 - Assessment: historical/transient alert, no risk to strategy or accounting
+
+## Monitor heartbeat recovery — 2026-12-28 13:49 UTC
+
+- **Alert:** `monitor heartbeat not ok: critical=['dashboard', 'errors_since_start', 'checks_not_asserted']` (persisted from 2026-12-27T16:04Z).
+- **Root cause:** storage consolidation moved `staging.env` and `logs/bot.log` to `/home/ubuntu/edge/runtime/edge-staging/`, but `tools/staging_verify.py` still read the removed `/home/ubuntu/edge-staging/` paths. `dashboard_check` had no operator credentials and `errors_since_start` had an unreadable log, so `checks_asserted` also failed.
+- **Fix:** canonical/env-overridable paths in `tools/staging_verify.py` (`VIZHI_STAGING_ROOT`, `VIZHI_ENV_FILE`, `VIZHI_BOT_LOG`), `tools/stability_monitor.py` (`LOG = sv.BOT_LOG`) and `tools/v14_deploy_check.py` default env path. Added regression tests in `tests/test_stability_report.py`. Added compatibility symlink `/home/ubuntu/edge-staging -> /home/ubuntu/edge/runtime/edge-staging` so the running monitor process picks up the corrected files without a restart/self-restart alert; the patched source loads on the next service restart.
+- **Tests:** `test_stability_report.py`, `test_stability_defects.py`, `test_v14_operations.py`, `test_v16_monitor_identity.py`, `test_v20_monitor_heartbeat_zero.py`, `test_v16_2_missing_evidence.py` — **85 passed**.
+- **Live verification:** monitor sample 1207 at `2026-12-28T13:49:28Z` — `ok=true`, `critical=[]`, `heartbeat_age_s=21.7`, `dashboard=true`, `errors_since_start ok=true`; all tracked services active and all four paper books healthy. No strategy, risk, paper state, config or service restart action taken.

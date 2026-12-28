@@ -5,7 +5,7 @@ Read-only toward the trading services. Writes a JSON evidence document and
 exits non-zero if any critical check fails (the deployer then rolls back).
 
 Usage:
-  STAGING_DB=/home/ubuntu/edge-staging/data/staging.db \
+  STAGING_DB=/home/ubuntu/edge/runtime/edge-staging/data/staging.db \
   python tools/staging_verify.py --json /tmp/verify.json [--dashboard http://127.0.0.1:8500]
 """
 import argparse
@@ -25,10 +25,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.deploy_preflight import funding_coverage, live_writers  # noqa: E402
 
 NOW = lambda: datetime.now(timezone.utc)  # noqa: E731
-BOT_LOG = '/home/ubuntu/edge-staging/logs/bot.log'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STAGING_ROOT = os.environ.get(
+    'VIZHI_STAGING_ROOT', os.path.join(ROOT, 'runtime', 'edge-staging'))
+BOT_LOG = os.environ.get(
+    'VIZHI_BOT_LOG', os.path.join(STAGING_ROOT, 'logs', 'bot.log'))
+DEFAULT_ENV_FILE = os.environ.get(
+    'VIZHI_ENV_FILE', os.path.join(STAGING_ROOT, 'staging.env'))
 
 
-def env_file(path='/home/ubuntu/edge-staging/staging.env'):
+def env_file(path=None):
+    path = path or DEFAULT_ENV_FILE
     out = {}
     try:
         for line in open(path, encoding='utf-8'):

@@ -50,7 +50,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tools import staging_verify as sv  # noqa: E402
 
-LOG = '/home/ubuntu/edge-staging/logs/bot.log'
+LOG = sv.BOT_LOG
 DEFAULT_OUTDIR = os.path.join(ROOT, 'research/external_tech/evidence/stability')
 HEARTBEAT = 'monitor_heartbeat.json'
 STATE = 'monitor_state.json'

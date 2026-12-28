@@ -76,7 +76,8 @@ def render_units(app_dir=None, user=None, env_file=None, deploy_dir=None):
     user = user or os.environ.get('VIZHI_USER') or 'ubuntu'
     deploy_dir = deploy_dir or os.path.join(ROOT, 'deploy')
     env_file = env_file or os.environ.get(
-        'VIZHI_ENV_FILE', '/home/ubuntu/edge-staging/staging.env')
+        'VIZHI_ENV_FILE',
+        os.path.join(ROOT, 'runtime', 'edge-staging', 'staging.env'))
     python = interpreter(app_dir)
     out = {}
     for name in UNITS + (LOGROTATE,):

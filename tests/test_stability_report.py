@@ -74,6 +74,32 @@ def _db_fingerprint(path):
         con.close()
 
 
+def test_monitor_default_paths_point_at_canonical_staging_runtime():
+    """Storage consolidation moved staging.env/bot.log under runtime/.
+
+    The monitor's dashboard login and log-window check silently failed closed
+    when staging_verify kept reading the removed /home/ubuntu/edge-staging
+    paths. Pin the defaults to the canonical location and keep overrides
+    available for tests/tools.
+    """
+    from tools import staging_verify as sv
+    root = os.path.dirname(os.path.dirname(os.path.abspath(sv.__file__)))
+    assert sv.BOT_LOG == os.path.join(
+        root, 'runtime', 'edge-staging', 'logs', 'bot.log')
+    assert sv.DEFAULT_ENV_FILE == os.path.join(
+        root, 'runtime', 'edge-staging', 'staging.env')
+    assert sm.LOG == sv.BOT_LOG
+
+
+def test_env_file_accepts_explicit_path(tmp_path):
+    from tools import staging_verify as sv
+    p = tmp_path / 'staging.env'
+    p.write_text('ADMIN_EMAIL=ops@example.test\nDASHBOARD_PASSWORD=pw\n')
+    got = sv.env_file(str(p))
+    assert got['ADMIN_EMAIL'] == 'ops@example.test'
+    assert got['DASHBOARD_PASSWORD'] == 'pw'
+
+
 def test_monitor_sample_never_writes_to_the_database(tmp_path, monkeypatch):
     """The monitor is a read-only observer.
 
