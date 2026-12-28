@@ -1,0 +1,1168 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-28T18:09:04.005037+00:00",
+  "release_id": "v16.7",
+  "window_id": "20261227T1019Z-24h",
+  "title": "VIZHI EDGE V16.7 - 24-HOUR RELEASE ACCEPTANCE",
+  "window": {
+    "start": "2026-12-27T10:19:28.099497+00:00",
+    "end": "2026-12-28T10:19:28.099497+00:00",
+    "interval_s": 900,
+    "expected_samples": 97
+  },
+  "baseline": {
+    "accepted": true,
+    "c2": {
+      "cycles": 3139,
+      "equity": 1035.7966,
+      "positions": 5
+    },
+    "checkout": "/home/ubuntu/edge",
+    "collector": {
+      "pids": [
+        1861415,
+        1861425
+      ],
+      "running": true
+    },
+    "db_counts": {
+      "bot_state": 50,
+      "paper_funding": 103,
+      "trades": 13,
+      "user_settings": 5,
+      "users": 5
+    },
+    "db_integrity": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok"
+    },
+    "deployed_at": "2026-12-17T10:19:41.791114+00:00",
+    "deployed_commit": "cbf4dee8f5bff83804903d78f7953929930eb3d6",
+    "financial_fingerprint": {
+      "funding_coverage_rows": 13,
+      "funding_coverage_unresolved": 0,
+      "paper_fees": 0.504565991353,
+      "paper_funding_rows": 103,
+      "paper_funding_rows_distinct": 103.0,
+      "paper_funding_total": 0.113122762827,
+      "paper_realised_pnl": -0.99032482292,
+      "trades_rows": 13,
+      "user_settings_rows": 5,
+      "users_rows": 5
+    },
+    "host_boot_id": "a416e46c-3473-4dfc-a8ef-85269045750f",
+    "release_id": "v16.7",
+    "schema": 1,
+    "services": {
+      "vizhi-c2-paper": {
+        "active": true,
+        "invocation_id": "4fa62747d70d4eb58050daf96aec2343",
+        "pid": 1861292,
+        "start_monotonic": 389674525305
+      },
+      "vizhi-staging-engine": {
+        "active": true,
+        "invocation_id": "0c51ebe1671344c98a8879728980e502",
+        "pid": 1861414,
+        "start_monotonic": 389683764725
+      },
+      "vizhi-staging-web": {
+        "active": true,
+        "invocation_id": "bfc936cf1f944cdea24d438cd7fc84b2",
+        "pid": 1861331,
+        "start_monotonic": 389679052143
+      }
+    },
+    "window_start": "2026-12-17T10:19:28.099497+00:00"
+  },
+  "audit": {
+    "expected": 97,
+    "collected": 80,
+    "matched": 80,
+    "missing": [
+      "2026-12-27T10:19:28.099497+00:00",
+      "2026-12-27T10:34:28.099497+00:00",
+      "2026-12-27T10:49:28.099497+00:00",
+      "2026-12-27T11:04:28.099497+00:00",
+      "2026-12-27T11:19:28.099497+00:00",
+      "2026-12-27T11:34:28.099497+00:00",
+      "2026-12-27T11:49:28.099497+00:00",
+      "2026-12-27T12:04:28.099497+00:00",
+      "2026-12-27T12:19:28.099497+00:00",
+      "2026-12-27T12:34:28.099497+00:00",
+      "2026-12-27T12:49:28.099497+00:00",
+      "2026-12-27T13:04:28.099497+00:00",
+      "2026-12-27T13:19:28.099497+00:00",
+      "2026-12-27T13:34:28.099497+00:00",
+      "2026-12-27T13:49:28.099497+00:00",
+      "2026-12-27T14:04:28.099497+00:00",
+      "2026-12-27T14:19:28.099497+00:00"
+    ],
+    "duplicate_slots": {},
+    "duplicate_records": 0,
+    "failed": [
+      {
+        "ts": "2026-12-27T14:34:44.686081+00:00",
+        "ok": false,
+        "critical": [
+          "customer_heartbeat",
+          "funding_financial",
+          "heartbeat",
+          "host_reboot",
+          "monitor_gap",
+          "monitor_restart",
+          "service_restart"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T14:49:27.595106+00:00",
+        "ok": false,
+        "critical": [
+          "service_restart"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T16:04:26.791399+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T16:19:26.769278+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T16:34:26.842526+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T16:49:26.772942+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T17:04:30.670097+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T17:19:26.769516+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T17:34:26.813403+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T17:49:26.796229+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T18:04:26.775862+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T18:19:30.538145+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T18:34:26.773273+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T18:49:26.786951+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T19:04:26.941184+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T19:19:26.789589+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T19:34:30.728382+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T19:49:26.773656+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T20:04:26.893871+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T20:19:26.769095+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T20:34:26.769880+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T20:49:30.774030+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T21:04:26.810969+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T21:19:26.769632+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T21:34:26.858240+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T21:49:26.791476+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T22:04:30.393403+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T22:19:26.774265+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T22:34:26.775108+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T22:49:26.770689+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T23:04:26.774204+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T23:19:30.414445+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T23:34:26.769896+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-27T23:49:26.769807+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T00:04:26.775933+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T00:19:26.775287+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T00:34:30.201462+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T00:49:26.774024+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T01:04:26.773941+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T01:19:26.772806+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T01:34:26.772440+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T01:49:30.301435+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T02:04:26.990193+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T02:19:26.774771+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T02:34:26.789183+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T02:49:26.776365+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T03:04:31.120323+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T03:19:26.772842+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T03:34:26.771398+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T03:49:26.829499+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T04:04:26.776454+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T04:19:30.696540+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T04:34:26.794552+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T04:49:26.773205+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T05:04:26.772962+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T05:19:26.783601+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T05:34:30.071828+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T05:49:26.780838+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T06:04:26.777322+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T06:19:26.797394+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T06:34:26.849885+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T06:49:30.806909+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T07:04:27.775707+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T07:19:27.376133+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T07:34:27.309023+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T07:49:28.144286+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T08:04:32.711561+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T08:19:26.971546+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T08:34:27.863106+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T08:49:39.042756+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T09:04:27.172223+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T09:19:35.263003+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T09:34:26.846483+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T09:49:26.966108+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T10:04:27.024401+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      },
+      {
+        "ts": "2026-12-28T10:19:26.902203+00:00",
+        "ok": false,
+        "critical": [
+          "dashboard",
+          "errors_since_start",
+          "checks_not_asserted"
+        ],
+        "source": "monitor.jsonl"
+      }
+    ],
+    "gaps": [],
+    "in_sample_restarts": [
+      "2026-12-27T14:34:44.686081+00:00",
+      "2026-12-27T14:49:27.595106+00:00"
+    ],
+    "numbering_resets": [],
+    "missed_samples_reported": 25,
+    "sources": [
+      "monitor.jsonl"
+    ],
+    "first": "2026-12-27T14:34:44.686081+00:00",
+    "last": "2026-12-28T10:19:26.902203+00:00"
+  },
+  "duration_ok": false,
+  "service_restarts_vs_baseline": [
+    {
+      "unit": "vizhi-c2-paper",
+      "reason": "vizhi-c2-paper: pid changed"
+    },
+    {
+      "unit": "vizhi-c2-paper",
+      "reason": "vizhi-c2-paper: invocation changed"
+    },
+    {
+      "unit": "vizhi-staging-engine",
+      "reason": "vizhi-staging-engine: pid changed"
+    },
+    {
+      "unit": "vizhi-staging-engine",
+      "reason": "vizhi-staging-engine: invocation changed"
+    },
+    {
+      "unit": "vizhi-staging-web",
+      "reason": "vizhi-staging-web: pid changed"
+    },
+    {
+      "unit": "vizhi-staging-web",
+      "reason": "vizhi-staging-web: invocation changed"
+    }
+  ],
+  "current_services": {
+    "vizhi-staging-engine": {
+      "active": true,
+      "pid": 1047,
+      "invocation_id": "dece292127c14104b178c6c1e1063648",
+      "start_monotonic": 10336114
+    },
+    "vizhi-staging-web": {
+      "active": true,
+      "pid": 1054,
+      "invocation_id": "b588c828c7b34e548ee21e2cc4ef464d",
+      "start_monotonic": 10367349
+    },
+    "vizhi-c2-paper": {
+      "active": true,
+      "pid": 1510,
+      "invocation_id": "294e882c1e744cc09301cfc6380d75b2",
+      "start_monotonic": 16575394
+    }
+  },
+  "release_checkout": "/home/ubuntu/edge",
+  "checkout_checked": true,
+  "current_commit": "f61b2f7f3eba3850adba92766fde6b8b3cfd56b2",
+  "host_reboot": true,
+  "host_boot_ok": true,
+  "identity_problems": [
+    "vizhi-c2-paper: pid changed",
+    "vizhi-c2-paper: invocation changed",
+    "vizhi-staging-engine: pid changed",
+    "vizhi-staging-engine: invocation changed",
+    "vizhi-staging-web: pid changed",
+    "vizhi-staging-web: invocation changed"
+  ],
+  "collector": {
+    "baseline": [
+      1861415,
+      1861425
+    ],
+    "current": [
+      1050,
+      1303
+    ],
+    "pid_unchanged": false,
+    "ok": false,
+    "log": {
+      "path": "/home/ubuntu/edge/components/edge-tools/research/external_tech/evidence/reports7d/collector.log",
+      "readable": true,
+      "lines": 81,
+      "error": null,
+      "runs_in_window": 4,
+      "expected_runs": 4,
+      "max_gap_s": 21604.147948
+    },
+    "runs": [
+      {
+        "at": "2026-12-27T14:34:35.005700+00:00",
+        "rc": 0
+      },
+      {
+        "at": "2026-12-27T20:34:35.697909+00:00",
+        "rc": 0
+      },
+      {
+        "at": "2026-12-28T02:34:36.177855+00:00",
+        "rc": 0
+      },
+      {
+        "at": "2026-12-28T08:34:40.325803+00:00",
+        "rc": 0
+      }
+    ],
+    "bad_runs": []
+  },
+  "verify": {
+    "ok": true,
+    "critical": [],
+    "checks_asserted": true,
+    "problems": []
+  },
+  "mark_quality_problems": [],
+  "c2_error": null,
+  "fingerprint_problems": [],
+  "integrity": {
+    "integrity_check": "ok",
+    "foreign_key_violations": 0
+  },
+  "fingerprint": {
+    "trades_rows": 17,
+    "paper_funding_rows": 245,
+    "funding_coverage_rows": 17,
+    "user_settings_rows": 5,
+    "users_rows": 5,
+    "paper_realised_pnl": -5.12153246818,
+    "paper_fees": 0.723982201502,
+    "paper_funding_total": 0.172051968307,
+    "paper_funding_rows_distinct": 245.0,
+    "funding_coverage_unresolved": 0
+  },
+  "financial_changed_fields": [
+    "funding_coverage_rows",
+    "paper_fees",
+    "paper_funding_rows",
+    "paper_funding_rows_distinct",
+    "paper_funding_total",
+    "paper_realised_pnl",
+    "trades_rows"
+  ],
+  "financial_decreased": [],
+  "window_performance": {
+    "source": "rows timestamped inside the observation window",
+    "window": {
+      "start": "2026-12-27T10:19:28.099497+00:00",
+      "end": "2026-12-28T10:19:28.099497+00:00"
+    },
+    "staging_books": [
+      {
+        "user_id": 1,
+        "strategy": "adaptive",
+        "equity_at_window_open": 98.053783212,
+        "closed_trades_in_window": 3,
+        "realised_pnl_in_window": -3.0772001987,
+        "fees_in_window": 0.1565182145,
+        "funding_in_window": -0.0228188286,
+        "equity_at_window_close": 94.9537641848,
+        "max_drawdown_in_window_pct": 3.138,
+        "open_positions_at_window_close": 0
+      },
+      {
+        "user_id": 2,
+        "strategy": "gold_oil",
+        "equity_at_window_open": 100.0407489933,
+        "closed_trades_in_window": 0,
+        "realised_pnl_in_window": 0,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0038901876,
+        "equity_at_window_close": 100.044639181,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 1
+      },
+      {
+        "user_id": 3,
+        "strategy": "gold_oil",
+        "equity_at_window_open": 100.0407489933,
+        "closed_trades_in_window": 0,
+        "realised_pnl_in_window": 0,
+        "fees_in_window": 0,
+        "funding_in_window": 0.0038901876,
+        "equity_at_window_close": 100.044639181,
+        "max_drawdown_in_window_pct": 0.0,
+        "open_positions_at_window_close": 1
+      }
+    ],
+    "c2": {
+      "equity_at_window_open": 975.8385,
+      "equity_at_window_close": 975.8385,
+      "change_in_window": 0.0,
+      "max_drawdown_in_window_pct": 0.0,
+      "open_positions_at_window_close": 0,
+      "snapshots_in_window": 237
+    }
+  },
+  "post_window": {
+    "as_of": "2026-12-28T18:09:04.005037+00:00",
+    "note": "cumulative snapshot at report time, not the window",
+    "staging_books": [
+      {
+        "user_id": 1,
+        "strategy": "adaptive",
+        "start_equity": 100.0,
+        "closed_trades_cumulative": 15,
+        "realised_pnl_cumulative": -5.1215324682,
+        "fees_cumulative": 0.7239822015,
+        "funding_cumulative": 0.075296653,
+        "equity_cumulative": 94.9537641848
+      },
+      {
+        "user_id": 2,
+        "strategy": "gold_oil",
+        "start_equity": 100.0,
+        "closed_trades_cumulative": 0,
+        "realised_pnl_cumulative": 0.0,
+        "fees_cumulative": 0.0,
+        "funding_cumulative": 0.0483776577,
+        "equity_cumulative": 100.0483776577
+      },
+      {
+        "user_id": 3,
+        "strategy": "gold_oil",
+        "start_equity": 100.0,
+        "closed_trades_cumulative": 0,
+        "realised_pnl_cumulative": 0.0,
+        "fees_cumulative": 0.0,
+        "funding_cumulative": 0.0483776577,
+        "equity_cumulative": 100.0483776577
+      }
+    ],
+    "c2": {
+      "cycles": 6289,
+      "equity": 975.8385,
+      "start_equity": 1000.0,
+      "cash": 975.8384874107657,
+      "open_positions": 0,
+      "error": [
+        "BTC/USDT:USDT: fetch NetworkError",
+        "XRP/USDT:USDT: fetch NetworkError",
+        "DOGE/USDT:USDT: fetch NetworkError",
+        "ADA/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "XRP/USDT:USDT: fetch NetworkError",
+        "DOGE/USDT:USDT: fetch NetworkError",
+        "ADA/USDT:USDT: fetch NetworkError",
+        "BNB/USDT:USDT: fetch NetworkError",
+        "LTC/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "ETH/USDT:USDT: fetch NetworkError",
+        "XRP/USDT:USDT: fetch NetworkError",
+        "DOGE/USDT:USDT: fetch NetworkError",
+        "ADA/USDT:USDT: fetch NetworkError",
+        "BNB/USDT:USDT: fetch NetworkError",
+        "LTC/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "ETH/USDT:USDT: fetch NetworkError",
+        "SOL/USDT:USDT: fetch NetworkError",
+        "XRP/USDT:USDT: fetch NetworkError",
+        "DOGE/USDT:USDT: fetch NetworkError",
+        "ADA/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "ETH/USDT:USDT: fetch NetworkError",
+        "SOL/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError",
+        "ETH/USDT:USDT: fetch NetworkError",
+        "SOL/USDT:USDT: fetch NetworkError",
+        "XRP/USDT:USDT: fetch NetworkError",
+        "DOGE/USDT:USDT: fetch NetworkError",
+        "BTC/USDT:USDT: fetch NetworkError"
+      ]
+    }
+  },
+  "performance_verdict": "OBSERVED (not a profitability qualification)",
+  "verdict": "FAIL",
+  "fails": [
+    "observation duration incomplete",
+    "missing samples: 17",
+    "failed samples: 76",
+    "monitor restarts: 2",
+    "service identity: vizhi-c2-paper: pid changed; vizhi-c2-paper: invocation changed; vizhi-staging-engine: pid changed; vizhi-staging-engine: invocation changed; vizhi-staging-web: pid changed; vizhi-staging-web: invocation changed",
+    "host reboot during/after the baseline",
+    "running commit differs from the baseline deployment",
+    "collector continuity: baseline pids [1861415, 1861425], current [1050, 1303], log readable True, runs 4/4, bad 0, max gap 21604.147948",
+    "C2 state reports an error"
+  ],
+  "paths": {
+    "dir": "/home/ubuntu/edge/components/report-v16-1/research/external_tech/evidence/releases/v16.7/20261227T1019Z-24h",
+    "report": "/home/ubuntu/edge/components/report-v16-1/research/external_tech/evidence/releases/v16.7/20261227T1019Z-24h/REPORT.md",
+    "summary": "/home/ubuntu/edge/components/report-v16-1/research/external_tech/evidence/releases/v16.7/20261227T1019Z-24h/summary.json",
+    "raw": "/home/ubuntu/edge/components/report-v16-1/research/external_tech/evidence/releases/v16.7/20261227T1019Z-24h/raw_monitor.jsonl"
+  },
+  "git": null
+}
