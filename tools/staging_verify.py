@@ -49,13 +49,19 @@ def env_file(path=None):
 
 
 def svc(name):
-    p = subprocess.run(['systemctl', 'is-active', name],
-                       capture_output=True, text=True)
-    return p.stdout.strip() == 'active'
+    try:
+        p = subprocess.run(['systemctl', 'is-active', name],
+                           capture_output=True, text=True,
+                           timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        # An unresponsive D-Bus is a failed service-assertion, never a hang
+        # that stalls the whole stability monitor sample.
+        return False
+    return (p.stdout or '').strip() == 'active'
 
 
 def q(db, sql, args=()):
-    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True, timeout=10)
     con.row_factory = sqlite3.Row
     try:
         return [dict(r) for r in con.execute(sql, args).fetchall()]

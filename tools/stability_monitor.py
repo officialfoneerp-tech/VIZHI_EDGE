@@ -64,9 +64,15 @@ def now_utc():
 
 
 def process_stats(name):
-    p = subprocess.run(['systemctl', 'show', '-p', 'MainPID', name],
-                       capture_output=True, text=True)
-    pid = int((p.stdout.strip().split('=')[-1] or 0) or 0)
+    try:
+        p = subprocess.run(['systemctl', 'show', '-p', 'MainPID', name],
+                           capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {'pid': 0, 'error': f'{type(exc).__name__}: {exc}'}
+    try:
+        pid = int((p.stdout.strip().split('=')[-1] or 0) or 0)
+    except (ValueError, AttributeError):
+        pid = 0
     out = {'pid': pid}
     if not pid:
         return out
@@ -102,10 +108,15 @@ def unit_identity(name):
     invocation id changes on every start, so comparing it (and the main PID)
     detects an interruption even when the counter reads zero.
     """
-    p = subprocess.run(['systemctl', 'show', name, '-p', 'MainPID',
-                        '-p', 'InvocationID', '-p', 'NRestarts',
-                        '-p', 'ExecMainStartTimestampMonotonic'],
-                       capture_output=True, text=True)
+    try:
+        p = subprocess.run(['systemctl', 'show', name, '-p', 'MainPID',
+                            '-p', 'InvocationID', '-p', 'NRestarts',
+                            '-p', 'ExecMainStartTimestampMonotonic'],
+                           capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {'pid': 0, 'invocation_id': None, 'n_restarts': 0,
+                'start_monotonic': 0,
+                'error': f'{type(exc).__name__}: {exc}'}
     out = {}
     for line in (p.stdout or '').splitlines():
         if '=' in line:
@@ -118,11 +129,34 @@ def unit_identity(name):
             return 0
     return {'pid': _int('MainPID'), 'invocation_id': out.get('InvocationID'),
             'n_restarts': _int('NRestarts'),
-            'start_monotonic': _int('ExecMainStartTimestampMonotonic')}
+            'start_monotonic': _int('ExecMainStartTimestampMonotonic'),
+            'error': None}
 
 
 def service_identities(names=TRACKED_SERVICES):
     return {name: unit_identity(name) for name in names}
+
+
+def merge_service_identities(previous, probed):
+    """Keep the last known identity when a probe fails.
+
+    A timed-out `systemctl show` is unknown, not a zero PID. Preserving the
+    prior identity prevents a false `service_restart` finding and still lets
+    the next successful probe detect a restart that happened during the
+    outage.
+    """
+    out = {}
+    for name, current in (probed or {}).items():
+        prior = (previous or {}).get(name) if isinstance(previous, dict) else None
+        if (isinstance(current, dict) and current.get('error')
+                and isinstance(prior, dict) and prior
+                and not prior.get('error')):
+            merged = dict(prior)
+            merged['probe_error'] = current.get('error')
+            out[name] = merged
+        else:
+            out[name] = current
+    return out
 
 
 def read_state(path):
@@ -159,8 +193,12 @@ def restart_findings(previous, identity, boot, pid):
         out['host_reboot'] = True
     before = previous.get('services') or {}
     for name, now in (identity or {}).items():
+        if not isinstance(now, dict) or now.get('error') or now.get('probe_error'):
+            continue
+        if not (now.get('pid') or now.get('invocation_id')):
+            continue
         was = before.get(name) or {}
-        if not was:
+        if not was or was.get('error'):
             continue
         changed_pid = bool(was.get('pid')) and was.get('pid') != now.get('pid')
         changed_inv = bool(was.get('invocation_id')) and now.get(
@@ -177,9 +215,13 @@ def restart_findings(previous, identity, boot, pid):
 def collector_state():
     """Collector continuity: one long-lived process, runs exiting 0."""
     pids = []
-    ps = subprocess.run(['ps', '-eo', 'pid=,args='], capture_output=True,
-                        text=True).stdout
-    for line in ps.splitlines():
+    try:
+        ps = subprocess.run(['ps', '-eo', 'pid=,args='], capture_output=True,
+                            text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {'pids': [], 'running': False,
+                'error': f'{type(exc).__name__}: {exc}'}
+    for line in (ps or '').splitlines():
         parts = line.strip().split(None, 1)
         if len(parts) != 2 or COLLECTOR_SCRIPT not in parts[1]:
             continue
@@ -558,7 +600,8 @@ def main():
                 missed = max(0, int(gap_s // args.interval) - 1)
             except (TypeError, ValueError):
                 gap_s = None
-        identity = service_identities()
+        probed = service_identities()
+        identity = merge_service_identities(state.get('services'), probed)
         # Compare against the previous record *before* overwriting it: a
         # restart is only visible in the transition.
         findings = restart_findings(state, identity, boot, os.getpid())
