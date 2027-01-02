@@ -1,0 +1,78 @@
+{
+  "finished_utc": "2027-01-02T16:55:24.632952+00:00",
+  "rows": 154,
+  "unhealthy_rows": 22,
+  "healthy_rows": 132,
+  "first_healthy_ts": "2027-01-02T15:49:24.312113+00:00",
+  "last_row": {
+    "ts": "2027-01-02T16:54:54.629482+00:00",
+    "epoch": 1798908894.629,
+    "services": {
+      "vizhi-staging-engine": "active",
+      "vizhi-staging-web": "active",
+      "vizhi-c2-paper": "active",
+      "vizhi-c2-ft-paper": "active",
+      "vizhi-c2-short-paper": "active",
+      "vizhi-vol-fund-paper": "active",
+      "vizhi-stability-monitor": "active",
+      "vizhi-collector": "active"
+    },
+    "runner_active": true,
+    "systemctl_elapsed_s": 0.005,
+    "monitor": {
+      "ts": "2027-01-02T16:49:14.648771+00:00",
+      "ok": true,
+      "samples": 1700,
+      "critical": [],
+      "restart_detected": false,
+      "age_s": 340.0
+    },
+    "books": {
+      "c2-original": {
+        "status": "ok",
+        "updated": "2027-01-02T16:51:45+00:00",
+        "age_s": 189.6,
+        "cycles": 7710,
+        "error": null,
+        "funding_unresolved": 0
+      },
+      "c2-ft": {
+        "status": "ok",
+        "updated": "2027-01-02T16:54:38+00:00",
+        "age_s": 16.6,
+        "cycles": 5233,
+        "error": null,
+        "funding_unresolved": 0
+      },
+      "c2-short": {
+        "status": "ok",
+        "updated": "2027-01-02T16:50:05+00:00",
+        "age_s": 289.6,
+        "cycles": 5229,
+        "error": null,
+        "funding_unresolved": 0
+      },
+      "vol-funding": {
+        "status": "ok",
+        "updated": "2027-01-02T16:54:43+00:00",
+        "age_s": 11.6,
+        "cycles": 4907,
+        "error": null,
+        "funding_unresolved": 0
+      }
+    },
+    "staging_db": {
+      "last_heartbeat": "2027-01-02T16:54:49.430074+00:00",
+      "query_elapsed_s": 0.001,
+      "heartbeat_age_s": 5.2
+    },
+    "healthy": true,
+    "problems": []
+  },
+  "longest_healthy_streak": {
+    "start": "2027-01-02T15:49:24.312000+00:00",
+    "end": "2027-01-02T16:54:54.629482+00:00",
+    "duration_s": 3930.3
+  },
+  "healthy_60m": true
+}

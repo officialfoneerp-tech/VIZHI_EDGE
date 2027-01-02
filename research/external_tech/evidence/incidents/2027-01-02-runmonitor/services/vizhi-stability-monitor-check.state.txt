@@ -1,0 +1,9 @@
+MainPID=0
+Result=success
+NRestarts=0
+ExecMainStartTimestamp=Sat 2027-01-02 15:18:58 UTC
+MemoryCurrent=[not set]
+CPUUsageNSec=206247000
+ActiveState=inactive
+SubState=dead
+InvocationID=a16102d2890f4bd0ad12db302b1ddcca

@@ -1,0 +1,55 @@
+{
+  "ts_utc": "2027-01-02T15:31:52Z",
+  "actions": [
+    {
+      "action": "terminated only orphaned (PPID=1) /home/ubuntu/fone-hardening vite preview processes",
+      "count": 35,
+      "memory_freed_rss_mb": 666.8,
+      "memory_freed_swap_mb": 2791.2,
+      "evidence": "system/remediation_stale_vite_previews.json",
+      "scope": "No VIZHI process, source file, database or unrelated service was stopped",
+      "note": "SIGTERM terminated 2; SIGKILL required for 33 after 4s grace; 0 remained"
+    },
+    {
+      "action": "deployed no-false-restart runner code",
+      "service": "user vizhi-autonomous-research.service",
+      "restart_utc": "2027-01-02T15:34:07Z",
+      "commit": "958acda (branch fix/incident-runmonitor-timeout)"
+    },
+    {
+      "action": "deployed bounded-probe stability monitor code",
+      "service": "vizhi-stability-monitor.service",
+      "restart_utc": "2027-01-02T15:34:08Z",
+      "commit": "958acda (branch fix/incident-runmonitor-timeout)",
+      "expected_alert": "sample 1695 at 15:34:29Z critical=['monitor_restart'] because the monitor was deliberately restarted to load the fix; alert not suppressed"
+    }
+  ],
+  "constraints_respected": [
+    "No trading strategy rule, frozen engine, config.yaml or risk parameter changed",
+    "No paper trading history deleted, reset or rewritten",
+    "No live trading enabled and no real order placed",
+    "No critical alert suppressed or edited",
+    "Evidence copied before remediation"
+  ],
+  "runner_code_fix_commit": "70ac183 (branch research/v23-autonomous)",
+  "verification": {
+    "result": "PASS",
+    "healthy_streak_start_utc": "2027-01-02T15:49:24.312113+00:00",
+    "healthy_streak_end_utc": "2027-01-02T16:54:54.629482+00:00",
+    "healthy_streak_seconds": 3930.3,
+    "monitor_samples_ok": [
+      1696,
+      1697,
+      1698,
+      1699,
+      1700
+    ],
+    "healthy_60m": true,
+    "evidence": [
+      "post_remediation_summary.json",
+      "post_remediation_checks.jsonl",
+      "monitor/ALERTS.log"
+    ],
+    "go_no_go": "GO paper-only; NO-GO live promotion"
+  }
+}

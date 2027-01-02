@@ -1,0 +1,257 @@
+{
+  "ts": "2027-01-02T15:31:47.557285+00:00",
+  "reason": "orphaned fone-hardening vite preview leak; host memory/swap exhaustion remediation",
+  "count": 35,
+  "total_rss_mb": 666.8,
+  "total_swap_mb": 2791.2,
+  "processes": [
+    {
+      "pid": 798,
+      "ppid": 1,
+      "rss_kb": 12076,
+      "swap_kb": 86536,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 43539 --strictPort"
+    },
+    {
+      "pid": 373873,
+      "ppid": 1,
+      "rss_kb": 11724,
+      "swap_kb": 87900,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 40363 --strictPort"
+    },
+    {
+      "pid": 655500,
+      "ppid": 1,
+      "rss_kb": 11528,
+      "swap_kb": 88472,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 44167 --strictPort"
+    },
+    {
+      "pid": 686194,
+      "ppid": 1,
+      "rss_kb": 10532,
+      "swap_kb": 91144,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 34969 --strictPort"
+    },
+    {
+      "pid": 885392,
+      "ppid": 1,
+      "rss_kb": 12004,
+      "swap_kb": 89300,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 44679 --strictPort"
+    },
+    {
+      "pid": 1369972,
+      "ppid": 1,
+      "rss_kb": 10840,
+      "swap_kb": 87692,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 35331 --strictPort"
+    },
+    {
+      "pid": 1423542,
+      "ppid": 1,
+      "rss_kb": 11240,
+      "swap_kb": 88484,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 44285 --strictPort"
+    },
+    {
+      "pid": 1909630,
+      "ppid": 1,
+      "rss_kb": 11744,
+      "swap_kb": 88804,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 35175 --strictPort"
+    },
+    {
+      "pid": 1949078,
+      "ppid": 1,
+      "rss_kb": 11680,
+      "swap_kb": 87480,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 32885 --strictPort"
+    },
+    {
+      "pid": 2080455,
+      "ppid": 1,
+      "rss_kb": 10468,
+      "swap_kb": 90224,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 41587 --strictPort"
+    },
+    {
+      "pid": 2177059,
+      "ppid": 1,
+      "rss_kb": 72156,
+      "swap_kb": 27828,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 45987 --strictPort"
+    },
+    {
+      "pid": 2483165,
+      "ppid": 1,
+      "rss_kb": 11444,
+      "swap_kb": 89452,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 46655 --strictPort"
+    },
+    {
+      "pid": 2495864,
+      "ppid": 1,
+      "rss_kb": 20912,
+      "swap_kb": 80612,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 40429 --strictPort"
+    },
+    {
+      "pid": 2526662,
+      "ppid": 1,
+      "rss_kb": 88424,
+      "swap_kb": 14192,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 39515 --strictPort"
+    },
+    {
+      "pid": 2749845,
+      "ppid": 1,
+      "rss_kb": 13000,
+      "swap_kb": 88420,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 41837 --strictPort"
+    },
+    {
+      "pid": 2825203,
+      "ppid": 1,
+      "rss_kb": 11400,
+      "swap_kb": 90592,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 46091 --strictPort"
+    },
+    {
+      "pid": 2830871,
+      "ppid": 1,
+      "rss_kb": 12384,
+      "swap_kb": 87920,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 34613 --strictPort"
+    },
+    {
+      "pid": 3017124,
+      "ppid": 1,
+      "rss_kb": 13328,
+      "swap_kb": 87688,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 45409 --strictPort"
+    },
+    {
+      "pid": 3104130,
+      "ppid": 1,
+      "rss_kb": 11860,
+      "swap_kb": 90984,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 43527 --strictPort"
+    },
+    {
+      "pid": 3161131,
+      "ppid": 1,
+      "rss_kb": 13012,
+      "swap_kb": 89932,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 43531 --strictPort"
+    },
+    {
+      "pid": 3243255,
+      "ppid": 1,
+      "rss_kb": 10100,
+      "swap_kb": 88436,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 34579 --strictPort"
+    },
+    {
+      "pid": 3255273,
+      "ppid": 1,
+      "rss_kb": 10636,
+      "swap_kb": 87960,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 41369 --strictPort"
+    },
+    {
+      "pid": 3305801,
+      "ppid": 1,
+      "rss_kb": 11064,
+      "swap_kb": 91120,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 43375 --strictPort"
+    },
+    {
+      "pid": 3381919,
+      "ppid": 1,
+      "rss_kb": 12032,
+      "swap_kb": 88712,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 45109 --strictPort"
+    },
+    {
+      "pid": 3529701,
+      "ppid": 1,
+      "rss_kb": 10196,
+      "swap_kb": 91176,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 46029 --strictPort"
+    },
+    {
+      "pid": 3705630,
+      "ppid": 1,
+      "rss_kb": 11164,
+      "swap_kb": 88724,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 33725 --strictPort"
+    },
+    {
+      "pid": 3756298,
+      "ppid": 1,
+      "rss_kb": 10080,
+      "swap_kb": 90608,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 35287 --strictPort"
+    },
+    {
+      "pid": 3802367,
+      "ppid": 1,
+      "rss_kb": 99428,
+      "swap_kb": 6528,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 46217 --strictPort"
+    },
+    {
+      "pid": 3808614,
+      "ppid": 1,
+      "rss_kb": 12752,
+      "swap_kb": 88848,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 41671 --strictPort"
+    },
+    {
+      "pid": 3826524,
+      "ppid": 1,
+      "rss_kb": 12004,
+      "swap_kb": 88056,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 40091 --strictPort"
+    },
+    {
+      "pid": 3915973,
+      "ppid": 1,
+      "rss_kb": 11040,
+      "swap_kb": 91504,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 40979 --strictPort"
+    },
+    {
+      "pid": 4052759,
+      "ppid": 1,
+      "rss_kb": 10380,
+      "swap_kb": 88132,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 41695 --strictPort"
+    },
+    {
+      "pid": 4139156,
+      "ppid": 1,
+      "rss_kb": 11380,
+      "swap_kb": 91284,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 39649 --strictPort"
+    },
+    {
+      "pid": 4153257,
+      "ppid": 1,
+      "rss_kb": 57312,
+      "swap_kb": 54720,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 35031 --strictPort"
+    },
+    {
+      "pid": 4191149,
+      "ppid": 1,
+      "rss_kb": 11472,
+      "swap_kb": 88732,
+      "cmd": "node /home/ubuntu/fone-hardening/node_modules/.bin/vite preview --host 127.0.0.1 --port 33699 --strictPort"
+    }
+  ],
+  "terminated_after_sigterm": 2,
+  "killed_after_sigterm": 33,
+  "still_alive_after_sigkill": []
+}

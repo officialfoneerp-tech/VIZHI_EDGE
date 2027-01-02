@@ -1,0 +1,9 @@
+MainPID=1539
+Result=success
+NRestarts=0
+ExecMainStartTimestamp=Sun 2026-12-27 14:34:31 UTC
+MemoryCurrent=119521280
+CPUUsageNSec=7664237878000
+ActiveState=active
+SubState=running
+InvocationID=3cf7672f38994a80afdf423937073994

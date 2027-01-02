@@ -1,0 +1,55 @@
+Sat Jan  2 15:27:19 UTC 2027
+---UPTIME---
+ 15:27:19 up 6 days, 53 min,  2 users,  load average: 15.75, 43.77, 61.26
+---MEM---
+               total        used        free      shared  buff/cache   available
+Mem:           11925       10555         145         277        1726        1369
+Swap:          10239       10236           3
+---SWAP---
+NAME      TYPE SIZE USED PRIO
+/swapfile file  10G  10G   -1
+---DISK---
+Filesystem      Type         Size  Used Avail Use% Mounted on
+tmpfs           tmpfs        1.2G  5.4M  1.2G   1% /run
+efivarfs        efivarfs     256K   18K  239K   7% /sys/firmware/efi/efivars
+/dev/sda1       ext4          98G   87G   11G  89% /
+tmpfs           tmpfs        5.9G   15M  5.9G   1% /dev/shm
+tmpfs           tmpfs        5.0M     0  5.0M   0% /run/lock
+/dev/sda16      ext4         891M  186M  643M  23% /boot
+/dev/sda15      vfat          98M  6.4M   92M   7% /boot/efi
+tmpfs           tmpfs        1.2G   40K  1.2G   1% /run/user/1001
+onedrive-crypt: fuse.rclone   25T  3.8G   25T   1% /mnt/onedrive
+---LOAD---
+15.75 43.77 61.26 14/3214 876716
+---CPU---
+2
+top - 15:27:20 up 6 days, 53 min,  2 users,  load average: 15.75, 43.77, 61.26
+Tasks: 603 total,   6 running, 591 sleeping,   1 stopped,   5 zombie
+%Cpu(s): 50.3 us, 30.6 sy,  2.7 ni,  0.0 id,  0.0 wa,  0.0 hi,  0.7 si, 15.6 st 
+MiB Mem :  11925.2 total,    121.0 free,  10574.8 used,   1731.5 buff/cache     
+MiB Swap:  10240.0 total,      1.1 free,  10238.9 used.   1350.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+ 743613 ubuntu    20   0 4153276   2.0g  15840 S  39.3  17.0  12:35.86 java
+   1445 ubuntu    20   0 9857648  53776  21056 S   9.8   0.4  69:31.46 MainThr+
+ 874148 ubuntu    20   0  868824 305920  89840 R   6.6   2.5   0:05.37 flutter+
+ 876736 ubuntu    20   0   13464   5500   3344 R   4.9   0.0   0:00.04 top
+ 876745 ubuntu    20   0   22032  12824   7228 R   4.9   0.1   0:00.06 python3
+3560279 ubuntu    20   0   11.3g 650096  30976 R   4.9   5.3 154:26.67 opencode
+      1 root      20   0   24520  11204   6252 S   3.3   0.1   2:23.75 systemd
+   1142 root      20   0 2460288  55800   8936 S   3.3   0.5 119:31.75 contain+
+   1654 root      20   0 3041408  80152  11000 S   3.3   0.7 140:49.59 dockerd
+   2354 root      20   0 1233524  11040   4976 S   3.3   0.1   5:39.49 contain+
+ 846199 ubuntu    20   0 6504848 365796  44380 R   3.3   3.0   0:35.25 opencode
+ 859906 ubuntu    30  10 1881192 825792  30848 R   3.3   6.8   0:18.82 MainThr+
+1074010 ubuntu    20   0   10.3g 240868  30800 S   3.3   2.0  18:21.55 opencode
+   2906 ocarun    20   0   65724   6812   2044 S   1.6   0.1  48:35.01 redis-s+
+   7726 ubuntu    20   0 2589056  79480   1044 S   1.6   0.7  11:48.92 nginx
+ 598868 ubuntu    20   0 3516812 457440  14940 S   1.6   3.7 112:18.08 agy
+ 851015 ubuntu    20   0 1191728  28168   2272 S   1.6   0.2   0:00.49 opencod+
+ 858339 ubuntu    20   0   10.3g 159876  36568 S   1.6   1.3   0:13.18 opencode
+3689169 ubuntu    20   0 1296004  13332   5136 S   1.6   0.1   0:05.17 gotrue
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.22 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+

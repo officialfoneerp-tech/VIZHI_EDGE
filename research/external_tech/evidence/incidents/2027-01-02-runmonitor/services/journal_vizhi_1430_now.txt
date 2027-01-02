@@ -1,0 +1,505 @@
+Jan 02 14:30:08 instance-20261127-1908 python[2474450]: 2027-01-02 14:30:08,955 [INFO] Market data fetched in 19.5s
+Jan 02 14:30:09 instance-20261127-1908 python[2474450]: 2027-01-02 14:30:09,136 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:30:09 instance-20261127-1908 python[2474450]: 2027-01-02 14:30:09,191 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:30:09 instance-20261127-1908 python[2474450]: 2027-01-02 14:30:09,249 [INFO] Cycle finished in 19.8s. Sleeping for 40.2s.
+Jan 02 14:30:49 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:30:49 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:30:49 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:30:49 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:31:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:31:28,567 [INFO] Market data fetched in 39.1s
+Jan 02 14:31:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:31:28,765 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:31:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:31:28,854 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:31:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:31:28,920 [INFO] Cycle finished in 39.5s. Sleeping for 20.5s.
+Jan 02 14:31:49 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:31:49 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:31:49 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:31:49 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:32:01 instance-20261127-1908 python[2474450]: 2027-01-02 14:32:01,065 [INFO] Market data fetched in 11.6s
+Jan 02 14:32:01 instance-20261127-1908 python[2474450]: 2027-01-02 14:32:01,639 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:32:01 instance-20261127-1908 python[2474450]: 2027-01-02 14:32:01,876 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:32:01 instance-20261127-1908 python[2474450]: 2027-01-02 14:32:01,966 [INFO] Cycle finished in 12.5s. Sleeping for 47.5s.
+Jan 02 14:32:49 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:32:49 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:32:49 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:32:49 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:33:53,151 [INFO] Market data fetched in 63.7s
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:33:53,543 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:33:53,638 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:33:53,711 [WARNING] Cycle took 64.3s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:33:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:33:53 instance-20261127-1908 systemd[1]: Starting vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check...
+Jan 02 14:33:54 instance-20261127-1908 python[626564]: {"monitor": "ok", "age_s": 553.6, "samples": 1690, "last_ok": true}
+Jan 02 14:33:54 instance-20261127-1908 systemd[1]: vizhi-stability-monitor-check.service: Deactivated successfully.
+Jan 02 14:33:54 instance-20261127-1908 systemd[1]: Finished vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check.
+Jan 02 14:34:33 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T14:34:33+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5202, "last_cycle_seconds": 21.99, "error": null}
+Jan 02 14:34:41 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T14:34:41+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5205, "last_cycle_seconds": 24.42, "error": null}
+Jan 02 14:34:42 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T14:34:42+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7684, "last_cycle_seconds": 21.75, "error": null}
+Jan 02 14:34:52 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T14:34:52+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4879, "last_cycle_seconds": 42.52, "error": null}
+Jan 02 14:34:57 instance-20261127-1908 python[2474450]: 2027-01-02 14:34:57,680 [INFO] Market data fetched in 64.0s
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]: 2027-01-02 14:34:58,142 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]: 2027-01-02 14:34:58,339 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]: 2027-01-02 14:34:58,399 [WARNING] Cycle took 64.7s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:34:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:35:17 instance-20261127-1908 python[2474450]: 2027-01-02 14:35:17,591 [INFO] Market data fetched in 19.2s
+Jan 02 14:35:17 instance-20261127-1908 python[2474450]: 2027-01-02 14:35:17,749 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:35:17 instance-20261127-1908 python[2474450]: 2027-01-02 14:35:17,788 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:35:17 instance-20261127-1908 python[2474450]: 2027-01-02 14:35:17,865 [INFO] Cycle finished in 19.5s. Sleeping for 40.5s.
+Jan 02 14:35:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:35:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:35:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:35:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:36:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:36:39,090 [INFO] Market data fetched in 40.7s
+Jan 02 14:36:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:36:39,326 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:36:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:36:39,467 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:36:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:36:39,578 [INFO] Cycle finished in 41.2s. Sleeping for 18.8s.
+Jan 02 14:36:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:36:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:36:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:36:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:37:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:37:51,631 [INFO] Market data fetched in 53.2s
+Jan 02 14:37:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:37:52,030 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:37:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:37:52,316 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:37:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:37:52,443 [INFO] Cycle finished in 54.0s. Sleeping for 6.0s.
+Jan 02 14:37:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:37:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:37:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:37:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:38:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:38:51,393 [INFO] Market data fetched in 53.0s
+Jan 02 14:38:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:38:51,655 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:38:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:38:51,789 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:38:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:38:51,967 [INFO] Cycle finished in 53.6s. Sleeping for 6.4s.
+Jan 02 14:38:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:38:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:38:58 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:38:58 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:39:30 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T14:39:30+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5203, "last_cycle_seconds": 19.0, "error": null}
+Jan 02 14:39:40 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T14:39:40+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5206, "last_cycle_seconds": 23.1, "error": null}
+Jan 02 14:39:45 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T14:39:45+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7685, "last_cycle_seconds": 23.17, "error": null}
+Jan 02 14:39:46 instance-20261127-1908 python[2476654]: 140.245.240.222 "GET /login HTTP/1.1" 200 9723 19195us
+Jan 02 14:39:46 instance-20261127-1908 python[2476654]: 140.245.240.222 "POST /login HTTP/1.1" 302 189 513642us
+Jan 02 14:39:47 instance-20261127-1908 python[2476654]: 140.245.240.222 "GET / HTTP/1.1" 200 31710 39891us
+Jan 02 14:39:47 instance-20261127-1908 python[2476654]: 140.245.240.222 "GET /api/status HTTP/1.1" 200 11185 417790us
+Jan 02 14:39:48 instance-20261127-1908 vizhi-stability-monitor[2474452]: [1691] ok=True hb=47.1 gap=896.6 disk=88.7%
+Jan 02 14:39:52 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T14:39:52+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4880, "last_cycle_seconds": 41.38, "error": null}
+Jan 02 14:39:59 instance-20261127-1908 python[2474450]: 2027-01-02 14:39:59,617 [INFO] Market data fetched in 61.2s
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:00,448 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:00,742 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:00,824 [WARNING] Cycle took 62.4s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:40:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:40:27 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:27,850 [INFO] Market data fetched in 27.0s
+Jan 02 14:40:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:28,073 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:40:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:28,122 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:40:28 instance-20261127-1908 python[2474450]: 2027-01-02 14:40:28,188 [INFO] Cycle finished in 27.4s. Sleeping for 32.6s.
+Jan 02 14:41:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:41:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:41:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:41:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:41:42 instance-20261127-1908 python[2474450]: 2027-01-02 14:41:42,895 [INFO] Market data fetched in 42.1s
+Jan 02 14:41:42 instance-20261127-1908 python[2474450]: 2027-01-02 14:41:42,989 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:41:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:41:43,028 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:41:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:41:43,072 [INFO] Cycle finished in 42.2s. Sleeping for 17.8s.
+Jan 02 14:42:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:42:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:42:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:42:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:42:21 instance-20261127-1908 python[2474450]: 2027-01-02 14:42:21,941 [INFO] Market data fetched in 21.1s
+Jan 02 14:42:23 instance-20261127-1908 python[2474450]: 2027-01-02 14:42:23,321 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:42:23 instance-20261127-1908 python[2474450]: 2027-01-02 14:42:23,587 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:42:23 instance-20261127-1908 python[2474450]: 2027-01-02 14:42:23,650 [INFO] Cycle finished in 22.8s. Sleeping for 37.2s.
+Jan 02 14:43:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:43:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:43:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:43:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:43:55 instance-20261127-1908 python[2474450]: 2027-01-02 14:43:55,537 [INFO] Market data fetched in 54.7s
+Jan 02 14:43:55 instance-20261127-1908 python[2474450]: 2027-01-02 14:43:55,919 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:43:56 instance-20261127-1908 python[2474450]: 2027-01-02 14:43:56,082 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:43:56 instance-20261127-1908 python[2474450]: 2027-01-02 14:43:56,213 [INFO] Cycle finished in 55.4s. Sleeping for 4.6s.
+Jan 02 14:44:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:44:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:44:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:44:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:44:30 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T14:44:30+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5204, "last_cycle_seconds": 18.65, "error": null}
+Jan 02 14:44:35 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T14:44:35+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5207, "last_cycle_seconds": 17.49, "error": null}
+Jan 02 14:44:38 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T14:44:38+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7686, "last_cycle_seconds": 16.32, "error": null}
+Jan 02 14:44:44 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T14:44:44+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4881, "last_cycle_seconds": 33.47, "error": null}
+Jan 02 14:44:55 instance-20261127-1908 python[2474450]: 2027-01-02 14:44:55,622 [INFO] Market data fetched in 54.8s
+Jan 02 14:44:56 instance-20261127-1908 python[2474450]: 2027-01-02 14:44:56,146 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:44:57 instance-20261127-1908 python[2474450]: 2027-01-02 14:44:57,487 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:44:57 instance-20261127-1908 python[2474450]: 2027-01-02 14:44:57,541 [INFO] Cycle finished in 56.7s. Sleeping for 3.3s.
+Jan 02 14:45:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:45:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:45:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:45:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:45:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:45:43,042 [INFO] Market data fetched in 42.2s
+Jan 02 14:45:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:45:43,649 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:45:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:45:43,828 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:45:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:45:43,900 [INFO] Cycle finished in 43.1s. Sleeping for 16.9s.
+Jan 02 14:46:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:46:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:46:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:46:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:46:35 instance-20261127-1908 python[2474450]: 2027-01-02 14:46:34,999 [INFO] Market data fetched in 34.2s
+Jan 02 14:46:35 instance-20261127-1908 python[2474450]: 2027-01-02 14:46:35,479 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:46:35 instance-20261127-1908 python[2474450]: 2027-01-02 14:46:35,537 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:46:35 instance-20261127-1908 python[2474450]: 2027-01-02 14:46:35,747 [INFO] Cycle finished in 34.9s. Sleeping for 25.1s.
+Jan 02 14:47:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:47:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:47:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:47:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:47:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:47:52,275 [INFO] Market data fetched in 51.4s
+Jan 02 14:47:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:47:53,315 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:47:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:47:53,814 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:47:54 instance-20261127-1908 python[2474450]: 2027-01-02 14:47:54,073 [INFO] Cycle finished in 53.2s. Sleeping for 6.8s.
+Jan 02 14:48:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:48:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:48:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:48:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:48:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:48:51,447 [INFO] Market data fetched in 50.6s
+Jan 02 14:48:51 instance-20261127-1908 python[2474450]: 2027-01-02 14:48:51,976 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:48:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:48:52,136 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:48:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:48:52,293 [INFO] Cycle finished in 51.5s. Sleeping for 8.5s.
+Jan 02 14:48:55 instance-20261127-1908 systemd[1]: Starting vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check...
+Jan 02 14:48:55 instance-20261127-1908 python[740200]: {"monitor": "ok", "age_s": 547.1, "samples": 1691, "last_ok": true}
+Jan 02 14:48:55 instance-20261127-1908 systemd[1]: vizhi-stability-monitor-check.service: Deactivated successfully.
+Jan 02 14:48:55 instance-20261127-1908 systemd[1]: Finished vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check.
+Jan 02 14:49:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:49:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:49:00 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:49:00 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:49:42 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T14:49:42+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5205, "last_cycle_seconds": 29.81, "error": null}
+Jan 02 14:49:51 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T14:49:51+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5208, "last_cycle_seconds": 32.7, "error": null}
+Jan 02 14:49:54 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T14:49:54+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7687, "last_cycle_seconds": 32.0, "error": null}
+Jan 02 14:50:07 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T14:50:07+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4882, "last_cycle_seconds": 54.92, "error": null}
+Jan 02 14:50:26 instance-20261127-1908 python[2474450]: 2027-01-02 14:50:26,261 [INFO] Market data fetched in 85.4s
+Jan 02 14:50:27 instance-20261127-1908 python[2474450]: 2027-01-02 14:50:27,151 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:50:27 instance-20261127-1908 python[2474450]: 2027-01-02 14:50:27,785 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:50:27 instance-20261127-1908 python[2474450]: 2027-01-02 14:50:27,994 [WARNING] Cycle took 87.2s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:50:28 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:50:28 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:50:28 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:50:28 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:51:38 instance-20261127-1908 python[2474450]: 2027-01-02 14:51:38,667 [INFO] Market data fetched in 70.7s
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:51:39,285 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:51:39,517 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]: 2027-01-02 14:51:39,764 [WARNING] Cycle took 71.8s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:51:39 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:52:45 instance-20261127-1908 python[2474450]: 2027-01-02 14:52:45,415 [INFO] Market data fetched in 65.6s
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]: 2027-01-02 14:52:46,410 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]: 2027-01-02 14:52:46,815 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]: 2027-01-02 14:52:46,899 [WARNING] Cycle took 67.1s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:52:46 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:53:42 instance-20261127-1908 python[2474450]: 2027-01-02 14:53:42,731 [INFO] Market data fetched in 55.8s
+Jan 02 14:53:42 instance-20261127-1908 python[2474450]: 2027-01-02 14:53:42,980 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:53:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:53:43,033 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:53:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:53:43,082 [INFO] Cycle finished in 56.2s. Sleeping for 3.8s.
+Jan 02 14:53:46 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:53:46 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:53:46 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:53:46 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:54:29 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T14:54:29+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5206, "last_cycle_seconds": 17.32, "error": null}
+Jan 02 14:54:40 instance-20261127-1908 python[2476654]: 140.245.240.222 "GET /login HTTP/1.1" 200 9723 24006us
+Jan 02 14:54:40 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T14:54:40+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5209, "last_cycle_seconds": 21.34, "error": null}
+Jan 02 14:54:41 instance-20261127-1908 python[2476654]: 140.245.240.222 "POST /login HTTP/1.1" 302 189 884573us
+Jan 02 14:54:41 instance-20261127-1908 python[2476654]: 140.245.240.222 "GET / HTTP/1.1" 200 31710 60516us
+Jan 02 14:54:42 instance-20261127-1908 python[2476654]: 140.245.240.222 "GET /api/status HTTP/1.1" 200 11185 301775us
+Jan 02 14:54:43 instance-20261127-1908 vizhi-stability-monitor[2474452]: [1692] ok=True hb=56.1 gap=888.6 disk=88.7%
+Jan 02 14:54:43 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T14:54:43+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7688, "last_cycle_seconds": 20.89, "error": null}
+Jan 02 14:54:49 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T14:54:49+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4883, "last_cycle_seconds": 36.87, "error": null}
+Jan 02 14:54:52 instance-20261127-1908 python[2474450]: 2027-01-02 14:54:52,726 [INFO] Market data fetched in 65.8s
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:54:53,153 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:54:53,468 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]: 2027-01-02 14:54:53,528 [WARNING] Cycle took 66.6s (>60s). No sleep, starting next cycle immediately.
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:54:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:55:18 instance-20261127-1908 python[2474450]: 2027-01-02 14:55:18,400 [INFO] Market data fetched in 24.9s
+Jan 02 14:55:18 instance-20261127-1908 python[2474450]: 2027-01-02 14:55:18,637 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:55:18 instance-20261127-1908 python[2474450]: 2027-01-02 14:55:18,703 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:55:18 instance-20261127-1908 python[2474450]: 2027-01-02 14:55:18,757 [INFO] Cycle finished in 25.2s. Sleeping for 34.8s.
+Jan 02 14:55:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:55:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:55:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:55:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:56:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:56:24,007 [INFO] Market data fetched in 30.5s
+Jan 02 14:56:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:56:24,144 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:56:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:56:24,204 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:56:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:56:24,263 [INFO] Cycle finished in 30.7s. Sleeping for 29.3s.
+Jan 02 14:56:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:56:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:56:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:56:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:57:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:57:24,575 [INFO] Market data fetched in 31.0s
+Jan 02 14:57:25 instance-20261127-1908 python[2474450]: 2027-01-02 14:57:25,032 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:57:25 instance-20261127-1908 python[2474450]: 2027-01-02 14:57:25,331 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:57:25 instance-20261127-1908 python[2474450]: 2027-01-02 14:57:25,485 [INFO] Cycle finished in 32.0s. Sleeping for 28.0s.
+Jan 02 14:57:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:57:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:57:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:57:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:58:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:58:24,455 [INFO] Market data fetched in 30.9s
+Jan 02 14:58:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:58:24,623 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:58:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:58:24,674 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:58:24 instance-20261127-1908 python[2474450]: 2027-01-02 14:58:24,755 [INFO] Cycle finished in 31.2s. Sleeping for 28.8s.
+Jan 02 14:58:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:58:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:58:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:58:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:59:31 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T14:59:31+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5207, "last_cycle_seconds": 18.31, "error": null}
+Jan 02 14:59:40 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T14:59:40+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5210, "last_cycle_seconds": 20.47, "error": null}
+Jan 02 14:59:42 instance-20261127-1908 python[2474450]: 2027-01-02 14:59:42,556 [INFO] Market data fetched in 49.0s
+Jan 02 14:59:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:59:43,552 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:59:43 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T14:59:43+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7689, "last_cycle_seconds": 20.56, "error": null}
+Jan 02 14:59:43 instance-20261127-1908 python[2474450]: 2027-01-02 14:59:43,885 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 14:59:44 instance-20261127-1908 python[2474450]: 2027-01-02 14:59:44,057 [INFO] Cycle finished in 50.5s. Sleeping for 9.5s.
+Jan 02 14:59:49 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T14:59:49+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4884, "last_cycle_seconds": 36.3, "error": null}
+Jan 02 14:59:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:59:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 14:59:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 14:59:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:00:29 instance-20261127-1908 python[2474450]: 2027-01-02 15:00:29,038 [INFO] Market data fetched in 35.5s
+Jan 02 15:00:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:00:32,386 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:00:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:00:32,511 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:00:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:00:32,704 [INFO] Cycle finished in 39.2s. Sleeping for 20.8s.
+Jan 02 15:00:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:00:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:00:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:00:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:01:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:01:33,764 [INFO] Market data fetched in 40.2s
+Jan 02 15:01:35 instance-20261127-1908 python[2474450]: 2027-01-02 15:01:35,066 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:01:35 instance-20261127-1908 python[2474450]: 2027-01-02 15:01:35,132 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:01:35 instance-20261127-1908 python[2474450]: 2027-01-02 15:01:35,187 [INFO] Cycle finished in 41.7s. Sleeping for 18.3s.
+Jan 02 15:01:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:01:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:01:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:01:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:02:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:02:32,372 [INFO] Market data fetched in 38.8s
+Jan 02 15:02:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:02:32,913 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:02:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:02:33,117 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:02:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:02:33,164 [INFO] Cycle finished in 39.6s. Sleeping for 20.4s.
+Jan 02 15:02:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:02:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:02:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:02:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:03:30 instance-20261127-1908 python[2474450]: 2027-01-02 15:03:30,045 [INFO] Market data fetched in 36.5s
+Jan 02 15:03:30 instance-20261127-1908 python[2474450]: 2027-01-02 15:03:30,274 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:03:30 instance-20261127-1908 python[2474450]: 2027-01-02 15:03:30,345 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:03:30 instance-20261127-1908 python[2474450]: 2027-01-02 15:03:30,408 [INFO] Cycle finished in 36.9s. Sleeping for 23.1s.
+Jan 02 15:03:53 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:03:53 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:03:54 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:03:54 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:03:55 instance-20261127-1908 systemd[1]: Starting vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check...
+Jan 02 15:04:10 instance-20261127-1908 python[825112]: {"monitor": "ok", "age_s": 567.4, "samples": 1692, "last_ok": true}
+Jan 02 15:04:10 instance-20261127-1908 systemd[1]: vizhi-stability-monitor-check.service: Deactivated successfully.
+Jan 02 15:04:10 instance-20261127-1908 systemd[1]: Finished vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check.
+Jan 02 15:04:38 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T15:04:38+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5208, "last_cycle_seconds": 25.3, "error": null}
+Jan 02 15:04:46 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T15:04:46+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5211, "last_cycle_seconds": 25.9, "error": null}
+Jan 02 15:04:51 instance-20261127-1908 python[1510]: {"status": "ok", "updated": "2027-01-02T15:04:51+00:00", "pid": 1510, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7690, "last_cycle_seconds": 27.27, "error": null}
+Jan 02 15:05:00 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:00,006 [INFO] Market data fetched in 66.5s
+Jan 02 15:05:00 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T15:05:00+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4885, "last_cycle_seconds": 46.73, "error": null}
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:01,135 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:01,480 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:01,567 [WARNING] Cycle took 68.0s (>60s). No sleep, starting next cycle immediately.
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:05:01 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:05:26 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:26,849 [INFO] Market data fetched in 25.3s
+Jan 02 15:05:26 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:26,993 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:05:27 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:27,062 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:05:27 instance-20261127-1908 python[2474450]: 2027-01-02 15:05:27,143 [INFO] Cycle finished in 25.6s. Sleeping for 34.4s.
+Jan 02 15:06:01 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:06:01 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:06:01 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:06:01 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:06:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:06:32,096 [INFO] Market data fetched in 30.5s
+Jan 02 15:06:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:06:32,476 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:06:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:06:32,565 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:06:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:06:32,626 [INFO] Cycle finished in 31.1s. Sleeping for 28.9s.
+Jan 02 15:07:01 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:07:01 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:07:01 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:07:01 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:07:45 instance-20261127-1908 python[2474450]: 2027-01-02 15:07:45,757 [INFO] Market data fetched in 44.2s
+Jan 02 15:07:49 instance-20261127-1908 python[2474450]: 2027-01-02 15:07:49,523 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:07:49 instance-20261127-1908 python[2474450]: 2027-01-02 15:07:49,931 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:07:51 instance-20261127-1908 python[2474450]: 2027-01-02 15:07:51,267 [INFO] Cycle finished in 49.7s. Sleeping for 10.3s.
+Jan 02 15:08:02 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:08:02 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:08:04 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:08:04 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:15:04 instance-20261127-1908 vizhi-stability-monitor[2474452]: 2027-01-02T15:14:55.635953+00:00 ALERT critical=['funding_observability', 'dashboard', 'errors_since_start', 'services', 'checks_not_asserted'] error=None heartbeat=32.2 gap_s=1141.6 missed=0 restarts=[]
+Jan 02 15:15:04 instance-20261127-1908 vizhi-stability-monitor[2474452]: [1693] ok=False hb=32.2 gap=1141.6 disk=88.8%
+Jan 02 15:15:09 instance-20261127-1908 python[2476654]: [2027-01-02 15:13:16 +0000] [2476654] [INFO] Worker exiting (pid: 2476654)
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:09:40,003 [ERROR] upsert_funding_coverage failed: (sqlite3.OperationalError) database is locked
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: [SQL: UPDATE funding_coverage SET status=?, reason=?, checked_ms=?, expected_settlements=?, window_until_ms=?, updated_at=? WHERE funding_coverage.id = ?]
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: [parameters: ('deferred', 'settlement time budget exhausted', 1798902484493, 0, 1798902489493, '2027-01-02 15:09:02.717375', 7)]
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: (Background on this error at: https://sqlalche.me/e/20/e3q8)
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:10:16,395 [INFO] Market data fetched in 134.8s
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:11:00,993 [WARNING] [user 1][adaptive] financials inconsistent: ['coverage: funding evidence unresolved for AVAX/USDT, BAS/USDT, BIO/USDT, JUP/USDT, KAS/USDT, LAB/USDT, LUNA2/USDT, NIGHT/USDT, SWARMS/USDT']
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:11:42,632 [ERROR] upsert_funding_coverage failed: (sqlite3.OperationalError) database is locked
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: [SQL: UPDATE funding_coverage SET checked_ms=?, window_until_ms=?, updated_at=? WHERE funding_coverage.id = ?]
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: [parameters: (1798902641685, 1798902646685, '2027-01-02 15:11:12.578853', 7)]
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: (Background on this error at: https://sqlalche.me/e/20/e3q8)
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:12:15,247 [INFO] OHLCV for XAU/USDT: NetworkError - trying once more
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:12:36,445 [ERROR] Error fetching OHLCV for XAU/USDT: NetworkError: binance GET https://testnet.binancefuture.com/fapi/v1/klines?interval=4h&limit=401&symbol=XAUUSDT
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:12:36,446 [WARNING] [XAU/USDT] gold/oil candles unavailable: NetworkError: binance GET https://testnet.binancefuture.com/fapi/v1/klines?interval=4h&limit=401&symbol=XAUUSDT
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:12:46,327 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT', 'coverage: funding evidence unresolved for XAU/USDT']
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:13:12,838 [INFO] OHLCV for XAU/USDT: NetworkError - trying once more
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:13:33,850 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:13:36,780 [WARNING] Cycle took 335.2s (>60s). No sleep, starting next cycle immediately.
+Jan 02 15:15:10 instance-20261127-1908 python[1539]: {"status": "degraded", "updated": "2027-01-02T15:14:01+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4886, "last_cycle_seconds": 287.12, "error": "DOGE/USDT:USDT: fetch NetworkError; LTC/USDT:USDT: fetch NetworkError"}
+Jan 02 15:15:10 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T15:15:10+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4887, "last_cycle_seconds": 55.44, "error": null}
+Jan 02 15:15:10 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T15:10:48+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5212, "last_cycle_seconds": 87.02, "error": null}
+Jan 02 15:15:10 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T15:15:03+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5213, "last_cycle_seconds": 41.33, "error": null}
+Jan 02 15:15:10 instance-20261127-1908 python[1532]: {"status": "degraded", "updated": "2027-01-02T15:14:45+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5209, "last_cycle_seconds": 331.79, "error": "XRP/USDT:USDT: funding NetworkError; DOGE/USDT:USDT: funding NetworkError"}
+Jan 02 15:15:10 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T15:15:02+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5210, "last_cycle_seconds": 12.17, "error": null}
+Jan 02 15:15:10 instance-20261127-1908 python[2476604]: [2027-01-02 15:13:24 +0000] [2476604] [INFO] Handling signal: term
+Jan 02 15:15:10 instance-20261127-1908 python[2476604]: [2027-01-02 15:13:43 +0000] [2476604] [ERROR] Worker (pid:2476654) was sent SIGTERM!
+Jan 02 15:15:10 instance-20261127-1908 python[2476604]: [2027-01-02 15:13:43 +0000] [2476604] [INFO] Shutting down: Master
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:13:37,186 [INFO] PairManager: Discovering and filtering markets...
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:13:37,636 [INFO] PairManager: Refreshed pairs. 500 eligible active pairs capped at 500.
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:14:19,314 [INFO] Market data fetched in 42.5s
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:14:54,569 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT', 'coverage: funding evidence unresolved for XAU/USDT']
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:14:55,005 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:15:08,832 [WARNING] Cycle took 92.1s (>60s). No sleep, starting next cycle immediately.
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:15:10 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:13:13 instance-20261127-1908 systemd[1]: Stopping vizhi-staging-web.service - VIZHI EDGE staging dashboard (isolated)...
+Jan 02 15:15:13 instance-20261127-1908 python[845154]: [2027-01-02 15:15:13 +0000] [845154] [INFO] Starting gunicorn 22.0.0
+Jan 02 15:15:14 instance-20261127-1908 python[845154]: [2027-01-02 15:15:13 +0000] [845154] [INFO] Listening at: http://127.0.0.1:8500 (845154)
+Jan 02 15:15:14 instance-20261127-1908 python[845154]: [2027-01-02 15:15:13 +0000] [845154] [INFO] Using worker: gthread
+Jan 02 15:15:22 instance-20261127-1908 python[845214]: [2027-01-02 15:15:13 +0000] [845214] [INFO] Booting worker with pid: 845214
+Jan 02 15:15:53 instance-20261127-1908 python[2474450]: 2027-01-02 15:15:33,877 [INFO] Market data fetched in 25.0s
+Jan 02 15:15:53 instance-20261127-1908 python[2474450]: 2027-01-02 15:15:38,750 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT', 'coverage: funding evidence unresolved for XAU/USDT']
+Jan 02 15:15:53 instance-20261127-1908 python[2474450]: 2027-01-02 15:15:38,867 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:15:53 instance-20261127-1908 python[2474450]: 2027-01-02 15:15:42,250 [INFO] Cycle finished in 33.4s. Sleeping for 26.6s.
+Jan 02 15:16:08 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:16:08 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:16:09 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:16:09 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:16:37 instance-20261127-1908 python[2474450]: 2027-01-02 15:16:35,367 [INFO] Market data fetched in 26.5s
+Jan 02 15:16:42 instance-20261127-1908 python[2474450]: 2027-01-02 15:16:42,326 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT', 'coverage: funding evidence unresolved for XAU/USDT']
+Jan 02 15:16:43 instance-20261127-1908 python[2474450]: 2027-01-02 15:16:43,037 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:16:56 instance-20261127-1908 python[2474450]: 2027-01-02 15:16:56,949 [INFO] Cycle finished in 48.1s. Sleeping for 11.9s.
+Jan 02 15:17:08 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:17:08 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:17:11 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:17:11 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:17:34 instance-20261127-1908 python[2474450]: 2027-01-02 15:17:34,686 [INFO] Market data fetched in 25.8s
+Jan 02 15:17:50 instance-20261127-1908 python[2474450]: 2027-01-02 15:17:50,651 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:17:53 instance-20261127-1908 python[2474450]: 2027-01-02 15:17:53,772 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:18:19 instance-20261127-1908 python[2474450]: 2027-01-02 15:18:19,235 [WARNING] Cycle took 70.4s (>60s). No sleep, starting next cycle immediately.
+Jan 02 15:18:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:18:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:18:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:18:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:18:58 instance-20261127-1908 systemd[1]: Starting vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check...
+Jan 02 15:19:00 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:00,462 [INFO] Market data fetched in 41.1s
+Jan 02 15:19:03 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:03,294 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:19:04 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:03,560 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:19:08 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:08,383 [INFO] Cycle finished in 49.0s. Sleeping for 11.0s.
+Jan 02 15:19:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:19:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:19:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:19:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:19:32 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T15:19:32+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5214, "last_cycle_seconds": 10.48, "error": null}
+Jan 02 15:19:33 instance-20261127-1908 python[845443]: {"monitor": "ok", "age_s": 277.0, "samples": 1693, "last_ok": false}
+Jan 02 15:19:32 instance-20261127-1908 systemd[1]: vizhi-stability-monitor-check.service: Deactivated successfully.
+Jan 02 15:19:32 instance-20261127-1908 systemd[1]: Finished vizhi-stability-monitor-check.service - VIZHI EDGE stability monitor heartbeat check.
+Jan 02 15:19:33 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T15:19:33+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4888, "last_cycle_seconds": 18.92, "error": null}
+Jan 02 15:19:44 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:44,957 [INFO] Market data fetched in 25.6s
+Jan 02 15:19:47 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:47,186 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:19:47 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:47,840 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:19:56 instance-20261127-1908 python[2474450]: 2027-01-02 15:19:56,778 [INFO] Cycle finished in 37.4s. Sleeping for 22.6s.
+Jan 02 15:20:08 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T15:20:04+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5211, "last_cycle_seconds": 13.28, "error": null}
+Jan 02 15:20:21 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:20:21 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:20:23 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:20:23 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:20:51 instance-20261127-1908 python[2474450]: 2027-01-02 15:20:50,587 [INFO] Market data fetched in 31.2s
+Jan 02 15:20:57 instance-20261127-1908 python[2474450]: 2027-01-02 15:20:57,435 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:20:58 instance-20261127-1908 python[2474450]: 2027-01-02 15:20:57,746 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:21:02 instance-20261127-1908 python[2474450]: 2027-01-02 15:21:02,189 [INFO] Cycle finished in 42.8s. Sleeping for 17.2s.
+Jan 02 15:21:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:21:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:21:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:21:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:21:34 instance-20261127-1908 python[845214]: 2027-01-02 15:21:34,806 [INFO] Initialized binance in DRY RUN mode (FUTURES).
+Jan 02 15:21:48 instance-20261127-1908 python[845150]: {"status": "ok", "updated": "2027-01-02T15:21:48+00:00", "pid": 845150, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7692, "last_cycle_seconds": 17.61, "error": null}
+Jan 02 15:22:09 instance-20261127-1908 python[2474450]: 2027-01-02 15:22:09,431 [INFO] Market data fetched in 50.0s
+Jan 02 15:22:09 instance-20261127-1908 python[2474450]: 2027-01-02 15:22:09,917 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:22:10 instance-20261127-1908 python[2474450]: 2027-01-02 15:22:10,080 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:22:11 instance-20261127-1908 python[2474450]: 2027-01-02 15:22:11,592 [INFO] Cycle finished in 52.2s. Sleeping for 7.8s.
+Jan 02 15:22:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:22:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:22:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:22:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:23:07 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:07,266 [INFO] Market data fetched in 47.9s
+Jan 02 15:23:09 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:09,045 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:23:09 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:09,404 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:23:09 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:09,652 [INFO] Cycle finished in 50.3s. Sleeping for 9.7s.
+Jan 02 15:23:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:23:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:23:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:23:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:23:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:32,679 [INFO] Market data fetched in 13.3s
+Jan 02 15:23:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:33,045 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:23:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:33,098 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:23:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:23:33,155 [INFO] Cycle finished in 13.8s. Sleeping for 46.2s.
+Jan 02 15:24:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:24:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:24:19 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:24:19 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:24:37 instance-20261127-1908 python[1523]: {"status": "ok", "updated": "2027-01-02T15:24:37+00:00", "pid": 1523, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)", "equity": 976.7836, "cash": 944.5734, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6278, "cycles": 5215, "last_cycle_seconds": 14.97, "error": null}
+Jan 02 15:24:39 instance-20261127-1908 python[845214]: 140.245.240.222 "GET /login HTTP/1.1" 200 9723 167402us
+Jan 02 15:24:41 instance-20261127-1908 python[845214]: 140.245.240.222 "POST /login HTTP/1.1" 302 189 846779us
+Jan 02 15:24:41 instance-20261127-1908 python[845214]: 140.245.240.222 "GET / HTTP/1.1" 200 31710 494813us
+Jan 02 15:24:42 instance-20261127-1908 python[845214]: 140.245.240.222 "GET /api/status HTTP/1.1" 200 11184 542860us
+Jan 02 15:24:45 instance-20261127-1908 vizhi-stability-monitor[2474452]: 2027-01-02T15:24:45.127533+00:00 ALERT critical=['service_restart'] error=None heartbeat=65.4 gap_s=581.6 missed=0 restarts=['vizhi-staging-web', 'vizhi-c2-paper']
+Jan 02 15:24:45 instance-20261127-1908 vizhi-stability-monitor[2474452]: [1694] ok=False hb=65.4 gap=581.6 disk=88.6%
+Jan 02 15:24:47 instance-20261127-1908 python[1539]: {"status": "ok", "updated": "2027-01-02T15:24:47+00:00", "pid": 1539, "strategy": "VOL_EXPANSION_FUNDING_TAILWIND", "variant": "vol_funding", "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)", "equity": 952.5773, "cash": 930.6262, "open_positions": 5, "closed_trades": 18, "funding_unresolved": 0, "max_drawdown_pct": 7.3709, "cycles": 4889, "last_cycle_seconds": 32.69, "error": null}
+Jan 02 15:25:06 instance-20261127-1908 python[1532]: {"status": "ok", "updated": "2027-01-02T15:25:06+00:00", "pid": 1532, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + short-only funding tailwind filter (SHORT side and carry = -side*rate >= +0.00005 from the last settled rate at or before the entry bar)", "equity": 976.8058, "cash": 944.5794, "open_positions": 3, "closed_trades": 11, "funding_unresolved": 0, "max_drawdown_pct": 6.6142, "cycles": 5212, "last_cycle_seconds": 15.11, "error": null}
+Jan 02 15:25:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:32,495 [INFO] Market data fetched in 73.1s
+Jan 02 15:25:32 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:32,796 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:25:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:33,040 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:25:33 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:33,131 [WARNING] Cycle took 73.7s (>60s). No sleep, starting next cycle immediately.
+Jan 02 15:25:33 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:25:33 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:25:33 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:25:33 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:25:58 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:58,080 [INFO] Market data fetched in 24.9s
+Jan 02 15:25:59 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:59,285 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:25:59 instance-20261127-1908 python[2474450]: 2027-01-02 15:25:59,614 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:26:00 instance-20261127-1908 python[2474450]: 2027-01-02 15:26:00,116 [INFO] Cycle finished in 27.0s. Sleeping for 33.0s.
+Jan 02 15:26:33 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:26:33 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:26:33 instance-20261127-1908 python[2474450]: /home/ubuntu/edge/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:924: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+Jan 02 15:26:33 instance-20261127-1908 python[2474450]:   cursor.execute(statement, parameters)
+Jan 02 15:26:51 instance-20261127-1908 python[845150]: {"status": "ok", "updated": "2027-01-02T15:26:51+00:00", "pid": 845150, "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)", "equity": 998.9347, "cash": 965.871, "open_positions": 3, "closed_trades": 24, "funding_unresolved": 0, "max_drawdown_pct": 10.3338, "cycles": 7693, "last_cycle_seconds": 19.6, "error": null}
+Jan 02 15:27:15 instance-20261127-1908 python[2474450]: 2027-01-02 15:27:15,777 [INFO] Market data fetched in 42.6s
+Jan 02 15:27:16 instance-20261127-1908 python[2474450]: 2027-01-02 15:27:16,058 [WARNING] [user 2][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:27:16 instance-20261127-1908 python[2474450]: 2027-01-02 15:27:16,142 [WARNING] [user 3][gold_oil] financials inconsistent: ['no mark for XAU/USDT']
+Jan 02 15:27:16 instance-20261127-1908 python[2474450]: 2027-01-02 15:27:16,221 [INFO] Cycle finished in 43.1s. Sleeping for 16.9s.

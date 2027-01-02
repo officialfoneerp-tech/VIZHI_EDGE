@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "updated": "2027-01-02T15:26:51+00:00",
+  "pid": 845150,
+  "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars)",
+  "equity": 998.9347,
+  "cash": 965.871,
+  "open_positions": 3,
+  "closed_trades": 24,
+  "funding_unresolved": 0,
+  "max_drawdown_pct": 10.3338,
+  "cycles": 7693,
+  "last_cycle_seconds": 19.6,
+  "error": null
+}

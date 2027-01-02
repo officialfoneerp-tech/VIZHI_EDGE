@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "updated": "2027-01-02T15:24:37+00:00",
+  "pid": 1523,
+  "rule": "C2 trend_pullback frozen (EMA20 pullback, 1.5 ATR stop, 3R target, 30 bars) + funding tailwind filter (last settled rate at or before the entry bar; carry = -side*rate >= +0.00005)",
+  "equity": 976.7836,
+  "cash": 944.5734,
+  "open_positions": 3,
+  "closed_trades": 11,
+  "funding_unresolved": 0,
+  "max_drawdown_pct": 6.6278,
+  "cycles": 5215,
+  "last_cycle_seconds": 14.97,
+  "error": null
+}

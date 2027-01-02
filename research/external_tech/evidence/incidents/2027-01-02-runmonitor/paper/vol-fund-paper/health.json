@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "updated": "2027-01-02T15:24:47+00:00",
+  "pid": 1539,
+  "strategy": "VOL_EXPANSION_FUNDING_TAILWIND",
+  "variant": "vol_funding",
+  "rule": "Volatility Expansion 4H + funding tailwind (ATR14/close rank crosses 0.70; close direction + EMA200; carry=-side*settled_rate >= +0.00005; 1.5 ATR stop, 3R target, 20 bars, 0.5% risk, 0.07%/side fee)",
+  "equity": 952.5773,
+  "cash": 930.6262,
+  "open_positions": 5,
+  "closed_trades": 18,
+  "funding_unresolved": 0,
+  "max_drawdown_pct": 7.3709,
+  "cycles": 4889,
+  "last_cycle_seconds": 32.69,
+  "error": null
+}
