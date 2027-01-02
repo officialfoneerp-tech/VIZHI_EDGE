@@ -38,7 +38,7 @@ from tools import freepi_native as native  # noqa: E402
 from tools import paper_observation_report as paper_report  # noqa: E402
 
 STATE_ROOT = Path(os.environ.get('VIZHI_AUTONOMOUS_STATE',
-                                 '/home/ubuntu/vizhi-autonomous'))
+                                 '/home/ubuntu/edge/runtime/vizhi-autonomous'))
 STATE_FILE = STATE_ROOT / 'state.json'
 LOCK_FILE = STATE_ROOT / 'runner.lock'
 EVENTS_FILE = STATE_ROOT / 'events.jsonl'
@@ -241,8 +241,29 @@ def _unit_active_state(unit):
         p = subprocess.run(['systemctl', 'is-active', unit],
                            capture_output=True, text=True, timeout=10)
         return (p.stdout or '').strip() or 'unknown'
+    except subprocess.TimeoutExpired:
+        # A slow/blocked D-Bus is not evidence that the service failed. Under
+        # host memory pressure systemctl can time out while the unit is still
+        # healthy; the caller must treat this as unknown, never as inactive.
+        return 'error:TimeoutExpired'
     except Exception as exc:                   # noqa: BLE001 - reported
         return f'error:{type(exc).__name__}'
+
+
+def _confirmed_service_failure(state):
+    """Only an explicit systemd state permits an automatic restart."""
+    return str(state or '').strip() in ('inactive', 'failed')
+
+
+def _probe_unit_state(unit, attempts=2, delay=0.5):
+    """Bounded re-probe for transient query failures (never restarts)."""
+    state = _unit_active_state(unit)
+    for _ in range(max(0, int(attempts) - 1)):
+        if state == 'active' or _confirmed_service_failure(state):
+            return state
+        time.sleep(delay)
+        state = _unit_active_state(unit)
+    return state
 
 
 def _restart_paper_unit(unit):
@@ -275,6 +296,20 @@ def _wait_unit_active(unit, timeout=25):
 
 def _attempt_service_recovery(unit, state, initial_state, reason='service_not_active'):
     obs = state.setdefault('paper_observation', {})
+    if reason == 'service_not_active' and not _confirmed_service_failure(initial_state):
+        # Never restart on an unverified probe result (e.g. TimeoutExpired
+        # while D-Bus/systemd is slow). Restarting a healthy unit because the
+        # status query timed out is what turned host pressure into downtime.
+        event = {
+            'ts': iso(), 'unit': unit, 'reason': reason,
+            'failed_state': initial_state, 'attempt': 0,
+            'restart_returncode_ok': False,
+            'restart_detail': 'skipped: service state not confirmed inactive/failed',
+            'state_after': initial_state, 'recovered': False, 'skipped': True,
+        }
+        obs.setdefault('recovery_events', []).append(event)
+        obs['recovery_events'] = obs['recovery_events'][-150:]
+        return initial_state, event
     failures = obs.setdefault('failed_services', {})
     fail = failures.setdefault(unit, {
         'first_failure_utc': iso(), 'attempts': 0,
@@ -307,10 +342,10 @@ def _attempt_service_recovery(unit, state, initial_state, reason='service_not_ac
 
 def paper_monitoring(recover=False, state=None):
     books = {
-        'c2_original': '/home/ubuntu/c2-paper',
-        'c2_ft': '/home/ubuntu/c2-ft-paper',
-        'c2_short': '/home/ubuntu/c2-short-paper',
-        'vol_funding': '/home/ubuntu/vol-fund-paper',
+        'c2_original': '/home/ubuntu/edge/runtime/c2-paper',
+        'c2_ft': '/home/ubuntu/edge/runtime/c2-ft-paper',
+        'c2_short': '/home/ubuntu/edge/runtime/c2-short-paper',
+        'vol_funding': '/home/ubuntu/edge/runtime/vol-fund-paper',
     }
     services = ['vizhi-staging-engine', 'vizhi-staging-web', 'vizhi-c2-paper',
                 'vizhi-c2-ft-paper', 'vizhi-c2-short-paper',
@@ -321,7 +356,7 @@ def paper_monitoring(recover=False, state=None):
     obs = (state or {}).setdefault('paper_observation', {}) if state is not None else {}
     failed = obs.get('failed_services', {}) if isinstance(obs, dict) else {}
     for u in services:
-        svc_state = _unit_active_state(u)
+        svc_state = _probe_unit_state(u)
         if svc_state == 'active':
             # A previously unresolved failure may have been recovered externally.
             if recover and state is not None and u in failed:
@@ -335,14 +370,24 @@ def paper_monitoring(recover=False, state=None):
                 obs['recovery_events'] = obs['recovery_events'][-150:]
                 out['service_recoveries'].append(ev)
         elif recover and state is not None and u in SERVICE_UNITS_ALLOWED:
-            svc_state, ev = _attempt_service_recovery(u, state, svc_state)
-            out['service_recoveries'].append(ev)
-            if svc_state == 'active':
-                pass                            # recovery event carries the alert
+            if _confirmed_service_failure(svc_state):
+                svc_state, ev = _attempt_service_recovery(u, state, svc_state)
+                out['service_recoveries'].append(ev)
+                if svc_state == 'active':
+                    pass                        # recovery event carries the alert
+                else:
+                    out['alerts'].append(f'service not active: {u} ({svc_state})')
             else:
-                out['alerts'].append(f'service not active: {u} ({svc_state})')
+                ev = _attempt_service_recovery(u, state, svc_state)
+                out['service_recoveries'].append(ev)
+                out['alerts'].append(
+                    f'service state unverifiable: {u} ({svc_state}); no restart attempted')
         else:
-            out['alerts'].append(f'service not active: {u}')
+            if _confirmed_service_failure(svc_state):
+                out['alerts'].append(f'service not active: {u}')
+            else:
+                out['alerts'].append(
+                    f'service state unverifiable: {u} ({svc_state})')
         out['services'][u] = svc_state
     for b, d in books.items():
         p = Path(d)
@@ -375,7 +420,7 @@ def paper_monitoring(recover=False, state=None):
                 out['services'][unit] = after
                 if after != 'active':
                     out['alerts'].append(f'service not active after stale-health recovery: {unit} ({after})')
-    hb = _read_json('/home/ubuntu/edge-staging/evidence/v16-7/stability/monitor_heartbeat.json', {}) or {}
+    hb = _read_json('/home/ubuntu/edge/runtime/edge-staging/evidence/v16-7/stability/monitor_heartbeat.json', {}) or {}
     out['monitor_heartbeat'] = {k: hb.get(k) for k in
                                 ('ts', 'ok', 'samples', 'critical',
                                  'restart_detected', 'gap_s')}
@@ -682,6 +727,10 @@ def run_observation_cycle(state):
         unit = ev.get('unit')
         if ev.get('reason') == 'natural_recovery':
             msg = f"paper service recovered: {unit} is active (no restart needed)"
+        elif ev.get('skipped'):
+            msg = (f"paper service state unverifiable: {unit} was "
+                   f"{ev.get('failed_state')!r}; restart skipped "
+                   f"(no confirmed failure)")
         elif ev.get('recovered'):
             msg = (f"paper service failure recovered: {unit} was {ev.get('failed_state')!r}; "
                    f"auto-restart attempt {ev.get('attempt')} succeeded; now active")
@@ -1046,7 +1095,7 @@ settings, config.yaml, paper state or deploy anything.
 Binding rejections that MUST NOT be repeated or re-tuned: {', '.join(BINDING_REJECTIONS)}.
 Use the pre-registration template at docs/recovery/EXPERIMENT_PREREGISTRATION_TEMPLATE.md.
 Python: use /home/ubuntu/edge/.venv/bin/python (bound read-only); frozen research
-code from /home/ubuntu/edge-research-v4/tools is bound read-only for C2/VOL rules.
+code from /home/ubuntu/edge/components/research-v4/tools is bound read-only for C2/VOL rules.
 Trial ID: {paths['id']}. Fresh data spec: research/external_tech/evidence/v24/FRESH_DATA_SPEC.json.
 Task brief: {brief['scope']}
 Owner authorization: the owner authorized autonomous V23/V24 independent

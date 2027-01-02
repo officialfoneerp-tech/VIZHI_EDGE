@@ -150,6 +150,48 @@ def test_service_recovery_allowlist_and_event(tmp_path, monkeypatch):
     assert 'vizhi-c2-paper' in state['paper_observation']['failed_services']
 
 
+def test_timeout_state_never_triggers_restart(monkeypatch):
+    """A systemctl timeout is unverified, not a dead service (2027-01-02)."""
+    state = runner.default_state()
+    calls = []
+    monkeypatch.setattr(runner, '_unit_active_state',
+                        lambda unit: 'error:TimeoutExpired')
+    monkeypatch.setattr(runner.time, 'sleep', lambda s: None)
+    monkeypatch.setattr(runner, '_restart_paper_unit',
+                        lambda unit: calls.append(unit) or (True, ''))
+    monkeypatch.setattr(runner, '_read_json', lambda *a, **k: {})
+    out = runner.paper_monitoring(recover=True, state=state)
+    assert calls == []
+    assert set(out['services'].values()) == {'error:TimeoutExpired'}
+    assert any('unverifiable' in a for a in out['alerts'])
+    assert state['paper_observation']['recovery_events']
+    assert state['paper_observation']['recovery_events'][-1]['skipped'] is True
+    assert state['paper_observation']['recovery_events'][-1]['recovered'] is False
+    assert not state['paper_observation'].get('failed_services')
+
+
+def test_attempt_recovery_refuses_unverified_state(monkeypatch):
+    state = runner.default_state()
+    calls = []
+    monkeypatch.setattr(runner, '_restart_paper_unit',
+                        lambda unit: calls.append(unit) or (True, ''))
+    after, ev = runner._attempt_service_recovery(
+        'vizhi-c2-paper', state, 'error:TimeoutExpired')
+    assert after == 'error:TimeoutExpired'
+    assert ev['skipped'] is True and ev['recovered'] is False
+    assert calls == []
+
+
+def test_probe_rechecks_transient_error_then_active(monkeypatch):
+    seq = iter(['error:TimeoutExpired', 'active'])
+    monkeypatch.setattr(runner, '_unit_active_state',
+                        lambda unit: next(seq))
+    monkeypatch.setattr(runner.time, 'sleep', lambda s: None)
+    assert runner._probe_unit_state('vizhi-staging-engine') == 'active'
+    assert runner._confirmed_service_failure('error:TimeoutExpired') is False
+    assert runner._confirmed_service_failure('failed') is True
+
+
 def test_start_observation_and_init_preserves_window(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, 'STATE_ROOT', tmp_path)
     monkeypatch.setattr(runner, 'STATE_FILE', tmp_path / 'state.json')
